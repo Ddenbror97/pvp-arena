@@ -164,7 +164,10 @@ export function bakeGeometry(
         tint.g = tint.g * a + BEHIND_GLASS * (1 - a);
         tint.b = tint.b * a + BEHIND_GLASS * (1 - a);
       }
-      color.push(tint.r, tint.g, tint.b);
+      // An unlit material shows its colour whatever the light: all of it is glow.
+      const unlit = (material as unknown as THREE.MeshBasicMaterial).isMeshBasicMaterial === true;
+      if (unlit) color.push(0, 0, 0);
+      else color.push(tint.r, tint.g, tint.b);
       let metal = standard ? material.metalness : 0,
         rough = standard ? material.roughness : 1;
       // (glTF: roughness in the green channel, metalness in the blue.)
@@ -185,7 +188,8 @@ export function bakeGeometry(
           eb *= srgb ? toLinear(texel[2]) : texel[2];
         }
         emissive.push(er, eg, eb);
-      } else emissive.push(0, 0, 0);
+      } else if (unlit) emissive.push(tint.r, tint.g, tint.b);
+      else emissive.push(0, 0, 0);
     }
     const tri = corners(g);
     const floor = material.alphaTest > 0 ? material.alphaTest : FAR_ALPHA_MIN;

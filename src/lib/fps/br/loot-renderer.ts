@@ -3,6 +3,8 @@ import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { WORLD_RIFLES } from "../model-assets";
+import { bakeGeometry, bakedMaterial } from "./baked-model";
+import { mergeParts } from "./merge-parts";
 import { OWN_MATRICES } from "./scene-transforms";
 import { loadAttachmentParts, normPart } from "./attachment-fit";
 import {
@@ -23,11 +25,53 @@ import type { StaticWorld } from "./static-world";
  * object built here (owner: items may be built in code when that is cheaper), one instanced
  * mesh per kind, so a room full of loot costs a few draw calls. A faint rarity-coloured disc
  * under each item reads at a glance. Only items the server sent (within 70 m) exist here.
+ *
+ * Draw calls (GPU audit 2026-11-28: 60–95 of Downtown's were loot, and hiding it took the view
+ * from 96 to 107 frames a second): a gun's parts that share a material are one mesh, and
+ * everything past LOOT_NEAR_M, guns too, is one batched mesh of per-vertex coloured copies
+ * (baked-model.ts), one draw call for all of it. Near items are drawn as before.
  */
 export type LootClient = ReturnType<typeof createLootRenderer>;
 
 const MAX_PER_KIND = 256;
 const GUN_MODELS = 24;
+/** Items within this of the eye are drawn in full (m); the rest from the far batch. */
+export const LOOT_NEAR_M = 30;
+/** An item drawn from the far batch comes back to its full model this much nearer. */
+export const LOOT_NEAR_HYSTERESIS = 0.85;
+/** The loot is laid out again when the eye has moved this far (m). */
+const LOOT_RELAY_M = 4;
+/** Items the far batch has room for (a loot-dense block within 70 m is a few hundred). */
+const FAR_CAPACITY = 2048;
+
+/**
+ * Whether an item `distance` m from the eye is drawn from the far batch, given how it was
+ * drawn at the last layout.
+ */
+export const lootDrawnFar = (wasFar: boolean, distance: number) =>
+  distance > (wasFar ? LOOT_NEAR_M * LOOT_NEAR_HYSTERESIS : LOOT_NEAR_M);
+
+/** A kind as meshes with one material each (a kind with several is split by its groups). */
+function kindObject(kind: GroundLootKind): THREE.Object3D {
+  const holder = new THREE.Group();
+  const materials = Array.isArray(kind.material) ? kind.material : [kind.material];
+  const g = kind.geometry;
+  if (materials.length === 1 || g.groups.length === 0) {
+    holder.add(new THREE.Mesh(g, materials[0]));
+    return holder;
+  }
+  for (const group of g.groups) {
+    const part = new THREE.BufferGeometry();
+    for (const [name, attribute] of Object.entries(g.attributes))
+      part.setAttribute(name, attribute);
+    const corners = new Uint32Array(group.count);
+    for (let i = 0; i < group.count; i++)
+      corners[i] = g.index ? g.index.getX(group.start + i) : group.start + i;
+    part.setIndex(new THREE.BufferAttribute(corners, 1));
+    holder.add(new THREE.Mesh(part, materials[group.materialIndex ?? 0]));
+  }
+  return holder;
+}
 type Kind = GroundLootKind;
 
 function crossTexture() {
@@ -365,6 +409,9 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
         // Hidden in the scene, so the arena's shader warm-up compiles its materials (its clones
         // share them): otherwise the first gun lying in view stalled a frame for each.
         const template = (templates[id] = layFlat(loaded.scene));
+        // One mesh per material (merge-parts.ts); the suppressor stays a part of its own, shown
+        // per gun, and the hidden rail is left as it is.
+        mergeParts(template, (o) => o.name === "SuppressorGeometry");
         template.visible = false;
         root.add(template);
       } catch {
@@ -395,8 +442,59 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       }
     }),
   ]).then(() => {
+    if (!stopped) buildFar();
     dirty = true;
   });
+  // Past LOOT_NEAR_M: every kind and every gun as a per-vertex coloured copy in one batched
+  // mesh (baked-model.ts), drawn in one call. Built when the models are in.
+  const farMaterial = bakedMaterial("br-loot-far");
+  let farBatch: THREE.BatchedMesh | null = null;
+  const farGeometry = new Map<string, number>();
+  const farSlots: number[] = [];
+  let farUsed = 0;
+  /** Items drawn from the far batch at the last layout (for the hysteresis). */
+  let farItems = new Set<number>();
+  function buildFar() {
+    const baked: Array<[string, THREE.BufferGeometry]> = [];
+    for (const [id, kind] of kinds) baked.push([id, bakeGeometry(kindObject(kind))]);
+    for (const [id, template] of Object.entries(templates)) {
+      // As it lies without a suppressor (the M4's is fitted per gun; at this distance it is
+      // not told apart).
+      const suppressor = template.getObjectByName("SuppressorGeometry");
+      const shown = suppressor?.visible;
+      if (suppressor) suppressor.visible = false;
+      template.visible = true;
+      baked.push([`gun:${id}`, bakeGeometry(template)]);
+      template.visible = false;
+      if (suppressor) suppressor.visible = shown!;
+    }
+    const usable = baked.filter(([, g]) => g.attributes["position"]!.count > 0);
+    let vertices = 0,
+      indices = 0;
+    for (const [, g] of usable) {
+      vertices += g.attributes["position"]!.count;
+      indices += g.index!.count;
+    }
+    if (usable.length) {
+      const batch = new THREE.BatchedMesh(FAR_CAPACITY, vertices, indices, farMaterial);
+      batch.name = "loot-far";
+      // (Loot is all round the player, and its order does not matter: opaque.)
+      batch.frustumCulled = false;
+      batch.perObjectFrustumCulled = false;
+      batch.sortObjects = false;
+      for (const [id, g] of usable) farGeometry.set(id, batch.addGeometry(g));
+      const first = farGeometry.values().next().value!;
+      for (let i = 0; i < FAR_CAPACITY; i++) {
+        const slot = batch.addInstance(first);
+        batch.setVisibleAt(slot, false);
+        farSlots.push(slot);
+      }
+      batch.visible = false;
+      root.add(batch);
+      farBatch = batch;
+    }
+    for (const [, g] of baked) g.dispose();
+  }
   const gunPool: Array<{
     id: string;
     object: THREE.Object3D;
@@ -441,8 +539,35 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
     shadows.count = 0;
     gunBar.count = 0;
     for (const g of gunPool) g.object.visible = false;
+    // Which items are drawn from the far batch this time.
+    const batch = farBatch;
+    const far = new Set<number>();
+    let used = 0;
+    if (batch)
+      for (const i of items.values()) {
+        if (hidden.has(i.id)) continue;
+        const geometry = farGeometry.get(
+          ITEMS[i.item].category === "weapon" ? `gun:${i.item}` : i.item,
+        );
+        if (geometry === undefined || used >= farSlots.length) continue;
+        const d = Math.hypot(i.x - eye.x, i.y - eye.y, i.z - eye.z);
+        if (!lootDrawnFar(farItems.has(i.id), d)) continue;
+        far.add(i.id);
+        const slot = farSlots[used++]!;
+        q.setFromAxisAngle(v.set(0, 1, 0), turnOf(i.id));
+        m4.compose(v.set(i.x, i.y + 0.005, i.z), q, s);
+        batch.setGeometryIdAt(slot, geometry);
+        batch.setMatrixAt(slot, m4);
+        batch.setVisibleAt(slot, true);
+      }
+    if (batch) {
+      for (let k = used; k < farUsed; k++) batch.setVisibleAt(farSlots[k]!, false);
+      batch.visible = used > 0;
+    }
+    farUsed = used;
+    farItems = far;
     const guns = [...items.values()]
-      .filter((i) => ITEMS[i.item].category === "weapon" && !hidden.has(i.id))
+      .filter((i) => ITEMS[i.item].category === "weapon" && !hidden.has(i.id) && !far.has(i.id))
       .sort(
         (a, b) =>
           (a.x - eye.x) ** 2 + (a.z - eye.z) ** 2 - ((b.x - eye.x) ** 2 + (b.z - eye.z) ** 2),
@@ -462,7 +587,9 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       const turn = turnOf(i.id);
       q.setFromAxisAngle(v.set(0, 1, 0), turn);
       m4.compose(v.set(i.x, i.y + 0.005, i.z), q, s);
-      if (ITEMS[i.item].category === "weapon") {
+      if (far.has(i.id)) {
+        // (Drawn from the far batch above; its disc and contact shadow below as for any item.)
+      } else if (ITEMS[i.item].category === "weapon") {
         if (!modelled.has(i.id) && gunBar.count < MAX_PER_KIND)
           gunBar.setMatrixAt(gunBar.count++, m4);
       } else {
@@ -551,7 +678,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       dirty = true;
     },
     update(eye: THREE.Vector3) {
-      if (dirty || eye.distanceToSquared(lastEye) > 100) {
+      if (dirty || eye.distanceToSquared(lastEye) > LOOT_RELAY_M * LOOT_RELAY_M) {
         lastEye = eye.clone();
         rebuild(eye);
       }
@@ -603,6 +730,9 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       gunBar.dispose();
       gunBar.geometry.dispose();
       (gunBar.material as THREE.Material).dispose();
+      farBatch?.dispose();
+      farBatch = null;
+      farMaterial.dispose();
       for (const t of ownedTextures) t.dispose();
       // The guns on the ground: the templates and their clones share geometry, materials and
       // maps, and leave the scene with the root, before the arena's own sweep.

@@ -58,8 +58,9 @@ const _v = new THREE.Vector3();
  * Merge the meshes under `parent` that draw alike into one mesh each, in `parent`'s frame.
  * Meshes are merged only when nothing the renderer reads differs between them: the same
  * material, the same set of attributes, the same render order and shadow flags; so the picture
- * is the same triangles drawn in fewer calls. Direct children for which `keep` is true are left
- * alone with everything under them (the wheels), as is anything hidden or not a plain mesh.
+ * is the same triangles drawn in fewer calls. Nodes for which `keep` is true are left alone with
+ * everything under them (the wheels, a part shown and hidden by its name), as is anything hidden
+ * or not a plain mesh.
  * Returns how many meshes went into how many.
  */
 export function mergeParts(
@@ -71,9 +72,9 @@ export function mergeParts(
   const groups = new Map<string, THREE.Mesh[]>();
   const order: string[] = [];
   const ids = new Map<THREE.Material, number>();
-  const visit = (o: THREE.Object3D, top: boolean) => {
+  const visit = (o: THREE.Object3D) => {
     for (const c of o.children) {
-      if (!c.visible || (top && keep(c))) continue;
+      if (!c.visible || keep(c)) continue;
       if (mergeable(c)) {
         const material = c.material as THREE.Material;
         if (!ids.has(material)) ids.set(material, ids.size);
@@ -97,10 +98,10 @@ export function mergeParts(
         }
         list.push(c);
       }
-      visit(c, false);
+      visit(c);
     }
   };
-  visit(parent, true);
+  visit(parent);
   let from = 0;
   for (const key of order) {
     const parts = groups.get(key)!;
@@ -195,7 +196,7 @@ export function mergeParts(
   // the lens itself).
   const prune = (o: THREE.Object3D) => {
     for (const c of [...o.children]) {
-      if (o === parent && keep(c)) continue;
+      if (keep(c)) continue;
       prune(c);
       if (c.children.length === 0 && (c.type === "Object3D" || c.type === "Group") && c.visible)
         c.removeFromParent();

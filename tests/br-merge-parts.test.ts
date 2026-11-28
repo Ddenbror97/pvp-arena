@@ -129,6 +129,16 @@ describe("vehicle parts merged by material", () => {
     }
   });
 
+  it("leaves a kept node alone wherever it is, with what is under it", () => {
+    const { body } = car();
+    const shell = body.children[0]!;
+    const before = shell.getObjectByName("windscreen")!;
+    mergeParts(body, (c) => c.name === "windscreen");
+    expect(body.getObjectByName("windscreen")).toBe(before);
+    expect(before.parent).toBe(shell);
+    expect(body.getObjectByName("hood")).toBeUndefined();
+  });
+
   it("leaves the direct children it is told to keep, and hidden parts", () => {
     const { holder } = car();
     const hidden = box(new THREE.MeshStandardMaterial(), [0, 3, 0], "hidden");
