@@ -4,6 +4,7 @@ import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { ModelManifest } from "./props-renderer";
 import type { EngineSource } from "./vehicle-audio";
 import { spec, VEHICLES, type Vehicle, type VehicleKind } from "./vehicles";
+import { buildFarGeometry, drawnFar, farVehicleMaterial, mergeParts } from "./vehicle-lod";
 import { VehicleRows } from "./vehicle-rows";
 
 /**
@@ -14,9 +15,17 @@ import { VehicleRows } from "./vehicle-rows";
  * springs — it squats as it pulls away, dives under braking and leans out of a turn or a slide
  * — while the simulation's box stays where it is. Wrecks sit dark and still. Until the file
  * loads (or if it fails) the island's own car models and a motorbike built in code stand in.
+ *
+ * Draw calls (vehicle-lod.ts, GPU audit 2026-11-28): a body's parts that share a material are
+ * one mesh, and a vehicle far off is one instance of its kind's whole model in a single mesh.
  */
 const KINDS: readonly VehicleKind[] = ["sedan", "suv", "pickup", "bike"];
 const CONDITIONS = ["good", "used", "damaged"] as const;
+const isWheel = (o: THREE.Object3D) => o.name.startsWith("wheel-");
+/** Far instances a kind has room for (a match parks about 200 vehicles of four kinds). */
+const FAR_CAPACITY = 256;
+/** The camera's projection scale at the standard field of view (1 / tan 35°): the zoom's unit. */
+const STANDARD_ZOOM = 1 / Math.tan(THREE.MathUtils.degToRad(35));
 
 function buildBike() {
   const g = new THREE.Group();
@@ -155,7 +164,9 @@ export function createVehicleRenderer(
   const templates = new Map<VehicleKind, THREE.Object3D>();
   /** Wheel radius per kind (m), from the model's fit data, for the rolling. */
   const radii = new Map<VehicleKind, number>();
-  templates.set("bike", buildBike());
+  const standInBike = buildBike();
+  mergeParts(standInBike, isWheel);
+  templates.set("bike", standInBike);
   const stand = Promise.all(
     (["sedan", "suv", "pickup"] as const).map(async (k) => {
       const m = manifest.models[spec(k).model];
@@ -166,6 +177,7 @@ export function createVehicleRenderer(
         const holder = new THREE.Group();
         g.rotation.y = Math.PI / 2;
         holder.add(g);
+        mergeParts(holder, isWheel);
         if (!templates.has(k) || !templates.get(k)!.userData["drivable"]) templates.set(k, holder);
       } catch {
         // Fallback below: a plain box of the right size.
@@ -197,13 +209,52 @@ export function createVehicleRenderer(
           if (child.name.startsWith("wheel-")) wheels.push(child);
           else body.add(child);
         for (const w of wheels) holder.add(w);
+        // One mesh per material in the body and in each wheel (vehicle-lod.ts).
+        mergeParts(body);
+        for (const w of wheels) mergeParts(w);
         templates.set(k, holder);
       }
     })
     .catch(() => {
       // The stand-ins stay.
     });
-  const ready = Promise.all([stand, drivable]);
+  // Far off, a vehicle is one instance of its kind's model as a single mesh (vehicle-lod.ts):
+  // every far vehicle of a kind is one draw call, the wrecks of that kind another.
+  const farMaterial = farVehicleMaterial();
+  type Far = {
+    live: THREE.InstancedMesh;
+    wreck: THREE.InstancedMesh;
+    /** The model's bounding sphere, in its own frame (for the view test). */
+    centre: THREE.Vector3;
+    radius: number;
+  };
+  const far = new Map<VehicleKind, Far>();
+  const wreckMat = new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 1 });
+  function buildFar() {
+    for (const kind of KINDS) {
+      const template = templates.get(kind);
+      if (!template || far.has(kind)) continue;
+      const geometry = buildFarGeometry(template);
+      const sphere = geometry.boundingSphere!;
+      const instanced = (material: THREE.Material, name: string) => {
+        const mesh = new THREE.InstancedMesh(geometry, material, FAR_CAPACITY);
+        mesh.name = name;
+        mesh.count = 0;
+        // (Each instance is tested against the view in `present`; the mesh as a whole is not.)
+        mesh.frustumCulled = false;
+        mesh.castShadow = true;
+        root.add(mesh);
+        return mesh;
+      };
+      far.set(kind, {
+        live: instanced(farMaterial, `br-vehicles-far-${kind}`),
+        wreck: instanced(wreckMat, `br-vehicles-far-${kind}-wreck`),
+        centre: sphere.center.clone(),
+        radius: sphere.radius,
+      });
+    }
+  }
+  const ready = Promise.all([stand, drivable]).then(buildFar);
   const posed = { x: 0, y: 0, z: 0, kind: "sedan" as VehicleKind, speed: 0 };
   /** The room's time of the newest snapshot applied. */
   let lastAt = -Infinity;
@@ -230,10 +281,15 @@ export function createVehicleRenderer(
     steer: number;
     /** The police car's light bar (own materials, flashing while someone drives it). */
     lights: THREE.MeshStandardMaterial[] | null;
+    /** Drawn as its kind's far model this frame (`present`). */
+    far: boolean;
     bar?: THREE.Group;
   };
   const shown = new Map<number, Shown>();
-  const wreckMat = new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 1 });
+  const viewProjection = new THREE.Matrix4();
+  const frustum = new THREE.Frustum();
+  const bounds = new THREE.Sphere();
+  const eyeAt = new THREE.Vector3();
   // Health bars over damaged vehicles (owner, 2026-11-11: "a car/bike should have like a life
   // bar to see when it will explode"): a dark track and a fill that turns amber under half and
   // red under a quarter, facing the camera, within BAR_RANGE m; hidden at full health.
@@ -281,7 +337,18 @@ export function createVehicleRenderer(
   function lightBar(object: THREE.Object3D) {
     const found: THREE.MeshStandardMaterial[] = [];
     for (const name of ["lightbar-red", "lightbar-blue"]) {
-      const node = object.getObjectByName(name);
+      // By the node's name, or the material's (a lens merged with others of its material:
+      // vehicle-lod.ts mergeParts).
+      const node =
+        object.getObjectByName(name) ??
+        (() => {
+          let lens: THREE.Object3D | undefined;
+          object.traverse((o) => {
+            if (!lens && o instanceof THREE.Mesh && (o.material as THREE.Material).name === name)
+              lens = o;
+          });
+          return lens;
+        })();
       node?.traverse((o) => {
         if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) {
           o.material = o.material.clone();
@@ -435,6 +502,7 @@ export function createVehicleRenderer(
             body: object.getObjectByName("body") ?? null,
             steer: 0,
             lights: lightBar(object),
+            far: false,
           };
           shown.set(r[0]!, s);
         }
@@ -652,8 +720,65 @@ export function createVehicleRenderer(
         sus: b[20] ?? 0,
       }));
     },
+    /**
+     * Which model each vehicle is drawn with this frame, for the camera as it is now (call
+     * after `update`, once the camera is placed): the full model near, the kind's far model
+     * past FAR_M (FAR_DRIVEN_M with a driver, and your own vehicle never). Far vehicles outside
+     * the view are not drawn at all.
+     */
+    present(camera: THREE.PerspectiveCamera, mine = -1) {
+      camera.updateMatrixWorld();
+      viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(viewProjection);
+      eyeAt.setFromMatrixPosition(camera.matrixWorld);
+      // A scope's zoom brings a vehicle as near as it looks.
+      const zoom = STANDARD_ZOOM / camera.projectionMatrix.elements[5]!;
+      for (const f of far.values()) f.live.count = f.wreck.count = 0;
+      for (const [id, s] of shown) {
+        const f = far.get(s.kind);
+        const driven = (s.b[11] ?? -1) >= 0 && !s.wrecked;
+        const distance = s.object.position.distanceTo(eyeAt) * zoom;
+        s.far = !!f && id !== mine && drawnFar(s.far, distance, driven);
+        s.object.visible = !s.far;
+        if (!s.far || !f) continue;
+        const mesh = s.wrecked ? f.wreck : f.live;
+        if (mesh.count >= FAR_CAPACITY) {
+          // (More than the far model has room for: this one keeps its full model.)
+          s.far = false;
+          s.object.visible = true;
+          continue;
+        }
+        s.object.updateMatrix();
+        bounds.center.copy(f.centre).applyMatrix4(s.object.matrix);
+        bounds.radius = f.radius;
+        if (!frustum.intersectsSphere(bounds)) continue;
+        mesh.setMatrixAt(mesh.count++, s.object.matrix);
+      }
+      for (const f of far.values())
+        for (const mesh of [f.live, f.wreck]) {
+          mesh.visible = mesh.count > 0;
+          if (mesh.count > 0) mesh.instanceMatrix.needsUpdate = true;
+        }
+    },
+    /** For checks: how many vehicles are drawn full and far this frame, and the far meshes. */
+    lod() {
+      let full = 0,
+        farCount = 0;
+      for (const s of shown.values()) {
+        if (s.far) farCount++;
+        else full++;
+      }
+      return { full, far: farCount, meshes: [...far.values()].flatMap((f) => [f.live, f.wreck]) };
+    },
     dispose() {
       root.removeFromParent();
+      for (const f of far.values()) {
+        f.live.geometry.dispose();
+        f.live.dispose();
+        f.wreck.dispose();
+      }
+      far.clear();
+      farMaterial.dispose();
     },
   };
 }
