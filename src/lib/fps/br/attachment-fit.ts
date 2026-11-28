@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { mountReticle } from "./sight-reticle";
+import { mountReticle, releaseReticles } from "./sight-reticle";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ITEMS, type ItemId, type MuzzleDef, type OpticDef } from "./items";
 
@@ -457,6 +457,18 @@ export function fitAttachments(
   return { added, opticMesh, opticAim };
 }
 
+/**
+ * Take fitted attachments off their gun and release what was made for that fitting alone (the
+ * lit reticle, sight-reticle.ts). The parts themselves share the templates' geometry and stay.
+ */
+export function removeAttachments(added: THREE.Object3D[]) {
+  for (const o of added) {
+    o.removeFromParent();
+    releaseReticles(o);
+  }
+  added.length = 0;
+}
+
 /** A character's held gun (authored-character `heldWeapon()`). */
 type HeldWeapon = {
   id: AttachmentGun;
@@ -482,7 +494,7 @@ export function fitCharacterGun(
   if (!f) characterFits.set(character, (f = { key: "", added: [], mounts: new Map() }));
   const key = `${held.id}:${optic}:${muzzle}`;
   if (key === f.key) return;
-  for (const o of f.added) o.removeFromParent();
+  removeAttachments(f.added);
   let mount = f.mounts.get(held.view);
   if (!mount) {
     held.master.updateWorldMatrix(true, true);
