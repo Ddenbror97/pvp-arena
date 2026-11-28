@@ -609,6 +609,16 @@ const BASE_FOV = 75;
 const WATCH_BLEND_MS = 380;
 const WATCH_VIEW_MS = 35;
 /**
+ * Spectating: a cut to another player lands on ground whose grass is not scattered yet, and
+ * the grass scatters all of it before that frame is drawn (grass.ts: "never growing in"): one
+ * frame of 42–111 ms on every change of player (measured 2026-11-28). The grass round the next
+ * player is scattered beforehand instead, this much of each frame's time (ms), and the cut
+ * waits for it, at most this long (ms) from the change: whatever is still missing then is
+ * scattered on the cut, as before.
+ */
+const WATCH_PREPARE_MS = 5;
+const WATCH_HOLD_MS = 700;
+/**
  * Phases a watched player is seen from their own eyes: the ones they see from their own eyes
  * themselves. On the zip-line, a climbing rope and a rope down a wall their own view is from
  * behind (owner's specs), and from their eyes a spectator rode a line with no hands, no handle
@@ -1194,6 +1204,8 @@ export function createBrArena(
     pitch: 0,
     set: false,
   };
+  /** The watched seat a cut is being prepared for (−1: none) and since when (frame clock). */
+  const watchHold = { seat: -1, since: 0 };
   /** The aircraft as drawn this frame (debug()). */
   let debugPlane: { x: number; y: number; z: number } | null = null;
   let predictedShots = 0,
@@ -3382,10 +3394,27 @@ export function createBrArena(
     // First-person spectating, as in 5v5 (owner, 2026-11-17): the watched player is the camera,
     // not a body in front of it. (In a vehicle, the plane or the air, the chase view stays.)
     povSeat = -1;
+    // A cut to another player ahead: the grass round them first (WATCH_PREPARE_MS), where
+    // they are drawn or, before their rows reach the moment drawn, where they were last sent.
+    let watchHeld = false;
     {
       const seat = kit?.dead ? latest?.watch?.seat : undefined;
       const w = seat !== undefined ? others.find((o) => o.seat === seat) : undefined;
+      if (seat === undefined || (watchCam.set && watchCam.seat === seat)) watchHold.seat = -1;
+      else {
+        if (watchHold.seat !== seat) {
+          watchHold.seat = seat;
+          watchHold.since = now;
+        }
+        const row = w ? undefined : buffer[buffer.length - 1]?.rows.get(seat);
+        const ready = w
+          ? island?.prepareView(w.pos.x, w.pos.y, w.pos.z, WATCH_PREPARE_MS)
+          : row && island?.prepareView(row[1]!, row[2]!, row[3]!, WATCH_PREPARE_MS);
+        watchHeld = ready === false && now - watchHold.since < WATCH_HOLD_MS;
+      }
       if (
+        // (Until the cut the view is the last one: nobody's eyes yet.)
+        !watchHeld &&
         w &&
         w.vehicle === -1 &&
         POV_PHASES.has(w.phase) &&
@@ -4559,9 +4588,10 @@ export function createBrArena(
     const watched = watchSeat !== undefined ? others.find((o) => o.seat === watchSeat) : undefined;
     const pov = watched && watched.seat === povSeat ? watched : null;
     if (watchSeat === undefined) watchCam.set = false;
-    else if (!watched || watched.phase === "dead") {
-      // Not drawn yet (the snapshot that named them is newer than the moment drawn), or just
-      // eliminated: the view stays where it was instead of showing your own body for a moment.
+    else if (!watched || watched.phase === "dead" || watchHeld) {
+      // Not drawn yet (the snapshot that named them is newer than the moment drawn), just
+      // eliminated, or the ground round them not ready (WATCH_PREPARE_MS): the view stays
+      // where it was instead of showing your own body for a moment.
       if (watchCam.set) {
         camera.position.copy(watchCam.pos);
         camera.quaternion.copy(watchCam.quat);

@@ -71,6 +71,11 @@ export type IslandScene = {
   setEarlyDepthOrder(on: boolean): void;
   /** Ground grass drawn within this distance (m; 0 off). Grass is cosmetic (grass.ts). */
   setGrassRange(m: number): void;
+  /**
+   * Ahead of a cut of the view to somewhere far from the camera: the grass there scattered, at
+   * most `ms` a call; true once it is (grass.ts prepare). Nothing drawn changes.
+   */
+  prepareView(x: number, y: number, z: number, ms: number): boolean;
   /** Upload the textures of the buildings and props about to be drawn near (a few a frame). */
   warm(renderer: THREE.WebGLRenderer): void;
   /** Whether layout placement `index` is drawn at its near LOD (props-renderer.ts nearDrawn). */
@@ -356,6 +361,7 @@ export async function loadIslandScene(
     setGrassRange(m) {
       grass?.setRange(m);
     },
+    prepareView: (x, y, z, ms) => grass?.prepare(x, y, z, ms) ?? true,
     setEarlyDepthOrder(on) {
       // (A Group's renderOrder orders everything under it before the meshes' own.)
       structures.root.renderOrder = lines.root.renderOrder = props.root.renderOrder = 0;
