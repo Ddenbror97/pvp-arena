@@ -42,6 +42,11 @@ export const LOOT_NEAR_HYSTERESIS = 0.85;
 /** The loot is laid out again when the eye has moved this far (m). */
 const LOOT_RELAY_M = 4;
 /**
+ * ...or when the view's magnification has changed by this factor (a scope raised or lowered).
+ * Inside the ring's own hysteresis, so an item at the ring does not go back and forth on it.
+ */
+const LOOT_RELAY_ZOOM = 1.08;
+/**
  * A far copy's colour is read from its textures this often across a face (m): a pixel at
  * LOOT_NEAR_M at 1080p (where a medkit's cross is 3 px wide).
  */
@@ -51,10 +56,11 @@ const FAR_CAPACITY = 2048;
 
 /**
  * Whether an item `distance` m from the eye is drawn from the far batch, given how it was
- * drawn at the last layout.
+ * drawn at the last layout. `zoom`: the view's magnification (a 4× scope: 4), which brings
+ * the item that many times nearer: through a scope the loot looked at is the full model.
  */
-export const lootDrawnFar = (wasFar: boolean, distance: number) =>
-  distance > (wasFar ? LOOT_NEAR_M * LOOT_NEAR_HYSTERESIS : LOOT_NEAR_M);
+export const lootDrawnFar = (wasFar: boolean, distance: number, zoom = 1) =>
+  distance / zoom > (wasFar ? LOOT_NEAR_M * LOOT_NEAR_HYSTERESIS : LOOT_NEAR_M);
 
 /** A kind as meshes with one material each (a kind with several is split by its groups). */
 function kindObject(kind: GroundLootKind): THREE.Object3D {
@@ -539,7 +545,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
     return slot.object;
   }
 
-  function rebuild(eye: THREE.Vector3) {
+  function rebuild(eye: THREE.Vector3, zoom: number) {
     dirty = false;
     for (const m of meshes.values()) m.count = 0;
     discs.count = 0;
@@ -558,7 +564,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
         );
         if (geometry === undefined || used >= farSlots.length) continue;
         const d = Math.hypot(i.x - eye.x, i.y - eye.y, i.z - eye.z);
-        if (!lootDrawnFar(farItems.has(i.id), d)) continue;
+        if (!lootDrawnFar(farItems.has(i.id), d, zoom)) continue;
         far.add(i.id);
         const slot = farSlots[used++]!;
         q.setFromAxisAngle(v.set(0, 1, 0), turnOf(i.id));
@@ -638,7 +644,8 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
     root.updateMatrixWorld();
   }
 
-  let lastEye = new THREE.Vector3(1e9, 0, 0);
+  let lastEye = new THREE.Vector3(1e9, 0, 0),
+    lastZoom = 1;
   return {
     root,
     ready,
@@ -684,10 +691,17 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       hidden = new Set(ids);
       dirty = true;
     },
-    update(eye: THREE.Vector3) {
-      if (dirty || eye.distanceToSquared(lastEye) > LOOT_RELAY_M * LOOT_RELAY_M) {
+    /** `zoom`: the view's magnification over the unscoped view (see `lootDrawnFar`). */
+    update(eye: THREE.Vector3, zoom = 1) {
+      if (
+        dirty ||
+        eye.distanceToSquared(lastEye) > LOOT_RELAY_M * LOOT_RELAY_M ||
+        zoom > lastZoom * LOOT_RELAY_ZOOM ||
+        zoom < lastZoom / LOOT_RELAY_ZOOM
+      ) {
         lastEye = eye.clone();
-        rebuild(eye);
+        lastZoom = zoom;
+        rebuild(eye, zoom);
       }
     },
     /**

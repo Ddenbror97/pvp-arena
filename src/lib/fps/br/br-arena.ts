@@ -4900,7 +4900,8 @@ export function createBrArena(
     // Loot and the pickup prompt.
     if (loot) {
       eye.copy(camera.position);
-      loot.update(eye);
+      // (The magnification over the unscoped view: a scope brings far loot back to full models.)
+      loot.update(eye, camera.projectionMatrix.elements[5]! * Math.tan((BASE_FOV * Math.PI) / 360));
       prompt = null;
       if (car) {
         prompt = {

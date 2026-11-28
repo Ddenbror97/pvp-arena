@@ -14,6 +14,11 @@ describe("which loot is drawn from the far batch", () => {
     expect(lootDrawnFar(true, LOOT_NEAR_M - 0.1)).toBe(true);
     expect(lootDrawnFar(true, LOOT_NEAR_M * LOOT_NEAR_HYSTERESIS - 0.1)).toBe(false);
   });
+  it("is the full model through a scope that brings it inside the ring", () => {
+    expect(lootDrawnFar(false, 60, 1)).toBe(true);
+    expect(lootDrawnFar(false, 60, 4)).toBe(false);
+    expect(lootDrawnFar(true, 60, 2)).toBe(true);
+  });
 });
 
 describe("a baked copy of an item", () => {
@@ -71,5 +76,28 @@ describe("a baked copy of a textured item", () => {
     cut.computeBoundingBox();
     expect(cut.boundingBox!.max.x).toBeCloseTo(0.15, 5);
     expect(cut.boundingBox!.min.y).toBeCloseTo(-0.15, 5);
+  });
+
+  it("asks for the average of the picture round each reading, a cell wide", () => {
+    const material = new THREE.MeshStandardMaterial();
+    material.map = new THREE.Texture();
+    const holder = new THREE.Group();
+    holder.add(new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), material));
+    const asked: Array<[number, number]> = [];
+    const picture = (_t: THREE.Texture, _u: number, _v: number, out: number[], du = 0, dv = 0) => {
+      asked.push([du, dv]);
+      out[0] = out[1] = out[2] = out[3] = 1;
+      return true;
+    };
+    bakeGeometry(holder, picture as never);
+    expect(asked.every(([du, dv]) => du === 0 && dv === 0)).toBe(true);
+    asked.length = 0;
+    bakeGeometry(holder, picture as never, null, 0.03);
+    // The face is the whole picture, cut 8 across: each reading stands for an eighth of it.
+    expect(asked.length).toBeGreaterThan(0);
+    for (const [du, dv] of asked) {
+      expect(du).toBeCloseTo(1 / 8, 5);
+      expect(dv).toBeCloseTo(1 / 8, 5);
+    }
   });
 });
