@@ -151,7 +151,11 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       const attributes = Object.keys(json.meshes[0]!.primitives[0]!.attributes);
       for (const a of ["POSITION", "TEXCOORD_0", "COLOR_0"]) expect(attributes, id).toContain(a);
       expect(lod.textureMB, id).toBe(0);
-      expect(lod.tris, id).toBeLessThanOrEqual(before.models[id]!.lods.at(-1)!.tris);
+      // (courtyard-v1, 2026-11-28: the keep's far LOD with the courtyard's 14 walls, 28
+      // triangles more: without them the moat's water showed in the courtyard from the air.)
+      if (/\.courtyard-v1\.lod\d\.glb$/.test(lod.file))
+        expect(lod.tris, id).toBe(before.models[id]!.lods.at(-1)!.tris + 28);
+      else expect(lod.tris, id).toBeLessThanOrEqual(before.models[id]!.lods.at(-1)!.tris);
       // The LODs before it are the ones the game drew before, or those with their last
       // overlapping faces lifted apart (zfix-v21) or the military base's buildings with their
       // plinths proud of the walls (plinth-v2), or with their window reveals lit as the wall
@@ -267,6 +271,52 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       }
       expect(walls, id).toBeGreaterThanOrEqual(8);
     }
+  });
+});
+
+describe("Blackwater keep's far LOD (GPU audit 2026-11-28)", () => {
+  it("walls its courtyard from the floor to the roof, so the moat does not show in it", async () => {
+    // The far LOD was the outer shell, the roof slab and the courtyard's floor: from the air the
+    // view went in under the far roof and onto the water the keep stands in.
+    const lod = manifest.models["bw-keep"]!.lods.at(-1)!;
+    expect(lod.farFacade).toBe(true);
+    expect(layout.models["bw-keep"]!.lod).toBe(lod.file);
+    const mesh = await geometry(lod.file);
+    const g = mesh.geometry.toNonIndexed();
+    const p = g.attributes["position"]!;
+    // build_blackwater.mjs: the straight sides' half length, the courtyard's radius.
+    const HL = 27.5,
+      RC = 15.5;
+    const radial = (x: number, z: number) =>
+      Math.abs(x) <= HL ? Math.abs(z) : Math.hypot(Math.abs(x) - HL, z);
+    const a = new THREE.Vector3(),
+      b = new THREE.Vector3(),
+      c = new THREE.Vector3(),
+      n = new THREE.Vector3();
+    let area = 0,
+      low = Infinity,
+      high = -Infinity;
+    for (let i = 0; i < p.count; i += 3) {
+      const tri = [a, b, c].map((v, k) =>
+        v.fromBufferAttribute(p, i + k).applyMatrix4(mesh.matrixWorld),
+      );
+      const ys = tri.map((v) => v.y);
+      if (Math.max(...ys) - Math.min(...ys) < 10) continue;
+      if (!tri.every((v) => Math.abs(radial(v.x, v.z) - RC) < 0.2)) continue;
+      n.crossVectors(b.clone().sub(a), c.clone().sub(a));
+      area += n.length() / 2;
+      // It faces the courtyard (the keep's middle is the origin).
+      const mx = (a.x + b.x + c.x) / 3,
+        mz = (a.z + b.z + c.z) / 3;
+      expect(n.x * mx + n.z * mz).toBeLessThan(0);
+      low = Math.min(low, ...ys);
+      high = Math.max(high, ...ys);
+    }
+    // All the way round (two 55 m sides and two ends of six 8.1 m sides), 18 m high.
+    expect(area).toBeGreaterThan(3600);
+    expect(area).toBeLessThan(3900);
+    expect(low).toBeLessThan(0.1);
+    expect(high).toBeGreaterThan(18);
   });
 });
 
