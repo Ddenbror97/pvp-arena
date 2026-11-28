@@ -24,8 +24,6 @@ const CONDITIONS = ["good", "used", "damaged"] as const;
 const isWheel = (o: THREE.Object3D) => o.name.startsWith("wheel-");
 /** Far instances a kind has room for (a match parks about 200 vehicles of four kinds). */
 const FAR_CAPACITY = 256;
-/** The camera's projection scale at the standard field of view (1 / tan 35°): the zoom's unit. */
-const STANDARD_ZOOM = 1 / Math.tan(THREE.MathUtils.degToRad(35));
 
 function buildBike() {
   const g = new THREE.Group();
@@ -723,16 +721,21 @@ export function createVehicleRenderer(
     /**
      * Which model each vehicle is drawn with this frame, for the camera as it is now (call
      * after `update`, once the camera is placed): the full model near, the kind's far model
-     * past FAR_M (FAR_DRIVEN_M with a driver, and your own vehicle never). Far vehicles outside
-     * the view are not drawn at all.
+     * past FAR_M (FAR_DRIVEN_M with a driver, and your own vehicle never), as far as it looks
+     * at `standardFov` (the game's field of view without a scope). Far vehicles outside the
+     * view are not drawn at all.
      */
-    present(camera: THREE.PerspectiveCamera, mine = -1) {
+    present(camera: THREE.PerspectiveCamera, mine = -1, standardFov = 75) {
       camera.updateMatrixWorld();
       viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(viewProjection);
       eyeAt.setFromMatrixPosition(camera.matrixWorld);
-      // A scope's zoom brings a vehicle as near as it looks.
-      const zoom = STANDARD_ZOOM / camera.projectionMatrix.elements[5]!;
+      // A scope's zoom brings a vehicle as near as it looks: distances are scaled by the view's
+      // magnification against the game's standard field of view.
+      const zoom =
+        1 /
+        Math.tan(THREE.MathUtils.degToRad(standardFov / 2)) /
+        camera.projectionMatrix.elements[5]!;
       for (const f of far.values()) f.live.count = f.wreck.count = 0;
       for (const [id, s] of shown) {
         const f = far.get(s.kind);

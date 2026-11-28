@@ -19,7 +19,7 @@ import * as THREE from "three";
  *    at the vertices), which is what a vehicle 50 pixels wide shows of them.
  */
 
-/** A parked vehicle is its far model from this distance (m, at the standard field of view). */
+/** A parked vehicle is its far model from this distance (m, at the game's standard field of view). */
 export const FAR_M = 120;
 /** A driven one (wheels turning, a police car's lights flashing) keeps its full model to here. */
 export const FAR_DRIVEN_M = 300;
