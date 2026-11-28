@@ -4,7 +4,8 @@ import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { ModelManifest } from "./props-renderer";
 import type { EngineSource } from "./vehicle-audio";
 import { spec, VEHICLES, type Vehicle, type VehicleKind } from "./vehicles";
-import { buildFarGeometry, drawnFar, farVehicleMaterial, mergeParts } from "./vehicle-lod";
+import { mergeParts } from "./merge-parts";
+import { buildFarGeometry, drawnFar, farVehicleMaterial } from "./vehicle-lod";
 import { VehicleRows } from "./vehicle-rows";
 
 /**
@@ -336,7 +337,7 @@ export function createVehicleRenderer(
     const found: THREE.MeshStandardMaterial[] = [];
     for (const name of ["lightbar-red", "lightbar-blue"]) {
       // By the node's name, or the material's (a lens merged with others of its material:
-      // vehicle-lod.ts mergeParts).
+      // merge-parts.ts).
       const node =
         object.getObjectByName(name) ??
         (() => {

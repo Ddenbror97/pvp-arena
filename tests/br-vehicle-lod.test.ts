@@ -7,8 +7,8 @@ import {
   FAR_HYSTERESIS,
   FAR_M,
   farVehicleMaterial,
-  mergeParts,
 } from "@/lib/fps/br/vehicle-lod";
+import { mergeParts } from "@/lib/fps/br/merge-parts";
 
 /**
  * Vehicle draw calls (GPU audit 2026-11-28): a body's parts that share a material are one mesh,
@@ -87,67 +87,6 @@ function car() {
   }
   return { holder, body };
 }
-
-describe("vehicle parts merged by material", () => {
-  it("draws the same triangles in fewer meshes, the wheels left as they are", () => {
-    const { holder, body } = car();
-    const before = triangles(holder);
-    const wheels = holder.children.filter((c) => c.name.startsWith("wheel-"));
-    const merged = mergeParts(body);
-    expect(merged).toEqual({ from: 6, to: 4 });
-    expect(triangles(holder)).toEqual(before);
-    // Nothing of the old tree is left in the body: four meshes, straight under it.
-    // (Several parts: the material's name; one part: its own.)
-    expect(body.children.map((c) => c.name).sort()).toEqual([
-      "lightbar-red-lens",
-      "paint",
-      "seats",
-      "windscreen",
-    ]);
-    expect(holder.children.filter((c) => c.name.startsWith("wheel-"))).toEqual(wheels);
-    // The lens is found by the light bar's lookup (its emptied node is gone).
-    const found: THREE.Material[] = [];
-    body.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.isMesh && (m.material as THREE.Material).name === "lightbar-red")
-        found.push(m.material as THREE.Material);
-    });
-    expect(found).toHaveLength(1);
-  });
-
-  it("keeps a mirrored part facing outward", () => {
-    const { body } = car();
-    mergeParts(body);
-    const paint = body.children.find((c) => c.name === "paint") as THREE.Mesh;
-    const g = paint.geometry;
-    const p = g.attributes["position"]!,
-      n = g.attributes["normal"]!;
-    const a = new THREE.Vector3(),
-      b = new THREE.Vector3(),
-      c = new THREE.Vector3(),
-      face = new THREE.Vector3(),
-      normal = new THREE.Vector3();
-    for (let i = 0; i < g.index!.count; i += 3) {
-      a.fromBufferAttribute(p, g.index!.getX(i));
-      b.fromBufferAttribute(p, g.index!.getX(i + 1));
-      c.fromBufferAttribute(p, g.index!.getX(i + 2));
-      face.crossVectors(b.sub(a), c.sub(a)).normalize();
-      normal.fromBufferAttribute(n, g.index!.getX(i));
-      expect(face.dot(normal)).toBeGreaterThan(0.99);
-    }
-  });
-
-  it("leaves the direct children it is told to keep, and hidden parts", () => {
-    const { holder } = car();
-    const hidden = box(new THREE.MeshStandardMaterial(), [0, 3, 0], "hidden");
-    hidden.visible = false;
-    holder.add(hidden);
-    mergeParts(holder, (c) => c.name.startsWith("wheel-"));
-    expect(holder.getObjectByName("hidden")).toBe(hidden);
-    expect(holder.getObjectByName("wheel-FL-mesh")).toBeDefined();
-    expect(holder.getObjectByName("hood")).toBeUndefined();
-  });
-});
 
 describe("the far model", () => {
   it("is the whole vehicle in one mesh, without the cabin, coloured per vertex", () => {
