@@ -42,6 +42,7 @@ import {
   findMount,
   fitAttachments,
   loadAttachmentParts,
+  removeAttachments,
   type AttachmentMount,
   type AttachmentParts,
 } from "./attachment-fit";
@@ -186,8 +187,7 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
     const mount = mountFor(id);
     if (!mount || key === fitted) return;
     fitted = key;
-    for (const p of fittedParts) p.removeFromParent();
-    fittedParts.length = 0;
+    removeAttachments(fittedParts);
     const r = fitAttachments(mount, id, parts, gun.optic, gun.muzzle);
     fittedParts.push(...r.added);
     opticAim = r.opticAim;
@@ -504,6 +504,7 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       return true;
     },
     dispose() {
+      removeAttachments(fittedParts);
       for (const v of Object.values(views)) v.dispose();
       nadeHands.dispose();
       knife.dispose();

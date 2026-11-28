@@ -254,6 +254,9 @@ function roundedRect(w: number, h: number, top: number, bottom: number, wb = w) 
   return geometry;
 }
 
+/** `userData` key on the two meshes `mountReticle` makes ("lens", "reticle"). */
+const OWNED = "brReticle";
+
 /**
  * Put the reticle on an optic's reticle quad `aim` (a mesh with its quad facing ±z in its own
  * space): a lit reticle plane facing the shooter (+z) over a faint lens filling the sight's
@@ -296,4 +299,22 @@ export function mountReticle(aim: THREE.Mesh, kind: Kind) {
   reticle.renderOrder = 3;
   place(reticle, 0);
   aim.visible = false;
+  // Made for this one fitting: `releaseReticles` lets them go when the sight comes off.
+  lens.userData[OWNED] = "lens";
+  reticle.userData[OWNED] = "reticle";
+}
+
+/**
+ * Release what `mountReticle` made under `root`: the lens's and the reticle's geometries and
+ * the reticle's material (one per fitting). The lens's material and both textures are shared
+ * and stay. Without this every refit of a sighted gun left two geometries and a material on
+ * the GPU until the match ended (two-hour soak, 2026-11-28: 1.5 geometries a minute).
+ */
+export function releaseReticles(root: THREE.Object3D) {
+  root.traverse((o) => {
+    const made = o.userData[OWNED] as string | undefined;
+    if (!made || !(o instanceof THREE.Mesh)) return;
+    o.geometry.dispose();
+    if (made === "reticle") (o.material as THREE.Material).dispose();
+  });
 }
