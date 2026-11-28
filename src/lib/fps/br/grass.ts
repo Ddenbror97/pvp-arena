@@ -33,7 +33,9 @@ import { WORLD_HALF, WORLD_SIZE } from "./world";
  *   reads as grass) and the range's last 18 % fades out, where a clump is a few pixels tall.
  *   The cells there are scattered ahead of the player (24 m plus 1.5 s of the camera's speed:
  *   a car's road is ready long before it gets there), and any missing on the full-density
- *   ground are scattered before the frame is drawn, whatever it costs.
+ *   ground are scattered before the frame is drawn, whatever it costs. A view about to be cut
+ *   to somewhere else (a spectator's change of player) has that ground scattered beforehand, a
+ *   few milliseconds a frame (`prepare`), so the cut itself costs nothing.
  *
  * Cost: one draw call per kind of clump in range (16 kinds), one shared material and atlas;
  * at the standard range about 0.6–1.6 million triangles on open grass (owner: "even if it makes
@@ -61,6 +63,14 @@ export type GrassControls = {
   root: THREE.Object3D;
   /** Per frame, with the terrain's ground colour texture once it has loaded (null before). */
   update(camera: THREE.Camera, ground: THREE.Texture | null, full?: boolean): void;
+  /**
+   * Ahead of a cut of the view to a point far from the camera (a spectator's change of player):
+   * scatters the ground `update` would scatter in the frame the camera arrives there (every
+   * missing cell of the full-density ground, 42–111 ms in one frame, measured 2026-11-28),
+   * at most `ms` of it a call (at least one cell). True once nothing there is missing; called
+   * each frame until then, with the point as it is now. Nothing drawn changes before the cut.
+   */
+  prepare(x: number, y: number, z: number, ms: number): boolean;
   /** Drawing range (m): 0 turns the grass off. */
   setRange(m: number): void;
   stats(): {
@@ -134,6 +144,11 @@ const LOOKAHEAD_S = 1.5;
 const REBUILD_M = 4;
 const REBUILD_S = 0.2;
 const REBUILD_MAX = 10;
+/**
+ * `prepare` scatters this much further out (m) than the ground the arriving frame must have: the
+ * watched player moves on while it runs (two cells; a car at 30 m/s for half a second).
+ */
+const PREPARE_MARGIN = 16;
 /** Far cells scattered late join the buffers at most this often (ms). */
 const LATE_MS = 250;
 /** The refinement steps (share of clumps a cell holds). */
@@ -658,6 +673,18 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
         const near = w.d - GRASS.cell * 0.71;
         const must = near <= nearAll + REBUILD_MAX;
         if (!full && !must && (rebuilding || (made > 0 && performance.now() > until))) break;
+        if (!w.cell) {
+          // Scattered since this set was made (`prepare`, for a cut to somewhere nearby): taken
+          // into the buffers as one scattered here would be.
+          const ready = cells.get(key(w.cx, w.cz));
+          if (ready) {
+            w.cell = ready;
+            if (near <= r) {
+              if (must) dirty = true;
+              else late = true;
+            }
+          }
+        }
         const had = w.cell?.upTo ?? 0;
         if (had >= w.upTo) continue;
         // Only what the cell lacks: a refinement adds the clumps numbered above what it has.
@@ -682,6 +709,38 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
         rebuiltAt = at;
         rebuild();
       }
+    },
+    prepare(x, y, z, ms) {
+      const r = uniforms.uRange.value;
+      // Off, or a view from the air (update draws none there).
+      if (r <= 0 || y - world.hf.heightAt(x, z) > r) return true;
+      // What the arriving frame scatters whatever it costs (`must` in update), and a margin.
+      const reach = uniforms.uNear.value + REBUILD_MAX + PREPARE_MARGIN;
+      const cx = Math.floor(x / GRASS.cell),
+        cz = Math.floor(z / GRASS.cell);
+      const n = Math.ceil(reach / GRASS.cell) + 1;
+      const until = performance.now() + ms;
+      let made = 0;
+      // Square rings outward: the nearest ground first, as update has it.
+      for (let ring = 0; ring <= n; ring++)
+        for (let j = -ring; j <= ring; j++) {
+          const edge = j === -ring || j === ring;
+          for (let i = -ring; i <= ring; i += edge ? 1 : 2 * ring || 1) {
+            const d = flat((cx + i + 0.5) * GRASS.cell - x, (cz + j + 0.5) * GRASS.cell - z);
+            if (d - GRASS.cell * 0.71 > reach) continue;
+            const k = key(cx + i, cz + j);
+            let cell = cells.get(k);
+            const had = cell?.upTo ?? 0;
+            // (Every clump: this ground is within the full-density distance once there.)
+            if (had >= 1) continue;
+            if (made > 0 && performance.now() > until) return false;
+            if (!cell) cells.set(k, (cell = { cx: cx + i, cz: cz + j, upTo: 0, parts: [] }));
+            addToCell(cell, scatter.cell(cx + i, cz + j, 1, had));
+            cell.upTo = 1;
+            made++;
+          }
+        }
+      return true;
     },
     setRange(m) {
       uniforms.uRange.value = Math.max(0, m);

@@ -391,6 +391,105 @@ describe("ground grass drawn", () => {
     expect(most).toBeGreaterThan(256 * 1.4);
     grass.dispose();
   }, 600_000);
+
+  it("is scattered ahead of a cut of the view, a little a frame, and the cut then scatters nothing", () => {
+    // A spectator's change of player puts the camera down somewhere else: every missing cell of
+    // the full-density ground was scattered in that one frame (42–111 ms, 2026-11-28).
+    const make = () =>
+      createGrass(
+        { hf, cover, meta, supportAt: (x, z, r, y) => island.solid.supportAt(x, z, r, y) },
+        kit,
+        GRASS_RANGE.standard,
+      );
+    const [x0, z0] = meadow();
+    // (Far enough that nothing round the first place reaches the second.)
+    const [x1, z1] = [x0 + 30, z0 + 600];
+    const camera = new THREE.PerspectiveCamera(75, 16 / 9, 0.1, 5000);
+    const place = (x: number, z: number) => {
+      camera.position.set(x, hf.heightAt(x, z) + 1.6, z);
+      camera.lookAt(x + 10, hf.heightAt(x, z) + 1.2, z);
+      camera.updateMatrixWorld();
+    };
+    const drawn = (grass: ReturnType<typeof make>) =>
+      (grass.root.children as THREE.Mesh[])
+        .map((m) => (m.geometry as THREE.InstancedBufferGeometry).instanceCount)
+        .join();
+    /** The clumps drawn on the full-density ground round the camera. */
+    const near = grassNear(GRASS_RANGE.standard) - 6;
+    const drawnNear = (grass: ReturnType<typeof make>) => {
+      const out: string[] = [];
+      for (const m of grass.root.children as THREE.Mesh[]) {
+        const g = m.geometry as THREE.InstancedBufferGeometry;
+        const pose = g.getAttribute("iPose") as THREE.InstancedBufferAttribute;
+        for (let i = 0; i < g.instanceCount; i++)
+          if (Math.hypot(pose.getX(i) - camera.position.x, pose.getZ(i) - camera.position.z) < near)
+            out.push(`${m.name}:${pose.getX(i).toFixed(2)},${pose.getZ(i).toFixed(2)}`);
+      }
+      return out.sort();
+    };
+
+    // As it was: the cut's own frame scatters the ground there.
+    const cold = make();
+    place(x0, z0);
+    cold.update(camera, null);
+    const coldBefore = cold.stats().cells;
+    place(x1, z1);
+    cold.update(camera, null);
+    const scatteredOnCut = cold.stats().cells - coldBefore;
+    expect(scatteredOnCut).toBeGreaterThan(300);
+    const want = drawnNear(cold);
+    expect(want.length).toBeGreaterThan(1000);
+    cold.dispose();
+
+    const grass = make();
+    place(x0, z0);
+    // (All of the first place, so that the view left standing has nothing of its own to add.)
+    grass.update(camera, null, true);
+    const before = {
+      cells: grass.stats().cells,
+      rebuilds: grass.stats().rebuilds,
+      drawn: drawn(grass),
+    };
+    // No time to spend: one cell a call, never none (it always ends).
+    const y1 = hf.heightAt(x1, z1) + 1.6;
+    let calls = 0,
+      last = before.cells;
+    while (!grass.prepare(x1, y1, z1, 0)) {
+      const now = grass.stats().cells;
+      expect(now).toBeGreaterThan(last);
+      last = now;
+      // The view as it is goes on being drawn meanwhile, unchanged.
+      if (++calls % 50 === 0) grass.update(camera, null);
+      expect(calls).toBeLessThan(5000);
+    }
+    expect(calls).toBeGreaterThan(300);
+    expect(grass.stats().rebuilds).toBe(before.rebuilds);
+    expect(drawn(grass)).toBe(before.drawn);
+    // Ready: asked again, nothing more is made.
+    const ready = grass.stats().cells;
+    expect(grass.prepare(x1, y1, z1, 0)).toBe(true);
+    expect(grass.stats().cells).toBe(ready);
+    // The cut: nothing left to scatter in its frame, and the same grass drawn as without.
+    place(x1, z1);
+    grass.update(camera, null);
+    expect(grass.stats().cells).toBe(ready);
+    expect(drawnNear(grass)).toEqual(want);
+    // The watched player has moved on a little by the cut (a car, half a second): still nothing.
+    const moved = make();
+    place(x0, z0);
+    moved.update(camera, null);
+    while (!moved.prepare(x1, y1, z1, 50));
+    const movedReady = moved.stats().cells;
+    place(x1 + 12, z1 + 8);
+    moved.update(camera, null);
+    expect(moved.stats().cells).toBe(movedReady);
+    moved.dispose();
+    // A view from the air draws no grass: nothing to prepare.
+    const air = grass.stats().cells;
+    expect(grass.prepare(x0 + 2000, hf.heightAt(x0 + 2000, z0) + 400, z0, 0)).toBe(true);
+    expect(grass.stats().cells).toBe(air);
+    grass.dispose();
+  }, 600_000);
 });
 /** A meadow spot (open grass 60 m each way), on the island. */
 function meadow(): [number, number] {
