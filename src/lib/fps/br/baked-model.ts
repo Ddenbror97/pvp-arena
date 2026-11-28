@@ -83,16 +83,24 @@ const BEHIND_GLASS = 0.02;
 const FAR_ALPHA_MIN = 0.08;
 /** A triangle at least this opaque is solid; in between it is glass over the dark cabin. */
 const FAR_ALPHA_SOLID = 0.85;
+/** A triangle is cut into at most this many along an edge (`maxEdge`). */
+const MAX_CUTS = 8;
+
 /**
  * A model as one geometry, in `template`'s own frame, for `bakedMaterial`: position, normal,
  * and per vertex the colour (`color`, the material's times its texture's there), metalness and
  * roughness (`brMR`) and glow (`brEmissive`). Left out: materials whose name matches `skip`,
  * and what a transparent picture leaves empty. Glass is solid, over the dark behind it.
+ *
+ * `maxEdge` (m; 0: off): a textured triangle wider than this (the side of a square of its area
+ * times two) is cut into smaller ones first, so the colour is read every `maxEdge` across it and
+ * not only at its corners (a box with a picture on it has its corners in the picture's margin).
  */
 export function bakeGeometry(
   template: THREE.Object3D,
   sample: TextureSampler | null = canvasSampler(),
   skip: RegExp | null = null,
+  maxEdge = 0,
 ): THREE.BufferGeometry {
   template.updateWorldMatrix(true, true);
   const inverse = new THREE.Matrix4().copy(template.matrixWorld).invert();
@@ -104,6 +112,8 @@ export function bakeGeometry(
     index: number[] = [];
   const texel: [number, number, number, number] = [1, 1, 1, 1];
   const tint = new THREE.Color();
+  const p = new THREE.Vector3(),
+    q = new THREE.Vector3();
   template.traverseVisible((o) => {
     if (!mergeable(o)) return;
     const material = o.material as THREE.MeshStandardMaterial;
@@ -130,18 +140,26 @@ export function bakeGeometry(
       : null;
     const colSize = own ? g.attributes["color"]!.itemSize : 0;
     const standard = material.isMeshStandardMaterial === true;
+    // An unlit material shows its colour whatever the light: all of it is glow.
+    const unlit = (material as unknown as THREE.MeshBasicMaterial).isMeshBasicMaterial === true;
     const see = material.transparent || material.alphaTest > 0;
-    const base = position.length / 3;
-    const alpha = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      _v.fromArray(pos, i * 3).applyMatrix4(_m);
-      position.push(_v.x, _v.y, _v.z);
-      _v.fromArray(nrm, i * 3)
-        .applyMatrix3(_n)
-        .normalize();
-      normal.push(_v.x, _v.y, _v.z);
-      const u = uvs ? uvs[i * 2]! : 0,
-        v = uvs ? uvs[i * 2 + 1]! : 0;
+    const floor = material.alphaTest > 0 ? material.alphaTest : FAR_ALPHA_MIN;
+    /** One vertex out (model-frame place and normal, its uv and own colour); its opacity. */
+    const emit = (
+      x: number,
+      y: number,
+      z: number,
+      nx: number,
+      ny: number,
+      nz: number,
+      u: number,
+      v: number,
+      cr: number,
+      cg: number,
+      cb: number,
+    ) => {
+      position.push(x, y, z);
+      normal.push(nx, ny, nz);
       tint.copy(material.color ?? tint.setRGB(1, 1, 1));
       let a = material.opacity;
       if (material.map && sample?.(material.map, u, v, texel)) {
@@ -151,21 +169,16 @@ export function bakeGeometry(
         tint.b *= srgb ? toLinear(texel[2]) : texel[2];
         if (see) a *= texel[3];
       }
-      if (cols) {
-        tint.r *= cols[i * colSize]!;
-        tint.g *= cols[i * colSize + 1]!;
-        tint.b *= cols[i * colSize + 2]!;
-      }
+      tint.r *= cr;
+      tint.g *= cg;
+      tint.b *= cb;
       if (!see) a = 1;
-      alpha[i] = a;
       if (a < FAR_ALPHA_SOLID) {
         // Glass: its own colour over the dark behind it.
         tint.r = tint.r * a + BEHIND_GLASS * (1 - a);
         tint.g = tint.g * a + BEHIND_GLASS * (1 - a);
         tint.b = tint.b * a + BEHIND_GLASS * (1 - a);
       }
-      // An unlit material shows its colour whatever the light: all of it is glow.
-      const unlit = (material as unknown as THREE.MeshBasicMaterial).isMeshBasicMaterial === true;
       if (unlit) color.push(0, 0, 0);
       else color.push(tint.r, tint.g, tint.b);
       let metal = standard ? material.metalness : 0,
@@ -190,15 +203,115 @@ export function bakeGeometry(
         emissive.push(er, eg, eb);
       } else if (unlit) emissive.push(tint.r, tint.g, tint.b);
       else emissive.push(0, 0, 0);
+      return a;
+    };
+    // Every vertex in the model's frame.
+    const place = new Float32Array(count * 3),
+      facing = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      _v.fromArray(pos, i * 3)
+        .applyMatrix4(_m)
+        .toArray(place, i * 3);
+      _v.fromArray(nrm, i * 3)
+        .applyMatrix3(_n)
+        .normalize()
+        .toArray(facing, i * 3);
     }
     const tri = corners(g);
-    const floor = material.alphaTest > 0 ? material.alphaTest : FAR_ALPHA_MIN;
+    const cut = maxEdge > 0 && !!uvs && !!(material.map || material.emissiveMap);
+    if (!cut) {
+      const base = position.length / 3;
+      const alpha = new Float32Array(count);
+      for (let i = 0; i < count; i++)
+        alpha[i] = emit(
+          place[i * 3]!,
+          place[i * 3 + 1]!,
+          place[i * 3 + 2]!,
+          facing[i * 3]!,
+          facing[i * 3 + 1]!,
+          facing[i * 3 + 2]!,
+          uvs ? uvs[i * 2]! : 0,
+          uvs ? uvs[i * 2 + 1]! : 0,
+          cols ? cols[i * colSize]! : 1,
+          cols ? cols[i * colSize + 1]! : 1,
+          cols ? cols[i * colSize + 2]! : 1,
+        );
+      for (let i = 0; i < tri.length; i += 3) {
+        const a = tri[i]!,
+          b = tri[i + (mirrored ? 2 : 1)]!,
+          c = tri[i + (mirrored ? 1 : 2)]!;
+        if (see && (alpha[a]! + alpha[b]! + alpha[c]!) / 3 < floor) continue;
+        index.push(base + a, base + b, base + c);
+      }
+      return;
+    }
+    // Cut: each triangle as an n × n grid of smaller ones, a vertex at every grid point.
+    const at = (
+      array: ArrayLike<number>,
+      size: number,
+      a: number,
+      b: number,
+      c: number,
+      k: number,
+      wa: number,
+      wb: number,
+      wc: number,
+    ) => array[a * size + k]! * wa + array[b * size + k]! * wb + array[c * size + k]! * wc;
     for (let i = 0; i < tri.length; i += 3) {
       const a = tri[i]!,
         b = tri[i + (mirrored ? 2 : 1)]!,
         c = tri[i + (mirrored ? 1 : 2)]!;
-      if (see && (alpha[a]! + alpha[b]! + alpha[c]!) / 3 < floor) continue;
-      index.push(base + a, base + b, base + c);
+      // By the triangle's area, not its longest edge: a long thin one (a barrel's) is not cut
+      // into a grid across its width.
+      p.fromArray(place, b * 3).sub(q.fromArray(place, a * 3));
+      q.fromArray(place, c * 3).sub(_v.fromArray(place, a * 3));
+      const across = Math.sqrt(p.cross(q).length());
+      const n = Math.min(MAX_CUTS, Math.max(1, Math.ceil(across / maxEdge)));
+      const base = position.length / 3;
+      const alpha: number[] = [];
+      // Row r has n − r + 1 points; point (r, s) weighs corner a by (n − r − s) / n, b by s / n,
+      // c by r / n.
+      const rowStart: number[] = [];
+      for (let r = 0; r <= n; r++) {
+        rowStart.push(alpha.length);
+        for (let s2 = 0; s2 <= n - r; s2++) {
+          const wc = r / n,
+            wb = s2 / n,
+            wa = 1 - wb - wc;
+          _v.set(
+            at(facing, 3, a, b, c, 0, wa, wb, wc),
+            at(facing, 3, a, b, c, 1, wa, wb, wc),
+            at(facing, 3, a, b, c, 2, wa, wb, wc),
+          ).normalize();
+          alpha.push(
+            emit(
+              at(place, 3, a, b, c, 0, wa, wb, wc),
+              at(place, 3, a, b, c, 1, wa, wb, wc),
+              at(place, 3, a, b, c, 2, wa, wb, wc),
+              _v.x,
+              _v.y,
+              _v.z,
+              at(uvs!, 2, a, b, c, 0, wa, wb, wc),
+              at(uvs!, 2, a, b, c, 1, wa, wb, wc),
+              cols ? at(cols, colSize, a, b, c, 0, wa, wb, wc) : 1,
+              cols ? at(cols, colSize, a, b, c, 1, wa, wb, wc) : 1,
+              cols ? at(cols, colSize, a, b, c, 2, wa, wb, wc) : 1,
+            ),
+          );
+        }
+      }
+      const push = (i0: number, i1: number, i2: number) => {
+        if (see && (alpha[i0]! + alpha[i1]! + alpha[i2]!) / 3 < floor) return;
+        index.push(base + i0, base + i1, base + i2);
+      };
+      for (let r = 0; r < n; r++)
+        for (let s2 = 0; s2 < n - r; s2++) {
+          const i0 = rowStart[r]! + s2,
+            i1 = i0 + 1,
+            i2 = rowStart[r + 1]! + s2;
+          push(i0, i1, i2);
+          if (s2 < n - r - 1) push(i1, i2 + 1, i2);
+        }
     }
   });
   const geometry = new THREE.BufferGeometry();

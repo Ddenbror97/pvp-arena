@@ -41,6 +41,11 @@ export const LOOT_NEAR_M = 30;
 export const LOOT_NEAR_HYSTERESIS = 0.85;
 /** The loot is laid out again when the eye has moved this far (m). */
 const LOOT_RELAY_M = 4;
+/**
+ * A far copy's colour is read from its textures this often across a face (m): a pixel at
+ * LOOT_NEAR_M at 1080p (where a medkit's cross is 3 px wide).
+ */
+const FAR_TEXEL_M = 0.04;
 /** Items the far batch has room for (a loot-dense block within 70 m is a few hundred). */
 const FAR_CAPACITY = 2048;
 
@@ -456,7 +461,8 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
   let farItems = new Set<number>();
   function buildFar() {
     const baked: Array<[string, THREE.BufferGeometry]> = [];
-    for (const [id, kind] of kinds) baked.push([id, bakeGeometry(kindObject(kind))]);
+    for (const [id, kind] of kinds)
+      baked.push([id, bakeGeometry(kindObject(kind), undefined, null, FAR_TEXEL_M)]);
     for (const [id, template] of Object.entries(templates)) {
       // As it lies without a suppressor (the M4's is fitted per gun; at this distance it is
       // not told apart).
@@ -464,7 +470,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       const shown = suppressor?.visible;
       if (suppressor) suppressor.visible = false;
       template.visible = true;
-      baked.push([`gun:${id}`, bakeGeometry(template)]);
+      baked.push([`gun:${id}`, bakeGeometry(template, undefined, null, FAR_TEXEL_M)]);
       template.visible = false;
       if (suppressor) suppressor.visible = shown!;
     }
@@ -478,9 +484,10 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
     if (usable.length) {
       const batch = new THREE.BatchedMesh(FAR_CAPACITY, vertices, indices, farMaterial);
       batch.name = "loot-far";
-      // (Loot is all round the player, and its order does not matter: opaque.)
+      // Loot is all round the player: the batch is always drawn, each item in it only when in
+      // view; their order does not matter (opaque).
       batch.frustumCulled = false;
-      batch.perObjectFrustumCulled = false;
+      batch.perObjectFrustumCulled = true;
       batch.sortObjects = false;
       for (const [id, g] of usable) farGeometry.set(id, batch.addGeometry(g));
       const first = farGeometry.values().next().value!;

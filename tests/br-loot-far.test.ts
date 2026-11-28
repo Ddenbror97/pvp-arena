@@ -39,3 +39,37 @@ describe("a baked copy of an item", () => {
     expect(glow.getX(4) + glow.getY(4) + glow.getZ(4)).toBe(0);
   });
 });
+
+describe("a baked copy of a textured item", () => {
+  it("reads the picture across a face, not only at its corners", () => {
+    // A 30 cm face whose picture is white with a red middle (the medkit's cross).
+    const material = new THREE.MeshStandardMaterial();
+    material.map = new THREE.Texture();
+    const holder = new THREE.Group();
+    holder.add(new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), material));
+    const picture = (_t: THREE.Texture, u: number, v: number, out: number[]) => {
+      const middle = Math.abs(u - 0.5) < 0.2 && Math.abs(v - 0.5) < 0.2;
+      out[0] = 1;
+      out[1] = out[2] = middle ? 0 : 1;
+      out[3] = 1;
+      return true;
+    };
+    const red = (g: THREE.BufferGeometry) => {
+      const c = g.attributes["color"]!;
+      let n = 0;
+      for (let i = 0; i < c.count; i++) if (c.getY(i) < 0.5) n++;
+      return n;
+    };
+    const corners = bakeGeometry(holder, picture as never);
+    expect(corners.index!.count / 3).toBe(2);
+    expect(red(corners)).toBe(0);
+    const cut = bakeGeometry(holder, picture as never, null, 0.03);
+    // Each of the two triangles as an 8 × 8 grid (the most a triangle is cut).
+    expect(cut.index!.count / 3).toBe(2 * 64);
+    expect(red(cut)).toBeGreaterThan(10);
+    // The same face: nothing sticks out of it.
+    cut.computeBoundingBox();
+    expect(cut.boundingBox!.max.x).toBeCloseTo(0.15, 5);
+    expect(cut.boundingBox!.min.y).toBeCloseTo(-0.15, 5);
+  });
+});
