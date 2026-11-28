@@ -5246,6 +5246,8 @@ export function createBrArena(
     renderer.getDrawingBufferSize(drawSize);
     setGroundFootprint(camera, drawSize.x, drawSize.y);
     const { selectMs } = island.update(camera);
+    // Vehicles: the full model near, the far model beyond, for the camera as it is now.
+    vehiclesFx?.present(camera, car?.id ?? -1, BASE_FOV);
     island.warm(renderer);
     updateSceneRoots(scene, island.root);
     gunBatch.update();
