@@ -116,13 +116,13 @@ When the ramp supports Base, double-check the destination address is your wallet
 | --- | --- | --- |
 | Card issuer | Daily purchase cap, fraud holds | Buy fails even if the ramp is honest |
 | Ramp or exchange | First-week KYC limits | You cannot buy $5,000 on day one |
-| Casino | Daily withdrawal and reviews | PVPspinArena: $250 per day out; over $25 reviewed |
+| Casino | Withdrawal reviews | PVPspinArena: no daily cap; a review once a day's withdrawals pass $250 |
 
-A large card buy does not create a large instant cash-out. Plan the exit before you load in. On this site, payouts are USDC on Base after signing and confirmation checks.
+A large card buy does not create a large instant cash-out. Plan the exit before you load in. On this site, payouts are Bitcoin, or USDC or ETH on Base, after signing and confirmation checks.
 
 If a ramp offers a huge first-purchase bonus, read the token you actually receive. Promotional coins are not USDC.
 
-Casino-side limits still apply after a clean buy. A $400 card purchase does not raise the $250 daily withdrawal cap. You can be fully funded and still wait a day to cash out. That is another reason not to stack card reloads because a session is going poorly.
+Casino-side checks still apply after a clean buy. A $400 card purchase does not change the withdrawal rules: past $250 in a day, a payout waits for a review, so a large cash-out can take longer than a small one. That is another reason not to stack card reloads because a session is going poorly.
 
 This stack is part of [crypto payments](/guides/topics/crypto-payments): the card is only how fiat entered the system.`,
     },

@@ -120,7 +120,7 @@ Fast rounds and easy deposits can make it easy to spend more than you planned. D
 
 1. **Which networks and coins are supported?** Make sure your wallet can send on that exact network.
 2. **How are deposits credited?** How many confirmations are required, and is there a minimum?
-3. **What are the withdrawal rules?** Look for daily limits, review thresholds and fees. PVPspinArena applies a $250 daily withdrawal limit, and withdrawals over $25 wait for a manual review.
+3. **What are the withdrawal rules?** Look for daily limits, review thresholds and fees. PVPspinArena has no daily withdrawal limit; once your withdrawals pass $250 in a day, the payout waits for a manual review.
 4. **Can I verify game results?** Look for a published fairness method and a tool that lets you check a completed game.
 5. **What fees apply?** In player-vs-player games, the fee is how the site earns money. It should be shown before you enter.
 6. **What responsible gambling tools exist?** Look for limits, cool-offs and self-exclusion.
@@ -179,5 +179,5 @@ Later you request a $5.00 withdrawal. The amount is held on your balance while t
     "crypto-casino-vs-traditional-casino",
     "crypto-casino-reddit-advice",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
 };

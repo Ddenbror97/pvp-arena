@@ -139,7 +139,7 @@ What the site needs:
 - Later deposits from that same address on Base.
 - Withdrawals you request on the site, sent on-chain after checks, not pushed through Wallet Connect automatically.
 
-Daily withdrawals cap at $250. Amounts over $25 wait for review. Those rules do not change because you paired with a phone.
+There is no daily cap; once a day's withdrawals pass $250, the payout waits for review. Those rules do not change because you paired with a phone.
 
 If your mobile wallet is on the wrong network when you send, the session will still look “connected.” Connection is not a network guarantee. Switch the wallet to Base before the USDC transfer.
 
@@ -215,6 +215,6 @@ These checks belong with the rest of [crypto payments](/guides/topics/crypto-pay
     "seed-phrase",
     "metamask-login-help",
   ],
-  updated: "2026-10-20",
+  updated: "2026-11-29",
   howTo: true,
 };

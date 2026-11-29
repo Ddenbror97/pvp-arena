@@ -17,7 +17,7 @@ export const guide: Guide = {
     "USDC exists on many networks. You must send on the network the casino supports.",
     "PVPspinArena accepts on-chain Bitcoin, and USDC and ETH on the Base network, and shows balances in US dollars.",
     "Deposits are credited after confirmations, once two independent blockchain data providers agree.",
-    "Withdrawals on PVPspinArena have a $250 daily limit; requests over $25 wait for review.",
+    "PVPspinArena has no daily withdrawal limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   sections: [
     {
@@ -68,7 +68,7 @@ In practice, a deposit typically appears within a minute or two of confirming. A
       body: `Withdrawals are where honest sites differ most from marketing claims. A careful withdrawal process protects your money as much as the site's.
 
 1. **Request.** You choose an amount. It is sent to the wallet you linked. The amount is placed on hold on your balance, so it can't be spent twice.
-2. **Checks.** PVPspinArena applies a $250 daily withdrawal limit, and requests over $25 wait for a manual review.
+2. **Checks.** PVPspinArena has no daily withdrawal limit. Once your withdrawals pass $250 in a day, the payout waits for a manual review.
 3. **Signing and sending.** The payout wallet signs a USDC transfer on Base and broadcasts it. The signed transaction is stored before it is sent, so a restart can never create a second payout.
 4. **Finality.** The withdrawal is only marked as finished when the transaction is in a block considered safe from reversal and both blockchain data providers agree on the result.
 5. **Settlement.** The hold is released into a completed payout in the ledger.
@@ -100,12 +100,12 @@ You connect MetaMask on your PVPspinArena profile and sign the verification mess
 
 From MetaMask you send the 20 USDC on Base with the wallet-page send button. You pay a network fee of a few cents in ETH. Within about a minute of confirmation, $20.00 appears in the header and a notice says the deposit was added.
 
-You open [Coinflip](/coinflip), create a $2.00 game and pick a side. When someone joins, the result is decided by the committed seed. Later you withdraw $15.00 to MetaMask. Because it is under $25, it goes out without manual review, and it is marked as finished once the block is safe and both providers agree.`,
+You open [Coinflip](/coinflip), create a $2.00 game and pick a side. When someone joins, the result is decided by the committed seed. Later you withdraw $15.00 to MetaMask. Because it is your only withdrawal that day and under $250, it goes out without manual review, and it is marked as finished once the block is safe and both providers agree.`,
     },
     {
       id: "security",
       title: "Keeping your USDC safe",
-      body: "Stablecoins remove price swings, but they don't remove the everyday risks of holding crypto. A few habits cover most of them.\n\n- **Never share your recovery phrase.** No casino, support agent or wallet provider will ever need it. Anyone asking for it is trying to steal your funds.\n- **Use a dedicated gaming wallet.** Keep most of your savings in a separate wallet, and move only what you plan to play with into the wallet you verify on the casino.\n- **Check addresses carefully.** Copy and paste rather than typing, and compare the first and last few characters before sending. Malware that swaps copied addresses exists.\n- **Beware of fake sites.** Bookmark the real site and avoid clicking deposit links in messages or ads.\n- **Review token approvals.** Some sites ask you to approve a contract to spend your tokens. PVPspinArena doesn't: you send USDC directly with a normal transfer, and wallet verification is a message signature that can't move funds.\n\n### What the site should protect\n\nOn the site's side, look for signs that custody is taken seriously. PVPspinArena keeps its deposit wallet and payout wallet separate, applies daily withdrawal limits, and blocks the site's own wallets from ever being linked to a player account. All balances live in a double-entry ledger in which every transaction balances, and regular reconciliation checks compare balances with their full history.\n\n### When to contact support\n\nIf a deposit hasn't appeared after several minutes, find the transaction hash in your wallet and check it on a Base block explorer such as BaseScan. If it shows as successful on Base and was sent from your verified wallet, contact support with the hash. If it was sent on another network, explain which one; it won't be detected automatically.",
+      body: "Stablecoins remove price swings, but they don't remove the everyday risks of holding crypto. A few habits cover most of them.\n\n- **Never share your recovery phrase.** No casino, support agent or wallet provider will ever need it. Anyone asking for it is trying to steal your funds.\n- **Use a dedicated gaming wallet.** Keep most of your savings in a separate wallet, and move only what you plan to play with into the wallet you verify on the casino.\n- **Check addresses carefully.** Copy and paste rather than typing, and compare the first and last few characters before sending. Malware that swaps copied addresses exists.\n- **Beware of fake sites.** Bookmark the real site and avoid clicking deposit links in messages or ads.\n- **Review token approvals.** Some sites ask you to approve a contract to spend your tokens. PVPspinArena doesn't: you send USDC directly with a normal transfer, and wallet verification is a message signature that can't move funds.\n\n### What the site should protect\n\nOn the site's side, look for signs that custody is taken seriously. PVPspinArena keeps its deposit wallet and payout wallet separate, reviews payouts once a day's withdrawals pass $250, and blocks the site's own wallets from ever being linked to a player account. All balances live in a double-entry ledger in which every transaction balances, and regular reconciliation checks compare balances with their full history.\n\n### When to contact support\n\nIf a deposit hasn't appeared after several minutes, find the transaction hash in your wallet and check it on a Base block explorer such as BaseScan. If it shows as successful on Base and was sent from your verified wallet, contact support with the hash. If it was sent on another network, explain which one; it won't be detected automatically.",
     },
     {
       id: "usdt",
@@ -144,7 +144,7 @@ A dollar balance can still be a different contract. [Stablecoin casinos](/guides
     },
     {
       q: "Are USDC casino withdrawals instant?",
-      a: "No honest site can promise that. Withdrawals are checked, signed and sent, then confirmed on-chain. On PVPspinArena, amounts over $25 also wait for a manual review.",
+      a: "No honest site can promise that. Withdrawals are checked, signed and sent, then confirmed on-chain. On PVPspinArena, once a day's withdrawals pass $250, the payout also waits for a manual review.",
     },
     {
       q: "Is my balance in USDC or dollars?",
@@ -157,6 +157,6 @@ A dollar balance can still be a different contract. [Stablecoin casinos](/guides
     { label: "BaseScan — Base block explorer", url: "https://basescan.org/" },
   ],
   related: ["what-is-usdc", "what-is-a-stablecoin", "stablecoin-casino", "usdc-vs-usdt-gambling"],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
   howTo: true,
 };

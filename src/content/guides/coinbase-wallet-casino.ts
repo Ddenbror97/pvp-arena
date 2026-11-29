@@ -142,7 +142,7 @@ If you lose the device, restore Coinbase Wallet from the paper phrase on a new p
 3. In Coinbase Wallet, confirm 30 USDC arrived on Base, not on Ethereum.
 4. On PVPspinArena, verify that same Coinbase Wallet address by signing the message.
 5. Send 25 USDC on Base to the site deposit address. Keep a few USDC and some ETH for later gas.
-6. When $25.00 shows in the header, you can enter a PvP game. Later withdrawals go back to an address you specify, with a $250 daily cap and review above $25.
+6. When $25.00 shows in the header, you can enter a PvP game. Later withdrawals go back to an address you specify, reviewed before sending once a day's withdrawals pass $250.
 
 If step 2 used Ethereum by accident, do not send that USDC to the site. Move it to Base first with a supported withdrawal or a careful bridge, then test again.`,
     },
@@ -195,5 +195,5 @@ When you are ready to play, open PvP [six-max poker](/poker), [Jackpot](/jackpot
     "self-custody-wallet",
     "cold-wallet-vs-hot-wallet",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

@@ -115,7 +115,7 @@ After a successful swap, wait for the wallet balance to update before you copy t
 
 Official Circle USDC on Base is the token the site expects. Bridged lookalikes can show as USDC in a wallet and still fail a naive mental check. Confirm the contract on an explorer.
 
-After the wallet is funded, verify on the site and send from that address. Daily withdrawals later are capped at $250, with review over $25. Swapping more than you can lose is still a budget problem, not a DEX problem.
+After the wallet is funded, verify on the site and send from that address. Later withdrawals are reviewed once a day's total passes $250. Swapping more than you can lose is still a budget problem, not a DEX problem.
 
 This whole path lives under [crypto payments](/guides/topics/crypto-payments). The casino does not care how you obtained USDC as long as the token, chain and sender are correct. It also will not reimburse slippage.
 

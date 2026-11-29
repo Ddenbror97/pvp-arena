@@ -149,7 +149,7 @@ For your first deposit, send a small amount and wait until it is credited before
 
 ### Limits and reviews
 
-Many sites have withdrawal limits and manual reviews for larger amounts. On PVPspinArena there is a daily limit, and larger requests wait for review before being sent.
+Many sites have withdrawal limits and manual reviews for larger amounts. PVPspinArena has no daily limit; once your withdrawals pass $250 in a day, the payout is reviewed before it is sent.
 
 ### If tokens do not show
 

@@ -52,7 +52,7 @@ export const guide: Guide = {
     {
       id: "worked-example",
       title: "Worked example: $50 toward a first Coinflip",
-      body: "You bought $60 of USDC on Coinbase and want $50 available to deposit.\n\n1. MetaMask account 2 is your gaming account. Base is added. You note address 0xAB12…90CD.\n2. Coinbase send: 2 USDC, network Base, destination 0xAB12…90CD. Fee is shown as a flat or percent amount.\n3. Twenty minutes later BaseScan shows success. MetaMask on Base shows 2 USDC after you add the token.\n4. Coinbase send: 53 USDC, same network, same address, so you still have a little USDC left on Coinbase for a later test.\n5. You buy or withdraw $2 of ETH on Base to the same address for gas.\n6. You verify 0xAB12…90CD on PVPspinArena and deposit 50 USDC. $50.00 credits after confirmations.\n7. You open a $2 [Coinflip](/coinflip) only with money you can lose. A later withdrawal back to MetaMask is a site payout on Base, limited to $250 per day, with review over $25.\n\nIf step 3 had shown Ethereum, you would stop and not repeat the 53 USDC send.\n\nAfter the site credits $50, you can play [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), or [six-max poker](/poker) with money you can lose. A later cash-out is a site payout on Base, not a Coinbase reversal. Daily withdrawals cap at $250. Amounts over $25 wait for review. Coinbase is out of that story once the coins left the exchange.",
+      body: "You bought $60 of USDC on Coinbase and want $50 available to deposit.\n\n1. MetaMask account 2 is your gaming account. Base is added. You note address 0xAB12…90CD.\n2. Coinbase send: 2 USDC, network Base, destination 0xAB12…90CD. Fee is shown as a flat or percent amount.\n3. Twenty minutes later BaseScan shows success. MetaMask on Base shows 2 USDC after you add the token.\n4. Coinbase send: 53 USDC, same network, same address, so you still have a little USDC left on Coinbase for a later test.\n5. You buy or withdraw $2 of ETH on Base to the same address for gas.\n6. You verify 0xAB12…90CD on PVPspinArena and deposit 50 USDC. $50.00 credits after confirmations.\n7. You open a $2 [Coinflip](/coinflip) only with money you can lose. A later withdrawal back to MetaMask is a site payout on Base, reviewed before sending once a day's withdrawals pass $250.\n\nIf step 3 had shown Ethereum, you would stop and not repeat the 53 USDC send.\n\nAfter the site credits $50, you can play [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), or [six-max poker](/poker) with money you can lose. A later cash-out is a site payout on Base, not a Coinbase reversal. There is no daily cap; once a day's withdrawals pass $250, the payout waits for review. Coinbase is out of that story once the coins left the exchange.",
     },
     {
       id: "summary",
@@ -103,6 +103,6 @@ export const guide: Guide = {
     "how-to-buy-usdc",
     "how-to-withdraw-from-metamask",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   howTo: true,
 };

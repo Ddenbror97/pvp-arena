@@ -52,7 +52,7 @@ export const guide: Guide = {
     {
       id: "this-site",
       title: "How this site fits — and what it does not claim",
-      body: "PVPspinArena shows the PvP fee on the pot. Jackpot and Coinflip take 5 percent. P2P Slott takes 10 percent. That is not a vow that you will profit. The other player is the variance. Roulette is a published 7.88 percent on Purple or Silver after the win fee.\n\nThere is no bonus meter to extract extra handle. There is no skin markdown. Deposits are on-chain Bitcoin, or USDC or ETH on Base; balances sit in USD cents. Withdrawals have a $250 daily limit and review above $25 — operations and risk control, not a hidden edge.\n\nWe still need the lights on. If a fee is on a pot, it is visible. If you play Roulette, the edge is the product.\n\n[RTP explained](/guides/rtp-explained) is the other side of the same coin. Fast games plus a small edge is still a cost you can feel in a long session.",
+      body: "PVPspinArena shows the PvP fee on the pot. Jackpot and Coinflip take 5 percent. P2P Slott takes 10 percent. That is not a vow that you will profit. The other player is the variance. Roulette is a published 7.88 percent on Purple or Silver after the win fee.\n\nThere is no bonus meter to extract extra handle. There is no skin markdown. Deposits are on-chain Bitcoin, or USDC or ETH on Base; balances sit in USD cents. Withdrawals past $250 in a day are reviewed before they go out — risk control, not a hidden edge.\n\nWe still need the lights on. If a fee is on a pot, it is visible. If you play Roulette, the edge is the product.\n\n[RTP explained](/guides/rtp-explained) is the other side of the same coin. Fast games plus a small edge is still a cost you can feel in a long session.",
     },
     {
       id: "read-a-room",
@@ -109,5 +109,5 @@ export const guide: Guide = {
     "skin-gambling-vs-crypto",
     "how-do-online-casinos-make-money",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

@@ -20,7 +20,7 @@ export const guide: Guide = {
     "Every crypto withdrawal needs a blockchain transaction, which takes time to confirm.",
     "Network choice matters: Base blocks arrive about every two seconds, with low fees.",
     "Many sites review large withdrawals manually to prevent fraud and errors.",
-    "PVPspinArena has a $250 daily withdrawal limit; requests over $25 wait for review.",
+    "PVPspinArena has no daily withdrawal limit; once a day's withdrawals pass $250, the payout waits for review.",
     "PVPspinArena marks a withdrawal finished only once it is in a safe block and two providers agree.",
   ],
   sections: [
@@ -37,12 +37,12 @@ export const guide: Guide = {
     {
       id: "checks",
       title: "Reviews, limits and why they exist",
-      body: 'Even the fastest sites have some checks. They are not there to slow you down; they protect players and the site from fraud and mistakes.\n\n### Common checks\n\n- **Balance and hold.** The amount is moved into a hold so it cannot be spent twice.\n- **Address checks.** Some sites block sending to known malicious addresses or their own wallets.\n- **Limits.** Daily or per-withdrawal limits cap how much can leave an account quickly, which limits the damage if an account is compromised.\n- **Manual review.** Large or unusual withdrawals may be checked by a person.\n- **Identity checks.** Licensed sites may require identity verification before large withdrawals.\n\n### PVPspinArena\'s rules\n\n- A daily withdrawal limit of $250.\n- Requests over $25 wait for review before they are sent.\n- Smaller requests are processed automatically.\n- Funds stay safely held in your name while any review or network check is in progress.\n\n### A red flag\n\nChecks should be clearly explained before you deposit. Be cautious of sites that invent new requirements only after you ask to withdraw, such as sudden "unlock fees". A legitimate site never asks you to pay to release your own balance.',
+      body: 'Even the fastest sites have some checks. They are not there to slow you down; they protect players and the site from fraud and mistakes.\n\n### Common checks\n\n- **Balance and hold.** The amount is moved into a hold so it cannot be spent twice.\n- **Address checks.** Some sites block sending to known malicious addresses or their own wallets.\n- **Limits.** Daily or per-withdrawal limits cap how much can leave an account quickly, which limits the damage if an account is compromised.\n- **Manual review.** Large or unusual withdrawals may be checked by a person.\n- **Identity checks.** Licensed sites may require identity verification before large withdrawals.\n\n### PVPspinArena\'s rules\n\n- No daily withdrawal limit.\n- Once your withdrawals pass $250 in a day, the payout waits for a review before it is sent.\n- Below that, requests are processed automatically.\n- Funds stay safely held in your name while any review or network check is in progress.\n\n### A red flag\n\nChecks should be clearly explained before you deposit. Be cautious of sites that invent new requirements only after you ask to withdraw, such as sudden "unlock fees". A legitimate site never asks you to pay to release your own balance.',
     },
     {
       id: "lifecycle",
       title: "What happens behind the scenes",
-      body: "Here is the full journey of a withdrawal on PVPspinArena, so you know what each status means.\n\n1. **Requested.** You enter an amount and your verified wallet address. The amount moves from your available balance into a hold.\n2. **Review (if needed).** Requests over $25 wait for approval.\n3. **Signed.** The payout wallet signs a single transaction for your withdrawal. The signed transaction is stored before it is sent, so a restart or retry can never create a second, different payment.\n4. **Broadcast.** The transaction is sent to Base.\n5. **Included.** The transaction lands in a block.\n6. **Confirmed.** The site waits until the block is at or below the network's safe block, and checks that two independent blockchain data providers agree the payment succeeded.\n7. **Finished.** The hold is settled and the withdrawal shows as completed.\n\n### If the providers disagree\n\nIf the two providers report different results, the withdrawal is not marked finished and the funds stay held while the issue is investigated. Nothing is released or refunded until both agree.\n\n### If the payment fails\n\nIf a payment reverts, the site waits for the same safe-block agreement before returning the held amount to your balance. This design means one withdrawal can never be paid twice.",
+      body: "Here is the full journey of a withdrawal on PVPspinArena, so you know what each status means.\n\n1. **Requested.** You enter an amount and your verified wallet address. The amount moves from your available balance into a hold.\n2. **Review (if needed).** Once your withdrawals pass $250 in a day, the payout waits for approval.\n3. **Signed.** The payout wallet signs a single transaction for your withdrawal. The signed transaction is stored before it is sent, so a restart or retry can never create a second, different payment.\n4. **Broadcast.** The transaction is sent to Base.\n5. **Included.** The transaction lands in a block.\n6. **Confirmed.** The site waits until the block is at or below the network's safe block, and checks that two independent blockchain data providers agree the payment succeeded.\n7. **Finished.** The hold is settled and the withdrawal shows as completed.\n\n### If the providers disagree\n\nIf the two providers report different results, the withdrawal is not marked finished and the funds stay held while the issue is investigated. Nothing is released or refunded until both agree.\n\n### If the payment fails\n\nIf a payment reverts, the site waits for the same safe-block agreement before returning the held amount to your balance. This design means one withdrawal can never be paid twice.",
     },
     {
       id: "fees",
@@ -62,17 +62,17 @@ export const guide: Guide = {
     {
       id: "troubleshooting",
       title: "Common withdrawal problems",
-      body: "- **Withdrawal shows as pending review.** Larger requests wait for approval. On PVPspinArena that applies to amounts over $25.\n- **Transaction sent but tokens not visible.** Switch your wallet to Base and import the USDC token, then check the hash on basescan.org.\n- **Hit the daily limit.** Wait until the limit resets, or withdraw the remainder the next day.\n- **Wrong address entered.** Blockchain payments cannot be reversed once confirmed. Always check the first and last characters.\n- **Exchange address used.** Some exchanges do not credit transfers from certain senders or networks. Withdrawing to your own wallet first is safest; see our [crypto wallet for gambling guide](/guides/best-crypto-wallet-for-gambling).\n- **Withdrawal marked finished but you are unsure.** Look up the hash on a block explorer to confirm the recipient and amount.",
+      body: "- **Withdrawal shows as pending review.** Larger amounts wait for approval. On PVPspinArena that applies once a day's withdrawals pass $250.\n- **Transaction sent but tokens not visible.** Switch your wallet to Base and import the USDC token, then check the hash on basescan.org.\n- **Wrong address entered.** Blockchain payments cannot be reversed once confirmed. Always check the first and last characters.\n- **Exchange address used.** Some exchanges do not credit transfers from certain senders or networks. Withdrawing to your own wallet first is safest; see our [crypto wallet for gambling guide](/guides/best-crypto-wallet-for-gambling).\n- **Withdrawal marked finished but you are unsure.** Look up the hash on a block explorer to confirm the recipient and amount.",
     },
     {
       id: "plan",
       title: "Planning your withdrawals",
-      body: "A little planning makes withdrawals smoother. Decide in advance at what balance you will cash out, for example when a session doubles your starting budget, and withdraw promptly rather than leaving winnings to be played back. Keep each request within the automatic threshold where possible, and spread larger amounts over several days to stay inside the daily limit. Record the amount, date and transaction hash of every withdrawal alongside your deposits, so you always know your true net result. Treat any balance on a gaming site as money in transit, not savings: the safest place for funds you are not actively playing with is your own wallet, and for larger sums a hardware wallet. Finally, remember that in many countries crypto transactions can have tax consequences, so keep records that would let you explain every transfer if asked.",
+      body: "A little planning makes withdrawals smoother. Decide in advance at what balance you will cash out, for example when a session doubles your starting budget, and withdraw promptly rather than leaving winnings to be played back. If a cash-out takes the day past $250, allow time for the review rather than splitting it into small requests; the review counts the whole day. Record the amount, date and transaction hash of every withdrawal alongside your deposits, so you always know your true net result. Treat any balance on a gaming site as money in transit, not savings: the safest place for funds you are not actively playing with is your own wallet, and for larger sums a hardware wallet. Finally, remember that in many countries crypto transactions can have tax consequences, so keep records that would let you explain every transfer if asked.",
     },
     {
       id: "summary",
       title: "Summary",
-      body: "An instant withdrawal crypto casino processes withdrawals automatically and quickly, but no blockchain payment is literally instant. Speed depends on the network, the site's checks and your own setup.\n\nOn Base, routine withdrawals can arrive within minutes because blocks are fast and fees are low. Responsible sites still hold the amount, apply limits, review larger requests and wait for safe confirmation. PVPspinArena has a $250 daily limit, reviews requests over $25, and marks a withdrawal finished only once it is in a safe block and two independent providers agree.\n\nVerify your wallet early, use the right network, keep transaction hashes and be wary of sites that add fees or conditions only after you ask to withdraw.\n\nMore crypto payments reading lives in our [Crypto payments guides](/guides/topics/crypto-payments).",
+      body: "An instant withdrawal crypto casino processes withdrawals automatically and quickly, but no blockchain payment is literally instant. Speed depends on the network, the site's checks and your own setup.\n\nOn Base, routine withdrawals can arrive within minutes because blocks are fast and fees are low. Responsible sites still hold the amount, apply limits, review larger requests and wait for safe confirmation. PVPspinArena has no daily limit, reviews payouts once a day's withdrawals pass $250, and marks a Base withdrawal finished only once it is in a safe block and two independent providers agree.\n\nVerify your wallet early, use the right network, keep transaction hashes and be wary of sites that add fees or conditions only after you ask to withdraw.\n\nMore crypto payments reading lives in our [Crypto payments guides](/guides/topics/crypto-payments).",
     },
   ],
   faqs: [
@@ -82,7 +82,7 @@ export const guide: Guide = {
     },
     {
       q: "How long do withdrawals take on PVPspinArena?",
-      a: "Requests of $25 or less are processed automatically and usually arrive within minutes on Base. Larger requests wait for review first. There is a $250 daily limit.",
+      a: "Until your withdrawals pass $250 in a day, requests are processed automatically and usually arrive within minutes on Base. Past that, the payout waits for a review first. There is no daily limit.",
     },
     {
       q: "Why is my withdrawal pending?",
@@ -122,5 +122,5 @@ export const guide: Guide = {
     "how-to-withdraw-from-metamask",
     "casino-withdrawal-pending",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

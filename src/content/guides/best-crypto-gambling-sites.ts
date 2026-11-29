@@ -52,7 +52,7 @@ export const guide: Guide = {
     {
       id: "withdrawals",
       title: "5. How safe and fast are withdrawals?",
-      body: 'Players care a lot about fast withdrawals. But fast is only half the story. You also want withdrawals to be correct: never sent twice, never lost, and never marked as done before they really are.\n\nRead our full [crypto casino withdrawals guide](/guides/crypto-casino-withdrawals) for the details. In short, check:\n\n- Is there a daily limit, and is it published?\n- When does a withdrawal need manual review?\n- What does "completed" actually mean?\n\nPVPspinArena processes withdrawals automatically. There is a $250 daily limit, and requests over $25 wait for review. A withdrawal is marked finished only after the payment is in a block the network rates as safe and two independent blockchain providers agree on the result. If they disagree, the funds stay held and the team is alerted instead of guessing.',
+      body: 'Players care a lot about fast withdrawals. But fast is only half the story. You also want withdrawals to be correct: never sent twice, never lost, and never marked as done before they really are.\n\nRead our full [crypto casino withdrawals guide](/guides/crypto-casino-withdrawals) for the details. In short, check:\n\n- Is there a daily limit, and is it published?\n- When does a withdrawal need manual review?\n- What does "completed" actually mean?\n\nPVPspinArena processes withdrawals automatically. There is no daily limit; once a day\'s withdrawals pass $250, the payout waits for review. A withdrawal is marked finished only after the payment is in a block the network rates as safe and two independent blockchain providers agree on the result. If they disagree, the funds stay held and the team is alerted instead of guessing.',
     },
     {
       id: "terms",
@@ -72,7 +72,7 @@ export const guide: Guide = {
     {
       id: "pvpspinarena",
       title: "How PVPspinArena measures up",
-      body: "Here is the checklist applied to PVPspinArena, in one place:\n\n- **Fairness:** every round can be checked on the Fairness page.\n- **Fees:** 5% fee on Jackpot and Coinflip pots; a Roulette edge of about 7.88% on Purple or Silver after the win fee.\n- **Payments:** USDC on Base, balances in US dollars.\n- **Deposits:** credited automatically from your verified wallet, once per transaction.\n- **Withdrawals:** automatic, $250 daily limit, review over $25, finished only after a safe block and two providers agree.\n- **Account:** 6-digit email code sign-in, verified wallets.\n- **Game style:** mostly player-vs-player, so in Jackpot and Coinflip you play against other people, not the house. See [PvP gambling](/guides/pvp-gambling) for why that matters.\n\nIf that fits what you are looking for, you can create a free account, watch a few live rounds and check the results before you decide to deposit. Start with a small amount you are happy to lose, and stop when you reach your limit.\n\nMore foundations reading lives in our [Foundations guides](/guides/topics/foundations).\n\nSee also: [Roobet Alternatives](/guides/roobet-alternatives).",
+      body: "Here is the checklist applied to PVPspinArena, in one place:\n\n- **Fairness:** every round can be checked on the Fairness page.\n- **Fees:** 5% fee on Jackpot and Coinflip pots; a Roulette edge of about 7.88% on Purple or Silver after the win fee.\n- **Payments:** USDC on Base, balances in US dollars.\n- **Deposits:** credited automatically from your verified wallet, once per transaction.\n- **Withdrawals:** automatic up to $250 a day and reviewed past that, with no daily limit; finished only after a safe block and two providers agree.\n- **Account:** 6-digit email code sign-in, verified wallets.\n- **Game style:** mostly player-vs-player, so in Jackpot and Coinflip you play against other people, not the house. See [PvP gambling](/guides/pvp-gambling) for why that matters.\n\nIf that fits what you are looking for, you can create a free account, watch a few live rounds and check the results before you decide to deposit. Start with a small amount you are happy to lose, and stop when you reach your limit.\n\nMore foundations reading lives in our [Foundations guides](/guides/topics/foundations).\n\nSee also: [Roobet Alternatives](/guides/roobet-alternatives).",
     },
   ],
   faqs: [
@@ -94,7 +94,7 @@ export const guide: Guide = {
     },
     {
       q: "Does PVPspinArena offer instant withdrawals?",
-      a: "Withdrawals are processed automatically, but they are marked finished only after the payment reaches a safe block and two providers agree. There is a $250 daily limit and requests over $25 are reviewed.",
+      a: "Withdrawals are processed automatically, but they are marked finished only after the payment reaches a safe block and two providers agree. There is no daily limit; withdrawals past $250 in a day are reviewed.",
     },
   ],
   sources: [
@@ -118,7 +118,7 @@ export const guide: Guide = {
     "new-crypto-casinos",
     "are-online-casinos-safe",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   cta: {
     title: "Try a site you can check",
     text: "Create a free account, watch live rounds and verify any result before you deposit a cent.",

@@ -42,7 +42,7 @@ export const guide: Guide = {
     {
       id: "casino",
       title: "What POR does not say about a casino",
-      body: "A gambling balance is an IOU. Proof of reserves, if a casino published one, would speak to whether the payout wallets and treasury look large enough for the sum of player ledgers at a snapshot.\n\nIt would not say:\n\n- That your next withdrawal will be signed. Limits and reviews still apply. See [crypto casino withdrawals](/guides/crypto-casino-withdrawals).\n- That a slot or a live table used an honest RNG.\n- That a PvP pot was hashed before you joined.\n- That the terms will not void a bonus-tainted cashout.\n\nPVPspinArena applies a $250 daily withdrawal limit and reviews requests over $25. Those are operational controls. They are not a Merkle ceremony. You can still view deposit and payout transactions on a Base explorer when they exist.\n\nHot-wallet versus cold-wallet splits at a casino matter here too. A POR that counts a cold address the ops team cannot sign in a crisis is a comforting number that still delays your cashout. A POR that counts only the hot wallet may look thin while most coins sit offline. Ask which addresses are in the sum and how fast they can move.\n\nA [what is a crypto casino](/guides/what-is-a-crypto-casino) explainer covers the cashier. If a support agent sends a BaseScan link to the deposit wallet and calls it proof of reserves, that is a balance of one address, not a liability tree.",
+      body: "A gambling balance is an IOU. Proof of reserves, if a casino published one, would speak to whether the payout wallets and treasury look large enough for the sum of player ledgers at a snapshot.\n\nIt would not say:\n\n- That your next withdrawal will be signed. Limits and reviews still apply. See [crypto casino withdrawals](/guides/crypto-casino-withdrawals).\n- That a slot or a live table used an honest RNG.\n- That a PvP pot was hashed before you joined.\n- That the terms will not void a bonus-tainted cashout.\n\nPVPspinArena has no daily withdrawal limit and reviews payouts once a day's withdrawals pass $250. Those are operational controls. They are not a Merkle ceremony. You can still view deposit and payout transactions on a Base explorer when they exist.\n\nHot-wallet versus cold-wallet splits at a casino matter here too. A POR that counts a cold address the ops team cannot sign in a crisis is a comforting number that still delays your cashout. A POR that counts only the hot wallet may look thin while most coins sit offline. Ask which addresses are in the sum and how fast they can move.\n\nA [what is a crypto casino](/guides/what-is-a-crypto-casino) explainer covers the cashier. If a support agent sends a BaseScan link to the deposit wallet and calls it proof of reserves, that is a balance of one address, not a liability tree.",
     },
     {
       id: "vs-fair",
@@ -98,5 +98,5 @@ export const guide: Guide = {
     "are-online-casinos-rigged",
     "zero-knowledge-proof-gambling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

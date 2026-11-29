@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Base, Arbitrum, Optimism and other layer 2s also use ETH for gas, usually at a much lower dollar price.",
     "A 0x address looks the same on mainnet and on Base; the chain you select in the wallet is what matters.",
     "PVPspinArena accepts ETH and USDC on Base, not Ethereum mainnet ETH. On-chain Bitcoin is a separate deposit.",
-    "Withdrawals on PVPspinArena have a $250 daily limit; requests over $25 wait for review.",
+    "PVPspinArena has no daily withdrawal limit; once a day\'s withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   howTo: true,
   sections: [
@@ -58,7 +58,7 @@ export const guide: Guide = {
     {
       id: "pvp",
       title: "ETH on PVPspinArena after it credits",
-      body: 'Once ETH or USDC credits, your balance is in dollars and works in every game on the site. Each game shows its fee before you join. Withdrawals have a $20 minimum, a $250 daily limit and a review above $25, and USDC or ETH goes back on Base to the wallet you linked.\n\n### After the session\n\nIf you withdraw ETH on Base, the dollar amount you requested is sent as ETH at send time. If you withdraw USDC, you get USDC. Either way you are back in a wallet, not in a casino ledger. Move leftover funds off the gaming wallet if you do not plan to play again soon.\n\nIf you still hold mainnet ETH you never meant to gamble with, leave it there. Do not "clean it up" by bridging a tiny leftover that costs more in gas than it is worth.\n\nMainnet is a reasonable choice for sites that watch chain ID 1. This site does not, so here mainnet is both the wrong network and the expensive one. Use Base, keep a little ETH for gas, and prefer USDC if you want the session to stay a dollar session.\n\n### A note on speed and chasing\n\nLayer-2 confirmations are fast enough that you can deposit, lose, and deposit again in a few minutes. That speed is convenient, and it is also a risk for the budget. Decide the refill rule before the first bet: for example, one deposit per day, or no deposit after a loss limit.',
+      body: 'Once ETH or USDC credits, your balance is in dollars and works in every game on the site. Each game shows its fee before you join. Withdrawals have a $20 minimum and no daily limit; once a day\'s withdrawals pass $250, the payout is reviewed before it is sent. USDC or ETH goes back on Base to the wallet you linked.\n\n### After the session\n\nIf you withdraw ETH on Base, the dollar amount you requested is sent as ETH at send time. If you withdraw USDC, you get USDC. Either way you are back in a wallet, not in a casino ledger. Move leftover funds off the gaming wallet if you do not plan to play again soon.\n\nIf you still hold mainnet ETH you never meant to gamble with, leave it there. Do not "clean it up" by bridging a tiny leftover that costs more in gas than it is worth.\n\nMainnet is a reasonable choice for sites that watch chain ID 1. This site does not, so here mainnet is both the wrong network and the expensive one. Use Base, keep a little ETH for gas, and prefer USDC if you want the session to stay a dollar session.\n\n### A note on speed and chasing\n\nLayer-2 confirmations are fast enough that you can deposit, lose, and deposit again in a few minutes. That speed is convenient, and it is also a risk for the budget. Decide the refill rule before the first bet: for example, one deposit per day, or no deposit after a loss limit.',
     },
   ],
   faqs: [
@@ -83,8 +83,8 @@ export const guide: Guide = {
       a: "Not after credit. PVPspinArena converts ETH to a dollar amount when it credits, then keeps the ledger in dollar cents.",
     },
     {
-      q: "What is the withdrawal limit?",
-      a: "$250 per day, with a $20 minimum. Requests over $25 are reviewed. USDC and ETH payouts go out on Base, not mainnet, to the wallet you linked.",
+      q: "Is there a withdrawal limit?",
+      a: "There is no daily limit. The minimum is $20, and once a day\'s withdrawals pass $250 the payout is reviewed before it is sent. USDC and ETH payouts go out on Base, not mainnet, to the wallet you linked.",
     },
   ],
   sources: [

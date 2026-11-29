@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Bridge smart contracts have been major hack targets; size and reputation do not make a bridge risk-free.",
     "Wrapped or bridged USDC can be a different token from native USDC on the destination chain.",
     "PVPspinArena accepts native USDC and ETH on Base, not BTC, SOL, LTC, DOGE or USDT.",
-    "Withdrawals on PVPspinArena have a $250 daily limit; requests over $25 wait for review.",
+    "PVPspinArena has no daily withdrawal limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   howTo: true,
   sections: [
@@ -146,7 +146,7 @@ Support can look up hashes. It cannot invent a credit on a chain it does not wat
 
 Use an exchange withdrawal when you want the fewest new contracts and a clear Base USDC or ETH output.
 
-Then deposit on Base, wait for confirmations and two providers, and play under a dollar budget. Cashouts: $250 daily limit, review over $25, USDC or ETH on Base. Game rules are on [how it works](/how-it-works).
+Then deposit on Base, wait for confirmations and two providers, and play under a dollar budget. Cashouts: no daily limit, a review past $250 in a day, USDC or ETH on Base. Game rules are on [how it works](/how-it-works).
 
 A bridge is a tool for crossing ledgers. It is not a faster casino and it is not a place to send your seed phrase.
 
@@ -191,5 +191,5 @@ PVPspinArena will still be PvP Roulette, P2P Slott, six-max poker, Jackpot, and 
     { label: "Base documentation", url: "https://docs.base.org/" },
   ],
   related: ["usdc-casino", "bitcoin-casino", "sent-crypto-to-wrong-network"],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

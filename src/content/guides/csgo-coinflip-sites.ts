@@ -93,7 +93,7 @@ You can also run the numbers by hand with our [provably fair calculator guide](/
 
 Then check how you get money off the site. Look for published withdrawal limits and clear rules on when a withdrawal needs review. Our [crypto casino withdrawals guide](/guides/crypto-casino-withdrawals) covers what to look for.
 
-On PVPspinArena, the Coinflip winner is credited in the same database step that settles the room, so a win can never be paid twice. Withdrawals to your wallet are automatic, with a $250 daily limit and review for requests over $25.`,
+On PVPspinArena, the Coinflip winner is credited in the same database step that settles the room, so a win can never be paid twice. Withdrawals to your wallet are automatic until a day's total passes $250; past that, each payout is reviewed. There is no daily limit.`,
     },
     {
       id: "how-to-play",
@@ -202,7 +202,7 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
     { label: "NCPG — Responsible gambling resources", url: "https://www.ncpgambling.org/" },
   ],
   related: ["pvp-gambling", "csgo-case-battle-sites", "best-csgo-gambling-sites"],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
   cta: {
     title: "Flip with exact stakes",
     text: "Create a free account, join a Coinflip room and verify the result yourself.",

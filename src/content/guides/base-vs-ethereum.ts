@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Both use 0x addresses and ETH for gas; ETH on one chain is not ETH on the other.",
     "Base blocks are about two seconds; mainnet blocks are about twelve seconds, and gas is usually far higher on mainnet.",
     "Circle issues native USDC on Ethereum and on Base as separate tokens.",
-    "PVPspinArena accepts on-chain Bitcoin, and USDC and ETH on Base. Withdrawals have a $250 daily limit; amounts over $25 are reviewed.",
+    "PVPspinArena accepts on-chain Bitcoin, and USDC and ETH on Base. Withdrawals have no daily limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   sections: [
     {
@@ -60,7 +60,7 @@ Ask: "Is this fee a rounding error on my session, or is it a bet of its own?" On
 
 Base blocks are about two seconds. A transfer is usually included almost immediately. PVPspinArena still applies its own confirmation policy and requires two independent data providers to agree before it credits. Expect about a minute or two of site-side waiting on a healthy send, not twelve-second finality as a credit.
 
-Neither chain is "instant cash." Withdrawals also have policy time: this site's $250 daily limit and review on amounts over $25.
+Neither chain is "instant cash." Withdrawals also have policy time: on this site, once a day's withdrawals pass $250, the payout waits for a review.
 
 ### Why "final" is a policy word
 
@@ -125,7 +125,7 @@ Recovery is not a product feature. Do not send again to "unstick" a wrong-chain 
 3. Copy the Base address from the real site.
 4. Send. Wait for the credit notice.
 5. Play [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), or [Coinflip](/coinflip) only after dollars appear.
-6. Withdraw under the published limits: $250/day, review over $25.
+6. Withdrawals have no daily limit; past $250 in a day, expect a review before the payout is sent.
 
 Base vs Ethereum is not a loyalty test. Use mainnet when a contract or a casino actually lives there. Use Base here. The cheap, fast network is the correct one only because the site said so.`,
     },
@@ -200,5 +200,5 @@ If you are new to layer 2s, do one dry run with $2 of USDC on Base before you mo
     "crypto-bridge",
     "bitcoin-casino",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

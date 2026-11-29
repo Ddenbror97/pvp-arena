@@ -16,7 +16,7 @@ export const guide: Guide = {
     "On Ethereum-style networks, including Base, you pay gas in ETH, not in USDC.",
     "A simple ETH transfer uses 21,000 gas; token transfers use more.",
     "Base gas is typically cents; Ethereum mainnet gas is often dollars.",
-    "PVPspinArena deposits are on Base. Withdrawals have a $250 daily limit; amounts over $25 are reviewed.",
+    "PVPspinArena deposits are on Base. Withdrawals have no daily limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   sections: [
     {
@@ -121,7 +121,7 @@ If the wallet estimates a fee that is a large share of the deposit, stop and che
       title: "Gas on PVPspinArena deposits and cashouts",
       body: `Deposits: you pay Base gas from the verified wallet. Credits wait for confirmations and two providers. Games are on [how it works](/how-it-works).
 
-Withdrawals: the site pays Base gas to send USDC or ETH to you. You still face the $250 daily limit and review above $25. "Instant" is not the promise; a signed, recorded payout is.
+Withdrawals: the site pays Base gas to send USDC or ETH to you. A cash-out that takes the day past $250 still waits for a review. "Instant" is not the promise; a signed, recorded payout is.
 
 Gas fees are the price of using a public chain. They are honest when they are visible. They become a trap when they are larger than the bet you meant to place. Keep them low by staying on Base and treating mainnet as a different country.`,
     },
@@ -204,5 +204,5 @@ Bitcoin prices fees in sat/vB, not gas; that schedule is [bitcoin fees](/guides/
     "blockchain-confirmations",
     "bitcoin-fees",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

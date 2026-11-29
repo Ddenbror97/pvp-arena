@@ -42,7 +42,7 @@ export const guide: Guide = {
     {
       id: "site",
       title: "Site surcharges, minima and conversion spreads",
-      body: "Some rooms publish a deposit fee: 1 percent, a flat ticket, or “zero” with a spread hiding in the conversion. If you deposit a volatile coin and they credit dollars, the FX they used is a fee by another name.\n\nMinima force size. A $50 minimum on a $20 plan means you over-deposit or you leave. That leftover then needs a withdrawal, which has its own clock — see [crypto casino withdrawals](/guides/crypto-casino-withdrawals).\n\n### What this site does\n\nPVPspinArena credits the dollar amount that arrives: USDC at one-to-one design, ETH converted at credit time, then held in cents. There is no extra deposit percent on the [wallet](/how-it-works#wallet) page. You still pay Base gas. Withdrawals have a $250 daily limit; amounts over $25 are reviewed.\n\n“Zero deposit fee” is not “zero cost of play.” Roulette still has a published edge. Jackpot and Coinflip still show any platform fee before you join.",
+      body: "Some rooms publish a deposit fee: 1 percent, a flat ticket, or “zero” with a spread hiding in the conversion. If you deposit a volatile coin and they credit dollars, the FX they used is a fee by another name.\n\nMinima force size. A $50 minimum on a $20 plan means you over-deposit or you leave. That leftover then needs a withdrawal, which has its own clock — see [crypto casino withdrawals](/guides/crypto-casino-withdrawals).\n\n### What this site does\n\nPVPspinArena credits the dollar amount that arrives: USDC at one-to-one design, ETH converted at credit time, then held in cents. There is no extra deposit percent on the [wallet](/how-it-works#wallet) page. You still pay Base gas. Withdrawals have no daily limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.\n\n“Zero deposit fee” is not “zero cost of play.” Roulette still has a published edge. Jackpot and Coinflip still show any platform fee before you join.",
     },
     {
       id: "table",
@@ -108,5 +108,5 @@ export const guide: Guide = {
     "erc20-vs-trc20",
     "bitcoin-fees",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

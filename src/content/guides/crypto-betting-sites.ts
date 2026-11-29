@@ -47,7 +47,7 @@ export const guide: Guide = {
     {
       id: "withdrawals",
       title: "5. Withdrawals: published, logged, finished",
-      body: "Read [crypto casino withdrawals](/guides/crypto-casino-withdrawals) and apply it to books too.\n\n- Daily or weekly caps in writing.\n- Review thresholds.\n- What “paid” means: broadcast, confirmed, or a chat promise.\n- Whether a winning ticket can be netted against a “bonus investigation” with no timeline.\n\nPVPspinArena marks a withdrawal finished only after a safe block and two providers agree, with a $250 daily limit and review over $25. Use those as examples of specificity, not as a claim that every book should copy the numbers.\n\nA book that pays winners slowly and losers never is not a sportsbook. It is a collection desk.\n\nRun a withdrawal test before you build a week’s action there. Deposit a small amount, place one small bet or none, withdraw the rest. Time it. Read the status labels. If support asks you to take a new bonus to “priority process” the payout, decline and move on. That pattern is in the red-flag section for a reason.\n\nLimits that appear only after you win are a terms problem. If the public page says $2,000 a day and the cashier says $200 after a ticket hits, you did not have a published rule. You had bait.",
+      body: "Read [crypto casino withdrawals](/guides/crypto-casino-withdrawals) and apply it to books too.\n\n- Daily or weekly caps in writing.\n- Review thresholds.\n- What “paid” means: broadcast, confirmed, or a chat promise.\n- Whether a winning ticket can be netted against a “bonus investigation” with no timeline.\n\nPVPspinArena marks a Base withdrawal finished only after a safe block and two providers agree, and reviews payouts once a day's withdrawals pass $250. Use those as examples of specificity, not as a claim that every book should copy the numbers.\n\nA book that pays winners slowly and losers never is not a sportsbook. It is a collection desk.\n\nRun a withdrawal test before you build a week’s action there. Deposit a small amount, place one small bet or none, withdraw the rest. Time it. Read the status labels. If support asks you to take a new bonus to “priority process” the payout, decline and move on. That pattern is in the red-flag section for a reason.\n\nLimits that appear only after you win are a terms problem. If the public page says $2,000 a day and the cashier says $200 after a ticket hits, you did not have a published rule. You had bait.",
     },
     {
       id: "terms-rg",
@@ -103,5 +103,5 @@ export const guide: Guide = {
     "no-kyc-casino",
     "online-gambling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

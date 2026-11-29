@@ -174,7 +174,7 @@ Consider a wallet used only for gaming, funded with your monthly budget. When it
 
 ### Remember withdrawals take time
 
-Blockchain withdrawals are not instant. On PVPspinArena, withdrawals go through confirmation checks, larger requests wait for review, and there is a daily limit. Plan for that delay instead of treating your balance as cash in hand.
+Blockchain withdrawals are not instant. On PVPspinArena, withdrawals go through confirmation checks, and once a day's withdrawals pass $250 the payout waits for a review. Plan for that delay instead of treating your balance as cash in hand.
 
 ### Watch the fees
 
@@ -258,6 +258,6 @@ Two tools sit next to a written limit. A [bankroll calculator](/guides/bankroll-
     "responsible-gambling-tools",
     "gambling-cooling-off-period",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
   howTo: true,
 };

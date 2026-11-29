@@ -145,7 +145,7 @@ Always send a small test amount first if you are unsure. The [wallet page](/how-
 3. USDC and ETH go out on Base to the wallet you linked. Bitcoin goes to a bc1 address you enter.
 4. A Base withdrawal is marked finished only once the transaction is in a safe block and two separate network providers agree it succeeded. A Bitcoin withdrawal is finished once the payment is confirmed on-chain.
 
-This design prevents double payouts and avoids marking a payment finished too early. Daily limits apply, and larger requests may be reviewed first.
+This design prevents double payouts and avoids marking a payment finished too early. There is no daily limit; once your withdrawals pass $250 in a day, the payout is reviewed before it is sent.
 
 ### Timing
 
@@ -240,7 +240,7 @@ Some on-chain games take their randomness from [Chainlink VRF](/guides/chainlink
     },
     {
       q: "How long do crypto roulette withdrawals take?",
-      a: "Usually minutes on Base, and longer for Bitcoin, which waits for its own blocks. On PVPspinArena a Base payout is finished once it is in a safe block and two providers agree, and larger requests may be reviewed first.",
+      a: "Usually minutes on Base, and longer for Bitcoin, which waits for its own blocks. On PVPspinArena a Base payout is finished once it is in a safe block and two providers agree, and once a day's withdrawals pass $250 the payout is reviewed first.",
     },
     {
       q: "Can I verify a crypto roulette spin myself?",

@@ -63,7 +63,7 @@ export const guide: Guide = {
   faqs: [
     {
       q: "Does self-custody mean the casino cannot take my deposit?",
-      a: "Once you send, the tokens are at the deposit address. Self-custody applies to what is still in your wallet. After credit you are waiting on the site to pay withdrawals, which on this site also means daily limits and review above $25.",
+      a: "Once you send, the tokens are at the deposit address. Self-custody applies to what is still in your wallet. After credit you are waiting on the site to pay withdrawals, which on this site also means a review once a day's withdrawals pass $250.",
     },
     {
       q: "Is a non-custodial wallet the same as a self-custody wallet?",
@@ -102,6 +102,6 @@ export const guide: Guide = {
     "multisig-wallet",
     "exodus-wallet",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   howTo: true,
 };

@@ -129,7 +129,7 @@ A lost phrase is not something the casino can restore. The site only sees public
 
 If step 2 uses a bridge, treat the bridge as a separate product with its own risk. Do not skip the test amount. A 40 USDC mistake on the wrong chain is much more expensive than a 1 USDC test.
 
-Once credited, balances on PVPspinArena are in US dollars. A later withdrawal goes back out as USDC on Base to the address you request, subject to the $250 daily limit and review on amounts over $25.`,
+Once credited, balances on PVPspinArena are in US dollars. A later withdrawal goes back out as USDC on Base to the address you request, reviewed before sending once a day's withdrawals pass $250.`,
     },
     {
       id: "pvp-and-limits",
@@ -200,5 +200,5 @@ For PVPspinArena, plan USDC or ETH on Base, verify by signing a message and send
     "self-custody-wallet",
     "does-metamask-support-solana",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

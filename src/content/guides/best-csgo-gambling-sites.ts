@@ -167,7 +167,7 @@ Asking these questions takes a few minutes, and the answers tell you a lot about
 - **Stakes:** USDC on Base, shown in US dollars. No skins.
 - **Fees:** 5% fee on player-vs-player Jackpot and Coinflip pots; Roulette's Purple or Silver edge is about 7.88% after the win fee.
 - **Fairness:** every round can be checked on the [Fairness page](/fairness).
-- **Withdrawals:** automatic, with a $250 daily limit and review over $25. Marked finished only after a safe block and agreement from two providers.
+- **Withdrawals:** automatic up to $250 a day and reviewed past that, with no daily limit. Marked finished only after a safe block and agreement from two providers.
 - **Age:** you must be 18 or older, or the legal age where you live.
 
 You can watch live [Jackpot](/jackpot) and [Coinflip](/coinflip) rounds without an account. If the format suits you, create a free account, set a budget and start small.
@@ -216,7 +216,7 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
     },
   ],
   related: ["pvp-gambling", "csgo-coinflip-sites", "csgo-case-battle-sites"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   cta: {
     title: "The CS:GO classics, with USDC",
     text: "Create a free account and play Coinflip, Roulette, P2P Slott, six-max poker, and Jackpot with results you can verify.",
