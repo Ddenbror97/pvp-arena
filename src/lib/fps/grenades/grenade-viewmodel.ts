@@ -444,11 +444,124 @@ export function createGrenadeViewmodel(parent: THREE.Object3D, variant: Viewmode
     return true;
   }
 
+  /**
+   * Something else in the smoke grenade's grip (the battle royale's Painkillers bottle): the
+   * grenade's own meshes hidden, `body` in the right palm where the can was (its middle on the
+   * can's, sized to the can's width so the cylinder grip closes on it), `cap` on the pin
+   * (the left hand twists it off and puts it back with the pin pull). Null puts the grenade back.
+   */
+  let prop: {
+    body: THREE.Object3D;
+    cap: THREE.Object3D;
+    hidden: THREE.Object3D[];
+  } | null = null;
+  const onPin = new THREE.Object3D(),
+    home = new THREE.Object3D();
+  /** The cap where the view wants it: on the pin (hold) or home on the bottle. */
+  function placeCap(view: GrenadeView) {
+    if (!prop) return;
+    const pin = view.kind === "hold";
+    const to = pin ? models.smoke.pin : models.smoke.holder.children[0]!;
+    const from = pin ? onPin : home;
+    if (prop.cap.parent !== to) to.add(prop.cap);
+    prop.cap.position.copy(from.position);
+    prop.cap.quaternion.copy(from.quaternion);
+    prop.cap.scale.copy(from.scale);
+  }
+  function setProp(next: { body: THREE.Object3D; cap: THREE.Object3D } | null) {
+    if (!loaded) return false;
+    if (prop) {
+      prop.body.removeFromParent();
+      prop.cap.removeFromParent();
+      for (const o of prop.hidden) o.visible = true;
+      prop = null;
+    }
+    if (!next) return true;
+    const model = models.smoke;
+    const can = model.holder.children[0]!;
+    // The can's meshes in its own space (the holder's), the pin's apart.
+    can.updateWorldMatrix(true, true);
+    const toCan = new THREE.Matrix4().copy(can.matrixWorld).invert();
+    const pinMeshes = new Set<THREE.Object3D>();
+    model.pin.traverse((o) => pinMeshes.add(o));
+    const box = new THREE.Box3(),
+      tmp = new THREE.Box3();
+    const hidden: THREE.Object3D[] = [];
+    can.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || !o.visible) return;
+      hidden.push(o);
+      o.visible = false;
+      if (pinMeshes.has(o)) return;
+      o.geometry.computeBoundingBox();
+      box.union(
+        tmp.copy(o.geometry.boundingBox!).applyMatrix4(m.multiplyMatrices(toCan, o.matrixWorld)),
+      );
+    });
+    const size = box.getSize(new THREE.Vector3());
+    const own = new THREE.Box3().setFromObject(next.body);
+    const ownSize = own.getSize(new THREE.Vector3());
+    const k = Math.min(size.x, size.z) / Math.max(1e-6, Math.max(ownSize.x, ownSize.z));
+    const body = next.body;
+    body.scale.setScalar(k);
+    // Its middle where the can's is (the grip closes round the can's middle).
+    body.position.set(
+      (box.min.x + box.max.x) / 2,
+      (box.min.y + box.max.y) / 2 - (ownSize.y * k) / 2,
+      (box.min.z + box.max.z) / 2,
+    );
+    can.add(body);
+    // The cap on the pin: where the bottle's top is with the pin at rest.
+    const cap = next.cap;
+    const top = new THREE.Vector3(
+      body.position.x,
+      body.position.y + ((cap.userData["capY"] as number | undefined) ?? ownSize.y) * k,
+      body.position.z,
+    );
+    model.pin.position.copy(model.pinRest);
+    model.pin.quaternion.copy(model.pinRestQ);
+    model.pin.updateMatrix();
+    // Pin space from the can's: the inverse of the pin's matrix chain up to the can.
+    const chain = new THREE.Matrix4();
+    for (let o: THREE.Object3D | null = model.pin; o && o !== can; o = o.parent) {
+      o.updateMatrix();
+      chain.premultiply(o.matrix);
+    }
+    const toPin = chain.clone().invert();
+    cap.position.copy(top).applyMatrix4(toPin);
+    const ps = new THREE.Vector3().setFromMatrixScale(chain);
+    cap.scale.setScalar(k / Math.max(1e-6, ps.x));
+    cap.quaternion.setFromRotationMatrix(new THREE.Matrix4().extractRotation(toPin));
+    model.pin.add(cap);
+    // On the pin while the left hand works it (the hold); home on the bottle otherwise (the
+    // draw has the left hand on the ring too, and the cap must not leave the neck then).
+    onPin.position.copy(cap.position);
+    onPin.quaternion.copy(cap.quaternion);
+    onPin.scale.copy(cap.scale);
+    home.position.copy(top);
+    home.quaternion.identity();
+    home.scale.setScalar(k);
+    for (const o of [body, cap])
+      o.traverse((c) => {
+        c.layers.set(1);
+        if (c instanceof THREE.Mesh) {
+          c.castShadow = c.receiveShadow = false;
+          c.frustumCulled = false;
+        }
+      });
+    prop = { body, cap, hidden };
+    return true;
+  }
+
   return {
     root,
     ready,
     get loaded() {
       return loaded;
+    },
+    setProp,
+    /** The arms' pin pull length (s; painkiller-anim.ts times the cap from it). */
+    get pinSeconds() {
+      return meta?.pinSeconds ?? 0.8;
     },
     /** Sound cues as the clips cross them: "pin-grab", "pin-out", "release", "draw", "grip". */
     onCue: null as ((name: string, type: GrenadeType) => void) | null,
@@ -474,6 +587,7 @@ export function createGrenadeViewmodel(parent: THREE.Object3D, variant: Viewmode
         if (shown) models[shown].holder.visible = false;
         shown = type;
       }
+      placeCap(view);
       const { clip, time } = clipFor(meta, view);
       const name = clip;
       if (!sample(name, time)) return;

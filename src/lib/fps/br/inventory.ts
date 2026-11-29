@@ -1,4 +1,5 @@
 import type { Armour, Worn } from "./armor";
+import { regenActive, regenOf, startRegen, type Regen } from "./regen";
 import { newTablet, PERK_EFFECT, perkOn, type TabletState } from "./perks";
 import {
   fitsGun,
@@ -48,6 +49,8 @@ export type Loadout = {
    * carried, as one finger works them; on by default.
    */
   laserOff?: boolean;
+  /** A dose of Painkillers working (regen.ts): when taken and the ticks given so far. */
+  regen?: Regen | null;
 };
 /** An item lying in the world, or about to (a drop). */
 export type Loose = {
@@ -602,6 +605,8 @@ export function canHeal(l: Loadout, id: ItemId): string | null {
   if (d.category !== "heal") return "Not a healing item";
   if (l.hp <= 0) return "You are down";
   if (countOf(l, id) <= 0) return `No ${d.name.toLowerCase()}`;
+  // One dose of Painkillers at a time (they do not stack).
+  if (regenOf(id) && regenActive(l.regen)) return `${d.name} already working`;
   const upTo = healUpTo(l, id);
   if (l.hp >= upTo)
     return upTo < INVENTORY.maxHealth ? `Bandages heal up to ${upTo}` : "Health full";
@@ -617,10 +622,16 @@ function healUpTo(l: Loadout, id: ItemId) {
 }
 
 /** Complete a heal: consume one item, restore health (never beyond its limit or the max). */
-export function finishHeal(l: Loadout, id: ItemId): boolean {
+export function finishHeal(l: Loadout, id: ItemId, now = 0): boolean {
   if (canHeal(l, id)) return false;
   const d = def(id) as { heal: number; upTo: number };
   if (takeStack(l, id, 1) !== 1) return false;
+  // Painkillers: nothing at once; the dose starts working now (regen.ts), and the item is gone
+  // only here, as the use completes (a cancelled use keeps it).
+  if (regenOf(id)) {
+    startRegen(l, id, now);
+    return true;
+  }
   // Fast Recovery: a bandage gives a fifth more and reaches a little higher (never a medkit's
   // full heal, never over the maximum).
   const more = id === "bandage" && perkOn(perksOf(l), "fast-recovery");

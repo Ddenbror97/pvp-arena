@@ -16,6 +16,7 @@ import type { Player } from "../protocol";
 import { applyBrDamage } from "./armor";
 import { activeGun, finishReload, ammoFor, loadShell, perksOf, type Loadout } from "./inventory";
 import { PERK_EFFECT, perkOn } from "./perks";
+import { keepsOnHit } from "./regen";
 import {
   ITEMS,
   laserHipScale,
@@ -64,7 +65,7 @@ export type Hands = {
   /** The Karambit's next swing is allowed at this server time (its cooldown). */
   knifeAt?: number;
   /** A healing item in use (LOOT-SPEC §10.4): completes at `until`. */
-  heal: { item: "bandage" | "medkit"; until: number } | null;
+  heal: { item: "bandage" | "medkit" | "painkillers"; until: number } | null;
 };
 export const newHands = (): Hands => ({
   lastShotAt: -1e9,
@@ -489,7 +490,8 @@ function resolveBullet(
   shooter.damage += Math.min(t.kit.hp, result.damage);
   t.kit.hp = Math.max(0, t.kit.hp - result.damage);
   t.kitVersion++;
-  t.hands.heal = null;
+  // (A bandage or a medkit stops when hit; Painkillers go on: regen.ts keepsOnHit.)
+  if (t.hands.heal && !keepsOnHit(t.hands.heal.item)) t.hands.heal = null;
   const events: ShotEvent[] = [
     {
       type: "hit",
@@ -660,7 +662,8 @@ export function knifeSwing(
   f.damage += Math.min(t.kit.hp, result.damage);
   t.kit.hp = Math.max(0, t.kit.hp - result.damage);
   t.kitVersion++;
-  t.hands.heal = null;
+  // (A bandage or a medkit stops when hit; Painkillers go on: regen.ts keepsOnHit.)
+  if (t.hands.heal && !keepsOnHit(t.hands.heal.item)) t.hands.heal = null;
   const volume = combatVolumes(at)[zone];
   events.push({
     type: "hit",

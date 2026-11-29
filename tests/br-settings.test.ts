@@ -101,7 +101,8 @@ describe("battle royale settings", () => {
     );
     const t = readBrSettings();
     expect(t.binds.interact).toBe("KeyF");
-    expect(t.binds.inspect).toBe("Digit8");
+    // (8 is the Painkillers' own key since 2026-11-29: the next spare.)
+    expect(t.binds.inspect).toBe("Digit9");
     expect(new Set(Object.values(t.binds)).size).toBe(BR_ACTION_IDS.length);
   });
   it("reads the old presets and out-of-range values onto the slider", () => {

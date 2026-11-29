@@ -34,6 +34,13 @@ const copied = mergeDocuments(doc, gear);
 const importedScene = copied.get(gear.getRoot().listScenes()[0]);
 for (const child of importedScene.listChildren()) doc.getRoot().listScenes()[0].addChild(child);
 importedScene.dispose();
+// The Painkillers' bottle (build_painkillers.mjs; its pill is for the hands only).
+const pills = await io.read(dir + "painkillers.glb");
+const pillsCopied = mergeDocuments(doc, pills);
+const pillsScene = pillsCopied.get(pills.getRoot().listScenes()[0]);
+for (const child of pillsScene.listChildren())
+  if (child.getName() === "Painkillers") doc.getRoot().listScenes()[0].addChild(child);
+pillsScene.dispose();
 for (const n of [...doc.getRoot().listNodes()]) if (/_Aim_/.test(n.getName())) n.dispose();
 await doc.transform(dequantize(), weld());
 for (const mesh of doc.getRoot().listMeshes())
@@ -80,7 +87,8 @@ await doc.transform(
 );
 doc.getRoot().getAsset().extras = {
   purpose: "Instanced floor pickups",
-  source: "attachments.glb and gear.glb; CC BY credits in ATTRIBUTION.md and ATTRIBUTION-gear.md",
+  source:
+    "attachments.glb, gear.glb and painkillers.glb; CC BY credits in ATTRIBUTION.md and ATTRIBUTION-gear.md",
 };
 const out = dir + "ground-loot-v1.glb";
 await io.write(out, doc);

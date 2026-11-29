@@ -360,7 +360,7 @@ const THREE_QUARTER = new THREE.Vector3(0.9, 0.75, 1.2);
 
 async function shots(): Promise<Record<string, Shot>> {
   const out: Record<string, Shot> = {};
-  const [ak, m4, awp, hunting, mp5, deagle, spas12, gear, att, nades] = await Promise.all([
+  const [ak, m4, awp, hunting, mp5, deagle, spas12, gear, att, nades, pills] = await Promise.all([
     load(WORLD_RIFLES.ak),
     load(WORLD_RIFLES.m4),
     load(WORLD_RIFLES.awp),
@@ -371,6 +371,7 @@ async function shots(): Promise<Record<string, Shot>> {
     load("/fps/br/models/gear.glb"),
     load("/fps/br/models/attachments.glb"),
     load("/fps/models/grenades.glb"),
+    load("/fps/br/models/painkillers.glb"),
   ]);
   const turns = (window as unknown as { TURNS?: Record<string, number[]> }).TURNS ?? {};
   const eul = (id: string, def: number[]) => {
@@ -480,6 +481,11 @@ async function shots(): Promise<Record<string, Shot>> {
   }
   out["medkit"] = { object: medkit(), dir: new THREE.Vector3(0.7, 0.5, 1.2) };
   out["bandage"] = { object: bandage(), dir: new THREE.Vector3(0.6, 0.8, 1.2) };
+  // Painkillers: the bottle itself (painkillers.glb), its label towards the camera.
+  out["painkillers"] = {
+    object: findNode(pills, "Painkillers").clone(),
+    dir: new THREE.Vector3(0.6, 0.35, 1.0),
+  };
   out["tablet"] = { object: tablet(), dir: new THREE.Vector3(0.5, 0.45, 1.2) };
   return out;
 }

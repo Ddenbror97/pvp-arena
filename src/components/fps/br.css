@@ -3790,3 +3790,75 @@ button.br-inv-cell:hover,
 .br-laser-on .duel-crosshair {
   --duel-spread: -1.5px;
 }
+
+/* Painkillers (2026-11-29): the use's icon and how to stop it; the dose working by the health
+   bar (an icon, the seconds left and a thin bar that runs down), the bar's soft green glow
+   while it works and a brief pulse as a tick lands. Small, no floating "+2". */
+.br-progress.with-icon {
+  grid-template-columns: 26px 1fr;
+  column-gap: 8px;
+  width: 230px;
+  text-align: left;
+  align-items: center;
+}
+.br-progress.with-icon .br-inv-icon {
+  grid-row: span 3;
+  width: 26px;
+  height: 26px;
+}
+.br-progress em {
+  font-style: normal;
+  opacity: 0.75;
+}
+.br-regen {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 1px 6px 3px 4px;
+  border-radius: 4px;
+  background: #4fb46a26;
+  color: #a8e6b4;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  animation: br-regen-in 240ms ease-out;
+}
+.br-regen svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.br-regen b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.br-regen i {
+  position: absolute;
+  left: 4px;
+  right: auto;
+  bottom: 1px;
+  height: 2px;
+  max-width: calc(100% - 8px);
+  border-radius: 1px;
+  background: #6fd48a;
+  transition: width 300ms linear;
+}
+.br-regen-on > div {
+  box-shadow: 0 0 6px #5fd27a55;
+}
+.br-regen-pulse > div > i {
+  filter: brightness(1.35) saturate(1.2);
+  transition: filter 120ms;
+}
+@keyframes br-regen-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .br-regen {
+    animation: none;
+  }
+}

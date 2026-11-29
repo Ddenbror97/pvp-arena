@@ -70,6 +70,7 @@ import {
 import { loadIslandScene, type IslandScene } from "./island-scene";
 import {
   defaultBinds,
+  keyLabel,
   VIEW_RANGE,
   viewParams,
   type BrBinds,
@@ -163,7 +164,12 @@ import type { AircraftSound } from "./aircraft-audio";
 import { LOOT_GRAB_HEIGHT, lootInSight } from "./loot-reach";
 import type { LootRow } from "./loot-world";
 import { itemFromCode } from "./loot-world";
-import { fitCharacterGun, loadAttachmentParts, type AttachmentParts } from "./attachment-fit";
+import {
+  fitCharacterGun,
+  loadAttachmentParts,
+  normPart,
+  type AttachmentParts,
+} from "./attachment-fit";
 import {
   fitCharacterGear,
   gearModelObjects,
@@ -190,6 +196,9 @@ import { anchorHit, createImpactEffects } from "../impacts";
 import { createLaserBeams, laserBodyHit, lookDirection, type LaserBody } from "./laser-beam";
 import { characterLaserEmitter } from "./attachment-fit";
 import { laserPitch } from "./match";
+import { regenOf } from "./regen";
+import { PAINKILLER_CUES, painkillerProp } from "./painkiller-anim";
+import { PAINKILLER_RANGE_M } from "./painkiller-audio";
 import { EYE_HEIGHT, CROUCH_EYE_HEIGHT } from "../map";
 import { pullDepth } from "./depth-bias";
 
@@ -353,7 +362,16 @@ export type BrHud = {
   scope: { zoom: number; reticle: OpticDef["reticle"] | "awp" } | null;
   /** 0..1 progress of the reload or heal in hand, with its remaining seconds. */
   reload: { progress: number; left: number } | null;
-  heal: { item: string; progress: number; left: number } | null;
+  heal: {
+    item: string;
+    progress: number;
+    left: number;
+    /** The item's icon id and how to stop (Painkillers: "Taking Painkillers…", X). */
+    icon?: string;
+    cancel?: string;
+  } | null;
+  /** Painkillers working: seconds left of the dose (0–30), and whether a tick just healed. */
+  regen?: { left: number; pulse: boolean } | null;
   prompt: BrPrompt | null;
   /** The player is on foot and may act (inventory, pickups). */
   onFoot: boolean;
@@ -1746,6 +1764,28 @@ export function createBrArena(
       island.loader,
       new URL("fps/br/models/attachments.glb", base).href,
     ).then((p) => (attachmentParts = p));
+    // The Painkillers' bottle in every character's hand set (setProp): clones of the bottle
+    // and its cap (painkillers.glb), shown only while a player is seen taking them.
+    void loadAttachmentParts(
+      island.loader,
+      new URL("fps/br/models/painkillers.glb", base).href,
+    ).then((p) => {
+      const bottle = p.get(normPart("Painkillers"));
+      if (!bottle || disposed) return;
+      const kit = () => {
+        const made = painkillerProp(bottle)!;
+        // (Held at its middle: the fist round the label.)
+        made.body.position.set(0, -0.045, 0);
+        for (const o of [made.body, made.cap])
+          o.traverse((m) => {
+            if (m instanceof THREE.Mesh) m.castShadow = true;
+          });
+        return made;
+      };
+      if (!painkillerProp(bottle)) return;
+      for (const slot of actors) slot.actor.setProp(kit());
+      me.setProp(kit());
+    });
     // Worn helmets, vests and packs (CC BY models; the procedural pieces stand in until then).
     const gearLoaded = loadGearModels(island.loader, new URL("fps/br/models/gear.glb", base).href);
     const model = async (id: string) => {
@@ -2251,6 +2291,54 @@ export function createBrArena(
   const onRope = () =>
     body.phase === "ladder" && !!island && !!ladders(island.hf)[body.ladder?.id ?? -1]?.rope;
   const sendAct = (a: BrAct) => send?.(JSON.stringify({ v: 1, type: "br-act", ...a }));
+  /** When a Painkillers tick last raised your health (frame clock): the health bar pulses. */
+  let regenPulseAt = -1e9;
+  /** A use of Painkillers lasts (ms): Field Medic shortens it, as on the server. */
+  const pillsMs = (k: BrKitView | null | undefined) =>
+    (ITEMS.painkillers as { useMs: number }).useMs *
+    (k && perkOn(k.tablet, "field-medic") ? PERK_EFFECT.heal : 1);
+  /** Your own use: its share (0–1) from the kit's end time, or null when not taking them. */
+  const ownPillsShare = (server: number) =>
+    kit && !kit.dead && kit.heal?.item === "painkillers"
+      ? Math.min(0.999, Math.max(0, 1 - (kit.heal.until - server) / pillsMs(kit)))
+      : null;
+  /** Others taking Painkillers: when each was first seen doing it (frame clock). */
+  const pillsSeenAt = new Map<number, number>();
+  /** How far into each use the sounds have played (seat; −1: yours). */
+  const pillsHeard = new Map<number, number>();
+  /**
+   * The use's sounds as its timeline crosses them (PAINKILLER_CUES): yours (or the watched
+   * player's) unplaced; others' at them, close by only (br-audio.ts painkiller). Only players
+   * whose rows this client has: nothing the server withheld.
+   */
+  function pillsSounds(pov: OtherPose | null, own: number | null, now: number) {
+    const cue = (key: number, u: number | null, at: [number, number, number] | null) => {
+      if (u === null) {
+        pillsHeard.delete(key);
+        return;
+      }
+      const was = pillsHeard.get(key) ?? 0;
+      for (const [t, c] of PAINKILLER_CUES) if (t > was && t <= u) audio.painkiller(c, at);
+      pillsHeard.set(key, u);
+    };
+    cue(-1, own, null);
+    for (const o of others) {
+      if (pov && o.seat === pov.seat) continue;
+      const u = pillsShare(o.seat, o.pills > 0 && o.phase === "ground", now);
+      const near = o.d < PAINKILLER_RANGE_M * PAINKILLER_RANGE_M;
+      cue(o.seat, near ? u : null, near ? [o.pos.x, o.pos.y + 1.2, o.pos.z] : null);
+    }
+  }
+  /** Another player's use: its share from when their row first showed it (null: not now). */
+  function pillsShare(seat: number, on: boolean, now: number) {
+    if (!on) {
+      pillsSeenAt.delete(seat);
+      return null;
+    }
+    let at = pillsSeenAt.get(seat);
+    if (at === undefined) pillsSeenAt.set(seat, (at = now));
+    return Math.min(0.999, (now - at) / pillsMs(null));
+  }
   /** The Laser Sight's switch as just pressed, until the kit carries it (or 1.5 s pass). */
   const laserSwitch = { off: false, until: 0 };
   const laserOff = () =>
@@ -2349,6 +2437,7 @@ export function createBrArena(
         binds.pistol,
         binds.knife,
         binds.bandage,
+        binds.painkillers,
         binds.medkit,
         binds.laser,
       ])
@@ -2491,6 +2580,7 @@ export function createBrArena(
       } else if (onFoot()) sendAct({ act: "pickup", id: prompt.id });
     }
     if (edge(binds.bandage) && onFoot()) sendAct({ act: "heal", item: "bandage" });
+    if (edge(binds.painkillers) && onFoot()) sendAct({ act: "heal", item: "painkillers" });
     if (edge(binds.medkit) && onFoot()) sendAct({ act: "heal", item: "medkit" });
     if (edge(binds.cancel) && kit?.heal) sendAct({ act: "cancel" });
     // The Laser Sight's switch: shown at once (the server's answer confirms it in the kit).
@@ -2872,6 +2962,8 @@ export function createBrArena(
       )
         shellReload.brokenAt = now;
       if (before?.heal && !kit.heal && kit.hp > before.hp) audio.healed();
+      // A Painkillers tick landed (health up with a dose working): the health bar's pulse.
+      if (kit.regen && before && kit.hp > before.hp && !kit.heal) regenPulseAt = now;
     }
     loot?.apply(view.loot);
     vehiclesFx?.apply(view.vehicles, view.tick * TICK_MS);
@@ -3105,6 +3197,8 @@ export function createBrArena(
     gear: number;
     /** The Laser Sight on the gun in hand (match.ts laserRow): 0 none, 1 off, 2+ on. */
     laser: number;
+    /** Taking Painkillers (1). */
+    pills: number;
     /** The main guns worn on the back (match.ts carriedRow). */
     carried: number;
     /** The vehicle they drive, or −1. */
@@ -3491,6 +3585,7 @@ export function createBrArena(
             muzzle: -1,
             gear: 0,
             laser: 0,
+            pills: 0,
             carried: 0,
             vehicle: -1,
             rappel: null,
@@ -3523,9 +3618,11 @@ export function createBrArena(
         pose.stance = ((ra[7] ?? 0) & 1) + (((rb[7] ?? 0) & 1) - ((ra[7] ?? 0) & 1)) * k;
         pose.optic = state[9] ?? -1;
         pose.muzzle = state[10] ?? -1;
-        // Worn gear in the low six bits; the laser above them (match.ts laserRow).
+        // Worn gear in the low six bits; the laser above them (match.ts laserRow), and the
+        // Painkillers being taken (bit 14).
         pose.gear = (state[11] ?? 0) & 63;
-        pose.laser = (state[11] ?? 0) >> 6;
+        pose.laser = ((state[11] ?? 0) >> 6) & 255;
+        pose.pills = ((state[11] ?? 0) >> 14) & 1;
         pose.carried = state[12] ?? 0;
         pose.vehicle = state[8] ?? -1;
         pose.rappel = pose.phase === "rappel" ? readRappelRow(state, 13, pose.rappelSeen) : null;
@@ -3905,6 +4002,11 @@ export function createBrArena(
               : "none",
           // No gun drawn on foot: the Karambit in the hand (swings from "melee" events).
           weapon: !gun && o.phase === "ground" ? "knife" : "rifle",
+          // Taking Painkillers: the bottle up to the mouth (painkiller-anim.ts), from when
+          // their row first showed it.
+          ...(o.pills > 0 && o.phase === "ground" && !dead
+            ? { pills: pillsShare(o.seat, true, now) ?? 0 }
+            : {}),
           // Dead: the guns went to the loot.
           back: dead ? undefined : back,
           pack,
@@ -4920,9 +5022,18 @@ export function createBrArena(
         ? povGunFor(pov.gun, pov.optic, pov.muzzle, pov.laser)
         : null;
     povKnife = !!pov && pov.gun < 0 && pov.phase === "ground";
+    // Taking Painkillers (painkiller-anim.ts): your use from the kit's, a watched player's
+    // from when their row first showed it; the gun is down meanwhile.
+    const pillsU = pov ? pillsShare(pov.seat, pov.pills > 0, now) : ownPillsShare(server);
     const gun = pov
-      ? povGunNow
-      : body.phase === "ground" && flight.seat === null && !nadeHand && !seatedMe()
+      ? pillsU === null
+        ? povGunNow
+        : null
+      : body.phase === "ground" &&
+          flight.seat === null &&
+          !nadeHand &&
+          !seatedMe() &&
+          pillsU === null
         ? activeGun()
         : null;
     const reloadUntil = pov ? (latest.watch?.reload ?? 0) : (kit?.reloadUntil ?? 0);
@@ -5008,19 +5119,22 @@ export function createBrArena(
     }
     let scopeUp = false;
     if (viewmodel) {
-      viewmodel.grenade(
-        dtMs,
-        !pov && nadeHand && body.phase === "ground" && flight.seat === null && !seatedMe()
-          ? nadeHands.view(
-              performance.now(),
-              keys.has(binds.sprint)
-                ? 2
-                : [binds.forward, binds.left, binds.back, binds.right].some((k) => keys.has(k))
-                  ? 1
-                  : 0,
-            )
-          : { kind: "hidden" },
-      );
+      if (pillsU !== null && (body.phase === "ground" || !!pov))
+        viewmodel.painkillers(dtMs, pillsU, pillsMs(pov ? null : kit));
+      else
+        viewmodel.grenade(
+          dtMs,
+          !pov && nadeHand && body.phase === "ground" && flight.seat === null && !seatedMe()
+            ? nadeHands.view(
+                performance.now(),
+                keys.has(binds.sprint)
+                  ? 2
+                  : [binds.forward, binds.left, binds.back, binds.right].some((k) => keys.has(k))
+                    ? 1
+                    : 0,
+              )
+            : { kind: "hidden" },
+        );
       viewmodel.setGun(gun);
       viewmodel.update(
         dtMs,
@@ -5458,6 +5572,7 @@ export function createBrArena(
       lookDir.z,
       kit && !kit.dead ? kit.hp / 100 : null,
     );
+    pillsSounds(pov, pov ? pillsShare(pov.seat, pov.pills > 0, now) : ownPillsShare(server), now);
     const laserT0 = performance.now();
     drawLasers(pov);
     laserCost.ms += performance.now() - laserT0;
@@ -5543,14 +5658,25 @@ export function createBrArena(
                 ((planeMs < DROP.jumpOpensMs ? DROP.jumpOpensMs : routeMs(route)) - planeMs) / 1000,
               )
             : null;
+      const pk = kit?.heal?.item === "painkillers";
       const heal = kit?.heal
         ? {
-            item: ITEMS[kit.heal.item as ItemId].name,
+            item: pk ? "Taking Painkillers…" : ITEMS[kit.heal.item as ItemId].name,
             progress:
               1 - Math.max(0, kit.heal.until - server) / ITEMS[kit.heal.item as "bandage"].useMs,
             left: Math.max(0, kit.heal.until - server) / 1000,
+            ...(pk ? { icon: "painkillers", cancel: keyLabel(binds.cancel) } : {}),
           }
         : null;
+      // A dose working: what is left of it, and a short pulse on the health bar as a tick lands.
+      const dose = kit?.regen ? regenOf(kit.regen.item as ItemId) : null;
+      const regen =
+        kit && !kit.dead && kit.regen && dose
+          ? {
+              left: Math.max(0, (kit.regen.from + dose.ticks * dose.everyMs - server) / 1000),
+              pulse: now - regenPulseAt < 450,
+            }
+          : null;
       const optic = gun?.optic ? (ITEMS[gun.optic] as OpticDef) : null;
       hudListener({
         phase: latest.phase,
@@ -5597,6 +5723,7 @@ export function createBrArena(
             ? { progress: reloadP, left: reloadLeft / 1000 }
             : null,
         heal,
+        regen,
         prompt,
         onFoot: onFoot() && !kit?.dead,
         laser: !!activeGun()?.laser && !laserOff(),

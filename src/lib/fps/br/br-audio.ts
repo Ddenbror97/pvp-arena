@@ -33,6 +33,8 @@ import {
   type Pace,
 } from "./spatial-audio";
 import { SPAS12_CUES, SPAS12_CUE_LEAD_MS } from "../shotgun-client";
+import { painkillerSamples, PAINKILLER_RANGE_M } from "./painkiller-audio";
+import type { PainkillerCue } from "./painkiller-anim";
 
 export { SPAS12_CUE_LEAD_MS };
 type ShotKey =
@@ -254,6 +256,12 @@ export function createBrAudio(base: string) {
     }
     master = masterChain(ctx, { gain: 0.6 * volume, threshold: -14, ratio: 4 }).master;
     for (const [key, buffer] of grenadeSamples(ctx)) buffers.set(key, buffer);
+    // Painkillers (painkiller-audio.ts): synthesised, no file to fetch.
+    for (const [cue, data] of Object.entries(painkillerSamples(ctx.sampleRate))) {
+      const b = ctx.createBuffer(1, data.length, ctx.sampleRate);
+      b.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
+      buffers.set(`pk-${cue}`, b);
+    }
     for (const [key, file] of Object.entries({ ...FILES, ...KNIFE_FILES, ...STEP_RECORDINGS }))
       loading.set(
         key,
@@ -856,6 +864,23 @@ export function createBrAudio(base: string) {
     /** A door opening or closing, in 3D at the door. */
     door(at: [number, number, number]) {
       play("door", at, 35, 0.7, false, undefined, 0, GENERIC_FALLOFF, true);
+    },
+    /**
+     * Taking Painkillers (painkiller-anim.ts PAINKILLER_CUES): yours unplaced, another player's
+     * at them, heard only close by (PAINKILLER_RANGE_M) and muffled through walls.
+     */
+    painkiller(cue: PainkillerCue, at: [number, number, number] | null) {
+      play(
+        `pk-${cue}`,
+        at,
+        PAINKILLER_RANGE_M,
+        at ? 0.8 : 0.42,
+        false,
+        undefined,
+        0,
+        GENERIC_FALLOFF,
+        !!at,
+      );
     },
     /** A window pane breaking, in 3D at the pane (heard across the block). */
     glass(at: [number, number, number]) {

@@ -2,6 +2,7 @@ import { eyeHeight } from "../map";
 import { GRENADES } from "../grenades/rules";
 import type { BrAct } from "./actions";
 import { activeGun, ammoFor, capacity, countOf, type Loadout } from "./inventory";
+import { regenActive } from "./regen";
 import { fitsGun, ITEMS, magSize, type WeaponDef } from "./items";
 import type { WorldItem } from "./loot";
 import type { LootWorld } from "./loot-world";
@@ -769,12 +770,18 @@ function skipItem(mind: BotMind, id: number) {
   if (mind.skip.length > 12) mind.skip.shift();
 }
 
-/** Bandages top up, a medkit when low (or when backing off with nothing else). */
+/**
+ * Bandages top up, a medkit when low (or when backing off with nothing else), Painkillers when
+ * a little hurt with no dose working (they take a while to pay off: not in the thick of it).
+ */
 function heal(kit: Loadout, acts: BrAct[], backingOff: boolean) {
   const medkits = countOf(kit, "medkit"),
-    bandages = countOf(kit, "bandage");
+    bandages = countOf(kit, "bandage"),
+    pills = countOf(kit, "painkillers");
   if (medkits > 0 && (kit.hp < 40 || (backingOff && bandages === 0)))
     acts.push({ act: "heal", item: "medkit" });
+  else if (pills > 0 && kit.hp < 70 && !backingOff && !regenActive(kit.regen))
+    acts.push({ act: "heal", item: "painkillers" });
   else if (bandages > 0 && kit.hp < 75) acts.push({ act: "heal", item: "bandage" });
 }
 
@@ -856,7 +863,10 @@ function want(kit: Loadout, id: string): number {
       return free && countOf(kit, "plate") < 2 ? 0.6 : 0;
     }
     case "heal":
-      return free && countOf(kit, "bandage") + countOf(kit, "medkit") < 5 ? 1 : 0;
+      return free &&
+        countOf(kit, "bandage") + countOf(kit, "medkit") + countOf(kit, "painkillers") < 5
+        ? 1
+        : 0;
     case "grenade":
       // Grenades that hurt (HE and incendiary): up to two; one smoke to cover a retreat.
       if (!free) return 0;

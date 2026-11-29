@@ -116,6 +116,15 @@ export type HealDef = Base & {
   useMs: number;
   stack: number;
   pickup: number;
+  /**
+   * Health over time instead of at once (Painkillers, regen.ts): once taken, `ticks` of up to
+   * `perTick` each, `everyMs` apart, the first a period after the use ends. One dose at a time.
+   */
+  regen?: { perTick: number; ticks: number; everyMs: number };
+  /** Kept while hurt (Painkillers): damage does not stop the use, only the player can. */
+  keepOnHit?: boolean;
+  /** Its model (painkillers.glb): the floor pickup, the hands, the icon. */
+  mesh?: string;
 };
 export type BackpackDef = Base & { category: "backpack"; level: 1 | 2 | 3; slots: number };
 export type OpticDef = Base & {
@@ -725,6 +734,25 @@ export const ITEMS = {
     hipSpreadScale: 0.75,
     gunScale: { awp: 0.8, hunting: 0.8, spas12: 0.85 },
     rangeM: 150,
+  },
+  // (Appended.) Owner, 2026-11-29: Painkillers, "inspired by PUBG's health-over-time
+  // consumables … 5 seconds to take, 2 HP a second for 30 seconds, up to 60"; rare ("rare but
+  // not super rare"). Taken walking (no sprint, jump, shot, reload or aim while the bottle is
+  // out); a hit does not stop it. "Pill Bottle_Morphine medicine bottle_3_MB" by Mehdi
+  // Shahsavan, CC BY 4.0, with our own label (art/blender/br/build_painkillers.mjs).
+  painkillers: {
+    name: "Painkillers",
+    short: "Restores 2 HP a second for 30 s (up to 60 HP)",
+    category: "heal",
+    rarity: "rare",
+    heal: 0,
+    upTo: 100,
+    useMs: 5000,
+    stack: 5,
+    pickup: 1,
+    regen: { perTick: 2, ticks: 30, everyMs: 1000 },
+    keepOnHit: true,
+    mesh: "Painkillers",
   },
 } as const satisfies Record<string, ItemDef>;
 

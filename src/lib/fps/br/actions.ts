@@ -36,7 +36,7 @@ export type BrAct =
   | { act: "dropEquip"; slot: EquipSlot }
   /** Drag between equipment slots: swap main guns, move attachments or plates. */
   | { act: "move"; slot: EquipSlot; to: EquipSlot }
-  | { act: "heal"; item: "bandage" | "medkit" }
+  | { act: "heal"; item: "bandage" | "medkit" | "painkillers" }
   | { act: "cancel" }
   /** Switch the Laser Sight on or off (L): one switch for every laser carried. */
   | { act: "laser" }
@@ -148,7 +148,9 @@ export function validateBrAct(raw: unknown): BrAct | null {
           }
         : null;
     case "heal":
-      return r.item === "bandage" || r.item === "medkit" ? { act: "heal", item: r.item } : null;
+      return r.item === "bandage" || r.item === "medkit" || r.item === "painkillers"
+        ? { act: "heal", item: r.item }
+        : null;
     case "cancel":
       return { act: "cancel" };
     case "laser":

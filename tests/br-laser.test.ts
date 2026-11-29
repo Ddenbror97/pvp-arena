@@ -70,7 +70,8 @@ describe("the Laser Sight item", () => {
   it("is a rare attachment that fits every gun, appended after the earlier items", () => {
     expect(LASER.category).toBe("laser");
     expect(LASER.rarity).toBe("rare");
-    expect(ITEM_IDS[ITEM_IDS.length - 1]).toBe("laser");
+    // (Painkillers after it, 2026-11-29.)
+    expect(ITEM_IDS.indexOf("laser")).toBe(ITEM_IDS.indexOf("scope-15x") + 1);
     for (const g of GUNS) expect(fitsGun(g, "laser"), g).toBe(true);
     expect(isAttachment("laser")).toBe(true);
   });

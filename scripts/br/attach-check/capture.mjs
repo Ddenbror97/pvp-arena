@@ -204,6 +204,24 @@ if (process.argv.includes("--beam")) {
   console.log("beam", await page.evaluate(() => window.laserBeam()));
   await page.screenshot({ path: path.join(outDir, "beam.png") });
 }
+// Painkillers in first person (`--pills`): the use at steps of its timeline.
+if (process.argv.includes("--pills"))
+  for (const u of [0.05, 0.1, 0.2, 0.3, 0.38, 0.5, 0.62, 0.74, 0.82, 0.92, 0.97]) {
+    await page.evaluate((x) => window.pills(x), u);
+    await page.screenshot({ path: path.join(outDir, `pills-${String(u).padEnd(4, "0")}.png`) });
+  }
+// Painkillers in another player's hands (`--pills-third`): the use from the front and the side.
+if (process.argv.includes("--pills-third")) {
+  await page.evaluate(() => window.thirdReady);
+  await page.evaluate(() => window.thirdPillsReady);
+  for (const view of ["front", "left"])
+    for (const u of [0.06, 0.2, 0.4, 0.5, 0.64, 0.8, 0.95]) {
+      await page.evaluate(([x, v]) => window.thirdPills(0, x, v), [u, view]);
+      await page.screenshot({
+        path: path.join(outDir, `pills-tp-${view}-${String(u).padEnd(4, "0")}.png`),
+      });
+    }
+}
 // Laser Sight (`--laser`): every gun with it, in first person, broadside and close on its
 // mount, and in a character's hands (attachment-fit.ts LASER_MOUNTS).
 if (process.argv.includes("--laser")) {
