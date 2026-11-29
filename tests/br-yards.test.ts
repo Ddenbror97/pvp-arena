@@ -77,8 +77,9 @@ describe("town house lots (owner, 2026-11-05: neighbourhoods like H1Z1)", () => 
       expect(m.ring, id).toBe("yard");
       expect(m.lods.at(-1)!.tris, id).toBeLessThanOrEqual(150);
     }
-    // Bars, rails and broken pickets: shots and sight through them, as what is drawn.
-    expect([...(collision.seeThrough ?? [])].sort()).toEqual(SEE_THROUGH);
+    // Bars, rails and broken pickets: shots and sight through them, as what is drawn (and La
+    // Shopping's steel crowd barriers, 2026-11-29, the same open rails).
+    expect([...(collision.seeThrough ?? [])].sort()).toEqual([...SEE_THROUGH, "ls-crowd-barrier"]);
   });
 
   it("never runs a fence through a building", () => {

@@ -53,6 +53,12 @@ export const MATERIALS = {
   batten: { tex: "batten", tile: 2.4, rough: 0.82 },
   shingle: { tex: "shingle", tile: 1.68, rough: 0.92 },
   stucco: { tex: "stucco", tile: 2.4, rough: 0.9 },
+  // Generated (make_mall_textures.py, 2026-11-29): La Shopping's parking decks, its fair-faced
+  // concrete and the mall street's polished porcelain (the kit's concrete and tiles are a
+  // weathered render and a crazed glaze, for the prison and the ruins).
+  deck: { tex: "deck", tile: 6.0, rough: 0.85 },
+  castconcrete: { tex: "castconcrete", tile: 2.4, rough: 0.88 },
+  polished: { tex: "polished", tile: 3.6, rough: 0.45 },
   paint: { tex: null, rough: 0.85 },
   glass: { tex: null, rough: 0.15, glass: true },
   // Rooms the game paints per placement (interior-style.ts): the material's name is the hook.

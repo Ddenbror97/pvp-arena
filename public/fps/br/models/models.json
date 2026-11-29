@@ -29103,9 +29103,9 @@
     {
      "file": "/fps/br/models/la-shopping-garage.shop-v1.lod0.glb",
      "tris": 5442,
-     "draws": 2,
-     "textureMB": 0.25,
-     "kB": 115,
+     "draws": 3,
+     "textureMB": 0.5,
+     "kB": 106,
      "size": [
       60.6,
       12.5,
@@ -29115,9 +29115,9 @@
     {
      "file": "/fps/br/models/la-shopping-garage.shop-v1.lod1.glb",
      "tris": 2706,
-     "draws": 2,
-     "textureMB": 0.06,
-     "kB": 51,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 50,
      "size": [
       60.6,
       12.5,
@@ -29160,7 +29160,7 @@
      "tris": 29742,
      "draws": 9,
      "textureMB": 1.25,
-     "kB": 456,
+     "kB": 432,
      "size": [
       116.8,
       17.75,
@@ -29172,7 +29172,7 @@
      "tris": 5820,
      "draws": 6,
      "textureMB": 0.25,
-     "kB": 97,
+     "kB": 93,
      "size": [
       116.8,
       17.75,

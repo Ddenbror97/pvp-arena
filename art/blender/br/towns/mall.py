@@ -242,7 +242,7 @@ class Base:
                        collide=False)
 
     def planter(self, x0, z0, x1, z1, y):
-        self.k.box([x0, y, z0, x1, y + 0.6, z1], "concrete", PLANTER, "shell")
+        self.k.box([x0, y, z0, x1, y + 0.6, z1], "castconcrete", PLANTER, "shell")
         self.k.box([x0 + 0.12, y + 0.6, z0 + 0.12, x1 - 0.12, y + 1.25, z1 - 0.12], "paint", PLANT, "shell",
                    collide=False)
 
@@ -317,12 +317,12 @@ class Mall(Base):
     def floors_and_roof(self):
         k = self.k
         # The plinth, drawn to 0.28 under the floors' finishes, colliding to 0.3.
-        k.box([X0 - 0.4, 0, Z0 - 0.4, X1 + 0.4, BASE - 0.02, Z1 + 0.4], "concrete", CONCRETE, "shell", collide=False)
-        k.box([X0 - 0.4, 0, Z0 - 0.4, X1 + 0.4, BASE, Z1 + 0.4], "concrete", CONCRETE, "shell", visible=False)
+        k.box([X0 - 0.4, 0, Z0 - 0.4, X1 + 0.4, BASE - 0.02, Z1 + 0.4], "castconcrete", CONCRETE, "shell", collide=False)
+        k.box([X0 - 0.4, 0, Z0 - 0.4, X1 + 0.4, BASE, Z1 + 0.4], "castconcrete", CONCRETE, "shell", visible=False)
         street = [(-ANCHOR + 0.15, -STREET, ANCHOR - 0.15, STREET)]
         halls = [(-ENTRY, STREET, ENTRY, IZ1), (-ENTRY, IZ0, ENTRY, -STREET)]
         for r in street + halls:
-            k.box([r[0], BASE - 0.02, r[1], r[2], BASE, r[3]], "tiles", TILE, "near", collide=False, skip={"bottom"})
+            k.box([r[0], BASE - 0.02, r[1], r[2], BASE, r[3]], "polished", TILE, "near", collide=False, skip={"bottom"})
         rest = [(IX0, IZ0, IX1, IZ1)]
         for r in street + halls:
             rest = rect_minus(rest, r)
@@ -338,7 +338,7 @@ class Mall(Base):
                 rects = rect_minus(rects, wl)
             zone = (-ANCHOR, -STREET, ANCHOR, STREET)
             for r in rect_and(rects, zone):
-                k.box([r[0], y - SLAB, r[1], r[2], y, r[3]], "tiles", TILE, "near")
+                k.box([r[0], y - SLAB, r[1], r[2], y, r[3]], "polished", TILE, "near")
             for r in rect_minus(rects, zone):
                 k.box([r[0], y - SLAB, r[1], r[2], y, r[3]], "flo", FLO, "near")
             self.void_rails(L)
@@ -348,7 +348,7 @@ class Mall(Base):
         for wl in self.wells(3):
             rects = rect_minus(rects, wl)
         for r in rects:
-            k.box([r[0], ROOF - SLAB, r[1], r[2], ROOF, r[3]], "concrete", lin("bdb8ae"), "shell")
+            k.box([r[0], ROOF - SLAB, r[1], r[2], ROOF, r[3]], "castconcrete", lin("bdb8ae"), "shell")
 
     def void_rails(self, L):
         """Rails round the void at floor L: along the galleries' edges, round the bridges and the
@@ -480,7 +480,7 @@ class Mall(Base):
                 k.box([x - 0.15, y + 3.6, -6.0, x + 0.15, top, 6.0], "paint", BRONZE, "near")
                 for zc in (-18.0, -9.0, 9.0, 18.0):
                     xc = s * 52.0
-                    k.box([xc - 0.3, y, zc - 0.3, xc + 0.3, top, zc + 0.3], "concrete", lin("d6d1c6"), "near")
+                    k.box([xc - 0.3, y, zc - 0.3, xc + 0.3, top, zc + 0.3], "castconcrete", lin("d6d1c6"), "near")
 
     # ---------------------------------------------------------------- stairs
     def stairs(self):
@@ -490,9 +490,9 @@ class Mall(Base):
             # along its +z half to the second.
             a0 = s * FOOT
             a1 = s * (FOOT + RUN0)
-            self.flight("x", a0, a1, -VOID + 0.3, -0.3, F[0], H[0], "tiles", TILE)
+            self.flight("x", a0, a1, -VOID + 0.3, -0.3, F[0], H[0], "polished", TILE)
             b1 = s * (FOOT + RUN0 - RUN1)
-            self.flight("x", a1, b1, 0.3, VOID - 0.3, F[1], H[1], "tiles", TILE)
+            self.flight("x", a1, b1, 0.3, VOID - 0.3, F[1], H[1], "polished", TILE)
             # The stores' stairs: G → 1 in the first lane, 1 → 2 back in the second, 2 → roof in
             # the first again; a landing at each end of the well where a flight arrives or leaves.
             r = [flight_len(h) for h in H]
@@ -511,7 +511,7 @@ class Mall(Base):
             for L, (la, lb) in lands.items():
                 y = F[L] if L < 3 else ROOF
                 x0, x1 = sorted((s * la, s * lb))
-                k.box([x0, y - SLAB, CZ0, x1, y, CZ1], "flo" if L < 3 else "concrete", (0.6, 0.6, 0.6), "near")
+                k.box([x0, y - SLAB, CZ0, x1, y, CZ1], "flo" if L < 3 else "castconcrete", (0.6, 0.6, 0.6), "near")
                 # Guards round the well between the landings (its z edges) and at its open ends.
                 open_a, open_b = sorted((s * CX0, s * IX1))
                 spans = spans_minus([(open_a, open_b)], (x0, x1))
@@ -537,7 +537,7 @@ class Mall(Base):
             # (Its outer side: the outside wall to the parapet's top, the house's wall above it.)
             xo0, xo1 = sorted((s * IX1, s * X1))
             k.box([xo0, ROOF + PARAPET, CZ0 - 0.2, xo1, hy1, CZ1 + 0.2], "stucco", FACADE, "shell")
-            k.box([x0 - 0.2, hy1, CZ0 - 0.4, x1 + 0.2, hy1 + 0.25, CZ1 + 0.4], "concrete", lin("8f8a80"), "shell")
+            k.box([x0 - 0.2, hy1, CZ0 - 0.4, x1 + 0.2, hy1 + 0.25, CZ1 + 0.4], "castconcrete", lin("8f8a80"), "shell")
             self.entrances.append({"x": r3(dmid), "z": r3(CZ1 + 0.1), "y0": r3(hy0), "y1": r3(hy0 + 2.3),
                                    "along": "x", "width": 1.2})
             # Walks (towns-walk.ts): in by the front door and along the street, up the double
@@ -660,7 +660,7 @@ class Garage(Base):
     def build(self):
         k = self.k
         lane0, lane1 = LANE
-        k.box([GX0 - 0.3, 0, GZ0 - 0.3, GX1 + 0.3, GBASE, GZ1 + 0.3], "concrete", CONCRETE, "shell")
+        k.box([GX0 - 0.3, 0, GZ0 - 0.3, GX1 + 0.3, GBASE, GZ1 + 0.3], "deck", CONCRETE, "shell")
         fa, fb = GW0 + 1.4, GW0 + 1.4 + GRUN              # the flights' ends (z)
         for i in range(1, 4):
             y = GL[i]
@@ -669,17 +669,17 @@ class Garage(Base):
             for c0, c1 in GCORE:
                 rects = rect_minus(rects, (c0, GW0, c1, GW1))
             for x0, z0, x1, z1 in rects:
-                k.box([x0, y - 0.3, z0, x1, y, z1], "concrete", DECK, "shell")
+                k.box([x0, y - 0.3, z0, x1, y, z1], "deck", DECK, "shell")
             # The parapets round the deck's edge.
-            k.box([GX0, y, GZ0, GX1, y + 1.0, GZ0 + PW], "concrete", PARAPET_C, "shell")
-            k.box([GX0, y, GZ1 - PW, GX1, y + 1.0, GZ1], "concrete", PARAPET_C, "shell")
-            k.box([GX0, y, GZ0 + PW, GX0 + PW, y + 1.0, GZ1 - PW], "concrete", PARAPET_C, "shell")
-            k.box([GX1 - PW, y, GZ0 + PW, GX1, y + 1.0, GZ1 - PW], "concrete", PARAPET_C, "shell")
+            k.box([GX0, y, GZ0, GX1, y + 1.0, GZ0 + PW], "castconcrete", PARAPET_C, "shell")
+            k.box([GX0, y, GZ1 - PW, GX1, y + 1.0, GZ1], "castconcrete", PARAPET_C, "shell")
+            k.box([GX0, y, GZ0 + PW, GX0 + PW, y + 1.0, GZ1 - PW], "castconcrete", PARAPET_C, "shell")
+            k.box([GX1 - PW, y, GZ0 + PW, GX1, y + 1.0, GZ1 - PW], "castconcrete", PARAPET_C, "shell")
             k.box([GX0 + PW, y + 0.82, GZ0 + PW, GX1 - PW, y + 0.94, GZ0 + PW + 0.02], "paint", YELLOW, "near",
                   collide=False)
             # The ramp's hole in the deck: a wall along its long side (the ramp below rises to
             # meet the deck only at its head).
-            k.box([RAMP_X[0], y, lane0 - 0.25, RAMP_X[1] - 2.0, y + 1.0, lane0], "concrete", PARAPET_C, "shell")
+            k.box([RAMP_X[0], y, lane0 - 0.25, RAMP_X[1] - 2.0, y + 1.0, lane0], "castconcrete", PARAPET_C, "shell")
             # Bay lines (near only, a centimetre over the deck).
             for x in range(-22, 23, 3):
                 if not any(c0 - 0.5 < x < c1 + 0.5 for c0, c1 in GCORE):
@@ -694,31 +694,31 @@ class Garage(Base):
             y0, y1 = GL[i], GL[i + 1]
             xa, xb = RAMP_X
             c = lin("9e998f")
-            k.poly([(xa, y0, lane1), (xb, y1, lane1), (xb, y1, lane0), (xa, y0, lane0)], "concrete", c, "shell")
+            k.poly([(xa, y0, lane1), (xb, y1, lane1), (xb, y1, lane0), (xa, y0, lane0)], "deck", c, "shell")
             k.poly([(xa, y0 - 0.3, lane0), (xb, y1 - 0.3, lane0), (xb, y1 - 0.3, lane1), (xa, y0 - 0.3, lane1)],
-                   "concrete", c, "shell")
-            k.poly([(xa, y0, lane0), (xb, y1, lane0), (xb, y1 - 0.3, lane0), (xa, y0 - 0.3, lane0)], "concrete", c,
+                   "castconcrete", c, "shell")
+            k.poly([(xa, y0, lane0), (xb, y1, lane0), (xb, y1 - 0.3, lane0), (xa, y0 - 0.3, lane0)], "castconcrete", c,
                    "shell")
             steps = round((y1 - y0) / 0.05)
             for s in range(steps):
                 pa = xa + (xb - xa) * s / steps
                 pb = xa + (xb - xa) * (s + 1) / steps
                 top = y0 + (y1 - y0) * (s + 0.5) / steps
-                k.box([pa, max(y0 - 0.3, top - 0.35), lane0, pb, top, lane1], "concrete", c, "shell", visible=False)
+                k.box([pa, max(y0 - 0.3, top - 0.35), lane0, pb, top, lane1], "castconcrete", c, "shell", visible=False)
             n = 8
             for s in range(n):
                 pa = xa + (xb - xa) * s / n
                 pb = xa + (xb - xa) * (s + 1) / n
                 ya = y0 + (y1 - y0) * s / n
                 yb = y0 + (y1 - y0) * (s + 1) / n
-                k.box([pa, ya, lane0 - 0.25, pb, yb + 0.9, lane0], "concrete", PARAPET_C, "shell")
+                k.box([pa, ya, lane0 - 0.25, pb, yb + 0.9, lane0], "castconcrete", PARAPET_C, "shell")
         # Columns on an 8 m grid, clear of the ramps' lane, the aisles and the stairs.
         for i in range(3):
             for x in (-24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0):
                 for z in (-12.0, 5.0):
                     if any(c0 - 0.4 < x < c1 + 0.4 for c0, c1 in GCORE) and z < GW1:
                         continue
-                    k.box([x - 0.3, GL[i], z - 0.3, x + 0.3, GL[i + 1] - 0.3, z + 0.3], "concrete", lin("cfcac0"),
+                    k.box([x - 0.3, GL[i], z - 0.3, x + 0.3, GL[i + 1] - 0.3, z + 0.3], "castconcrete", lin("cfcac0"),
                           "shell")
         # The stairs: flights along z, alternating lanes, landings at both ends of the well.
         for c0, c1 in GCORE:
@@ -726,15 +726,15 @@ class Garage(Base):
             for i in range(3):
                 lane = lanes[i % 2]
                 za, zb = (fa, fb) if i % 2 == 0 else (fb, fa)
-                self.flight("z", za, zb, lane[0], lane[1], GL[i], GH, "concrete", lin("b0aba0"))
+                self.flight("z", za, zb, lane[0], lane[1], GL[i], GH, "castconcrete", lin("b0aba0"))
             for i in range(1, 4):
                 y = GL[i]
                 # Arrivals: decks 1 and 3 at the far end (fb), deck 2 at the near end (fa).
                 if i % 2:
-                    k.box([c0, y - 0.3, fb, c1, y, GW1], "concrete", DECK, "shell")
+                    k.box([c0, y - 0.3, fb, c1, y, GW1], "deck", DECK, "shell")
                     open_z = (GW0, fb)
                 else:
-                    k.box([c0, y - 0.3, GW0, c1, y, fa], "concrete", DECK, "shell")
+                    k.box([c0, y - 0.3, GW0, c1, y, fa], "deck", DECK, "shell")
                     open_z = (fa, GW1)
                 # The well's side toward the deck, guarded between the landings; and its end
                 # toward the deck where no landing is (deck 2's far end).
@@ -748,7 +748,7 @@ class Garage(Base):
         self.letters("LA SHOPPING", 6.0, GL[3] + 2.4, GZ1 - 0.05, 0.2, 0.08, LETTERS, 1)
         k.box([GX0 + 1.0, GL[1], GZ1, GX0 + 4.0, GL[2] + 1.0, GZ1 + 0.12], "paint", WHITE_SIGN, "shell")
         self.letters("P", GX0 + 2.5, GL[2] + 0.4, GZ1 + 0.12, 0.34, 0.08, BLUE, 1)
-        self.far.box([GX0, 0, GZ0, GX1, GL[3] + 1.0, GZ1], "concrete", CONCRETE, "far", collide=False)
+        self.far.box([GX0, 0, GZ0, GX1, GL[3] + 1.0, GZ1], "castconcrete", CONCRETE, "far", collide=False)
         mz = (lane0 + lane1) / 2
         self.aprons = [[r3(GX0 - 1.2), r3(mz)], [0.0, r3(GZ0 - 1.2)]]
         # Walks: up the three ramps to the top deck (round each deck to the next ramp's foot);
