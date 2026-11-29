@@ -71,15 +71,15 @@ The required stake doubles each time. To survive n losses in a row you need a ba
 
 ### On a 48.48% bet (Purple or Silver on PVPspinArena Roulette)
 
-The chance of losing one bet is 17/33, about 53.3%.
+The chance of losing one bet is 17/33, about 51.5%.
 
-- 5 losses in a row: about 4.3%, roughly 1 in 23.
-- 7 losses in a row: about 1.2%, roughly 1 in 81.
-- 10 losses in a row: about 0.19%, roughly 1 in 540.
+- 5 losses in a row: about 3.6%, roughly 1 in 28.
+- 7 losses in a row: about 0.96%, roughly 1 in 104.
+- 10 losses in a row: about 0.13%, roughly 1 in 760.
 
 ### Over a session
 
-Those numbers apply to one sequence. Over hundreds of bets, you get many chances to hit a long streak. In 200 bets on a 48.48% chance, the probability of seeing at least one run of 7 losses is well over 50%.
+Those numbers apply to one sequence. Over hundreds of bets, you get many chances to hit a long streak. In 200 bets on a 48.48% chance, the probability of seeing at least one run of 7 losses is about 61%.
 
 ### Why the gambler's fallacy makes it worse
 
@@ -147,7 +147,7 @@ Purple or Silver wins 16/33, about 48.48%, pays 2x, with about a 7.88% Purple or
 
 ### Green martingale
 
-Some players try doubling on the 14x Green. Because Green only hits 1 in 33 times, streaks of 20 or more misses are common (about a 25% chance), so a doubling system on Green grows stakes to impossible levels. Players who chase Green usually increase stakes more slowly, but the edge is still about 7.88% on Purple or Silver and about 59.70% on Green after the 5% win fee.
+Some players try doubling on the 14x Green. Because Green only hits 1 in 33 times, streaks of 20 or more misses are the usual case (about a 54% chance), so a doubling system on Green grows stakes to impossible levels. Players who chase Green usually increase stakes more slowly, but the edge is still about 7.88% on Purple or Silver and about 59.70% on Green after the 5% win fee.
 
 For the full details of the wheel, see our [crypto roulette guide](/guides/crypto-roulette). You can watch rounds on the [Roulette page](/roulette) without betting.`,
     },
@@ -275,5 +275,5 @@ The boring alternative that does not grow the stake is [flat betting](/guides/fl
     "labouchere-system",
     "flat-betting",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
 };

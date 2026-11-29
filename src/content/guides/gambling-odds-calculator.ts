@@ -134,9 +134,9 @@ If each leg’s true chance equals its implied chance and legs are independent, 
 
 ### Casino “parlay” warning
 
-Multiplying colour hits across independent rounds is not a book parlay product you are owed — it is just several bets. A homemade “I need three Purples in a row at 2x each” story has true p = (16/33)^3 ≈ 10.4%, while 2³ = 8.00 decimal would imply 12.5%. The gap is still the house.
+Multiplying colour hits across independent rounds is not a book parlay product you are owed — it is just several bets. A homemade “I need three Purples in a row at 2x each” story has true p = (16/33)^3 ≈ 11.4%, while 2³ = 8.00 decimal would imply 12.5%. The gap is still the house.
 
-Four Purples: true p = (16/33)^4 ≈ 4.84%; 16.00 decimal implies 6.25%. Same edge mechanism, worse absolute chance.
+Four Purples: true p = (16/33)^4 ≈ 5.53%; 16.00 decimal implies 6.25%. Same edge mechanism, worse absolute chance.
 
 ### Correlation
 
@@ -296,5 +296,5 @@ After every conversion, multiply stake × decimal on paper once. If the screen a
     },
   ],
   related: ["odds-converter", "implied-probability", "expected-value-gambling", "house-edge"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

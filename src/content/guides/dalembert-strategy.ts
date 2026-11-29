@@ -72,7 +72,7 @@ Start $1, win (+$1, next $1), lose (0, next $2), lose (−$2, next $3), lose (�
       title: "Unit size, bankroll and the quiet hole",
       body: `Because the step is $1, people pick a unit that is already large: $5 or $10, thinking they have avoided Martingale insanity. Ten losses in a row then take 1+2+…+10 = 55 units. At $5 that is $275 down, with an 11-unit ($55) bet still to come that will not even fill the hole.
 
-On Purple, 10 losses in a row have probability (17/33)^10 ≈ 0.17%, about 1 in 580 isolated starts — and you get many starts in a long sitting. On a fair coin it would be about 1 in 1,024. The extra slots make the ugly path more common, which is the opposite of what a “balanced” story claims.
+On Purple, 10 losses in a row have probability (17/33)^10 ≈ 0.13%, about 1 in 760 isolated starts — and you get many starts in a long sitting. On a fair coin it would be about 1 in 1,024. The extra slots make the ugly path more common, which is the opposite of what a “balanced” story claims.
 
 ### Floor at one unit
 
@@ -188,5 +188,5 @@ Labouchere is the cancellation cousin of d'Alembert; see the [Labouchere system]
     "labouchere-system",
     "flat-betting",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
 };

@@ -20,7 +20,7 @@ export const guide: Guide = {
     "Independent events have no memory: past results do not change future probabilities.",
     "It is also called the Monte Carlo fallacy, after a famous 1913 roulette streak.",
     "The opposite belief, that a streak will continue, is called the hot-hand fallacy.",
-    "On a 33-slot wheel, going 30 spins without Green happens about 13% of the time.",
+    "On a 33-slot wheel, going 30 spins without Green happens about 40% of the time.",
     "The fallacy often leads to raising bets after losses, a common warning sign of problem gambling.",
   ],
   sections: [
@@ -77,8 +77,8 @@ On PVPspinArena's [Roulette](/roulette) wheel, there are 16 Purple, 16 Silver an
 
 Green has a 1 in 33 chance each spin. Many players watch the history and wait for Green to be "due". Here is how often long gaps happen purely by chance:
 
-- No Green in 33 spins: about 37%.
 - No Green in 30 spins: about 40%.
+- No Green in 33 spins: about 36%.
 - No Green in 45 spins: about 25%.
 
 Long droughts are normal. After a 30-spin gap, the chance of Green on the next spin is still 1 in 33.
@@ -234,5 +234,5 @@ The complementary mistake — treating a hot streak as a skill signal — is cov
     "dalembert-strategy",
     "regression-to-the-mean-gambling",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
 };

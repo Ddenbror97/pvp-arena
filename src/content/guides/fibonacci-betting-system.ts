@@ -74,7 +74,7 @@ It feels like you “keep some pressure on” after a win so the next hits can f
 | 8 | $21 | W | −$12 | 8 (two back from 21: 21, 13, 8) |
 | 9 | $8 | L | −$20 | 13 |
 
-Eight losses and one win, still −$20, sitting on a $13 request. This is a normal ugly path, not a freak 20-loss myth. On Purple, eight losses in a row have probability (17/33)^8 ≈ 0.6%, about 1 in 160 isolated attempts — common across a long night of cycles.
+Eight losses and one win, still −$20, sitting on a $13 request. This is a normal ugly path, not a freak 20-loss myth. On Purple, eight losses in a row have probability (17/33)^8 ≈ 0.5%, about 1 in 200 isolated attempts — common across a long night of cycles.
 
 A $1 Martingale would have been trying to bet $256 after eight losses, with a $255 hole. Fibonacci is “kinder” and still leaves you in a hole a single win did not fill. Kinder is not plus-EV.
 
@@ -193,5 +193,5 @@ A written-line progression in the same family is the [Labouchere system](/guides
     "labouchere-system",
     "flat-betting",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
 };

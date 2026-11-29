@@ -120,7 +120,7 @@ If you are curious about the broader question of whether online casinos manipula
     {
       id: "example",
       title: "Worked example: checking a Roulette round",
-      body: 'Say you watched Roulette round #389 land on Purple. Here is how the check would go.\n\nBefore the round opened, the server generated its seed and published the SHA-256 hash. When betting closed, the wheel spun and landed on a slot. After settlement, the seed was revealed.\n\nYou open the Fairness page, choose the Roulette tab and type "#389". The checker fetches the revealed seed and the round data, hashes the seed and confirms the hash equals the one published earlier. It then computes HMAC-SHA256 with the seed as the key, turns the output into a slot number between 0 and 14 using rejection sampling, and maps that slot onto the wheel. If it lands on the same Purple slot, the round is verified.\n\nBecause the wheel has 16 Purple, 16 Silver and one Green slot, the [provably fair roulette guide](/guides/provably-fair-roulette) walks through the exact slot mapping.',
+      body: 'Say you watched Roulette round #389 land on Purple. Here is how the check would go.\n\nBefore the round opened, the server generated its seed and published the SHA-256 hash. When betting closed, the wheel spun and landed on a slot. After settlement, the seed was revealed.\n\nYou open the Fairness page, choose the Roulette tab and type "#389". The checker fetches the revealed seed and the round data, hashes the seed and confirms the hash equals the one published earlier. It then computes HMAC-SHA256 with the seed as the key, turns the output into a slot number between 0 and 32 using rejection sampling, and maps that slot onto the wheel. If it lands on the same Purple slot, the round is verified.\n\nBecause the wheel has 16 Purple, 16 Silver and one Green slot, the [provably fair roulette guide](/guides/provably-fair-roulette) walks through the exact slot mapping.',
     },
     {
       id: "vs-rng",
@@ -177,5 +177,5 @@ If you are curious about the broader question of whether online casinos manipula
     "casino-fairness-audits",
     "zero-knowledge-proof-gambling",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };
