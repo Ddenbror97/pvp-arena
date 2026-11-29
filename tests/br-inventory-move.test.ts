@@ -106,10 +106,11 @@ describe("pickUpOnto", () => {
     expect(full.guns[0]!.muzzle).toBe("flash-hider");
     expect(out.drops).toEqual([{ item: "compensator", qty: 1 }]);
   });
-  it("refuses what does not fit that gun, and an empty slot", () => {
+  it("fits the pistol silencer, rejects its compensator and rejects an empty slot", () => {
     const l = ak();
-    expect(pickUpOnto(l, { item: "silencer", qty: 1 }, 2).ok).toBe(false); // no muzzle on the pistol
-    expect(l.guns[2]!.muzzle).toBeFalsy();
+    expect(pickUpOnto(l, { item: "silencer", qty: 1 }, 2).ok).toBe(true);
+    expect(l.guns[2]!.muzzle).toBe("silencer");
+    expect(pickUpOnto(l, { item: "compensator", qty: 1 }, 2).ok).toBe(false);
     const none = newLoadout();
     expect(pickUpOnto(none, { item: "silencer", qty: 1 }, 0).reason).toBe("No gun in that slot");
   });

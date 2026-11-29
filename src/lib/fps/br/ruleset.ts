@@ -41,6 +41,7 @@
  * (2026-11-29): Southgate rebuilt as La Shopping (world lashop-v2): its mall, garage and city
  * buildings, collision, loot and furniture, predicted by the client; 30 (2026-11-29): 72 more
  * buildings of 18 new designs on the dead space of Millhaven, Riverwood and Northfield (world
- * more-v2), furnished, with their loot, predicted by the client.
+ * more-v2), furnished, with their loot, predicted by the client; 31 (2026-11-29): the Desert
+ * Eagle can equip a silencer, changing shot audibility and the fitted muzzle on both sides.
  */
-export const BR_RULESET_VERSION = 30;
+export const BR_RULESET_VERSION = 31;
