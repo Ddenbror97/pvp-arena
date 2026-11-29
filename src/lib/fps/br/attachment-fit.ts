@@ -57,6 +57,8 @@ export type AttachmentMount = {
   hide: THREE.Object3D[];
   /** Parts drawn only with an optic (the MP5's claw rail). */
   show?: THREE.Object3D[];
+  /** Parts never drawn (the snipers' own scope: magnification is a found optic, items.ts). */
+  gone?: THREE.Object3D[];
   suppressor?: THREE.Object3D;
 };
 
@@ -554,6 +556,22 @@ function riserUnder(master: THREE.Object3D, adapter: THREE.Object3D) {
   master.add(riser);
 }
 
+/**
+ * A sniper's own scope (the AWP's and the Hunting Rifle's models): its box in `master` space and
+ * the parts that make it, for the battle royale, where it is never drawn (owner, 2026-11-29: a
+ * scope is found and fitted). The eyepiece ring is modelled into the receiver mesh: it is split
+ * off with the scope (without it, it hung in the air over the barrel: a black hoop). Null for a
+ * model without one.
+ */
+export function sniperScope(master: THREE.Object3D) {
+  const sc = nodeBox(master, "ScopeGeometry");
+  if (!sc) return null;
+  const parts: THREE.Object3D[] = [sc.node];
+  const receiver = master.getObjectByName("ReceiverGeometry");
+  if (receiver) parts.push(...splitInside(master, receiver, sc.box));
+  return { box: sc.box, parts };
+}
+
 /** Find the mount frames of a loaded gun (`muzzle`: the barrel tip in master space). */
 export function findMount(
   master: THREE.Object3D,
@@ -564,6 +582,7 @@ export function findMount(
     bareMuzzle = muzzle.clone();
   const hide: THREE.Object3D[] = [];
   const show: THREE.Object3D[] = [];
+  const gone: THREE.Object3D[] = [];
   let suppressor: THREE.Object3D | undefined;
   let ironAim: THREE.Vector3 | undefined;
   let ironFront: THREE.Vector3 | undefined;
@@ -618,14 +637,11 @@ export function findMount(
     ironAim = markerAt(master, "RearSightAperture") ?? undefined;
     ironFront = markerAt(master, "FrontSightPost") ?? undefined;
   } else {
-    const sc = nodeBox(master, "ScopeGeometry");
-    if (sc) {
-      rail = top(sc.box, sc.box.min.y);
-      hide.push(sc.node);
-      // The scope's eyepiece ring is modelled into the receiver mesh: with the scope off it
-      // hung in the air in front of a fitted sight (a black hoop over the barrel).
-      const receiver = master.getObjectByName("ReceiverGeometry");
-      if (receiver) hide.push(...splitInside(master, receiver, sc.box));
+    // The AWP and the Hunting Rifle: optics sit where their own scope was, which is never drawn.
+    const own = sniperScope(master);
+    if (own) {
+      rail = top(own.box, own.box.min.y);
+      gone.push(...own.parts);
     }
   }
   return {
@@ -635,6 +651,7 @@ export function findMount(
     bareMuzzle,
     hide,
     ...(show.length ? { show } : {}),
+    ...(gone.length ? { gone } : {}),
     ...(ironAim ? { ironAim } : {}),
     ...(ironFront ? { ironFront } : {}),
     ...(suppressor ? { suppressor } : {}),
@@ -749,6 +766,7 @@ export function fitAttachments(
     muzzle = muzzleId ? (ITEMS[muzzleId] as MuzzleDef) : null;
   for (const h of mount.hide) h.visible = !optic;
   for (const h of mount.show ?? []) h.visible = !!optic;
+  for (const h of mount.gone ?? []) h.visible = false;
   if (mount.suppressor) mount.suppressor.visible = muzzleId === "silencer";
   const place = (template: THREE.Object3D, at: THREE.Vector3) => {
     const o = template.clone(true);
@@ -836,13 +854,12 @@ export function fitCharacterGun(
   laser: ItemId | null = null,
 ) {
   const held = character.heldWeapon();
-  if (!held || !parts) return;
+  if (!held) return;
   let f = characterFits.get(character);
   if (!f)
     characterFits.set(character, (f = { key: "", added: [], mounts: new Map(), emitter: null }));
   const key = `${held.id}:${optic}:${muzzle}:${laser}`;
   if (key === f.key) return;
-  removeAttachments(f.added);
   let mount = f.mounts.get(held.view);
   if (!mount) {
     held.master.updateWorldMatrix(true, true);
@@ -850,10 +867,31 @@ export function fitCharacterGun(
     mount = findMount(held.master, held.id, held.master.worldToLocal(tip));
     f.mounts.set(held.view, mount);
   }
+  // (A sniper's own scope stays off while the attachments are still loading.)
+  for (const h of mount.gone ?? []) h.visible = false;
+  if (!parts) return;
+  removeAttachments(f.added);
   const r = fitAttachments(mount, held.id, parts, optic, muzzle, { shadows: true }, laser);
   f.added = r.added;
   f.emitter = r.laserEmitter;
   f.key = key;
+}
+
+const bared = new WeakSet<THREE.Object3D>();
+/**
+ * A battle royale character's AWP and Hunting Rifle without their own scope (sniperScope), in
+ * the hands or worn on the back (a slung sniper is the same model as the held one, but only the
+ * held gun is fitted). Once per model; call each frame.
+ */
+export function bareSnipers(character: {
+  gunMaster(id: "awp" | "hunting"): THREE.Object3D | null;
+}) {
+  for (const id of ["awp", "hunting"] as const) {
+    const master = character.gunMaster(id);
+    if (!master || bared.has(master)) continue;
+    for (const part of sniperScope(master)?.parts ?? []) part.visible = false;
+    bared.add(master);
+  }
 }
 
 /** The Laser Sight's lens point on the gun a character holds (null: none fitted, or no gun). */

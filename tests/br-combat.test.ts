@@ -3,7 +3,16 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { validateBrAct, type BrAct } from "@/lib/fps/br/actions";
 import { nadePitch } from "@/lib/fps/br/bots";
-import { brNadeAdvance, brNadeStart, brThrowStart } from "@/lib/fps/br/grenades";
+import {
+  BR_NADE_GRAVITY,
+  BR_THROW_RANGE,
+  brNadeAdvance,
+  brNadeStart,
+  brThrowStart,
+  nadeSteps,
+} from "@/lib/fps/br/grenades";
+import { GRENADES } from "@/lib/fps/grenades/rules";
+import { PERK_EFFECT } from "@/lib/fps/br/perks";
 import { decodeHeightfield, type Heightfield } from "@/lib/fps/br/heightfield";
 import { pickUp } from "@/lib/fps/br/inventory";
 import { ITEMS } from "@/lib/fps/br/items";
@@ -540,11 +549,66 @@ describe("grenades on the island", () => {
       { x: nade.o[0], y: nade.o[1], z: nade.o[2] },
       { x: nade.v[0], y: nade.v[1], z: nade.v[2] },
     );
-    brNadeAdvance(sim, world, Math.floor(1.5 / (1 / 128) + 1e-9) + 8);
-    expect(Math.hypot(sim.x - boom.x, sim.z - boom.z)).toBeLessThan(0.6);
+    // To the step the server burst it on (its 30 Hz tick, so not exactly the fuse's).
+    const flown = state.nades.find((n) => n.id === nade.id)!;
+    expect(flown.sim.n * (1 / 128)).toBeGreaterThanOrEqual(1.5);
+    expect(flown.sim.n * (1 / 128)).toBeLessThan(1.5 + 0.034 + 1 / 128);
+    brNadeAdvance(sim, world, flown.sim.n);
+    expect(Math.hypot(sim.x - boom.x, sim.y - boom.y, sim.z - boom.z)).toBeLessThan(1e-6);
   });
 
-  it("bots aim their throws where they mean: HE bursts and fire rests near the target", () => {
+  it("throws grenades twice as far as the arenas (owner, 2026-11-29)", () => {
+    const [ax, az] = meta.runways[0]!.a,
+      [bx, bz] = meta.runways[0]!.b;
+    const len = Math.hypot(bx - ax, bz - az);
+    const ux = (bx - ax) / len,
+      uz = (bz - az) / len;
+    const yaw = Math.atan2(-ux, -uz);
+    const x0 = ax + ux * 300,
+      z0 = az + uz * 300;
+    const eye = { x: x0, y: world.supportAt(x0, z0, 0.35, 1e4) + 1.6, z: z0 };
+    // The whole flight is twice the arenas' (twice the speed under twice the gravity), so the
+    // timers keep their reach: measured over the pitches on the runway with the arenas' flight
+    // the overhand lob first landed at 35.6 m, an HE burst at most 21.6 m out, an incendiary lit
+    // at most 28.4 m out (landing within its 2 s in the air).
+    expect(BR_THROW_RANGE).toBe(2);
+    expect(BR_NADE_GRAVITY).toBeCloseTo(GRENADES.physics.gravity * 2, 9);
+    let land = 0,
+      burst = 0,
+      fire = 0,
+      medium = 0;
+    for (let pitch = -0.3; pitch <= 1.2; pitch += 0.02)
+      for (const kind of ["over", "medium"] as const) {
+        const s = brThrowStart(eye, yaw, pitch, kind, world);
+        const sim = brNadeStart(s.origin, s.velocity);
+        let first: { d: number; t: number } | null = null;
+        const watch = (i: { floor: boolean; x: number; z: number; t: number }) => {
+          if (i.floor && !first) first = { d: Math.hypot(i.x - eye.x, i.z - eye.z), t: i.t };
+        };
+        brNadeAdvance(sim, world, nadeSteps(GRENADES.he.fuseMs / 1000), watch);
+        if (kind === "over") burst = Math.max(burst, Math.hypot(sim.x - eye.x, sim.z - eye.z));
+        brNadeAdvance(sim, world, 128 * 8 - sim.n, watch);
+        const f = first as { d: number; t: number } | null;
+        if (!f) continue;
+        if (kind === "medium") medium = Math.max(medium, f.d);
+        else {
+          land = Math.max(land, f.d);
+          if (f.t * 1000 <= GRENADES.fire.maxAirMs) fire = Math.max(fire, f.d);
+        }
+      }
+    expect(land / 35.6).toBeGreaterThan(1.9);
+    expect(burst / 21.6).toBeGreaterThan(1.9);
+    expect(fire / 28.4).toBeGreaterThan(1.9);
+    expect(medium / 16.2).toBeGreaterThan(1.8);
+    // Explosive Expert still adds its 15 % on top (range with the square of the speed).
+    const a = brThrowStart(eye, yaw, 0.4, "over", world),
+      b = brThrowStart(eye, yaw, 0.4, "over", world, PERK_EFFECT.throwRange);
+    const speed = (v: { x: number; y: number; z: number }) => Math.hypot(v.x, v.y, v.z);
+    expect((speed(b.velocity) / speed(a.velocity)) ** 2).toBeCloseTo(PERK_EFFECT.throwRange, 2);
+    expect(b.origin).toEqual(a.origin);
+  }, 60_000);
+
+  it("bots aim their throws where they mean: HE bursts and fire lights near the target", () => {
     const [ax, az] = meta.runways[0]!.a,
       [bx, bz] = meta.runways[0]!.b;
     const len = Math.hypot(bx - ax, bz - az);
@@ -557,15 +621,32 @@ describe("grenades on the island", () => {
     for (const [d, lands] of [
       [10, false],
       [18, false],
+      [28, false],
+      [40, false],
       [10, true],
       [20, true],
       [28, true],
+      [45, true],
+      [55, true],
     ] as const) {
       const start = brThrowStart(eye, yaw, nadePitch(d, -1.6, lands), "over", world);
       const sim = brNadeStart(start.origin, start.velocity);
-      brNadeAdvance(sim, world, lands ? 128 * 6 : Math.floor(1.5 * 128 + 1e-9));
-      const got = Math.hypot(sim.x - eye.x, sim.z - eye.z);
-      expect(Math.abs(got - d)).toBeLessThan(2.5);
+      // An incendiary lights where it first touches the floor (match.ts stepNades), within its
+      // time in the air; an HE bursts where its fuse runs out.
+      let lit: { x: number; z: number; t: number } | null = null;
+      brNadeAdvance(sim, world, lands ? 128 * 6 : Math.floor(1.5 * 128 + 1e-9), (i) => {
+        if (i.floor && !lit) lit = { x: i.x, z: i.z, t: i.t };
+      });
+      const at = lit as { x: number; z: number; t: number } | null;
+      if (lands) expect(at && at.t * 1000).toBeLessThanOrEqual(GRENADES.fire.maxAirMs);
+      const got =
+        lands && at
+          ? Math.hypot(at.x - eye.x, at.z - eye.z)
+          : Math.hypot(sim.x - eye.x, sim.z - eye.z);
+      expect(
+        Math.abs(got - d),
+        `${lands ? "fire" : "HE"} at ${d} m: ${got.toFixed(1)}`,
+      ).toBeLessThan(2.5);
     }
   });
 

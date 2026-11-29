@@ -293,6 +293,28 @@ if (process.argv.includes("--third")) {
     await page.screenshot({ path: path.join(outDir, `${name}-close.png`) });
   }
 }
+// The battle royale snipers without a scope of their own (`--snipers`, owner 2026-11-29): held
+// by another player, worn on the back, and lying on the ground.
+if (process.argv.includes("--snipers")) {
+  await page.evaluate(() => window.thirdReady);
+  for (const [name, seat, gun, back] of [
+    ["tp-police-awp-bare", 0, { item: "awp", mag: 5, optic: null, muzzle: null }, null],
+    ["tp-masked-hunting-bare", 1, { item: "hunting", mag: 5, optic: null, muzzle: null }, null],
+    ["tp-police-awp-4x", 0, { item: "awp", mag: 5, optic: "scope-4x", muzzle: null }, null],
+    ["tp-police-back-awp-hunting", 0, null, ["awp", "hunting"]],
+  ]) {
+    for (const view of back ? ["back"] : ["side", "close"]) {
+      await page.evaluate(
+        ([s, g, v, b]) => window.third(s, g, v, 0, b ?? undefined),
+        [seat, gun, view, back],
+      );
+      await page.screenshot({ path: path.join(outDir, `${name}-${view}.png`) });
+    }
+  }
+  await page.evaluate(() => window.lootReady);
+  await page.evaluate(() => window.loot(["awp", "hunting", "m4"]));
+  await page.screenshot({ path: path.join(outDir, "loot-awp-hunting-m4.png") });
+}
 await browser.close();
 server.close();
 console.log("wrote", outDir);

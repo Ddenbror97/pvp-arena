@@ -48,13 +48,13 @@ export type WeaponDef = Base & {
   slot: "primary" | "pistol";
   /** Attachments it takes: every optic or only these, and whether a muzzle device fits. */
   fits: { optics: "all" | readonly OpticId[]; muzzle: boolean };
-  /** Spray pattern (combat.ts); a bolt action (AWP, Hunting Rifle) has none. */
-  recoil: RecoilPattern | null;
   /**
-   * The gun's own scope, used when no optic is fitted (the AWP's 4×, the Hunting Rifle's 3×):
-   * its magnification and reticle. Without one, aiming is the iron/rail view.
+   * Spray pattern (combat.ts); a bolt action (AWP, Hunting Rifle) has none. No gun has a scope
+   * of its own: magnification is a found optic (owner, 2026-11-29: "remove the scope for
+   * AWP/Hunt rifle since player need to find a scope and attach on it otherwise to
+   * overpower"); without one, aiming is the iron/rail view.
    */
-  scope?: { zoom: number; reticle: "awp" | "duplex" };
+  recoil: RecoilPattern | null;
   /** One shot per trigger pull (the Deagle); the others fire while the button is held. */
   semiAuto: boolean;
   /** Extra spread per shot in a burst (share of the base cone; rifles 0.075). */
@@ -274,7 +274,7 @@ export const ITEMS = {
     slot: "primary",
     fits: { optics: "all", muzzle: true },
     recoil: null,
-    scope: { zoom: AWP.zoom, reticle: "awp" },
+    // No scope of its own in the battle royale (1v1/5v5 keep it): a found 4×, 6× or 15×.
     semiAuto: false,
     burstSpread: 0.075,
     ammo: "ammo-sniper",
@@ -302,7 +302,7 @@ export const ITEMS = {
   // cartridge. Damage: two body shots to kill without armour (AWP one), a headshot kills only
   // a player without a helmet (AWP: any); it ignores 30 % of the armour (AWP 50 %). Its bullet
   // is slower and draggier (≈ 0.9 m drop at 300 m, 2.6 m at 450 m; AWP 0.65 and 1.6) and gives
-  // out at 600 m (AWP 1000); the built-in scope is 3× (AWP 4×) and it is heard less far.
+  // out at 600 m (AWP 1000), and it is heard less far.
   hunting: {
     name: "Hunting Rifle",
     short: "Sniper rifle",
@@ -312,8 +312,7 @@ export const ITEMS = {
     slot: "primary",
     fits: { optics: "all", muzzle: true },
     recoil: null,
-    // The AWP's scope picture (owner, 2026-11-13: "should be like the AWP scope"), at 3×.
-    scope: { zoom: 3, reticle: "awp" },
+    // No scope of its own (owner, 2026-11-29; it had a 3× one): a found optic, as the AWP.
     semiAuto: false,
     burstSpread: 0.075,
     ammo: "ammo-sniper",

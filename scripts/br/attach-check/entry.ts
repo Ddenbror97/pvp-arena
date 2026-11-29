@@ -5,11 +5,14 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createBrViewmodel } from "@/lib/fps/br/br-viewmodel";
 import type { Gun } from "@/lib/fps/br/inventory";
 import {
+  bareSnipers,
   fitCharacterGun,
   loadAttachmentParts,
   type AttachmentParts,
 } from "@/lib/fps/br/attachment-fit";
-import { createCharacter } from "@/lib/fps/authored-character";
+import { createCharacter, type CarryGun } from "@/lib/fps/authored-character";
+import { createLootRenderer } from "@/lib/fps/br/loot-renderer";
+import { itemCode, type LootRow } from "@/lib/fps/br/loot-world";
 import { createWeaponKit } from "@/lib/fps/weapon";
 import { ITEMS, type OpticDef } from "@/lib/fps/br/items";
 import { normPart } from "@/lib/fps/br/attachment-fit";
@@ -172,6 +175,8 @@ w.third = (
   view:
     "side" | "front" | "close" | "left" | "back" | "top" | "torso" | "face" | "profile" = "side",
   gear = 0,
+  /** Guns worn on the back (right of the backpack, left of it). */
+  back?: [CarryGun | null, CarryGun | null],
 ) => {
   const c = chars[seat]!;
   for (const o of chars) o.root.visible = o === c;
@@ -181,7 +186,10 @@ w.third = (
     c.update(16, 10_000 + i * 16, 0, true, false, {
       primary: gun ? gun.item : "none",
       silenced: gun?.muzzle === "silencer",
+      ...(back ? { back } : {}),
     });
+    // As the match (br-arena.ts): the snipers' own scope off, in the hands or on the back.
+    bareSnipers(c);
     fitCharacterGun(c, parts, gun?.optic ?? null, gun?.muzzle ?? null, gun?.laser ?? null);
     fitCharacterGear(c, gear);
   }
@@ -552,4 +560,39 @@ w.laserBeam = () => {
   beams.end(camera, 540);
   renderer.render(scene, camera);
   return beams.count;
+};
+
+// Ground loot as the match draws it (loot-renderer.ts): guns laid side by side on the grid.
+const lootScene = new THREE.Scene();
+lootScene.background = new THREE.Color(0x8fa7bd);
+lootScene.add(new THREE.HemisphereLight(0xe4eaff, 0x40382c, 2));
+const lootSun = new THREE.DirectionalLight(0xfff0d8, 1.8);
+lootSun.position.set(2, 4, 3);
+lootScene.add(lootSun, new THREE.GridHelper(10, 20));
+const loot = createLootRenderer(lootScene, loader, location.origin + "/");
+w.lootReady = loot.ready.then(() => true);
+w.loot = (ids: string[]) => {
+  loot.clear();
+  const rows = ids.map((id, i): LootRow => [
+    i + 1,
+    itemCode(id as never),
+    (i - (ids.length - 1) / 2) * 1.3,
+    0,
+    0,
+    1,
+    -1,
+    5,
+    -1,
+    -1,
+    -1,
+    -1,
+  ]);
+  loot.apply({ add: rows, del: [] });
+  loot.update(new THREE.Vector3(0, 1.6, 2));
+  // From above, so each gun lies whole in the picture (they are laid down turned at random).
+  const cam = new THREE.PerspectiveCamera(35, 960 / 540, 0.05, 50);
+  cam.position.set(0, 3.2, 1.2);
+  cam.lookAt(0, 0, 0);
+  renderer.render(lootScene, cam);
+  return true;
 };
