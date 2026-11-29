@@ -61,10 +61,18 @@ const browser = await chromium.launch({
     "--ignore-gpu-blocklist",
     "--no-sandbox",
     "--disable-dev-shm-usage",
+    // SINGLE=1: one browser process (fits a machine with little memory, e.g. 6 GB).
+    ...(process.env.SINGLE ? ["--single-process", "--no-zygote"] : []),
   ],
 });
 const page = await browser.newPage({ viewport: { width: W, height: H }, reducedMotion: "reduce" });
 await page.addInitScript(() => (globalThis.__brAssumeLock = true));
+// TIER=low|balanced|standard: the graphics tier the client takes (its learnt tier).
+if (process.env.TIER)
+  await page.addInitScript(
+    (tier) => localStorage.setItem("br-tier-learnt-v2", JSON.stringify({ tier, at: Date.now() })),
+    process.env.TIER,
+  );
 page.on("pageerror", (e) => console.log("pageerror", String(e)));
 await page.goto(`http://127.0.0.1:${server.address().port}/?immortal=1`, {
   waitUntil: "domcontentloaded",

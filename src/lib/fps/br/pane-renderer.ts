@@ -4,6 +4,8 @@ import type { PaneSet } from "./panes";
 
 /** How often the buildings' windows are matched to their buildings' LODs (frames). */
 const NEAR_EVERY = 4;
+/** How much of the room behind a window its glass hides, head on (the rest is its tint). */
+export const PANE_OPACITY = 0.7;
 
 /**
  * The panorama glass (panes.ts): every whole pane as one instance of a tinted, see-through slab
@@ -48,12 +50,19 @@ export function createPaneRenderer(
     else groups.push(at, id, 1);
   }
   const showing = new Uint8Array(groups.length / 3).fill(1);
+  // Tinted window glass, dark as glass is from outside by day (owner, 2026-11-29: "Change the
+  // color of the breakble windows. they are to light so it looks like no window there,
+  // realistic darker color audit and fix for all properties"). It was 0x2c3c46 at 42 % and 0.6
+  // metalness: with no environment map in the scene a metal reflects nothing but the sun, so
+  // the pane was little more than a faint grey over the room behind. Now a dark blue-grey,
+  // mostly opaque, not metallic, with the sky's light on it at a grazing angle (below), as a
+  // window reflects the sky more the flatter it is seen.
   const material = new THREE.MeshStandardMaterial({
-    color: 0x2c3c46,
-    metalness: 0.6,
-    roughness: 0.08,
+    color: 0x16212a,
+    metalness: 0.1,
+    roughness: 0.12,
     transparent: true,
-    opacity: 0.42,
+    opacity: PANE_OPACITY,
     depthWrite: false,
   });
   // One sheet of glass: of each pane's box only the two faces across its thin axis are drawn
@@ -79,8 +88,21 @@ export function createPaneRenderer(
       }
       #endif`,
     );
+    // The sky in the glass: Schlick's Fresnel toward a pale sky blue, and a little less
+    // see-through, as the view grazes the pane (head-on the dark tint and the room behind).
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `{
+        float paneFacing = abs(dot(normalize(vViewPosition), normal));
+        float paneFresnel = 0.04 + 0.96 * pow(1.0 - paneFacing, 5.0);
+        float paneSky = 0.08 + 0.55 * paneFresnel;
+        outgoingLight = mix(outgoingLight, vec3(0.52, 0.62, 0.72), paneSky);
+        diffuseColor.a = min(1.0, diffuseColor.a + 0.25 * paneFresnel);
+      }
+      #include <opaque_fragment>`,
+    );
   };
-  material.customProgramCacheKey = () => "br-pane-sheet-v1";
+  material.customProgramCacheKey = () => "br-pane-sheet-v2";
   // Pulled toward the eye: the storeys' middle and far LODs (condo-floor's glass box) draw
   // their own glass on the pane's plane, and from a few hundred metres the two took turns
   // pixel by pixel, the tower's side flickering dark (owner, 2026-11-15: "Downtown apartments
