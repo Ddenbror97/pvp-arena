@@ -417,3 +417,9 @@ trailing silence cut) with a 0.3 s fade out, the two channels mixed to mono, pea
 ### AWP reload v4: firing contamination removed
 
 `awp-reload-tactical-v4.wav` and `awp-reload-empty-v4.wav` retain the owner's AK-derived magazine handling. The empty source's 1.385–1.495 s segment contained an AK firing attack and is no longer used. The empty reload instead uses the existing procedural `awp-bolt-v1.wav` handling cues, resampled from 44.1 kHz to 48 kHz without changing pitch and aligned to the AWP timeline. Built with `scripts/fps/build-awp-reload-audio.mjs`; both reloads remain 3.67 s. Shared by BR and 1v1/5v5 (including the Hunting Rifle's AWP handling).
+
+
+Owner recordings updated 2026-11-28
+- br-parachute-land-v1.mp3 uses the owner's “parachute landing on ground effect.mp3”, with leading silence removed and a high-pass filter.
+- br-plane-roll-loop-v3.mp3 uses the existing owner takeoff recording, a steady 8-second region with a 0.6-second linear overlap. The padded loop region is 0.25–7.65 seconds.
+- br-airplane-loop-v2.mp3 uses the existing owner transport-plane recording with the same overlap treatment. The padded loop region is 0.25–9.65 seconds.

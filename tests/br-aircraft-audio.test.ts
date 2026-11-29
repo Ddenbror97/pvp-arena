@@ -55,10 +55,17 @@ it("keeps the takeoff recording running in flight, without adding a driving loop
   a.y = 200;
   for (let i = 0; i < 60; i++)
     audio.update(a, true, { x: 0, y: 200, z: 0, yaw: 0 }, 101_000 + i * 100, 2000 + i * 100);
+  // A missing snapshot, or a suspended browser tab, must not restart the engine.
+  audio.update(null, true, { x: 0, y: 200, z: 0, yaw: 0 }, 108000, 8100);
+  audio.update(a, true, { x: 0, y: 200, z: 0, yaw: 0 }, 108100, 8200);
+  context.state = "suspended";
+  audio.update(a, true, { x: 0, y: 200, z: 0, yaw: 0 }, 109000, 9100);
+  context.state = "running";
+  audio.update(a, true, { x: 0, y: 200, z: 0, yaw: 0 }, 110000, 10100);
   expect(buffer.mock.calls.map((c) => c[0])).toEqual(["planeRoll"]);
   expect(sources).toHaveLength(1);
   expect(sources[0]!.loop).toBe(true);
-  expect(sources[0]!.loopEnd).toBe(12.25);
+  expect(sources[0]!.loopEnd).toBe(7.65);
   expect(sources[0]!.start).toHaveBeenCalledOnce();
   expect(sources[0]!.stop).not.toHaveBeenCalled();
   audio.dispose();
