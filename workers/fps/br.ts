@@ -165,9 +165,12 @@ export async function loadIsland(env: Env): Promise<Loaded> {
     // Built in steps with pauses (foundation audit 2026-11-10): about three seconds of work
     // that used to run in one piece and stall every other room in this isolate.
     const built = await paced(buildIslandSteps(hf, cover, meta, collision), beat);
+    // Two generations share at most 1 MiB across rooms; direct slots cannot pin old ones.
+    built.solid.setCellCacheBudget(512 * 1024);
     await paced(warmLootSteps(built.layout, collision, built.solid, meta), beat);
     const lootCollision = warmedLootCollision(built.layout, collision);
     packCollisionModels(lootCollision);
+
     return { island: built, meta, collision: lootCollision };
   });
 }

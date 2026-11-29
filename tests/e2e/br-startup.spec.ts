@@ -290,20 +290,17 @@ test("inventory clicks stay in the match/fullscreen, and leaving needs a separat
   expect(errors).toEqual([]);
 });
 
-test("asset failure offers a fresh start and the way back to the lobby", async ({ page }) => {
+test("asset failure shows its reason without loading-screen buttons", async ({ page }) => {
   await page.goto(origin);
   await page.waitForFunction(() => window.qa?.created);
   await page.evaluate(() => window.qa.fail());
   await expect(page.getByRole("alert")).toContainText("island assets are unavailable");
-  await expect(page.getByRole("button", { name: "Try again", exact: true })).toHaveCount(1);
-  await expect(page.getByRole("link", { name: "Back to lobby", exact: true })).toHaveAttribute(
-    "href",
-    "/",
-  );
+  await expect(page.getByRole("button", { name: "Try again", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Back to lobby", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => window.qa.admissions)).toBe(0);
 });
 
-test("a first frame that never comes stops after two minutes with Try again and the lobby", async ({
+test("a first frame that never comes renews admission automatically without loading-screen buttons", async ({
   page,
 }) => {
   await page.clock.install();
@@ -311,21 +308,10 @@ test("a first frame that never comes stops after two minutes with Try again and 
   await page.waitForFunction(() => window.qa?.created);
   await page.evaluate(() => window.qa.release());
   await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "99");
-  // While it still waits, the message comes with the way back to the lobby.
-  await page.clock.runFor(30_100);
-  await expect(page.getByRole("alert")).toContainText("Restoring match connection");
-  await expect(page.getByRole("link", { name: "Back to lobby", exact: true })).toHaveCount(1);
-  await page.clock.runFor(91_000);
-  await expect(page.getByRole("alert")).toContainText("The match did not start");
-  const sockets = await page.evaluate(() => window.qa.sockets);
   const admissions = await page.evaluate(() => window.qa.admissions);
-  // Stopped: no more connections behind the message.
-  await page.clock.runFor(60_000);
-  expect(await page.evaluate(() => window.qa.sockets)).toBe(sockets);
-  expect(await page.evaluate(() => window.qa.admissions)).toBe(admissions);
-  // Try again: a new ticket, the same island.
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => window.qa.admissions)).toBe(admissions + 1);
+  await page.clock.runFor(121_100);
+  await expect.poll(() => page.evaluate(() => window.qa.admissions)).toBeGreaterThan(admissions);
+  await expect(page.getByRole("button", { name: "Try again", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Back to lobby", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => window.qa.createdCount)).toBe(1);
 });
