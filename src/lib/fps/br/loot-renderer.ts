@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { WORLD_RIFLES } from "../model-assets";
 import { OWN_MATRICES } from "./scene-transforms";
-import { loadAttachmentParts, normPart } from "./attachment-fit";
+import { loadAttachmentParts, normPart, sniperScope } from "./attachment-fit";
 import {
   attachmentFallback,
   groundAttachment,
@@ -367,6 +367,10 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
         // The MP5's and the SPAS-12's optic rails only show with an optic fitted (none on the floor).
         const rail = loaded.scene.getObjectByName("OpticMountGeometry");
         if (rail) rail.visible = false;
+        // The AWP and the Hunting Rifle lie bare: their own scope is never drawn in the battle
+        // royale (a scope is found and fitted, items.ts). Taken out before the gun is laid flat.
+        if (id === "awp" || id === "hunting")
+          for (const part of sniperScope(loaded.scene)?.parts ?? []) part.removeFromParent();
         if (stopped) return;
         // Hidden in the scene, so the arena's shader warm-up compiles its materials (its clones
         // share them): otherwise the first gun lying in view stalled a frame for each.

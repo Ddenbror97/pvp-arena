@@ -1814,6 +1814,11 @@ export function createCharacter(
       const master = heldGun.view.root.getObjectByName("Weapon_Master");
       return master ? { id: heldGun.id, view: heldGun.view, master, pivot: weaponPivot } : null;
     },
+    /** A gun's model (its Weapon_Master), in the hands or worn on the back; null until loaded. */
+    gunMaster(id: CarryGun) {
+      const view = viewFor(id);
+      return view.loaded ? (view.root.getObjectByName("Weapon_Master") ?? null) : null;
+    },
     /**
      * What `pills` shows in the right hand (the Painkillers' bottle, its cap apart: the cap's
      * `userData.capY` is its height on the bottle); clones, owned by this character.

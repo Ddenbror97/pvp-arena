@@ -2,8 +2,9 @@ import { eyeHeight } from "../map";
 import { GRENADES } from "../grenades/rules";
 import type { BrAct } from "./actions";
 import { activeGun, ammoFor, capacity, countOf, type Loadout } from "./inventory";
+import { BR_NADE_GRAVITY, brThrowSpeed } from "./grenades";
 import { regenActive } from "./regen";
-import { fitsGun, ITEMS, magSize, type WeaponDef } from "./items";
+import { fitsGun, ITEMS, magSize, type OpticDef, type WeaponDef } from "./items";
 import type { WorldItem } from "./loot";
 import type { LootWorld } from "./loot-world";
 import { waterSurface, type DropBody } from "./drop";
@@ -63,6 +64,7 @@ export const BOT = {
   // Ranges below are [easy (skill 0), strong (skill 1)], interpolated by skill.
   /** Engage within this range (rifles); AWP bots engage further. */
   engageM: [45, 95] as const,
+  /** …and with a sniper carrying a magnified scope (a bare one: engageM). */
   awpEngageM: [150, 260] as const,
   /** First reaction to a new target, ms (uniform between the two values at that skill). */
   reactMin: [650, 230] as const,
@@ -85,11 +87,18 @@ export const BOT = {
   retreatBelow: 45,
   retreatSkill: 0.3,
   retreatMs: 2600,
-  /** HE grenades: from this skill, at targets this far (m), this often at most. */
+  /**
+   * HE grenades: from this skill, at targets this far (m), this often at most. (The battle
+   * royale's throws fly twice as far as the arenas', grenades.ts BR_THROW_RANGE: an HE bursts at
+   * its fuse up to ≈ 43 m out, was 22.)
+   */
   nadeSkill: 0.3,
-  nadeM: [8, 21] as const,
-  /** Incendiaries burn where they land, so they go further than HE (an overhand lob). */
-  fireM: [8, 30] as const,
+  nadeM: [8, 42] as const,
+  /**
+   * Incendiaries light where they first land, so they go further than HE (an overhand lob: up
+   * to ≈ 56 m while it lands within its 2 s in the air, was 28).
+   */
+  fireM: [8, 55] as const,
   /**
    * An enemy gone behind cover within `m` metres, beyond grenade reach: a bot of this skill and
    * health carrying HE or fire walks in on the spot until a grenade reaches, then throws.
@@ -278,27 +287,25 @@ export function effectiveSkill(mind: BotMind, alive: number) {
 /**
  * Pitch for an overhand throw that reaches a target `dist` metres away and `dy` higher: the
  * grenades' own throw formula (brThrowStart), best of a scan. HE bursts at its fuse (flown
- * flat until then); an incendiary (`lands`) burns where it comes to rest (its roll fitted to the physics).
+ * flat until then); an incendiary (`lands`) lights where it first touches the floor (the match
+ * does not wait for it to roll to rest).
  */
 export function nadePitch(dist: number, dy: number, lands = false) {
-  const P = GRENADES.physics;
   const fuse = lands ? Infinity : GRENADES.he.fuseMs / 1000;
   let best = 0.3,
     bestErr = Infinity;
-  for (let pitch = -0.3; pitch <= 1.2; pitch += 0.05) {
-    const down = (-pitch * 180) / Math.PI;
-    const biased = down < 90 ? -10 + down * (100 / 90) : down;
-    const speed =
-      Math.min(P.maxSpeed, ((90 - biased) * 6 * P.maxSpeed) / 750) *
-      (GRENADES.strength.over * 0.7 + 0.3);
-    const up = (-biased * Math.PI) / 180;
+  // (Fine steps: at the battle royale's throw speed a 0.05 rad step moved the landing by metres.)
+  for (let pitch = -0.3; pitch <= 1.2; pitch += 0.01) {
+    const { speed, up } = brThrowSpeed(pitch, "over");
     const vx = Math.cos(up) * speed,
       vy = Math.sin(up) * speed;
     // Where it is when it lands at the target's height, or when the fuse runs out.
-    const disc = vy * vy - 2 * P.gravity * dy;
-    const tLand = disc >= 0 ? (vy + Math.sqrt(disc)) / P.gravity : Math.min(fuse, 3);
+    const disc = vy * vy - 2 * BR_NADE_GRAVITY * dy;
+    const tLand = disc >= 0 ? (vy + Math.sqrt(disc)) / BR_NADE_GRAVITY : Math.min(fuse, 3);
+    // (An incendiary still in the air after its time bursts without fire: not a throw to pick.)
+    if (lands && tLand * 1000 > GRENADES.fire.maxAirMs) continue;
     const x = lands
-      ? vx * tLand + vx * vx * 0.03
+      ? vx * tLand
       : vx * Math.min(fuse, tLand) + (tLand < fuse ? vx * 0.35 * (fuse - tLand) : 0);
     const err = Math.abs(x - dist);
     if (err < bestErr) {
@@ -369,6 +376,9 @@ export function botThink(
     ([0, 1] as const).find((i) => !!kit.guns[i] && pick(kit.guns[i]!.item)) ?? -1;
   const awpSlot = mainSlot(isSniper);
   const rifleSlot = mainSlot((item) => !isSniper(item));
+  // A sniper reaches out only through a fitted scope (owner, 2026-11-29: no gun has one of its
+  // own, items.ts); a bare one is fought with at rifle range.
+  const scopedSniper = awpSlot !== -1 && magnified(kit.guns[awpSlot]?.optic);
   const loaded = (i: 0 | 1 | 2) => {
     const g = kit.guns[i];
     return !!g && (g.mag > 0 || ammoFor(kit, g) > 0);
@@ -390,7 +400,7 @@ export function botThink(
   // Once the final target contracts to a point, bots still fight inside the remaining ring.
   const rotate = goal.r > 0 ? outNow || dNext > goal.r : zone.now.r > 0 && outNow;
   // 1. Who to fight: whoever shot it, the current target, else the nearest; first in sight.
-  const range = Math.max(lerp(BOT.engageM, k), awpSlot >= 0 ? lerp(BOT.awpEngageM, k) : 0);
+  const range = Math.max(lerp(BOT.engageM, k), scopedSniper ? lerp(BOT.awpEngageM, k) : 0);
   const hurt = now - mind.hurtAt < BOT.hurtMemoryMs ? mind.hurtBy : -1;
   const near: Array<{ o: BotView; d: number; pri: number }> = [];
   if (!rotate && (gun || awpSlot >= 0 || rifleSlot >= 0))
@@ -447,7 +457,8 @@ export function botThink(
     } else {
       // The right gun for the range.
       if (awpSlot >= 0 && rifleSlot >= 0) {
-        if (bestD > BOT.awpBeyondM && kit.active !== awpSlot) input.slot = awpSlot as 0 | 1;
+        if (bestD > BOT.awpBeyondM && scopedSniper && kit.active !== awpSlot)
+          input.slot = awpSlot as 0 | 1;
         else if (bestD < BOT.rifleWithinM && kit.active !== rifleSlot)
           input.slot = rifleSlot as 0 | 1;
       }
@@ -812,6 +823,10 @@ function fitFromBag(kit: Loadout, acts: BrAct[]) {
     }
   }
 }
+
+/** A magnified optic (4× and up): what a sniper needs to reach out. */
+const magnified = (optic: string | null | undefined) =>
+  !!optic && ((ITEMS[optic as keyof typeof ITEMS] as OpticDef | undefined)?.zoom ?? 0) >= 4;
 
 /** A bolt-action sniper (AWP, Hunting Rifle): kept for range, scoped, swapped to far out. */
 const isSniper = (item: string) => {

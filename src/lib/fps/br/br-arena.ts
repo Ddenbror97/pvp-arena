@@ -170,7 +170,12 @@ import type { AircraftSound } from "./aircraft-audio";
 import { LOOT_GRAB_HEIGHT, lootInSight } from "./loot-reach";
 import type { LootRow } from "./loot-world";
 import { itemFromCode } from "./loot-world";
-import { fitCharacterGun, loadAttachmentParts, type AttachmentParts } from "./attachment-fit";
+import {
+  bareSnipers,
+  fitCharacterGun,
+  loadAttachmentParts,
+  type AttachmentParts,
+} from "./attachment-fit";
 import {
   fitCharacterGear,
   gearModelObjects,
@@ -1446,6 +1451,7 @@ export function createBrArena(
         weapon: primary === "none" ? "knife" : "rifle",
       });
     fitCharacterGun(figureActor, attachmentParts, optic, muzzle, laser);
+    bareSnipers(figureActor);
     fitCharacterGear(figureActor, gear);
     figureActor.root.updateMatrixWorld(true);
   }
@@ -2208,9 +2214,8 @@ export function createBrArena(
   function currentZoom() {
     const g = povGunNow ?? activeGun();
     if (!g || !viewmodel || viewmodel.aim < 0.5) return 1;
-    return g.optic
-      ? (ITEMS[g.optic] as OpticDef).zoom
-      : ((ITEMS[g.item] as WeaponDef).scope?.zoom ?? 1.1);
+    // No gun has a scope of its own (items.ts): without an optic, the iron/rail view's 1.1×.
+    return g.optic ? (ITEMS[g.optic] as OpticDef).zoom : 1.1;
   }
   /** The watched player's gun as a Gun (from their row's codes), kept while it is the same. */
   const povGunCache = { key: "", gun: null as Gun | null };
@@ -4166,6 +4171,8 @@ export function createBrArena(
         });
         // (Through a swimmer's eyes only the arms are drawn: nothing to fit.)
         if (o.seat !== povSeat) {
+          // An AWP or Hunting Rifle in the hands or on the back: without its own scope.
+          bareSnipers(slot.actor);
           fitCharacterGun(
             slot.actor,
             attachmentParts,
@@ -4491,6 +4498,8 @@ export function createBrArena(
     const swimShow = body.phase === "swim" && !mySeated && !kit?.dead;
     me.root.visible =
       (airborne && !canopyFp) || !!mySeated || zipShow || ropeShow || rappelShow || swimShow;
+    // (Your slung AWP or Hunting Rifle without its own scope: attachment-fit.ts bareSnipers.)
+    bareSnipers(me);
     if (swimShow) {
       me.root.position.set(px, py, pz);
       me.root.rotation.set(0, yaw, 0);
@@ -5389,7 +5398,7 @@ export function createBrArena(
       );
       lookX = lookY = 0;
       scopeUp = viewmodel.scopeView(gun);
-      // The AWP's zoom clicks on the scope's edges (as in 1v1/5v5); the Hunting Rifle's too.
+      // A sniper's zoom clicks on a fitted scope's edges (as the AWP's in 1v1/5v5).
       const awpScope = scopeUp && !!gun && !(ITEMS[gun.item] as WeaponDef).recoil;
       if (awpScope !== awpScopeUp) {
         if (awpScope || awpScopeUp) audio.zoom(awpScope);
@@ -5921,9 +5930,7 @@ export function createBrArena(
           scopeUp && gun
             ? {
                 zoom: currentZoom(),
-                reticle: optic
-                  ? optic.reticle
-                  : ((ITEMS[gun.item] as WeaponDef).scope?.reticle ?? "awp"),
+                reticle: optic ? optic.reticle : "awp",
               }
             : null,
         // (Between two shells the stage's time is up for a frame or two before the next one
