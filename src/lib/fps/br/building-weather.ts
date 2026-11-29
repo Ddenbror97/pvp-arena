@@ -546,8 +546,13 @@ export function createBuildingWeather(
             `{
               // The point in the world, from the view position the material carries.
               vec3 vBrWxPos = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz;
-              // Independent picks from where the building stands (to the half metre).
-              vec2 brC = floor(vBrWxAt.xz * 2.0);
+              // Independent picks from where the building stands (to the half metre). Off the
+              // half-metre grid by a quarter: the layout places on a 1 cm grid, often on a
+              // whole or half metre, where floor() flips with the last bit of the interpolation
+              // and the paint and the wear speckled from pixel to pixel (a wall's frame-to-frame
+              // flicker 0.19 → 46 per mille while turning, 2026-11-29). At + 0.25 every 1 cm
+              // grid point is 0.01 or more from a step.
+              vec2 brC = floor(vBrWxAt.xz * 2.0 + 0.25);
               float s0 = fract(sin(dot(brC, vec2(12.9898, 78.233))) * 43758.5453);
               vec4 s = fract(s0 * vec4(1.0, 57.31, 113.7, 271.9) + vec4(0.0, 0.37, 0.71, 0.13) * (s0 + 1.0));
               float s5 = fract(s.x * 17.31 + s.w * 5.17);
@@ -591,6 +596,10 @@ export function createBuildingWeather(
                 lite || !wear
                   ? ""
                   : `float close = 1.0 - smoothstep(${f(WEATHER.near * 0.6)}, ${f(WEATHER.near)}, dist);
+              // The fine scale's coordinates and their size on screen, worked out here: the
+              // read itself is in a branch below, where a pixel's neighbours are not reliable.
+              vec2 uvF = uv / ${f(WEATHER.fine)} + vBrWxSeed.yx;
+              vec2 fdx = dFdx(uvF), fdy = dFdy(uvF);
               // The brick courses' cells and their size on screen (needed in a branch below,
               // where a pixel's neighbours are not to be relied on).
               vec2 bt = vec2(uv.x / 0.24 + 0.5 * floor(uv.y / 0.075), uv.y / 0.075);
@@ -629,7 +638,7 @@ export function createBuildingWeather(
                     ? ""
                     : `// The patches' ragged edges and the plaster's grain, up close.
                 if (close > 0.0) {
-                  vec4 m2 = textureLod(uBrWxMask, uv / ${f(WEATHER.fine)} + vBrWxSeed.yx, 0.0);
+                  vec4 m2 = textureGrad(uBrWxMask, uvF, fdx, fdy);
                   chips = mix(chips, m2.b, close);
                   fineR = mix(fineR, m2.r, close);
                 }`
