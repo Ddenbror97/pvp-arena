@@ -25,12 +25,12 @@ import { AIRCRAFT, type Aircraft } from "./aircraft";
  */
 export const AIRCRAFT_SAMPLES = {
   planeStart: "br-plane-start-v1.mp3",
-  planeRoll: "br-plane-roll-loop-v2.mp3",
+  planeRoll: "br-plane-roll-loop-v3.mp3",
 } as const;
 type Sample = keyof typeof AIRCRAFT_SAMPLES;
 /** The loops' regions in their files (s): stored between copies of their own ends. */
 const LOOPS = {
-  planeRoll: { pad: 0.25, length: 12 },
+  planeRoll: { pad: 0.25, length: 7.4 },
 } as const;
 /** The start-up's catch (s into the file) and its length. */
 const START = { catch: AIRCRAFT.startS, length: 11.9 } as const;
@@ -99,6 +99,7 @@ export function createAircraftAudio(
   let startedFor = NaN;
   let horn: { osc: OscillatorNode; gain: GainNode } | undefined;
   let disposed = false;
+  let absentSince: number | undefined;
   const voice = (key: Sample, loop: boolean, offset = 0): Voice | undefined => {
     const recording = buffer(key);
     if (!recording) return;
@@ -151,13 +152,17 @@ export function createAircraftAudio(
       frameMs = performance.now(),
     ) {
       if (disposed) return;
-      void frameMs;
+      // Keep the same voice through snapshot gaps, range-boundary jitter and tab suspension.
+      if (context.state !== "running") return;
       const far =
         !a || (!inside && Math.hypot(a.x - listener.x, a.z - listener.z) > AIRCRAFT_HEAR_M + 100);
-      if (far || context.state !== "running") {
-        if (start || roll) silence();
+      if (far) {
+        absentSince ??= frameMs;
+        bus.gain.setTargetAtTime(0, context.currentTime, 0.1);
+        if (frameMs - absentSince > 1500 && (start || roll)) silence();
         return;
       }
+      absentSince = undefined;
       route(inside);
       const t = context.currentTime;
       let lowpass = 3800;

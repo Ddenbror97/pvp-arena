@@ -1094,6 +1094,8 @@ export function createBrArena(
   const MARK_SURFACE = ["concrete", "wood", "ground", "water", "metal"] as const;
   const splash = (x: number, y: number, z: number, strength: number) =>
     swimSplash.add(x, y, z, strength);
+  let parachuteLandingArmed = false;
+  let parachuteLandedAt = -Infinity;
   let eyeHeight = 1.6;
   // The swim/ground flip the eyes last saw, and the body height then (see the camera).
   let eyeSwam = false,
@@ -3134,6 +3136,17 @@ export function createBrArena(
           } else exitCarry.set = false;
         } else stepOwn(healingInput(input), planeMs);
       }
+    }
+    // Observe the final predicted body once per frame. Reconciliation replays never emit audio.
+    if (body.phase === "parachute" && !kit?.dead) parachuteLandingArmed = true;
+    else if (body.phase === "ground" && body.grounded && parachuteLandingArmed) {
+      if (!kit?.dead && now - parachuteLandedAt > 2000) {
+        audio.parachuteLand();
+        parachuteLandedAt = now;
+      }
+      parachuteLandingArmed = false;
+    } else if (body.phase === "swim" || body.phase === "plane" || kit?.dead) {
+      parachuteLandingArmed = false;
     }
     audio.setParachuteOpen(body.phase === "parachute" && !kit?.dead);
     // Swimming: the water loop, louder with the stroke (horizontal speed this frame).

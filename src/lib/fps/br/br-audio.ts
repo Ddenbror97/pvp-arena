@@ -66,6 +66,7 @@ const FILES: Record<
   | "bolt"
   | "casing"
   | "boom"
+  | "parachuteLand"
   | "parachute"
   | "wind"
   | "airplane"
@@ -132,8 +133,9 @@ const FILES: Record<
   // "vichele_explode_sound.mp3", ATTRIBUTION.md). Grenades keep their own.
   boom: "br-vehicle-explode-v1.mp3",
   parachute: "br-parachute-v1.mp3",
+  parachuteLand: "br-parachute-land-v1.mp3",
   wind: "br-wind-loop-v1.wav",
-  airplane: "br-airplane-loop-v1.mp3",
+  airplane: "br-airplane-loop-v2.mp3",
   captain: "br-captain-v1.mp3",
   // The owner's recordings (2026-11-10), trimmed to the sound and made mono (ATTRIBUTION.md).
   door: "br-door-v1.wav",
@@ -354,7 +356,11 @@ export function createBrAudio(base: string) {
     const src = c.createBufferSource();
     src.buffer = buf;
     src.loop = loop;
-    const region = loop ? AMBIENCE_LOOPS[key as keyof typeof AMBIENCE_LOOPS] : undefined;
+    const region = loop
+      ? key === "airplane"
+        ? { pad: 0.25, length: 9.4 }
+        : AMBIENCE_LOOPS[key as keyof typeof AMBIENCE_LOOPS]
+      : undefined;
     if (region) {
       src.loopStart = region.pad;
       src.loopEnd = region.pad + region.length;
@@ -638,6 +644,9 @@ export function createBrAudio(base: string) {
       zipGlide?.gain.gain.setTargetAtTime(0.25 + 0.45 * Math.min(1, v), ctx.currentTime, 0.15);
       zipGlide?.src.playbackRate.setTargetAtTime(0.88 + 0.16 * v, ctx.currentTime, 0.2);
       zipWind?.gain.gain.setTargetAtTime(0.32 * v * v, ctx.currentTime, 0.25);
+    },
+    parachuteLand() {
+      play("parachuteLand", null, 0, 0.55);
     },
     /** One opening per deployment, including auto-deploy; corrections never restart it. */
     setParachuteOpen(open: boolean) {
