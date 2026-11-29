@@ -151,7 +151,9 @@ describe("Project Island models", () => {
     // 2026-11-29); La Shopping in Southgate's place: the mall, its garage and eight city
     // buildings modelled in Blender, and seven of the owner's downloads for the plaza and the
     // streets (food truck, billboard, street shop, concrete block, bollard, jersey fence, crowd
-    // barrier), ~2.4 MB, 2026-11-29.
-    expect(total / 1024).toBeLessThan(111.6);
+    // barrier), ~2.4 MB, 2026-11-29; the older procedural buildings' near LODs textured, their
+    // panes framed (dress_generic.mjs: apartment, townhouse, bungalow, police station, strip
+    // mall, modern house), ~1.1 MB, 2026-11-29.
+    expect(total / 1024).toBeLessThan(112.7);
   });
 });

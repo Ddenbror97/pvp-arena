@@ -4,6 +4,7 @@ import { buildBatches } from "./props-batch";
 import { sharpenMaterials, worldAnisotropy, worldTextureScale } from "./texture-quality";
 import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
 import { ORIGIN, repaints, weathers, type BuildingWeather } from "./building-weather";
+import { applyWindowFrames, isWindowFrames } from "./window-frames";
 import {
   applyFloorFinish,
   applyInteriorStyle,
@@ -644,6 +645,9 @@ export function createProps(
         floorFinishOf(mesh.material)
       )
         applyFloorFinish(mesh.material as THREE.MeshStandardMaterial);
+      // Window frames that fade out with distance (window-frames.ts: dress_generic.mjs's bars).
+      if (level === 0 && !Array.isArray(mesh.material) && isWindowFrames(mesh.material))
+        applyWindowFrames(mesh.material);
       // Mid-distance LODs mapped onto the shared facade atlas (build_facades.mjs).
       const facade = mesh.material as THREE.MeshStandardMaterial;
       if (!Array.isArray(mesh.material) && facade.name === "facade") {
