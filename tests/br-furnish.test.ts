@@ -66,9 +66,15 @@ describe("furnished rooms", () => {
           const mx = (b[0]! + b[3]!) / 2,
             mz = (b[2]! + b[5]!) / 2;
           // A floor under its middle, level with the slot (or the pad itself: a ground floor
-          // without a floor of its own).
+          // without a floor of its own). (A middle on the seam of two slabs laid edge to edge,
+          // the tannery loft's top floor, 2026-11-29: on both, to the millimetre.)
           const under = boxes.filter(
-            (q) => mx > q[0]! && mx < q[3]! && mz > q[2]! && mz < q[5]! && q[1]! < y + 0.1,
+            (q) =>
+              mx > q[0]! - 1e-3 &&
+              mx < q[3]! + 1e-3 &&
+              mz > q[2]! - 1e-3 &&
+              mz < q[5]! + 1e-3 &&
+              q[1]! < y + 0.1,
           );
           const top = Math.max(0, ...under.map((q) => q[4]!));
           expect(Math.abs(top - y), `${model} slot at ${s} on a floor`).toBeLessThan(0.06);

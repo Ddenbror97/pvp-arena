@@ -68,6 +68,23 @@
  *   node scripts/br/facades/bake.mjs far-facades-v5
  *   BASE=doors.v29 ONLY=<B> node scripts/br/doors/bake.mjs   (doors.v30)
  *   node art/blender/br/model-files.mjs
+ *
+ * The towns' dead space (2026-11-29, designs_more.py: 18 designs, 72 buildings; layout.ts
+ * gridTown `more`) went the same way from lashop-v2 (M: the 18 ids, also in kit.json):
+ *   TAG=more-b1 BUILT=2026-11-29 node art/blender/br/build_towns.mjs <M>
+ *   ONLY=<M> node art/blender/br/build_collision.mjs
+ *   node art/blender/br/add_models.mjs models.lashop-v2.json collision.lashop-v2.json more-a <M>
+ *   node art/blender/br/offset_coplanar.mjs models.more-a.json --tag=zfix-v27 --only=<M>
+ *   node art/blender/br/glass_panes.mjs more-a more-v1 --only=<M>   (merged, as above)
+ *   node art/blender/br/fill_collision.mjs --public=public --ids=<M> \
+ *     --models=public/fps/br/models/models.more-v1.json --collision=public/fps/br/models/collision.more-v1.json
+ *   node art/blender/br/build_facades.mjs models.more-v1.json far-facades-v6 4096 --far --density=1.9
+ *     (models.far-facades-v6.json kept as models.more-v2.json, with collision.more-v1.json's copy;
+ *     the town kit at 1.9 px/m to keep the atlas under its 40 MB: 1888 rows)
+ *   node scripts/br/facades/bake.mjs far-facades-v6
+ *   BASE=doors.v30 ONLY=<M> node scripts/br/doors/bake.mjs   (doors.v31: the bake drew the house
+ *     door once more, so the new doors point at the infill's tile and the atlas stays v30's)
+ *   node art/blender/br/model-files.mjs; the zfix-v27 near LODs the panes replaced deleted
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

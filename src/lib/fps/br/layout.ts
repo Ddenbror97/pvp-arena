@@ -2483,6 +2483,17 @@ type TownPalettes = {
    * on the housing blocks nearest the middle first (infill, after every block is built).
    */
   infill?: { designs: string[]; count: number };
+  /**
+   * The third round (owner, 2026-11-29: "build more buildings, unqiue designs"; the audit's empty
+   * ground): `courts`, a ring of buildings inside each big block, 30 m in from its streets, their
+   * fronts out to the street houses and their backs round a green; `edge`, a row along the far
+   * side of the grid's outer streets, facing in, where the town's pad runs on past them.
+   */
+  /**
+   * The third round (more()): `count` buildings in all, the first `rows` of them along the
+   * streets of the town's bare blocks.
+   */
+  more?: { designs: string[]; count: number; rows?: number };
 };
 
 /**
@@ -2682,6 +2693,7 @@ function gridTown(
       }
   }
   if (pal.infill) infill(pal.infill, t, blockOf, used, pal, poi, put, homes);
+  if (pal.more) more(pal.more, t, poi, ctx, taken, put, blockOf, used, pal, salt);
   yards(homes, out, ctx, poi, y, taken, free, put, salt);
   // Parked cars along the streets (cover between blocks), on the kerb side.
   for (let j = 0; j < t.zs.length; j++)
@@ -2727,24 +2739,45 @@ function infill(
     .sort(
       (a, b) => Math.hypot(a.cx - poi.x, a.cz - poi.z) - Math.hypot(b.cx - poi.x, b.cz - poi.z),
     );
+  frontRows(
+    blocks.map((b) => ({ b, sides: blockSides(b) })),
+    spec,
+    put,
+    homes,
+  );
+}
+
+type FrontSide = { turn: Placement["turn"]; along: "x" | "z"; at: number; inward: 1 | -1 };
+
+/** A block's four street fronts, as infill walks them. */
+const blockSides = (b: Block): FrontSide[] => [
+  { turn: 2, along: "x", at: b.z0, inward: 1 },
+  { turn: 0, along: "x", at: b.z1, inward: -1 },
+  { turn: 3, along: "z", at: b.x0, inward: 1 },
+  { turn: 1, along: "z", at: b.x1, inward: -1 },
+];
+
+/**
+ * Buildings along fronts: each walked in 2 m steps; at each the designs are tried in turn from
+ * the next one due, the ones placed least first (a big one that fits few gaps is not passed over
+ * at every gap for the next small one), the first that fits (flat pad, clear of everything with
+ * its margin) standing there, 2 m back from the front's line.
+ */
+function frontRows(
+  targets: Array<{ b: Block; sides: FrontSide[] }>,
+  spec: { designs: string[]; count: number },
+  put: Put,
+  homes: YardHome[],
+) {
   let placed = 0;
-  // Each town's new designs taken in turn, the ones placed least first: a big one that fits few
-  // gaps is not passed over at every gap for the next small one.
   const times = new Map<string, number>(spec.designs.map((m) => [m, 0]));
   const order = () =>
     spec.designs
       .map((m, k) => ({ m, k: (k - placed + spec.designs.length * 64) % spec.designs.length }))
       .sort((a, b) => times.get(a.m)! - times.get(b.m)! || a.k - b.k)
       .map(({ m }) => m);
-  for (const b of blocks) {
+  for (const { b, sides } of targets) {
     if (placed >= spec.count) break;
-    const sides: Array<{ turn: Placement["turn"]; along: "x" | "z"; at: number; inward: 1 | -1 }> =
-      [
-        { turn: 2, along: "x", at: b.z0, inward: 1 },
-        { turn: 0, along: "x", at: b.z1, inward: -1 },
-        { turn: 3, along: "z", at: b.x0, inward: 1 },
-        { turn: 1, along: "z", at: b.x1, inward: -1 },
-      ];
     for (const side of sides) {
       const start = side.along === "x" ? b.x0 : b.z0,
         end = side.along === "x" ? b.x1 : b.z1;
@@ -2778,6 +2811,186 @@ function infill(
       }
       if (placed >= spec.count) break;
     }
+  }
+}
+
+/**
+ * The third round's buildings (TownPalettes.more, 2026-11-29; owner: "build more buildings,
+ * unqiue designs to what we already have" for the five-town audit's dead space). First (`rows`)
+ * along the streets of the blocks the town's rows leave bare (Millhaven's east half,
+ * Riverwood's middle); then where the town is still empty as scripts/br/map-audit/deadspace.ts
+ * measures it: inside the town's pad, a 50 m lot with no building within 45 m (what is left of
+ * those blocks' insides, Northfield's ring past its outer streets). Each of those goes
+ * where it clears the most such lots (a 25 m grid of spots, the nearest the middle first on a
+ * tie), facing the nearest street and moved up to it where it still clears one from there, off
+ * the streets and the roads, on the pad; the designs taken in turn, the ones placed least first.
+ */
+function more(
+  spec: NonNullable<TownPalettes["more"]>,
+  t: NonNullable<Poi["town"]>,
+  poi: Poi,
+  ctx: Context,
+  taken: ReadonlyArray<readonly [number, number, number, number]>,
+  put: Put,
+  blockOf: (i: number, j: number) => Block,
+  used: ReadonlySet<string>,
+  pal: TownPalettes,
+  salt: number,
+) {
+  const LOT = 50,
+    REACH = 45,
+    r = poi.padRadius ?? poi.radius * 0.5;
+  const half = t.street / 2 + 3;
+  const gx0 = t.xs[0]! - half,
+    gx1 = t.xs[t.xs.length - 1]! + half,
+    gz0 = t.zs[0]! - half,
+    gz1 = t.zs[t.zs.length - 1]! + half;
+  // What counts as built (the audit's buildings and structures): anything 50 m² or more.
+  const builtNear = (x: number, z: number) =>
+    taken.some(
+      ([x0, z0, x1, z1]) =>
+        (x1 - x0) * (z1 - z0) >= 50 &&
+        Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) <= REACH,
+    );
+  const lots: Array<[number, number]> = [];
+  for (let z = poi.z - r; z <= poi.z + r; z += LOT)
+    for (let x = poi.x - r; x <= poi.x + r; x += LOT)
+      if (Math.hypot(x - poi.x, z - poi.z) <= r) lots.push([x, z]);
+  let empty = lots.filter(([x, z]) => !builtNear(x, z));
+  const spots: Array<[number, number]> = [];
+  for (let z = poi.z - r; z <= poi.z + r; z += LOT / 2)
+    for (let x = poi.x - r; x <= poi.x + r; x += LOT / 2)
+      if (Math.hypot(x - poi.x, z - poi.z) <= r - 10) spots.push([x, z]);
+  const dead = new Set<number>();
+  // Off the streets (the grid's lines and their pavements) and every other road.
+  const onStreet = (x0: number, z0: number, x1: number, z1: number) =>
+    t.xs.some((sx) => x0 < sx + half && x1 > sx - half && z1 > gz0 && z0 < gz1) ||
+    t.zs.some((sz) => z0 < sz + half && z1 > sz - half && x1 > gx0 && x0 < gx1);
+  // The nearest street: a grid line within the grid's span (or the grid's edge outside), the
+  // way to face it, and its line.
+  const nearest = (x: number, z: number) => {
+    let best = Infinity,
+      turn: Placement["turn"] = 0,
+      axis: "x" | "z" = "x",
+      at = 0;
+    for (const sx of t.xs) {
+      const d = Math.abs(sx - x) + Math.max(0, gz0 - z, z - gz1);
+      if (d < best) [best, turn, axis, at] = [d, sx > x ? 1 : 3, "x", sx];
+    }
+    for (const sz of t.zs) {
+      const d = Math.abs(sz - z) + Math.max(0, gx0 - x, x - gx1);
+      if (d < best) [best, turn, axis, at] = [d, sz > z ? 0 : 2, "z", sz];
+    }
+    return { turn, axis, at };
+  };
+  const covers = (x: number, z: number) =>
+    empty.some(([lx, lz]) => Math.hypot(lx - x, lz - z) <= REACH - 6);
+  const times = new Map<string, number>(spec.designs.map((m) => [m, 0]));
+  let placed = 0;
+  const next = () =>
+    spec.designs
+      .map((m, k) => ({ m, k: (k - placed + spec.designs.length * 64) % spec.designs.length }))
+      .sort((a, b) => times.get(a.m)! - times.get(b.m)! || a.k - b.k)[0]!.m;
+  // First the streets of the blocks the town's rows left bare (too sparse for any: density
+  // under 0.08), the blocks and their sides nearest the middle first, a house's gap apart.
+  const rows = spec.rows
+    ? t.blocks
+        .filter(
+          ([i, j, dens]) =>
+            dens < 0.08 &&
+            !used.has(`${i},${j}`) &&
+            !(pal.industryFrom !== undefined && i >= pal.industryFrom && pal.industry),
+        )
+        .map(([i, j]) => ({ i, j, b: blockOf(i, j) }))
+        .filter(({ b }) => b.x1 - b.x0 >= 40 && b.z1 - b.z0 >= 40)
+        .flatMap(({ i, j, b }) =>
+          blockSides(b).map((side, k) => {
+            const mid =
+              side.along === "x" ? [b.cx, side.at] : ([side.at, b.cz] as [number, number]);
+            return { i, j, k, b, side, d: Math.hypot(mid[0]! - poi.x, mid[1]! - poi.z) };
+          }),
+        )
+        .sort((a, c) => a.d - c.d)
+    : [];
+  for (const { i, j, k, b, side } of rows) {
+    if (placed >= spec.rows!) break;
+    const start = side.along === "x" ? b.x0 : b.z0,
+      end = side.along === "x" ? b.x1 : b.z1;
+    let pos = start + 4 + hash(salt + 71 + k, i * 97 + j) * 8;
+    while (pos < end - 6 && placed < spec.rows!) {
+      const model = next();
+      const [w, d] = footAt(model, side.turn);
+      const front = side.along === "x" ? w : d,
+        depth = side.along === "x" ? d : w;
+      if (pos + front > end - 2) break;
+      const across = side.at + side.inward * (3 + depth / 2);
+      const cx = side.along === "x" ? pos + front / 2 : across,
+        cz = side.along === "x" ? across : pos + front / 2;
+      if (put(model, cx, cz, side.turn, 1.5)) {
+        times.set(model, times.get(model)! + 1);
+        placed++;
+        pos += front + 8 + hash(salt + 73, placed + i * 31 + j) * 10;
+      } else pos += 3;
+    }
+  }
+  empty = empty.filter(([lx, lz]) => !builtNear(lx, lz));
+  while (placed < spec.count && empty.length) {
+    let pick = -1,
+      score = 0,
+      far = Infinity;
+    for (let k = 0; k < spots.length; k++) {
+      if (dead.has(k)) continue;
+      const [x, z] = spots[k]!;
+      let n = 0;
+      for (const [lx, lz] of empty) if (Math.hypot(lx - x, lz - z) <= REACH - 6) n++;
+      const d = Math.hypot(x - poi.x, z - poi.z);
+      if (n > score || (n === score && n > 0 && d < far)) [pick, score, far] = [k, n, d];
+    }
+    if (pick < 0) break;
+    dead.add(pick);
+    const [x, z] = spots[pick]!;
+    const street = nearest(x, z);
+    const turn = street.turn;
+    const order = spec.designs
+      .map((m, k) => ({ m, k: (k - placed + spec.designs.length * 64) % spec.designs.length }))
+      .sort((a, b) => times.get(a.m)! - times.get(b.m)! || a.k - b.k)
+      .map(({ m }) => m);
+    let done = false;
+    for (const model of order) {
+      const [w, d] = footAt(model, turn);
+      // Up to its street, 3 m off the pavement, where it still clears an empty lot from there
+      // (a town's houses stand along its streets); else where the spot is.
+      const back = half + 3 + (street.axis === "x" ? w : d) / 2;
+      const sx = street.axis === "x" ? street.at + (x < street.at ? -back : back) : x,
+        sz = street.axis === "z" ? street.at + (z < street.at ? -back : back) : z;
+      const tries: Array<[number, number]> = [];
+      if (covers(sx, sz))
+        for (const o of [0, 6, -6, 12, -12])
+          tries.push(street.axis === "x" ? [sx, sz + o] : [sx + o, sz]);
+      for (const [ox, oz] of [
+        [0, 0],
+        [6, 0],
+        [-6, 0],
+        [0, 6],
+        [0, -6],
+      ] as const)
+        tries.push([x + ox, z + oz]);
+      for (const [cx, cz] of tries) {
+        const fx0 = cx - w / 2 - 3,
+          fx1 = cx + w / 2 + 3,
+          fz0 = cz - d / 2 - 3,
+          fz1 = cz + d / 2 + 3;
+        if (onStreet(fx0, fz0, fx1, fz1)) continue;
+        if (roadDistance(ctx.meta, cx, cz, 30) < Math.max(w, d) / 2 + 5) continue;
+        if (!put(model, cx, cz, turn, 2.5)) continue;
+        times.set(model, times.get(model)! + 1);
+        placed++;
+        done = true;
+        break;
+      }
+      if (done) break;
+    }
+    if (done) empty = empty.filter(([lx, lz]) => !builtNear(lx, lz));
   }
 }
 
@@ -3843,6 +4056,18 @@ function millhaven(poi: Poi, out: Placement[], ctx: Context) {
         ],
         count: 14,
       },
+      more: {
+        designs: [
+          "mh-court-tenement",
+          "mh-clock-hall",
+          "mh-owners-villa",
+          "mh-print-works",
+          "mh-chapel-lofts",
+          "mh-dock-flats",
+        ],
+        count: 44,
+        rows: 32,
+      },
       // (Location audit 2026-11-09: two warehouse models were all of Millhaven's industry.)
       industry: [
         "ind-warehouse-1",
@@ -4445,6 +4670,18 @@ function riverwood(poi: Poi, out: Placement[], ctx: Context) {
           "rw-glass-cabin",
         ],
         count: 10,
+      },
+      more: {
+        designs: [
+          "rw-porch-farmhouse",
+          "rw-ranger-station",
+          "rw-sunroom-cottage",
+          "rw-timber-rows",
+          "rw-tannery-loft",
+          "rw-boat-builders",
+        ],
+        count: 20,
+        rows: 12,
       },
     },
     607,
@@ -6190,6 +6427,17 @@ function northfield(poi: Poi, out: Placement[], ctx: Context) {
           "nf-corner-cafe",
         ],
         count: 12,
+      },
+      more: {
+        designs: [
+          "nf-cape-cod",
+          "nf-tudor-house",
+          "nf-prairie-house",
+          "nf-court-condos",
+          "nf-mid-century",
+          "nf-corner-pharmacy",
+        ],
+        count: 14,
       },
     },
     612,

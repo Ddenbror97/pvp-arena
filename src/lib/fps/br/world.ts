@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "lashop-v2",
+  revision: "more-v2",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -315,8 +315,22 @@ export const WORLD_ASSETS = {
   // their bullet fill (fill_collision.mjs); lashop-v2: the far atlas laid out again with them on
   // it (build_facades.mjs --far, far-facades-v5: 285 buildings on 4096 × 1904, the town kit's at
   // 2.3 px/m, the mall at 1.4: its far LOD first shows 800 m off).
-  models: "/fps/br/models/models.lashop-v2.json",
-  collision: "/fps/br/models/collision.lashop-v2.json",
+  // more-v1/v2 (2026-11-29, from lashop-v2; owner: "Yes build more buildings, unqiue designs to
+  // what we already have", "ensure no gaps/wrongly built buildings"): the towns' dead space
+  // built on, 72 buildings of 18 designs none of the towns had (designs_more.py; layout.ts
+  // gridTown `more`): Millhaven's bare east half and sparse blocks (44: a court tenement, a
+  // clock hall, an owner's villa, a print works, chapel lofts, dock flats), Riverwood's middle
+  // (16: a porch farmhouse, a ranger station, a sunroom cottage, timber rows, a tannery loft,
+  // boat builders) and Northfield's ring past its outer streets (12: a Cape Cod, a Tudor house,
+  // a prairie house, court condos, a mid-century house, a corner pharmacy); their empty lots
+  // (scripts/br/map-audit/deadspace.ts) 39 → 1 %, 22 → 2 %, 28 → 5 %. more-v1: the models
+  // (add_models.mjs), their coplanar faces lifted (zfix-v27), their windows breakable panes
+  // (glass_panes.mjs) and their bullet fill (fill_collision.mjs); more-v2: the far atlas laid
+  // out again with them on it
+  // (build_facades.mjs --far, far-facades-v6: 303 buildings on 4096 × 1888, the town kit's at
+  // 1.9 px/m, still 1.6 × what a pixel covers where their far LOD first shows, 600 m off).
+  models: "/fps/br/models/models.more-v2.json",
+  collision: "/fps/br/models/collision.more-v2.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
@@ -328,8 +342,10 @@ export const DOOR_ASSETS = {
   // styles and sharing four tiles (256 rows more).
   // v29 (2026-11-29): v28 with the fifty infill buildings' doors (build_towns.mjs).
   // v30 (2026-11-29): v29 with La Shopping's buildings' doors (build_towns.mjs).
-  meta: "/fps/br/models/doors.v30.json",
-  atlas: "/fps/br/models/doors.v30.webp",
+  // v31 (2026-11-29): v30 with the 18 more-v1 designs' 57 doors (build_towns.mjs), on the
+  // house tile the infill's doors use (the bake drew the same door again; the atlas unchanged).
+  meta: "/fps/br/models/doors.v31.json",
+  atlas: "/fps/br/models/doors.v31.webp",
 } as const;
 
 /** Refuse a partially deployed/cached pair instead of drawing a different world than physics. */

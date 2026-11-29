@@ -11973,6 +11973,150 @@
       "use": "Northfield: a terracotta corner café, its glass front and side under green awnings, the owner's flat upstairs, and a roof terrace with a pergola and planters (modelled in Blender, 2026-11-29)"
     },
     {
+      "id": "mh-court-tenement",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: a three-storey tenement in yellow brick, two low back wings round a yard, their roofs railed terraces, brown trim and a cornice, a water tank on the roof (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-clock-hall",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the town hall in dressed stone, tall windows, a slate hip roof behind a balustrade of flat roof at the front, its square clock tower over the corner (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-owners-villa",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the mill owner's grey stone villa, a slate hip roof with two chimneys, bay windows either side of the door, and a conservatory wing whose roof is a railed terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-print-works",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the Gazette's print works, a long brown-brick hall under a steel gable roof, its press floor's loading door under an awning, offices upstairs, the ink store's flat roof a railed deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-chapel-lofts",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the old Methodist chapel in red sandstone, its steep slate roof and slender bell tower, turned into lofts; the vestry's flat roof a railed deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-dock-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: new flats by the old loading docks, fair-faced concrete with larch-clad bays, stacked balconies on the front, a roof deck with solar panels behind a steel rail (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-porch-farmhouse",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a white clapboard farmhouse under a green steel hip roof, a porch across its front whose roof is a railed deck, a red kitchen wing (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-ranger-station",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: the forest service's ranger station, dark-stained board-and-batten over a stone base, a brown hip roof, the sign on its porch, the radio room's flat roof a railed lookout deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-sunroom-cottage",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a two-storey fieldstone cottage under a cedar-shingle gable, dormers, and a sun room of big windows on its side whose flat roof is a railed terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-timber-rows",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a pair of three-storey timber rowhouses, one stained sage, one honey, black window frames, a balcony off each top floor and roof decks behind steel rails (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-tannery-loft",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: the old tannery by the river, a rubble-stone ground floor and red board-and-batten over it under a steel shed roof, its drying loft's doors on the front, the bark store's roof a railed deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-boat-builders",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: the boat builders' tall shed in grey-stained boards, a steel gable roof, the slipway doors open on the front, the office and loft upstairs, the paint store's roof a railed deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-cape-cod",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a Cape Cod in pale blue shingles, white trim, a steep grey gable with three dormers, a red door, and the garage wing's flat roof a railed sun deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-tudor-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a Tudor revival house, cream render over a brick ground floor crossed by dark timber bands, a steep slate gable and a tall brick chimney, the porch's roof a railed balcony (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-prairie-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a Prairie house in long tan brick, a low hip roof with deep eaves, bands of windows under them, a stone band at the sills, the carport wing's flat roof a railed terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-court-condos",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: three floors of condos in white render and grey cast concrete, recessed balconies with glass rails on the front, a roof garden with a pergola and solar panels (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-mid-century",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a mid-century house, mint render over a stone base, long windows in thin frames, a flat roof with a deck, the carport's slab on steel posts beside it (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-corner-pharmacy",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: the corner pharmacy in brown brick, its glass shopfront under a green awning and a lit sign, two floors of flats above, a roof terrace with planters (modelled in Blender, 2026-11-29)"
+    },
+    {
       "id": "la-shopping-mall",
       "procedural": "art/blender/br/build_towns.mjs",
       "class": "hero",

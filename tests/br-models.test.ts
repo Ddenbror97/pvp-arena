@@ -153,7 +153,9 @@ describe("Project Island models", () => {
     // streets (food truck, billboard, street shop, concrete block, bollard, jersey fence, crowd
     // barrier), ~2.4 MB, 2026-11-29; the older procedural buildings' near LODs textured, their
     // panes framed (dress_generic.mjs: apartment, townhouse, bungalow, police station, strip
-    // mall, modern house), ~1.1 MB, 2026-11-29.
-    expect(total / 1024).toBeLessThan(112.7);
+    // mall, modern house), ~1.1 MB, 2026-11-29; the towns' dead space built on, 18 designs
+    // modelled in Blender (72 buildings in Millhaven, Riverwood and Northfield), and the far
+    // atlas laid out again with them, ~2.1 MB, 2026-11-29.
+    expect(total / 1024).toBeLessThan(114.9);
   });
 });

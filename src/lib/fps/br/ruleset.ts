@@ -29,6 +29,9 @@
  * rooms are furnished, all predicted by the client; 24 (2026-11-29): fifty new multi-storey
  * buildings in the five towns' empty lots (world infill-v2), furnished, with their loot,
  * predicted by the client; 25 (2026-11-29): Southgate rebuilt as La Shopping (world lashop-v2):
- * its mall, garage and city buildings, collision, loot and furniture, predicted by the client.
+ * its mall, garage and city buildings, collision, loot and furniture, predicted by the client;
+ * 26 (2026-11-29): 72 more buildings of 18 new designs on the dead space of Millhaven,
+ * Riverwood and Northfield (world more-v2), furnished, with their loot, predicted by the
+ * client.
  */
-export const BR_RULESET_VERSION = 25;
+export const BR_RULESET_VERSION = 26;

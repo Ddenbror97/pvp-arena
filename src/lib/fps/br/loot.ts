@@ -297,6 +297,23 @@ put("city", "indoor", 10, ["ls-shops-red", "ls-shops-teal", "ls-corner-cafe"]);
 put("city", "indoor", 9, ["ls-office", "ls-clinic"]);
 put("residential", "indoor", 12, ["ls-residences", "ls-boutique-hotel"]);
 put("residential", "indoor", 8, ["ls-townhouses"]);
+// The towns' dead space built on (2026-11-29, designs_more.py): by floors and floor area, as the
+// infill's; the town hall, ranger station and pharmacy city loot, the works warehouse loot.
+put("residential", "indoor", 12, ["mh-court-tenement"]);
+put("residential", "indoor", 10, ["mh-chapel-lofts"]);
+put("residential", "indoor", 9, ["mh-dock-flats", "nf-court-condos"]);
+put("residential", "indoor", 8, [
+  "mh-owners-villa",
+  "nf-tudor-house",
+  "rw-tannery-loft",
+  "rw-timber-rows",
+]);
+put("residential", "indoor", 7, ["nf-prairie-house", "rw-porch-farmhouse"]);
+put("residential", "indoor", 6, ["nf-cape-cod", "nf-mid-century", "rw-sunroom-cottage"]);
+put("city", "indoor", 10, ["mh-clock-hall"]);
+put("city", "indoor", 9, ["nf-corner-pharmacy"]);
+put("city", "indoor", 7, ["rw-ranger-station"]);
+put("warehouse", "indoor", 8, ["mh-print-works", "rw-boat-builders"]);
 // The Quay and the harbours (2026-11-15).
 put("city", "indoor", 8, ["customs-house", "harbour-office"]);
 put("warehouse", "indoor", 10, ["fish-market"]);
