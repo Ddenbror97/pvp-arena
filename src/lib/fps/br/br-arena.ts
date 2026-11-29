@@ -159,6 +159,7 @@ import {
   stepVehicle,
   vehicleGap,
   VEHICLES,
+  withVehicles,
   type Vehicle,
   type VehicleKind,
 } from "./vehicles";
@@ -1113,10 +1114,21 @@ export function createBrArena(
    * while the canopy opens. Kept while the jump's input may still be replayed.
    */
   const exitCarry = { x: 0, z: 0, set: false };
+  /**
+   * The vehicles in view, solid to your own body as they are on the server (vehicles.ts
+   * withVehicles). Without them a parked car was walked into here and the room's correction
+   * pushed you back out (owner, 2026-11-29: "its like bouncing the player back"). Rebuilt when a
+   * snapshot moves them (vehicleGen), never per query.
+   */
+  let vehicleGen = 0,
+    footVehiclesGen = -1,
+    footVehicles: Vehicle[] = [];
+  let walkView: StaticWorld | null = null;
+  const walkSolid = () => walkView ?? solid();
   /** One step of your own prediction on foot or in the air (live, and replayed in reconcile). */
   const stepOwn = (input: DropInput, planeMs: number) => {
     const aboard = body.phase === "plane";
-    const change = stepDrop(solid(), island!.meta, route!, body, input, planeMs, TICK_MS);
+    const change = stepDrop(walkSolid(), island!.meta, route!, body, input, planeMs, TICK_MS);
     if (aboard && change === "parachute" && exitCarry.set) {
       body.x += exitCarry.x;
       body.z += exitCarry.z;
@@ -1788,6 +1800,17 @@ export function createBrArena(
       ),
       () =>
         flight.seat === null && !(watchCam.set && watchCam.mode === "plane") ? flight.server : null,
+    );
+    walkView = withVehicles(
+      solidView,
+      () => {
+        if (footVehiclesGen !== vehicleGen) {
+          footVehiclesGen = vehicleGen;
+          footVehicles = vehiclesFx?.asVehicles() ?? [];
+        }
+        return footVehicles;
+      },
+      () => vehicleGen,
     );
     doorsFx = createDoorRenderer(scene, island.island.doors, island.doorLook);
     zipFx = createZiplineRenderer(scene, (x, z) => island!.hf.heightAt(x, z));
@@ -3061,6 +3084,7 @@ export function createBrArena(
     }
     loot?.apply(view.loot);
     vehiclesFx?.apply(view.vehicles, view.tick * TICK_MS);
+    if (view.vehicles) vehicleGen++;
     {
       const was = flight.seat;
       flight.apply(view.aircraft, view.flying, view.tick * TICK_MS);
