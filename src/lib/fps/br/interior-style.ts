@@ -269,6 +269,10 @@ const TERRACOTTA = [
   [0.66, 0.38, 0.26],
   [0.8, 0.54, 0.36],
 ];
+/** The terracotta squares' mean colour (linear), what a floor of them averages to from afar. */
+const TERRA_MEAN = `vec3(${[0, 1, 2]
+  .map((k) => (TERRACOTTA.reduce((t, c) => t + c[k]! ** 2.2, 0) / TERRACOTTA.length).toFixed(4))
+  .join(", ")})`;
 /** Works floors: concrete and painted epoxy; hall floors: stone flags. */
 const CONCRETE = [
   [0.58, 0.58, 0.56],
@@ -343,6 +347,12 @@ const NEW_COMMON = `
           float aa = max(fwidth(t), 1.0e-4);
           return (1.0 - smoothstep(w, w + aa, f)) * clamp(1.0 - aa * 2.0, 0.0, 1.0);
         }
+        // A cell's random shade h, evened out to the mean where the cells (c: the coordinate in
+        // cells across their narrow side) are under a pixel or two: a random shade per sub-pixel
+        // cell is noise that changes with every step.
+        float brTone(float h, float c) { return mix(0.5, h, clamp(1.5 - fwidth(c) * 3.0, 0.0, 1.0)); }
+        // A grain's sine (phase p, radians) likewise, gone where its period is under a few pixels.
+        float brGrain(float p) { return sin(p) * clamp(1.5 - fwidth(p) * 0.48, 0.0, 1.0); }
         float brInNoise(vec2 p) {
           vec2 i = floor(p), f = fract(p);
           f = f * f * (3.0 - 2.0 * f);
@@ -358,14 +368,14 @@ const NEW_FLOORS: Partial<Record<InteriorKind, string>> = {
                 float u = uv.x + brHash(vec2(row, 5.3)) * 6.0;
                 float seg = floor(u / 2.4);
                 vec3 wood = brWood(floor(fract(s.z * 3.7) * ${WOODS.length}.0)) * 0.78;
-                float shade = 0.76 + 0.36 * brHash(vec2(row, seg));
-                float grain = 0.93 + 0.07 * sin(u * 23.0 + brHash(vec2(row, seg + 3.0)) * 6.0);
+                float shade = 0.76 + 0.36 * brTone(brHash(vec2(row, seg)), uv.y / 0.24);
+                float grain = 0.93 + 0.07 * brGrain(u * 23.0 + brHash(vec2(row, seg + 3.0)) * 6.0);
                 float seam = max(brInLine(uv.y / 0.24, 0.02), brInLine(u / 2.4, 0.004));
                 diffuseColor.rgb = wood * shade * grain * mix(1.0, 0.4, seam);
               } else {
                 // Polished concrete: soft clouds, a saw cut every 4 m.
                 vec3 c = brConcrete(floor(s.z * 2.0)) * 1.1;
-                float cloud = 0.88 + 0.16 * brInNoise(uv * 0.8) + 0.06 * (brInNoise(uv * 5.0) - 0.5);
+                float cloud = 0.88 + 0.16 * brInNoise(uv * 0.8) + 0.06 * (brTone(brInNoise(uv * 5.0), uv.y * 5.0) - 0.5);
                 float cut = max(brInLine(uv.x / 4.0, 0.0015), brInLine(uv.y / 4.0, 0.0015));
                 diffuseColor.rgb = c * cloud * mix(1.0, 0.6, cut);
               }
@@ -377,8 +387,8 @@ const NEW_FLOORS: Partial<Record<InteriorKind, string>> = {
                 float u = uv.x + mod(row, 3.0) * 0.73;
                 float seg = floor(u / 2.2);
                 vec3 wood = brWood(s.z < 0.5 ? 5.0 : 2.0) * 1.05;
-                float shade = 0.9 + 0.16 * brHash(vec2(row, seg));
-                float grain = 0.95 + 0.05 * sin(u * 31.0 + brHash(vec2(row, seg + 5.0)) * 6.0);
+                float shade = 0.9 + 0.16 * brTone(brHash(vec2(row, seg)), uv.y / 0.2);
+                float grain = 0.95 + 0.05 * brGrain(u * 31.0 + brHash(vec2(row, seg + 5.0)) * 6.0);
                 float seam = max(brInLine(uv.y / 0.2, 0.012), brInLine(u / 2.2, 0.002));
                 diffuseColor.rgb = wood * shade * grain * mix(1.0, 0.55, seam);
               } else if (s.x < 0.78) {
@@ -386,12 +396,12 @@ const NEW_FLOORS: Partial<Record<InteriorKind, string>> = {
                 vec2 t = vec2(uv.x / 1.2 + 0.5 * mod(floor(uv.y / 0.6), 2.0), uv.y / 0.6);
                 float j = max(brInLine(t.x, 0.003), brInLine(t.y, 0.006));
                 vec3 a = brSlab(floor(s.z * ${SLABS.length}.0));
-                vec3 tile = a * (0.95 + 0.06 * brHash(floor(t))) * (0.96 + 0.05 * brInNoise(uv * 3.0));
+                vec3 tile = a * (0.95 + 0.06 * brTone(brHash(floor(t)), t.y)) * (0.96 + 0.05 * brInNoise(uv * 3.0));
                 diffuseColor.rgb = mix(tile, a * 0.55, j);
               } else {
                 // Pale polished concrete, seamless.
                 vec3 c = pow(vec3(0.7, 0.69, 0.66), vec3(2.2));
-                diffuseColor.rgb = c * (0.9 + 0.12 * brInNoise(uv * 0.7) + 0.05 * (brInNoise(uv * 4.0) - 0.5));
+                diffuseColor.rgb = c * (0.9 + 0.12 * brInNoise(uv * 0.7) + 0.05 * (brTone(brInNoise(uv * 4.0), uv.y * 4.0) - 0.5));
               }
             }`,
   heritage: `if (true) {
@@ -404,7 +414,7 @@ const NEW_FLOORS: Partial<Record<InteriorKind, string>> = {
                 float v = uv.y + (mod(c, 2.0) < 1.0 ? a : -a);
                 float row = floor(v / 0.09);
                 vec3 wood = brWood(floor(s.z * ${WOODS.length}.0));
-                float shade = 0.8 + 0.3 * brHash(vec2(row, c));
+                float shade = 0.8 + 0.3 * brTone(brHash(vec2(row, c)), v / 0.09);
                 float seam = max(brInLine(v / 0.09, 0.03), brInLine(uv.x / cw, 0.008));
                 diffuseColor.rgb = wood * shade * mix(1.0, 0.45, seam);
               } else if (s.x < 0.82) {
@@ -424,11 +434,11 @@ const NEW_FLOORS: Partial<Record<InteriorKind, string>> = {
                 float fine = clamp(1.6 - fwidth(t.x) * 3.0, 0.0, 1.0);
                 tile = mix((a * 0.3 + ground * 0.55 + b * 0.15), tile, fine);
                 float g = max(brInLine(t.x, 0.02), brInLine(t.y, 0.02));
-                diffuseColor.rgb = mix(tile * (0.94 + 0.08 * brHash(floor(t))), pow(vec3(0.55), vec3(2.2)), g);
+                diffuseColor.rgb = mix(tile * (0.94 + 0.08 * brTone(brHash(floor(t)), t.y)), pow(vec3(0.55), vec3(2.2)), g);
               } else {
                 // A deep carpet.
                 vec3 c = brCarpet(floor(fract(s.z * 3.1) * 2.0)) * 0.9;
-                diffuseColor.rgb = c * (0.92 + 0.08 * brInNoise(vBrInWorld.xz * 9.0));
+                diffuseColor.rgb = c * (0.92 + 0.08 * brTone(brInNoise(vBrInWorld.xz * 9.0), vBrInWorld.z * 9.0));
               }
             }`,
   rustic: `if (true) {
@@ -438,15 +448,16 @@ const NEW_FLOORS: Partial<Record<InteriorKind, string>> = {
                 float u = uv.x + brHash(vec2(row, 1.7)) * 5.0;
                 float seg = floor(u / 3.0);
                 vec3 wood = brWood(s.z < 0.5 ? 2.0 : 0.0);
-                float shade = 0.8 + 0.3 * brHash(vec2(row, seg));
-                float grain = 0.92 + 0.08 * sin(u * 19.0 + brHash(vec2(row, seg + 2.0)) * 6.0);
+                float shade = 0.8 + 0.3 * brTone(brHash(vec2(row, seg)), uv.y / 0.25);
+                float grain = 0.92 + 0.08 * brGrain(u * 19.0 + brHash(vec2(row, seg + 2.0)) * 6.0);
                 float seam = max(brInLine(uv.y / 0.25, 0.02), brInLine(u / 3.0, 0.003));
                 diffuseColor.rgb = wood * shade * grain * mix(1.0, 0.35, seam);
               } else if (s.x < 0.8) {
                 // Terracotta squares, 0.3 m, wide grout, each its own shade.
                 vec2 t = uv / 0.3;
                 float g = max(brInLine(t.x, 0.04), brInLine(t.y, 0.04));
-                vec3 a = brTerra(floor(brHash(floor(t)) * ${TERRACOTTA.length}.0));
+                vec3 a = mix(${TERRA_MEAN}, brTerra(floor(brHash(floor(t)) * ${TERRACOTTA.length}.0)),
+                  clamp(1.5 - fwidth(t.y) * 3.0, 0.0, 1.0));
                 diffuseColor.rgb = mix(a * (0.9 + 0.12 * brInNoise(uv * 6.0)), pow(vec3(0.62, 0.58, 0.52), vec3(2.2)), g);
               } else {
                 // Stone flags, 0.6 m by 0.9 m, in courses.
@@ -455,7 +466,7 @@ const NEW_FLOORS: Partial<Record<InteriorKind, string>> = {
                 vec2 cell = vec2(floor(u / 0.9), row);
                 float joint = max(brInLine(u / 0.9, 0.012), brInLine(uv.y / 0.6, 0.02));
                 vec3 st = brStone(floor(s.z * ${STONE.length}.0));
-                diffuseColor.rgb = st * (0.84 + 0.22 * brHash(cell)) * mix(1.0, 0.55, joint);
+                diffuseColor.rgb = st * (0.84 + 0.22 * brTone(brHash(cell), uv.y / 0.6)) * mix(1.0, 0.55, joint);
               }
             }`,
 };
@@ -466,7 +477,7 @@ const NEW_CEILINGS: Partial<Record<InteriorKind, string>> = {
   modern: `pow(vec3(0.95, 0.95, 0.94), vec3(2.2))`,
   heritage: `pow(vec3(0.93, 0.9, 0.82), vec3(2.2))`,
   // Boarded: pine boards 0.16 m.
-  rustic: `brWood(2.0) * (0.86 + 0.2 * brHash(vec2(floor(vBrInWorld.x / 0.16), 0.0))) * (1.0 - 0.5 * brInLine(vBrInWorld.x / 0.16, 0.04))`,
+  rustic: `brWood(2.0) * (0.86 + 0.2 * brTone(brHash(vec2(floor(vBrInWorld.x / 0.16), 0.0)), vBrInWorld.x / 0.16)) * (1.0 - 0.5 * brInLine(vBrInWorld.x / 0.16, 0.04))`,
 };
 
 /** The new kinds' walls, after the wall's paint is picked; `paintK` how much of it is paint. */
@@ -478,14 +489,17 @@ const NEW_WALLS: Partial<Record<InteriorKind, string>> = {
               float bu = along / 0.225 + 0.5 * mod(course, 2.0);
               vec2 cell = vec2(floor(bu), course);
               float joint = max(brInLine(cy, 0.07), brInLine(bu, 0.025));
+              // Each brick's shade, evened out where a brick is under a pixel or two (a random
+              // shade per sub-pixel cell is noise that changes with every step).
+              float tone = brTone(brHash(cell), cy);
               // Bare brick on the walls facing one way in most lofts, on every wall in some;
               // the rest painted brick.
               if (s.y < 0.3 || (s.y < 0.8 && (abs(n.x) > abs(n.z)) == (s.w < 0.5))) {
-                vec3 brick = brBrick(floor(s.z * ${BRICK.length}.0)) * (0.76 + 0.36 * brHash(cell));
+                vec3 brick = brBrick(floor(s.z * ${BRICK.length}.0)) * (0.76 + 0.36 * tone);
                 wall = mix(brick, pow(vec3(0.66, 0.63, 0.58), vec3(2.2)), joint);
                 paintK = 0.0;
               } else {
-                wall *= (0.94 + 0.06 * brHash(cell)) * (1.0 - 0.18 * joint);
+                wall *= (0.94 + 0.06 * tone) * (1.0 - 0.18 * joint);
               }
             }`,
   modern: `{
@@ -518,14 +532,15 @@ const NEW_WALLS: Partial<Record<InteriorKind, string>> = {
                 // Board walls, 0.15 m, bare or painted, a dark gap between.
                 float b = along / 0.15;
                 float gap = brInLine(b, 0.05);
-                float shade = 0.84 + 0.24 * brHash(vec2(floor(b), floor(s.z * 9.0)));
+                float shade = 0.84 + 0.24 * brTone(brHash(vec2(floor(b), floor(s.z * 9.0))), b);
                 vec3 board = s.w < 0.5 ? brWood(s.z < 0.5 ? 2.0 : 5.0) : wall;
                 wall = board * shade * (1.0 - 0.6 * gap);
                 paintK = s.w < 0.5 ? 0.0 : 0.6;
               } else {
                 // Limewash: cloudy, trowelled.
                 vec2 lw = vec2(along, vBrInWorld.y);
-                wall *= 0.9 + 0.1 * brInNoise(lw * 2.2) + 0.05 * (brInNoise(lw * 9.0) - 0.5);
+                wall *= 0.9 + 0.1 * brInNoise(lw * 2.2)
+                  + 0.05 * (brTone(brInNoise(lw * 9.0), lw.x * 9.0) - 0.5);
               }
             }`,
 };
