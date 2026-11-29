@@ -22,7 +22,7 @@ export const guide: Guide = {
     {
       id: "category",
       title: "The category, and why a brand review is another page",
-      body: `Searchers type solitaire for money and land on a pile of apps that all show cards, a timer, and a cash button. The pile includes single-title games and wallets that hide solitaire in a list next to bingo. Treating the pile as one product is how people carry a fee, a bonus rule, or a rumor about bots from the wrong icon onto the one they installed.
+      body: `Look for solitaire for money and you land on a pile of apps that all show cards, a timer, and a cash button. The pile includes single-title games and wallets that hide solitaire in a list next to bingo. Treating the pile as one product is how people carry a fee, a bonus rule, or a rumor about bots from the wrong icon onto the one they installed.
 
 This guide stays on the category. You get a way to read an entry, a way to think about matchmaking, a checklist, and two dollar illustrations. “Best” in the title means a structure that survives a logo change: visible prize, visible opponent type, a sample you recorded, a stake you can lose. One brand’s cashier belongs on that brand’s review. If you wanted a single title dissected, including the brand named Solitaire Cash, you are in the wrong article on purpose.
 
@@ -168,5 +168,5 @@ Keep the cards if you like the cards. Pay the gap with money that can go to zero
     },
   ],
   related: ["spades-for-money", "gin-rummy-for-money", "trivia-for-money"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

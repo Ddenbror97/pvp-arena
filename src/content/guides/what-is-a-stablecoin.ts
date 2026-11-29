@@ -15,7 +15,7 @@ export const guide: Guide = {
     "What is a stablecoin: how the peg works, USDC versus USDT, reserve risk, and why casinos use a dollar token instead of Bitcoin.",
   h1: "What is a stablecoin? Pegs, reserves and why casinos use one",
   answer:
-    "What is a stablecoin, in one sentence: a crypto token designed to stay close to a fixed value, usually one US dollar. Issuers of the large dollar coins hold cash and short-term government debt and let eligible holders redeem tokens for dollars. Casinos like a dollar token because a $20 balance stays about $20 while you are not playing, unlike Bitcoin or ETH.",
+    "A stablecoin is a crypto token designed to stay close to a fixed value, usually one US dollar. Issuers of the large dollar coins hold cash and short-term government debt and let eligible holders redeem tokens for dollars. Casinos like a dollar token because a $20 balance stays about $20 while you are not playing, unlike Bitcoin or ETH.",
   facts: [
     "A dollar stablecoin is designed to trade near $1; that target is called the peg.",
     "Fiat-backed coins such as USDC and USDT claim reserves of cash and short-term US Treasuries.",

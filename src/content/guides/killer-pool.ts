@@ -7,15 +7,15 @@ export const guide: Guide = {
   secondary: ["killer pool rules", "pool lives game", "party pool"],
   title: "Killer Pool: Lives, Misses, and House Rules",
   description:
-    "Killer pool gives each player a set of lives, often three. A miss or a scratch can cost one. House rules vary, and this site does not run killer for money.",
+    "Killer pool gives each player a set of lives, often three. A miss or a scratch can cost one. House rules vary, so agree them before the first shot.",
   h1: "Killer pool as a lives game with house rules that differ",
   answer:
-    "A killer pool game, in the party sense, gives each player a set of lives, often three, and a miss or a scratch can spend a life. It is not a numbered race like 9-ball, and it is not in the WPA chapter these pages paraphrase. House rules vary. This site does not run it for money.",
+    "A killer pool game, in the party sense, gives each player a set of lives, often three, and a miss or a scratch can spend a life. It is not a numbered race like 9-ball, and it is not in the WPA chapter these pages paraphrase. House rules vary.",
   facts: [
     "Lives are often three. Often is the right word. Houses use other counts, and this page will not say they all do.",
     "A miss can cost a life. A scratch can cost a life. The card in the room decides which misses count.",
     "The WPA PDF is not a killer rulebook. Citing it as one would be a false attribution.",
-    "No named author. This site does not stake killer.",
+    "PVPspinArena does not run killer for money.",
   ],
   sections: [
     {
@@ -49,14 +49,14 @@ The practical move is to say the price of a miss before anyone chalks. Three liv
 - Ask who shoots next. That order is a house choice.
 - Do not treat the game as a standard money match.
 - Do not cite the October 2026 WPA PDF as the killer card.
-- Do not look for a killer button here. This site does not stake the game.`,
+- Do not look for a killer button here.`,
     },
     {
       id: "no-card",
       title: "No single card for a party game",
       body: `Party rules travel badly. The version you learned at one table used three lives and a forfeit on any miss. The version at the next table used three lives and a forfeit only when the cue ball fell. Both groups will tell you their version is "how killer works." Both groups are describing a house. A website that picks one and calls it official is manufacturing a rulebook. This page declines.
 
-The query is small and moderately competitive. That profile fits a game people half-remember from a party. It does not fit a tour statute. Write the local card on a napkin if the group is large. Include the life count, what spends a life, and who shoots after a loss. Leave the WPA link for readers who actually wanted 9-ball or 8-ball and took a wrong turn.`,
+Killer is a game people half-remember from a party, not one with a tour rulebook. Write the local card on a napkin if the group is large. Include the life count, what spends a life, and who shoots after a loss. Leave the WPA link for readers who actually wanted 9-ball or 8-ball and took a wrong turn.`,
     },
     {
       id: "not-money",
@@ -105,5 +105,5 @@ For money games, set [spending limits](/responsible-gambling) before dealing.`,
     },
   ],
   related: ["8-ball-pool-hub", "cutthroat-pool", "pool-vs-snooker"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

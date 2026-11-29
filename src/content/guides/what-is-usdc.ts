@@ -10,7 +10,7 @@ export const guide: Guide = {
     "What is USDC: who issues it, how reserves work, which networks it lives on, and why a USDC casino balance stays in dollars.",
   h1: "What is USDC? The dollar stablecoin used on PVPspinArena",
   answer:
-    "What is USDC? USD Coin is a dollar stablecoin issued by Circle. Each token is designed to be redeemable one for one with a US dollar by eligible customers, and Circle publishes reserve reports for the cash and short-term government securities that back it. USDC exists on several blockchains; PVPspinArena accepts it on Base and credits a dollar balance after confirmations.",
+    "USDC (USD Coin) is a dollar stablecoin issued by Circle. Each token is designed to be redeemable one for one with a US dollar by eligible customers, and Circle publishes reserve reports for the cash and short-term government securities that back it. USDC exists on several blockchains; PVPspinArena accepts it on Base and credits a dollar balance after confirmations.",
   facts: [
     "USDC is issued by Circle, a US-based company, not by a casino or by Tether.",
     "Circle publishes reserve information and attestations for the assets that back USDC.",

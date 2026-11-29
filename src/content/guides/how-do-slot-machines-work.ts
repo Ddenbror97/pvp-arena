@@ -15,7 +15,7 @@ export const guide: Guide = {
     "How do online slots work: a generator draws a stop, virtual strips weight the symbols, and a paytable pays. Artwork is not the odds.",
   h1: "How do online slots work: generator, virtual strips, paytable",
   answer:
-    "How do online slots work in one chain: you buy a spin, a random-number generator draws one or more values, those values map onto weighted virtual reel strips, the visible grid is the artwork of that mapping, and the paytable pays matching lines, ways or features. The cherries looking common on the glass does not mean they are common in the virtual strip. You almost never see the weights. PVPspinArena's slot game is P2P Slott, a 1v1 duel.",
+    "Online slots work as one chain: you buy a spin, a random-number generator draws one or more values, those values map onto weighted virtual reel strips, the visible grid is the artwork of that mapping, and the paytable pays matching lines, ways or features. The cherries looking common on the glass does not mean they are common in the virtual strip. You almost never see the weights. PVPspinArena's slot game is P2P Slott, a 1v1 duel.",
   facts: [
     "The result is drawn when you bet; the reel animation is a replay of a mapping, not a physical stop you can time.",
     "Virtual strips are weighted: a jackpot symbol can occupy one stop among hundreds.",
@@ -223,5 +223,5 @@ A 5×5 punk title prints three RTP files and a 10,000× cap, and the same page l
     "crypto-slots",
     "skinner-box-slot-machines",
   ],
-  updated: "2026-10-20",
+  updated: "2026-11-29",
 };

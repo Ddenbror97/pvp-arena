@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Crypto gambling legality depends on your country, the operator's licence and the payment route. A country-by-country reference with a quick table.",
   h1: "Is Crypto Gambling Legal? A Country-by-Country View",
   answer:
-    "Is crypto gambling legal? It depends on where you live, what product you use, and whether the operator is authorized — not on whether the chips are USDC or Bitcoin. Crypto is a payment rail. Gambling law stays local.",
+    "Whether crypto gambling is legal depends on where you live, what product you use, and whether the operator is authorized — not on whether the chips are USDC or Bitcoin. Crypto is a payment rail. Gambling law stays local.",
   facts: [
     "Tokens do not create a universal gambling licence.",
     "Countries and US states authorize different products under different agencies.",
@@ -104,5 +104,5 @@ export const guide: Guide = {
     "is-online-casino-legal",
     "online-gambling-legal-colorado",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

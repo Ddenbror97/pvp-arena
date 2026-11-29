@@ -10,7 +10,7 @@ export const guide: Guide = {
   description:
     "How online casinos make money through the house edge, fees, bonuses, and payment spreads, with plain US dollar examples.",
   answer:
-    "How do online casinos make money if the lobby is full of stories about winners? They make it from the structure of the bets, not from any one spin or flip. A house game is priced so the rules retain a margin across many wagers. A player-versus-player game can charge a fee for running the pot. Bonuses, payment spreads, and unplayed balances can add more, and each of those is visible in documents if you look. It is for adults 18 or older, or the age required where you live. Only risk US dollars you can afford to lose, and treat gambling as entertainment you can stop.\n\nNothing here is a claim about a secret industry percentage. Sites choose different rules. Your job is to find the rule on the site you opened, not to borrow a number from a commercial.",
+    "Online casinos make money from the structure of the bets, not from any one spin or flip. A house game is priced so the rules retain a margin across many wagers. A player-versus-player game can charge a fee for running the pot. Bonuses, payment spreads, and unplayed balances can add more, and each of those is visible in documents if you look. It is for adults 18 or older, or the age required where you live. Only risk US dollars you can afford to lose, and treat gambling as entertainment you can stop.\n\nNothing here is a claim about a secret industry percentage. Sites choose different rules. Your job is to find the rule on the site you opened, not to borrow a number from a commercial.",
   facts: [],
   sections: [
     {
@@ -74,5 +74,5 @@ export const guide: Guide = {
     { label: "Wikipedia: Casino game", url: "https://en.wikipedia.org/wiki/Casino_game" },
   ],
   related: ["how-crypto-casinos-make-money", "house-edge", "new-crypto-casinos"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

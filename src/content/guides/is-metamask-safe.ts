@@ -10,7 +10,7 @@ export const guide: Guide = {
     "MetaMask is only as safe as its setup. What it protects, what it does not, where losses actually happen, and a safer configuration to copy.",
   h1: "Is MetaMask Safe? Risks, Limits and Safer Setups",
   answer:
-    "Is MetaMask safe? The wallet itself is a mainstream self-custody tool: it stores keys on your device and will not move funds unless you sign. Most losses are not a broken app. They are a leaked seed phrase, a malicious approval, a fake site, or a signature you did not read. Treat MetaMask as safe only after you lock the phrase, split play funds from savings, and refuse token approvals a casino does not need.",
+    "MetaMask itself is a mainstream self-custody tool: it stores keys on your device and will not move funds unless you sign. Most losses are not a broken app. They are a leaked seed phrase, a malicious approval, a fake site, or a signature you did not read. Treat MetaMask as safe only after you lock the phrase, split play funds from savings, and refuse token approvals a casino does not need.",
   facts: [
     "MetaMask holds keys locally. A site cannot spend them from a plain message signature.",
     "The usual loss is a seed phrase, a phishing site, or an unlimited token approval.",

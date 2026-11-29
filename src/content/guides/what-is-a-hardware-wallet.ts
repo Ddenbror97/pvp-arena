@@ -10,7 +10,7 @@ export const guide: Guide = {
   description:
     "A hardware wallet keeps private keys on a chip and shows the address on its own screen. Learn what the device does before you approve a send.",
   answer:
-    "What is a hardware wallet, in the sense that matters when you move money? It is a small physical device whose job is to hold private keys and to sign transactions only after you confirm the details on its own screen. The coins are not inside the plastic. They are entries on a public ledger. The device is the signer. A laptop, phone, or browser wallet can prepare a payment and show you a friendly summary. That summary is easy to fake. The hardware wallet exists so the secret that can spend the coins never has to leave a dedicated chip, and so you can check the destination address on a display the computer does not control.\n\nThe device does not undo a bad download or a seed phrase you already typed into a website. It does not compare product lines, and it does not decide whether you should plug one into a casino.",
+    "A hardware wallet is a small physical device whose job is to hold private keys and to sign transactions only after you confirm the details on its own screen. The coins are not inside the plastic. They are entries on a public ledger. The device is the signer. A laptop, phone, or browser wallet can prepare a payment and show you a friendly summary. That summary is easy to fake. The hardware wallet exists so the secret that can spend the coins never has to leave a dedicated chip, and so you can check the destination address on a display the computer does not control.\n\nThe device does not undo a bad download or a seed phrase you already typed into a website. It does not compare product lines, and it does not decide whether you should plug one into a casino.",
   facts: [],
   sections: [
     {
@@ -68,5 +68,5 @@ export const guide: Guide = {
   ],
   sources: [{ label: "ethereum.org — Ethereum wallets", url: "https://ethereum.org/en/wallets/" }],
   related: ["cold-wallet-vs-hot-wallet", "ledger-vs-trezor", "wallet-security-checklist"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

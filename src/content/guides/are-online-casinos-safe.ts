@@ -10,7 +10,7 @@ export const guide: Guide = {
   description:
     "Are online casinos safe? Use these checks for licensing, fund custody, fairness, and account security before you play for US dollars.",
   answer:
-    "Are online casinos safe? Some are careful businesses with a license you can verify, rules you can read, and withdrawals that match those rules. Some are sloppy. Some are built to take a deposit and stall. The category is not safe or unsafe by itself. It is for adults 18 or older, or the age required where you live. Only wager US dollars you can afford to lose, and stop if gambling stops feeling like entertainment you control.\n\nSafety here means several things at once: that the company is identifiable, that the bet is one you are allowed to place, that the game does what the rules say, that you can withdraw under those rules, and that your login is not easy to steal. A site can pass one of those and fail another. Check them separately.",
+    "Some online casinos are careful businesses with a license you can verify, rules you can read, and withdrawals that match those rules. Some are sloppy. Some are built to take a deposit and stall. The category is not safe or unsafe by itself. It is for adults 18 or older, or the age required where you live. Only wager US dollars you can afford to lose, and stop if gambling stops feeling like entertainment you control.\n\nSafety here means several things at once: that the company is identifiable, that the bet is one you are allowed to place, that the game does what the rules say, that you can withdraw under those rules, and that your login is not easy to steal. A site can pass one of those and fail another. Check them separately.",
   facts: [],
   sections: [
     {

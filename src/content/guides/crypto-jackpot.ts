@@ -69,7 +69,7 @@ Entering early or late, the order of tickets, or which colour you get on the whe
     {
       id: "strategy",
       title: "Stake size, risk and the myth of jackpot strategy",
-      body: `Searches for jackpot strategy are common, so it is worth being direct: there is no way to beat a fair jackpot over time. What you can control is risk.
+      body: `It is worth being direct about jackpot strategy: there is no way to beat a fair jackpot over time. What you can control is risk.
 
 - **Bigger stake, higher chance, higher exposure.** Putting in 80% of the pot gives you an 80% chance to win, but the 20% case costs you a lot more.
 - **Smaller stake, lower chance, bigger upside.** A 2% share rarely wins, but when it does, you win many times your stake.

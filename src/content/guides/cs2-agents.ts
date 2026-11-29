@@ -22,7 +22,7 @@ export const guide: Guide = {
     {
       id: "what",
       title: "What CS2 agents are — and what they are not",
-      body: `CS2 agents, still searched as CSGO agents by people who started in Global Offensive, are cosmetic player models. When you equip one, your teammates and enemies see that character instead of a default SAS, Phoenix or similar unit. Voices, gloves that belong to the model, and some animations travel with the agent. Nothing about spray, recoil, armour or movement changes.
+      body: `CS2 agents, still called CSGO agents by people who started in Global Offensive, are cosmetic player models. When you equip one, your teammates and enemies see that character instead of a default SAS, Phoenix or similar unit. Voices, gloves that belong to the model, and some animations travel with the agent. Nothing about spray, recoil, armour or movement changes.
 
 This page sits in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is written for adults aged 18 or over who want to understand agent collections, rarity and resale — not for anyone looking to treat cosmetics as a job.
 

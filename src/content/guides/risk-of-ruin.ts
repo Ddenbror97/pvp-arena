@@ -211,5 +211,5 @@ In the same cluster, see also [labouchere system](/guides/labouchere-system).`,
     "martingale-strategy",
     "variance-in-gambling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

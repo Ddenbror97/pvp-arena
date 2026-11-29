@@ -16,7 +16,7 @@ export const guide: Guide = {
     "What is Tether: who issues USDT, what backs it, how the quarterly attestations work, which chains carry it, and the freeze and depeg risks holders take on.",
   h1: "What is Tether? USDT, its issuer, reserves and chains",
   answer:
-    "What is Tether? Tether (USDT) is the largest dollar stablecoin: a token meant to be worth one US dollar, issued by the Tether group of companies and backed by a reserve that is mostly short-dated US Treasury bills. USDT runs on many blockchains, including Tron and Ethereum. Tether publishes quarterly attestations, not full audits, and it can freeze tokens at specific addresses.",
+    "Tether (USDT) is the largest dollar stablecoin: a token meant to be worth one US dollar, issued by the Tether group of companies and backed by a reserve that is mostly short-dated US Treasury bills. USDT runs on many blockchains, including Tron and Ethereum. Tether publishes quarterly attestations, not full audits, and it can freeze tokens at specific addresses.",
   facts: [
     "USDT launched in 2014 and is issued by Tether, a company historically linked to the Bitfinex exchange through shared owners and management.",
     "Each USDT is designed to be redeemable for $1, but direct redemption with Tether is for verified customers and large amounts; most holders exit through exchanges.",

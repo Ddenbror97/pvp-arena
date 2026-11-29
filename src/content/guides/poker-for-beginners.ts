@@ -17,7 +17,7 @@ export const guide: Guide = {
     "How to play poker for beginners: first-session setup, simple starting hands, position, folds, and a budget. No secret system and no promised win rate.",
   h1: "How to play poker for beginners: a first-session rule sheet",
   answer:
-    "How to play poker for beginners is a short list: learn Hold'em streets, memorise hand rankings, play few hands, prefer the button, fold when you are lost, and cap the money before you sit. You will still lose nights. Rake and variance do not wait until you are ready. PVPspinArena runs six-max No-Limit Hold'em. It is not a coaching service and it does not promise a win rate.",
+    "For a beginner, poker starts with a short list: learn Hold'em streets, memorise hand rankings, play few hands, prefer the button, fold when you are lost, and cap the money before you sit. You will still lose nights. Rake and variance do not wait until you are ready. PVPspinArena runs six-max No-Limit Hold'em. It is not a coaching service and it does not promise a win rate.",
   facts: [
     "Beginners lose the most money on junk hands out of position, not on missing a fancy bluff.",
     "You do not need to play a hand every orbit; folding is a complete action.",
@@ -202,5 +202,5 @@ A $10,000 championship is not a first session. [The 2026 prize pool](/guides/wso
     "gambling-budget",
     "poker-slang",
   ],
-  updated: "2026-10-20",
+  updated: "2026-11-29",
 };

@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Are online casinos rigged? How fairness is tested or proven, house edge vs cheating, warning signs of a rigged site, and how to check one.",
   h1: "Are online casinos rigged? How to tell and what to check",
   answer:
-    "Are online casinos rigged? Legitimate ones are not rigged in the sense of cheating: their games follow published odds, checked either by licensed testing labs or by provably fair cryptography you can verify yourself. They still have a house edge, so players lose on average. Unlicensed or unverifiable sites can cheat, which is why checking a site before you deposit matters.",
+    "Legitimate online casinos are not rigged in the sense of cheating: their games follow published odds, checked either by licensed testing labs or by provably fair cryptography you can verify yourself. They still have a house edge, so players lose on average. Unlicensed or unverifiable sites can cheat, which is why checking a site before you deposit matters.",
   facts: [
     "A house edge is built into most casino games; it is not the same as rigging.",
     "Licensed casinos use random number generators tested by independent labs.",
@@ -118,5 +118,5 @@ export const guide: Guide = {
     "are-online-casinos-safe",
     "ecogra-certification",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

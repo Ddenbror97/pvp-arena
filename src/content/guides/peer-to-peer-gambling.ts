@@ -28,7 +28,7 @@ People also say peer-to-peer gambling, player-versus-player gambling, or PvP cas
 
 This guide sits with [CS:GO heritage](/guides/topics/csgo-heritage) because that is where many adults first met the format. PVPspinArena runs Jackpot and Coinflip as P2P products with USDC or ETH on Base. Roulette is listed separately because it is house-banked. Adults 18+ only.
 
-For the broader vocabulary of player pots, read [PvP gambling](/guides/pvp-gambling). This page focuses on the P2P label searchers use and the checks that still apply.
+For the broader vocabulary of player pots, read [PvP gambling](/guides/pvp-gambling). This page covers what the P2P label means and the checks that still apply.
 
 Write the p2p gambling fee or edge in your notes before the first round. Write the maximum dollars you will risk. Write the time you will stop. If any of those three p2p gambling lines is missing, you are improvising under adrenaline, and improvisation is how entertainment budgets become recovery plans. Adults 18+ only.
 

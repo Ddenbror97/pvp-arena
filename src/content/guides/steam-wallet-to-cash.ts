@@ -22,7 +22,7 @@ export const guide: Guide = {
     {
       id: "one-way",
       title: "Why Steam funds are one-way",
-      body: `Steam Wallet funds exist to buy games, DLC and Market listings inside Steam. Valve’s product design and terms treat that balance as platform credit, not a deposit account. That is why “Steam Wallet to cash” searches never resolve to an official withdrawal form.
+      body: `Steam Wallet funds exist to buy games, DLC and Market listings inside Steam. Valve’s product design and terms treat that balance as platform credit, not a deposit account. That is why there is no official withdrawal form for a Steam Wallet balance.
 
 This page is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only. It will not teach ban evasion. [Steam market fees](/guides/steam-market-fees) explain what a Market sale actually pays. [How to sell CS2 skins](/guides/how-to-sell-cs2-skins) covers real cashout paths for items—not for Wallet credit.`,
     },

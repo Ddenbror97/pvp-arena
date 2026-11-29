@@ -15,7 +15,7 @@ export const guide: Guide = {
     "How do crypto casinos make money: house edge, PvP rake, bonus math, payment spread, and why a cheap deposit is not a cheap game.",
   h1: "How do crypto casinos make money? Edge, rake and the other cuts",
   answer:
-    "How do crypto casinos make money? The same way other casinos do, plus a few crypto-shaped cuts. House-banked games keep a house edge. Player-versus-player pots take a rake or a listed fee. Bonuses look like gifts and work like meters that keep you wagering. Payment spreads, withdrawal friction and (on skin-era rooms) valuation markdowns are extra. A cheap on-chain deposit is not the business. The business is what happens after you arrive.",
+    "Crypto casinos make money the same way other casinos do, plus a few crypto-shaped cuts. House-banked games keep a house edge. Player-versus-player pots take a rake or a listed fee. Bonuses look like gifts and work like meters that keep you wagering. Payment spreads, withdrawal friction and (on skin-era rooms) valuation markdowns are extra. A cheap on-chain deposit is not the business. The business is what happens after you arrive.",
   facts: [
     "House edge is the average share of each house-banked wager the game keeps.",
     "PvP rooms can earn a rake or platform fee without betting against you.",

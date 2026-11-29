@@ -56,7 +56,7 @@ A run out is pocketing what you have left, then the 8, in one turn. Calling a tu
     {
       id: "shot-words",
       title: "English, masse, kick, bank, carom",
-      body: `English is sidespin. It moves the cue ball more than the object ball, off the hit and off the rails. Follow and draw are tip height, often lumped into spin searches, and they are not English even though people mix the words. A masse is an elevated stroke that curves the cue ball. A kick sends the cue ball to a rail before the object ball. A bank sends the object ball to a rail before the pocket. A carom is a glance off another ball.
+      body: `English is sidespin. It moves the cue ball more than the object ball, off the hit and off the rails. Follow and draw are tip height, and they are not English even though people mix the words. A masse is an elevated stroke that curves the cue ball. A kick sends the cue ball to a rail before the object ball. A bank sends the object ball to a rail before the pocket. A carom is a glance off another ball.
 
 Those six words cover the shots page. They do not need nicknames. Jump is a word too, and it is here so you know it is not a button, and that bar rules often forbid it. If someone offers a private glossary of hustler terms, you are not missing a secret rule. You are missing a sales pitch. Play the words in this section.`,
     },

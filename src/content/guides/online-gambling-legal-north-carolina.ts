@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in North Carolina? Learn the 2026 status of sports betting, online casinos, tribal casinos and sweepstakes sites in NC.",
   h1: "Is online gambling legal in North Carolina? Sports apps, not slots",
   answer:
-    "Is online gambling legal in North Carolina only for a narrow product: licensed sports betting, including statewide mobile wagering that launched on March 11, 2024, plus retail sportsbooks tied to tribal casinos. Cash online casinos, meaning slots and table games for money from a remote operator, are not the same law and are not a statewide licensed market. The Eastern Band of Cherokee Indians and the Catawba Indian Nation operate well-known casino resorts under federal Indian gaming rules. The North Carolina Education Lottery is a separate legal product. Sweepstakes cafes have a hostile enforcement history here and should not be confused with a sportsbook. This is not legal advice. Check the North Carolina State Lottery Commission and the current statute.",
+    "Online gambling is legal in North Carolina only for a narrow product: licensed sports betting, including statewide mobile wagering that launched on March 11, 2024, plus retail sportsbooks tied to tribal casinos. Cash online casinos, meaning slots and table games for money from a remote operator, are not the same law and are not a statewide licensed market. The Eastern Band of Cherokee Indians and the Catawba Indian Nation operate well-known casino resorts under federal Indian gaming rules. The North Carolina Education Lottery is a separate legal product. Sweepstakes cafes have a hostile enforcement history here and should not be confused with a sportsbook. This is not legal advice. Check the North Carolina State Lottery Commission and the current statute.",
   facts: [
     "Statewide mobile sports betting launched in North Carolina on March 11, 2024.",
     "Online sports betting is not an online casino.",
@@ -102,5 +102,5 @@ export const guide: Guide = {
     },
   ],
   related: ["is-online-casino-legal", "gambling-age-us", "online-gambling-legal-virginia"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

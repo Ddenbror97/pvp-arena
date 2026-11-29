@@ -10,7 +10,7 @@ export const guide: Guide = {
     "How random number generators work in casinos: PRNG versus hardware RNG, seeding, and how provably fair hashes give you a check the RNG box does not.",
   h1: "How random number generators work in casino games",
   answer:
-    "How random number generators work in a casino is straightforward at the surface: the game needs an unpredictable number, then it maps that number onto a reel, a card, a flip or a wheel slot. Online sites usually use a pseudo-random generator seeded from a secret source; some mix in hardware noise. A lab certificate says the tested software looked unbiased. A provably fair hash lets you check that this round’s seed was locked before bets, which an RNG logo cannot show.",
+    "A casino random number generator is simple on the surface: the game needs an unpredictable number, then it maps that number onto a reel, a card, a flip or a wheel slot. Online sites usually use a pseudo-random generator seeded from a secret source; some mix in hardware noise. A lab certificate says the tested software looked unbiased. A provably fair hash lets you check that this round’s seed was locked before bets, which an RNG logo cannot show.",
   facts: [
     "RNG means random number generator: software or hardware that produces unpredictable numbers.",
     "Most online casinos use a cryptographically secure PRNG, not a physical wheel or shuffled deck.",
@@ -194,5 +194,5 @@ How random number generators work is the easy half: seed, expand, map. The hard 
     "provably-fair-calculator",
     "server-seed-client-seed",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

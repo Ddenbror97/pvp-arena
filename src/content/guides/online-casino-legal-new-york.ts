@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in New York? A 2026 guide to NY mobile sports betting, online casino bills, sweepstakes rules and retail casinos statewide.",
   h1: "Is online gambling legal in New York? Sports apps and casino floors",
   answer:
-    "Is online gambling legal in New York for mobile sports betting, and that yes does not include statewide online casinos. Licensed sportsbook apps went live on January 8, 2022, under the New York State Gaming Commission. You must be 21 and located in the state. Retail commercial casinos, racinos, and tribal casinos are a separate, physical market. Lawmakers have debated online casino bills for slots and tables, and those bills are not the sports law. A sweepstakes site is a third theory. This is not legal advice and not tax advice. The tax rate on operators and the list of licensees live in the current statute and on the commission’s site. Check both before you treat a headline as a launch.",
+    "Online gambling is legal in New York for mobile sports betting; that does not include statewide online casinos. Licensed sportsbook apps went live on January 8, 2022, under the New York State Gaming Commission. You must be 21 and located in the state. Retail commercial casinos, racinos, and tribal casinos are a separate, physical market. Lawmakers have debated online casino bills for slots and tables, and those bills are not the sports law. A sweepstakes site is a third theory. This is not legal advice and not tax advice. The tax rate on operators and the list of licensees live in the current statute and on the commission’s site. Check both before you treat a headline as a launch.",
   facts: [
     "Mobile sports betting with licensed apps has been legal in New York since January 8, 2022.",
     "Statewide online casinos are not the same product and are not that law.",
@@ -58,7 +58,7 @@ export const guide: Guide = {
     {
       id: "play",
       title: "Age, help, and what this site is",
-      body: "New York casino and sports products are 21 and older. This site is for adults 18 and over, and the higher age controls when the law sets one. Do not open an account early on someone else’s credentials.\n\nA legal sportsbook is still a priced product with a vig. If it has stopped being entertainment, use [responsible gambling](/responsible-gambling) resources and 1-800-GAMBLER. New York also publishes its own responsible-gaming materials through the commission. Use those.\n\nPVPspinArena is not a New York sportsbook and not a casino licensee. It offers hashed player-versus-player games. You will not find it on the mobile wagering list. Remember the split that search engines smear: mobile sports betting is legal through licensed apps; statewide online casinos are not that program; retail and tribal floors are real buildings; sweepstakes sites are unverified until you check them.",
+      body: "New York casino and sports products are 21 and older. This site is for adults 18 and over, and the higher age controls when the law sets one. Do not open an account early on someone else’s credentials.\n\nA legal sportsbook is still a priced product with a vig. If it has stopped being entertainment, use [responsible gambling](/responsible-gambling) resources and 1-800-GAMBLER. New York also publishes its own responsible-gaming materials through the commission. Use those.\n\nPVPspinArena is not a New York sportsbook and not a casino licensee. It offers hashed player-versus-player games. You will not find it on the mobile wagering list. Remember the split: mobile sports betting is legal through licensed apps; statewide online casinos are not that program; retail and tribal floors are real buildings; sweepstakes sites are unverified until you check them.",
     },
   ],
   faqs: [
@@ -98,5 +98,5 @@ export const guide: Guide = {
     },
   ],
   related: ["is-online-casino-legal", "gambling-age-us", "online-casino-legal-ohio"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

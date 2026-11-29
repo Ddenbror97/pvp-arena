@@ -10,7 +10,7 @@ export const guide: Guide = {
   description:
     "ERC-20 vs TRC-20 explains why the same ticker on Ethereum and TRON is a different asset. Learn how to match the network before you send.",
   answer:
-    "ERC-20 vs TRC-20, often searched as erc20 vs trc20, is a comparison of two token standards on two different blockchains, not a comparison of two nicknames for one coin. ERC-20 is an Ethereum token standard. TRC-20 is a TRON token standard. A token that follows one of those standards can use a familiar ticker, including USDT, and still be a separate asset from the token with the same ticker on the other chain. If you send the Ethereum version to an address that was issued for the TRON version, you have not made a slow payment. You have moved a different asset to a place that may not be watching for it.\n\nPeople meet the labels on an exchange withdrawal menu or a casino cashier: a dropdown that says ERC-20, TRC-20, and sometimes other networks beside one ticker. The dropdown is the decision. The ticker is only the name printed on both doors. What a site charges on top of network costs belongs in [crypto casino deposit fees](/guides/crypto-casino-deposit-fees). Neither of those pages is a reason to skip the network check.",
+    "ERC-20 vs TRC-20, usually typed erc20 vs trc20, is a comparison of two token standards on two different blockchains, not a comparison of two nicknames for one coin. ERC-20 is an Ethereum token standard. TRC-20 is a TRON token standard. A token that follows one of those standards can use a familiar ticker, including USDT, and still be a separate asset from the token with the same ticker on the other chain. If you send the Ethereum version to an address that was issued for the TRON version, you have not made a slow payment. You have moved a different asset to a place that may not be watching for it.\n\nPeople meet the labels on an exchange withdrawal menu or a casino cashier: a dropdown that says ERC-20, TRC-20, and sometimes other networks beside one ticker. The dropdown is the decision. The ticker is only the name printed on both doors. What a site charges on top of network costs belongs in [crypto casino deposit fees](/guides/crypto-casino-deposit-fees). Neither of those pages is a reason to skip the network check.",
   facts: [],
   sections: [
     {
@@ -71,5 +71,5 @@ export const guide: Guide = {
     { label: "TRON docs — TRC-20", url: "https://developers.tron.network/docs/trc20" },
   ],
   related: ["crypto-casino-deposit-fees", "crypto-casino-withdrawals", "instant-withdrawal-casino"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

@@ -57,7 +57,7 @@ Lighting in clips is a second trick. A blue-tinted overlay makes P4 look like a 
       title: "Ruby, Sapphire, Black Pearl and Emerald",
       body: `Gems are rare special looks inside the Doppler (or Gamma Doppler) finish. They are not a Phase 5.
 
-- **Ruby Doppler**: solid red. Ruby Doppler searches are this gem, not a reddish P2.
+- **Ruby Doppler**: solid red. A Ruby is this gem, not a reddish P2.
 - **Sapphire Doppler**: solid blue. This is the blue gem of the Doppler family — still not Case Hardened.
 - **Black Pearl**: very dark, with a pearl sheen. Scarce. Taste is split; price is still a gem-tier conversation on the right knife.
 - **Emerald**: the Gamma Doppler gem. Green, solid, not a “nice Phase 3.”

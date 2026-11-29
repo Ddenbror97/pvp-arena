@@ -7,7 +7,7 @@ export const guide: Guide = {
   secondary: ["14.1 continuous", "straight pool rules", "continuous pool"],
   title: "Straight Pool: Points, Reracks, and a Minus Foul",
   description:
-    "Straight pool scores one point per called ball legally pocketed. Fouls subtract points, and the score can go negative. This site does not stake it.",
+    "Straight pool (14.1 continuous) scores one point per called ball legally pocketed. Fouls subtract points, and the score can go below zero.",
   h1: "Straight pool as 14.1 continuous, with points that can fall below zero",
   answer:
     "In straight pool, the WPA book plays 14.1 continuous. You call the shot, a legally pocketed called ball is one point, and extra balls pocketed on that same shot score too. Fouls subtract points. The first player to reach the required score wins.",
@@ -15,7 +15,7 @@ export const guide: Guide = {
     "After 14 balls are pocketed they are reracked and play continues. The game is not over at 14.",
     "An opening break that fails its rail test is a breaking foul worth minus two, and the opponent may demand another break.",
     "This page does not print a high-run record. No record number is in the facts used here.",
-    "No named author. Source of the paraphrase: WPA rules of play effective 21 October 2026. This site does not stake straight pool.",
+    "Summarised from the WPA rules of play effective 21 October 2026.",
   ],
   sections: [
     {
@@ -49,7 +49,7 @@ Minus two at the start is a real hole, because scores may go negative. You can o
 - Subtract points for a foul. Allow the score to go negative.
 - On the opening break, send the cue ball and two object balls to a rail if no called ball is made.
 - Spot a ball that fell on a safety.
-- Do not stake straight pool here. This site does not run it for money.`,
+- Do not stake straight pool here.`,
     },
     {
       id: "rerack",
@@ -105,5 +105,5 @@ For money games, set [spending limits](/responsible-gambling) before dealing.`,
     },
   ],
   related: ["8-ball-pool-hub", "one-pocket-pool", "pool-shots"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

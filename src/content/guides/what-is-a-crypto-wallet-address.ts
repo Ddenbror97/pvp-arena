@@ -10,7 +10,7 @@ export const guide: Guide = {
   description:
     "A crypto wallet address is the public destination for a transfer. Learn how formats differ by chain and how to check one before you send.",
   answer:
-    "What is a crypto wallet address? It is the public string you give someone so they can send coins to you. It is not a password, not a recovery phrase, and not a private key. The chain stores balances against addresses. Your wallet software knows which addresses belong to your keys and can sign a spend from them. Anyone can look an address up on a block explorer and see its history. That publicity is normal. It is also why you should not assume an address is anonymous just because it does not contain your legal name.\n\nYou can publish a receive address. You cannot publish the secret that controls it. The act of sending is covered in [how to send crypto](/guides/how-to-send-crypto).",
+    "A crypto wallet address is the public string you give someone so they can send coins to you. It is not a password, not a recovery phrase, and not a private key. The chain stores balances against addresses. Your wallet software knows which addresses belong to your keys and can sign a spend from them. Anyone can look an address up on a block explorer and see its history. That publicity is normal. It is also why you should not assume an address is anonymous just because it does not contain your legal name.\n\nYou can publish a receive address. You cannot publish the secret that controls it. The act of sending is covered in [how to send crypto](/guides/how-to-send-crypto).",
   facts: [],
   sections: [
     {

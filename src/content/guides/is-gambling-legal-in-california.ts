@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is gambling legal in California? A clear 2026 guide to tribal casinos, card rooms, sports betting, online casinos and the sweepstakes rules.",
   h1: "Is gambling legal in California? Tribes, card rooms, and the gaps",
   answer:
-    "Is gambling legal in California for several well-known products, and not for a statewide online casino or a statewide sportsbook. Federally recognized tribes offer casino games under compacts. Licensed card rooms offer player-banked card games, which are not the same as a tribal slot floor. The California State Lottery and pari-mutuel horse racing are separate legal markets. Voters rejected two sports-betting measures in November 2022, and that vote did not create a licensed mobile sportsbook or a cash online casino. Sweepstakes sites are a different legal fight, covered on their own page. This is not legal advice. Laws change. Check the California Gambling Control Commission, the state lottery, and the current statute before you treat an ad as permission.",
+    "Gambling is legal in California for several well-known products, but not as a statewide online casino or a statewide sportsbook. Federally recognized tribes offer casino games under compacts. Licensed card rooms offer player-banked card games, which are not the same as a tribal slot floor. The California State Lottery and pari-mutuel horse racing are separate legal markets. Voters rejected two sports-betting measures in November 2022, and that vote did not create a licensed mobile sportsbook or a cash online casino. Sweepstakes sites are a different legal fight, covered on their own page. This is not legal advice. Laws change. Check the California Gambling Control Commission, the state lottery, and the current statute before you treat an ad as permission.",
   facts: [
     "Tribal casinos under compacts are the main house-banked casino market in California.",
     "Card rooms are licensed, and they are not tribal slot casinos.",
@@ -106,5 +106,5 @@ export const guide: Guide = {
     },
   ],
   related: ["is-online-casino-legal", "gambling-age-us", "gambling-legal-hawaii"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

@@ -10,7 +10,7 @@ export const guide: Guide = {
     "How to sell CS2 skins for real money: Steam Wallet versus cash-out sites, trade holds, bans, and why this is not payment-processor advice.",
   h1: "How to sell CS2 skins for real money: Wallet versus cash-out",
   answer:
-    "How to sell CS2 skins for real money is a choice between two exits. Steam Community Market pays Steam Wallet funds after Valve’s fee stack — useful inside Steam, not a bank transfer. Third-party cash-out sites pay cash or crypto after their fee, hold and identity rules. This page is a how-to for those two rails. It is not payment-processor advice and it will not tell you how to beat a bank, a card network or a payout vendor.",
+    "Selling CS2 skins for real money comes down to a choice between two exits. Steam Community Market pays Steam Wallet funds after Valve’s fee stack — useful inside Steam, not a bank transfer. Third-party cash-out sites pay cash or crypto after their fee, hold and identity rules. This page is a how-to for those two rails. It is not payment-processor advice and it will not tell you how to beat a bank, a card network or a payout vendor.",
   facts: [
     "A Community Market sale credits Steam Wallet funds, not a withdrawal to a bank.",
     "Valve’s typical CS2 market stack is about 15 percent of the seller proceed, with worse percentages on tiny listings.",
@@ -23,7 +23,7 @@ export const guide: Guide = {
     {
       id: "two-exits",
       title: "Name the exit before you list",
-      body: `“Real money” in this search usually means one of two things: **Wallet funds you can spend on Steam**, or **cash or crypto you can spend off Steam**. Those are different products. Mixing them is how people list on Steam, feel rich, and then discover they still cannot pay a bill.
+      body: `“Real money” here usually means one of two things: **Wallet funds you can spend on Steam**, or **cash or crypto you can spend off Steam**. Those are different products. Mixing them is how people list on Steam, feel rich, and then discover they still cannot pay a bill.
 
 This how-to is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. Adults 18+ only. PVPspinArena does not operate a skin desk. [Coinflip](/coinflip) and the other PvP games take dollar stakes after a USDC or ETH deposit on Base.
 
@@ -32,7 +32,7 @@ This how-to is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. Ad
 1. **Steam Community Market** → Wallet credit after [Steam market fees](/guides/steam-market-fees).
 2. **A cash or crypto marketplace you already vetted** → their payout method, after their fee page.
 
-We will not teach you how to route a payout through a particular processor, how to “get around” a hold on a withdrawal vendor, or how to cash Wallet funds through gift-card grey markets. Those searches are how people get banned or scammed. If a site pays you, read *that* site’s payout help. This is not payment-processor advice.
+We will not teach you how to route a payout through a particular processor, how to “get around” a hold on a withdrawal vendor, or how to cash Wallet funds through gift-card grey markets. Those routes are how people get banned or scammed. If a site pays you, read *that* site’s payout help. This is not payment-processor advice.
 
 Price the item first with [CS2 skin prices](/guides/cs2-skin-prices). A sale at a fantasy ask is not a plan.`,
     },
@@ -197,5 +197,5 @@ Where the item goes is the whole risk. [CS2 trading sites](/guides/cs2-trading-s
     "skin-cashout-guide",
     "steam-wallet-to-cash",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

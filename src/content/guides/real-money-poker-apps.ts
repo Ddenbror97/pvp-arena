@@ -28,7 +28,7 @@ export const guide: Guide = {
     {
       id: "three-products",
       title: "One search box, three different opponents",
-      body: `Search results for real money poker apps mash together rooms, private clubs, and casino games that borrowed a deck. The icon can look the same. The opponent does not.
+      body: `Lists of real money poker apps mash together rooms, private clubs, and casino games that borrowed a deck. The icon can look the same. The opponent does not.
 
 In a player-versus-player room, you win chips from other people. The operator is paid a fee, often called rake, or a tournament charge. Your long-run result is how you do against that field, after the fee. Skill can matter. The fee still comes out.
 

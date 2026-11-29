@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in Illinois? Online sports betting and lottery are legal; online casinos are not, despite repeated bills. Licence checks.",
   h1: "Is online gambling legal in Illinois? Sports and lottery yes, online casinos no",
   answer:
-    "Is online gambling legal in Illinois? Licensed online sports wagering and eligible Illinois Lottery products are distinct from online casino games. The Illinois Gaming Board's enforcement page describes online casino and sweepstakes operations it believes are illegal. A sports licence or promotional-coin label does not establish permission to offer remote slots or poker.",
+    "In Illinois, licensed online sports wagering and eligible Illinois Lottery products are distinct from online casino games. The Illinois Gaming Board's enforcement page describes online casino and sweepstakes operations it believes are illegal. A sports licence or promotional-coin label does not establish permission to offer remote slots or poker.",
   facts: [
     "Online sports betting: legal, 21+, regulated by the Illinois Gaming Board.",
     "Illinois Lottery tickets can be bought online.",

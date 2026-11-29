@@ -22,9 +22,9 @@ export const guide: Guide = {
     "gamblers-fallacy",
     "expected-value-gambling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   answer:
-    "How to win online slots starts with the payout rules: a qualifying combination can award more than its stake, but no betting pattern guarantees a profitable session. In an independent random game, earlier losses do not improve the next spin. Control total spending rather than treating a win as a repeatable system.",
+    "Winning at online slots starts with the payout rules: a qualifying combination can award more than its stake, but no betting pattern guarantees a profitable session. In an independent random game, earlier losses do not improve the next spin. Control total spending rather than treating a win as a repeatable system.",
   facts: [
     "A paying spin can return less than its cost.",
     "At an illustrative 96% RTP, theoretical expected cost is 4% of turnover.",

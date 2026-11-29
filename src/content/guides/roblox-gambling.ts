@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "How gambling appears inside Roblox",
       body: `Inside Roblox, gambling-like loops show up as paid spins, pet eggs, limited item speculation, or social wagers (“if I lose I tip you Robux”). Some experiences try to stay on the legal side of “random rewards”; others cross into staking. Roblox moderates and updates policies; read the current community standards rather than a year-old YouTube summary.
 
-This guide is filed under [CS:GO heritage](/guides/topics/csgo-heritage) because searchers often arrive from skin-gambling habits. Tone: parent safety and rules. Adults 18+ for any real-money product discussed. [Gambling age in the US](/guides/gambling-age-us) explains why platforms gate age.`,
+This guide is filed under [CS:GO heritage](/guides/topics/csgo-heritage) because readers often come to it from skin gambling. Tone: parent safety and rules. Adults 18+ for any real-money product discussed. [Gambling age in the US](/guides/gambling-age-us) explains why platforms gate age.`,
     },
     {
       id: "robux",

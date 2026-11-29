@@ -14,7 +14,7 @@ export const guide: Guide = {
     "How to host a poker night at home: chips, blinds, a timer, food, and a written rule that the house does not rake unless every adult agreed.",
   h1: "How to host a poker night that stays a game among adults",
   answer:
-    "How to host a poker night, for a kitchen table, means chips with written values, blinds everyone can see, a timer if the structure rises, food that is not a cover charge, and a sentence that says the house does not rake unless every player agreed before the first hand. Guests are adults you invited. This is not a plan for a public cardroom.",
+    "Hosting a poker night at a kitchen table means chips with written values, blinds everyone can see, a timer if the structure rises, food that is not a cover charge, and a sentence that says the house does not rake unless every player agreed before the first hand. Guests are adults you invited. This is not a plan for a public cardroom.",
   facts: [
     "A home night needs chips, a blind level, a dealer button, and a rule card.",
     "Use a timer when blinds go up. Leave blinds fixed if the night is a cash game.",
@@ -224,5 +224,5 @@ The site deals six-max No-Limit Hold'em and charges 5% of the pot only after a f
     "poker-bankroll-management",
     "poker-chip-set",
   ],
-  updated: "2026-10-20",
+  updated: "2026-11-29",
 };

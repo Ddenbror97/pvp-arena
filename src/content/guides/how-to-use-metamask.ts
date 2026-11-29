@@ -10,7 +10,7 @@ export const guide: Guide = {
   description:
     "How to use MetaMask: pick an account, trust the in-app network list, read each signature, and send only what you mean to send.",
   answer:
-    "How to use MetaMask is a handful of habits inside the official app: unlock with the local password, pick an account, pick a network from the list the app shows, and read every prompt before you confirm. MetaMask is a self-custody wallet. The company does not hold your Secret Recovery Phrase, and there is no password reset that recovers a lost phrase. The app proposes transactions. You authorize them. Nothing in a website’s “easy mode” replaces that reading.\n\nGambling is only for people 18 or older, or the age required where you live, and only with money you can afford to lose. Knowing the buttons does not change the price of a wager. If a page wants the phrase before you can “use” the wallet, close the page.",
+    "Using MetaMask comes down to a handful of habits inside the official app: unlock with the local password, pick an account, pick a network from the list the app shows, and read every prompt before you confirm. MetaMask is a self-custody wallet. The company does not hold your Secret Recovery Phrase, and there is no password reset that recovers a lost phrase. The app proposes transactions. You authorize them. Nothing in a website’s “easy mode” replaces that reading.\n\nGambling is only for people 18 or older, or the age required where you live, and only with money you can afford to lose. Knowing the buttons does not change the price of a wager. If a page wants the phrase before you can “use” the wallet, close the page.",
   facts: [],
   sections: [
     {
@@ -78,5 +78,5 @@ export const guide: Guide = {
     },
   ],
   related: ["metamask-casino", "how-to-swap-tokens", "what-is-metamask"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

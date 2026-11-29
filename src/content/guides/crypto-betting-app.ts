@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "define",
       title: "What people mean by crypto betting app",
-      body: "Searchers lump three products together: mobile crypto sportsbooks, mobile crypto casinos, and PvP original-game sites that happen to work on a phone. A crypto betting app label in an ad may mean any of them. An app whose job is to match two people and hold their bet is a [P2P betting app](/guides/p2p-betting-app), not a mobile sportsbook.\n\nStart with [what is a crypto casino](/guides/what-is-a-crypto-casino) and [best crypto gambling sites](/guides/best-crypto-gambling-sites) for rail literacy.\n\nThis [Foundations](/guides/topics/foundations) guide is for adults 18+. Not legal advice. PVPspinArena is not a licensed sportsbook and does not sell an APK in Google Play as a regulated betting app.",
+      body: "“Crypto betting app” covers three products: mobile crypto sportsbooks, mobile crypto casinos, and PvP original-game sites that happen to work on a phone. A crypto betting app label in an ad may mean any of them. An app whose job is to match two people and hold their bet is a [P2P betting app](/guides/p2p-betting-app), not a mobile sportsbook.\n\nStart with [what is a crypto casino](/guides/what-is-a-crypto-casino) and [best crypto gambling sites](/guides/best-crypto-gambling-sites) for rail literacy.\n\nThis [Foundations](/guides/topics/foundations) guide is for adults 18+. Not legal advice. PVPspinArena is not a licensed sportsbook and does not sell an APK in Google Play as a regulated betting app.",
     },
     {
       id: "mobile",
@@ -90,5 +90,5 @@ export const guide: Guide = {
     { label: "FTC — Consumer advice on mobile apps and privacy", url: "https://consumer.ftc.gov/" },
   ],
   related: ["what-is-a-crypto-casino", "best-crypto-gambling-sites", "online-gambling"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

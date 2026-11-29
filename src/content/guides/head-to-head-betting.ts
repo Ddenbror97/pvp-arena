@@ -22,7 +22,7 @@ export const guide: Guide = {
     {
       id: "two-meanings",
       title: "Two meanings of head to head betting",
-      body: `Searchers use **head to head betting** for two products that look similar on a screen and settle differently in the ledger.
+      body: `**Head to head betting** names two products that look similar on a screen and settle differently in the ledger.
 
 ### Sportsbook H2H
 
@@ -77,7 +77,7 @@ Neither column is “safer” by default. A sharp sports price can still be a ba
 
 For PvP H2H, settlement is usually simpler, but the random source must be committed early. [Provably fair games](/guides/provably-fair-games) and [commit reveal scheme](/guides/commit-reveal-scheme) describe the pattern. PVPspinArena publishes its method on [Fairness](/fairness).
 
-Clone sites and wallet drainers target both sports and casino searchers. [Fake casino sites](/guides/fake-casino-sites) lists the usual tells. Never share a seed phrase to “unlock a head-to-head bonus.”`,
+Clone sites and wallet drainers target both sports bettors and casino players. [Fake casino sites](/guides/fake-casino-sites) lists the usual tells. Never share a seed phrase to “unlock a head-to-head bonus.”`,
     },
     {
       id: "bankroll",
@@ -129,5 +129,5 @@ Deposits use USDC or ETH on Base after you verify a wallet. The flow is on [how 
     },
   ],
   related: ["coin-flip-odds", "pvp-gambling", "implied-probability"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

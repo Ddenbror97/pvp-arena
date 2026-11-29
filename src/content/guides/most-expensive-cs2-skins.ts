@@ -55,7 +55,7 @@ Knife list prices as a category — Karambit fades, sport gloves, and so on — 
       title: "Souvenir Dragon Lore: why that inspect is a trophy",
       body: `The AWP Dragon Lore is already a Covert from The Cobblestone Collection. The souvenir version could drop to viewers of certain Championship matches. Early Majors printed stickers that were later retired. A Katowice 2014 souvenir Dragon Lore therefore combines three scarce things: the finish, the souvenir drop, and stickers that cannot be applied the same way today.
 
-That is why “souvenir dragon lore” is a search of its own. Two souvenir Lores can differ by an order of magnitude. Wear, which Major the stickers came from, whether the stickers are unscratched, and whether the trade is public all move the reported number.
+That is why the souvenir Dragon Lore gets asked about on its own. Two souvenir Lores can differ by an order of magnitude. Wear, which Major the stickers came from, whether the stickers are unscratched, and whether the trade is public all move the reported number.
 
 Treat every dollar figure you see in a thumbnail as a reported figure. Some are completed escrow trades. Some are asks that never filled. Some are converted from another currency at a convenient rate. If a streamer says a Lore “is worth $400,000,” ask whether that is a bid, an ask, or a sale, and on which market.
 

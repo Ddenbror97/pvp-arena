@@ -545,7 +545,7 @@ Practise a B clear with the nearest threat known, then allow one alternate defen
 
 Do not use Vertigo as a substitute route model for Nuke. Both contain vertical play, but their transitions and objective geometry differ. A ramp on one map does not imply the same fallback or sightline as a ramp on another. Walk the current map before adopting a clearing pattern from an old clip. Cover, railings and clipping can change while players continue using a familiar historical name.
 
-Searches for “CSGO maps” often combine several questions: a remembered map, access to an old version, current CS2 matchmaking, or a custom-server session. Name which question you are answering before following a download or server guide. A historical appearance in CS:GO is not evidence of present selection in CS2, and a Workshop recreation is not automatically the same build as an official map.
+“CSGO maps” can mean several things: a remembered map, access to an old version, current CS2 matchmaking, or a custom-server session. Name which question you are answering before following a download or server guide. A historical appearance in CS:GO is not evidence of present selection in CS2, and a Workshop recreation is not automatically the same build as an official map.
 
 This article makes no current Active Duty, Premier or tournament pool assertion for Anubis, Ancient or Vertigo. The [CS2 map-pool guide](/guides/cs2-map-pool) owns that comparison. Verify the live client and the specific event rulebook when availability matters. For learning, choose a supported local or community workflow and keep the exact map version attached to any notes about routes or utility.`,
       ],

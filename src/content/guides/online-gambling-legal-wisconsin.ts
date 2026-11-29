@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in Wisconsin? An April 2026 law allows tribe-run online sports betting once compacts are amended; online casinos stay illegal.",
   h1: "Is online gambling legal in Wisconsin? Tribal sports betting law, no online casino",
   answer:
-    "Is online gambling legal in Wisconsin? Act 247, signed on 9 April 2026, created a compact-based route for mobile event or sports wagering processed on tribal land in Wisconsin. That law alone does not establish that a particular statewide app has launched. Check the tribe, applicable compact and current operator approvals. The sports-wagering change does not create a general online casino market.",
+    "In Wisconsin, Act 247, signed on 9 April 2026, created a compact-based route for mobile event or sports wagering processed on tribal land in Wisconsin. That law alone does not establish that a particular statewide app has launched. Check the tribe, applicable compact and current operator approvals. The sports-wagering change does not create a general online casino market.",
   facts: [
     "Wisconsin gambling at casinos is tribal, under compacts with the state.",
     "In-person sports betting is offered at some tribal casinos.",
@@ -86,5 +86,5 @@ export const guide: Guide = {
     },
   ],
   related: ["is-online-casino-legal", "online-gambling-legal-illinois", "gambling-age-us"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

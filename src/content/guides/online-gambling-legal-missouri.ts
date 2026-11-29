@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in Missouri? Sports betting launched on 1 December 2025 after Amendment 2; online casinos are still not legal.",
   h1: "Is online gambling legal in Missouri? Sports betting yes, online casinos no",
   answer:
-    "Is online gambling legal in Missouri? Online sports betting is: voters approved Amendment 2 in November 2024, and retail and online sportsbooks launched on 1 December 2025 under the Missouri Gaming Commission, for adults 21 and over. Online casino games and online poker for real money are not legal. Missouri's casinos are land-based riverboat-style casinos licensed by the same commission.",
+    "Online sports betting is legal in Missouri: voters approved Amendment 2 in November 2024, and retail and online sportsbooks launched on 1 December 2025 under the Missouri Gaming Commission, for adults 21 and over. Online casino games and online poker for real money are not legal. Missouri's casinos are land-based riverboat-style casinos licensed by the same commission.",
   facts: [
     "Amendment 2 (November 2024) legalized sports betting in Missouri.",
     "Retail and online sportsbooks launched on 1 December 2025.",
@@ -86,5 +86,5 @@ export const guide: Guide = {
     },
   ],
   related: ["is-online-casino-legal", "gambling-age-us", "online-casino-legal-ohio"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

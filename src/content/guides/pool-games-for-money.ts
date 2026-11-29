@@ -20,8 +20,8 @@ export const guide: Guide = {
     "To play pool for money on this site, both players post cash on 1v1 8-ball and the winner receives 95% of the pot. A skill-cash app has separate entry, prize and withdrawal terms.",
   facts: [
     "This site's money game is 1v1 8-ball. Both players post the same stake, and the fee is 5% of the pot.",
-    "No weekly tournament is published on this site. No bracket will be invented to fill that search.",
-    "Publisher: PVPspinArena. No named author. Fee last checked 22 October 2026.",
+    "No weekly tournament is published on this site. No bracket will be invented to fill the gap.",
+    "Published by PVPspinArena. Fee last checked on 22 October 2026.",
   ],
   sections: [
     {
@@ -79,7 +79,7 @@ Open table lasts until a legal pocket assigns solids or stripes. A foul is ball 
 
 The 8-ball that settles the pot is also not the WPA call-shot book. That split is written out on [8 ball pool rules](/guides/8-ball-pool-rules). Rules effective 21 October 2026 call the ball and the pocket, and a legal 8 on the break is spotted or rebroken. Here a legal 8 on the break wins unless the cue ball scratches, and that scratch loses. Early 8, wrong pocket, and a scratch while pocketing the 8 all lose.
 
-Whether you may play pool for money at all depends on where you live. This page is not legal advice. The APA team manual's ban on gambling at APA functions is a league rule, covering wagers and side bets at those events. It is not a map of statutes, and it is not a ruling on this website. PVPspinArena publishes the page with no named author.
+Whether you may play pool for money at all depends on where you live. This page is not legal advice. The APA team manual's ban on gambling at APA functions is a league rule, covering wagers and side bets at those events. It is not a map of statutes, and it is not a ruling on this website.
 
 See also: [pool hustling](/guides/pool-hustling).`,
     },
@@ -95,7 +95,7 @@ See also: [pool hustling](/guides/pool-hustling).`,
     },
     {
       q: "Is a pool tournament for money offered here?",
-      a: "No weekly tournament is published. About 20 searches for pool tournaments for money, in the October 2026 pull, describe demand. They do not describe a bracket on this site.",
+      a: "No weekly tournament is published on this site.",
     },
     {
       q: "Which neighbouring phrases had numbers?",
@@ -126,5 +126,5 @@ See also: [pool hustling](/guides/pool-hustling).`,
     "best-pool-games",
     "pool-hustling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

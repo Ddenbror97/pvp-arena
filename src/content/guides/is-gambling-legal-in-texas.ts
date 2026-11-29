@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is gambling legal in Texas? See current 2026 laws on casinos, sports betting, online gambling, sweepstakes and social casinos, plus what is changing.",
   h1: "Is gambling legal in Texas? A product map, not a permission slip",
   answer:
-    "Is gambling legal in Texas only for a short list of products, and commercial casino play is not on that list. The state runs a lottery, regulates charitable bingo, and licenses pari-mutuel horse racing. A few tribal facilities offer gaming under federal Indian gaming law, which is a different system from a statewide commercial casino statute. Texas has no licensed commercial casinos and no statewide legal sports-betting market of the kind other states run through licensed mobile apps. Cash online casinos are not authorized. Sweepstakes and social sites use a separate legal theory and are not a Texas casino licence. This is not legal advice. Laws change. Check the Texas Lottery Commission and, before you trust a new app, the current Texas Legislature.",
+    "Gambling is legal in Texas only for a short list of products, and commercial casino play is not on that list. The state runs a lottery, regulates charitable bingo, and licenses pari-mutuel horse racing. A few tribal facilities offer gaming under federal Indian gaming law, which is a different system from a statewide commercial casino statute. Texas has no licensed commercial casinos and no statewide legal sports-betting market of the kind other states run through licensed mobile apps. Cash online casinos are not authorized. Sweepstakes and social sites use a separate legal theory and are not a Texas casino licence. This is not legal advice. Laws change. Check the Texas Lottery Commission and, before you trust a new app, the current Texas Legislature.",
   facts: [
     "Texas has no commercial casino statute and no statewide licensed sportsbook.",
     "The Texas Lottery and charitable bingo are the everyday legal products for most residents.",
@@ -106,5 +106,5 @@ export const guide: Guide = {
     },
   ],
   related: ["is-online-casino-legal", "gambling-age-us", "online-casino-legal-ohio"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

@@ -94,5 +94,5 @@ export const guide: Guide = {
     "gamblers-fallacy",
     "variance-in-gambling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

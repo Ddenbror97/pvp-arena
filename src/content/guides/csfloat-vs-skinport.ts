@@ -33,7 +33,7 @@ This guide is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only
 
 For how to read a quote at all, use [CS2 skin prices](/guides/cs2-skin-prices). For Steam’s own cut, use [Steam market fees](/guides/steam-market-fees).
 
-Names in this search will keep changing. Other inspect books and other storefronts will launch, rebrand or add filters. If you swap the logos and the section still makes sense, the article did its job. If you need a new blog every time a fee page updates, you were reading a rank, not a model.
+The names in this comparison will keep changing. Other inspect books and other storefronts will launch, rebrand or add filters. If you swap the logos and the section still makes sense, the article did its job. If you need a new blog every time a fee page updates, you were reading a rank, not a model.
 
 Neither model is “the Steam killer.” Plenty of liquid items still clear on Community Market because buyers already have Wallet funds. Plenty of trophy copies never list on Steam because the seller wants cash. Use both worlds when they help. Do not treat a logo war as research.
 

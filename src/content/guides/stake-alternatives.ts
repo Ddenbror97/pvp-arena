@@ -103,5 +103,5 @@ export const guide: Guide = {
     "provably-fair-casino",
     "fake-casino-sites",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

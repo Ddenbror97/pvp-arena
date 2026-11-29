@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Every common casino game ranked by house edge, including crypto-native formats, with the rule changes that quietly make each one worse.",
   h1: "Best Casino Game Odds: Every Game Ranked by House Edge",
   answer:
-    "Best casino game odds usually means the lowest house edge against the bank, not the flashiest payout. Under typical rules, blackjack with basic strategy, baccarat banker bet, and craps pass line sit near 1% or below; European roulette is about 2.7%; American roulette about 5.3%. Crypto originals often advertise 99% RTP but leak through max-profit caps, speed, and unverified pay curves. PVP games with low fees can beat house-banked odds because you pay other players, not a baked-in 1/m curve.",
+    "The best odds in a casino usually means the lowest house edge against the bank, not the flashiest payout. Under typical rules, blackjack with basic strategy, baccarat banker bet, and craps pass line sit near 1% or below; European roulette is about 2.7%; American roulette about 5.3%. Crypto originals often advertise 99% RTP but leak through max-profit caps, speed, and unverified pay curves. PVP games with low fees can beat house-banked odds because you pay other players, not a baked-in 1/m curve.",
   facts: [
     "House edge is 1 minus expected return per dollar wagered; lower is better for the player.",
     "Blackjack near 0.5% and baccarat banker near 1.06% are common textbook lows with correct rules.",
@@ -213,5 +213,5 @@ Responsible bankroll sizing matters at every rank: low edge with huge variance s
     { label: "Wikipedia: Casino game", url: "https://en.wikipedia.org/wiki/Casino_game" },
   ],
   related: ["house-edge", "rtp-explained", "coin-flip-odds", "crypto-casino-games"],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

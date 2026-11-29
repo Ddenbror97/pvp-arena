@@ -7,7 +7,7 @@ export const guide: Guide = {
   secondary: ["10 ball rules", "ten-ball", "call shot rotation"],
   title: "10 Ball Pool: Call the 10 or It Does Not Win",
   description:
-    "10 ball pool is call shot played in order. The 10 wins only when it is last and that pocket was called. This site does not run 10-ball for money.",
+    "10 ball pool is call shot played in order. The 10 wins only when it is the last ball and its pocket was called. Three fouls in a row lose the rack.",
   h1: "10 ball pool when the 10 counts only as a called last ball",
   answer:
     "10 ball pool, in the WPA rules effective 21 October 2026, is call shot played in numerical order. The 10 wins only when it is the last object ball and the shooter called it. A ball that falls on a shot you did not call, with no foul, lets the opponent choose who shoots next.",
@@ -15,7 +15,7 @@ export const guide: Guide = {
     "There is no safety call in this 10-ball chapter. A push out still exists, on the same terms as 9-ball.",
     "The 10 is spotted unless the pocketing was the called winning shot.",
     "Three consecutive fouls lose the rack.",
-    "No named author. The paraphrase follows the WPA PDF effective 21 October 2026. This site does not stake 10-ball.",
+    "Summarised from the WPA rules of play effective 21 October 2026.",
   ],
   sections: [
     {
@@ -28,7 +28,7 @@ That single limit is why players who like 9-ball sometimes hate 10-ball, and why
     {
       id: "where",
       title: "Called shots beside the rotation games",
-      body: `10-ball is a called rotation game. This site does not run it for money. The 8-ball cashier is [8 ball pool online](/guides/8-ball-pool-hub).
+      body: `10-ball is a called rotation game. The 8-ball cashier is [8 ball pool online](/guides/8-ball-pool-hub).
 
 The other rule cards are [the 9-ball push](/guides/9-ball-rules), [a called bank](/guides/bank-pool), and [8-ball calls](/guides/8-ball-pool-rules). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
@@ -49,7 +49,7 @@ Later in the rack there is no safety call. You do not announce "safety" to chang
 - Count the 10 only when it is last and you called it.
 - Spot the 10 if it fell on anything other than that called win.
 - Use a push out only as the second shot after a break that was not a foul.
-- Do not look for a 10-ball button here. This site does not stake the game.`,
+- Do not look for a 10-ball button here.`,
     },
     {
       id: "wrong-pocket",
@@ -105,5 +105,5 @@ For money games, set [spending limits](/responsible-gambling) before dealing.`,
     },
   ],
   related: ["8-ball-pool-hub", "9-ball-rules", "bank-pool"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

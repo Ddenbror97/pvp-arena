@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in Nevada? Online poker and sportsbook apps are legal; online slots and table games are not. Registration and licences.",
   h1: "Is online gambling legal in Nevada? Poker and sports apps yes, online casino no",
   answer:
-    "Is online gambling legal in Nevada? Some of it. Nevada licenses intrastate online poker and mobile sportsbook apps run by its casinos, for adults 21 and over who are inside the state. Online casino games such as slots, blackjack and roulette for real money are not legal online, even though they are legal in Nevada's casinos. Nevada has no state lottery.",
+    "Some online gambling is legal in Nevada. The state licenses intrastate online poker and mobile sportsbook apps run by its casinos, for adults 21 and over who are inside the state. Online casino games such as slots, blackjack and roulette for real money are not legal online, even though they are legal in Nevada's casinos. Nevada has no state lottery.",
   facts: [
     "Online poker: legal intrastate since 2013, licensed by Nevada regulators.",
     "Mobile sports betting: legal through Nevada-licensed sportsbooks, 21+, inside the state.",
@@ -87,5 +87,5 @@ export const guide: Guide = {
     },
   ],
   related: ["is-online-casino-legal", "gambling-age-us", "online-gambling-legal-colorado"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

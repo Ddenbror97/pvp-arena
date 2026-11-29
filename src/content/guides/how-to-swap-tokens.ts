@@ -10,7 +10,7 @@ export const guide: Guide = {
     "How to swap tokens before a casino deposit: DEX versus exchange, slippage, approvals, bridging risk, and a safer route to USDC on Base.",
   h1: "How to swap tokens without overpaying or picking the wrong chain",
   answer:
-    "How to swap tokens before a casino deposit: pick the chain you will actually use, choose an exchange or a DEX, set slippage, read the approval and confirm the output token. A swap does not move you to another network by itself. If you hold USDT on Ethereum and need USDC on Base for PVPspinArena, you still have a bridge or a withdrawal after the swap. Wrong-chain USDC is a failed deposit, not a bad price.",
+    "To swap tokens before a casino deposit, pick the chain you will actually use, choose an exchange or a DEX, set slippage, read the approval and confirm the output token. A swap does not move you to another network by itself. If you hold USDT on Ethereum and need USDC on Base for PVPspinArena, you still have a bridge or a withdrawal after the swap. Wrong-chain USDC is a failed deposit, not a bad price.",
   facts: [
     "A swap trades one token for another on the same network unless you also use a bridge.",
     "DEX swaps need a token approval the first time; that allowance is a lasting permission.",
@@ -195,6 +195,6 @@ If you swap often, keep a short log: date, chain, input, output, tx hash, USDC r
     "metamask-swap-fees",
     "erc20-vs-trc20",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
   howTo: true,
 };

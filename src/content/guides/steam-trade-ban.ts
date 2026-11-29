@@ -32,7 +32,7 @@ export const guide: Guide = {
 ### Related locks that are not this page
 
 - **Trade hold:** a countdown on specific items. That is [Steam trade hold](/guides/steam-trade-hold).
-- **VAC:** a Valve Anti-Cheat ban on a game. It can ruin matchmaking. It is not automatically a trade ban. “**Steam VAC trade ban**” as one object is a search mash-up.
+- **VAC:** a Valve Anti-Cheat ban on a game. It can ruin matchmaking. It is not automatically a trade ban. A “**Steam VAC trade ban**” is two different things run together.
 - **Community ban:** a wider block on Steam Community features. Trade and market can be included. Read the banner Steam shows, not a forum nickname for it.
 
 You will still see the items in the inventory grid. That is how people stay confused for weeks: the skins are “there,” the trade button is not. Screenshot the restriction text, not just the guns.

@@ -33,7 +33,7 @@ export const guide: Guide = {
 
 Out of range values are clamped to 0–1 in the widget. If you pasted 15 because you copied a paint seed, you will get a nonsense Battle-Scarred read. Float is not the pattern index.
 
-This is the same job people still call a **csgo float checker**. CS2 kept the 0–1 scale and the five names. Searches for cs2 float value belong on this page, not on a second tool.
+This is the same job people still call a **csgo float checker**. CS2 kept the 0–1 scale and the five names.
 
 Adults 18+ only. PVPspinArena does not inspect Steam items. It is crypto PvP with USDC or ETH on Base.`,
     },

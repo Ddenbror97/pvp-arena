@@ -10,7 +10,7 @@ export const guide: Guide = {
   description:
     "Is online casino legal in the United States? See how state rules, age limits, and sweepstakes differ. Crypto does not erase the law.",
   answer:
-    "Is online casino legal in the United States? The useful answer is state by state, product by product, and it can change. There is no single federal switch that turns real-money online casino play on for every adult with an internet connection. Real-money online casino play is restricted in most US states. It is not legal advice. State rules change, and a blog cannot give you permission to wager.\n\nYou must be 18 or older, or the age required where you live. Only use money you can afford to lose, and stop if gambling is no longer entertainment. A legal question and a bankroll question are both reasons to refrain.",
+    "Whether an online casino is legal in the United States is decided state by state and product by product, and it can change. There is no single federal switch that turns real-money online casino play on for every adult with an internet connection. Real-money online casino play is restricted in most US states. It is not legal advice. State rules change, and a blog cannot give you permission to wager.\n\nYou must be 18 or older, or the age required where you live. Only use money you can afford to lose, and stop if gambling is no longer entertainment. A legal question and a bankroll question are both reasons to refrain.",
   facts: [],
   sections: [
     {

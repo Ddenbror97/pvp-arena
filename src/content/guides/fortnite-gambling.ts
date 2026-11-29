@@ -66,7 +66,7 @@ Do not buy account logins to dodge a ban. That piles theft and recovery scams on
     {
       id: "no-trade-out",
       title: "Why skins cannot be traded out",
-      body: `Unlike CS2, Fortnite does not give you an open peer market to convert cosmetics into bankable cash as a supported feature. V-Buck purchases are designed to stay in-ecosystem. That kills the “inventory cashout” fantasy that drives a lot of CS searches.
+      body: `Unlike CS2, Fortnite does not give you an open peer market to convert cosmetics into bankable cash as a supported feature. V-Buck purchases are designed to stay in-ecosystem. That kills the “inventory cashout” fantasy CS players bring with them.
 
 Anyone promising to “buy your Fortnite skins for crypto” is almost certainly running an account-takeover or gift-card scam. There is no normal Steam-trade equivalent to check.`,
     },

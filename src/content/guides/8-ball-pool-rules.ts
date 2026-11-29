@@ -14,7 +14,7 @@ export const guide: Guide = {
   facts: [
     "WPA 8-ball spots the 8 only. Other object balls are not put back up.",
     "This site's fee is 5% of the pot. Stakes are $1 to $50. The shot clock is 30 seconds, and three timeouts forfeit.",
-    "No named author. The PDF cited is the WPA rules of play effective 21 October 2026.",
+    "Summarised from the WPA rules of play effective 21 October 2026.",
   ],
   sections: [
     {

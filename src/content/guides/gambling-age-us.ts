@@ -103,5 +103,5 @@ export const guide: Guide = {
     "underage-gambling-risks",
     "is-online-casino-legal",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

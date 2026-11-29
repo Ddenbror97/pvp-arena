@@ -186,5 +186,5 @@ In the same cluster, see also [illusion of control](/guides/illusion-of-control)
     "expected-value-gambling",
     "gamblers-fallacy",
   ],
-  updated: "2026-09-27",
+  updated: "2026-11-29",
 };

@@ -1631,7 +1631,7 @@ The [FPS money hub](/guides/fps-for-money-hub) explains why cash-entry terms and
       "Understand CS2 Trust Factor without fake score checkers. Separate reputation, Prime access and skill rating, and follow Valve’s documented guidance.",
     h1: "Trust Factor CS2: there is no public score to optimize",
     answer:
-      "Trust Factor CS2 searches concern Valve’s matchmaking reputation system. Valve does not publish a complete factor list or provide a public Trust Factor score checker. Do not confuse it with a visible rank, a Prime entitlement or a guarantee that everyone in a match is legitimate.",
+      "Trust Factor in CS2 is Valve’s matchmaking reputation system. Valve does not publish a complete factor list or provide a public Trust Factor score checker. Do not confuse it with a visible rank, a Prime entitlement or a guarantee that everyone in a match is legitimate.",
     facts: [
       "A third-party “exact Trust score” is not an official readout.",
       "Prime and skill rating answer different questions.",
@@ -2257,6 +2257,7 @@ For safe configuration experiments, use [CS2 settings](/guides/best-cs2-settings
   }),
   article({
     slug: "fps-1v1-strategy",
+    updated: "2026-11-29",
     keyword: "how to win 1v1 fps",
     secondary: ["aim duel strategy", "1v1 shooter tactics", "pre aim vs reaction"],
     title: "How to Win 1v1 FPS Duels: Cover, Bursts and Timing",
@@ -2264,7 +2265,7 @@ For safe configuration experiments, use [CS2 settings](/guides/best-cs2-settings
       "Improve 1v1 FPS decisions with pre-aim, controlled bursts, cover and reload timing. Use PvPStrike’s actual damage and recoil data to review lost rounds.",
     h1: "How to win 1v1 FPS duels: make the first shot easier",
     answer:
-      "How to win 1v1 FPS duels starts with reducing the work required after contact: pre-aim likely head positions, expose one angle at a time and stop before a deliberate shot. Use bursts you can control, reload behind cover and review the decision that lost the round. No tactic guarantees a win.",
+      "Winning a 1v1 FPS duel starts with reducing the work you have to do after contact: pre-aim likely head positions, expose one angle at a time and stop before a deliberate shot. Use bursts you can control, reload behind cover and review the decision that lost the round. No tactic guarantees a win.",
     facts: [
       "Crosshair placement reduces the correction needed after seeing an opponent.",
       "Armor makes body damage different from head and leg damage in PvPStrike.",

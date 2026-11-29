@@ -16,7 +16,7 @@ export const guide: Guide = {
     "How to win at poker without a profit promise: skill versus other players, rake as a cost, variance, and why no system deletes those.",
   h1: "How to win at poker: skill, rake and variance — not a promise",
   answer:
-    "How to win at poker, honestly, is a three-part account: you need a skill edge against the other seats, you need that edge to exceed rake, and you need a sample and a bankroll that survive variance. None of that is a promise of profit. Many diligent players still lose after fees. There is no secret system. PVPspinArena runs six-max No-Limit Hold'em and does not promise a win rate.",
+    "Winning at poker takes three things: you need a skill edge against the other seats, you need that edge to exceed rake, and you need a sample and a bankroll that survive variance. None of that is a promise of profit. Many diligent players still lose after fees. There is no secret system. PVPspinArena runs six-max No-Limit Hold'em and does not promise a win rate.",
   facts: [
     "Poker is player-versus-player; the room is paid by rake, not by a colour paytable.",
     "A positive win rate before rake can be a losing rate after rake.",
@@ -28,7 +28,7 @@ export const guide: Guide = {
     {
       id: "honest",
       title: "The honest meaning of “win”",
-      body: `Search results for how to win at poker are full of thumbnails that imply a wage. Treat those as ads. A win, in a serious sense, is a positive expected amount per 100 hands after rake, measured over tens of thousands of hands, against a field you can actually beat.
+      body: `Videos about how to win at poker are full of thumbnails that imply a wage. Treat those as ads. A win, in a serious sense, is a positive expected amount per 100 hands after rake, measured over tens of thousands of hands, against a field you can actually beat.
 
 This [poker](/guides/topics/poker) guide is for adults 18+. It will not tell you that you will make money. It will tell you what would have to be true for money to show up in the mean, and why the mean is not tonight.
 
@@ -187,5 +187,5 @@ Keep the definition boring enough to write on a card: edge versus people, minus 
     "house-edge",
     "how-to-play-poker",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

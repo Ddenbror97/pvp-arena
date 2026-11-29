@@ -10,7 +10,7 @@ export const guide: Guide = {
     "Where to buy CS2 skins: Steam Market versus third-party checklists, fees, holds, inspects, and why this is not a ranked shop list.",
   h1: "Where to buy CS2 skins: Steam Market and a third-party checklist",
   answer:
-    "Where to buy CS2 skins is a process question, not a shop ranking. The Steam Community Market is the default public tape in Steam Wallet funds. Third-party books sell the same inspects for cash or crypto and add their own fees, identity checks and scam surface. Use a checklist — exit currency, fee page, inspect, float, holds — then buy one item you can actually receive. Compare the total price, custody, fees and dispute terms for the exact transaction.",
+    "Buying CS2 skins is a question of process, not of which shop ranks first. The Steam Community Market is the default public tape in Steam Wallet funds. Third-party books sell the same inspects for cash or crypto and add their own fees, identity checks and scam surface. Use a checklist — exit currency, fee page, inspect, float, holds — then buy one item you can actually receive. Compare the total price, custody, fees and dispute terms for the exact transaction.",
   facts: [
     "Steam Community Market listings settle in Steam Wallet funds, not unrestricted cash.",
     "Third-party CS2 books quote cash or crypto and publish their own fee and hold rules.",

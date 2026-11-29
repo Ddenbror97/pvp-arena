@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in Colorado? Sports betting has been legal since May 2020; online casinos and poker are not. Regulator and licence checks.",
   h1: "Is online gambling legal in Colorado? Sports betting yes, online casinos no",
   answer:
-    "Is online gambling legal in Colorado? Online sports betting is: it has been legal since 1 May 2020 for adults 21 and over, through operators licensed by the Colorado Division of Gaming. Online casino games and online poker for real money are not legal. Colorado's casinos are land-based, in the mountain towns of Black Hawk, Central City and Cripple Creek and on two tribal reservations.",
+    "Online sports betting is legal in Colorado: it has been since 1 May 2020 for adults 21 and over, through operators licensed by the Colorado Division of Gaming. Online casino games and online poker for real money are not legal. Colorado's casinos are land-based, in the mountain towns of Black Hawk, Central City and Cripple Creek and on two tribal reservations.",
   facts: [
     "Online and retail sports betting: legal since 1 May 2020, age 21.",
     "Regulator: the Colorado Division of Gaming, under the Colorado Limited Gaming Control Commission.",
@@ -83,5 +83,5 @@ export const guide: Guide = {
     },
   ],
   related: ["is-online-casino-legal", "gambling-age-us", "online-casino-legal-ohio"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };
