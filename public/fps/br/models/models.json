@@ -33440,14 +33440,14 @@
     13.74,
     10.88
    ],
-   "sourceTris": 5940,
+   "sourceTris": 5856,
    "lods": [
     {
      "file": "/fps/br/models/mh-pumphouse-flats.polish-v2.lod0.glb",
-     "tris": 5940,
+     "tris": 5856,
      "draws": 8,
      "textureMB": 1,
-     "kB": 160,
+     "kB": 159,
      "size": [
       16.54,
       13.74,
@@ -33456,7 +33456,7 @@
     },
     {
      "file": "/fps/br/models/mh-pumphouse-flats.polish-v2.lod1.glb",
-     "tris": 628,
+     "tris": 626,
      "draws": 5,
      "textureMB": 0.25,
      "kB": 37,

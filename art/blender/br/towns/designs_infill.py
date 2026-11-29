@@ -277,7 +277,9 @@ def _mh_pump():
         vols_extra=[wing(P, "right", 7.0, 4.0, 1, flat(edge="rail", railTint=rgb("2b2b2d")), name="engine",
                          wall=("rubble", rgb("a49a8c")))],
         links=[dict(a="main", b="engine", floor=0, at=-1.2)],
-        doors=[dict(vol="main", side="right", at=1.6, floor=1, route=False)],
+        # The deck's door clear of the stair along this wall (z −0.7 … 4.1: its flight to the
+        # second floor ran over the doorway at 1.6), opposite the hall's doorway.
+        doors=[dict(vol="main", side="right", at=-2.3, floor=1, route=False)],
         win={"step": 2.3, "w": 1.1, "head": 2.4, "muntins": True},
         parts=P.parts(doors=[2.0, -2.0]),
         deco=[wainscot("main", 3.15, "rubble", rgb("a49a8c")), chimney(-5.4, -3.4, w=1.0, d=1.0, top=13.6)],
