@@ -27,21 +27,58 @@ beforeAll(async () => {
   island = buildIsland(hf, cover, meta, collision);
 }, 60_000);
 
-const FENCES = new Set(["yard-fence", "yard-picket"]);
+/** The lots' boundary pieces (world polish, 2026-11-29: build_lot_walls.mjs, the kit's lot-*). */
+const FENCES = new Set([
+  "lot-planks",
+  "lot-planks-broken",
+  "lot-bars",
+  "lot-rail",
+  "lot-pickets-broken",
+  "lot-wall-white",
+  "lot-wall-sand",
+  "lot-wall-terra",
+  "lot-wall-concrete",
+  "lot-wall-broken",
+  "lot-wall-stone",
+]);
+const SEE_THROUGH = ["lot-bars", "lot-pickets-broken", "lot-rail"];
+/** The top a jump reaches (movement.ts: apex 0.81 m, then AIR_STEP 0.35 m onto an edge). */
+const JUMP_REACH = 1.16;
 
 describe("town house lots (owner, 2026-11-05: neighbourhoods like H1Z1)", () => {
-  it("fences lots in every grid town, with cheap, see-through, collision-free sections", () => {
+  it("bounds lots in every grid town, each town its own way, the old yard fences gone", () => {
+    const used = (town: string) =>
+      new Set(
+        island.layout.filter((p) => p.poi === town && FENCES.has(p.model)).map((p) => p.model),
+      );
     for (const town of ["northstar-town", "millhaven", "crossroads", "riverwood"]) {
       const n = island.layout.filter((p) => p.poi === town && FENCES.has(p.model)).length;
       expect(n, town).toBeGreaterThan(500);
+      expect(used(town).size, town).toBeGreaterThanOrEqual(3);
     }
+    // Crossroads in stucco and stone, Riverwood in rails, Millhaven in concrete and boards.
+    expect(used("crossroads").has("lot-wall-sand")).toBe(true);
+    expect(used("riverwood").has("lot-rail")).toBe(true);
+    expect(used("millhaven").has("lot-wall-concrete")).toBe(true);
+    expect(used("crossroads").has("lot-planks")).toBe(false);
+    // (owner, 2026-11-29: "remove the white fence thats old … players can walk over it".)
+    expect(island.layout.some((p) => p.model === "yard-fence" || p.model === "yard-picket")).toBe(
+      false,
+    );
+  });
+
+  it("makes every section collide, low enough to jump, the see-through ones for bodies only", () => {
     for (const id of FENCES) {
-      // No collision: a fence a player cannot jump would trap people in yards.
-      expect(collision.models[id]).toEqual([]);
+      const boxes = collision.models[id]!;
+      expect(boxes.length, id).toBeGreaterThan(0);
+      // Jumped onto and over as any low wall: nobody is shut in a yard.
+      expect(Math.max(...boxes.map((b) => b[4]!)), id).toBeLessThan(JUMP_REACH - 0.08);
       const m = manifest.models[id]!;
-      expect(m.ring).toBe("yard");
-      expect(m.lods.at(-1)!.tris).toBeLessThanOrEqual(12);
+      expect(m.ring, id).toBe("yard");
+      expect(m.lods.at(-1)!.tris, id).toBeLessThanOrEqual(150);
     }
+    // Bars, rails and broken pickets: shots and sight through them, as what is drawn.
+    expect([...(collision.seeThrough ?? [])].sort()).toEqual(SEE_THROUGH);
   });
 
   it("never runs a fence through a building", () => {

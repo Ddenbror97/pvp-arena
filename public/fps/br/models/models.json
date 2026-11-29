@@ -49522,114 +49522,6 @@
     }
    ]
   },
-  "yard-fence": {
-   "author": "PvPSpinArena",
-   "licence": "Original work (procedural)",
-   "class": "small",
-   "ring": "yard",
-   "scale": 1,
-   "title": "Weathered board fence (yard)",
-   "source": "art/blender/br/build_yard_fence.mjs",
-   "use": "house-lot fences in the towns (see-through, no collision, like the rail fence)",
-   "size": [
-    2.4,
-    1.2,
-    0.12
-   ],
-   "sourceTris": 156,
-   "lods": [
-    {
-     "file": "/fps/br/models/yard-fence.lod0.glb",
-     "tris": 156,
-     "draws": 1,
-     "textureMB": 0,
-     "kB": 4,
-     "size": [
-      2.4,
-      1.2,
-      0.12
-     ]
-    },
-    {
-     "file": "/fps/br/models/yard-fence.lod1.glb",
-     "tris": 60,
-     "draws": 1,
-     "textureMB": 0,
-     "kB": 3,
-     "size": [
-      2.4,
-      1.2,
-      0.12
-     ]
-    },
-    {
-     "file": "/fps/br/models/yard-fence.lod2.glb",
-     "tris": 12,
-     "draws": 1,
-     "textureMB": 0,
-     "kB": 2,
-     "size": [
-      2.4,
-      1.2,
-      0.12
-     ]
-    }
-   ]
-  },
-  "yard-picket": {
-   "author": "PvPSpinArena",
-   "licence": "Original work (procedural)",
-   "class": "small",
-   "ring": "yard",
-   "scale": 1,
-   "title": "White picket fence (yard)",
-   "source": "art/blender/br/build_yard_fence.mjs",
-   "use": "front gardens in the towns (see-through, no collision, like the rail fence)",
-   "size": [
-    2.4,
-    1.2,
-    0.12
-   ],
-   "sourceTris": 204,
-   "lods": [
-    {
-     "file": "/fps/br/models/yard-picket.lod0.glb",
-     "tris": 204,
-     "draws": 1,
-     "textureMB": 0,
-     "kB": 5,
-     "size": [
-      2.4,
-      1.2,
-      0.12
-     ]
-    },
-    {
-     "file": "/fps/br/models/yard-picket.lod1.glb",
-     "tris": 60,
-     "draws": 1,
-     "textureMB": 0,
-     "kB": 3,
-     "size": [
-      2.4,
-      1.2,
-      0.12
-     ]
-    },
-    {
-     "file": "/fps/br/models/yard-picket.lod2.glb",
-     "tris": 12,
-     "draws": 1,
-     "textureMB": 0,
-     "kB": 2,
-     "size": [
-      2.4,
-      1.2,
-      0.12
-     ]
-    }
-   ]
-  },
   "yard-shelter": {
    "title": "The Prison",
    "author": "Veterock",
@@ -54864,6 +54756,1359 @@
       17.74,
       14.94,
       13.08
+     ]
+    }
+   ]
+  },
+  "furn-armchair": {
+   "title": "Soviet Furniture Pack (LowPoly)",
+   "author": "damir CGI",
+   "source": "https://sketchfab.com/3d-models/soviet-furniture-pack-lowpoly-6888ffe47ea4447ebffc6745a2a8296f",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an upholstered armchair (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.753302,
+   "sourceTris": 2752,
+   "size": [
+    0.65,
+    0.95,
+    0.66
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-armchair.lod0.glb",
+     "tris": 798,
+     "draws": 2,
+     "textureMB": 0.5,
+     "kB": 35,
+     "size": [
+      0.65,
+      0.95,
+      0.66
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-armchair.lod1.glb",
+     "tris": 298,
+     "draws": 2,
+     "textureMB": 0.12,
+     "kB": 16,
+     "size": [
+      0.65,
+      0.95,
+      0.66
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-armchair.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.65,
+      0.95,
+      0.66
+     ]
+    }
+   ]
+  },
+  "furn-bed": {
+   "title": "Old Bed",
+   "author": "donnichols",
+   "source": "https://sketchfab.com/3d-models/old-bed-210be84bcb5449f5a9f66a923c8ae307",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old iron-framed bed (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 1.139124,
+   "sourceTris": 4900,
+   "size": [
+    0.9,
+    0.78,
+    2
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-bed.lod0.glb",
+     "tris": 800,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 23,
+     "size": [
+      0.9,
+      0.78,
+      2
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-bed.lod1.glb",
+     "tris": 300,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.9,
+      0.78,
+      2
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-bed.lod2.glb",
+     "tris": 78,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.9,
+      0.78,
+      2
+     ]
+    }
+   ]
+  },
+  "furn-bookcase": {
+   "title": "Post-soviet furniture set with dithering",
+   "author": "mariakrasinska",
+   "source": "https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a tall wooden shelf (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.591721,
+   "sourceTris": 184,
+   "size": [
+    0.59,
+    1.9,
+    0.59
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-bookcase.lod0.glb",
+     "tris": 184,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 36,
+     "size": [
+      0.59,
+      1.9,
+      0.59
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-bookcase.lod1.glb",
+     "tris": 184,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 16,
+     "size": [
+      0.59,
+      1.9,
+      0.59
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-bookcase.lod2.glb",
+     "tris": 88,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.59,
+      1.9,
+      0.59
+     ]
+    }
+   ]
+  },
+  "furn-chair": {
+   "title": "Old wooden table and chair",
+   "author": "MaX3Dd",
+   "source": "https://sketchfab.com/3d-models/old-wooden-table-and-chair-da18a40480ec42d6920a2a828d10018c",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a worn wooden chair (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 1.159014,
+   "sourceTris": 1438,
+   "size": [
+    0.4,
+    0.9,
+    0.46
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-chair.lod0.glb",
+     "tris": 800,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 19,
+     "size": [
+      0.4,
+      0.9,
+      0.46
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-chair.lod1.glb",
+     "tris": 324,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 11,
+     "size": [
+      0.4,
+      0.9,
+      0.46
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-chair.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.4,
+      0.9,
+      0.46
+     ]
+    }
+   ]
+  },
+  "furn-couch": {
+   "title": "Post-soviet furniture set with dithering",
+   "author": "mariakrasinska",
+   "source": "https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a box-spring couch (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.792584,
+   "sourceTris": 540,
+   "size": [
+    2,
+    0.83,
+    0.87
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-couch.lod0.glb",
+     "tris": 540,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 19,
+     "size": [
+      2,
+      0.83,
+      0.87
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-couch.lod1.glb",
+     "tris": 300,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 9,
+     "size": [
+      2,
+      0.83,
+      0.87
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-couch.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2,
+      0.83,
+      0.87
+     ]
+    }
+   ]
+  },
+  "furn-cupboard": {
+   "title": "Post-soviet furniture set with dithering",
+   "author": "mariakrasinska",
+   "source": "https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a kitchen cupboard (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.596467,
+   "sourceTris": 102,
+   "size": [
+    0.63,
+    0.9,
+    0.52
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-cupboard.lod0.glb",
+     "tris": 102,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 17,
+     "size": [
+      0.63,
+      0.9,
+      0.52
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-cupboard.lod1.glb",
+     "tris": 102,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 8,
+     "size": [
+      0.63,
+      0.9,
+      0.52
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-cupboard.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.63,
+      0.9,
+      0.52
+     ]
+    }
+   ]
+  },
+  "furn-fridge": {
+   "title": "Post-soviet furniture set with dithering",
+   "author": "mariakrasinska",
+   "source": "https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old fridge (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.642392,
+   "sourceTris": 248,
+   "size": [
+    0.75,
+    1.5,
+    0.78
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-fridge.lod0.glb",
+     "tris": 248,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 21,
+     "size": [
+      0.75,
+      1.5,
+      0.78
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-fridge.lod1.glb",
+     "tris": 248,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 12,
+     "size": [
+      0.75,
+      1.5,
+      0.78
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-fridge.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.75,
+      1.5,
+      0.78
+     ]
+    }
+   ]
+  },
+  "furn-lockers": {
+   "title": "Old lockers (lowpoly)",
+   "author": "Zuckergelee",
+   "source": "https://sketchfab.com/3d-models/old-lockers-lowpoly-3bf8e7f262784b08a5362e93481be487",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a row of old steel lockers (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.910885,
+   "sourceTris": 802,
+   "size": [
+    1.45,
+    1.9,
+    0.77
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-lockers.lod0.glb",
+     "tris": 800,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 25,
+     "size": [
+      1.45,
+      1.9,
+      0.77
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-lockers.lod1.glb",
+     "tris": 304,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 13,
+     "size": [
+      1.45,
+      1.9,
+      0.77
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-lockers.lod2.glb",
+     "tris": 90,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.45,
+      1.9,
+      0.77
+     ]
+    }
+   ]
+  },
+  "furn-rack": {
+   "title": "Low Poly Metal Shelf - Game Ready",
+   "author": "Rashad Ibrahimli",
+   "source": "https://sketchfab.com/3d-models/low-poly-metal-shelf-game-ready-3d5b26f0f6b8498c92ebde021b0c117e",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): steel shelving (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.091883,
+   "sourceTris": 174,
+   "size": [
+    1.87,
+    1.9,
+    0.5
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-rack.lod0.glb",
+     "tris": 174,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 14,
+     "size": [
+      1.87,
+      1.9,
+      0.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-rack.lod1.glb",
+     "tris": 174,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 8,
+     "size": [
+      1.87,
+      1.9,
+      0.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-rack.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      1.87,
+      1.9,
+      0.5
+     ]
+    }
+   ]
+  },
+  "furn-sideboard": {
+   "title": "Soviet Furniture Pack (LowPoly)",
+   "author": "damir CGI",
+   "source": "https://sketchfab.com/3d-models/soviet-furniture-pack-lowpoly-6888ffe47ea4447ebffc6745a2a8296f",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a low sideboard (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.833646,
+   "sourceTris": 332,
+   "size": [
+    1.34,
+    1.3,
+    0.5
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-sideboard.lod0.glb",
+     "tris": 332,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 17,
+     "size": [
+      1.34,
+      1.3,
+      0.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-sideboard.lod1.glb",
+     "tris": 300,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 10,
+     "size": [
+      1.34,
+      1.3,
+      0.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-sideboard.lod2.glb",
+     "tris": 79,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      1.34,
+      1.3,
+      0.5
+     ]
+    }
+   ]
+  },
+  "furn-sofa": {
+   "title": "Old Sofa Low-poly",
+   "author": "MaX3Dd",
+   "source": "https://sketchfab.com/3d-models/old-sofa-low-poly-42b8abdd7711491eab79b7a468d9ff14",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old sofa (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 1.922398,
+   "sourceTris": 1258,
+   "size": [
+    1.9,
+    0.84,
+    0.8
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-sofa.lod0.glb",
+     "tris": 800,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 17,
+     "size": [
+      1.9,
+      0.84,
+      0.8
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-sofa.lod1.glb",
+     "tris": 329,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 12,
+     "size": [
+      1.9,
+      0.84,
+      0.8
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-sofa.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.9,
+      0.84,
+      0.8
+     ]
+    }
+   ]
+  },
+  "furn-stove": {
+   "title": "Post-soviet furniture set with dithering",
+   "author": "mariakrasinska",
+   "source": "https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old kitchen stove (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.584634,
+   "sourceTris": 202,
+   "size": [
+    0.65,
+    0.88,
+    0.58
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-stove.lod0.glb",
+     "tris": 202,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 12,
+     "size": [
+      0.65,
+      0.88,
+      0.58
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-stove.lod1.glb",
+     "tris": 202,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 7,
+     "size": [
+      0.65,
+      0.88,
+      0.58
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-stove.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.65,
+      0.88,
+      0.58
+     ]
+    }
+   ]
+  },
+  "furn-table": {
+   "title": "Old wooden table and chair",
+   "author": "MaX3Dd",
+   "source": "https://sketchfab.com/3d-models/old-wooden-table-and-chair-da18a40480ec42d6920a2a828d10018c",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a worn wooden kitchen table (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 1.400771,
+   "sourceTris": 1276,
+   "size": [
+    1.68,
+    0.76,
+    0.99
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-table.lod0.glb",
+     "tris": 799,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 18,
+     "size": [
+      1.68,
+      0.76,
+      0.99
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-table.lod1.glb",
+     "tris": 299,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 10,
+     "size": [
+      1.68,
+      0.76,
+      0.99
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-table.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.68,
+      0.76,
+      0.99
+     ]
+    }
+   ]
+  },
+  "furn-wardrobe": {
+   "title": "Post-soviet furniture set with dithering",
+   "author": "mariakrasinska",
+   "source": "https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "furniture",
+   "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a sideboard and wardrobe, glass-fronted (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+   "scale": 0.611932,
+   "sourceTris": 164,
+   "size": [
+    1.33,
+    1.9,
+    0.76
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/furn-wardrobe.lod0.glb",
+     "tris": 164,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 16,
+     "size": [
+      1.33,
+      1.9,
+      0.76
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-wardrobe.lod1.glb",
+     "tris": 164,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 8,
+     "size": [
+      1.33,
+      1.9,
+      0.76
+     ]
+    },
+    {
+     "file": "/fps/br/models/furn-wardrobe.lod2.glb",
+     "tris": 80,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.33,
+      1.9,
+      0.76
+     ]
+    }
+   ]
+  },
+  "lot-bars": {
+   "title": "Bar Fence",
+   "author": "paethon",
+   "source": "https://sketchfab.com/3d-models/bar-fence-a5863714fcbe4343842d76c2bba21f62",
+   "licence": "CC BY 4.0",
+   "class": "small",
+   "ring": "yard",
+   "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a house lot's fence of steel bars between posts (the suburbs, the coast); 1.05 m, under the 1.16 m a jump reaches (movement.ts AIR_STEP): jumped as any low wall. See-through: its box stops bodies, not shots or sight (static-world.ts seeThrough)",
+   "scale": 1,
+   "sourceTris": 640,
+   "size": [
+    2.4,
+    1.05,
+    0.1
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-bars.lod0.glb",
+     "tris": 600,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 16,
+     "size": [
+      2.4,
+      1.05,
+      0.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-bars.lod1.glb",
+     "tris": 210,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 8,
+     "size": [
+      2.4,
+      1.05,
+      0.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-bars.lod2.glb",
+     "tris": 62,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      2.4,
+      1.05,
+      0.1
+     ]
+    }
+   ]
+  },
+  "lot-pickets-broken": {
+   "title": "Fence Broken [Low-Poly]",
+   "author": "HanSoloSnipe",
+   "source": "https://sketchfab.com/3d-models/fence-broken-low-poly-0a1335a9e9fe400bbcc1c7e4fb2a1ce6",
+   "licence": "CC BY 4.0",
+   "class": "small",
+   "ring": "yard",
+   "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a broken picket fence, boards leaning and gone (old lots); 1.05 m, under the 1.16 m a jump reaches (movement.ts AIR_STEP): jumped as any low wall. See-through: its box stops bodies, not shots or sight (static-world.ts seeThrough)",
+   "scale": 0.008007,
+   "sourceTris": 540,
+   "size": [
+    2.4,
+    1.05,
+    0.12
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-pickets-broken.lod0.glb",
+     "tris": 540,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 12,
+     "size": [
+      2.4,
+      1.05,
+      0.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-pickets-broken.lod1.glb",
+     "tris": 220,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      1.05,
+      0.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-pickets-broken.lod2.glb",
+     "tris": 64,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      2.4,
+      1.05,
+      0.12
+     ]
+    }
+   ]
+  },
+  "lot-planks": {
+   "title": "Privacy Fence Pack (with damaged sections)",
+   "author": "TampaJoey",
+   "source": "https://sketchfab.com/3d-models/privacy-fence-pack-with-damaged-sections-672f1db750594c7dba905805b203fc75",
+   "licence": "CC BY 4.0",
+   "class": "small",
+   "ring": "yard",
+   "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a house lot's board fence, close-boarded (the privacy fence's download cut to a lot section); 1.05 m: under the 1.16 m a jump reaches (movement.ts AIR_STEP), so it is jumped as any low wall; opaque, so its one box hides only what it hides",
+   "scale": 1,
+   "sourceTris": 512,
+   "derivedFrom": "privacy-fence",
+   "size": [
+    2.4,
+    1.05,
+    0.07
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-planks.lod0.glb",
+     "tris": 512,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 27,
+     "size": [
+      2.4,
+      1.05,
+      0.07
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-planks.lod1.glb",
+     "tris": 512,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 18,
+     "size": [
+      2.4,
+      1.05,
+      0.07
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-planks.lod2.glb",
+     "tris": 150,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      1.03,
+      0.07
+     ]
+    }
+   ]
+  },
+  "lot-planks-broken": {
+   "title": "Privacy Fence Pack (with damaged sections)",
+   "author": "TampaJoey",
+   "source": "https://sketchfab.com/3d-models/privacy-fence-pack-with-damaged-sections-672f1db750594c7dba905805b203fc75",
+   "licence": "CC BY 4.0",
+   "class": "small",
+   "ring": "yard",
+   "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a broken board fence section, boards gone: its hole a way through (voxel collision); 1.05 m: under the 1.16 m a jump reaches (movement.ts AIR_STEP), so it is jumped as any low wall; opaque, so its one box hides only what it hides",
+   "scale": 1,
+   "sourceTris": 988,
+   "derivedFrom": "privacy-fence-broken",
+   "size": [
+    2.4,
+    1.05,
+    0.06
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-planks-broken.lod0.glb",
+     "tris": 988,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 35,
+     "size": [
+      2.4,
+      1.05,
+      0.06
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-planks-broken.lod1.glb",
+     "tris": 524,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      2.4,
+      1.05,
+      0.06
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-planks-broken.lod2.glb",
+     "tris": 150,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      1.05,
+      0.06
+     ]
+    }
+   ]
+  },
+  "lot-rail": {
+   "title": "Woodfence",
+   "author": "pasquill",
+   "source": "https://sketchfab.com/3d-models/woodfence-35bccb49e5c748008749c6c4300959b0",
+   "licence": "CC BY 4.0",
+   "class": "small",
+   "ring": "yard",
+   "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a house lot's rail fence of rough-sawn timber (Riverwood, Crossroads); 1.05 m, under the 1.16 m a jump reaches (movement.ts AIR_STEP): jumped as any low wall. See-through: its box stops bodies, not shots or sight (static-world.ts seeThrough)",
+   "scale": 0.003309,
+   "sourceTris": 36,
+   "size": [
+    2.4,
+    1.05,
+    0.17
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-rail.lod0.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 9,
+     "size": [
+      2.4,
+      1.05,
+      0.17
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-rail.lod1.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 5,
+     "size": [
+      2.4,
+      1.05,
+      0.17
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-rail.lod2.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      2.4,
+      1.05,
+      0.17
+     ]
+    }
+   ]
+  },
+  "lot-wall-broken": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "class": "small",
+   "ring": "yard",
+   "scale": 1,
+   "title": "Broken concrete garden wall (lot)",
+   "source": "art/blender/br/build_lot_walls.mjs",
+   "use": "World polish (2026-11-29): a house lot's concrete wall, its top knocked down in the middle (cover, jumped over; the low part stepped over)",
+   "size": [
+    2.4,
+    0.9,
+    0.3
+   ],
+   "sourceTris": 108,
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-wall-broken.lod0.glb",
+     "tris": 108,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-broken.lod1.glb",
+     "tris": 108,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-broken.lod2.glb",
+     "tris": 48,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    }
+   ]
+  },
+  "lot-wall-concrete": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "class": "small",
+   "ring": "yard",
+   "scale": 1,
+   "title": "Concrete garden wall with a pillar (lot)",
+   "source": "art/blender/br/build_lot_walls.mjs",
+   "use": "World polish (2026-11-29): a house lot's grey concrete wall, a pillar at one end, 0.9 m (cover, jumped over)",
+   "size": [
+    2.4,
+    1.05,
+    0.4
+   ],
+   "sourceTris": 48,
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-wall-concrete.lod0.glb",
+     "tris": 48,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      1.05,
+      0.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-concrete.lod1.glb",
+     "tris": 48,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      1.05,
+      0.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-concrete.lod2.glb",
+     "tris": 24,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      2.4,
+      1.05,
+      0.4
+     ]
+    }
+   ]
+  },
+  "lot-wall-sand": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "class": "small",
+   "ring": "yard",
+   "scale": 1,
+   "title": "Rendered garden wall, sand (lot)",
+   "source": "art/blender/br/build_lot_walls.mjs",
+   "use": "World polish (2026-11-29): a house lot's low garden wall, 0.9 m (cover, jumped over)",
+   "size": [
+    2.4,
+    0.9,
+    0.3
+   ],
+   "sourceTris": 36,
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-wall-sand.lod0.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-sand.lod1.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-sand.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    }
+   ]
+  },
+  "lot-wall-stone": {
+   "title": "Stone wall",
+   "author": "Stefan William Rudebjer",
+   "source": "https://sketchfab.com/3d-models/stone-wall-0788f8b362a6463fa08ad75273c530ea",
+   "licence": "CC BY 4.0",
+   "class": "small",
+   "ring": "yard",
+   "use": "World polish (2026-11-29): a low dry stone garden wall, the field walls' stone (stone-wall) cut to a lot section: 2.4 m by 0.9 m (cover, jumped over as any low wall)",
+   "scale": 0.014216,
+   "sourceTris": 238,
+   "derivedFrom": "stone-wall",
+   "size": [
+    2.4,
+    0.9,
+    0.28
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-wall-stone.lod0.glb",
+     "tris": 238,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 14,
+     "size": [
+      2.4,
+      0.9,
+      0.28
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-stone.lod1.glb",
+     "tris": 210,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 9,
+     "size": [
+      2.4,
+      0.9,
+      0.28
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-stone.lod2.glb",
+     "tris": 60,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      2.4,
+      0.9,
+      0.27
+     ]
+    }
+   ]
+  },
+  "lot-wall-terra": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "class": "small",
+   "ring": "yard",
+   "scale": 1,
+   "title": "Rendered garden wall, terracotta (lot)",
+   "source": "art/blender/br/build_lot_walls.mjs",
+   "use": "World polish (2026-11-29): a house lot's low garden wall, 0.9 m (cover, jumped over)",
+   "size": [
+    2.4,
+    0.9,
+    0.3
+   ],
+   "sourceTris": 36,
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-wall-terra.lod0.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-terra.lod1.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-terra.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    }
+   ]
+  },
+  "lot-wall-white": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "class": "small",
+   "ring": "yard",
+   "scale": 1,
+   "title": "Rendered garden wall, white (lot)",
+   "source": "art/blender/br/build_lot_walls.mjs",
+   "use": "World polish (2026-11-29): a house lot's low garden wall, 0.9 m (cover, jumped over)",
+   "size": [
+    2.4,
+    0.9,
+    0.3
+   ],
+   "sourceTris": 36,
+   "lods": [
+    {
+     "file": "/fps/br/models/lot-wall-white.lod0.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-white.lod1.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.9,
+      0.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/lot-wall-white.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      2.4,
+      0.9,
+      0.3
      ]
     }
    ]

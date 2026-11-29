@@ -47,7 +47,7 @@ for (const id of TOWNS) {
     buildings: buildings.reduce((s, [, n]) => s + n, 0),
     byBuilding: Object.fromEntries(buildings),
     lootNear: near.length,
-    fences: mine.filter((l) => l.model === "yard-fence" || l.model === "yard-picket").length,
+    fences: mine.filter((l) => /^lot-(wall-|planks|bars|rail|pickets)/.test(l.model)).length,
   };
 }
 report.totalLoot = loot.length;

@@ -101,6 +101,8 @@ describe("Project Island static world", () => {
       // So does the Old Dam's spillway section: its foot is under the valley floor, its crest on
       // the wall's (checked below).
       if (p.model === DAM.spillway.model) continue;
+      // Furniture stands on its building's floors, not the ground (br-furnish.test.ts).
+      if (p.model.startsWith("furn-")) continue;
       const poi = meta.pois.find((q) => q.id === p.poi) ?? { padHeight: undefined };
       const [x0, z0, x1, z1] = CANOPY.has(p.model)
         ? [p.x - 1, p.z - 1, p.x + 1, p.z + 1]

@@ -23,6 +23,9 @@
  * water and gets out onto steps (drop.ts); 21: the four first towns rebuilt with 48
  * multi-storey houses (world towns-v4), predicted by the client; 22 (2026-11-28): the longer
  * match (nine zone phases, a 30 % wider first circle, 35 min from take-off), 12 % more ground
- * loot (upper floors, roof tops, the roadside buildings) and no parked vehicle under a roof.
+ * loot (upper floors, roof tops, the roadside buildings) and no parked vehicle under a roof;
+ * 23 (2026-11-29): the world polish (world polish-v1): the house lots' fences and garden walls
+ * collide, rails, bars and broken pickets stop bodies but not shots or sight, and the houses'
+ * rooms are furnished, all predicted by the client.
  */
-export const BR_RULESET_VERSION = 22;
+export const BR_RULESET_VERSION = 23;

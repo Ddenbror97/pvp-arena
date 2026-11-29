@@ -577,6 +577,34 @@ function roomPoint(
   return true;
 }
 
+/**
+ * Where loot can lie in a model, model space (its rooms' and its roofs' spots, as a placement of
+ * it gets them): furnish.ts keeps furniture clear of them.
+ */
+export function modelLootSpots(collision: CollisionData, model: string) {
+  const info = MODEL_CLASS[model];
+  if (!info) return [];
+  const rooms = modelSpots(
+    collision,
+    model,
+    info.mode,
+    LOOT.spacing,
+    info.max,
+    LOOT.upperPerStorey,
+  );
+  const roofs =
+    info.mode === "indoor"
+      ? modelSpots(
+          collision,
+          model,
+          "roof",
+          LOOT.spacing,
+          LOOT.roofSpots + Math.floor(info.max / LOOT.roofPer),
+        )
+      : [];
+  return [...rooms, ...roofs];
+}
+
 function placementSpots(
   p: Placement,
   info: (typeof MODEL_CLASS)[string],

@@ -2840,22 +2840,6 @@
       "use": "broken privacy fence section (a way through)"
     },
     {
-      "id": "yard-fence",
-      "procedural": "art/blender/br/build_yard_fence.mjs",
-      "class": "small",
-      "ring": "yard",
-      "collision": "boxes",
-      "use": "house-lot board fences in the towns (see-through, no collision, like the rail fence)"
-    },
-    {
-      "id": "yard-picket",
-      "procedural": "art/blender/br/build_yard_fence.mjs",
-      "class": "small",
-      "ring": "yard",
-      "collision": "boxes",
-      "use": "house-lot picket fences in the towns (see-through, no collision, like the rail fence)"
-    },
-    {
       "id": "gantry-crane",
       "key": "sf:de8c4164d41742b395f78c20231d18b8",
       "class": "hero",
@@ -11747,6 +11731,408 @@
       "ring": "dwelling",
       "collision": "boxes",
       "use": "Riverwood: a three-storey timber lodge, stone below and dark board-and-batten above, a steep shingle gable with a dormer, a deck on posts round the first floor, and a side wing's railed roof deck (modelled in Blender, 2026-11-27)"
+    },
+    {
+      "id": "lot-wall-stone",
+      "procedural": "art/blender/br/derive_model.mjs",
+      "derive": {
+        "from": "stone-wall",
+        "scale": [
+          1.039,
+          0.818,
+          1
+        ]
+      },
+      "class": "small",
+      "collision": "solid",
+      "ring": "yard",
+      "use": "World polish (2026-11-29): a low dry stone garden wall, the field walls' stone (stone-wall) cut to a lot section: 2.4 m by 0.9 m (cover, jumped over as any low wall)"
+    },
+    {
+      "id": "lot-planks",
+      "procedural": "art/blender/br/derive_model.mjs",
+      "derive": {
+        "from": "privacy-fence",
+        "scale": [
+          0.8824,
+          0.5072,
+          1
+        ]
+      },
+      "class": "small",
+      "collision": "solid",
+      "ring": "yard",
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a house lot's board fence, close-boarded (the privacy fence's download cut to a lot section); 1.05 m: under the 1.16 m a jump reaches (movement.ts AIR_STEP), so it is jumped as any low wall; opaque, so its one box hides only what it hides"
+    },
+    {
+      "id": "lot-planks-broken",
+      "procedural": "art/blender/br/derive_model.mjs",
+      "derive": {
+        "from": "privacy-fence-broken",
+        "scale": [
+          0.8824,
+          0.5048,
+          1
+        ]
+      },
+      "class": "small",
+      "collision": "voxel",
+      "ring": "yard",
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a broken board fence section, boards gone: its hole a way through (voxel collision); 1.05 m: under the 1.16 m a jump reaches (movement.ts AIR_STEP), so it is jumped as any low wall; opaque, so its one box hides only what it hides"
+    },
+    {
+      "id": "lot-bars",
+      "key": "sf:a5863714fcbe4343842d76c2bba21f62",
+      "class": "small",
+      "texture": 256,
+      "stretch": [
+        1.2,
+        0.635,
+        1
+      ],
+      "fit": {
+        "max": 2.4
+      },
+      "collision": "seeThrough",
+      "ring": "yard",
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a house lot's fence of steel bars between posts (the suburbs, the coast); 1.05 m, under the 1.16 m a jump reaches (movement.ts AIR_STEP): jumped as any low wall. See-through: its box stops bodies, not shots or sight (static-world.ts seeThrough)"
+    },
+    {
+      "id": "lot-rail",
+      "key": "sf:35bccb49e5c748008749c6c4300959b0",
+      "piece": "fence5",
+      "class": "small",
+      "texture": 256,
+      "stretch": [
+        1,
+        0.651,
+        1
+      ],
+      "fit": {
+        "max": 2.4
+      },
+      "collision": "seeThrough",
+      "ring": "yard",
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a house lot's rail fence of rough-sawn timber (Riverwood, Crossroads); 1.05 m, under the 1.16 m a jump reaches (movement.ts AIR_STEP): jumped as any low wall. See-through: its box stops bodies, not shots or sight (static-world.ts seeThrough)"
+    },
+    {
+      "id": "lot-pickets-broken",
+      "key": "sf:0a1335a9e9fe400bbcc1c7e4fb2a1ce6",
+      "class": "small",
+      "texture": 256,
+      "stretch": [
+        1,
+        0.712,
+        1
+      ],
+      "fit": {
+        "max": 2.4
+      },
+      "collision": "seeThrough",
+      "ring": "yard",
+      "colour": [
+        0.42,
+        0.36,
+        0.29
+      ],
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a broken picket fence, boards leaning and gone (old lots); 1.05 m, under the 1.16 m a jump reaches (movement.ts AIR_STEP): jumped as any low wall. See-through: its box stops bodies, not shots or sight (static-world.ts seeThrough)"
+    },
+    {
+      "id": "lot-wall-white",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, white (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "lot-wall-sand",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, sand (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "lot-wall-terra",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, terracotta (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "lot-wall-concrete",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, grey concrete with a pillar (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "lot-wall-broken",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, broken concrete (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "furn-table",
+      "key": "sf:da18a40480ec42d6920a2a828d10018c",
+      "piece": "old_table",
+      "class": "prop",
+      "fit": {
+        "y": 0.76
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a worn wooden kitchen table (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-chair",
+      "key": "sf:da18a40480ec42d6920a2a828d10018c",
+      "piece": "chair",
+      "class": "prop",
+      "fit": {
+        "y": 0.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a worn wooden chair (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-bed",
+      "key": "sf:210be84bcb5449f5a9f66a923c8ae307",
+      "class": "prop",
+      "fit": {
+        "max": 2.0
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old iron-framed bed (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-sofa",
+      "key": "sf:42b8abdd7711491eab79b7a468d9ff14",
+      "piece": "sofa_01",
+      "class": "prop",
+      "fit": {
+        "max": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old sofa (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-wardrobe",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "closet",
+      "class": "prop",
+      "fit": {
+        "y": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a sideboard and wardrobe, glass-fronted (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+      "exclude": [
+        "closet_glass_0"
+      ]
+    },
+    {
+      "id": "furn-fridge",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "fridge",
+      "class": "prop",
+      "fit": {
+        "y": 1.5
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old fridge (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-stove",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "oven",
+      "class": "prop",
+      "fit": {
+        "y": 0.88
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old kitchen stove (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-cupboard",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "kitchen shelf",
+      "class": "prop",
+      "fit": {
+        "y": 0.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a kitchen cupboard (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-bookcase",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "shelf",
+      "class": "prop",
+      "fit": {
+        "y": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a tall wooden shelf (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-couch",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": [
+        "sofa frame",
+        "sofa pillow"
+      ],
+      "class": "prop",
+      "fit": {
+        "max": 2.0
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a box-spring couch (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-sideboard",
+      "key": "sf:6888ffe47ea4447ebffc6745a2a8296f",
+      "piece": "Cube.005_5",
+      "class": "prop",
+      "fit": {
+        "y": 1.3
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a low sideboard (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-armchair",
+      "key": "sf:6888ffe47ea4447ebffc6745a2a8296f",
+      "piece": "Cube.003_0",
+      "class": "prop",
+      "fit": {
+        "y": 0.95
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an upholstered armchair (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-lockers",
+      "key": "sf:3bf8e7f262784b08a5362e93481be487",
+      "class": "prop",
+      "fit": {
+        "y": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a row of old steel lockers (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-rack",
+      "key": "sf:3d5b26f0f6b8498c92ebde021b0c117e",
+      "class": "prop",
+      "fit": {
+        "y": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): steel shelving (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+      "gain": 2.3,
+      "yaw": -90
     }
   ],
   "skipped": [

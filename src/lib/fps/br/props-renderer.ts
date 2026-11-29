@@ -3,7 +3,7 @@ import { dropDuplicateFaces } from "./duplicate-faces";
 import { buildBatches } from "./props-batch";
 import { sharpenMaterials, worldAnisotropy, worldTextureScale } from "./texture-quality";
 import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
-import { ORIGIN, weathers, type BuildingWeather } from "./building-weather";
+import { ORIGIN, repaints, weathers, type BuildingWeather } from "./building-weather";
 import {
   applyFloorFinish,
   applyInteriorStyle,
@@ -666,8 +666,11 @@ export function createProps(
       ) {
         weather.place(mesh.geometry, mesh.matrixWorld);
         // (The far LOD the paint alone: its wear would be under a pixel.)
+        // (A garden wall's sections are a dozen triangles: worn at every LOD, so no step
+        // where the wear would end.)
         weather.apply(mesh.material as THREE.MeshStandardMaterial, {
-          wear: level < state.lods.length - 1,
+          wear: level < state.lods.length - 1 || !repaints(state.id),
+          own: repaints(state.id),
         });
       }
       mesh.geometry.computeBoundingBox();

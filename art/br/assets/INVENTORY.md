@@ -1,21 +1,22 @@
 # Project Island asset inventory
 
-Generated 2026-11-27T18:01:01-03:00 by `art/br/assets/inventory.py` (tool v3). Rerun: `python3 -I art/br/assets/inventory.py --out art/br/assets` (incremental; cached by zip sha256).
+Generated 2026-11-29T01:17:13-03:00 by `art/br/assets/inventory.py` (tool v3). Rerun: `python3 -I art/br/assets/inventory.py --out art/br/assets` (incremental; cached by zip sha256).
 
 ## Summary
 
 | | |
 |---|--:|
-| Zip files scanned (present now) | 12 |
-| Unique assets | 1050 |
-| Licence OK / REVIEW / REJECT | 1003 / 34 / 13 |
-| Assets with duplicate zips | 84 (94 extra files) |
-| Over budget (tris, per-piece, texture px or draws) | 553 |
+| Zip files scanned (present now) | 32 |
+| Unique assets | 1068 |
+| Licence OK / REVIEW / REJECT | 1020 / 35 / 13 |
+| Assets with duplicate zips | 85 (95 extra files) |
+| Over budget (tris, per-piece, texture px or draws) | 558 |
 | Needs conversion (no glTF) | 8 |
 | Unparseable zips | 10 |
 | On the asset list: arrived / not yet | 0 / 0 (list has 0 items) |
-| Not on the asset list | 1050 |
-| Assets first seen in batch 2026-11-27 (today) | 12 |
+| Not on the asset list | 1068 |
+| Assets first seen in batch 2026-11-29 (today) | 18 |
+| Assets first seen in batch 2026-11-27 | 12 |
 | Assets first seen in batch 2026-11-23 | 6 |
 | Assets first seen in batch 2026-11-18 | 7 |
 | Assets first seen in batch 2026-11-17 | 221 |
@@ -27,9 +28,9 @@ Generated 2026-11-27T18:01:01-03:00 by `art/br/assets/inventory.py` (tool v3). R
 | Assets first seen in batch 2026-11-11 | 72 |
 | Assets first seen in batch 2026-11-10 | 31 |
 | Assets first seen in batch 2026-11-09 | 56 |
-| Assets first seen in batch 2026-11-08 | 119 |
+| Assets first seen in batch 2026-11-08 | 120 |
 | Assets first seen in batch 2026-11-04 | 56 |
-| Assets first seen in batch 2026-11-03 | 140 |
+| Assets first seen in batch 2026-11-03 | 139 |
 | Assets first seen in batch 2026-11-02 | 47 |
 | Assets first seen in batch 2026-11-01 | 6 |
 
@@ -172,6 +173,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Banana Tree | Duznot | OK | tree | 31.4k (3 pcs, max 30.5k) | 3 | 2048 | 64 | 13.8×12.9×14.1 | PIECE>10k (3.0x), TEXMB 64 | decimate each tree to ≤10k + impostor/billboard LOD; instance (InstancedMesh); downscale textures to 1K | 11-17 |
 | BANYAN TREE ⧉ | Jimmy Gunawan | OK | tree | 50.0k | 1 | 4096 | 255 | 1.57×1.29×1.37 | PIECE>10k (5.0x), TEX 4096px, TEXMB 255 | decimate each tree to ≤10k + impostor/billboard LOD; instance (InstancedMesh); downscale textures to 1K | 11-17 |
 | Banyan Tree 001 | lawrencetrigg1989 | OK | tree | 3.2k (31 pcs, max 200) | 31 | 2048 | 28 | 6.12e+03×1.05e+03×6.12e+03 | DRAWS 31, SCALE? 1.05e+03 m, TEXMB 28 | atlas materials (31 draws to ≤12); check scale (largest side 1.05e+03 m; x0.01 would give 10.5 m); instance (InstancedMesh); downscale textures to 1K | 11-17 |
+| Bar Fence | paethon | OK | prop | 640 | 2 | 2048 | 64 | 2×1.65×0.097 | TEXMB 64 | downscale textures to 1K | 11-29 |
 | Bar Stool | CommonSpence | OK | prop | 396 | 1 | 512 | 3 | 20.8×32.7×20.8 | - | use as-is | 11-13 |
 | Barbed Wire V2 | daftvid | OK | prop | 39.1k | 12 | 1024 | 11 | 789×462×510 | TRIS>15k (2.6x), SCALE? 789 m | decimate to 15k; check scale (largest side 789 m; x0.01 would give 7.89 m) | 11-14 |
 | Barn with mini-shop (old age) | Dorin.Stoica | OK | building | 10.5k | 8 | 2048 | 72 | 18.8×11.2×18.8 | - | use as-is | 11-03 |
@@ -213,6 +215,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Brick Substation | CommonSpence | OK | building | 2.5k | 1 | 4096 | 255 | 7.11×6.16×10.5 | TEX 4096px, TEXMB 255 | downscale textures to 2K | 11-08 |
 | Broadcast tower (Game ready) | PT34 | OK | building | 13.8k | 2 | 2048 | 128 | 324×1.66e+03×328 | SCALE? 1.66e+03 m, TEXMB 128 | check scale (largest side 1.66e+03 m; x0.01 would give 16.6 m); downscale textures to 2K | 11-03 |
 | Broadleaf plants pack (gameready, LODs) | LOLIPOP | OK | kit | 2.9k (7 pcs, max 641) | 22 | 2048 | 45 | 12×6×14 | - | use as-is | 11-27 |
+| Broken Wall – Game Asset | AspectStudios | OK | prop | 358 | 2 | 4096 | 128 | 0.595×8×8 | TEX 4096px, TEXMB 128 | downscale textures to 1K | 11-29 |
 | Brooklyn Street Row Buildings Low Poly | B0rn2D13 | OK | tree | 6.2k (415 pcs, max 666) | 415 | 2048 | 43 | 20.3×15.4×66.1 | DRAWS 415, TEXMB 43 | atlas materials (415 draws to ≤12); instance (InstancedMesh); downscale textures to 1K | 11-03 |
 | BTR-80 | 42manako | OK | prop | 42.7k | 4 | 1024 | 16 | 43.5×22.7×16.3 | TRIS>15k (2.8x), SCALE? 43.5 m | decimate to 15k; check scale (largest side 43.5 m; x0.01 would give 0.435 m) | 11-08 |
 | Building Hallway | jimbogies | OK | building | 31.0k | 11 | 4096 | 936 | 917×119×234 | SCALE? 917 m, TEX 4096px, TEXMB 936 | check scale (largest side 917 m; x0.01 would give 9.17 m); downscale textures to 2K | 11-14 |
@@ -274,7 +277,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Coiled Rope 2 | TepidGames | OK | prop | 20.0k | 1 | - | 0 | 25.2×7.22×23.9 | TRIS>15k (1.3x) | decimate to 15k | 11-17 |
 | Column Torch | Mavriarch | OK | prop | 8.4k | 2 | 4096 | 277 | 117×246×135 | SCALE? 246 m, TEX 4096px, TEXMB 277 | check scale (largest side 246 m; x0.01 would give 2.46 m); downscale textures to 1K | 11-17 |
 | Commercial Fridge | Sean Thomas | OK | prop | 2.9k | 26 | 4096 | 660 | 0.854×2.18×0.944 | DRAWS 26, TEX 4096px, TEXMB 660 | atlas materials (26 draws to ≤12); downscale textures to 1K | 11-14 |
-| Concrete Barrier / Drum Barrel / Fences ⧉ | Myjato | OK | kit | 13.2k (66 pcs, max 1.2k) | 88 | 4096 | 310 | 0.075×0.02×0.026 | MATS 70, SCALE? 0.007 m, TEX 4096px, TEXMB 310 | atlas materials across kit (70 materials); check scale (largest side 0.007 m; x100 would give 0.7 m); downscale textures to 1K | 11-03 |
+| Concrete Barrier / Drum Barrel / Fences ⧉ | Myjato | OK | kit | 13.2k (66 pcs, max 1.2k) | 88 | 4096 | 310 | 0.075×0.02×0.026 | MATS 70, SCALE? 0.007 m, TEX 4096px, TEXMB 310 | atlas materials across kit (70 materials); check scale (largest side 0.007 m; x100 would give 0.7 m); downscale textures to 1K | 11-08 |
 | Concrete Barriers | Arsen Ismailov | OK | kit | 5.5k (21 pcs, max 1.8k) | 21 | 2048 | 447 | 0.5×1.75×10.2 | TEXMB 447 | downscale textures to 1K | 11-02 |
 | Concrete Fountain | Kless Gyzen | OK | prop | 15.2k | 2 | 1024 | 21 | 1.07×1.33×1.07 | TRIS>15k (1.0x) | decimate to 15k | 11-11 |
 | Concrete Girder Beam Bridges/Tunnels \[Free\] | Jotrain | OK | building-kit | 890 (14 pcs, max 164) | 14 | 2048 | 165 | 76.9×38×283 | SPEC-GLOSS, TEXMB 165 | convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension); downscale textures to 2K | 11-03 |
@@ -302,6 +305,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Dam Megastructure | jstino | OK | building | 8.1k | 13 | - | 0 | 1.07e+03×624×1.28e+03 | DRAWS 13, SCALE? 1.28e+03 m | atlas materials (13 draws to ≤12); check scale (largest side 1.28e+03 m; x0.01 would give 12.8 m) | 11-14 |
 | Dam on the river | FPSunreal | OK | building | 4.7k | 13 | 4096 | 255 | 82.7×20.4×164 | DRAWS 13, TEX 4096px, TEXMB 255 | atlas materials (13 draws to ≤12); downscale textures to 2K | 11-14 |
 | damaged concrete floor 2k |  | REVIEW: no licence file; looks like a Poly Haven texture set (CC0 at polyhaven.com) - confirm source | texture-set | - | 1 | 2048 | 64 | 4.51×4.51×4.51 | LIC-REVIEW | material/texture set: use the maps only (ignore the preview mesh) | 11-10 |
+| Damaged Concrete Wall Element | cruftcam | OK | prop | 8 | 1 | 1024 | 16 | 5×3×0.4 | SPEC-GLOSS | convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension) | 11-29 |
 | Damaged Metal Cafeteria Tables | RBG\_illustrations | OK | prop | 912 | 4 | 2048 | 64 | 614×148×156 | SCALE? 614 m, TEXMB 64 | check scale (largest side 614 m; x0.01 would give 6.14 m); downscale textures to 1K | 11-14 |
 | Day3\_kayak | Muru | OK | prop | 824 | 10 | 1024 | 16 | 2.21×1.02×4.92 | - | use as-is | 11-17 |
 | Dead Tree Trunk | ngooiwong | OK | tree | 23.4k | 1 | 2048 | 64 | 1.97×4.57×1.7 | PIECE>10k (2.3x), TEXMB 64 | decimate each tree to ≤10k + impostor/billboard LOD; instance (InstancedMesh); downscale textures to 1K | 11-17 |
@@ -336,7 +340,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Dump Truck | ElectroNick | OK | vehicle | 34.3k | 6 | 1024 | 20 | 2.17×2.3×5.82 | - | use as-is | 11-03 |
 | Dungeon wall torch | UriZX | OK | prop | 4.5k | 1 | 1024 | 27 | 0.65×1.44×0.796 | TEXMB 27 | downscale textures to 1K | 11-17 |
 | Duplex | SrMonteiro | OK | building | 7.9k | 3 | 4096 | 85 | 8.77×5.53×6.92 | TEX 4096px | downscale textures to 2K | 11-03 |
-| Electrical box - FREE | Mathieu Godard | OK | prop | 1.5k | 1 | 4096 | 255 | 2×1.62×0.507 | TEX 4096px, TEXMB 255 | downscale textures to 1K | 11-02 |
+| Electrical box - FREE ⧉ | Mathieu Godard | OK | prop | 1.5k | 1 | 4096 | 255 | 2×1.62×0.507 | TEX 4096px, TEXMB 255 | downscale textures to 1K | 11-02 |
 | Electrical Boxes | Outlier Spa | OK | prop | 2.4k | 34 | 2048 | 64 | 0.15×2.16×2.1 | DRAWS 34, TEXMB 64 | atlas materials (34 draws to ≤12); downscale textures to 1K | 11-14 |
 | Electrical Breaker Panel Box – LP model | Nikoleta.Zhecheva | OK | prop | 4.7k | 3 | 4096 | 681 | 0.792×1.23×0.453 | TEX 4096px, TEXMB 681 | downscale textures to 1K | 11-13 |
 | Electrical cabinet | pinokio21 | OK | prop | 124 | 1 | 4096 | 170 | 45×61.5×16.5 | SCALE? 61.5 m, SPEC-GLOSS, TEX 4096px, TEXMB 170 | check scale (largest side 61.5 m; x0.01 would give 0.615 m); convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension); downscale textures to 1K | 11-13 |
@@ -355,6 +359,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Fallen Tree | SmallpolyArt | OK | tree | 20.0k | 1 | 8192 | 340 | 34.6×17×37.4 | PIECE>10k (2.0x), TEX 8192px, TEXMB 340 | decimate each tree to ≤10k + impostor/billboard LOD; instance (InstancedMesh); downscale textures to 1K | 11-08 |
 | Family House | tomislav.bacic | OK | building | 111.8k | 414 | - | 0 | 88×24.5×74.8 | TRIS>60k (1.9x), DRAWS 414 | decimate to 60k; atlas materials (414 draws to ≤12) | 11-11 |
 | Farmland v3 (LowPoly) | MrRiskris | OK | prop | 3.5k | 10 | - | 0 | 12.1×6.18×12.7 | - | use as-is | 11-04 |
+| Fence Broken \[Low-Poly\] | HanSoloSnipe | OK | prop | 540 | 1 | - | 0 | 300×184×14.4 | SCALE? 300 m | check scale (largest side 300 m; x0.01 would give 3 m) | 11-29 |
 | Fence pack - (low poly, game ready) ⧉ | TampaJoey | OK | kit | 13.4k (8 pcs, max 4.0k) | 112 | 1024 | 16 | 15.2×1.33×5.96 | - | use as-is | 11-03 |
 | fern grass 01 | POLYSCAN | OK | prop | 14.4k | 1 | 1024 | 11 | 15.3×3.36×15 | - | use as-is | 11-17 |
 | Ferns Grass | RaffiBintang3D | OK | prop | 5.2k | 2 | 512 | 1 | 2.34×0.31×1.06 | - | use as-is | 11-17 |
@@ -407,6 +412,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | GAME READY INTERROGATION ROOM PACK | oxxycodone | OK | kit | 3.2k (14 pcs, max 844) | 18 | 1024 | 16 | 5×2.5×5.02 | - | use as-is | 11-14 |
 | Game Ready Swat Character | dolon56 | OK | fps | 19.4k | 3 | 2048 | 96 | 192×178×38.5 | SKINNED, ANIM 1, SCALE? 192 m, SPEC-GLOSS | check scale (largest side 192 m; x0.01 would give 1.92 m); convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension) | 11-01 |
 | Game Ready \| Free Surfboards | Saritasa | OK | prop | 13.3k | 5 | 4096 | 575 | 4.31×2.09×4.31 | TEX 4096px, TEXMB 575 | downscale textures to 1K | 11-11 |
+| Game-Ready Old Wood Window | jellystuff | REVIEW: ShareAlike: modified models must also be released CC BY-SA | prop | 776 | 2 | 2048 | 85 | 1×1.58×0.228 | LIC-REVIEW, TEXMB 85 | downscale textures to 1K | 11-29 |
 | Gantry crane | Randonavt | OK | vehicle | 22.4k | 10 | 1024 | 16 | 25.6×11.8×15.1 | - | use as-is | 11-09 |
 | garage floor 2k |  | REVIEW: no licence file; looks like a Poly Haven texture set (CC0 at polyhaven.com) - confirm source | texture-set | - | 1 | 2048 | 64 | 1.88×1.89×1.88 | LIC-REVIEW | material/texture set: use the maps only (ignore the preview mesh) | 11-10 |
 | Garbage bags | DJMaesen | OK | prop | 606 | 2 | 2048 | 64 | 1.16×1.19×1.93 | TEXMB 64 | downscale textures to 1K | 11-08 |
@@ -583,6 +589,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Low Poly Locker Room | gabrielmendesm | OK | prop | 17.2k | 99 | 4096 | 85 | 9.16×3×21.1 | TRIS>15k (1.1x), DRAWS 99, TEX 4096px, TEXMB 85 | decimate to 15k; atlas materials (99 draws to ≤12); downscale textures to 1K | 11-14 |
 | Low Poly Log Pile Game Ready | -Arthur- | OK | prop | 8.4k | 1 | 4096 | 255 | 14.9×7.35×24.6 | TEX 4096px, TEXMB 255 | downscale textures to 1K | 11-08 |
 | Low Poly Mannequin Free | W3DGE | OK | prop | 1.9k | 1 | - | 0 | 0.968×2.57×0.486 | - | use as-is | 11-11 |
+| Low Poly Metal Shelf - Game Ready | Rashad Ibrahimli | OK | prop | 174 | 1 | 2048 | 64 | 5.46×20.7×20.3 | TEXMB 64 | downscale textures to 1K | 11-29 |
 | Low Poly Military Building - Game Ready | 3RDimens | OK | building | 2.3k | 24 | 1024 | 128 | 19.9×4.09×12.9 | DRAWS 24, TEXMB 128 | atlas materials (24 draws to ≤12); downscale textures to 2K | 11-09 |
 | Low poly modern sofa (Free model) | Riejoncer | OK | prop | 1.8k | 1 | 4096 | 255 | 3.03×0.875×1.05 | TEX 4096px, TEXMB 255 | downscale textures to 1K | 11-13 |
 | Low Poly Oxygen Tank | Chidambhar Swaroop | OK | prop | 4.6k | 1 | 2048 | 43 | 0.379×1.29×0.392 | TEXMB 43 | downscale textures to 1K | 11-09 |
@@ -727,6 +734,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Modular railroad passenger wagen | lexpartizan | OK | prop | 6.4k | 2 | 4096 | 255 | 3.32×3.47×4.77 | TEX 4096px, TEXMB 255 | downscale textures to 1K | 11-14 |
 | Modular Road Bridge | VectorMan | OK | building-kit | 666 (7 pcs, max 326) | 7 | 2048 | 64 | 5.8e+03×3.96e+03×5.1e+03 | SCALE? 5.1e+03 m | check scale (largest side 5.1e+03 m; x0.01 would give 51 m) | 11-03 |
 | Modular Shelves | billionlioe | OK | kit | 6.2k (31 pcs, max 252) | 62 | 1024 | 28 | 101×166×668 | - | use as-is | 11-03 |
+| Modular Stone Wall | Teradox | OK | prop | 32 | 1 | 4096 | 255 | 9.64×9.64×1.32 | TEX 4096px, TEXMB 255 | downscale textures to 1K | 11-29 |
 | Modular Urban Fence Pack (w/ graffiti textures) | TampaJoey | OK | kit | 39.0k (7 pcs, max 32.5k) | 32 | 1024 | 80 | 42.5×2.7×25.3 | PIECE>15k (2.2x), MATS 15 | decimate heavy pieces to 15k; atlas materials across kit (15 materials) | 11-03 |
 | Monstera Deliciosa Potted Mid-Century plant | Giora | OK | prop | 9.3k | 4 | 4096 | 766 | 0.87×1.36×0.791 | TEX 4096px, TEXMB 766 | downscale textures to 1K | 11-13 |
 | Monstera Plants | eb78 | OK | prop | 1.1k | 2 | 2048 | 64 | 2.69×1×2.04 | TEXMB 64 | downscale textures to 1K | 11-17 |
@@ -757,14 +765,17 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Old car toy | Léonard\_Doye Alias Leoskateman | OK | prop | 3.7k | 1 | 2048 | 64 | 5.93×4.4×12.9 | TEXMB 64 | downscale textures to 1K | 11-04 |
 | Old Chest ⧉ | SebastianSosnowski | OK | prop | 21.4k | 2 | 4096 | 511 | 0.943×0.576×0.583 | TRIS>15k (1.4x), TEX 4096px, TEXMB 511 | decimate to 15k; downscale textures to 1K | 11-17 |
 | Old dirty mattress | KIFIR | OK | prop | 656 | 1 | 4096 | 255 | 75.5×2.99×35.8 | SCALE? 75.5 m, SPEC-GLOSS, TEX 4096px, TEXMB 255 | check scale (largest side 75.5 m; x0.01 would give 0.755 m); convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension); downscale textures to 1K | 11-14 |
+| Old Fence - Low Poly | Badders | OK | prop | 156 | 1 | 2048 | 64 | 0.245×0.243×0.037 | TEXMB 64 | downscale textures to 1K | 11-29 |
 | Old garage | Yury Misiyuk | OK | building | 2.2k | 11 | 2048 | 60 | 7.15e+03×4.39e+03×1.13e+04 | SCALE? 1.13e+04 m | check scale (largest side 1.13e+04 m; x0.01 would give 113 m) | 11-03 |
 | Old hospital bed (PBR\|GR) | tris.blend | OK | prop | 15.9k | 3 | 2048 | 192 | 180×130×234 | TRIS>15k (1.1x), SCALE? 234 m, TEXMB 192 | decimate to 15k; check scale (largest side 234 m; x0.01 would give 2.34 m); downscale textures to 1K | 11-13 |
 | Old hut | visserlevinap | OK | prop | 2.4k | 1 | 4096 | 170 | 5.43×4.07×6.78 | SPEC-GLOSS, TEX 4096px, TEXMB 170 | convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension); downscale textures to 1K | 11-09 |
 | Old Industrial Boiler | CatgirlNotLive | OK | prop | 1.8k | 1 | 1024 | 16 | 1.56×3.77×1.56 | - | use as-is | 11-17 |
 | Old Industrial Building | Hrvoje Wächter | OK | building | 67.1k | 5 | 8192 | 346 | 1.16e+03×1.52e+03×3.45e+03 | TRIS>60k (1.1x), SCALE? 3.45e+03 m, TEX 8192px, TEXMB 346 | decimate to 60k; check scale (largest side 3.45e+03 m; x0.01 would give 34.5 m); downscale textures to 2K | 11-11 |
 | Old jungle tribal pillar | Baardus | OK | prop | 19.6k | 1 | 4096 | 255 | 13.8×34.6×12.7 | TRIS>15k (1.3x), TEX 4096px, TEXMB 255 | decimate to 15k; downscale textures to 1K | 11-17 |
+| Old lockers (lowpoly) | Zuckergelee | OK | prop | 802 | 1 | 2048 | 64 | 1.6×2.09×0.846 | TEXMB 64 | downscale textures to 1K | 11-29 |
 | Old Machine | re1monsen | OK | prop | 37.8k | 40 | 4096 | 128 | 459×266×205 | TRIS>15k (2.5x), DRAWS 40, SCALE? 459 m, TEX 4096px, TEXMB 128 | decimate to 15k; atlas materials (40 draws to ≤12); check scale (largest side 459 m; x0.01 would give 4.59 m); downscale textures to 1K | 11-03 |
 | Old Medicine Cabinet | James Penman | OK | building | 2.2k | 6 | 2048 | 64 | 0.341×0.437×0.175 | ANIM 1, SCALE? 0.437 m | check scale (largest side 0.437 m; x100 would give 43.7 m) | 11-13 |
+| Old Metal Fence \[4K PBR&Low-Poly\] | MrUnity | OK | prop | 1.4k | 2 | 4096 | 511 | 1.64×1.34×0.159 | TEX 4096px, TEXMB 511 | downscale textures to 1K | 11-29 |
 | Old mossy statue of a knight | elawadisalaheddine | OK | prop | 10.0k | 1 | 2048 | 21 | 0.843×2×0.651 | - | use as-is | 11-17 |
 | Old pier (Game ready) ⧉ | PT34 | OK | building | 9.1k | 1 | 2048 | 64 | 283×198×622 | SCALE? 622 m | check scale (largest side 622 m; x0.01 would give 6.22 m) | 11-03 |
 | Old Rowboat ⧉ | TooManyDemons | OK | prop | 5.5k | 18 | 2048 | 64 | 659×196×672 | DRAWS 18, SCALE? 672 m, TEXMB 64 | atlas materials (18 draws to ≤12); check scale (largest side 672 m; x0.01 would give 6.72 m); downscale textures to 1K | 11-03 |
@@ -780,11 +791,13 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Old well | NoodlePoodle | OK | prop | 6.1k | 1 | 2048 | 64 | 199×260×142 | SCALE? 260 m, TEXMB 64 | check scale (largest side 260 m; x0.01 would give 2.6 m); downscale textures to 1K | 11-17 |
 | Old Well with Hanging Bucket | Glowbox 3D | OK | prop | 7.3k | 1 | 2048 | 64 | 717×1.2e+03×748 | SCALE? 1.2e+03 m, TEXMB 64 | check scale (largest side 1.2e+03 m; x0.01 would give 12 m); downscale textures to 1K | 11-08 |
 | Old West Water Tower | Suryxin | OK | building | 1.9k | 16 | 2048 | 128 | 3.2×4.4×3.01 | DRAWS 16, TEXMB 128 | atlas materials (16 draws to ≤12); downscale textures to 2K | 11-04 |
+| Old wood window | Dernstnw\_Veklns | OK | prop | 232 | 1 | 1024 | 16 | 512×1.25e+03×1.25e+03 | SCALE? 1.25e+03 m | check scale (largest side 1.25e+03 m; x0.01 would give 12.5 m) | 11-29 |
 | Old wooden cart (revamp) | NoodlePoodle | OK | prop | 20.1k | 1 | 2048 | 64 | 124×144×339 | TRIS>15k (1.3x), SCALE? 339 m, TEXMB 64 | decimate to 15k; check scale (largest side 339 m; x0.01 would give 3.39 m); downscale textures to 1K | 11-17 |
 | Old Wooden Chair | CadmiumCoffee | OK | prop | 3.4k | 1 | 4096 | 255 | 0.796×1.69×0.861 | TEX 4096px, TEXMB 255 | downscale textures to 1K | 11-27 |
 | Old wooden chest | Yury Misiyuk | OK | prop | 2.6k | 1 | 2048 | 64 | 1.02×0.794×0.655 | TEXMB 64 | downscale textures to 1K | 11-17 |
 | Old Wooden House | Rescue3D Assets | OK | building | 453 | 1 | 2048 | 43 | 10.3×6.13×7.82 | - | use as-is | 11-11 |
 | Old Wooden Ladder | CurlyFryWhy | OK | prop | 3.1k | 2 | 2048 | 80 | 11.9×22.2×14.3 | TEXMB 80 | downscale textures to 1K | 11-17 |
+| Old wooden table and chair | MaX3Dd | OK | prop | 4.2k | 3 | 4096 | 511 | 1.2×0.777×1.65 | TEX 4096px, TEXMB 511 | downscale textures to 1K | 11-29 |
 | Old Wooden Watchtower (House 3) | Blenderust | OK | building | 660 | 15 | 2048 | 149 | 2.19×6.92×2.19 | DRAWS 15, TEXMB 149 | atlas materials (15 draws to ≤12); downscale textures to 2K | 11-11 |
 | Old Work Bench | Oliver Triplett | OK | prop | 24.9k | 88 | 2048 | 197 | 0.699×2.14×2.49 | TRIS>15k (1.7x), DRAWS 88, TEXMB 197 | decimate to 15k; atlas materials (88 draws to ≤12); downscale textures to 1K | 11-13 |
 | Old, dirty, stacked tires, PBR textures \[free\] | ZiemniaQ | OK | prop | 2.5k | 1 | 2048 | 64 | 1.42×1.47×1.42 | TEXMB 64 | downscale textures to 1K | 11-08 |
@@ -837,6 +850,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Port crane "Sokol" | Vitaliy Kovalchuk | OK | vehicle | 14.4k | 36 | 4096 | 383 | 43×42.3×19.7 | DRAWS 36, ANIM 1, TEX 4096px, TEXMB 383 | atlas materials (36 draws to ≤12); downscale textures to 2K | 11-08 |
 | Porta Potty \| Porta Loo | Sean Thomas | OK | prop | 2.1k | 26 | 4096 | 255 | 0.968×2×0.978 | DRAWS 26, TEX 4096px, TEXMB 255 | atlas materials (26 draws to ≤12); downscale textures to 1K | 11-08 |
 | Portcullis | danywalters98 | OK | prop | 600 | 1 | 2048 | 64 | 1.24×7.51×8.48 | SPEC-GLOSS, TEXMB 64 | convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension); downscale textures to 1K | 11-17 |
+| Post-soviet furniture set with dithering | mariakrasinska | OK | kit | 9.1k (47 pcs, max 1.4k) | 53 | 512 | 12 | 18×5.04×4.39 | SPEC-GLOSS | convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension) | 11-29 |
 | Post-Soviet Kiosk (psx style) | youpzdev | OK | prop | 98 | 1 | 1024 | 5 | 2.54×2.7×2.38 | - | use as-is | 11-13 |
 | Potted Plant | caridorka | OK | prop | 34.4k | 6 | 2048 | 24 | 0.327×0.277×0.329 | TRIS>15k (2.3x) | decimate to 15k | 11-10 |
 | Powe Poles | Gunnar Correa | OK | prop | 3.8k | 13 | 1024 | 181 | 2.36e+03×728×2.36e+03 | DRAWS 13, SCALE? 2.36e+03 m, TEXMB 181 | atlas materials (13 draws to ≤12); check scale (largest side 2.36e+03 m; x0.01 would give 23.6 m); downscale textures to 1K | 11-04 |
@@ -905,6 +919,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Rural Area Old Concrete Electric Utility Pole | Kuutti Siitonen | OK | prop | 3.4k | 9 | 2048 | 64 | 1.05×4.91×0.245 | TEXMB 64 | downscale textures to 1K | 11-03 |
 | Rural Buildings Set - Low Poly models | Daniel Zhabotinsky | OK | building-kit | 10.3k (20 pcs, max 1.3k) | 39 | 2048 | 463 | 126×10.7×130 | TEXMB 463 | downscale textures to 2K | 11-03 |
 | rust coarse 01 2k |  | REVIEW: no licence file; looks like a Poly Haven texture set (CC0 at polyhaven.com) - confirm source | texture-set | - | 1 | 2048 | 64 | 2.2×2.2×2.2 | LIC-REVIEW | material/texture set: use the maps only (ignore the preview mesh) | 11-10 |
+| Rusted corrugated panels | Sousinho | OK | prop | 6.7k | 3 | 2048 | 192 | 0.527×6.67×15.1 | TEXMB 192 | downscale textures to 1K | 11-29 |
 | Rusted Farm Tools | FrodoUndead | OK | prop | 1.7k | 5 | 1024 | 16 | 15×10.3×1.65 | - | use as-is | 11-04 |
 | Rusted liquid storages | maxpsr | OK | prop | 21.5k | 4 | 4096 | 255 | 680×252×244 | TRIS>15k (1.4x), SCALE? 680 m, TEX 4096px, TEXMB 255 | decimate to 15k; check scale (largest side 680 m; x0.01 would give 6.8 m); downscale textures to 1K | 11-13 |
 | Rusted Medieval Chandelier | matthew.baldini | OK | prop | 97.8k | 3 | 2048 | 192 | 1.22×0.692×1.25 | TRIS>15k (6.5x), TEXMB 192 | decimate to 15k (heavy: 7x) or reject; downscale textures to 1K | 11-17 |
@@ -977,6 +992,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Snow \| Tile Texture | CATholic | OK | prop | 258.4k | 5 | 2048 | 64 | 2×2×14 | TRIS>15k (17.2x), TEXMB 64 | decimate to 15k (heavy: 17x) or reject; downscale textures to 1K | 11-04 |
 | Soccer Ball | typhomnt | OK | prop | 7.0k | 2 | 1024 | 32 | 2.1×2.11×2.09 | TEXMB 32 | downscale textures to 1K | 11-14 |
 | Some Foliage | soidev | OK | prop | 6.5k | 13 | 2048 | 192 | 812×167×735 | DRAWS 13, SCALE? 812 m, TEXMB 192 | atlas materials (13 draws to ≤12); check scale (largest side 812 m; x0.01 would give 8.12 m); downscale textures to 1K | 11-17 |
+| Soviet Furniture Pack (LowPoly) | damir CGI | OK | kit | 6.6k (7 pcs, max 2.8k) | 13 | 8192 | 124 | 6.11×2×6.11 | MATS 13, TEX 8192px, TEXMB 124 | atlas materials across kit (13 materials); downscale textures to 1K | 11-29 |
 | Soviet Panel Brutal building (Baked) | Blenderust | OK | building | 36.6k | 10 | 4096 | 313 | 1.92×0.343×0.692 | TEX 4096px, TEXMB 313 | downscale textures to 2K | 11-14 |
 | Soviet panel house built in the 1970s | Unka II | OK | building | 10.1k | 6 | 512 | 7 | 24.1×25.4×179 | SPEC-GLOSS | convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension) | 11-03 |
 | Speedboat | 3DDomino | OK | prop | 562 | 4 | - | 0 | 228×56.7×84.8 | SCALE? 228 m | check scale (largest side 228 m; x0.01 would give 2.28 m) | 11-17 |
@@ -1008,6 +1024,7 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Street Asset Pack ⧉ | vmatthew | OK | tree | 37.8k (28 pcs, max 9.7k) | 46 | 2048 | 2171 | 13.1×6.09×7.07 | DRAWS 46, TEXMB 2171 | atlas materials (46 draws to ≤12); instance (InstancedMesh); downscale textures to 1K | 11-02 |
 | Street Asset Pack 01 | Dominik Biały | OK | tree | 40.8k (16 pcs, max 8.4k) | 19 | 2048 | 543 | 2.2×1.46×2.2 | DRAWS 19, TEXMB 543 | atlas materials (19 draws to ≤12); instance (InstancedMesh); downscale textures to 1K | 11-13 |
 | street barrier scan | SPLEEN VISION | OK | tree | 22.2k (2 pcs, max 18.1k) | 2 | 8192 | 681 | 4.08×0.898×1.88 | PIECE>10k (1.8x), TEX 8192px, TEXMB 681 | decimate each tree to ≤10k + impostor/billboard LOD; instance (InstancedMesh); downscale textures to 1K | 11-13 |
+| Street Electrical Box (chrome) Low-Poly | theWerskyScenario | OK | tree | 176 | 1 | 2048 | 43 | 1.01×1.83×1.44 | TEXMB 43 | instance (InstancedMesh); downscale textures to 1K | 11-29 |
 | Street Lamp | bez\_glaza | OK | tree | 7.8k (2 pcs, max 7.6k) | 2 | 4096 | 255 | 7.11×48.8×3.21 | TEX 4096px, TEXMB 255 | instance (InstancedMesh); downscale textures to 1K | 11-17 |
 | street lamp low poly | ASAD MEHMOOD | OK | tree | 1.4k (3 pcs, max 596) | 3 | 2048 | 85 | 2.12×3.03×0.598 | TEXMB 85 | instance (InstancedMesh); downscale textures to 1K | 11-04 |
 | Street Light | Vaughan.Staehr | OK | tree | 4.5k | 1 | 2048 | 32 | 2.86×15.7×2.86 | TEXMB 32 | instance (InstancedMesh); downscale textures to 1K | 11-17 |
@@ -1130,11 +1147,13 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 | Wooden Bookcases with Books | Matthew Collings | OK | prop | 7.1k | 16 | 4096 | 255 | 1.97×1.95×0.962 | DRAWS 16, TEX 4096px, TEXMB 255 | atlas materials (16 draws to ≤12); downscale textures to 1K | 11-13 |
 | Wooden Cabin | donnichols | OK | building | 4.4k | 2 | 2048 | 64 | 299×320×353 | - | use as-is | 11-03 |
 | wooden crate 02 2k.blend |  | REVIEW: no licence file; looks like a Poly Haven texture set (CC0 at polyhaven.com) - confirm source | texture-set | - | - | 2048 | 21 |  | LIC-REVIEW, needs-conversion, TEX-MISSING 3 | material/texture set: use the maps only (ignore the preview mesh); needs-conversion (blend to glTF in Blender) | 11-10 |
+| Wooden double hung window | Marsy | OK | prop | 1.0k | 2 | 2048 | 85 | 6.13×6.93×1.27 | TEXMB 85 | downscale textures to 1K | 11-29 |
 | Wooden House Building | Rescue3D Assets | OK | building | 790 | 1 | 2048 | 43 | 13.3×6.92×9.76 | - | use as-is | 11-11 |
 | Wooden Log Cabin | donnichols | OK | building | 8.8k | 8 | 2048 | 340 | 514×368×361 | SCALE? 514 m, TEXMB 340 | check scale (largest side 514 m; x0.01 would give 5.14 m); downscale textures to 2K | 11-09 |
 | Wooden rope bridge | DoniTodorov | OK | building | 5.6k | 1 | 2048 | 64 | 1.84×1.65×14 | - | use as-is | 11-17 |
 | Wooden Scaffoldings ⧉ | Bull studios | OK | prop | 32.9k | 4 | - | 0 | 1.67e+03×1.13e+03×1.12e+03 | TRIS>15k (2.2x), SCALE? 1.67e+03 m | decimate to 15k; check scale (largest side 1.67e+03 m; x0.01 would give 16.7 m) | 11-17 |
 | Wooden Walkway LowPoly | 5CNG5 | OK | prop | 25.0k | 178 | 4096 | 170 | 8.7×2.5×9.38 | TRIS>15k (1.7x), DRAWS 178, TEX 4096px, TEXMB 170 | decimate to 15k; atlas materials (178 draws to ≤12); downscale textures to 1K | 11-17 |
+| Woodfence | pasquill | OK | prop | 586 | 8 | 2048 | 128 | 3.47e+03×488×2.16e+03 | SCALE? 3.47e+03 m, TEXMB 128 | check scale (largest side 3.47e+03 m; x0.01 would give 34.7 m); downscale textures to 1K | 11-29 |
 | Worn Shed PBR Game-Ready ⧉ | donnichols | OK | building | 2.1k | 8 | 2048 | 335 | 644×355×434 | SCALE? 644 m, TEXMB 335 | check scale (largest side 644 m; x0.01 would give 6.44 m); downscale textures to 2K | 11-02 |
 | Wreck of a white motorboat | Оrрндп ЯТG | OK | prop | 49.9k | 2 | 8192 | 681 | 5.33×1.08×1.97 | TRIS>15k (3.3x), TEX 8192px, TEXMB 681 | decimate to 15k; downscale textures to 1K | 11-08 |
 | WWII Medical Tent | creationwasteland | OK | building | 7.0k | 1 | 2048 | 64 | 2.37×2.04×3.14 | - | use as-is | 11-09 |
@@ -1157,9 +1176,10 @@ Includes the earlier 5v5 / FPS downloads and the Poly Haven texture sets (the li
 - **Chemical tank** (identical files): `6a11b06e-chemical_tank.zip`, `7fe5ae57-chemical_tank.zip`
 - **Classic Detective hat** (identical files): `589688df-1794329022758_classic_detective_hat.zip`, `8eae137f-1794329181809_classic_detective_hat.zip`, `49de0641-1794329435094_classic_detective_hat.zip`
 - **Coconut Palm** (identical files): `b852093d-coconut_palm.zip`, `029e1cde-coconut_palm.zip`
-- **Concrete Barrier / Drum Barrel / Fences** (identical files): `concrete_barrier__drum_barrel__fences.zip`, `concrete_barrier__drum_barrel__fences_1.zip`
+- **Concrete Barrier / Drum Barrel / Fences** (identical files): `concrete_barrier__drum_barrel__fences_1.zip`, `concrete_barrier__drum_barrel__fences.zip`
 - **Crates And Barrels** (identical files): `crates_and_barrels.zip`, `crates_and_barrels.zip`
 - **Crazy Tree Roots Scan** (identical files): `crazy_tree_roots_scan2.zip`, `crazy_tree_roots_scan.zip`
+- **Electrical box - FREE** (identical files): `cc12c8a1-electrical_box_-_free.zip`, `35ae0184-electrical_box_-_free.zip`
 - **Fairheaven LT '80 Cop Cruiser - Low poly model** (identical files): `9caf0609-1793720902328_fairheaven_lt_80_cop_cruiser_-_low_poly_model.zip`, `ae6cd4a1-fairheaven_lt_80_cop_cruiser_-_low_poly_model.zip`
 - **Fence pack - (low poly, game ready)** (identical files): `d0f2652b-fence_pack_-_low_poly_game_ready.zip`, `799e7cff-fence_pack_-_low_poly_game_ready.zip`
 - **Fishing Supplies Set** (identical files): `5963f656-fishing_supplies_set.zip`, `a26f262c-fishing_supplies_set.zip`

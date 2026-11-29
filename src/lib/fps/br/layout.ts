@@ -8,6 +8,7 @@ import hospitalPlan from "./hospital-plan.json";
 import blackwaterPlan from "./blackwater-plan.json";
 import locationBuildings from "./location-buildings.json";
 import { FORTRESS } from "./fortress-plan";
+import { districtOf } from "./districts";
 import { condoTower, skyline } from "./skyline";
 import { PARKED_FOOT, swapParkedCars } from "./parked-cars";
 import type { WorldMeta } from "./world";
@@ -2729,8 +2730,84 @@ const YARD_HOUSES = new Set([
   ...HOMES_WITH_LOTS,
 ]);
 
-/** Yard fence section length (m), build_yard_fence.mjs. */
+/** Yard fence section length (m): every lot piece is one section (build_lot_walls.mjs). */
 const YARD_FENCE = 2.4;
+
+/**
+ * A lot's boundary by district (world polish, 2026-11-29; owner: the old white and board yard
+ * fences were "generic and players can walk over it like its nothing"): [front, the other three
+ * sides, weight]. Every piece collides and stands at most 1.05 m, so a player jumps it as any
+ * low wall (movement.ts AIR_STEP: 1.16 m); bars, rails and broken pickets stop bodies only, not
+ * shots or sight (static-world.ts seeThrough). Each district its own: Northstar's clapboard
+ * streets white walls, bars and board fences; Millhaven concrete and boards; Crossroads stucco
+ * in sand and terracotta and stone; Riverwood rails and stone; the coast white walls.
+ */
+const LOT_STYLES: Record<string, Array<[string, string, number]>> = {
+  residential: [
+    ["lot-wall-white", "lot-planks", 3],
+    ["lot-bars", "lot-planks", 3],
+    ["lot-planks", "lot-planks", 3],
+    ["lot-pickets-broken", "lot-pickets-broken", 1],
+    ["lot-wall-white", "lot-wall-white", 1],
+    ["lot-wall-concrete", "lot-planks", 1],
+  ],
+  industrial: [
+    ["lot-wall-concrete", "lot-planks", 3],
+    ["lot-wall-concrete", "lot-wall-concrete", 2],
+    ["lot-planks", "lot-planks", 3],
+    ["lot-wall-broken", "lot-planks-broken", 1],
+    ["lot-bars", "lot-planks", 1],
+  ],
+  adobe: [
+    ["lot-wall-sand", "lot-wall-sand", 3],
+    ["lot-wall-terra", "lot-wall-terra", 2],
+    ["lot-wall-sand", "lot-wall-stone", 2],
+    ["lot-wall-stone", "lot-wall-stone", 2],
+    ["lot-rail", "lot-rail", 1],
+    ["lot-wall-white", "lot-wall-sand", 1],
+  ],
+  forest: [
+    ["lot-rail", "lot-rail", 3],
+    ["lot-wall-stone", "lot-rail", 2],
+    ["lot-planks", "lot-planks", 2],
+    ["lot-pickets-broken", "lot-rail", 1],
+    ["lot-wall-stone", "lot-wall-stone", 1],
+  ],
+  urban: [
+    ["lot-bars", "lot-planks", 3],
+    ["lot-wall-white", "lot-planks", 2],
+    ["lot-wall-concrete", "lot-wall-concrete", 2],
+    ["lot-bars", "lot-bars", 1],
+    ["lot-planks", "lot-planks", 2],
+  ],
+  coastal: [
+    ["lot-wall-white", "lot-wall-white", 3],
+    ["lot-bars", "lot-wall-white", 2],
+    ["lot-wall-white", "lot-planks", 2],
+    ["lot-pickets-broken", "lot-planks", 1],
+    ["lot-wall-sand", "lot-wall-sand", 1],
+  ],
+  rural: [
+    ["lot-rail", "lot-rail", 2],
+    ["lot-planks", "lot-planks", 2],
+    ["lot-pickets-broken", "lot-pickets-broken", 1],
+  ],
+};
+/** A section of these is now and then broken (`[piece, broken piece, share]`). */
+const LOT_DAMAGE: Record<string, [string, number]> = {
+  "lot-planks": ["lot-planks-broken", 0.1],
+  "lot-wall-concrete": ["lot-wall-broken", 0.12],
+  "lot-rail": ["lot-pickets-broken", 0],
+};
+/** Every lot boundary piece (lot-clear.ts clears them off the buildings' doorways). */
+export const LOT_BOUNDARIES: ReadonlySet<string> = new Set([
+  ...Object.values(LOT_STYLES).flatMap((list) => list.flatMap(([front, sides]) => [front, sides])),
+  ...Object.values(LOT_DAMAGE).map(([broken]) => broken),
+]);
+/** Of the sides and the back, this share of the sections are gone (a way through). */
+const LOT_GONE = 0.04;
+/** The front's gap: a gate and a drive, centred on the door (m). */
+const LOT_GATE = 4.8;
 
 /**
  * Fenced house lots (owner, 2026-11-05: neighbourhoods like H1Z1's): after a town's blocks are
@@ -2845,17 +2922,28 @@ function yards(
       put("bush-small", ...at(pa, pc), 0, 0);
     }
     taken.push([x0, z0, x1, z1]);
-    // The fence: three sides and the front, with a gate in front of the door. Picket fences in
-    // front of the nicer houses now and then, board fences otherwise.
-    const model = r(21) < 0.3 ? "yard-picket" : "yard-fence";
-    const gate0 = houseA - 1.8,
-      gate1 = houseA + 1.8;
+    // The boundary: the front with a gate and drive in front of the door, then the sides and
+    // the back, each lot its district's way (LOT_STYLES), a section broken or gone here and
+    // there; one gap at the back on most lots, so nobody is shut in a back yard but by a jump.
+    const styles = LOT_STYLES[districtOf(poi)] ?? LOT_STYLES["rural"]!;
+    let pickW = r(21) * styles.reduce((sum, st) => sum + st[2], 0);
+    const style = styles.find((st) => (pickW -= st[2]) < 0) ?? styles[0]!;
+    const gate0 = houseA - LOT_GATE / 2,
+      gate1 = houseA + LOT_GATE / 2;
+    let section = 0;
+    const backGap = r(36) < 0.75 ? Math.floor(r(37) * 1000) : -1;
     const run = (p0: number, p1: number, fixed: number, alongA: boolean, gate: boolean) => {
       const len = Math.abs(p1 - p0);
       const count = Math.max(1, Math.round(len / YARD_FENCE));
+      const back = !gate && fixed === rear;
       for (let k = 0; k < count; k++) {
         const p = p0 + ((p1 - p0) * (k + 0.5)) / count;
         if (gate && p > gate0 && p < gate1) continue;
+        const roll = hash(salt + 109, n * 64 + section++);
+        if (!gate && (roll < LOT_GONE || (back && k === backGap % count))) continue;
+        const piece = gate ? style[0] : style[1];
+        const damage = LOT_DAMAGE[piece];
+        const model = damage && hash(salt + 113, n * 64 + section) < damage[1] ? damage[0] : piece;
         const [x, z] = alongA ? at(p, fixed) : at(fixed, p);
         // A section along world x is turn 0, along world z turn 1.
         const alongWorldX = (h.along === "x") === alongA;

@@ -261,7 +261,7 @@ const views = await page.evaluate(() => {
                     ["83-iron-peaks-hut", "old-hut", "iron-peaks", 14, 12, 1.7, 2],
                     ["84-pine-ridge-lumber-yard", "privacy-fence", "pine-ridge", 18, 22, 2, 1],
                     ["85-pine-ridge-cabin", "log-cabin", "pine-ridge", 10, 9, 1.7, 1.5],
-                    ["86-northstar-yards", "yard-picket", "northstar-town", 9, 14, 1.7, 1],
+                    ["86-northstar-yards", "lot-wall-white", "northstar-town", 9, 14, 1.7, 1],
                   ]) {
                     const p = firstIn(model, poiId);
                     if (p) views[name] = near(p, dx, dz, up, lookUp);

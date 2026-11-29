@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "towns-v4",
+  revision: "polish-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -277,8 +277,15 @@ export const WORLD_ASSETS = {
   // bands, not per window).
   // towns-v4 (2026-11-27): gaps-v1 and towns-v3 together (no building changed by both; the
   // manifests merged model by model).
-  models: "/fps/br/models/models.towns-v4.json",
-  collision: "/fps/br/models/collision.towns-v4.json",
+  // polish-v1 (2026-11-29, world polish; owner: "repetitive walls, fences and neighbourhood
+  // boundaries", the old white fence "players can walk over it like its nothing", "empty and
+  // unrealistic interiors"): towns-v4 (add_models.mjs) without the yard fence and pickets, with
+  // eleven lot boundaries that all collide, none over 1.05 m (jumped): plank fences whole and
+  // broken, stone, rendered and concrete garden walls, a broken wall; rails, iron bars and broken
+  // pickets as see-through collision (bodies only: shots and sight pass, static-world.ts); and
+  // fourteen pieces of room furniture (furnish.ts).
+  models: "/fps/br/models/models.polish-v1.json",
+  collision: "/fps/br/models/collision.polish-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

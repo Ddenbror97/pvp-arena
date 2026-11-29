@@ -26,10 +26,13 @@ const manifest = read(fromModels);
 const collision = read(fromCollision);
 const baseModels = read("models.json").models;
 const baseCollision = read("collision.json").models;
+const baseThrough = new Set(read("collision.json").seeThrough ?? []);
 for (const raw of list.split(",").filter(Boolean)) {
   if (raw.startsWith("-")) {
     delete manifest.models[raw.slice(1)];
     delete collision.models[raw.slice(1)];
+    if (collision.seeThrough)
+      collision.seeThrough = collision.seeThrough.filter((id) => id !== raw.slice(1));
     continue;
   }
   if (!baseModels[raw]) throw new Error(`${raw}: not in models.json (run process_assets.mjs)`);
@@ -37,6 +40,12 @@ for (const raw of list.split(",").filter(Boolean)) {
     throw new Error(`${raw}: not in collision.json (run build_collision.mjs)`);
   manifest.models[raw] = baseModels[raw];
   collision.models[raw] = baseCollision[raw];
+  // See-through fences (build_collision.mjs "seeThrough"): listed with their boxes.
+  const through = new Set(collision.seeThrough ?? []);
+  through.delete(raw);
+  if (baseThrough.has(raw)) through.add(raw);
+  if (through.size) collision.seeThrough = [...through].sort();
+  else delete collision.seeThrough;
   const doors = `art/br/procedural/${raw}.entrances.json`;
   if (fs.existsSync(doors))
     (collision.entrances ??= {})[raw] = JSON.parse(fs.readFileSync(doors, "utf8"));

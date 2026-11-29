@@ -348,6 +348,7 @@ function flood(
         }
       }
   }
+  const starts = queue.map(([c, li]) => node(c, li));
   while (queue.length) {
     const [c, li] = queue.pop()!;
     const y = levels[c]![li]!;
@@ -371,7 +372,67 @@ function flood(
       }
     }
   }
-  return { x0, z0, nx, nz, spans, levels, seen, clearAt };
+  return { x0, z0, nx, nz, spans, levels, seen, clearAt, starts };
+}
+
+/**
+ * A model's rooms as the loot finds them (world polish, 2026-11-29: furnish.ts places furniture
+ * in the same rooms): its 0.5 m columns, their standable levels, the floors reached from the
+ * ground and the doors (node = column · 64 + level), and where that walk starts.
+ */
+export function roomGraph(
+  boxes: number[][],
+  entrances: NonNullable<CollisionData["entrances"]>[string] = [],
+) {
+  const f = flood(boxes, "rooms", entrances);
+  return {
+    ...f,
+    cell: CELL,
+    hull: HULL,
+    /** Column `c` at height `y` is a stair tread. */
+    onFlight: (c: number, y: number) => onFlight(f.levels, c, f.nx, y),
+    /** Walls round the point, roofed: a room. */
+    inRoom: (x: number, y: number, z: number) => insideRoom(boxes, x, y, z),
+    /**
+     * The floors reached when the nodes in `blocked` cannot be stood on (a piece of furniture
+     * there): the same walk as the flood's, from the same starts.
+     */
+    reach(blocked: ReadonlySet<number>) {
+      const { nx, nz, levels, clearAt } = f;
+      const seen = new Set<number>();
+      const queue: number[] = [];
+      for (const id of f.starts)
+        if (!blocked.has(id) && !seen.has(id)) {
+          seen.add(id);
+          queue.push(id);
+        }
+      while (queue.length) {
+        const id = queue.pop()!;
+        const c = Math.floor(id / 64),
+          li = id % 64;
+        const y = levels[c]![li]!;
+        const i = c % nx,
+          k = (c - i) / nx;
+        for (let d = 0; d < 4; d++) {
+          const ni = i + STEP_DI[d]!,
+            nk = k + STEP_DK[d]!;
+          if (ni < 0 || nk < 0 || ni >= nx || nk >= nz) continue;
+          const n = nk * nx + ni;
+          const ls = levels[n]!;
+          for (let lj = 0; lj < ls.length; lj++) {
+            const t = ls[lj]!;
+            if (t - y > STEP_HEIGHT + 0.01) break;
+            if (t < y - 0.01 && !clearAt(n, y)) continue;
+            const m = n * 64 + lj;
+            if (seen.has(m) || blocked.has(m)) continue;
+            seen.add(m);
+            queue.push(m);
+          }
+        }
+      }
+      return seen;
+    },
+  };
 }
 
 function find(
