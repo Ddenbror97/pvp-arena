@@ -298,8 +298,7 @@ export function cellTrees(
     }
   const trees = Float32Array.from(out);
   cache.set(key, trees);
-  if (cache.size > Math.max(maxCached, world.cacheCells ?? 0))
-    cache.delete(cache.keys().next().value!);
+  if (cache.size > (world.cacheCells ?? maxCached)) cache.delete(cache.keys().next().value!);
   return trees;
 }
 

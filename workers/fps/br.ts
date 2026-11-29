@@ -8,8 +8,8 @@ import { AimWatch, logAimReport, type WatchPlayer } from "../../src/lib/fps/anti
 const AIM_WATCH_M = 150;
 import { validateBrAct, type BrAct } from "../../src/lib/fps/br/actions";
 import { decodeHeightfield } from "../../src/lib/fps/br/heightfield";
-import { rollLoot, warmedLootCollision, warmLootSteps } from "../../src/lib/fps/br/loot";
-import { spawnVehicles } from "../../src/lib/fps/br/vehicles";
+import { hasLoot, rollLoot, warmedLootCollision, warmLootSteps } from "../../src/lib/fps/br/loot";
+import { DWELLINGS, spawnVehicles } from "../../src/lib/fps/br/vehicles";
 import { buildIslandSteps, type Island } from "../../src/lib/fps/br/island";
 import { decodeLandCover } from "../../src/lib/fps/br/landcover";
 import {
@@ -165,6 +165,11 @@ export async function loadIsland(env: Env): Promise<Loaded> {
     // Built in steps with pauses (foundation audit 2026-11-10): about three seconds of work
     // that used to run in one piece and stall every other room in this isolate.
     const built = await paced(buildIslandSteps(hf, cover, meta, collision), beat);
+    // Rendering placements have already become collision, doors and panes. Retain only
+    // placements used by per-match loot rolls and driveway vehicle spawning.
+    built.layout = built.layout.filter((p) => hasLoot(p.model) || DWELLINGS.has(p.model));
+    built.vegetation.cacheCells = 64;
+    built.vegetation.cache.clear();
     // Two generations share at most 1 MiB across rooms; direct slots cannot pin old ones.
     built.solid.setCellCacheBudget(512 * 1024);
     await paced(warmLootSteps(built.layout, collision, built.solid, meta), beat);
