@@ -43,6 +43,11 @@ export class Heightfield {
   }
 
   /** Grid sample (clamped to the edge). */
+  /** The compact form's stored heights and offset (null when it holds floats): the server bake. */
+  packedHeights(): { packed: Uint16Array; offset: number } | null {
+    return this.packed ? { packed: this.packed, offset: this.offset } : null;
+  }
+
   sample(i: number, j: number): number {
     const x = i < 0 ? 0 : i >= this.width ? this.width - 1 : i;
     const z = j < 0 ? 0 : j >= this.height ? this.height - 1 : j;

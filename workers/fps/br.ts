@@ -1,6 +1,11 @@
-import { decodeServerWorld, type ServerWorldManifest } from "../../src/lib/fps/br/server-world";
+import {
+  packedRows,
+  restoreServerIslandSteps,
+  type ServerIsland,
+} from "../../src/lib/fps/br/server-island";
+import { decodeServerIsland, type ServerIslandManifest } from "../../src/lib/fps/br/server-world";
 import { LiveCalibration, type CalibrationRow } from "./calibration";
-import { isolateOnce } from "./isolate-once";
+import { isolateOnce, SUPERSEDED } from "./isolate-once";
 import { OCCUPIED_CLOSE, pageName, seatClaim } from "./seat-claim";
 import { BR_RULESET_VERSION } from "../../src/lib/fps/br/ruleset";
 import { AimWatch, logAimReport, type WatchPlayer } from "../../src/lib/fps/anticheat/aim-watch";
@@ -11,6 +16,7 @@ import { validateBrAct, type BrAct } from "../../src/lib/fps/br/actions";
 import { decodeHeightfield } from "../../src/lib/fps/br/heightfield";
 import { hasLoot, rollLoot, warmedLootCollision, warmLootSteps } from "../../src/lib/fps/br/loot";
 import { DWELLINGS, spawnVehicles } from "../../src/lib/fps/br/vehicles";
+import { CELLS as VEGETATION_CELLS } from "../../src/lib/fps/br/vegetation";
 import { buildIslandSteps, type Island } from "../../src/lib/fps/br/island";
 import { decodeLandCover } from "../../src/lib/fps/br/landcover";
 import {
@@ -111,27 +117,17 @@ async function paced<T>(steps: Generator<void, T, void>, beat: () => void = () =
   }
 }
 type Loaded = { island: Island; meta: WorldMeta; collision: CollisionData };
-/** Keep model coordinates packed; temporary row arrays are used only by model-space queries. */
+/**
+ * Keep model coordinates packed: the loot roll's room test reads them flat (`packed`), and
+ * any other reader gets temporary row arrays.
+ */
 export function packCollisionModels(collision: CollisionData) {
+  collision.packed = {};
   for (const [name, rows] of Object.entries(collision.models)) {
     const coordinates = new Float64Array(rows.length * 6);
     for (let i = 0; i < rows.length; i++) coordinates.set(rows[i]!, i * 6);
-    const length = rows.length;
-    collision.models[name] = new Proxy([] as number[][], {
-      get(target, key, receiver) {
-        if (key === "length") return length;
-        if (typeof key === "string" && /^(0|[1-9]\d*)$/.test(key)) {
-          const index = Number(key);
-          if (index >= length) return undefined;
-          return Array.from(coordinates.subarray(index * 6, index * 6 + 6));
-        }
-        return Reflect.get(target, key, receiver);
-      },
-      has(target, key) {
-        if (typeof key === "string" && /^(0|[1-9]\d*)$/.test(key)) return Number(key) < length;
-        return Reflect.has(target, key);
-      },
-    });
+    collision.models[name] = packedRows(coordinates);
+    collision.packed[name] = coordinates;
   }
 }
 
@@ -143,53 +139,135 @@ export function packCollisionModels(collision: CollisionData) {
  */
 const island = isolateOnce<Loaded>();
 
-/** The island, loaded once per isolate from the site's static files (`BR_ASSETS_URL`). */
+/** The island's manifest the deployment build publishes (scripts/br/bake-server-world.mjs). */
+const SERVER_ISLAND_MANIFEST = "/fps/br/server/island-v2.json";
+/** How often a room asks for the bake before it builds the island itself. */
+const BAKE_ATTEMPTS = 3;
+/** The bake is not there, or is another world's: asking again will not help. */
+class BakeAbsent extends Error {}
+
+/**
+ * The island, loaded once per isolate from the site's static files (`BR_ASSETS_URL`).
+ *
+ * From the deployment's bake (server-island.ts): the room downloads the island as it will
+ * hold it and computes nothing. Building it here from the world's files took ten seconds and
+ * went past the isolate's 128 MB while it ran, so every cold room after a deploy was reset
+ * and its players hung in "waiting for game server" (2026-11-28). The build remains only as
+ * the way out when the bake cannot be read (a site deployed without it): logged loudly, since
+ * it is the path that does not fit.
+ */
 export async function loadIsland(env: Env): Promise<Loaded> {
   if (island.value) return island.value;
   return island.get(async (beat) => {
+    const started = Date.now();
     const base = (env.BR_ASSETS_URL ?? env.ALLOWED_ORIGIN).replace(/\/$/, "");
     const get = async (path: string) => {
       const r = await fetch(`${base}${path}`);
+      // Not published (a site deployed without the bake) is not worth asking for again.
+      if (r.status === 404) throw new BakeAbsent(`${path}: 404`);
       if (!r.ok) throw new Error(`${path}: ${r.status}`);
       return r;
     };
-    const manifest = await get("/fps/br/server/world-v1.json").then(
-      (r) => r.json() as Promise<ServerWorldManifest>,
-    );
-    if (manifest.revision !== WORLD_ASSETS.revision)
-      throw new Error("Server collision revision mismatch");
-    const tableChunks: ArrayBuffer[] = [];
-    for (const path of manifest.chunks) {
-      tableChunks.push(await get(path).then((r) => r.arrayBuffer()));
-      beat();
+    let loaded: Loaded | null = null,
+      source = "baked",
+      fetchedMs = 0;
+    // A fetch that fails for a moment is tried again: the build below is the last resort.
+    for (let attempt = 1; !loaded && attempt <= BAKE_ATTEMPTS; attempt++)
+      try {
+        const [manifest, meta] = await Promise.all([
+          get(SERVER_ISLAND_MANIFEST).then((r) => r.json() as Promise<ServerIslandManifest>),
+          get(WORLD_ASSETS.meta).then((r) => r.json() as Promise<WorldMeta>),
+        ]);
+        if (manifest.revision !== WORLD_ASSETS.revision)
+          throw new BakeAbsent(
+            `baked for ${manifest.revision}, the room runs ${WORLD_ASSETS.revision}`,
+          );
+        // One chunk at a time: two bodies in flight would be held twice while they arrive.
+        const chunks: ArrayBuffer[] = [];
+        for (const path of manifest.chunks) {
+          chunks.push(await get(path).then((r) => r.arrayBuffer()));
+          beat();
+        }
+        fetchedMs = Date.now() - started;
+        const decoded = decodeServerIsland(manifest, chunks, WORLD_ASSETS.revision);
+        const restored = await paced(
+          restoreServerIslandSteps(meta, decoded.tables, decoded.island as unknown as ServerIsland),
+          beat,
+        );
+        loaded = { island: restored.island, meta, collision: restored.collision };
+      } catch (error) {
+        if (error instanceof Error && error.message === SUPERSEDED) throw error;
+        const absent = error instanceof BakeAbsent;
+        console.error(
+          JSON.stringify({
+            event:
+              absent || attempt === BAKE_ATTEMPTS
+                ? "br_island_bake_unusable"
+                : "br_island_bake_retry",
+            worldRevision: WORLD_ASSETS.revision,
+            attempt,
+            reason: error instanceof Error ? error.message.slice(0, 300) : "unknown",
+          }),
+        );
+        if (absent) break;
+        if (attempt < BAKE_ATTEMPTS)
+          await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+        beat();
+      }
+    if (!loaded) {
+      source = "built";
+      loaded = await buildIslandCold(get, beat);
     }
-    const tables = decodeServerWorld(manifest, tableChunks, WORLD_ASSETS.revision);
-    const [hfBuf, lcBuf, meta, collision] = await Promise.all([
-      get(WORLD_ASSETS.height).then((r) => r.arrayBuffer()),
-      get(WORLD_ASSETS.landcover).then((r) => r.arrayBuffer()),
-      get(WORLD_ASSETS.meta).then((r) => r.json() as Promise<WorldMeta>),
-      get(WORLD_ASSETS.collision).then((r) => r.json() as Promise<CollisionData>),
-    ]);
-    beat();
-    assertIslandRevision(collision);
-    const [hf, cover] = await Promise.all([decodeHeightfield(hfBuf, true), decodeLandCover(lcBuf)]);
-    beat();
-    // Built in steps with pauses (foundation audit 2026-11-10): about three seconds of work
-    // that used to run in one piece and stall every other room in this isolate.
-    const built = await paced(buildIslandSteps(hf, cover, meta, collision, tables), beat);
+    const built = loaded.island;
     // Rendering placements have already become collision, doors and panes. Retain only
     // placements used by per-match loot rolls and driveway vehicle spawning.
     built.layout = built.layout.filter((p) => hasLoot(p.model) || DWELLINGS.has(p.model));
-    built.vegetation.cacheCells = 64;
+    // Every cell of the island's trees may stay generated: all 1,600 are a few megabytes, and a
+    // cell is costly to make. Kept to 64 cells (to save about 1 MB, 2026-11-28) the rooms made
+    // the same cells over and over, and a tick took four to five times as long.
+    built.vegetation.cacheCells = VEGETATION_CELLS * VEGETATION_CELLS;
     built.vegetation.cache.clear();
     // Two generations share at most 1 MiB across rooms; direct slots cannot pin old ones.
     built.solid.setCellCacheBudget(512 * 1024);
-    await paced(warmLootSteps(built.layout, collision, built.solid, meta), beat);
-    const lootCollision = warmedLootCollision(built.layout, collision);
-    packCollisionModels(lootCollision);
-
-    return { island: built, meta, collision: lootCollision };
+    // One line per cold start (they are rare): how the island came and how long it took.
+    console.log(
+      JSON.stringify({
+        event: "br_island_loaded",
+        source,
+        worldRevision: WORLD_ASSETS.revision,
+        ms: Date.now() - started,
+        fetchedMs,
+      }),
+    );
+    return loaded;
   });
+}
+
+/**
+ * The island built in the room from the world's files, as every room did before the bake.
+ * Only when the bake cannot be read: this is the work that does not fit a cold isolate.
+ */
+async function buildIslandCold(
+  get: (path: string) => Promise<Response>,
+  beat: () => void,
+): Promise<Loaded> {
+  const [hfBuf, lcBuf, meta, collision] = await Promise.all([
+    get(WORLD_ASSETS.height).then((r) => r.arrayBuffer()),
+    get(WORLD_ASSETS.landcover).then((r) => r.arrayBuffer()),
+    get(WORLD_ASSETS.meta).then((r) => r.json() as Promise<WorldMeta>),
+    get(WORLD_ASSETS.collision).then((r) => r.json() as Promise<CollisionData>),
+  ]);
+  beat();
+  assertIslandRevision(collision);
+  const [hf, cover] = await Promise.all([decodeHeightfield(hfBuf, true), decodeLandCover(lcBuf)]);
+  beat();
+  // Built in steps with pauses (foundation audit 2026-11-10): seconds of work that used to
+  // run in one piece and stall every other room in this isolate.
+  const built = await paced(buildIslandSteps(hf, cover, meta, collision), beat);
+  await paced(warmLootSteps(built.layout, collision, built.solid, meta), beat);
+  const lootCollision = warmedLootCollision(built.layout, collision);
+  packCollisionModels(lootCollision);
+  return { island: built, meta, collision: lootCollision };
 }
 
 // ------------------------------------------------------------------------------ lobby

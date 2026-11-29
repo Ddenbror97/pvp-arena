@@ -43,6 +43,11 @@ export type CollisionData = {
     string,
     Array<{ x: number; z: number; y0: number; y1: number; along: "x" | "z"; width: number }>
   >;
+  /**
+   * The same boxes flat, six per box, for the models given (the match server's bake): the
+   * readers with a flat path (loot-spots.ts) read these and make no row arrays.
+   */
+  packed?: Record<string, Float64Array>;
 };
 
 const CELL = 4;
@@ -242,10 +247,11 @@ export class StaticWorld {
   }
 
   /** Bound decoded collision memory in a server isolate shared by multiple rooms. */
-  setCellCacheBudget(bytes: number) {
+  setCellCacheBudget(bytes: number, slots = 64) {
     if (!Number.isFinite(bytes) || bytes < 1024) throw new Error("Invalid collision cache budget");
+    if (!Number.isInteger(Math.log2(slots))) throw new Error("Cache slots must be a power of two");
     this.cellCacheBudget = Math.floor(bytes);
-    this.hot.slot = new Int32Array(64).fill(-1);
+    this.hot.slot = new Int32Array(slots).fill(-1);
     this.hot.boxes.length = 0;
     this.hot.young.clear();
     this.hot.old.clear();

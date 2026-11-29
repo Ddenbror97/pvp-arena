@@ -88,6 +88,17 @@ const MIN_W = 0.7,
   MAX_W = 2.0;
 const caches = new WeakMap<CollisionData, Map<string, ModelDoor[]>>();
 
+/**
+ * Doorways found ahead of time (the server's deployment bake, server-island.ts): a room then
+ * needs no model geometry to list the island's doors. Every placed model must be given, also
+ * those without a doorway.
+ */
+export function primeModelDoors(collision: CollisionData, found: Record<string, ModelDoor[]>) {
+  let cache = caches.get(collision);
+  if (!cache) caches.set(collision, (cache = new Map()));
+  for (const [model, doors] of Object.entries(found)) cache.set(model, doors);
+}
+
 /** Doorways of one model (memoised), from its collision boxes in model space. */
 export function modelDoors(collision: CollisionData, model: string): ModelDoor[] {
   if (collision.entrances?.[model]) return collision.entrances[model];

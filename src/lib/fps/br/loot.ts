@@ -584,6 +584,21 @@ function placementSpots(
   world: StaticWorld,
   meta: WorldMeta,
 ) {
+  const primed = primedSpots.get(p);
+  if (primed) {
+    const { packed, from, to } = primed;
+    const spots: LootSpot[] = new Array(to - from);
+    for (let i = from; i < to; i++) {
+      const spot: LootSpot = {
+        x: packed.xyz[i * 3]!,
+        y: packed.xyz[i * 3 + 1]!,
+        z: packed.xyz[i * 3 + 2]!,
+      };
+      if (packed.roof[i]) spot.roof = true;
+      spots[i - from] = spot;
+    }
+    return spots;
+  }
   let found = spotsOf.get(p);
   if (!found) {
     found = [];
@@ -645,6 +660,64 @@ export function* warmLootSteps(
     placementSpots(p, info, collision, world, meta);
     yield;
   }
+}
+
+/** Every loot placement's spots in layout order, packed (the server's deployment bake). */
+export type PackedLootSpots = {
+  /** Placement k's spots are start[k] … start[k + 1] (k counts the layout's loot placements). */
+  start: Uint32Array;
+  /** Three per spot: x, y, z. */
+  xyz: Float64Array;
+  /** Per spot: 1 on a roof. */
+  roof: Uint8Array;
+};
+
+/** The warmed spots of a layout (warmLootSteps has run), for the deployment bake. */
+export function packLootSpots(layout: readonly Placement[]): PackedLootSpots {
+  const lists: LootSpot[][] = [];
+  for (const p of layout) {
+    if (!MODEL_CLASS[p.model]) continue;
+    const found = spotsOf.get(p);
+    if (!found) throw new Error("Loot layout was not warmed");
+    lists.push(found);
+  }
+  const total = lists.reduce((n, l) => n + l.length, 0);
+  const start = new Uint32Array(lists.length + 1),
+    xyz = new Float64Array(total * 3),
+    roof = new Uint8Array(total);
+  let at = 0;
+  for (const [k, list] of lists.entries()) {
+    start[k] = at;
+    for (const s of list) {
+      xyz[at * 3] = s.x;
+      xyz[at * 3 + 1] = s.y;
+      xyz[at * 3 + 2] = s.z;
+      if (s.roof) roof[at] = 1;
+      at++;
+    }
+  }
+  start[lists.length] = at;
+  return { start, xyz, roof };
+}
+
+/** A baked island's spots, where each loot placement's lie in the packed arrays. */
+const primedSpots = new WeakMap<Placement, { packed: PackedLootSpots; from: number; to: number }>();
+
+/**
+ * The spots of a baked island given back to its layout: what warmLootSteps would find, without
+ * the model geometry or the seconds it takes (a cold server room). They stay packed: a roll
+ * makes a placement's spot objects as it reaches it (35,000 objects were several megabytes of
+ * a room's isolate for good).
+ */
+export function primeLootSpots(layout: readonly Placement[], packed: PackedLootSpots) {
+  let k = 0;
+  for (const p of layout) {
+    if (!MODEL_CLASS[p.model]) continue;
+    if (k + 1 >= packed.start.length) throw new Error("Baked loot spots do not match the layout");
+    primedSpots.set(p, { packed, from: packed.start[k]!, to: packed.start[k + 1]! });
+    k++;
+  }
+  if (k !== packed.start.length - 1) throw new Error("Baked loot spots do not match the layout");
 }
 
 /** After warmLootSteps has cached the spots for this immutable layout, only the
