@@ -1,4 +1,4 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 
 /**
  * Interiors that differ from house to house (owner, 2026-11-15: "audit all buildings that dont
@@ -214,8 +214,76 @@ const glslList = (name: string, list: number[][]) =>
 
 const patched = new WeakSet<THREE.Material>();
 
+/**
+ * What the rooms' paint needs beyond the placement (owner, 2026-11-28: "two-tone painted walls,
+ * green lower walls with aged cream upper walls, blue lower walls in institutional buildings,
+ * damaged plaster, baseboards, dirt and wear around corners"): the model's floor levels (m above
+ * its origin, lowest first), so a wall knows how high above its floor a point is, and the wear
+ * mask the outside walls use (building-weather.ts), with the attribute that carries the
+ * placement's origin.
+ */
+export type InteriorWear = {
+  floors: number[];
+  mask: { value: THREE.Texture };
+  origin: string;
+};
+/** Floor levels a model's walls are told of (taller buildings: the lowest ones). */
+export const INTERIOR_FLOOR_LEVELS = 8;
+/** The lower wall's height (m), its capping line's, the skirting board's. */
+export const DADO = { top: 1.05, line: 0.035, skirting: 0.09 } as const;
+/** Bare plaster where the paint is gone (sRGB). */
+const PLASTER = [0.78, 0.74, 0.66];
+
+/**
+ * A model's floor levels (m above its origin, lowest first): where its floor materials have at
+ * least `least` m² facing up at one height.
+ */
+export function floorLevels(model: THREE.Object3D, least = 4): number[] {
+  const area = new Map<number, number>();
+  const a = new THREE.Vector3(),
+    b = new THREE.Vector3(),
+    c = new THREE.Vector3(),
+    n = new THREE.Vector3();
+  model.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+    const name = mesh.material.name;
+    if (name !== INTERIOR_FLOORS && !name.startsWith(FLOOR_FINISH)) return;
+    const position = mesh.geometry.getAttribute("position");
+    const index = mesh.geometry.getIndex();
+    const count = index ? index.count : position.count;
+    for (let i = 0; i + 2 < count; i += 3) {
+      const at = (k: number, v: THREE.Vector3) =>
+        v
+          .fromBufferAttribute(position, index ? index.getX(i + k) : i + k)
+          .applyMatrix4(mesh.matrixWorld);
+      at(0, a);
+      at(1, b);
+      at(2, c);
+      n.crossVectors(b.sub(a), c.sub(a));
+      const twice = n.length();
+      if (twice < 1e-6 || Math.abs(n.y) / twice < 0.95) continue;
+      const level = Math.round(a.y * 10);
+      area.set(level, (area.get(level) ?? 0) + twice / 2);
+    }
+  });
+  const levels: number[] = [];
+  for (const level of [...area.keys()].sort((x, y) => x - y)) {
+    // (With its neighbours a tenth either side: a floor that falls between two.)
+    const sum = (area.get(level) ?? 0) + (area.get(level - 1) ?? 0) + (area.get(level + 1) ?? 0);
+    if (sum < least) continue;
+    if (levels.length && level / 10 - levels.at(-1)! < 0.5) continue;
+    levels.push(level / 10);
+  }
+  return levels;
+}
+
 /** Patch an interior material of a near LOD (once, before its first use). */
-export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: InteriorKind) {
+export function applyInteriorStyle(
+  material: THREE.MeshStandardMaterial,
+  kind: InteriorKind,
+  wear: InteriorWear | null = null,
+) {
   if (patched.has(material)) return;
   const floors = material.name === INTERIOR_FLOORS;
   if (!floors && material.name !== INTERIOR_WALLS) return;
@@ -225,10 +293,16 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previous?.call(material, shader, renderer);
+    if (wear) {
+      const levels = wear.floors.slice(0, INTERIOR_FLOOR_LEVELS);
+      while (levels.length < INTERIOR_FLOOR_LEVELS) levels.push(1e6);
+      shader.uniforms["uBrInFloors"] = { value: levels };
+      shader.uniforms["uBrInMask"] = wear.mask;
+    }
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
-        "#include <common>\nvarying vec3 vBrInWorld;\nvarying vec4 vBrInSeed;\nvarying float vBrInBase;",
+        `#include <common>\nvarying vec3 vBrInWorld;\nvarying vec4 vBrInSeed;\nvarying float vBrInBase;${wear ? `\nattribute vec3 ${wear.origin};\nvarying float vBrInGround;` : ""}`,
       )
       .replace(
         "#include <project_vertex>",
@@ -243,6 +317,16 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
           vBrInWorld = (modelMatrix * brW).xyz;
           vec3 o = (modelMatrix * brO).xyz;
           vBrInBase = o.y;
+          ${
+            wear
+              ? `// The placement's own origin (the mesh's is anywhere in the model).
+          vec4 brP = vec4(${wear.origin}, 1.0);
+          #ifdef USE_INSTANCING
+            brP = instanceMatrix * brP;
+          #endif
+          vBrInGround = (modelMatrix * brP).y;`
+              : ""
+          }
           // Four independent picks from where the building stands.
           vBrInSeed = fract(sin(vec4(dot(floor(o.xz), vec2(12.9898, 78.233)), dot(floor(o.xz), vec2(39.346, 11.135)), dot(floor(o.xz), vec2(73.156, 52.235)), dot(floor(o.xz), vec2(27.42, 91.71)))) * 43758.5453);
         }`,
@@ -254,6 +338,19 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
         varying vec3 vBrInWorld;
         varying vec4 vBrInSeed;
         varying float vBrInBase;
+        ${
+          wear
+            ? `varying float vBrInGround;
+        uniform float uBrInFloors[${INTERIOR_FLOOR_LEVELS}];
+        uniform sampler2D uBrInMask;
+        // Height above the floor under a point (m); 99 where the model has none below it.
+        float brAboveFloor(float y) {
+          float under = -1.0e6;
+          for (int i = 0; i < ${INTERIOR_FLOOR_LEVELS}; i++) if (uBrInFloors[i] <= y + 0.06) under = max(under, uBrInFloors[i]);
+          return under < -1.0e5 ? 99.0 : y - under;
+        }`
+            : ""
+        }
         ${glslList("brWall", walls)}
         ${glslList("brWood", WOODS)}
         ${glslList("brTile", TILES)}
@@ -333,6 +430,17 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
           } else {
             // Stair risers and slab edges: dark wood.
             diffuseColor.rgb = brWood(floor(s.z * ${WOODS.length}.0)) * 0.6;
+          }
+          ${
+            wear
+              ? `if (isFlat && below) {
+            // Walked on: worn paler along some paths, grimy in drifts.
+            vec4 wm = texture2D(uBrInMask, vBrInWorld.xz / 4.3 + s.xy * 5.0);
+            float used = 0.35 + 0.65 * s.w;
+            diffuseColor.rgb *= 1.0 - used * 0.38 * smoothstep(0.45, 0.8, wm.a);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.01, used * 0.3 * smoothstep(0.55, 0.85, wm.r));
+          }`
+              : ""
           }`
               : `
           if (isFlat && !below) {
@@ -356,6 +464,41 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
             wall *= hk < 1.2 ? 0.62 : hk < 1.27 ? 0.4 : 1.0;`
                 : ""
             }
+            ${
+              wear
+                ? `{
+              float hh = brAboveFloor(vBrInWorld.y - vBrInGround);
+              float along = abs(n.x) > abs(n.z) ? vBrInWorld.z : vBrInWorld.x;
+              vec4 wm = texture2D(uBrInMask, vec2(along, vBrInWorld.y) / 3.7 + s.xy * 7.0);
+              // How kept the place is: some homes fresh, most lived in, some long empty.
+              float worn = 0.25 + 0.75 * s.x;
+              ${
+                kind === "works"
+                  ? ""
+                  : `// Two-tone: a deeper colour to the dado, the wall's own above it lightened toward
+              // cream, a line between. Every office and hall; ${kind === "home" ? "two homes in three" : "most shops"}.
+              if (hh < 90.0 && ${kind === "home" ? "s.y < 0.66" : kind === "shop" ? "s.y < 0.8" : "true"}) {
+                vec3 lower = brWall(floor(fract(s.w * 7.31) * ${walls.length}.0)) * ${kind === "office" || kind === "hall" ? "vec3(0.42, 0.56, 0.74)" : "vec3(0.5, 0.62, 0.52)"};
+                vec3 upper = mix(wall, pow(vec3(0.93, 0.89, 0.78), vec3(2.2)), 0.5);
+                float top = ${DADO.top.toFixed(2)};
+                wall = hh < top ? lower : hh < top + ${DADO.line.toFixed(3)} ? lower * 0.55 : upper;
+              }`
+              }
+              // The paint gone in patches to the plaster, more of it low on the wall where the
+              // damp gets in; a shadow line round each patch.
+              float pm = wm.r * 0.8 + wm.b * 0.2 + 0.07 * (1.0 - smoothstep(0.0, 1.4, hh));
+              float edge = 0.92 - 0.2 * worn;
+              float gone = smoothstep(edge, edge + 0.03, pm);
+              float rim = smoothstep(edge - 0.04, edge, pm) - gone;
+              wall = mix(wall * (1.0 - 0.22 * rim), pow(vec3(${PLASTER.join(", ")}), vec3(2.2)) * (0.9 + 0.2 * wm.b), gone);
+              // Grime: in drifts, and up from the floor.
+              wall *= 1.0 - worn * 0.3 * smoothstep(0.5, 0.85, wm.a);
+              wall *= mix(1.0 - 0.35 * worn, 1.0, smoothstep(0.0, 0.55, hh));
+              // The skirting board.
+              if (hh < ${DADO.skirting.toFixed(2)}) wall = brWood(floor(s.z * ${WOODS.length}.0)) * 0.45;
+            }`
+                : ""
+            }
             diffuseColor.rgb = wall;
           }`
           }
@@ -365,7 +508,7 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
   };
   const key = material.customProgramCacheKey;
   material.customProgramCacheKey = () =>
-    `${key.call(material)}|br-interior-v2-${floors ? "f" : "w"}-${kind}`;
+    `${key.call(material)}|br-interior-v3-${floors ? "f" : "w"}-${kind}-${wear ? "w" : "p"}`;
   material.needsUpdate = true;
 }
 
