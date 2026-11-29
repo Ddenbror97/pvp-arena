@@ -194,19 +194,36 @@ export class StaticWorld {
   private static readonly HOT = 1024;
   /** Decoded boxes a generation holds (bytes): some thousand cells of town. */
   private static readonly HOT_BYTES = 4 << 20;
+  private cellCacheBudget = StaticWorld.HOT_BYTES;
   private static readonly NONE = new Float32Array(0);
+
+  /** Bound decoded collision memory in a server isolate shared by multiple rooms. */
+  setCellCacheBudget(bytes: number) {
+    if (!Number.isFinite(bytes) || bytes < 1024) throw new Error("Invalid collision cache budget");
+    this.cellCacheBudget = Math.floor(bytes);
+    this.hot.slot = new Int32Array(64).fill(-1);
+    this.hot.boxes.length = 0;
+    this.hot.young.clear();
+    this.hot.old.clear();
+    this.hot.bytes = 0;
+  }
 
   /** The decoded solid boxes of the cell at column c, row r (empty: none). */
   private cellBoxes(c: number, r: number): Float32Array {
     const s = this.slotOf(r * COLS + c);
     if (s === undefined) return StaticWorld.NONE;
     const hot = this.hot,
-      k = s & (StaticWorld.HOT - 1);
+      k = s & (hot.slot.length - 1);
     if (hot.slot[k] === s) return hot.boxes[k]!;
     let out = hot.young.get(s);
     if (!out) {
       out = hot.old.get(s) ?? this.decodeCell(s);
-      if (hot.bytes + out.byteLength > StaticWorld.HOT_BYTES && hot.young.size) {
+      // Oversized cells are decoded for this query without entering any retained cache.
+      if (out.byteLength > this.cellCacheBudget) return out;
+      if (hot.bytes + out.byteLength > this.cellCacheBudget && hot.young.size) {
+        // Direct slots must not keep discarded generations alive.
+        hot.slot.fill(-1);
+        hot.boxes.length = 0;
         hot.old = hot.young;
         hot.young = new Map();
         hot.bytes = 0;

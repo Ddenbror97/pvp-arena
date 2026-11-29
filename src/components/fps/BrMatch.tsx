@@ -169,7 +169,9 @@ export function BrMatch() {
         });
         arena.current = a;
         a.onHud((value) => {
-          if (stopped || failed.current) return;
+          if (stopped || failed.current || value.phase === "waiting") return;
+          // The initial socket baseline precedes the first simulation tick. Keep loading
+          // until the room has actually started its warm-up or restored an active match.
           presented.current = true;
           clearTimeout(startupTimer.current);
           setStartupError(null);
@@ -226,25 +228,10 @@ export function BrMatch() {
     let stalls = 0;
     const watchStartup = () => {
       if (left || presented.current || failed.current) return;
-      // Bounded: after STARTUP_STALLS windows with no first frame the page stops and says so,
-      // with "Try again" (a new ticket) and the way back to the lobby, instead of an endless
-      // "Restoring match connection…".
+      // Renew admission automatically when a restarted room stops sending snapshots.
       if (++stalls >= STARTUP_STALLS) {
-        link.pause("Startup timed out");
-        failed.current = true;
-        setStartupError(null);
-        setConnection("Match did not start");
-        setRetryLabel(undefined);
-        setError("The match did not start. Try again, or return to the lobby.");
-        setRetry(() => () => {
-          failed.current = false;
-          stalls = 0;
-          setError(null);
-          setRetry(null);
-          link.again();
-          startupTimer.current = setTimeout(watchStartup, STARTUP_WINDOW_MS);
-        });
-        return;
+        stalls = 0;
+        link.again();
       }
       setStartupError(
         receivedSnapshot ? "Preparing the first frame…" : "Restoring match connection…",
