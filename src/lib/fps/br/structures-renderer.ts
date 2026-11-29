@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { batchCells, cutIntoCells } from "./geometry-cells";
 import { DEPTH_PULL, pullDepth } from "./depth-bias";
 import {
   BRIDGE,
@@ -21,7 +22,8 @@ import type { WorldMeta } from "./world";
 /**
  * Built infrastructure drawn from world data (no downloads): both strait bridges in one draw
  * (from the same spans as their collision boxes) and the runways as asphalt strips with centre
- * dashes and edge lines in one more draw, laid on the heightfield.
+ * dashes and edge lines in one more draw, laid on the heightfield. Each of the two is cut into
+ * ground cells and only the cells in view are drawn (ROAD_CELL).
  */
 export type StructuresControls = {
   root: THREE.Object3D;
@@ -38,14 +40,28 @@ export function createStructures(
 ): StructuresControls {
   const root = new THREE.Group();
   root.name = "br-structures";
-  const runways = runwayMesh(meta, hf, lots);
+  const wholeRunways = runwayMesh(meta, hf, lots);
   // The bridges' road takes the same asphalt (owner, 2026-11-18: "add some texture to the road
   // on the bridges instead of just begin blank grey"): one set of uniforms for both.
-  const bridges = bridgeMesh(
+  const wholeBridges = bridgeMesh(
     meta,
     hf,
-    (runways.material as THREE.Material).userData["ground"] as RoadUniforms,
+    (wholeRunways.material as THREE.Material).userData["ground"] as RoadUniforms,
   );
+  // Each cut into ground cells, drawn as one batch that leaves out the cells out of view
+  // (geometry-cells.ts): whole, all 789,748 triangles of the two went to the GPU every frame
+  // from anywhere on the island. The roads' cells allow for the rise their shader gives them.
+  const cells = (whole: THREE.Mesh, pad: number) => {
+    const batch = batchCells(
+      cutIntoCells(whole.geometry, ROAD_CELL, pad),
+      whole.material as THREE.Material,
+      whole.name,
+    );
+    whole.geometry.dispose();
+    return batch;
+  };
+  const bridges = cells(wholeBridges, 0),
+    runways = cells(wholeRunways, ROAD_LIFT.max);
   root.add(bridges, runways);
   return {
     root,
@@ -63,8 +79,9 @@ export function createStructures(
     },
     dispose() {
       for (const m of [bridges, runways]) {
-        m.geometry.dispose();
         (m.material as THREE.Material).dispose();
+        // (The batch's geometry and its own textures.)
+        m.dispose();
       }
     },
   };
@@ -72,6 +89,15 @@ export function createStructures(
 
 /** The roads' rise over far ground (m): none within `from`, then `perMetre` of the distance. */
 export const ROAD_LIFT = { from: 400, perMetre: 0.0016, max: 8 } as const;
+/**
+ * The side (m) of the ground cells the roads and the bridges are cut into (geometry-cells.ts).
+ * A view takes in about a third of the island's ground whatever the cells' size, so small cells
+ * save little more than large ones and each cell in view is a draw of its own inside the
+ * browser's GPU process: at 1024 m, 86 road cells, 31 in view over a full turn and 36–42 % of
+ * the triangles drawn; at 512 m, 255 cells, 84 in view, 33–37 %; at 2048 m no better on the
+ * Intel UHD than 1024 (2026-11-28).
+ */
+export const ROAD_CELL = 1024;
 /**
  * The road skirts' feet: this far below the ground (m), and this far out from the edge: a
  * shoulder sloping into the ground, not a wall (a wall's asphalt grain ran in vertical streaks).
