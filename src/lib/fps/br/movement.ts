@@ -1,5 +1,6 @@
 import { CROUCH_EYE_HEIGHT, EYE_HEIGHT, PLAYER_RADIUS, STEP_HEIGHT } from "../map";
 import { GRAVITY, JUMP_SPEED, MOVE_SPEED, TICK_MS, WALK_SPEED_SCALE } from "../simulation";
+import { PRONE, crawlShare, hullHeight as hullOf, lying } from "./prone";
 import type { StaticWorld } from "./static-world";
 import { WORLD_HALF } from "./world";
 
@@ -17,6 +18,12 @@ export type BrBody = {
   velocityY: number;
   crouched: boolean;
   grounded: boolean;
+  /**
+   * Prone (prone.ts): lying down, or on the way there (`prone`), and how far down the body is
+   * (`proneT`, 0 on the feet … 1 flat; moved by the step). Absent on a body on its feet.
+   */
+  prone?: boolean;
+  proneT?: number;
   /** Air-duck hull contraction, replicated so reconciliation cannot apply it twice. */
   airCrouchOffset?: number;
   /** Speed (m/s, ≥ 0) of a landing made by the last step, else 0 (fall damage: match.ts). */
@@ -29,6 +36,8 @@ export type BrMoveInput = {
   yaw: number;
   jump?: boolean;
   crouch?: boolean;
+  /** Lie down / stay down (held true while the player wants to be prone; prone.ts). */
+  prone?: boolean;
   sprint?: boolean;
   walk?: boolean;
   /**
@@ -111,7 +120,20 @@ const ASSIST_STEP = 0.03;
 /** Hull height above the feet (eye plus head room, as in 1v1). */
 /** Scratch for StaticWorld.slantFaces (three floats a face, up to four). */
 const FACES = new Float64Array(12);
-const hullHeight = (crouched: boolean) => (crouched ? CROUCH_EYE_HEIGHT : EYE_HEIGHT) + 0.2;
+/**
+ * Whether a body may lie down where it stands (prone.ts): on the ground, and where it stands on
+ * the terrain itself that ground no steeper than PRONE.maxSlope (a floor, a roof or a stair is
+ * as flat as its boxes).
+ */
+export function proneFits(world: StaticWorld, p: BrBody) {
+  if (!p.grounded) return false;
+  const here = world.hf.heightAt(p.x, p.z);
+  if (Math.abs(p.y - here) > 0.05) return true;
+  const d = 0.6;
+  const gx = (world.hf.heightAt(p.x + d, p.z) - world.hf.heightAt(p.x - d, p.z)) / (2 * d),
+    gz = (world.hf.heightAt(p.x, p.z + d) - world.hf.heightAt(p.x, p.z - d)) / (2 * d);
+  return gx * gx + gz * gz <= PRONE.maxSlope * PRONE.maxSlope;
+}
 const EDGE = WORLD_HALF - 2;
 
 /**
@@ -121,7 +143,7 @@ const EDGE = WORLD_HALF - 2;
  * move from inside an overlap is refused and the player is stuck for good.
  */
 export function unstick(world: StaticWorld, p: BrBody) {
-  const height = hullHeight(p.crouched);
+  const height = hullOf(p);
   const r = PLAYER_RADIUS;
   if (!world.blocked(p.x, p.y + FOOT_SKIN, p.z, height, r)) return false;
   for (let ring = 1; ring <= 16; ring++) {
@@ -151,7 +173,38 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
   p.impact = 0;
   if (input) {
     const grounded = p.grounded;
-    if (input.jump && grounded) {
+    // Prone (prone.ts). Down: from the ground, where it may be lain on. Up: to a crouch if
+    // that is asked or there is no room to stand, and not at all where a crouch does not fit
+    // either (under a truck, a table, a low beam: the body stays down).
+    if (input.prone && !p.prone) {
+      if (proneFits(world, p)) p.prone = true;
+    } else if (!input.prone && p.prone) {
+      const y = p.y + FOOT_SKIN;
+      const toCrouch = !!input.crouch || world.blocked(p.x, y, p.z, EYE_HEIGHT + 0.2, r);
+      if (!toCrouch || !world.blocked(p.x, y, p.z, CROUCH_EYE_HEIGHT + 0.2, r)) {
+        delete p.prone;
+        p.crouched = toCrouch;
+      }
+    }
+    if (lying(p)) {
+      // The way down keeps the stance left (its hull, to the last moment; from a crouch it is
+      // shorter), the way up has the stance taken from its first.
+      const ms = p.prone
+        ? p.crouched
+          ? PRONE.crouchDownMs
+          : PRONE.downMs
+        : p.crouched
+          ? PRONE.crouchUpMs
+          : PRONE.upMs;
+      const t = (p.proneT ?? 0) + ((p.prone ? 1 : -1) * seconds * 1000) / ms;
+      if (t >= 1) {
+        p.proneT = 1;
+        p.crouched = false;
+      } else if (t > 0) p.proneT = t;
+      else delete p.proneT;
+    }
+    const down = lying(p);
+    if (input.jump && grounded && !down) {
       p.velocityY = JUMP_SPEED;
       p.grounded = false;
     }
@@ -159,8 +212,17 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
     const wantsCrouch = !!input.crouch;
     const tuck = wantsCrouch && (!grounded || input.jump) ? EYE_HEIGHT - CROUCH_EYE_HEIGHT : 0;
     const stanceY = p.y + tuck - (p.airCrouchOffset ?? 0);
-    if (wantsCrouch !== p.crouched || tuck !== (p.airCrouchOffset ?? 0)) {
-      if (!world.blocked(p.x, stanceY + FOOT_SKIN, p.z, hullHeight(wantsCrouch), r)) {
+    // (Lying, or on the way down or up, the stance is the prone's own.)
+    if (!down && (wantsCrouch !== p.crouched || tuck !== (p.airCrouchOffset ?? 0))) {
+      if (
+        !world.blocked(
+          p.x,
+          stanceY + FOOT_SKIN,
+          p.z,
+          (wantsCrouch ? CROUCH_EYE_HEIGHT : EYE_HEIGHT) + 0.2,
+          r,
+        )
+      ) {
         p.y = stanceY;
         p.crouched = wantsCrouch;
         p.airCrouchOffset = tuck;
@@ -175,10 +237,28 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
           ? // Lightweight: on the ground only (an air strafe keeps the plain sprint's speed).
             1.5 * (p.grounded ? (input.sprintScale ?? 1) : 1)
           : 1;
-    const speed = (MOVE_SPEED * scale * seconds) / length;
-    const dx = (-Math.sin(input.yaw) * input.forward + Math.cos(input.yaw) * input.strafe) * speed;
-    const dz = (-Math.cos(input.yaw) * input.forward - Math.sin(input.yaw) * input.strafe) * speed;
-    const height = hullHeight(p.crouched);
+    // Crawling: its own pace along the body and across it, each below every pace on the feet;
+    // on the way down or up, between the two (never above the one on the feet).
+    const crawl = down ? crawlShare(p) : 0;
+    let dx: number, dz: number;
+    if (crawl) {
+      const along =
+        scale + ((input.forward >= 0 ? PRONE.forward : PRONE.back) / MOVE_SPEED - scale) * crawl;
+      const across = scale + (PRONE.side / MOVE_SPEED - scale) * crawl;
+      const pace = (MOVE_SPEED * seconds) / length;
+      const fwd = input.forward * Math.min(scale, along) * pace,
+        side = input.strafe * Math.min(scale, across) * pace;
+      dx = -Math.sin(input.yaw) * fwd + Math.cos(input.yaw) * side;
+      dz = -Math.cos(input.yaw) * fwd - Math.sin(input.yaw) * side;
+    } else {
+      const speed = (MOVE_SPEED * scale * seconds) / length;
+      dx = (-Math.sin(input.yaw) * input.forward + Math.cos(input.yaw) * input.strafe) * speed;
+      dz = (-Math.cos(input.yaw) * input.forward - Math.sin(input.yaw) * input.strafe) * speed;
+    }
+    const height = hullOf(p);
+    // (Flat on the ground a steep bank is a wall sooner than on the feet.)
+    const flat = (p.proneT ?? 0) >= 1;
+    const steepest = flat ? PRONE.maxSlope : MAX_SLOPE;
     // Stairs, kerbs and slopes: rise onto anything up to one step under the new position.
     // In the air, from a plain jump's top on: onto an object's edge within AIR_STEP.
     const airStep =
@@ -200,8 +280,10 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
       const terrainRise = world.hf.heightAt(nx, nz) - here;
       if (
         Math.abs(p.y - here) < 0.05 &&
-        terrainRise > length * MAX_SLOPE + 1e-6 &&
-        terrainRise > 0.02
+        terrainRise > length * steepest + 1e-6 &&
+        // (On the feet a rise under 2 cm is a bump, whatever its pitch. A crawl's whole step
+        // is 3 cm: with that allowance every bank was crawled up in half steps.)
+        (flat || terrainRise > 0.02)
       )
         return null;
       const climbs = rise > 0 && (p.grounded || (airStep && onObject));
@@ -403,7 +485,7 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
     p.airCrouchOffset = 0;
   } else p.grounded = false;
   // Head bumps: rising into a box stops the jump.
-  if (nextY > previousY && world.blocked(p.x, nextY, p.z, hullHeight(p.crouched), r)) {
+  if (nextY > previousY && world.blocked(p.x, nextY, p.z, hullOf(p), r)) {
     nextY = previousY;
     p.velocityY = 0;
   }

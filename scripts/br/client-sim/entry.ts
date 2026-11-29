@@ -104,6 +104,9 @@ declare global {
       otherActLog?: () => string[];
       /** Spectator lab: the other player's input each tick (null: as before). */
       otherScript?: (fn: ((tick: number) => Partial<BrInput> | null) | null) => void;
+      /** Death checks: the other player is shot dead by you this tick (the death is played
+       * once a seat a match). */
+      otherEliminated?: () => void;
       /** Spectator lab: an act of the other player's (enter, exit, zip, ladder…). */
       otherAct?: (a: BrAct) => void;
       /** Spectator lab: you are eliminated and watch `seat` (default: the other player). */
@@ -343,6 +346,8 @@ const ready = (async () => {
     actSeen = new WeakSet<object>();
   window.sim.otherActLog = () => otherActLog.splice(0);
   let otherScript: ((tick: number) => Partial<BrInput> | null) | null = null;
+  let otherShot = false;
+  window.sim.otherEliminated = () => void (otherShot = true);
   const step = () => {
     const mine = queue.shift();
     const input = net ? roomQueue.take(clock, performance.now()) : mine;
@@ -364,6 +369,20 @@ const ready = (async () => {
     const held = state.seats[me]!.body;
     if (zipHold !== null && held.phase === "zip" && held.zip) held.zip.ms = zipHold - TICK_MS;
     stepBrMatch(state, world, meta, inputs, clock, TICK_MS, acts);
+    if (otherShot) {
+      // (After the step: the tick's events are cleared at its start.)
+      otherShot = false;
+      const o = state.seats[other]!;
+      o.dead = true;
+      state.combat.push({
+        type: "elim",
+        seat: other,
+        by: me,
+        gun: "ak47",
+        name: o.name,
+        byName: state.seats[me]!.name,
+      });
+    }
     for (const e of state.combat)
       if (e.type === "act" && e.seat === other && !actSeen.has(e)) {
         actSeen.add(e);

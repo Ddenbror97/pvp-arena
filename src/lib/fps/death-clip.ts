@@ -11,6 +11,12 @@ import { fetchFpsAsset } from "./asset-cache";
  * volumes are unchanged.
  */
 export const DEATH_URL = "/fps/locomotion/death-front-v1.json";
+/**
+ * Killed crouching (owner, 2026-11-29: "can you also fix crouching death animation?"): Mixamo's
+ * "Crouch Death", baked the same way. The standing death began on the feet, so a crouched body
+ * stood up to die.
+ */
+export const DEATH_CROUCH_URL = "/fps/locomotion/death-crouch-v1.json";
 
 /** A baked whole-body clip: per frame, each bone's rotation and the hips' position. */
 export type PoseClipData = {
@@ -23,23 +29,35 @@ export type PoseClipData = {
 type DeathData = PoseClipData;
 
 let data: DeathData | null = null;
+let crouchData: DeathData | null = null;
 let loading: Promise<DeathData | null> | null = null;
 
 export function loadDeathClip(): Promise<DeathData | null> {
   if (data) return Promise.resolve(data);
-  if (!loading)
+  if (!loading) {
+    const get = (url: string) =>
+      fetchFpsAsset(url)
+        .then((r) => (r.ok ? (r.json() as Promise<DeathData>) : null))
+        .catch(() => null);
     loading =
       typeof fetch === "undefined" || typeof location === "undefined"
         ? Promise.resolve(null)
-        : fetchFpsAsset(DEATH_URL)
-            .then((r) => (r.ok ? (r.json() as Promise<DeathData>) : null))
-            .then((d) => (data = d))
-            .catch(() => null);
+        : Promise.all([get(DEATH_URL), get(DEATH_CROUCH_URL)]).then(([d, c]) => {
+            crouchData = c;
+            return (data = d);
+          });
+  }
   return loading;
 }
 
+/** The clip for a body killed standing, or crouching (the standing one until that is in). */
+const clipFor = (crouched: boolean) => (crouched && crouchData ? crouchData : data);
+
 /** Length of the animation (ms); 0 before it has loaded. */
-export const deathClipMs = () => (data ? ((data.rot.length - 1) / data.fps) * 1000 : 0);
+export const deathClipMs = (crouched = false) => {
+  const d = clipFor(crouched);
+  return d ? ((d.rot.length - 1) / d.fps) * 1000 : 0;
+};
 
 const qa = new THREE.Quaternion(),
   qb = new THREE.Quaternion(),
@@ -59,8 +77,10 @@ export function bindDeathClip(
   bones: Map<string, THREE.Bone>,
   /** The rig's rest hip height in root space (m): the hips' path is in these units. */
   unit: number,
+  crouched = false,
 ) {
-  return data ? bindPoseClip(data, root, bones, unit) : null;
+  const d = clipFor(crouched);
+  return d ? bindPoseClip(d, root, bones, unit) : null;
 }
 
 /**

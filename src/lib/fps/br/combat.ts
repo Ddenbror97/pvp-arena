@@ -10,7 +10,8 @@ import {
 import type { KnifeAttack } from "../protocol";
 import { rayBox } from "../collision";
 import { eyeHeight } from "../map";
-import { combatVolumes } from "../player-volumes";
+import { brCombatVolumes, intoFrame, zoneCentre, type CombatVolumes } from "../player-volumes";
+import { PRONE, PRONE_BODY, lying } from "./prone";
 import { BR_LAG, BR_MAX_REWIND_MS } from "./lag";
 import type { Player } from "../protocol";
 import { applyBrDamage } from "./armor";
@@ -99,6 +100,78 @@ export type Fighter = {
   damage: number;
 };
 
+/** Floats a seat in a recorded frame: x, y, z, the stance's code, the yaw. */
+const POSE = 5;
+type Pose = ReturnType<PoseHistory["at"]>;
+/**
+ * What a bullet or a blade can hit of a body at a recorded moment. Lying prone, the legs where
+ * a wall stands (the body lies against it, or turned into it) are drawn up: nobody is hit
+ * through a wall by the legs the hull does not keep out of it.
+ */
+function targetVolumes(world: StaticWorld, pose: Pose): CombatVolumes {
+  if (!pose.prone) return brCombatVolumes(pose);
+  const [from, to] = PRONE_BODY.legs.span;
+  const mid = (from + to) / 2;
+  const x = pose.x + Math.sin(pose.yaw) * -mid,
+    z = pose.z + Math.cos(pose.yaw) * -mid;
+  return brCombatVolumes(pose, !world.blocked(x, pose.y + 0.05, z, 0.2, 0.15));
+}
+const STILL = { x: 0, y: 0, z: 0 };
+/**
+ * Where along a ray (m) it meets a zone of a body that is at `a` when the ray starts and at `z`
+ * when it has gone `length` (the relative motion catches a target crossing between samples).
+ */
+function zoneHit(
+  from: Vector,
+  dir: Vector,
+  length: number,
+  a: CombatVolumes,
+  z: CombatVolumes,
+  zone: HitZone,
+) {
+  if (a.frame) {
+    // Lying prone: the ray into the body's frame (its boxes lie along the way it faces).
+    const f = a.frame,
+      g = z.frame;
+    const motion = g
+      ? { x: g.x - f.x, y: z[zone].center.y - a[zone].center.y, z: g.z - f.z }
+      : STILL;
+    return rayBox(
+      intoFrame(f, from, 1),
+      intoFrame(
+        f,
+        {
+          x: dir.x - motion.x / length,
+          y: dir.y - motion.y / length,
+          z: dir.z - motion.z / length,
+        },
+        0,
+      ),
+      a[zone].center,
+      a[zone].size,
+    );
+  }
+  const center = a[zone].center;
+  // (Down between the two samples: the boxes of the first, where it stood.)
+  const end = z.frame ? a : z;
+  const motion = {
+    x: end[zone].center.x - center.x,
+    y: end[zone].center.y - center.y,
+    z: end[zone].center.z - center.z,
+  };
+  const size = {
+    x: Math.max(a[zone].size.x, end[zone].size.x),
+    y: Math.max(a[zone].size.y, end[zone].size.y),
+    z: Math.max(a[zone].size.z, end[zone].size.z),
+  };
+  const relative = {
+    x: dir.x - motion.x / length,
+    y: dir.y - motion.y / length,
+    z: dir.z - motion.z / length,
+  };
+  return rayBox(from, relative, center, size);
+}
+
 /** Ring buffer of every seat's pose per tick, for rewinding targets. */
 export class PoseHistory {
   private frames: Array<{ at: number; pose: Float32Array }> = [];
@@ -106,14 +179,18 @@ export class PoseHistory {
     this.frames.length = 0;
   }
   record(at: number, fighters: readonly Fighter[]) {
-    const pose = new Float32Array(fighters.length * 4);
+    const pose = new Float32Array(fighters.length * POSE);
     for (const f of fighters) {
-      const o = f.seat * 4;
+      const o = f.seat * POSE;
       pose[o] = f.body.x;
       pose[o + 1] = f.body.y;
       pose[o + 2] = f.body.z;
       // 2: swimming (player-volumes.ts: the body lies in the water, not standing on it).
-      pose[o + 3] = f.body.phase === "swim" ? 2 : f.body.crouched ? 1 : 0;
+      // 3: lying prone (prone.ts), facing the yaw kept beside it. More than half-way down the
+      // body is hit where it lies; before that, where it crouches (the way down passes it).
+      const t = f.body.proneT ?? 0;
+      pose[o + 3] = f.body.phase === "swim" ? 2 : t > 0.5 ? 3 : f.body.crouched || t > 0 ? 1 : 0;
+      pose[o + 4] = (f as { yaw?: number }).yaw ?? 0;
     }
     this.frames.push({ at, pose });
     if (this.frames.length > COMBAT.historyTicks) this.frames.shift();
@@ -124,7 +201,7 @@ export class PoseHistory {
       minZ = fallback.z,
       maxZ = fallback.z;
     for (const frame of this.frames) {
-      const o = seat * 4;
+      const o = seat * POSE;
       if (o + 3 >= frame.pose.length) continue;
       minX = Math.min(minX, frame.pose[o]!);
       maxX = Math.max(maxX, frame.pose[o]!);
@@ -138,7 +215,7 @@ export class PoseHistory {
     for (let i = this.frames.length - 1; i >= 0; i--) {
       const f = this.frames[i]!;
       if (f.at <= at + 1e-6) {
-        const o = seat * 4;
+        const o = seat * POSE;
         if (o + 3 >= f.pose.length) break;
         const next = this.frames[i + 1];
         const k =
@@ -151,13 +228,15 @@ export class PoseHistory {
           z: f.pose[o + 2]! + (k ? (next!.pose[o + 2]! - f.pose[o + 2]!) * k : 0),
           crouched: f.pose[o + 3] === 1,
           swim: f.pose[o + 3] === 2,
+          prone: f.pose[o + 3] === 3,
+          yaw: f.pose[o + 4]!,
         };
       }
     }
     // Older than everything kept (the room stalled): the oldest pose is the nearest to what
     // the shooter saw; the current one would be the furthest from it.
     const oldest = this.frames[0];
-    const o = seat * 4;
+    const o = seat * POSE;
     if (oldest && oldest.at > at && o + 3 < oldest.pose.length)
       return {
         x: oldest.pose[o]!,
@@ -165,13 +244,18 @@ export class PoseHistory {
         z: oldest.pose[o + 2]!,
         crouched: oldest.pose[o + 3] === 1,
         swim: oldest.pose[o + 3] === 2,
+        prone: oldest.pose[o + 3] === 3,
+        yaw: oldest.pose[o + 4]!,
       };
+    const t = fallback.proneT ?? 0;
     return {
       x: fallback.x,
       y: fallback.y,
       z: fallback.z,
-      crouched: fallback.crouched,
+      crouched: fallback.crouched || (t > 0 && t <= 0.5),
       swim: fallback.phase === "swim",
+      prone: t > 0.5,
+      yaw: (fallback as { yaw?: number }).yaw ?? 0,
     };
   }
 }
@@ -274,8 +358,27 @@ export function brSpread(
   const base = hip + (d.adsSpreadDeg - hip) * settle;
   const moving =
     Math.hypot(input.forward, input.strafe) > 0.1 || Math.hypot(body.vx, body.vz) > 0.15;
-  const motion = moving ? (input.walk ? 1.5 : body.crouched ? 1.6 : 2.5) : 1;
-  const stance = !body.grounded ? 5 : body.crouched ? 0.75 : 1;
+  // Prone (prone.ts): lying still as steady as the crouch and no steadier, crawling as a
+  // crouched walk; on the way down or up the body is off balance (no drop shots).
+  const flat = (body.proneT ?? 0) >= 1;
+  const motion = moving
+    ? flat
+      ? PRONE.spreadMoving
+      : input.walk
+        ? 1.5
+        : body.crouched
+          ? 1.6
+          : 2.5
+    : 1;
+  const stance = !body.grounded
+    ? 5
+    : flat
+      ? PRONE.spread
+      : lying(body)
+        ? PRONE.spreadChanging
+        : body.crouched
+          ? 0.75
+          : 1;
   return (
     (base *
       motion *
@@ -430,27 +533,16 @@ function resolveBullet(
       : null;
     for (const t of index.query(from, dir, length)) {
       if (t === shooter || t.dead) continue;
-      const a = combatVolumes(history.at(t.seat, b.firedAt - b.rewindMs + start * 1000, t.body));
-      const z = combatVolumes(history.at(t.seat, b.firedAt - b.rewindMs + end * 1000, t.body));
+      const a = targetVolumes(
+        world,
+        history.at(t.seat, b.firedAt - b.rewindMs + start * 1000, t.body),
+      );
+      const z = targetVolumes(
+        world,
+        history.at(t.seat, b.firedAt - b.rewindMs + end * 1000, t.body),
+      );
       for (const zone of ["head", "chest", "stomach", "legs"] as const) {
-        const center = a[zone].center;
-        const motion = {
-          x: z[zone].center.x - center.x,
-          y: z[zone].center.y - center.y,
-          z: z[zone].center.z - center.z,
-        };
-        const size = {
-          x: Math.max(a[zone].size.x, z[zone].size.x),
-          y: Math.max(a[zone].size.y, z[zone].size.y),
-          z: Math.max(a[zone].size.z, z[zone].size.z),
-        };
-        // Relative motion catches targets crossing between server samples.
-        const relative = {
-          x: dir.x - motion.x / length,
-          y: dir.y - motion.y / length,
-          z: dir.z - motion.z / length,
-        };
-        const d = rayBox(from, relative, center, size);
+        const d = zoneHit(from, dir, length, a, z, zone);
         if (d <= length && d < distance) {
           distance = d;
           value = { target: t, zone };
@@ -628,9 +720,16 @@ export function knifeSwing(
         : Infinity;
     swept.push({ dir, wall });
     for (const t of candidates) {
-      const volumes = combatVolumes(history.at(t.seat, now - rewind, t.body));
+      const volumes = targetVolumes(world, history.at(t.seat, now - rewind, t.body));
       for (const zone of ["head", "chest", "stomach", "legs"] as const) {
-        const d = rayBox(origin, dir, volumes[zone].center, volumes[zone].size);
+        const d = volumes.frame
+          ? rayBox(
+              intoFrame(volumes.frame, origin, 1),
+              intoFrame(volumes.frame, dir, 0),
+              volumes[zone].center,
+              volumes[zone].size,
+            )
+          : rayBox(origin, dir, volumes[zone].center, volumes[zone].size);
         if (d <= spec.range && d < wall && (!best || d < best.distance))
           best = { t, zone, distance: d };
       }
@@ -661,7 +760,7 @@ export function knifeSwing(
   t.kit.hp = Math.max(0, t.kit.hp - result.damage);
   t.kitVersion++;
   t.hands.heal = null;
-  const volume = combatVolumes(at)[zone];
+  const volume = { center: zoneCentre(targetVolumes(world, at), zone) };
   events.push({
     type: "hit",
     seat: f.seat,

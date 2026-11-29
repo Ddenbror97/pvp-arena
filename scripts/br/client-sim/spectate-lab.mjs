@@ -39,6 +39,9 @@ const out = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[
 const exe = arg("chromium");
 const draw = process.argv.includes("--draw");
 const shots = arg("shots");
+/** --capture=dir [--angles=0,90@2.5,180,…]: pictures from outside, bearing[@distance]. */
+const capture = arg("capture");
+const ANGLES = arg("angles", "0,60,90,135,180,270").split(",");
 const SECONDS = Number(arg("seconds", 10));
 const HZ = Number(arg("hz", 15));
 const FPS = Number(arg("fps", 60));
@@ -86,7 +89,9 @@ const browser = await chromium.launch({
     "--disable-dev-shm-usage",
   ],
 });
-const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+const page = await browser.newPage({
+  viewport: capture ? { width: 1440, height: 810 } : { width: 960, height: 540 },
+});
 page.on("pageerror", (e) => console.log("pageerror", String(e)));
 await page.addInitScript(() => {
   const gl = WebGL2RenderingContext.prototype;
@@ -120,8 +125,15 @@ await page.addInitScript(() => {
     return 0;
   };
   const channel = new MessageChannel();
+  // A picture at an exact moment (--capture): the step that reaches `holdAt` is drawn, and
+  // time stands still after it until `go`.
+  let held = false,
+    holdAt = null,
+    holdDone = null;
   channel.port1.onmessage = () => {
     virtual += stepMs;
+    const picture = holdAt !== null && virtual >= holdAt;
+    if (picture) window.__noDraw = false;
     window.sim.pump();
     window.__clock.each?.();
     const run = queue;
@@ -133,6 +145,13 @@ await page.addInitScript(() => {
       const due = waits.filter((w) => w.at <= virtual);
       waits = waits.filter((w) => w.at > virtual);
       for (const w of due) w.done();
+    }
+    if (picture) {
+      window.__noDraw = true;
+      held = true;
+      holdAt = null;
+      holdDone();
+      return;
     }
     // (A turn for the page's own tasks between frames.)
     setTimeout(() => channel.port2.postMessage(0), 0);
@@ -147,6 +166,19 @@ await page.addInitScript(() => {
       virtual === null
         ? new Promise((r) => setTimeout(r, ms))
         : new Promise((done) => waits.push({ at: virtual + ms, done })),
+    /** `ms` on, that moment drawn, and time stands still (between two calls from the lab's
+     * own process the clock otherwise runs as fast as the machine steps it). */
+    hold: (ms) =>
+      new Promise((done) => {
+        holdAt = virtual + ms;
+        holdDone = done;
+        window.__clock.go();
+      }),
+    go() {
+      if (!held) return;
+      held = false;
+      channel.port2.postMessage(0);
+    },
   };
 });
 await page.goto(`http://127.0.0.1:${server.address().port}/?vehicles=1&immortal=1`, {
@@ -216,6 +248,28 @@ await page.evaluate(
         await wait(6000);
         clearInterval(alive);
         return { phase: state.phase, field };
+      },
+      /**
+       * Your own view (--own): you by the road with the other player standing 7 m ahead, `item`
+       * in hand ("knife": only the Karambit).
+       */
+      async own(item) {
+        lab.reset();
+        sim.net({ hz: 15, seed: 7, manual: true, latencyMs: 5, jitterMs: 2 });
+        const p = along(-30, 25);
+        stand(me.body, p.x, p.z);
+        const q = along(-37, 25);
+        stand(other.body, q.x, q.z);
+        sim.otherHold("ak47");
+        sim.otherScript(() => ({ yaw: field.yaw + Math.PI }));
+        if (item !== "knife") sim.giveGun(item);
+        sim.face(field.yaw + Math.PI, -0.02);
+        await wait(1500);
+      },
+      /** The other player shot dead by you (the client plays a death once a seat a match:
+       * one such scenario a run of the lab). */
+      eliminate() {
+        sim.otherEliminated();
       },
       /** Everyone back to a known state between scenarios. */
       reset() {
@@ -305,6 +359,152 @@ await page.evaluate(
             forward: 1,
             crouch: tick % 120 < 80,
             yaw: y0 + 1.2 * Math.sin(tick * 0.015),
+          }));
+        },
+        // Prone (prone.ts). Lying down, then a crawl forward that turns.
+        prone() {
+          sim.otherHold("ak47");
+          const y0 = field.yaw;
+          sim.otherScript((tick) => ({
+            prone: true,
+            forward: 1,
+            yaw: y0 + 0.8 * Math.sin(tick * 0.012),
+            pitch: 0.1 * Math.sin(tick * 0.02),
+          }));
+        },
+        /** Backward, sideways and the diagonals, a second and a half each. */
+        proneWays() {
+          sim.otherHold("ak47");
+          const y0 = field.yaw;
+          const ways = [
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+            [1, 1],
+            [-1, -1],
+            [1, -1],
+          ];
+          sim.otherScript((tick) => {
+            const [forward, strafe] = ways[Math.floor(tick / 45) % ways.length];
+            return { prone: true, forward, strafe, yaw: y0 };
+          });
+        },
+        // For the pictures: one way at a time in a straight line, with one thing in hand
+        // (crawlF, crawlB, crawlR, crawlL, crawlFR; "crawlF:awm", "lie:knife", "lie:p250").
+        ...Object.fromEntries(
+          [
+            ["crawlF", 1, 0],
+            ["crawlB", -1, 0],
+            ["crawlR", 0, 1],
+            ["crawlL", 0, -1],
+            ["crawlFR", 1, 1],
+            ["lie", 0, 0],
+          ].map(([name, forward, strafe]) => [
+            name,
+            (item = "ak47") => {
+              sim.otherHold(item === "knife" ? null : item);
+              const y0 = field.yaw;
+              sim.otherScript(() => ({ prone: true, forward, strafe, yaw: y0 }));
+            },
+          ]),
+        ),
+        /** Up a bank and across one (the body leans with the ground it lies on). */
+        ...Object.fromEntries(
+          [
+            ["crawlUp", 0],
+            ["crawlAcross", Math.PI / 2],
+          ].map(([name, turn]) => [
+            name,
+            () => {
+              sim.otherHold("ak47");
+              // The nearest ground about as steep as a crawl goes (0.3 to 0.5), out of water.
+              let best = null;
+              for (let r = 20; r < 900 && !best; r += 12)
+                for (let a = 0; a < 6.28 && !best; a += 0.2) {
+                  const x = field.x + Math.sin(a) * r,
+                    z = field.z + Math.cos(a) * r;
+                  const h = hf.heightAt(x, z);
+                  const gx = (hf.heightAt(x + 1, z) - hf.heightAt(x - 1, z)) / 2,
+                    gz = (hf.heightAt(x, z + 1) - hf.heightAt(x, z - 1)) / 2;
+                  const g = Math.hypot(gx, gz);
+                  if (h > 3 && g > 0.3 && g < 0.5 && world.supportAt(x, z, 0.35, h + 1) - h < 0.05)
+                    best = { x, z, yaw: Math.atan2(-gx, -gz) };
+                }
+              if (!best) throw new Error("no bank near the field");
+              stand(other.body, best.x, best.z);
+              const yaw = best.yaw + turn;
+              sim.otherScript(() => ({ prone: true, forward: 1, yaw }));
+            },
+          ]),
+        ),
+        /** Lying still, looking round (the body turns where it lies). */
+        proneTurn() {
+          sim.otherHold("ak47");
+          const y0 = field.yaw;
+          sim.otherScript((tick) => ({
+            prone: true,
+            yaw: y0 + 1.6 * Math.sin(tick * 0.03),
+            pitch: 0.25 * Math.sin(tick * 0.045),
+          }));
+        },
+        /** Down and up over and over: from a run, from a crouch, to a crouch, to the feet. */
+        proneChange() {
+          sim.otherHold("ak47");
+          const y0 = field.yaw;
+          sim.otherScript((tick) => {
+            const u = tick % 150;
+            return {
+              prone: u >= 30 && u < 90,
+              crouch: u >= 90 && u < 120,
+              sprint: u < 30,
+              forward: 1,
+              yaw: y0 + 0.5 * Math.sin(tick * 0.01),
+            };
+          });
+        },
+        /** Standing still, then down (and up again four seconds later), for the pictures. */
+        proneDown() {
+          sim.otherHold("ak47");
+          const y0 = field.yaw;
+          let from = -1;
+          sim.otherScript((tick) => {
+            if (from < 0) from = tick;
+            const u = tick - from;
+            return { prone: u >= 110 && u < 230, yaw: y0 };
+          });
+        },
+        /** Killed where they lie (after four and a half seconds), and killed crouching. */
+        proneDeath() {
+          sim.otherHold("ak47");
+          const y0 = field.yaw;
+          let from = -1;
+          sim.otherScript((tick) => {
+            if (from < 0) from = tick;
+            if (tick - from === 135) lab.eliminate();
+            return { prone: true, yaw: y0 };
+          });
+        },
+        crouchDeath() {
+          sim.otherHold("ak47");
+          const y0 = field.yaw;
+          let from = -1;
+          sim.otherScript((tick) => {
+            if (from < 0) from = tick;
+            if (tick - from === 135) lab.eliminate();
+            return { crouch: true, yaw: y0 };
+          });
+        },
+        /** Lying still behind the gun: bursts, the sights, a reload. */
+        proneShoot() {
+          sim.otherHold("ak47");
+          const y0 = field.yaw;
+          sim.otherScript((tick) => ({
+            prone: true,
+            yaw: y0 + 0.3 * Math.sin(tick * 0.02),
+            pitch: 0.05,
+            fire: tick % 60 < 12,
+            aim: tick % 240 < 150,
+            reload: tick % 300 === 200,
           }));
         },
         shoot() {
@@ -451,6 +651,39 @@ await page.evaluate(
             return { forward: 1, yaw: y0 + 0.9 * Math.sin(tick * 0.02) };
           });
         },
+      },
+      /**
+       * Pictures from outside (--capture): the scenario runs with you alive and standing by.
+       * `observe` puts you `dist` m from the other player on a bearing from the way they face
+       * (0° ahead of them, 90° to their right, 180° behind), looking at them.
+       */
+      async stage(name) {
+        lab.reset();
+        sim.net({ hz: 15, seed: 7, manual: true, latencyMs: 5, jitterMs: 2 });
+        // ("scenario:item": what the pictures' scenarios have in hand.)
+        const [scenario, item] = name.split(":");
+        await lab.scenarios[scenario](item);
+        await wait(2500);
+      },
+      async observe(bearing, dist) {
+        const b = other.body;
+        const a = other.yaw + Math.PI + (bearing * Math.PI) / 180;
+        // (A crawl goes on while the view settles: where they will be.)
+        const x = b.x + Math.sin(a) * dist,
+          z = b.z + Math.cos(a) * dist;
+        stand(me.body, x, z);
+        const eye = me.body.y + 1.6;
+        const yaw = Math.atan2(x - b.x, z - b.z),
+          // (A little under them: they stand above the middle of the view, clear of your hands.)
+          pitch = Math.atan2(b.y + 0.3 - eye, dist) - 0.22;
+        sim.face(yaw, pitch);
+        await wait(700);
+        const d = Math.hypot(me.body.x - other.body.x, me.body.z - other.body.z);
+        sim.face(
+          Math.atan2(me.body.x - other.body.x, me.body.z - other.body.z),
+          Math.atan2(other.body.y + 0.3 - eye, d) - 0.22,
+        );
+        await wait(120);
       },
       /** Run one scenario for `seconds` over connection `net`; the recorded frames. */
       async run(name, net, seconds, hz) {
@@ -721,12 +954,120 @@ function measure({ frames, frameMs }, switching) {
   };
 }
 
+const BINDS = { crouch: "KeyC", prone: "KeyZ" };
 const names = await page.evaluate(() => Object.keys(window.lab.scenarios));
+const PICTURES = /^(crawl[A-Z][a-zA-Z]*|lie|proneDown|proneDeath|crouchDeath)$/;
 const results = {};
+if (arg("own")) {
+  // Your own view of lying down, a crawl and getting up, with each thing in hand: the whole
+  // view at set moments (time stands still for each picture).
+  const dir = arg("own");
+  fs.mkdirSync(dir, { recursive: true });
+  const items = (arg("items") ?? "ak47,awp,deagle,knife").split(",");
+  let slot = 0;
+  for (const item of items) {
+    await page.evaluate((item) => window.lab.own(item), item);
+    // (Main guns go to 1 and 2 as they are picked up, the pistol to 3, the knife is 4.)
+    const key = item === "knife" ? "Digit4" : item === "deagle" ? "Digit3" : `Digit${++slot}`;
+    await page.keyboard.press(key);
+    let n = 0;
+    const shot = async (ms, label) => {
+      await page.evaluate((ms) => window.__clock.hold(ms), ms);
+      await page.screenshot({
+        path: path.join(dir, `${item}-${String(n++).padStart(2, "0")}-${label}.png`),
+      });
+    };
+    await shot(900, "standing");
+    await page.keyboard.press(BINDS.crouch);
+    await shot(450, "crouch");
+    await page.keyboard.press(BINDS.prone);
+    await shot(180, "down1");
+    await shot(180, "down2");
+    await shot(180, "down3");
+    await shot(500, "lying");
+    await page.mouse.down({ button: "right" });
+    await shot(450, "sights");
+    await page.mouse.up({ button: "right" });
+    await page.evaluate(() => window.__clock.hold(300));
+    await page.keyboard.down("KeyW");
+    await shot(500, "crawl1");
+    await shot(140, "crawl2");
+    await shot(140, "crawl3");
+    await shot(140, "crawl4");
+    await page.keyboard.up("KeyW");
+    await page.keyboard.down("KeyD");
+    await shot(600, "side");
+    await page.keyboard.up("KeyD");
+    await page.keyboard.press(BINDS.crouch);
+    await shot(280, "up1");
+    await shot(400, "tocrouch");
+    await page.keyboard.press(BINDS.prone);
+    await page.evaluate(() => window.__clock.hold(900));
+    await page.keyboard.press("Space");
+    await shot(250, "up2");
+    await shot(250, "up3");
+    await shot(500, "stood");
+    await page.evaluate(() => window.__clock.go());
+    console.log("own view", item);
+  }
+  await browser.close();
+  server.close();
+  process.exit(0);
+}
+if (capture) {
+  // Pictures of the other player from outside: each scenario from each bearing.
+  fs.mkdirSync(capture, { recursive: true });
+  // --plan=file.json: { scenario: [spec, …] } (each its own views); else --only with --angles.
+  const plan = arg("plan")
+    ? JSON.parse(fs.readFileSync(arg("plan"), "utf8"))
+    : Object.fromEntries((only ?? names).map((n) => [n, ANGLES]));
+  for (const [name, specs] of Object.entries(plan)) {
+    await page.evaluate((name) => window.lab.stage(name), name);
+    let shot = 0;
+    for (const spec of specs) {
+      // bearing[@distance[@ms to let pass first]]; bearing "s": the same view again.
+      const [bearing, dist = 3.2, after = 0] = spec.split("@").map(Number);
+      await page
+        .evaluate(
+          async ([b, d, ms]) => {
+            window.__clock.go();
+            if (Number.isFinite(b)) {
+              if (ms) await window.__clock.wait(ms);
+              await window.lab.observe(b, d || 3.2);
+              await window.__clock.hold(0);
+            } else await window.__clock.hold(ms);
+            const o = window.sim.internals().state.seats[window.sim.internals().other];
+            return [
+              Math.round(performance.now()),
+              o.body.prone ?? 0,
+              +(o.body.proneT ?? 0).toFixed(2),
+              o.dead ? 1 : 0,
+              +o.body.x.toFixed(2),
+              +o.body.z.toFixed(2),
+              +o.body.y.toFixed(2),
+            ];
+          },
+          [bearing, dist, after],
+        )
+        .then((at) => process.env.LAB_TRACE && console.log(name, spec, JSON.stringify(at)));
+      // Above the middle of the view, where they are.
+      await page.screenshot({
+        path: path.join(capture, `${name}-${String(shot++).padStart(2, "0")}-${spec}.png`),
+        clip: { x: 360, y: 60, width: 720, height: 400 },
+      });
+    }
+    await page.evaluate(() => window.__clock.go());
+    console.log("captured", name);
+  }
+  await browser.close();
+  server.close();
+  process.exit(0);
+}
 // (One connection after the other: a change of connection takes the client a while to settle.)
 for (const net of nets) {
   for (const name of names) {
-    if (only && !only.includes(name)) continue;
+    // (The pictures' own scenarios are measured only when asked for by name.)
+    if (only ? !only.includes(name) : PICTURES.test(name)) continue;
     const rec = await page.evaluate(
       ([name, net, seconds, hz]) => window.lab.run(name, net, seconds, hz),
       [name, NETS[net], SECONDS, HZ],

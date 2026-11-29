@@ -109,6 +109,8 @@ import {
   takeStack,
 } from "./inventory";
 import { eyeHeight } from "../map";
+import { PRONE_BODY, endProne } from "./prone";
+import { BR_PRONE } from "./remote-visibility";
 import { KNIFE } from "../combat";
 import { PERK_EFFECT, perkOn, type TabletState } from "./perks";
 import type { Loose } from "./inventory";
@@ -626,6 +628,7 @@ const INPUT_KEYS = [
   "yaw",
   "jump",
   "crouch",
+  "prone",
   "sprint",
   "walk",
   "jumpOut",
@@ -658,6 +661,7 @@ export function validateBrInput(raw: unknown): BrInput | null {
   for (const k of [
     "jump",
     "crouch",
+    "prone",
     "sprint",
     "walk",
     "jumpOut",
@@ -684,6 +688,8 @@ export function validateBrInput(raw: unknown): BrInput | null {
     yaw: r.yaw as number,
     jump: r.jump === true,
     crouch: r.crouch === true,
+    // (Only when asked: every input without it is as it was before prone existed.)
+    ...(r.prone === true ? { prone: true } : {}),
     sprint: r.sprint === true,
     walk: r.walk === true,
     jumpOut: r.jumpOut === true,
@@ -822,6 +828,7 @@ export function stepBrMatch(
         if (!v || v.driver !== s.seat) {
           delete s.vehicle;
           s.body.crouched = false;
+          endProne(s.body);
           continue;
         }
         const mind = state.minds[s.seat]!;
@@ -1383,6 +1390,7 @@ function leaveVehicle(state: BrMatchState, s: BrSeat, world: StaticWorld | null)
     if (v.driver === s.seat) v.driver = -1;
   }
   s.body.crouched = false;
+  endProne(s.body);
   delete s.vehicle;
   return true;
 }
@@ -1464,6 +1472,7 @@ function zipAct(state: BrMatchState, s: BrSeat, now: number): ActEvent {
   b.zip = line.id === 0 ? { ms: 0 } : { ms: 0, id: line.id };
   b.grounded = false;
   b.crouched = false;
+  endProne(b);
   b.velocityY = b.vx = b.vz = 0;
   const h = s.hands;
   h.heal = null;
@@ -1503,6 +1512,7 @@ function liftAct(
   startRide(b, at.lift, at.stop, a.floor);
   b.phase = "lift";
   b.crouched = false;
+  endProne(b);
   const h = s.hands;
   h.heal = null;
   h.reloadUntil = 0;
@@ -1536,6 +1546,7 @@ function ladderAct(state: BrMatchState, world: StaticWorld, s: BrSeat, now: numb
   b.phase = "ladder";
   b.grounded = false;
   b.crouched = false;
+  endProne(b);
   b.velocityY = b.vx = b.vz = 0;
   const h = s.hands;
   h.heal = null;
@@ -1597,6 +1608,7 @@ function rappelAct(state: BrMatchState, world: StaticWorld, s: BrSeat, now: numb
   b.phase = "rappel";
   b.grounded = false;
   b.crouched = false;
+  endProne(b);
   b.velocityY = b.vx = b.vz = 0;
   const h = s.hands;
   h.heal = null;
@@ -1665,6 +1677,7 @@ function placeDriver(s: BrSeat, v: Vehicle) {
     crouched: true, // seated: the lower hit volumes
     phase: "ground" as const,
   });
+  endProne(s.body);
 }
 
 function hurtVehicle(
@@ -1781,6 +1794,7 @@ function clearCockpit(state: BrMatchState, s: BrSeat) {
   }
   delete s.cockpit;
   s.body.crouched = false;
+  endProne(s.body);
 }
 
 /** Seated in the aircraft: the body rides the seat (lower hit volumes, as in a car). */
@@ -2869,6 +2883,29 @@ export function brViewFrame(state: BrMatchState): BrViewFrame {
   }
   return { rows: [], vehicles: [], aboard, alive, humans };
 }
+/**
+ * A body lying prone reaches 1.75 m behind its point (prone.ts PRONE_BODY), and the fog of war's
+ * rays (BrSight.near) go to that point: a body whose head and shoulders are behind a corner
+ * with its legs out in the open would be kept off the wire while it can be seen. One more ray,
+ * from the eye to the middle of the legs, only for a lying body the fog has just called hidden.
+ */
+function proneSeen(world: StaticWorld, eye: DropBody, s: BrSeat) {
+  const b = s.body;
+  if (!b.prone && !b.proneT) return false;
+  const [from, to] = PRONE_BODY.legs.span;
+  const mid = (from + to) / 2;
+  const x = b.x - Math.sin(s.yaw) * mid,
+    y = b.y + 0.15,
+    z = b.z - Math.cos(s.yaw) * mid;
+  const ey = eye.y + eyeHeight(eye);
+  const dx = x - eye.x,
+    dy = y - ey,
+    dz = z - eye.z;
+  const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  if (!(dist > 0.5)) return true;
+  const hit = world.raycast(eye.x, ey, eye.z, dx, dy, dz, dist);
+  return !hit || hit.distance >= dist - 0.3;
+}
 const cm = (v: number) => Math.round(v * 100) / 100;
 /** A seat's row in this publication (built once, shared by every view that carries it). */
 export function brFrameRow(state: BrMatchState, frame: BrViewFrame, seat: number) {
@@ -2886,8 +2923,12 @@ function playerRow(s: BrSeat) {
     s.dead ? 5 : PHASE_CODE[b.phase],
     Math.round(s.yaw * 1000) / 1000,
     gun ? itemCode(gun.item) : -1,
-    // Bit 1: crouched. Bit 2: Silent Steps on a run (the client hears it less far).
-    (b.crouched ? 1 : 0) + (!s.sprinting && perkOn(perksOf(s.kit), "silent-steps") ? 2 : 0),
+    // Bit 1: crouched. Bit 2: Silent Steps on a run (the client hears it less far). Bit 4 is
+    // the viewer's own (BR_OCCLUDED, set per view). Bit 8: lying prone or going down
+    // (BR_PRONE; the way down and up is drawn by the client from when the bit changes).
+    (b.crouched ? 1 : 0) +
+      (!s.sprinting && perkOn(perksOf(s.kit), "silent-steps") ? 2 : 0) +
+      (b.prone ? BR_PRONE : 0),
     // The vehicle driven, or the aircraft's seat as −2 (pilot) / −3 (passenger).
     s.vehicle ?? (s.cockpit !== undefined ? -2 - s.cockpit : -1),
     // Attachments are visible on other players' guns (a scope or a silencer is information
@@ -2994,7 +3035,8 @@ export function brViewFor(
           !onFoot ||
           seated(s) ||
           state.phase !== "active" ||
-          sight.near(world, eye, b, watched.seat, s.seat, now)
+          sight.near(world, eye, b, watched.seat, s.seat, now) ||
+          proneSeen(world, eye, s)
         : d <= BR_RULES.sightSendM && sight.visible(world, eye, b, watched.seat, s.seat, now));
     // In the plane only the plane matters: aboard players are not drawn individually.
     if (!send || b.phase === "plane") continue;
@@ -3010,7 +3052,8 @@ export function brViewFor(
       !airborne &&
       !seated(s) &&
       d <= BR_RULES.fogAlwaysM &&
-      !sight.near(world, eye, b, watched.seat, s.seat, now)
+      !sight.near(world, eye, b, watched.seat, s.seat, now) &&
+      !proneSeen(world, eye, s)
     ) {
       row = row.slice();
       row[7] = (row[7] ?? 0) | BR_OCCLUDED;
@@ -3176,6 +3219,8 @@ export function brViewFor(
       grounded: me.body.grounded,
       airCrouchOffset: me.body.airCrouchOffset ?? 0,
       crouched: me.body.crouched,
+      ...(me.body.prone ? { prone: true } : {}),
+      ...(me.body.proneT ? { proneT: me.body.proneT } : {}),
       phase: me.body.phase,
       ...(me.body.zip ? { zip: me.body.zip.ms } : {}),
       ...(me.body.zip?.id ? { zipLine: me.body.zip.id } : {}),
