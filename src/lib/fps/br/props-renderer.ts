@@ -341,6 +341,12 @@ export type PropsControls = {
   /** Whether placement `index`'s far proxy is showing (null: it has none, or not built yet). */
   proxyShown: (index: number) => boolean | null;
   /**
+   * Placement `index` is gone for the rest of the match (a rail fence section broken:
+   * fences.ts): never drawn again, from the next selection of its model (at once, once a pass
+   * has run).
+   */
+  setGone: (index: number) => void;
+  /**
    * Upload the textures of the LODs about to come into use, a few a frame within `budgetMs`
    * (see WARM_AHEAD). Call once a frame before rendering.
    */
@@ -813,7 +819,12 @@ export function createProps(
   let cursor = -1,
     passInstances = 0;
   const pass = new THREE.Vector3();
+  /** Placements gone for the match (setGone), and whether there are any. */
+  const gone = new Uint8Array(placements.length);
+  let anyGone = false;
+  let passed = false;
   const startPass = () => {
+    passed = true;
     pass.copy(cam);
     last.copy(cam);
     const up = ground ? cam.y - ground(cam.x, cam.z) : 0;
@@ -884,8 +895,15 @@ export function createProps(
     const chosen = state.level;
     const w0 = (state.ring[0] * WARM_AHEAD) ** 2,
       w1 = (mid * WARM_AHEAD) ** 2;
+    const numbers = anyGone ? indexOf.get(id)! : null;
     for (let i = 0; i < list.length; i++) {
       const p = list[i]!;
+      if (numbers && gone[numbers[i]!]) {
+        chosen[i] = -1;
+        hideBatched(i);
+        if (proxied) farBuildings!.setDrawn(proxied[i]!, false);
+        continue;
+      }
       const dx = p.x - pass.x,
         dy = p.y - pass.y,
         dz = p.z - pass.z;
@@ -1009,6 +1027,14 @@ export function createProps(
     },
     proxyShown(index) {
       return farBuildings ? farBuildings.shown(index) : null;
+    },
+    setGone(index) {
+      const p = placements[index];
+      if (!p || gone[index]) return;
+      gone[index] = 1;
+      anyGone = true;
+      if (passed) selectModel(p.model);
+      else dirty = true;
     },
     nearDrawn(index) {
       const p = placements[index];

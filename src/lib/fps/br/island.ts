@@ -11,6 +11,7 @@ import { collisionFill } from "./collision-fill";
 import { pavedSurface } from "./paved";
 import { registerLadders } from "./ladders";
 import { registerLifts } from "./lifts";
+import { islandFences, type FenceSet } from "./fences";
 import { islandPanes, type PaneSet } from "./panes";
 import { ropeClearings } from "./rope";
 import { StaticWorld, turnBox, type CollisionData } from "./static-world";
@@ -34,6 +35,8 @@ export type Island = {
   doors: DoorSet;
   /** Breakable window panes (panes.ts); whole or broken is per match. */
   panes: PaneSet;
+  /** The countryside's breakable rail fences (fences.ts); whole or broken is per match. */
+  fences: FenceSet;
 };
 
 export function buildIsland(
@@ -157,15 +160,18 @@ export function* buildIslandSteps(
   const doors = islandDoors(layout, collision);
   // The breakable panorama glass (panes.ts: Skyline Residences).
   const panes = islandPanes(layout);
-  // The shared world carries the (static) door and pane lists, so per-match views find them.
-  Object.assign(solid, { doors, panes });
+  // The countryside's rail fences (fences.ts).
+  const fences = islandFences(layout);
+  // The shared world carries the (static) door, pane and fence lists, so per-match views find
+  // them.
+  Object.assign(solid, { doors, panes, fences });
   capture?.({
     tables: solid.bakedTables(),
     placed,
     clearings,
     modelDoors: Object.fromEntries([...models].map((m) => [m, modelDoors(collision, m)])),
   });
-  return { layout, vegetation, solid, doors, panes };
+  return { layout, vegetation, solid, doors, panes, fences };
 }
 
 /** Layout placements that are trees (planted by layout.ts), by species. */

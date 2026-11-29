@@ -145,6 +145,7 @@ import {
 } from "./lifts";
 import { createLiftRenderer } from "./lift-renderer";
 import { paneOwners, withPanes } from "./panes";
+import { createFenceRenderer } from "./fence-renderer";
 import { createPaneRenderer } from "./pane-renderer";
 import {
   spec,
@@ -305,6 +306,8 @@ export type BrView = {
   doors?: { open?: number[]; changes?: number[] };
   /** Broken window panes (panes.ts ids): all of them on the first view, then the new ones. */
   panes?: { broken: number[]; fresh?: boolean };
+  /** Broken rail fence sections (fences.ts ids): as the panes. */
+  fences?: { broken: number[]; fresh?: boolean };
 };
 
 export type BrPrompt = {
@@ -921,6 +924,8 @@ export function createBrArena(
   let liftFx: ReturnType<typeof createLiftRenderer> | null = null;
   /** The breakable panorama glass (pane-renderer.ts; its broken flags feed the physics view). */
   let paneFx: ReturnType<typeof createPaneRenderer> | null = null;
+  /** The countryside's rail fences breaking (fence-renderer.ts: hidden sections, planks). */
+  let fenceFx: ReturnType<typeof createFenceRenderer> | null = null;
   let trackFx: ReturnType<typeof createTrackerRenderer> | null = null;
   let zipLandY = 0;
   /**
@@ -1685,6 +1690,11 @@ export function createBrArena(
       owner: paneOwners(island.island.layout),
       drawn: island.closeDrawn,
     });
+    // The rail fences: a broken section's placement hidden, its planks one instanced draw,
+    // compiled now (never mid-fight).
+    const isl = island;
+    fenceFx = createFenceRenderer(scene, isl.island.fences, (at) => isl.setGone(at));
+    void renderer.compileAsync(fenceFx.mesh, camera, scene).catch(() => {});
     // The Tracker perk's footprints: one instanced draw, compiled now (never mid-fight).
     trackFx = createTrackerRenderer(scene);
     void renderer.compileAsync(trackFx.mesh, camera, scene).catch(() => {});
@@ -2759,6 +2769,8 @@ export function createBrArena(
     // Panes shot out (all broken ones on the first view; new breaks with shards and the sound).
     if (view.tracks) trackFx?.apply(view.tracks, now);
     if (view.panes) paneFx?.apply(view.panes.broken, !!view.panes.fresh, (at) => audio.glass(at));
+    if (view.fences)
+      fenceFx?.apply(view.fences.broken, !!view.fences.fresh, (at) => audio.fence(at));
     // Each door that opens or closes (anyone's, the first view excepted) sounds at the door.
     if (island)
       for (const c of view.doors?.changes ?? []) {
@@ -3301,6 +3313,7 @@ export function createBrArena(
     // Vehicles first, on that clock too: drivers are sat in them as they are drawn this frame.
     vehiclesFx?.update(now, carPose, dtMs, camera.position, t);
     paneFx?.update(dtMs);
+    fenceFx?.update(dtMs);
     trackFx?.update(now);
     // The aircraft: the pilot's prediction, or everyone else's interpolation on the same clock.
     const plane3d = flight.sample(t, accumulator, dtMs);
@@ -5757,6 +5770,7 @@ export function createBrArena(
       zipFx?.dispose();
       liftFx?.dispose();
       paneFx?.dispose();
+      fenceFx?.dispose();
       trackFx?.dispose();
       ropeFx?.dispose();
       torchFx?.dispose();

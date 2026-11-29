@@ -88,6 +88,8 @@ export type IslandScene = {
   nearDrawn(index: number): boolean;
   /** Whether it is drawn at its near or its middle LOD: not its far one, and not hidden. */
   closeDrawn(index: number): boolean;
+  /** Layout placement `index` is gone for the match (a broken fence section: fences.ts). */
+  setGone(index: number): void;
   /** Settles once the ground textures are in (or failed: the flat colours stay). */
   groundReady: Promise<void>;
   footstepSurface(x: number, y: number, z: number): FootstepSurface;
@@ -365,6 +367,7 @@ export async function loadIslandScene(
     },
     groundReady,
     nearDrawn: (index) => props.nearDrawn(index),
+    setGone: (index) => props.setGone(index),
     closeDrawn: (index) => {
       const level = props.levelOf(index);
       return level === 0 || level === 1;

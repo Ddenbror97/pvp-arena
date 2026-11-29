@@ -78,6 +78,7 @@ const FILES: Record<
   | "rappelZips"
   | "door"
   | "glass"
+  | "fence"
   | "pickup"
   | "tabletLoot"
   | "hitMarker"
@@ -141,6 +142,8 @@ const FILES: Record<
   door: "br-door-v1.wav",
   // A pane shot out (Skyline Residences' windows, panes.ts): the owner's recording.
   glass: "br-glass-v2.wav",
+  // A rail fence section broken (fences.ts): synthesised, scripts/fps/build-br-fence-audio.mjs.
+  fence: "br-fence-break-v1.wav",
   pickup: "br-pickup-v1.wav",
   // The owner's recording (2026-11-14, "Tactical_ipad_sound.mp3", ATTRIBUTION.md): looting the
   // rare Tactical Tablet.
@@ -860,6 +863,10 @@ export function createBrAudio(base: string) {
     /** A window pane breaking, in 3D at the pane (heard across the block). */
     glass(at: [number, number, number]) {
       play("glass", at, 80, 0.8);
+    },
+    /** A rail fence section breaking, in 3D at the section (heard across the field). */
+    fence(at: [number, number, number]) {
+      play("fence", at, 70, 0.75);
     },
     denied() {
       beep(220, 120, 0.1, "square");
