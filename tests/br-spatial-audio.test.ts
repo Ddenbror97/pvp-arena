@@ -276,6 +276,17 @@ describe("placed sounds (br-audio.ts)", () => {
     expect(lastSound(made).gain.gain.value).toBeGreaterThan(0);
   });
 
+  it("loads the owner's suppressed Desert Eagle and replacement SPAS-12 shots", async () => {
+    const { audio, made } = await brAudio();
+    expect(fetch).toHaveBeenCalledWith("https://example.test/fps/audio/br-deagle-silenced-v1.wav");
+    expect(fetch).toHaveBeenCalledWith("https://example.test/fps/audio/br-spas12-silenced-v2.wav");
+    const before = made.length;
+    audio.shot("deagle", true, null, 54);
+    audio.shot("spas12", true, null, 45);
+    // Both reports and their two shell casings are separate sources.
+    expect(made.slice(before).filter((node) => node.kind === "source")).toHaveLength(4);
+  });
+
   it("beyond its range a sound makes no nodes at all", async () => {
     const { audio, made } = await brAudio();
     const before = made.length;

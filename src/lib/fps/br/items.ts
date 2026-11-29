@@ -38,6 +38,7 @@ export type Category =
 export type WeaponId = "ak47" | "m4" | "awp" | "hunting" | "mp5" | "deagle" | "spas12";
 export type AmmoId = "ammo-rifle" | "ammo-sniper" | "ammo-9mm" | "ammo-50ae" | "ammo-12g";
 export type OpticId = "sight-red" | "scope-4x" | "scope-6x" | "scope-15x";
+export type MuzzleId = "silencer" | "compensator" | "flash-hider";
 
 type Base = { name: string; category: Category; rarity: Rarity; short: string };
 export type WeaponDef = Base & {
@@ -47,7 +48,7 @@ export type WeaponDef = Base & {
   /** Main gun (two slots, keys 1–2) or the pistol (its own slot, key 3). */
   slot: "primary" | "pistol";
   /** Attachments it takes: every optic or only these, and whether a muzzle device fits. */
-  fits: { optics: "all" | readonly OpticId[]; muzzle: boolean };
+  fits: { optics: "all" | readonly OpticId[]; muzzle: boolean | readonly MuzzleId[] };
   /**
    * Spray pattern (combat.ts); a bolt action (AWP, Hunting Rifle) has none. No gun has a scope
    * of its own: magnification is a found optic (owner, 2026-11-29: "remove the scope for
@@ -378,8 +379,8 @@ export const ITEMS = {
     rarity: "uncommon",
     model: "deagle",
     slot: "pistol",
-    // A red dot on the barrel rail only (owner, 2026-11-09).
-    fits: { optics: ["sight-red"], muzzle: false },
+    // A red dot on the barrel rail; the pistol accepts a silencer on its muzzle.
+    fits: { optics: ["sight-red"], muzzle: ["silencer"] },
     recoil: "deagle",
     semiAuto: true,
     burstSpread: 0.6,
@@ -758,13 +759,17 @@ export const ITEMS = {
 export type ItemId = keyof typeof ITEMS;
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 
-/** Does this attachment fit this gun (the Deagle takes only a red dot, no muzzle device)? */
+/** Does this attachment fit this gun? */
 export function fitsGun(gun: WeaponId, attachment: ItemId): boolean {
   const w = ITEMS[gun] as WeaponDef;
   const a = ITEMS[attachment];
   // Every gun takes the Extended Magazine and the Laser Sight.
   if (a.category === "magazine" || a.category === "laser") return true;
-  if (a.category === "muzzle") return w.fits.muzzle;
+  if (a.category === "muzzle")
+    return (
+      w.fits.muzzle === true ||
+      (Array.isArray(w.fits.muzzle) && w.fits.muzzle.includes(attachment as MuzzleId))
+    );
   if (a.category !== "optic") return false;
   return w.fits.optics === "all" || w.fits.optics.includes(attachment as OpticId);
 }

@@ -132,41 +132,38 @@ describe("MP5 and Desert Eagle: the pistol slot", () => {
 });
 
 describe("MP5 and Desert Eagle: attachments", () => {
-  it("fits the optics but the airdrop's 15× and every muzzle device on the MP5, only the red dot on the Deagle", () => {
+  it("fits the MP5 optics and muzzle devices, and only the red dot and silencer on the Deagle", () => {
     for (const a of ["sight-red", "scope-4x", "scope-6x", "silencer"] as const)
       expect(fitsGun("mp5", a)).toBe(true);
     expect(fitsGun("mp5", "scope-15x")).toBe(false);
     expect(fitsGun("deagle", "sight-red")).toBe(true);
+    expect(fitsGun("deagle", "silencer")).toBe(true);
     for (const a of ["scope-4x", "scope-6x", "scope-15x"] as const)
       expect(fitsGun("deagle", a)).toBe(false);
-    for (const a of ["silencer", "compensator", "flash-hider"] as const)
+    for (const a of ["compensator", "flash-hider"] as const)
       expect(fitsGun("deagle", a)).toBe(false);
   });
-  it("routes a picked-up attachment to a gun it fits, else the bag", () => {
+  it("routes a picked-up silencer to the Deagle and leaves incompatible optics in the bag", () => {
     const l: Loadout = newLoadout();
     pickUp(l, gun("deagle"));
-    // A silencer never goes on the Deagle: into the bag.
     pickUp(l, { item: "silencer", qty: 1 });
-    expect(l.guns[2]!.muzzle).toBeNull();
-    expect(l.bag.map((s) => s.item)).toEqual(["silencer"]);
+    expect(l.guns[2]!.muzzle).toBe("silencer");
+    expect(l.bag).toEqual([]);
     // A 4× scope neither.
     pickUp(l, { item: "scope-4x", qty: 1 });
     expect(l.guns[2]!.optic).toBeNull();
     // The red dot does.
     pickUp(l, { item: "sight-red", qty: 1 });
     expect(l.guns[2]!.optic).toBe("sight-red");
-    // An MP5 picked up later takes the silencer and the 4× from the bag.
+    // An MP5 picked up later takes the 4× from the bag; its own silencer can still be fitted.
     pickUp(l, gun("mp5"));
-    expect(equipFromBag(l, 0, 0).ok).toBe(true);
-    expect(l.guns[0]!.muzzle).toBe("silencer");
     expect(equipFromBag(l, 0, 2)).toMatchObject({ ok: false });
     expect(equipFromBag(l, 0, 0).ok).toBe(true);
     expect(l.guns[0]!.optic).toBe("scope-4x");
-    // A Deagle lying with a silencer on it (never possible, but from a hand-edited drop) is
-    // stripped of it when picked up.
+    // A looted Deagle keeps its silencer, but an incompatible optic is stripped.
     const m = newLoadout();
     pickUp(m, gun("deagle", { muzzle: "silencer", optic: "scope-4x" }));
-    expect(m.guns[2]).toMatchObject({ optic: null, muzzle: null });
+    expect(m.guns[2]).toMatchObject({ optic: null, muzzle: "silencer" });
   });
 });
 
@@ -193,6 +190,23 @@ describe("MP5 and Desert Eagle: firing", () => {
     pickUp(f.kit, gun(item));
     return f;
   }
+  it("sends the Desert Eagle's silenced shot and reduced hearing range", () => {
+    const f = shooter("deagle");
+    f.kit.guns[2]!.muzzle = "silencer";
+    const events = fire(
+      f,
+      { yaw: 0, pitch: 0, forward: 0, strafe: 0 },
+      [f],
+      world(),
+      new PoseHistory(),
+      1000,
+      1000,
+      () => {},
+      undefined,
+      new BrProjectiles(),
+    );
+    expect(events[0]).toMatchObject({ type: "shot", gun: "deagle", silenced: true, hearM: 59 });
+  });
   it("fires the MP5 every 80 ms with its own sound key, recoil and slow, draggy round", () => {
     const f = shooter("mp5"),
       pool = new BrProjectiles(),

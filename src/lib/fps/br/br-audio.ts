@@ -49,6 +49,7 @@ type ShotKey =
   | "mp5"
   | "mp5-s"
   | "deagle"
+  | "deagle-s"
   | "spas12"
   | "spas12-s";
 /** The guns as the shot events name them (items.ts WeaponDef.model). */
@@ -119,13 +120,14 @@ const FILES: Record<
   mp5: "br-mp5-v2.wav",
   "mp5-s": "br-mp5-silenced-v2.wav",
   deagle: "br-deagle-v2.wav",
+  "deagle-s": "br-deagle-silenced-v1.wav",
   "reload-mp5": "br-mp5-reload-tactical-v2.wav",
   "reload-mp5-empty": "br-mp5-reload-empty-v2.wav",
   "reload-deagle": "br-deagle-reload-tactical-v2.wav",
   "reload-deagle-empty": "br-deagle-reload-empty-v2.wav",
   // scripts/fps/build-br-spas12-audio.mjs: the owner's shotgun recordings (2026-11-13).
   spas12: "br-spas12-v1.wav",
-  "spas12-s": "br-spas12-silenced-v1.wav",
+  "spas12-s": "br-spas12-silenced-v2.wav",
   spas12Reload: "br-spas12-reload-v1.wav",
   "reload-ak": "ak-reload-reference-tactical-v1.wav",
   "reload-m4": "m4-reload-tactical-v2.wav",
@@ -512,8 +514,7 @@ export function createBrAudio(base: string) {
       occluder = test;
     },
     shot(gun: ShotGun, silenced: boolean, at: [number, number, number] | null, hearM: number) {
-      // The Deagle takes no muzzle device.
-      const quiet = silenced && gun !== "deagle";
+      const quiet = silenced;
       // The Hunting Rifle with a silencer is the AWP's silenced shot, at the AWP's level.
       const base = gun === "m4a1s" ? "m4" : gun === "hunting" && quiet ? "awp" : gun;
       const k = (base + (quiet ? "-s" : "")) as ShotKey;

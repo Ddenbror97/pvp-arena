@@ -198,7 +198,7 @@ levelled; no EQ, pitch change (except where noted) or effects. A peak limiter (1
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `br-mp5-v2.wav`                                                     | `MP5_no_silencer_sound.mp3`, the last shot of the burst (1.844 s) and the burst's tail, 0.42 s                                                                                                                                | MP5 in 1v1 / 5v5, and in the battle royale without a silencer |
 | `br-mp5-silenced-v2.wav`                                            | `MP5_shoot_silencer_sound.mp3`, the single shot (1.555 s) with its bolt clack, 0.3 s; crack limited 5 dB                                                                                                                      | battle royale MP5 with the Silencer                           |
-| `br-deagle-v2.wav`                                                  | `Desert_eagle_shoot_sound.mp3` (2.667 s), 1.4 s with the echo, the last 0.5 s faded                                                                                                                                           | Desert Eagle, all modes (it takes no silencer)                |
+| `br-deagle-v2.wav`                                                  | `Desert_eagle_shoot_sound.mp3` (2.667 s), 1.4 s with the echo, the last 0.5 s faded                                                                                                                                           | Desert Eagle without a silencer, all modes                    |
 | `br-mp5-reload-tactical-v2.wav`, `br-mp5-reload-empty-v2.wav`       | `MP5_reload_sound.mp3`: release and magazine out, the new one in, seated, the cocking lever back, the HK slap; each cue on its frame of the 2.3 s clips (`mp5-animation.ts`)                                                  | MP5 reloads                                                   |
 | `br-deagle-reload-tactical-v2.wav`, `br-deagle-reload-empty-v2.wav` | `desert_eagle_reload_sound.mp3`: release button, magazine out, in and seated, on the 1.9 s clips (`deagle-animation.ts`); the empty reload's slide (not in the recording) is its insert click and seat, lowered 2–3 semitones | Desert Eagle reloads                                          |
 
@@ -217,6 +217,15 @@ levelled; no EQ, pitch change or effects; the same peak limiter as above.
 | `br-spas12-v1.wav`          | `Shotgun_shooting_sound.mp3` (a string of twelve shots): the last one (5.717 s) with its boom and echo, 1.05 s, the last 0.5 s faded; crack limited 2.5 dB                                                                                                                                                     | SPAS-12 without a silencer            |
 | `br-spas12-silenced-v1.wav` | `Shotgun_silencer_sound.mp3` (six suppressed shots): the last one (2.206 s) with its tail, 0.6 s                                                                                                                                                                                                               | SPAS-12 with the Silencer             |
 | `br-spas12-reload-v1.wav`   | `Reload_shotgun_sound.mp3`: six cues in 0.42 s slots after a 0.05 s lead-in (`SPAS12_CUES` in br-audio.ts): the first handling sound (0.345 s), four of its shells pushed past the shell stop (1.831, 2.365, 2.898, 3.431 s; the click 50 ms into the slot), and the action's clack (4.87 s; the hit 70 ms in) | the shell-by-shell reload, cue by cue |
+
+The owner's 2026-11-29 replacements are kept in `art/audio/owner-2026-11-29/` and built with
+`node scripts/fps/build-br-new-silenced-audio.mjs` (ffmpeg on PATH). Both are trimmed to the
+single shot, downmixed to mono and faded to avoid a cut tail. `br-deagle-silenced-v1.wav` uses
+`desert eagle silencer.mp3` (starts 1.087 s, 0.62 s); `br-spas12-silenced-v2.wav` uses
+`New shotgun silencer sound.mp3` (starts 1.34 s, 0.75 s). The isolated Deagle shot measures
+−17.9 dBFS for its loudest 50 ms, close to the suppressed MP5; the shotgun measures −13 dBFS,
+close to its earlier suppressed shot. Narrow peaks are limited to −1 dBFS. The previous SPAS-12
+silenced asset remains for clients with an older cached build.
 
 ## Driver engines (cars and motorbike)
 
