@@ -82,19 +82,25 @@ describe("vehicle suspension", () => {
       expect(crossings).toBeLessThanOrEqual(3);
     });
 
-  it("a 6 m fall is a hard landing (damage), the springs bottom out, no bounce into the sky", () => {
-    const v = car("sedan", 0, 11, 0);
-    v.air = true;
-    let impact = 0,
-      top = 0,
-      landed = false;
-    for (let i = 0; i < 90; i++) {
-      impact = Math.max(impact, stepVehicle(flat, dry, v, null, TICK));
-      if (!v.air) landed = true;
-      if (landed) top = Math.max(top, v.y);
-    }
-    expect(impact).toBeGreaterThan(VEHICLES.crash.threshold);
-    expect(top).toBeLessThan(5 + VEHICLES.suspension.sedan.droop + 0.05);
+  it("a 6 m fall lands without harm; a 12 m fall is a hard landing (damage), no bounce into the sky", () => {
+    // Owner, 2026-11-29: vehicles took far too much damage from jumps (safeLand 10 → 15 m/s).
+    const fall = (height: number) => {
+      const v = car("sedan", 0, 5 + height, 0);
+      v.air = true;
+      let impact = 0,
+        top = 0,
+        landed = false;
+      for (let i = 0; i < 120; i++) {
+        impact = Math.max(impact, stepVehicle(flat, dry, v, null, TICK));
+        if (!v.air) landed = true;
+        if (landed) top = Math.max(top, v.y);
+      }
+      return { impact, top };
+    };
+    expect(fall(6).impact).toBe(0);
+    const hard = fall(12);
+    expect(hard.impact).toBeGreaterThan(VEHICLES.crash.threshold);
+    expect(hard.top).toBeLessThan(5 + VEHICLES.suspension.sedan.droop + 0.05);
   });
 
   it("over a field of small bumps the body moves far less than the ground under it", () => {

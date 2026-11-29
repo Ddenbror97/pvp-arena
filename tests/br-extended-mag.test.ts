@@ -94,11 +94,11 @@ describe("Extended Magazine", () => {
     expect(m.guns[0]!.mag).toBe(30);
   });
 
-  it("stays on a dropped gun, which keeps its loaded rounds", () => {
+  it("stays on a gun dropped by hand, which keeps its loaded rounds", () => {
     const l = armed("ak47", 60);
     pickUp(l, { item: "mag-ext", qty: 1 });
     finishReload(l, l.guns[0]!);
-    const gunDrop = dropAll(l).find((d) => d.item === "ak47")!;
+    const gunDrop = dropEquipped(l, "gun0").drops.find((d) => d.item === "ak47")!;
     expect(gunDrop).toMatchObject({ mag: 40, extMag: "mag-ext" });
     expect(lootRow({ ...gunDrop, id: 1, x: 0, y: 0, z: 0 })[10]).toBeGreaterThanOrEqual(0);
     // Picked up again, it holds all 40.
@@ -109,6 +109,19 @@ describe("Extended Magazine", () => {
     const plain = newLoadout();
     pickUp(plain, { ...gunDrop, extMag: null });
     expect(plain.guns[0]!.mag).toBe(30);
+  });
+
+  it("comes off a killed player's gun as its own item, its extra rounds with the ammunition", () => {
+    const l = armed("ak47", 60);
+    pickUp(l, { item: "mag-ext", qty: 1 });
+    finishReload(l, l.guns[0]!);
+    const drops = dropAll(l);
+    expect(drops.find((d) => d.item === "ak47")).toMatchObject({ mag: 30 });
+    expect(drops.find((d) => d.item === "ak47")!.extMag).toBeFalsy();
+    expect(drops.filter((d) => d.item === "mag-ext")).toEqual([{ item: "mag-ext", qty: 1 }]);
+    // A full 30 and 60 spare: 40 loaded, 50 in the bag; the magazine off, 30 loaded and 60 on
+    // the ground (not a round lost).
+    expect(drops.filter((d) => d.item === "ammo-rifle").reduce((n, d) => n + d.qty, 0)).toBe(60);
   });
 
   it("is found on the island like a muzzle attachment", () => {

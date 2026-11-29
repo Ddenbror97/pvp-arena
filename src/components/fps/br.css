@@ -3862,3 +3862,74 @@ button.br-inv-cell:hover,
     animation: none;
   }
 }
+
+/* Inventory: outside the panels, a drag from the bag or the equipment drops the item on the
+   ground (owner, 2026-11-29: "cannot drop any weapon"). The catcher fills the layer under the
+   panels; while an item is over it the edges glow the drop colour. */
+.br-inv-away {
+  position: absolute;
+  inset: 0;
+}
+.br-inventory.dropping ~ .br-inv-away,
+.br-inv-away:has(+ .br-inventory.dropping) {
+  box-shadow: inset 0 0 0 3px rgba(240, 120, 90, 0.55);
+}
+
+/* Equipment (owner, 2026-11-29: "remove the side scroll bar and make the granades and healing
+   spot placed below the character, better ux cleaner and easier to see"): the grenades and
+   healing in a 2 × 2 block under the character (helmet, figure, plates), the three weapon cards
+   beside them from the top; the panel fits and does not scroll. */
+.br-inv-equip {
+  overflow: hidden;
+}
+.br-inv-equip .br-inv-body {
+  grid-template-rows: auto 1fr;
+}
+.br-inv-equip .br-inv-wear,
+.br-inv-equip .br-inv-figure,
+.br-inv-equip .br-inv-plates {
+  grid-row: 1;
+}
+.br-inv-equip .br-inv-guns {
+  grid-column: 4;
+  grid-row: 1 / span 2;
+}
+.br-inv-equip .br-inv-quick {
+  grid-column: 1 / 4;
+  grid-row: 2;
+  align-self: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.br-inv-equip .br-inv-q {
+  grid-template-rows: auto 30px;
+  gap: 2px 6px;
+  min-width: 0;
+  padding: 6px 8px;
+}
+.br-inv-equip .br-inv-q b {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.br-inv-equip .br-inv-q .br-inv-icon {
+  max-width: 46px;
+  max-height: 30px;
+}
+.br-inv-equip .br-inv-q em {
+  right: 8px;
+  bottom: 6px;
+}
+/* A short window: the weapon art a little smaller, so the three cards still fit unscrolled. */
+@media (max-height: 820px) {
+  .br-inv-equip .br-inv-gun-art {
+    height: 52px;
+  }
+  .br-inv-equip .br-inv-gun-art .br-inv-icon {
+    max-height: 50px;
+  }
+  .br-inv-figure img {
+    max-height: 220px;
+  }
+}

@@ -22,6 +22,8 @@ const js = (
     jsx: "automatic",
     define: { "process.env.NODE_ENV": '"production"' },
     alias: { "@": path.join(ROOT, "src") },
+    // Stylesheets come in as one <style> below (spectator.css is imported by a component).
+    loader: { ".css": "empty" },
     logLevel: "error",
   })
 ).outputFiles[0].text;

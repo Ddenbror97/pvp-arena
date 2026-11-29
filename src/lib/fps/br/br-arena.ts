@@ -61,7 +61,6 @@ import {
   INVENTORY,
   ITEMS,
   magSize,
-  RARITY,
   type ItemId,
   type OpticDef,
   type WeaponDef,
@@ -159,6 +158,7 @@ import {
   stepVehicle,
   vehicleGap,
   VEHICLES,
+  withVehicles,
   type Vehicle,
   type VehicleKind,
 } from "./vehicles";
@@ -625,6 +625,11 @@ export type BrArenaControls = {
  * slopes to the snow line (terrain.ts paints snow from 395 m).
  */
 const AMBIENCE_MS = 250;
+/** The vehicle camera: how close it may come in (m), and how far it keeps from a wall. */
+const CHASE_MIN_BOOM = 1.2,
+  CHASE_WALL_GAP = 0.35;
+/** A weapon switch the room's kit has not shown yet is sent again after this long (ms). */
+const SWITCH_RESEND_MS = 450;
 /** The waves' sound: full within SHORE_NEAR_M of the water, gone at SHORE_FAR_M (15 yards). */
 const SHORE_NEAR_M = 2;
 const SHORE_FAR_M = 13.7;
@@ -824,7 +829,8 @@ export function createBrArena(
   let steadyNow = 0;
   const steadyArgs = (aloft: boolean, dtMs: number): SteadyArgs | null => {
     if (!steadyOn) return null;
-    const to = STEADY.strength;
+    // Not in or beside a smoke cloud (nade-renderer.ts smokeNear): eased out before you reach it.
+    const to = nadeFx.smokeNear() ? 0 : STEADY.strength;
     steadyNow += (to - steadyNow) * Math.min(1, dtMs / 250);
     if (Math.abs(to - steadyNow) < 0.01) steadyNow = to;
     if (steadyNow <= 0) return null;
@@ -1111,10 +1117,21 @@ export function createBrArena(
    * while the canopy opens. Kept while the jump's input may still be replayed.
    */
   const exitCarry = { x: 0, z: 0, set: false };
+  /**
+   * The vehicles in view, solid to your own body as they are on the server (vehicles.ts
+   * withVehicles). Without them a parked car was walked into here and the room's correction
+   * pushed you back out (owner, 2026-11-29: "its like bouncing the player back"). Rebuilt when a
+   * snapshot moves them (vehicleGen), never per query.
+   */
+  let vehicleGen = 0,
+    footVehiclesGen = -1,
+    footVehicles: Vehicle[] = [];
+  let walkView: StaticWorld | null = null;
+  const walkSolid = () => walkView ?? solid();
   /** One step of your own prediction on foot or in the air (live, and replayed in reconcile). */
   const stepOwn = (input: DropInput, planeMs: number) => {
     const aboard = body.phase === "plane";
-    const change = stepDrop(solid(), island!.meta, route!, body, input, planeMs, TICK_MS);
+    const change = stepDrop(walkSolid(), island!.meta, route!, body, input, planeMs, TICK_MS);
     if (aboard && change === "parachute" && exitCarry.set) {
       body.x += exitCarry.x;
       body.z += exitCarry.z;
@@ -1592,6 +1609,8 @@ export function createBrArena(
   /** The chase camera's offset from the pilot (damped). */
   const newChaseRig = () => ({
     cam: new THREE.Vector3(),
+    /** Share of the boom kept clear of walls and ceilings (vehicleChase), 0 … 1. */
+    boom: 1,
     set: false,
     height: new BrFollowHeight(),
     lift: new BrFollowHeight(140, 4),
@@ -1786,6 +1805,17 @@ export function createBrArena(
       ),
       () =>
         flight.seat === null && !(watchCam.set && watchCam.mode === "plane") ? flight.server : null,
+    );
+    walkView = withVehicles(
+      solidView,
+      () => {
+        if (footVehiclesGen !== vehicleGen) {
+          footVehiclesGen = vehicleGen;
+          footVehicles = vehiclesFx?.asVehicles() ?? [];
+        }
+        return footVehicles;
+      },
+      () => vehicleGen,
     );
     doorsFx = createDoorRenderer(scene, island.island.doors, island.doorLook);
     zipFx = createZiplineRenderer(scene, (x, z) => island!.hf.heightAt(x, z));
@@ -2488,16 +2518,14 @@ export function createBrArena(
       return had;
     };
     // An overlay (inventory, map, tablet) is open: no discrete actions leak from the keys
-    // (movement continues, as in PUBG: the match never pauses).
+    // (movement continues, as in PUBG: the match never pauses). The weapon keys still switch
+    // guns (owner, 2026-11-29: with the inventory open, 2 did nothing and the AWP stayed in
+    // the hand: "cant switch weapon from AWP to AK").
     if (inventoryOpen)
       for (const c of [
         binds.interact,
         binds.reload,
         binds.cancel,
-        binds.primary,
-        binds.secondary,
-        binds.pistol,
-        binds.knife,
         binds.bandage,
         binds.painkillers,
         binds.medkit,
@@ -2508,7 +2536,7 @@ export function createBrArena(
     // Wire slots: 0 / 1 the main guns, 3 the pistol, 2 the Karambit.
     const wheeled = inventoryOpen ? undefined : wheelSlot;
     wheelSlot = undefined;
-    const slot = edge(binds.primary)
+    const asked = edge(binds.primary)
       ? 0
       : edge(binds.secondary)
         ? 1
@@ -2517,6 +2545,7 @@ export function createBrArena(
           : edge(binds.knife)
             ? 2
             : wheeled;
+    const slot = switchRequest(asked);
     if (nadeHand) {
       const carried = () =>
         kit?.bag.reduce((n, b) => n + (b.item === `grenade-${nadeHand}` ? b.qty : 0), 0) ?? 0;
@@ -2684,6 +2713,35 @@ export function createBrArena(
       reload,
       ...(slot !== undefined ? { slot } : {}),
     };
+  }
+
+  /**
+   * A weapon switch is sent once, on the key press. Until the room's kit shows that weapon in
+   * the hand, it is sent again every SWITCH_RESEND_MS (a few times at most): a lost or dropped
+   * packet otherwise lost the switch for good (owner, 2026-11-29). Sending it again is harmless:
+   * the room ignores a switch to the weapon already in the hand.
+   */
+  let switchAsk: { slot: 0 | 1 | 2 | 3; at: number; tries: number } | null = null;
+  function switchRequest(asked: 0 | 1 | 2 | 3 | undefined) {
+    const t = performance.now();
+    if (asked !== undefined) {
+      switchAsk = { slot: asked, at: t, tries: 0 };
+      return asked;
+    }
+    if (!switchAsk) return undefined;
+    const want = switchAsk.slot === 3 ? 2 : switchAsk.slot === 2 ? -1 : switchAsk.slot;
+    if (!kit || kit.dead || kit.active === want || (want >= 0 && !kit.guns[want])) {
+      switchAsk = null;
+      return undefined;
+    }
+    if (t - switchAsk.at < SWITCH_RESEND_MS) return undefined;
+    if (switchAsk.tries >= 3 || !onFoot() || seatedMe()) {
+      switchAsk = null;
+      return undefined;
+    }
+    switchAsk.at = t;
+    switchAsk.tries++;
+    return switchAsk.slot;
   }
 
   /** The Karambit is in the hand: on foot, alive, no gun drawn, no grenade up, not driving. */
@@ -3031,6 +3089,7 @@ export function createBrArena(
     }
     loot?.apply(view.loot);
     vehiclesFx?.apply(view.vehicles, view.tick * TICK_MS);
+    if (view.vehicles) vehicleGen++;
     {
       const was = flight.seat;
       flight.apply(view.aircraft, view.flying, view.tick * TICK_MS);
@@ -3230,8 +3289,9 @@ export function createBrArena(
         item: i.item,
         name: def.name,
         detail: detailOf(i),
-        color: RARITY[def.rarity].color,
-        rarity: RARITY[def.rarity].label,
+        // Name only: no rarity word or colour (owner, 2026-11-29).
+        color: "",
+        rarity: "",
         category: def.category,
         qty: i.qty,
         dist: d,
@@ -3320,6 +3380,7 @@ export function createBrArena(
       rig.cam.set(ox, oy, oz);
       rig.height.reset();
       rig.lift.reset();
+      rig.boom = 1;
     }
     rig.set = true;
     rig.cam.lerp(forward.set(ox, oy, oz), 1 - Math.exp(-dtMs / 70));
@@ -3331,7 +3392,24 @@ export function createBrArena(
     // Kept above the ground behind the vehicle (a bank, a hillside): lifted smoothly too.
     const ground = solid().hf.heightAt(cx, cz);
     const lift = rig.lift.sample(Math.max(0, ground + 1 - (pivotY + rig.cam.y)), dtMs);
-    camera.position.set(cx, Math.max(pivotY + rig.cam.y + lift, ground + 0.4), cz);
+    const cy = Math.max(pivotY + rig.cam.y + lift, ground + 0.4);
+    // In a tight space (a car park's decks, the fortress's tunnels, a garage) the boom from the
+    // vehicle to the camera stops short of the ceiling or wall it would pass through: the
+    // camera sat inside the ramp or the deck above and looked through it (owner, 2026-11-29:
+    // "in tight spaces eg garage, the fortress underground, driving there makes the camera
+    // angel incorrect"). In at once, out again eased, so it does not pump at every pillar.
+    const bx = cx - v.x,
+      by = cy - pivotY,
+      bz = cz - v.z;
+    const len = Math.hypot(bx, by, bz);
+    let reach = 1;
+    if (len > 0.5) {
+      const hit = solid().raycast(v.x, pivotY, v.z, bx / len, by / len, bz / len, len + 0.3, true);
+      if (hit) reach = Math.max(CHASE_MIN_BOOM, hit.distance - CHASE_WALL_GAP) / len;
+    }
+    rig.boom =
+      reach < rig.boom ? reach : rig.boom + (reach - rig.boom) * (1 - Math.exp(-dtMs / 260));
+    camera.position.set(v.x + bx * rig.boom, pivotY + by * rig.boom, v.z + bz * rig.boom);
     // Aim just ahead of the vehicle so the road in front is in view.
     camera.lookAt(v.x - Math.sin(viewYaw) * 2.5, pivotY, v.z - Math.cos(viewYaw) * 2.5);
   }
@@ -5600,8 +5678,10 @@ export function createBrArena(
           prompt = {
             id: item.id,
             name: d.name,
-            rarity: RARITY[d.rarity].label,
-            color: RARITY[d.rarity].color,
+            // Name only: no rarity word or colour (owner, 2026-11-29: "Remove the "rare and
+            // blue color" when looting items … only name of the item").
+            rarity: "",
+            color: "",
             detail: detailOf(item),
           };
         }

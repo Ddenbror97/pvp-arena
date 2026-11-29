@@ -758,6 +758,9 @@ void main() {
     float a = iData.z * 2.4 + uTime * (0.05 + fract(iData.z * 0.37) * 0.08);
     vec2 p = vec2(cos(a) * position.x - sin(a) * position.y, sin(a) * position.x + cos(a) * position.y);
     world = iPos + (right * p.x + up * p.y) * size;
+    // A puff around the eye fades out before its quad sweeps through the near plane (the
+    // in-smoke veil has taken over by then): no hard-edged sheet turning with the view.
+    vAlpha *= smoothstep(0.2 * size, 0.35 * size, distance(uCamera, iPos));
   } else if (mode < 1.5) {
     // Upright flame: turns about the vertical toward the camera, base on the point.
     vec3 toCam = uCamera - iPos;

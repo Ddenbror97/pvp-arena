@@ -11,7 +11,9 @@ import {
   groundGear,
   type GroundLootKind,
 } from "./ground-loot-models";
-import { ITEMS, RARITY, type ItemId, type WeaponId } from "./items";
+import { ITEMS, type ItemId, type WeaponId } from "./items";
+/** The faint ring under every item on the ground (no rarity colours: owner, 2026-11-29). */
+const LOOT_DISC = 0xd8dde0;
 import type { WorldItem } from "./loot";
 import { LOOT_GRAB_HEIGHT, lootInSight } from "./loot-reach";
 import { itemFromCode, type LootRow } from "./loot-world";
@@ -488,7 +490,8 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       if (discs.count < discs.instanceMatrix.count) {
         m4.compose(v.set(i.x, i.y + 0.012, i.z), q.identity(), s);
         discs.setMatrixAt(discs.count, m4);
-        discs.setColorAt(discs.count++, color.set(RARITY[ITEMS[i.item].rarity].color));
+        // One neutral colour for every item (owner, 2026-11-29: no rarity colours on loot).
+        discs.setColorAt(discs.count++, color.set(LOOT_DISC));
       }
       if (shadows.count < shadows.instanceMatrix.count) {
         const geometry = kinds.get(i.item)?.geometry;

@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "more-v2",
+  revision: "fix-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -329,8 +329,12 @@ export const WORLD_ASSETS = {
   // out again with them on it
   // (build_facades.mjs --far, far-facades-v6: 303 buildings on 4096 × 1888, the town kit's at
   // 1.9 px/m, still 1.6 × what a pixel covers where their far LOD first shows, 600 m off).
-  models: "/fps/br/models/models.more-v2.json",
-  collision: "/fps/br/models/collision.more-v2.json",
+  // fix-v1 (2026-11-29, art/br/collision-patch-fill-v1.json; art/blender/br/audit_solid_fill.mjs):
+  // more-v2 with 30 props that are groups of things (the airfield's crates and lid, racks, a
+  // howitzer, desks, a basketball hoop …) colliding as columns of what is drawn instead of one
+  // box round them all (owner: "there is some invisible wall around all these military boxes").
+  models: "/fps/br/models/models.fix-v1.json",
+  collision: "/fps/br/models/collision.fix-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

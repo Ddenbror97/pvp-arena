@@ -363,14 +363,17 @@ export function createBuildingWeather(
               float dist = distance(vBrWxPos, cameraPosition);
               float worn = ${wear ? `smoothstep(${f(WEATHER.far)}, ${f(WEATHER.far * 0.6)}, dist)` : "0.0"};
               vec4 m = vec4(0.5);
-              float chips = 0.5, fineR = 0.5;
+              float chips = 0.5, fineR = 0.5, peelAA = 0.0;
               ${
                 wear
                   ? `// (Read at the top level, outside any branch: the GPU works out its mip level
               // from neighbouring pixels by itself, the cheapest read there is.)
               m = texture2D(uBrWxMask, uv / ${f(WEATHER.coarse)} + vBrWxSeed.xy);
               chips = m.b;
-              fineR = m.a;`
+              fineR = m.a;
+              // How much the patches' mask changes across a pixel: their edge is spread over at
+              // least that, so it does not crawl from pixel to pixel as you move.
+              peelAA = fwidth(m.r) * 0.8;`
                   : ""
               }
               ${
@@ -384,7 +387,11 @@ export function createBuildingWeather(
               // The brick courses' cells and their size on screen (needed in a branch below,
               // where a pixel's neighbours are not to be relied on).
               vec2 bt = vec2(uv.x / 0.24 + 0.5 * floor(uv.y / 0.075), uv.y / 0.075);
-              vec2 bw = fwidth(bt);`
+              // (Their size on screen from the courses' continuous coordinates: the half-brick
+              // offset jumps at every course, and fwidth(bt) there was a whole brick wide, so a
+              // line of pixels along every mortar row lost the bricks and blinked as you moved;
+              // owner, 2026-11-29: "texture flicker here".)
+              vec2 bw = fwidth(vec2(uv.x / 0.24, uv.y / 0.075));`
               }
               vec3 c = diffuseColor.rgb;
               float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -425,8 +432,8 @@ export function createBuildingWeather(
                 }`
                 }
                 float pm = m.r * 0.8 + chips * 0.2;
-                float peel = smoothstep(edge, edge + 0.03, pm) * coat;
-                float rim = smoothstep(edge - 0.04, edge, pm) * coat - peel;
+                float peel = smoothstep(edge - peelAA, edge + 0.03 + peelAA, pm) * coat;
+                float rim = smoothstep(edge - 0.04 - peelAA, edge, pm) * coat - peel;
                 // Under it: pale plaster or bare wood where the paint is dark or coloured, grey
                 // render where it is pale; brick where the district is brick and the wall plain.
                 vec3 plaster = mix(vec3(0.46, 0.41, 0.33), vec3(0.2, 0.19, 0.17), smoothstep(0.22, 0.5, lum) * (1.0 - smoothstep(0.2, 0.45, sat)));
@@ -464,7 +471,7 @@ export function createBuildingWeather(
       };
       const key = material.customProgramCacheKey;
       material.customProgramCacheKey = () =>
-        `${key.call(material)}|br-weather-v7-${lite ? "l" : "f"}${wear ? "w" : "p"}${own ? "" : "o"}`;
+        `${key.call(material)}|br-weather-v8-${lite ? "l" : "f"}${wear ? "w" : "p"}${own ? "" : "o"}`;
       material.needsUpdate = true;
     },
     dispose() {

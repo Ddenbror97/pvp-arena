@@ -7,7 +7,7 @@ import type { BrHud, BrNearby } from "../../../src/lib/fps/br/br-arena";
 import type { BrKitView } from "../../../src/lib/fps/br/match";
 import { BrInventory, BrStatus } from "../../../src/components/fps/BrHud";
 import { ITEMS, RARITY, type ItemId } from "../../../src/lib/fps/br/items";
-import { BrSettingsSections } from "../../../src/components/fps/BrSettings";
+import { BrKeyBindings, BrSettingsGeneral } from "../../../src/components/fps/BrSettings";
 import { DEFAULT_BR_SETTINGS } from "../../../src/lib/fps/br/br-settings";
 
 const full = (window as unknown as { KIT?: string }).KIT !== "empty";
@@ -104,7 +104,8 @@ if (which === "settings")
         overflowY: "auto",
       }}
     >
-      <BrSettingsSections value={DEFAULT_BR_SETTINGS} onChange={() => {}} />
+      <BrSettingsGeneral value={DEFAULT_BR_SETTINGS} onChange={() => {}} />
+      <BrKeyBindings value={DEFAULT_BR_SETTINGS} onChange={() => {}} />
       <div className="strike-settings-actions">
         <button type="button" className="duel-primary">
           Resume game

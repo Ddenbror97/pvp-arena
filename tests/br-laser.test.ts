@@ -132,7 +132,7 @@ describe("the Laser Sight in the inventory", () => {
     expect(dropEquipped(l, "laser0").ok).toBe(false);
   });
 
-  it("stays on a gun dropped and picked up again, and on one taken from a dead player", () => {
+  it("stays on a gun dropped and picked up again, and comes off a dead player's", () => {
     const l = newLoadout();
     pickUp(l, { item: "awp", qty: 1, mag: 5, laser: "laser" });
     expect(l.guns[0]!.laser).toBe("laser");
@@ -141,7 +141,10 @@ describe("the Laser Sight in the inventory", () => {
     const m = newLoadout();
     pickUp(m, drop);
     expect(m.guns[0]!.laser).toBe("laser");
-    expect(dropAll(m).some((d) => d.item === "awp" && d.laser === "laser")).toBe(true);
+    // Killed, the laser comes off and lies by itself beside the bare AWP.
+    const dead = dropAll(m);
+    expect(dead.find((d) => d.item === "awp")!.laser).toBeFalsy();
+    expect(dead.filter((d) => d.item === "laser")).toEqual([{ item: "laser", qty: 1 }]);
   });
 
   it("drags onto a gun card's laser tile, or anywhere on its card", () => {

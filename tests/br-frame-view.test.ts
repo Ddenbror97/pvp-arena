@@ -192,6 +192,45 @@ describe("BR frame view (2026-11-09: running felt laggy, unlike 1v1)", () => {
   });
 });
 
+describe("lying down in the frame view (owner, 2026-11-29: the weapon lagged lying down)", () => {
+  it("moves the way down every frame, not in 30 Hz steps", () => {
+    const body = grounded();
+    const view = new BrFrameView();
+    const hz = 144,
+      frameMs = 1000 / hz;
+    let accumulator = 0,
+      now = 0;
+    const lie = (): DropInput => ({ forward: 0, strafe: 0, yaw: 0, prone: true });
+    const ts: number[] = [];
+    for (let f = 0; f < hz; f++) {
+      now += frameMs;
+      accumulator += frameMs;
+      while (accumulator >= TICK_MS) {
+        accumulator -= TICK_MS;
+        stepDrop(world, meta, route, body, lie(), 60_000 + now, TICK_MS);
+      }
+      const p = view.sample(
+        world,
+        meta,
+        route,
+        body,
+        lie(),
+        60_000 + now,
+        accumulator,
+        frameMs,
+        none,
+      );
+      ts.push(p.body.proneT ?? 0);
+    }
+    // On the way down (not yet flat): every frame a little further, never held for a frame.
+    const going = ts.findIndex((t) => t > 0);
+    const flat = ts.findIndex((t) => t >= 1);
+    expect(going).toBeGreaterThanOrEqual(0);
+    expect(flat).toBeGreaterThan(going + 10);
+    for (let i = going + 1; i < flat; i++) expect(ts[i]!, `frame ${i}`).toBeGreaterThan(ts[i - 1]!);
+  });
+});
+
 describe("the frame view on a staircase", () => {
   // A flight like Blackwater Prison's: 5 cm risers, 46 % up along -z, 3 m wide, with a landing.
   const RISE = 0.05,

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   doorsNear,
+  initialDoors,
   modelDoors,
   withDoors,
   islandDoors,
@@ -159,6 +160,18 @@ describe("doors", () => {
     expect(blocks).toBe(sample.length);
   });
 
+  it("starts every match with every door closed", () => {
+    // Owner, 2026-11-29: an open door must mean a player opened it.
+    for (const seed of [1, 5, 977, -42])
+      expect(initialDoors(seed, 500).every((o) => o === 0)).toBe(true);
+    const state = createBrMatch(meta, 5, (a, b) => island.solid.hf.heightAt(a, b));
+    seatHuman(state, "u1", "Opener");
+    state.phase = "active";
+    step(state);
+    expect(state.doorOpen!.length).toBe(island.doors.doors.length);
+    expect(state.doorOpen!.every((o) => o === 0)).toBe(true);
+  });
+
   it("opens and closes within reach only, never on someone in the doorway", () => {
     const { state, d } = scene();
     expect(state.solid!.blocked(d.x, d.y0 + 0.05, d.z, 1.7, 0.05)).toBe(true);
@@ -186,6 +199,8 @@ describe("doors", () => {
 
   it("sends every open door once, then only the changes, and keeps them through a checkpoint", () => {
     const { state, d } = scene();
+    // Every door starts closed: open some, as players would have, away from this one.
+    for (let id = 0; id < state.doorOpen!.length; id += 7) if (id !== d.id) state.doorOpen![id] = 1;
     const sync = new BrSeatSync(),
       sight = new BrSight();
     const first = brViewFor(state, island.solid, sight, 0, t, sync);
