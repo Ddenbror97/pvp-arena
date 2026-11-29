@@ -21,17 +21,18 @@ First-person arms. Police (M4 rig) and Terrorist (AK rig) are the SAME glove mes
 (10,292 vertices, every number below equal on both); they differ in the sleeve: the Police duty
 shirt and watch, the Terrorist's snow-camo smock. So one clip fits both; both are checked.
 
-| hand (gloved)                        | m                                       |
-| ------------------------------------ | --------------------------------------- |
-| wrist to middle knuckle              | 0.111                                   |
-| knuckle line, index to little        | 0.067–0.070                             |
-| palm width / thickness (glove)       | 0.091–0.093 / 0.065–0.082               |
-| index: 3 phalanges, total, thickness | 0.038 0.022 0.029 · 0.089 · 0.022–0.024 |
-| middle                               | 0.035 0.026 0.025 · 0.087 · 0.021–0.025 |
-| ring                                 | 0.030 0.026 0.024 · 0.080 · 0.020–0.025 |
-| little                               | 0.022 0.022 0.020 · 0.064 · 0.018–0.023 |
-| thumb (with its metacarpal)          | 0.037 0.031 0.032 · 0.100 · 0.024–0.033 |
-| glove cuff behind the wrist          | 0.028–0.030                             |
+| hand (gloved)                            | m                                       |
+| ---------------------------------------- | --------------------------------------- |
+| wrist to middle knuckle                  | 0.111                                   |
+| knuckle line, index to little            | 0.067–0.070                             |
+| palm width / thickness (glove)           | 0.091–0.093 / 0.065–0.082               |
+| index: 3 phalanges, total, thickness     | 0.038 0.022 0.029 · 0.089 · 0.022–0.024 |
+| middle                                   | 0.035 0.026 0.025 · 0.087 · 0.021–0.025 |
+| ring                                     | 0.030 0.026 0.024 · 0.080 · 0.020–0.025 |
+| little                                   | 0.022 0.022 0.020 · 0.064 · 0.018–0.023 |
+| thumb (with its metacarpal), as authored | 0.037 0.031 0.032 · 0.100 · 0.024–0.033 |
+| thumb as used (resized, see below)       | 0.037 0.027 0.026 · 0.090 · 0.021–0.030 |
+| glove cuff behind the wrist              | 0.028–0.030                             |
 
 Characters (third person, 1.80 m): upper arm 0.280 (Police) / 0.286 (Terrorist), forearm 0.282 /
 0.281, shoulder 0.187 / 0.189 out and 1.463 / 1.430 up; eyes at 1.60. The arm solver uses 0.28 +
@@ -46,13 +47,22 @@ closes round it with the fingertips a finger's width short of the thumb.
 
 - Right hand on the bottle: the palm is brought to the glass until its own skin touches; each
   finger closes knuckle first until the skin of that phalanx touches, then the knuckle is eased
-  and the finger curled round; the thumb comes round the other side until it meets the glass.
-  Result: knuckle / middle joint 51°/42° (index), 55°/36°, 53°/35°, 52°/33° (little); every
-  finger, the thumb and the palm 0.8 mm into the glass (the padding's give), none off it.
+  and the finger curled round; the thumb leaves the hand at the web by the index finger, comes
+  across the front until it meets the glass, and is rolled about its own length so its pad (not
+  its side) lies on it. Result: knuckle / middle joint 50°/33° (index), 54°/33°, 52°/36°,
+  50°/34° (little); every finger, the thumb and the palm 0.8 mm into the glass (the padding's
+  give), none off it.
+- The thumb's size (owner, 2026-11-29): the authored thumb is as long beyond its root as the
+  index finger and a third thicker. Its two free joints are shortened to 86% and 82% and all
+  three slimmed (92%, 90%, 88%), in the skinned glove itself (`painkiller-hands.ts` THUMB_SIZE).
+- The web (owner, 2026-11-29): the authored glove has a cleft between the thumb's root and the
+  heel of the palm that opens when the thumb comes round a bottle, and what is held shows
+  through. A gusset is stretched over it (`addWeb`), carrying the palm panel's own texture.
 - Left hand on the lid: the index fingertip behind the lid (above the hinge), the thumb at the
   tab; as the lid goes over, both contacts slide (thumb in along the underside, fingertip up onto
   the top) and the fingers are solved on every frame so the nearest skin of each fingertip just
-  presses the lid. The hand itself makes 24% of the lid's turn and 86% of the thumb's travel.
+  presses the lid. The hand itself makes 24% of the lid's turn and 86% of the thumb's travel,
+  and is placed nearer the thumb's contact than the fingertip's (the thumb has less to give).
 - Arms: two-bone solve from the shoulder to the wrist, the elbow down and out and drawn towards
   where the hand's own forearm line points (a straight wrist), so wrists stay inside their range.
 

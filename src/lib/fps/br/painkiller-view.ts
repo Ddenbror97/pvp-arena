@@ -95,6 +95,7 @@ export function createPainkillerView(
   ])
     .then(() => {
       loaded = !stopped;
+      if (loaded) webs();
     })
     .catch((e) => console.warn("Painkillers first person unavailable.", e));
 
@@ -106,6 +107,19 @@ export function createPainkillerView(
     gun = 0,
     dress: PainkillerDress = "police";
 
+  /** The right glove's web at the thumb, from its grip on the bottle (the same on every frame). */
+  function webs() {
+    if (!clip) return;
+    sampleClip(clip, 1, frame);
+    for (const rig of [rigs.police, rigs.jacket]) {
+      if (!rig.loaded) continue;
+      const o = OFF.R;
+      q.set(frame[o + 3]!, frame[o + 4]!, frame[o + 5]!, frame[o + 6]!);
+      e.set(frame[o + 7]!, frame[o + 8]!, frame[o + 9]!);
+      rig.setHand("R", frame[o]!, frame[o + 1]!, frame[o + 2]!, q, e, frame, o + 10);
+      rig.addWeb("R");
+    }
+  }
   function pose(dressNow: PainkillerDress) {
     if (!clip || !bottle) return;
     sampleClip(clip, seconds, frame);
@@ -206,6 +220,7 @@ export function createPainkillerView(
     },
     setClip(next: PainkillerClip) {
       clip = next;
+      webs();
     },
     dispose() {
       stopped = true;

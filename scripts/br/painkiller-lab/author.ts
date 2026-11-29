@@ -142,10 +142,47 @@ export function createAuthor(rig: PainkillerHands, bottle: Bottle) {
     h.wrist.quaternion.copy(q);
   };
   /** Finger pose by forward kinematics, always from the same flat hand (no path dependence). */
+  /**
+   * The thumb turned about its own length (radians at its base; the joints beyond it follow), so
+   * its pad, not its side, is what meets a thing it wraps: forward kinematics by direction alone
+   * leaves that turn to chance.
+   */
+  const thumbRoll: Record<Side, number> = { R: 0, L: 0 };
+  function rollThumb(side: Side, dirs: HandPose["thumb"], roll: number) {
+    const h = rig.hands[side];
+    const chain = [h.bones[12]!, h.bones[13]!, h.bones[14]!, h.bones[14]!.children[0]!];
+    for (let i = 0; i < 3; i++) chain[i]!.quaternion.copy(reference[side]![12 + i]!);
+    const wq = new THREE.Quaternion(),
+      a = V(),
+      b = V(),
+      to = V();
+    for (let i = 0; i < 3; i++) {
+      h.wrist.updateWorldMatrix(true, true);
+      h.wrist.getWorldQuaternion(wq);
+      const d = dirs[i]!;
+      to.set(d[0]!, d[1]!, d[2]! * h.acrossSign)
+        .normalize()
+        .applyQuaternion(wq);
+      chain[i]!.getWorldPosition(a);
+      chain[i + 1]!.getWorldPosition(b).sub(a).normalize();
+      const world = chain[i]!.getWorldQuaternion(new THREE.Quaternion()).premultiply(
+        new THREE.Quaternion().setFromUnitVectors(b, to),
+      );
+      chain[i]!.quaternion.copy(
+        chain[i]!.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world),
+      );
+      if (i === 0)
+        chain[0]!.quaternion.multiply(
+          new THREE.Quaternion().setFromAxisAngle(chain[1]!.position.clone().normalize(), roll),
+        );
+    }
+    h.wrist.updateWorldMatrix(true, true);
+  }
   const applyPose = (side: Side, pose: HandPose) => {
     const h = rig.hands[side];
     if (reference[side]) h.bones.forEach((b, i) => b.quaternion.copy(reference[side]![i]!));
     poseHand(h.wrist, side, pose, local(side));
+    if (thumbRoll[side]) rollThumb(side, pose.thumb, thumbRoll[side]);
   };
   for (const side of ["R", "L"] as const) {
     place(side, V(), IDENTITY);
@@ -373,8 +410,8 @@ export function createAuthor(rig: PainkillerHands, bottle: Bottle) {
       d1 = turn(d0, a1),
       d2 = turn(d1, a2);
     // The end joints lose their lean across the hand as they come round the bottle.
-    d1[2] = d1[2]! * 0.55;
-    d2[2] = d2[2]! * 0.2;
+    d1[2] = d1[2]! * 0.25;
+    d2[2] = 0;
     return [d0, d1, d2];
   };
   function solveGrip() {
@@ -393,7 +430,7 @@ export function createAuthor(rig: PainkillerHands, bottle: Bottle) {
       middle: f(6, 8, 4, 0),
       ring: f(6, 8, 4, 5),
       little: f(6, 8, 4, 14),
-      thumb: thumbRound([0.05, 0.86, 0.0], -0.5, 0, 0),
+      thumb: thumbRound([0.05, 0.8, 0.22], -0.5, 0, 0),
     };
     // The palm onto the glass, the fingers round it, the thumb; twice more, because closing the
     // fingers draws the palm's own skin in at the knuckles and the web.
@@ -403,25 +440,16 @@ export function createAuthor(rig: PainkillerHands, bottle: Bottle) {
         .addScaledVector(Xh, -GRIP.x);
     const palmIds = groups.R[15]!;
     const fingerIds = groups.R.slice(0, 12).flat();
-    const BASE = [0.05, 0.86, 0.0];
+    // The thumb leaves the hand at its index side and comes up and round the front of the bottle
+    // (not straight out of the middle of the palm, where it reads as a finger stuck on).
+    const BASE = [0.05, 0.8, 0.22];
     let pose = open,
       hi = 0.06,
       wrist = wristAt(hi);
     const turns = [-0.5, 0, 0];
-    for (let pass = 0; pass < 3; pass++) {
-      applyPose("R", pose);
-      let lo = 0;
-      hi = 0.06;
-      for (let i = 0; i < 14; i++) {
-        const mid = (lo + hi) / 2;
-        place("R", wristAt(mid), q);
-        if (minSdf(skin("R", palmIds)) >= -PRESS) hi = mid;
-        else lo = mid;
-      }
-      wrist = wristAt(hi);
-      place("R", wrist, q);
-      pose = closeFingers("R", { ...open, thumb: pose.thumb }, (p) => minSdf(p));
-      // The thumb: swung in, then its two joints, each until it touches the glass or a finger.
+    /** The thumb swung in, then its two joints, each until it touches the glass or a finger. */
+    const closeThumb = (from: HandPose): HandPose => {
+      applyPose("R", from);
       const others = skin("R", fingerIds).slice();
       const thumbClear = (points: Float32Array) => {
         if (minSdf(points) < -PRESS) return false;
@@ -444,12 +472,49 @@ export function createAuthor(rig: PainkillerHands, bottle: Bottle) {
         const ids = groups.R.slice(12 + j, 15).flat();
         const clear = (a: number) => {
           turns[j] = a;
-          applyPose("R", { ...pose, thumb: thumbRound(BASE, turns[0]!, turns[1]!, turns[2]!) });
+          applyPose("R", { ...from, thumb: thumbRound(BASE, turns[0]!, turns[1]!, turns[2]!) });
           return thumbClear(skin("R", ids));
         };
         turns[j] = advance(turns[j]!, caps[j]!, clear);
       }
-      pose = { ...pose, thumb: thumbRound(BASE, turns[0]!, turns[1]!, turns[2]!) };
+      const made = { ...from, thumb: thumbRound(BASE, turns[0]!, turns[1]!, turns[2]!) };
+      applyPose("R", made);
+      return made;
+    };
+    /** The thumb's pad to the glass: the roll about its own length at which most of its skin lies on it. */
+    const findRoll = () => {
+      let best = 0,
+        most = -1;
+      for (let roll = -0.9; roll <= 0.9001; roll += 0.15) {
+        thumbRoll.R = roll;
+        applyPose("R", closeThumb(pose));
+        const p = skin("R", groups.R[13]!.concat(groups.R[14]!));
+        let on = 0;
+        for (let i = 0; i < p.length; i += 3) if (sdf(p[i]!, p[i + 1]!, p[i + 2]!) < 0.002) on++;
+        // (A small pull towards no roll: among near-equal contacts, the less twisted thumb.)
+        const score = on - 40 * Math.abs(roll);
+        if (score > most) {
+          most = score;
+          best = roll;
+        }
+      }
+      thumbRoll.R = best;
+    };
+    for (let pass = 0; pass < 4; pass++) {
+      if (pass === 2) findRoll();
+      applyPose("R", pose);
+      let lo = 0;
+      hi = 0.06;
+      for (let i = 0; i < 14; i++) {
+        const mid = (lo + hi) / 2;
+        place("R", wristAt(mid), q);
+        if (minSdf(skin("R", palmIds)) >= -PRESS) hi = mid;
+        else lo = mid;
+      }
+      wrist = wristAt(hi);
+      place("R", wrist, q);
+      pose = closeFingers("R", { ...open, thumb: pose.thumb }, (p) => minSdf(p));
+      pose = closeThumb(pose);
     }
     applyPose("R", pose);
     const handM = new THREE.Matrix4().compose(wrist, q, ONE);
@@ -766,7 +831,7 @@ export function createAuthor(rig: PainkillerHands, bottle: Bottle) {
       thumb: {
         space: "lid",
         p: new THREE.Vector3(0, tabC.y - bottle.tab.thick / 2, tabC.z + bottle.tab.depth / 2),
-        n: dirv(0, -0.6, 0.8),
+        n: dirv(0, -0.3, 0.95),
         p1: new THREE.Vector3(0, capY0, capZ + 0.004),
         n1: new THREE.Vector3(0, -1, 0),
       },
@@ -824,20 +889,33 @@ export function createAuthor(rig: PainkillerHands, bottle: Bottle) {
   // where the two pads of the open pinch lie about the two points.
   // (Tipped a little towards the fingers to begin with: the hand rocks back as the lid goes over,
   // and the wrist's bend is shared between the two ends of the swing.)
+  // (The lid's tab is turned to the left of the right thumb, which lies up the front of the
+  // bottle: the left hand goes round the bottle with it, GRIP.azimuth − 40°.)
   const LID_Q = new THREE.Quaternion()
     .setFromAxisAngle(
-      new THREE.Vector3(1, 0, 0).applyQuaternion(holdBottleQ),
-      THREE.MathUtils.degToRad(24),
+      new THREE.Vector3(0, 1, 0).applyQuaternion(holdBottleQ),
+      -THREE.MathUtils.degToRad(GRIP.azimuth - 40),
+    )
+    .multiply(
+      new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(1, 0, 0).applyQuaternion(holdBottleQ),
+        THREE.MathUtils.degToRad(24),
+      ),
     )
     .multiply(hq(dirv(0.5, 0.55, -0.67), dirv(0.85, -0.5, 0.15)));
   const pinchHand = (() => {
     const q = holdBottleQ.clone().invert().multiply(LID_Q);
     place("L", V(), q);
     applyPose("L", PINCH);
-    const mid = vertexAt("L", thumbPad).add(vertexAt("L", indexPad)).multiplyScalar(0.5);
+    // (Nearer the thumb's point than the fingertip's: the thumb is the shorter of the two and
+    // has less to give; the index finger makes up the difference.)
+    const K = 0.8;
+    const mid = vertexAt("L", thumbPad)
+      .multiplyScalar(K)
+      .add(vertexAt("L", indexPad).multiplyScalar(1 - K));
     const p = inBottle(TARGETS.open.thumb, 0)
-      .add(inBottle(TARGETS.open.index, 0))
-      .multiplyScalar(0.5)
+      .multiplyScalar(K)
+      .add(inBottle(TARGETS.open.index, 0).multiplyScalar(1 - K))
       .sub(mid);
     return { p, q };
   })();
@@ -854,7 +932,7 @@ export function createAuthor(rig: PainkillerHands, bottle: Bottle) {
   const off = (d: THREE.Vector3) =>
     pinchHand.p.clone().add(d.applyQuaternion(holdBottleQ.clone().invert()));
   /** Beside the lid along its hinge: the way in and out that slides the fingertips past it, not through it. */
-  const BESIDE = pinchHand.p.clone().add(new THREE.Vector3(-0.05, 0.008, 0.006));
+  const BESIDE = pinchHand.p.clone().add(new THREE.Vector3(-0.05, 0.011, 0.008));
   const CUP_Q = hq(dirv(0.22, 0.24, -0.94), dirv(0.08, 0.94, 0.3));
   // The palm's hollow under the pouring mouth, clear of the right hand's fingers.
   const CUP_P = tipMouth
@@ -1349,6 +1427,7 @@ export function createAuthor(rig: PainkillerHands, bottle: Bottle) {
         knuckles: { index: k(0), middle: k(3), ring: k(6), little: k(9), thumb: k(12) },
         gripPalmGap: +grip.palmGap.toFixed(4),
         gripTurns: grip.turns.map((v) => +v.toFixed(3)),
+        gripThumbRoll: +thumbRoll.R.toFixed(2),
         gripFingers: Object.fromEntries(
           (["index", "middle", "ring", "little"] as const).map((n) => [
             n,
