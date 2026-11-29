@@ -367,6 +367,14 @@ const MODEL_FIT = {
   /** Vest opening round the torso, and the pack panel off the back (owner: "fit tightly"). */
   clear: 0.01,
   panelGap: 0.006,
+  /**
+   * The vest's front top: the upper chest measured from this far below the torso's top … to
+   * this; the front's top brought back to it (at most `frontTopMax` m), from `frontTopFrom` of
+   * the vest's height up.
+   */
+  upperBand: [0.11, 0.05] as [number, number],
+  frontTopMax: 0.06,
+  frontTopFrom: 0.55,
   /** The chest band measured for the fit: from this far below the torso's top … to this. */
   // (below the collar and the fighter's hood, which hangs down the upper back).
   chestBand: [0.32, 0.14] as [number, number],
@@ -480,7 +488,15 @@ function bind(
  * `k` of its distance beyond (shape kept, thickness cut). On a copy of the geometry (the loaded
  * model is shared), cached per model and fit.
  */
-type Slim = { x?: [number, number, number]; z?: [number, number, number] };
+type Slim = {
+  x?: [number, number, number];
+  z?: [number, number, number];
+  /**
+   * The front's top brought in to the chest: from height `y0` to `y1` (model space) the front
+   * half (z below `cz`, more so the further forward) moves `shift` along +z, eased in.
+   */
+  front?: [y0: number, y1: number, cz: number, front: number, shift: number];
+};
 const slimmed = new Map<string, THREE.Object3D>();
 function slimModel(name: string, object: THREE.Object3D, slim: Slim) {
   const key = `${name}|${JSON.stringify(slim, (_, v: unknown) => (typeof v === "number" ? +v.toFixed(3) : v))}`;
@@ -500,9 +516,16 @@ function slimModel(name: string, object: THREE.Object3D, slim: Slim) {
     const g = o.geometry.clone();
     const pos = g.getAttribute("position");
     inv.copy(o.matrixWorld).invert();
+    const f = slim.front;
     for (let i = 0; i < pos.count; i++) {
       p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-      p.set(press(p.x, slim.x), p.y, press(p.z, slim.z)).applyMatrix4(inv);
+      let z = press(p.z, slim.z);
+      if (f && f[4] > 0 && p.z < f[2]) {
+        const t = Math.min(1, Math.max(0, (p.y - f[0]) / (f[1] - f[0])));
+        const forward = Math.min(1, (f[2] - p.z) / Math.max(1e-6, f[2] - f[3]));
+        z += f[4] * t * t * (3 - 2 * t) * forward;
+      }
+      p.set(press(p.x, slim.x), p.y, z).applyMatrix4(inv);
       pos.setXYZ(i, p.x, p.y, p.z);
     }
     g.computeBoundingBox();
@@ -628,6 +651,13 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
           whole.max.y - MODEL_FIT.chestBand[1],
         ]);
     torso.max.y = whole.max.y;
+    // The upper chest, under the collar: where the vest's top edge lies.
+    const upper = whole.isEmpty()
+      ? whole
+      : skinnedBox(root, spine, [
+          whole.max.y - MODEL_FIT.upperBand[0],
+          whole.max.y - MODEL_FIT.upperBand[1],
+        ]);
     const torsoC = torso.getCenter(new THREE.Vector3()),
       torsoS = torso.getSize(new THREE.Vector3());
     const chestPos = chest.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
@@ -644,16 +674,31 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
         minZ: m.fit.min[2]!,
         maxZ: m.fit.max[2]!,
       };
-      const object = slimModel(`vest-${lv}`, m.object, {
-        x: [i.minX, i.maxX, MODEL_FIT.vestPress],
-        z: [i.minZ, i.maxZ, MODEL_FIT.vestPress],
-      });
       const sx = (torsoS.x + 2 * MODEL_FIT.clear) / (i.maxX - i.minX);
       const lvFit = MODEL_FIT.vest[lv];
       const depth = "depth" in lvFit ? lvFit.depth : 1;
       const sz = ((torsoS.z + 2 * MODEL_FIT.clear) / (i.maxZ - i.minZ)) * depth;
       // Height: the vest's real height (shoulder straps to cummerbund) on this build.
       const sy = (MODEL_FIT.vest[lv].height * build) / (m.fit.max[1]! - m.fit.min[1]!);
+      // Wrapped round the chest band, the vest's top stood off the upper chest, which is less
+      // deep: a gap round its top edge you could see into (owner, 2026-11-29: "this vest needs
+      // to be re modified see the gap"). Its front's top is brought back to the upper chest.
+      const shift =
+        upper.isEmpty() || torso.isEmpty()
+          ? 0
+          : Math.max(0, Math.min(MODEL_FIT.frontTopMax, upper.min.z - torso.min.z)) / sz;
+      const h = m.fit.max[1]! - m.fit.min[1]!;
+      const object = slimModel(`vest-${lv}`, m.object, {
+        x: [i.minX, i.maxX, MODEL_FIT.vestPress],
+        z: [i.minZ, i.maxZ, MODEL_FIT.vestPress],
+        front: [
+          m.fit.min[1]! + h * MODEL_FIT.frontTopFrom,
+          m.fit.max[1]! - h * 0.05,
+          (i.minZ + i.maxZ) / 2,
+          i.minZ,
+          shift,
+        ],
+      });
       const at = new THREE.Vector3(
         torsoC.x - ((i.minX + i.maxX) / 2) * sx,
         torso.max.y + MODEL_FIT.vest[lv].top - m.fit.max[1]! * sy,
