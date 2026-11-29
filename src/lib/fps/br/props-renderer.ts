@@ -3,9 +3,11 @@ import { dropDuplicateFaces } from "./duplicate-faces";
 import { buildBatches } from "./props-batch";
 import { sharpenMaterials, worldAnisotropy, worldTextureScale } from "./texture-quality";
 import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
+import { ORIGIN, weathers, type BuildingWeather } from "./building-weather";
 import {
   applyFloorFinish,
   applyInteriorStyle,
+  floorLevels,
   floorFinishOf,
   INTERIOR_STYLE,
 } from "./interior-style";
@@ -425,11 +427,14 @@ export function createProps(
     facades = null,
     farFacades = null,
     detail = worldTextureScale() >= 1,
+    weather = null,
     ground = null,
   }: {
     preload?: boolean;
     /** Close-up surface grain on the buildings' near LOD (building-detail.ts; off: low tier). */
     detail?: boolean;
+    /** Each building aged and painted its own way, every LOD alike (building-weather.ts). */
+    weather?: BuildingWeather | null;
     /** The facade atlas (manifest.facades), lent to every LOD whose material is "facade". */
     facades?: THREE.Texture | null;
     /** The far atlas (manifest.farFacades), lent to every LOD whose material is "facade-far". */
@@ -580,6 +585,11 @@ export function createProps(
     const meshes: THREE.InstancedMesh[] = [];
     const local: THREE.Matrix4[] = [];
     const capacity = byModel.get(state.id)!.length;
+    // The rooms' paint knows how high above its floor a wall is (interior-style.ts).
+    const wear =
+      weather && level === 0 && INTERIOR_STYLE[state.id]
+        ? { floors: floorLevels(gltf.scene), mask: weather.mask, origin: ORIGIN }
+        : null;
     let reach = 0;
     gltf.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -622,8 +632,10 @@ export function createProps(
         level === 0 &&
         !Array.isArray(mesh.material) &&
         (mesh.material as THREE.MeshStandardMaterial).isMeshStandardMaterial
-      )
-        applyInteriorStyle(mesh.material as THREE.MeshStandardMaterial, style);
+      ) {
+        if (wear) weather!.place(mesh.geometry, mesh.matrixWorld);
+        applyInteriorStyle(mesh.material as THREE.MeshStandardMaterial, style, wear);
+      }
       // Floors with a finish (tiles, planks, marble…: floor_finish.mjs), any building.
       if (
         level === 0 &&
@@ -644,6 +656,20 @@ export function createProps(
       // each wall's mean, the look they fade to anyway.)
       if (!Array.isArray(mesh.material) && facade.name === "facade-far" && farFacades)
         farFacadeMaterial(facade, farFacades, manifest.farFacades);
+      // Aged and painted per placement, the same at every LOD (building-weather.ts). After
+      // the patches above: it works on the colour they leave.
+      if (
+        weather &&
+        weathers(state.id, state.cls) &&
+        !Array.isArray(mesh.material) &&
+        weather.suits(mesh.material)
+      ) {
+        weather.place(mesh.geometry, mesh.matrixWorld);
+        // (The far LOD the paint alone: its wear would be under a pixel.)
+        weather.apply(mesh.material as THREE.MeshStandardMaterial, {
+          wear: level < state.lods.length - 1,
+        });
+      }
       mesh.geometry.computeBoundingBox();
       extent
         .copy(mesh.geometry.boundingBox!)

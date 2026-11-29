@@ -1,5 +1,11 @@
 import * as THREE from "three";
-import { shrinkImageTexture, shrinkModelTextures, worldTextureScale } from "./texture-quality";
+import {
+  shrinkImageTexture,
+  shrinkModelTextures,
+  worldAnisotropy,
+  worldTextureScale,
+} from "./texture-quality";
+import { createBuildingWeather } from "./building-weather";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import {
@@ -290,10 +296,16 @@ export async function loadIslandScene(
     atlas(manifest.facades?.atlas),
     atlas(manifest.farFacades?.atlas),
   ]);
+  // Every building aged and painted its own way (building-weather.ts); the low tier's lighter.
+  const weather = createBuildingWeather(meta, {
+    lite: worldTextureScale() < 1,
+    anisotropy: Math.min(8, worldAnisotropy()),
+  });
   const props = createProps(island.layout, fixed, loader, {
     preload: true,
     facades,
     farFacades,
+    weather,
     ground: (x, z) => hf.heightAt(x, z),
   });
   root.add(props.root);
@@ -411,6 +423,7 @@ export async function loadIslandScene(
       treeCover?.dispose();
       grass?.dispose();
       props.dispose();
+      weather.dispose();
       structures.dispose();
       lines.dispose();
       // The door atlas (8 MB) is loaded here and lent to the door renderer, which disposes its
