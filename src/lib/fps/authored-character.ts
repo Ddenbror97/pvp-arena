@@ -1202,8 +1202,12 @@ export function createCharacter(
         vest = Math.max(0, Math.min(3, Math.round(motion.vest ?? 0))),
         lean = level ? BACK_MOUNT.leanPack : BACK_MOUNT.lean;
       dockAxisZ.set(-sign * Math.sin(lean), -Math.cos(lean), 0);
-      // The gun's top: toward the spine flat on the back, or back beside a pack.
-      if (level) dockAxisY.set(0, 0, 1);
+      // The gun's top: toward the spine flat on the back, or toward the back beside a pack,
+      // its magazine out behind. (It was the other way up beside a pack: the magazine toward
+      // the body, so the gun had to stand a magazine's depth off the back, out in the air
+      // behind the pack; owner, 2026-11-29: "weapons does not sit tightly and correct on the
+      // white backpack".)
+      if (level) dockAxisY.set(0, 0, -1);
       else dockAxisY.set(-sign, 0, 0);
       dockAxisY.addScaledVector(dockAxisZ, -dockAxisY.dot(dockAxisZ)).normalize();
       dockAxisX.crossVectors(dockAxisY, dockAxisZ);

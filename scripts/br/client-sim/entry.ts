@@ -135,7 +135,8 @@ declare global {
       slotsSent?: () => number[];
       /** Each tick that carried a weapon slot: asked, before, after (weapon-lock.mjs). */
       slotTrace?: () => unknown[];
-      /** Draw a gun in the room directly, as a switch the room took (weapon-lock.mjs). */
+      /** Draw a gun in the room directly, as a switch the room took (weapon-lock.mjs); −1 the
+       * Karambit. */
       serverSelect?: (slot: number) => void;
       /**
        * Laser Sight check (laser-capture.mjs): the other player `ahead` metres in front and
@@ -224,6 +225,8 @@ declare global {
       ) => void;
       /** Inventory check only: a helmet, vest and backpack of `level` (1–3), worn. */
       giveGear?: (level: number) => void;
+      /** The other player's helmet, vest and backpack at one level (0: none). */
+      otherGear?: (level: number) => void;
       /** Shader check only: you throw a grenade of this type at your feet. */
       throwNade?: (type: "he" | "smoke" | "fire") => void;
       /** Shader check only: the other player picks this gun up (and holds it). */
@@ -968,7 +971,10 @@ const ready = (async () => {
   };
   window.sim.serverKit = () => JSON.parse(JSON.stringify(state.seats[me]!.kit));
   window.sim.serverSelect = (slot) => {
-    if (selectGun(state.seats[me]!.kit, slot)) state.seats[me]!.kitVersion++;
+    const kit = state.seats[me]!.kit;
+    // −1: the Karambit (no gun drawn).
+    if (slot < 0 ? kit.active !== -1 && ((kit.active = -1), true) : selectGun(kit, slot))
+      state.seats[me]!.kitVersion++;
   };
   window.sim.laserOther = (ahead, right, turn, pitch, item = "ak47") => {
     const b = state.seats[me]!.body,
@@ -1078,6 +1084,16 @@ const ready = (async () => {
     });
     o.kit.active = active;
     o.kitVersion++;
+  };
+  window.sim.otherGear = (level) => {
+    const kit = state.seats[other]!.kit;
+    for (const slot of ["helmet", "vest", "backpack"] as const) {
+      const item = `${slot}-${level}` as keyof typeof ITEMS;
+      const d = ITEMS[item] as { durability?: number };
+      if (slot === "backpack") kit.backpack = level ? item : null;
+      else kit.armour[slot] = level ? { item, durability: d.durability ?? 100 } : null;
+    }
+    state.seats[other]!.kitVersion++;
   };
   window.sim.otherTurn = (by) => {
     state.seats[other]!.yaw += by;
