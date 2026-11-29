@@ -626,6 +626,9 @@ export type BrArenaControls = {
  * slopes to the snow line (terrain.ts paints snow from 395 m).
  */
 const AMBIENCE_MS = 250;
+/** The vehicle camera: how close it may come in (m), and how far it keeps from a wall. */
+const CHASE_MIN_BOOM = 1.2,
+  CHASE_WALL_GAP = 0.35;
 /** A weapon switch the room's kit has not shown yet is sent again after this long (ms). */
 const SWITCH_RESEND_MS = 450;
 /** The waves' sound: full within SHORE_NEAR_M of the water, gone at SHORE_FAR_M (15 yards). */
@@ -1607,6 +1610,8 @@ export function createBrArena(
   /** The chase camera's offset from the pilot (damped). */
   const newChaseRig = () => ({
     cam: new THREE.Vector3(),
+    /** Share of the boom kept clear of walls and ceilings (vehicleChase), 0 … 1. */
+    boom: 1,
     set: false,
     height: new BrFollowHeight(),
     lift: new BrFollowHeight(140, 4),
@@ -3375,6 +3380,7 @@ export function createBrArena(
       rig.cam.set(ox, oy, oz);
       rig.height.reset();
       rig.lift.reset();
+      rig.boom = 1;
     }
     rig.set = true;
     rig.cam.lerp(forward.set(ox, oy, oz), 1 - Math.exp(-dtMs / 70));
@@ -3386,7 +3392,24 @@ export function createBrArena(
     // Kept above the ground behind the vehicle (a bank, a hillside): lifted smoothly too.
     const ground = solid().hf.heightAt(cx, cz);
     const lift = rig.lift.sample(Math.max(0, ground + 1 - (pivotY + rig.cam.y)), dtMs);
-    camera.position.set(cx, Math.max(pivotY + rig.cam.y + lift, ground + 0.4), cz);
+    const cy = Math.max(pivotY + rig.cam.y + lift, ground + 0.4);
+    // In a tight space (a car park's decks, the fortress's tunnels, a garage) the boom from the
+    // vehicle to the camera stops short of the ceiling or wall it would pass through: the
+    // camera sat inside the ramp or the deck above and looked through it (owner, 2026-11-29:
+    // "in tight spaces eg garage, the fortress underground, driving there makes the camera
+    // angel incorrect"). In at once, out again eased, so it does not pump at every pillar.
+    const bx = cx - v.x,
+      by = cy - pivotY,
+      bz = cz - v.z;
+    const len = Math.hypot(bx, by, bz);
+    let reach = 1;
+    if (len > 0.5) {
+      const hit = solid().raycast(v.x, pivotY, v.z, bx / len, by / len, bz / len, len + 0.3, true);
+      if (hit) reach = Math.max(CHASE_MIN_BOOM, hit.distance - CHASE_WALL_GAP) / len;
+    }
+    rig.boom =
+      reach < rig.boom ? reach : rig.boom + (reach - rig.boom) * (1 - Math.exp(-dtMs / 260));
+    camera.position.set(v.x + bx * rig.boom, pivotY + by * rig.boom, v.z + bz * rig.boom);
     // Aim just ahead of the vehicle so the road in front is in view.
     camera.lookAt(v.x - Math.sin(viewYaw) * 2.5, pivotY, v.z - Math.cos(viewYaw) * 2.5);
   }
