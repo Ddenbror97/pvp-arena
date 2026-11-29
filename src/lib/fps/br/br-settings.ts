@@ -31,6 +31,8 @@ export const BR_ACTIONS = {
   grenade: { label: "Grenade", group: "Actions", key: "Digit5" },
   medkit: { label: "Medkit", group: "Actions", key: "Digit6" },
   bandage: { label: "Bandage", group: "Actions", key: "Digit7" },
+  // Painkillers (2026-11-29): the next number key after the bandage.
+  painkillers: { label: "Painkillers", group: "Actions", key: "Digit8" },
   inspect: { label: "Inspect knife / aircraft engine", group: "Actions", key: "KeyF" },
   // The Laser Sight's switch (2026-11-29): L was free, and is one of the spare keys a saved set
   // without it takes first when L is bound to something else.

@@ -99,6 +99,8 @@ declare global {
         } | null,
       ) => void;
       pump?: () => void;
+      /** Step the match `ms` ahead at once (slow software rendering starves its timer). */
+      advance?: (ms: number) => void;
       /** Spectator lab: the connection's delay changes by `ms` from now on. */
       netShift?: (ms: number) => void;
       otherActLog?: () => string[];
@@ -137,6 +139,11 @@ declare global {
         pitch: number,
         item?: string,
       ) => void;
+      /**
+       * Painkillers check (painkiller-capture.mjs): Painkillers into your bag (and the other
+       * player's) and both players' health set to `hp`.
+       */
+      givePills?: (hp: number) => void;
       /** Laser Sight check: the server's switch for you (true: off). */
       laserOff?: () => boolean;
       /** Laser Sight check: beams and dots drawn last frame, and drawLasers' summed cost. */
@@ -447,6 +454,9 @@ const ready = (async () => {
     while (net.queue.length && net.queue[0]!.at <= wall) arena.snapshot(net.queue.shift()!.view);
   };
   window.sim.pump = pump;
+  window.sim.advance = (ms) => {
+    for (let i = 0; i < Math.round(ms / TICK_MS); i++) step();
+  };
   setInterval(() => {
     if (net && !net.manual) pump();
   }, 4);
@@ -956,6 +966,14 @@ const ready = (async () => {
     o.kitVersion++;
   };
   window.sim.laserOff = () => !!state.seats[me]!.kit.laserOff;
+  window.sim.givePills = (hp) => {
+    for (const seat of [me, other]) {
+      const s = state.seats[seat]!;
+      pickUp(s.kit, { item: "painkillers", qty: 3 });
+      s.kit.hp = hp;
+      s.kitVersion++;
+    }
+  };
   window.sim.laserDrawn = () => arena.debug().laser;
   window.sim.laserCrowd = (count, on) => {
     const placed = window.sim.crowd!(count);
@@ -1167,6 +1185,7 @@ const ready = (async () => {
       otherSeen: lastView?.players.find((r) => r[0] === other) ?? null,
       otherHp: state.seats[other]!.kit.hp,
       myActive: state.seats[me]!.kit.active,
+      myHeal: state.seats[me]!.hands.heal?.item ?? null,
       zip: state.seats[me]!.body.zip?.ms ?? null,
       otherPhase: state.seats[other]!.body.phase,
       otherPos: [

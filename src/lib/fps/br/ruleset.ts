@@ -27,6 +27,8 @@
  * 23 (2026-11-29): one red-dot sight (the holographic and reflex sights gone, their loot the red
  * dot's, so item codes after them moved) and the 15× scope, found only in airdrop crates; 24
  * (2026-11-29): the Laser Sight (an item, its slot on every gun, a twelfth loot-row field, its
- * state in the player row's gear field, its narrower hip-fire cone on the server).
+ * state in the player row's gear field, its narrower hip-fire cone on the server); 25
+ * (2026-11-29): Painkillers (an item, the heal act takes it, its dose on the loadout stepped by
+ * the match, bit 14 of the player row's gear field while one is being taken).
  */
-export const BR_RULESET_VERSION = 24;
+export const BR_RULESET_VERSION = 25;

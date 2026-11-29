@@ -89,6 +89,12 @@ function buildKinds(): Map<ItemId, Kind> {
       .translate(0, 0.045, 0),
     material: mat(0xf0ebdf, 0.95),
   });
+  // Painkillers: a dark pill bottle with a red cap until the real one (painkillers.glb, in
+  // the floor pack) replaces it.
+  k.set("painkillers", {
+    geometry: new THREE.CylinderGeometry(0.024, 0.024, 0.092, 14).translate(0, 0.046, 0),
+    material: mat(0x1c1d1f, 0.35, 0.1),
+  });
   const cross = crossTexture();
   k.set("medkit", {
     geometry: box(0.3, 0.12, 0.22),
@@ -378,7 +384,13 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
         const gear = ["helmet", "vest", "backpack"].includes(def.category);
         if (!("mesh" in def) && !gear) continue;
         const source = parts.get(normPart("mesh" in def ? def.mesh : id));
-        const pose = def.category === "helmet" ? "upright" : gear ? "face-up" : "side";
+        // (A pill bottle stands on its base, real size.)
+        const pose =
+          def.category === "helmet" || def.category === "heal"
+            ? "upright"
+            : gear
+              ? "face-up"
+              : "side";
         const size = def.category === "helmet" ? 0.32 : gear ? 0.5 : undefined;
         const height =
           def.category === "vest" ? 0.1 : def.category === "backpack" ? 0.18 : undefined;

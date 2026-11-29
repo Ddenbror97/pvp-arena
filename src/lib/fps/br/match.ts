@@ -114,6 +114,7 @@ import { BR_PRONE } from "./remote-visibility";
 import { KNIFE } from "../combat";
 import { PERK_EFFECT, perkOn, type TabletState } from "./perks";
 import type { Loose } from "./inventory";
+import { keepsOnHit, regenOf, stepRegen } from "./regen";
 import type { WorldItem } from "./loot";
 import { LootSync, LootWorld, itemCode } from "./loot-world";
 import { blockerDistance, type RayHit, type StaticWorld } from "./static-world";
@@ -892,7 +893,16 @@ export function stepBrMatch(
       s.yaw = human.yaw;
       s.pitch = human.pitch ?? 0;
     }
-    // Healing: walk only (LOOT-SPEC §10: the player keeps moving, slowly).
+    // Healing: walk only (LOOT-SPEC §10: the player keeps moving, slowly). Painkillers are put
+    // away instead (owner's spec: "cancel when the player starts sprinting, jumps … starts
+    // swimming"), with nothing used up.
+    if (input && s.hands.heal && regenOf(s.hands.heal.item)) {
+      const moving = Math.hypot(input.forward, input.strafe) > 0.1;
+      if ((input.sprint && moving) || input.jump || s.body.phase === "swim") {
+        s.hands.heal = null;
+        s.kitVersion++;
+      }
+    }
     if (input && s.hands.heal) input = { ...input, sprint: false, walk: true };
     // Lightweight and Quick Vault: the scales come from the carried tablet here, never from
     // the wire (parseInput builds its own object), so a client cannot grant itself either.
@@ -989,6 +999,15 @@ export function stepBrMatch(
       dropGear(state, world, s);
     }
   }
+  // Painkillers (regen.ts): every dose's ticks due by now, after all of this tick's damage
+  // (shots, grenades, the gas above), so a lethal hit is never outrun by a heal; an eliminated
+  // player's dose ends with them.
+  for (const s of state.seats)
+    if (s.kit.regen) {
+      const was = s.kit.hp;
+      stepRegen(s.kit, now, s.dead);
+      if (s.kit.hp !== was || !s.kit.regen) s.kitVersion++;
+    }
   perkEvents(state, now);
   settle(state, now);
   stampKillDistances(state);
@@ -1240,7 +1259,7 @@ function stepHands(
   const h = s.hands;
   updateHands(s, now);
   if (h.heal && now >= h.heal.until) {
-    finishHeal(s.kit, h.heal.item);
+    finishHeal(s.kit, h.heal.item, now);
     h.heal = null;
     s.kitVersion++;
   }
@@ -2101,7 +2120,7 @@ function nadeDamage(
   damage = Math.round(damage * 10) / 10;
   victim.kit.hp = Math.max(0, victim.kit.hp - damage);
   victim.kitVersion++;
-  if (victim.hands.heal) victim.hands.heal = null;
+  if (victim.hands.heal && !keepsOnHit(victim.hands.heal.item)) victim.hands.heal = null;
   state.combat.push({ type: "hurt", seat: by.seat, victim: victim.seat, damage, cause });
   if (victim.kit.hp <= 0) {
     victim.dead = true;
@@ -2852,6 +2871,8 @@ export function kitView(s: BrSeat) {
     perks: k.perks ?? null,
     /** The Laser Sight switched off (L). */
     laserOff: !!k.laserOff,
+    /** Painkillers working: the dose (when taken, on the server's clock, and ticks given). */
+    regen: k.regen ? { ...k.regen } : null,
   };
 }
 export type BrKitView = ReturnType<typeof kitView>;
@@ -2936,11 +2957,13 @@ function playerRow(s: BrSeat) {
     gun?.optic ? itemCode(gun.optic) : -1,
     gun?.muzzle ? itemCode(gun.muzzle) : -1,
     // Worn gear shown on the character: helmet + 4 × vest + 16 × backpack level (0 = none),
-    // and 64 × the laser on the gun in hand (laserRow).
+    // 64 × the laser on the gun in hand (laserRow, 0–128), and 16384 while taking Painkillers
+    // (nearby players hear it: the client plays its sounds from when the bit appears).
     wornLevel(s.kit.armour.helmet?.item) +
       4 * wornLevel(s.kit.armour.vest?.item) +
       16 * wornLevel(s.kit.backpack) +
-      64 * laserRow(s),
+      64 * laserRow(s) +
+      (s.hands.heal?.item === "painkillers" && !s.dead ? 16384 : 0),
     // The guns carried but not in hand, drawn on the back (owner, 2026-11-17: others must see
     // the shotgun on the back of a player holding the sniper): carriedRow.
     s.dead ? 0 : carriedRow(s.kit),

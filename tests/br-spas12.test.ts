@@ -90,8 +90,8 @@ describe("SPAS-12", () => {
     expect(magSize({ item: "spas12", extMag: "mag-ext" })).toBe(10);
     // Appended: every earlier item keeps its wire code (the 15× scope and the Laser Sight after
     // it, 2026-11-29).
-    expect(ITEM_IDS.slice(-4)).toEqual(["spas12", "ammo-12g", "scope-15x", "laser"]);
-    expect(ITEM_IDS.indexOf("mag-ext")).toBe(ITEM_IDS.length - 5);
+    expect(ITEM_IDS.slice(-5)).toEqual(["spas12", "ammo-12g", "scope-15x", "laser", "painkillers"]);
+    expect(ITEM_IDS.indexOf("mag-ext")).toBe(ITEM_IDS.length - 6);
     for (const sight of ["sight-red", "silencer", "mag-ext"] as const)
       expect(fitsGun("spas12", sight), sight).toBe(true);
     for (const scope of ["scope-4x", "scope-6x", "scope-15x"] as const)
