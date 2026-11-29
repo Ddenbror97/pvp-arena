@@ -130,7 +130,8 @@ const MIN_OVERLAP = 0.0004;
 
 const report = [];
 for (const [id, model] of Object.entries(manifest.models)) {
-  if (!CLASSES.has(model.class)) continue;
+  // (Models named with --only are taken whatever their class: the lot boundaries, 2026-11-29.)
+  if (!ONLY && !CLASSES.has(model.class)) continue;
   if (ONLY && !ONLY.includes(id)) continue;
   for (const [level, lod] of model.lods.entries()) {
     const doc = await io.read(modelFile(lod.file));
