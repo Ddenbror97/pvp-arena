@@ -64,6 +64,36 @@ const FILL: Record<string, Partial<Record<SlotKind, string[]>>> = {
     shelving: ["furn-rack"],
     small: ["furn-cupboard"],
   },
+  // The fifty infill buildings' finishes (interior-style.ts, 2026-11-29): each its own mix.
+  // Lofts: couches and a long table, steel racks for shelves, lockers.
+  loft: {
+    wide: ["furn-couch", "table", "furn-sofa"],
+    bed: ["furn-bed"],
+    cabinet: ["furn-sideboard", "furn-lockers"],
+    shelving: ["furn-rack"],
+    small: ["furn-fridge", "furn-stove", "furn-armchair", "furn-bookcase"],
+  },
+  // Modern: a sofa first, a sideboard, the kitchen.
+  modern: {
+    wide: ["furn-sofa", "table", "furn-couch"],
+    bed: ["furn-bed"],
+    cabinet: ["furn-sideboard"],
+    small: ["furn-fridge", "furn-stove", "furn-armchair"],
+  },
+  // Heritage: the dining table, wardrobes, bookcases and armchairs.
+  heritage: {
+    wide: ["table", "furn-couch", "table"],
+    bed: ["furn-bed"],
+    cabinet: ["furn-wardrobe", "furn-sideboard"],
+    small: ["furn-bookcase", "furn-armchair", "furn-cupboard", "furn-stove"],
+  },
+  // Rustic: a farmhouse table, a cupboard and a stove.
+  rustic: {
+    wide: ["table", "furn-sofa", "table"],
+    bed: ["furn-bed"],
+    cabinet: ["furn-wardrobe", "furn-sideboard"],
+    small: ["furn-stove", "furn-cupboard", "furn-armchair", "furn-fridge"],
+  },
 };
 /** Each storey's wish list, by the rooms' kind: the first slots that fit, up to three. */
 const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[] }> = {
@@ -74,6 +104,10 @@ const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[] }> = {
   },
   office: { ground: ["wide", "cabinet", "small", "shelving"], upper: ["wide", "cabinet", "small"] },
   works: { ground: ["cabinet", "shelving", "shelving", "small"], upper: ["cabinet", "small"] },
+  loft: { ground: ["wide", "shelving", "small", "cabinet"], upper: ["bed", "shelving", "small"] },
+  modern: { ground: ["wide", "small", "cabinet", "small"], upper: ["bed", "cabinet", "small"] },
+  heritage: { ground: ["wide", "cabinet", "small", "small"], upper: ["bed", "cabinet", "small"] },
+  rustic: { ground: ["wide", "small", "small", "cabinet"], upper: ["bed", "cabinet", "small"] },
 };
 export const FURNISHED_KINDS = Object.keys(PLAN);
 /** Pieces a storey at most; arrangements a model; share of storeys left empty. */

@@ -32,7 +32,7 @@ const manifest = JSON.parse(fs.readFileSync(pub(WORLD_ASSETS.models), "utf8")) a
   models: Record<string, Entry>;
 };
 const layout = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v3.json"), "utf8"),
+  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v4.json"), "utf8"),
 ) as {
   width: number;
   height: number;
@@ -135,12 +135,14 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       ),
     ) as Record<string, { models: Record<string, Entry> }>;
     // (And the rebuilt towns' 48 houses, towns-v2, 2026-11-27: far-facades-v3 laid the atlas out
-    // again with them on it.)
+    // again with them on it. And the fifty infill buildings' 30 designs, infill-v1, 2026-11-29:
+    // far-facades-v4.)
     const before = {
       models: {
         ...kept["garrison-v2"]!.models,
         ...kept["vehicles-v1"]!.models,
         ...kept["towns-v2"]!.models,
+        ...kept["infill-v1"]!.models,
       },
     };
     for (const [id, m] of far) {
@@ -155,8 +157,9 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       for (const a of ["POSITION", "TEXCOORD_0", "COLOR_0"]) expect(attributes, id).toContain(a);
       expect(lod.textureMB, id).toBe(0);
       // (courtyard-v1, 2026-11-28: the keep's far LOD with the courtyard's 14 walls, 28
-      // triangles more: without them the moat's water showed in the courtyard from the air.)
-      if (/\.courtyard-v1\.lod\d\.glb$/.test(lod.file))
+      // triangles more: without them the moat's water showed in the courtyard from the air;
+      // laid out again on far-facades-v4, 2026-11-29.)
+      if (/\.courtyard-v1\.lod\d\.glb$/.test(lod.file) || id === "bw-keep")
         expect(lod.tris, id).toBe(before.models[id]!.lods.at(-1)!.tris + 28);
       else expect(lod.tris, id).toBeLessThanOrEqual(before.models[id]!.lods.at(-1)!.tris);
       // The LODs before it are the ones the game drew before, or those with their last

@@ -1652,3 +1652,7 @@ def _rw_stone():
               chimney(5.4, -1.6, w=1.0, d=1.0, top=11.6, m="rubble", tint=rgb("c4bcb0"))],
         loot=7,
     )
+
+
+# The five towns' new buildings (2026-11-29): registered from their own module.
+import designs_infill  # noqa: E402,F401

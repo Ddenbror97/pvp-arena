@@ -145,7 +145,10 @@ describe("Project Island models", () => {
     // rebuilt: 48 houses modelled in Blender, two to four storeys with stairs and roof tops, in
     // place of the downloaded one-storey houses on their streets, ~6.7 MB, and the far atlas laid
     // out again with them, ~0.1 MB, 2026-11-27; the world polish's eleven lot boundaries and
-    // fourteen pieces of room furniture, from the owner's downloads, ~0.65 MB, 2026-11-29).
-    expect(total / 1024).toBeLessThan(104.9);
+    // fourteen pieces of room furniture, from the owner's downloads, ~0.65 MB, 2026-11-29; the
+    // fifty infill buildings in the five towns, 30 designs modelled in Blender, two to five
+    // storeys with stairs and roof tops, ~4.1 MB, and the far atlas laid out again with them,
+    // 2026-11-29).
+    expect(total / 1024).toBeLessThan(109.2);
   });
 });

@@ -2463,6 +2463,12 @@ type TownPalettes = {
   /** Blocks from this column eastward use the industrial palette. */
   industryFrom?: number;
   industry?: string[];
+  /**
+   * The town's new buildings on its empty frontage (owner, 2026-11-29: the towns' "open/dead
+   * space … developed to a more complete nighberhood"): `count` of them, the designs in turn,
+   * on the housing blocks nearest the middle first (infill, after every block is built).
+   */
+  infill?: { designs: string[]; count: number };
 };
 
 /**
@@ -2661,6 +2667,7 @@ function gridTown(
         n++;
       }
   }
+  if (pal.infill) infill(pal.infill, t, blockOf, used, pal, poi, put, homes);
   yards(homes, out, ctx, poi, y, taken, free, put, salt);
   // Parked cars along the streets (cover between blocks), on the kerb side.
   for (let j = 0; j < t.zs.length; j++)
@@ -2676,6 +2683,88 @@ function gridTown(
       out.push({ model, x: +x.toFixed(2), y, z: +z.toFixed(2), turn: 1, poi: poi.id });
     }
   streetFurniture(poi, out, ctx, t, put, salt);
+}
+
+/**
+ * The town's new buildings on the frontage its blocks left empty: the housing and edge blocks
+ * (not the industry, not the features), nearest the middle first, each front walked in 2 m
+ * steps; at each the designs are tried in turn from the next one due, the first that fits
+ * (flat pad, clear of everything with its margin) stands there, 2 m back from the pavement.
+ */
+function infill(
+  spec: NonNullable<TownPalettes["infill"]>,
+  t: NonNullable<Poi["town"]>,
+  blockOf: (i: number, j: number) => Block,
+  used: ReadonlySet<string>,
+  pal: TownPalettes,
+  poi: Poi,
+  put: Put,
+  homes: YardHome[],
+) {
+  const blocks = t.blocks
+    .filter(
+      ([i, j, dens]) =>
+        dens >= 0.08 &&
+        !used.has(`${i},${j}`) &&
+        !(pal.industryFrom !== undefined && i >= pal.industryFrom && !!pal.industry),
+    )
+    .map(([i, j]) => blockOf(i, j))
+    .filter((b) => b.x1 - b.x0 >= 14 && b.z1 - b.z0 >= 14)
+    .sort(
+      (a, b) => Math.hypot(a.cx - poi.x, a.cz - poi.z) - Math.hypot(b.cx - poi.x, b.cz - poi.z),
+    );
+  let placed = 0;
+  // Each town's new designs taken in turn, the ones placed least first: a big one that fits few
+  // gaps is not passed over at every gap for the next small one.
+  const times = new Map<string, number>(spec.designs.map((m) => [m, 0]));
+  const order = () =>
+    spec.designs
+      .map((m, k) => ({ m, k: (k - placed + spec.designs.length * 64) % spec.designs.length }))
+      .sort((a, b) => times.get(a.m)! - times.get(b.m)! || a.k - b.k)
+      .map(({ m }) => m);
+  for (const b of blocks) {
+    if (placed >= spec.count) break;
+    const sides: Array<{ turn: Placement["turn"]; along: "x" | "z"; at: number; inward: 1 | -1 }> =
+      [
+        { turn: 2, along: "x", at: b.z0, inward: 1 },
+        { turn: 0, along: "x", at: b.z1, inward: -1 },
+        { turn: 3, along: "z", at: b.x0, inward: 1 },
+        { turn: 1, along: "z", at: b.x1, inward: -1 },
+      ];
+    for (const side of sides) {
+      const start = side.along === "x" ? b.x0 : b.z0,
+        end = side.along === "x" ? b.x1 : b.z1;
+      for (let pos = start + 2; pos < end - 8 && placed < spec.count; pos += 2) {
+        for (const model of order()) {
+          const [w, d] = footAt(model, side.turn);
+          const front = side.along === "x" ? w : d,
+            depth = side.along === "x" ? d : w;
+          if (pos + front > end - 1) continue;
+          const across = side.at + side.inward * (2 + depth / 2);
+          const cx = side.along === "x" ? pos + front / 2 : across,
+            cz = side.along === "x" ? across : pos + front / 2;
+          if (!put(model, cx, cz, side.turn)) continue;
+          placed++;
+          times.set(model, times.get(model)! + 1);
+          if (YARD_HOUSES.has(model))
+            homes.push({
+              model,
+              cx,
+              cz,
+              turn: side.turn,
+              along: side.along,
+              inward: side.inward,
+              at: side.at,
+              front,
+              depth,
+            });
+          pos += front + 2;
+          break;
+        }
+      }
+      if (placed >= spec.count) break;
+    }
+  }
 }
 
 type YardHome = {
@@ -2717,6 +2806,21 @@ const HOMES_WITH_LOTS = [
   "rw-stone-cottage",
   "rw-lookout-house",
   "rw-split-modern",
+  // The five towns' new houses (2026-11-29; the flats, shops, hotel and halls stand on the
+  // street without a fenced lot).
+  "ns-federal-house",
+  "ns-shingle-cottage",
+  "mh-pumphouse-flats",
+  "cr-spanish-revival",
+  "cr-stone-ranch",
+  "cr-casita-mirador",
+  "rw-a-frame",
+  "rw-black-barnhouse",
+  "rw-fisher-house",
+  "rw-glass-cabin",
+  "nf-split-level",
+  "nf-modern-box",
+  "nf-colonial-revival",
 ];
 /** Houses that get a fenced lot (not shops, garages or barns). */
 const YARD_HOUSES = new Set([
@@ -3671,7 +3775,22 @@ function northstar(poi: Poi, out: Placement[], ctx: Context) {
     poi,
     out,
     ctx,
-    { core: [...T.core], homes: [...T.homes], edge: [...T.edge] },
+    {
+      core: [...T.core],
+      homes: [...T.homes],
+      edge: [...T.edge],
+      infill: {
+        designs: [
+          "ns-deco-hotel",
+          "ns-federal-house",
+          "ns-shingle-cottage",
+          "ns-firehouse-lofts",
+          "ns-glass-townhouses",
+          "ns-bank-flats",
+        ],
+        count: 7,
+      },
+    },
     601,
     [],
     [
@@ -3699,6 +3818,17 @@ function millhaven(poi: Poi, out: Placement[], ctx: Context) {
       homes: [...T.homes],
       edge: [...T.edge],
       industryFrom: 6,
+      infill: {
+        designs: [
+          "mh-union-hall",
+          "mh-brewery",
+          "mh-bakery-row",
+          "mh-steel-lofts",
+          "mh-boarding-house",
+          "mh-pumphouse-flats",
+        ],
+        count: 14,
+      },
       // (Location audit 2026-11-09: two warehouse models were all of Millhaven's industry.)
       industry: [
         "ind-warehouse-1",
@@ -3739,7 +3869,22 @@ function crossroads(poi: Poi, out: Placement[], ctx: Context) {
     poi,
     out,
     ctx,
-    { core: [...T.core], homes: [...T.homes], edge: [...T.edge] },
+    {
+      core: [...T.core],
+      homes: [...T.homes],
+      edge: [...T.edge],
+      infill: {
+        designs: [
+          "cr-spanish-revival",
+          "cr-territorial",
+          "cr-diner-flats",
+          "cr-courtyard-flats",
+          "cr-stone-ranch",
+          "cr-casita-mirador",
+        ],
+        count: 7,
+      },
+    },
     603,
     [],
     [
@@ -4272,7 +4417,22 @@ function riverwood(poi: Poi, out: Placement[], ctx: Context) {
     poi,
     out,
     ctx,
-    { core: [...T.core], homes: [...T.homes], edge: [...T.edge] },
+    {
+      core: [...T.core],
+      homes: [...T.homes],
+      edge: [...T.edge],
+      infill: {
+        designs: [
+          "rw-a-frame",
+          "rw-black-barnhouse",
+          "rw-river-inn",
+          "rw-fisher-house",
+          "rw-sawyer-flats",
+          "rw-glass-cabin",
+        ],
+        count: 10,
+      },
+    },
     607,
     [],
     [
@@ -6006,6 +6166,17 @@ function northfield(poi: Poi, out: Placement[], ctx: Context) {
       core: ["townhouse", "townhouse", "apartment", "strip-mall", "townhouse", "bauhaus-block"],
       homes: ["house", "bungalow", "bungalow", "rural-house", "garage", "house", "rural-wood-1"],
       edge: ["bungalow", "barn", "rural-house", "shed"],
+      infill: {
+        designs: [
+          "nf-split-level",
+          "nf-garage-duplex",
+          "nf-modern-box",
+          "nf-gallery-flats",
+          "nf-colonial-revival",
+          "nf-corner-cafe",
+        ],
+        count: 12,
+      },
     },
     612,
     [],

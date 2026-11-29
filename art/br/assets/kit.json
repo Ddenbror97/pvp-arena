@@ -11733,6 +11733,246 @@
       "use": "Riverwood: a three-storey timber lodge, stone below and dark board-and-batten above, a steep shingle gable with a dormer, a deck on posts round the first floor, and a side wing's railed roof deck (modelled in Blender, 2026-11-27)"
     },
     {
+      "id": "ns-deco-hotel",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: the five-storey Hotel Northstar, pale mint render with jade bands at every floor, a sign and a canopy over the lobby, a roof terrace with planters and a pergola (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-federal-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: a three-storey Federal double house in soft red brick, white trim and a slate hip roof with dormers, a chimney at each end, the back wing's roof a railed deck off the first floor (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-shingle-cottage",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: a weathered grey shingle-style cottage, a steep slate gable, a deep porch whose flat roof is a deck off the bedroom, and a stone chimney (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-firehouse-lofts",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: an old brick firehouse turned lofts, its two engine doors on the street glazed, white trim and a painted sign, a hose tower's brick stack, a roof deck with solar panels (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-glass-townhouses",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: two new townhouses, white render and black-framed glass from floor to ceiling, a balcony off each top floor, roof decks behind glass-and-steel rails (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-bank-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: the old savings bank in pale sandstone, a columned porch across its front, a heavy cornice, two floors of flats over the banking hall and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-union-hall",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the mill workers' union hall, four storeys of board-marked concrete with deep floor bands, a red banner sign, offices and flats over the meeting hall, solar panels on the roof (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-brewery",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: a brick brewery under a tin shed roof, its tall round-shouldered stack, the brewhouse wing's roof a railed deck, a painted sign over the loading door (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-bakery-row",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: two painted-brick shops in a row, a bakery and a hardware store, their glass fronts under striped awnings, flats above, roof terraces behind parapets (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-steel-lofts",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: a four-storey warehouse re-clad in corrugated steel, rust-red trim round wide factory windows, a roof deck behind a steel rail with a pergola (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-boarding-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: a tall clapboard boarding house painted faded green, its fire escape down the side, white trim, a bracketed cornice and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-pumphouse-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the old waterworks pump house, a rough stone ground floor and dark brick over it under a steel hip roof, the engine room's low wing with a railed roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-spanish-revival",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a white Spanish revival villa under red clay tiles, a wrought-iron balcony over the door, dark wood shutters, and a flat-roofed side wing whose roof is a terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-territorial",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a two-storey Territorial adobe, its flat roof's parapet capped with fired brick, white window heads, a long portal on square white posts, and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-diner-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a roadside diner in turquoise and cream, a band of glass along the street, a tall sign on the roof's edge, two flats upstairs and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-courtyard-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: ochre stucco flats round a front courtyard, two arms reaching to the street, brick-capped parapets, a roof deck over the middle block (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-stone-ranch",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a long two-storey ranch house, fieldstone below and red board above, a low steel hip roof, a porch the length of the front whose roof is a deck off the bedrooms (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-casita-mirador",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a dusty-pink casita, its three-storey mirador tower with a roof deck over the plains, the low kitchen wing beside it under a deck of its own (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-a-frame",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: an A-frame cabin, its steep green steel roof falling almost to the ground, a glazed gable end, and a deck on posts across the front whose roof is a deck off the loft (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-black-barnhouse",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a Scandinavian barn house in black-stained battens under a tight black steel gable, big glass on the river side, and a cedar side wing with a railed roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-river-inn",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a three-storey white clapboard inn with green trim, two tiers of porches across the front, a shingle gable with dormers, a hanging sign, the top porch roof a deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-fisher-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a fisherman's house in silvered cedar under a long saltbox slope, a red door, net floats on the wall, and a back deck on posts whose roof is a lookout (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-sawyer-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: three storeys of flats over a fieldstone base, rough-sawn log siding above, timber balconies off every upper floor, and a roof deck with a pergola over the river (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-glass-cabin",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a modern cabin of board-marked concrete and cedar, glass from floor to ceiling, a single steep steel slope, and a deck on steel posts along the side whose roof is a terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-split-level",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a suburban split-level in tan siding and brick, a low hip roof, the garage wing's flat roof a railed deck off the upper floor (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-garage-duplex",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a duplex of two narrow houses in sage and mauve siding, each with its garage door and a roof deck behind a rail (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-modern-box",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a white modern house of stacked boxes, a timber-clad top floor, wide glass, a roof deck behind a glass rail with planters (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-gallery-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a three-storey block of flats in buff brick, its flats opening onto open galleries along the back, blue doors, and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-colonial-revival",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a brick colonial revival house, a two-storey white portico on tall columns, black shutters, a slate hip roof, and the sunroom wing's roof a deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-corner-cafe",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a terracotta corner café, its glass front and side under green awnings, the owner's flat upstairs, and a roof terrace with a pergola and planters (modelled in Blender, 2026-11-29)"
+    },
+    {
       "id": "lot-wall-stone",
       "procedural": "art/blender/br/derive_model.mjs",
       "derive": {

@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "polish-v1",
+  revision: "infill-v2",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -289,8 +289,20 @@ export const WORLD_ASSETS = {
   // house's floors carried to theirs (floor_gaps.mjs); four of the rebuilt houses built again
   // with the town kit's roof and window fix (the lookout house, the Victorian, the saltbox and
   // the cottage with its tower).
-  models: "/fps/br/models/models.polish-v1.json",
-  collision: "/fps/br/models/collision.polish-v1.json",
+  // infill-v1/v2 (2026-11-29, from polish-v1; owner: "build around 50 new houses to the
+  // nighberhoods they have alot of open/deadspace … do not build similar buildings that we have.
+  // new design, new looks. can be apartments/houses multible floors and rooftops", "diffrent
+  // color/interiors on those new 50 buildings"): thirty new designs from the town kit
+  // (art/blender/br/towns/designs_infill.py: two to five storeys, a stair to every floor and a
+  // roof top on each), fifty of them in the five towns' empty lots (layout.ts infill: Northstar
+  // 7, Millhaven 14, Crossroads 7, Riverwood 10, Northfield 12), their rooms in four finishes no
+  // older house has (interior-style.ts loft, modern, heritage, rustic). infill-v1: the models
+  // (add_models.mjs), their coplanar faces lifted (zfix-v24), their windows breakable panes
+  // (glass_panes.mjs) and their bullet fill (fill_collision.mjs); infill-v2: the far atlas laid
+  // out again with them on it (build_facades.mjs --far, far-facades-v4: 274 buildings on 4096 ×
+  // 1904 by a skyline packer, the town kit's houses at 2.75 px/m).
+  models: "/fps/br/models/models.infill-v2.json",
+  collision: "/fps/br/models/collision.infill-v2.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
@@ -300,8 +312,9 @@ export const DOOR_ASSETS = {
   // v27 (2026-11-23): v26 with the Southern Military Base's 14 new doors (build_garrison.mjs).
   // v28 (2026-11-27): v27 with the rebuilt towns' 196 doors (build_towns.mjs), drawn in four
   // styles and sharing four tiles (256 rows more).
-  meta: "/fps/br/models/doors.v28.json",
-  atlas: "/fps/br/models/doors.v28.webp",
+  // v29 (2026-11-29): v28 with the fifty infill buildings' doors (build_towns.mjs).
+  meta: "/fps/br/models/doors.v29.json",
+  atlas: "/fps/br/models/doors.v29.webp",
 } as const;
 
 /** Refuse a partially deployed/cached pair instead of drawing a different world than physics. */

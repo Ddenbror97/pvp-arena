@@ -16284,6 +16284,116 @@
     }
    ]
   },
+  "cr-casita-mirador": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Casita with mirador",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Crossroads: a dusty-pink casita, its three-storey mirador tower with a roof deck over the plains, the low kitchen wing beside it under a deck of its own (modelled in Blender, 2026-11-29)",
+   "size": [
+    13.78,
+    11.95,
+    9.54
+   ],
+   "sourceTris": 6032,
+   "lods": [
+    {
+     "file": "/fps/br/models/cr-casita-mirador.polish-v2.lod0.glb",
+     "tris": 6032,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 120,
+     "size": [
+      13.78,
+      11.95,
+      9.54
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-casita-mirador.polish-v2.lod1.glb",
+     "tris": 754,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 25,
+     "size": [
+      13.78,
+      11.95,
+      9.54
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-casita-mirador.polish-v2.lod2.glb",
+     "tris": 30,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      13.78,
+      11.95,
+      9.54
+     ]
+    }
+   ]
+  },
+  "cr-courtyard-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Courtyard flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Crossroads: ochre stucco flats round a front courtyard, two arms reaching to the street, brick-capped parapets, a roof deck over the middle block (modelled in Blender, 2026-11-29)",
+   "size": [
+    20.18,
+    8.95,
+    13.18
+   ],
+   "sourceTris": 5834,
+   "lods": [
+    {
+     "file": "/fps/br/models/cr-courtyard-flats.polish-v2.lod0.glb",
+     "tris": 5834,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 120,
+     "size": [
+      20.18,
+      8.95,
+      13.18
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-courtyard-flats.polish-v2.lod1.glb",
+     "tris": 664,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 26,
+     "size": [
+      20.18,
+      8.95,
+      13.18
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-courtyard-flats.polish-v2.lod2.glb",
+     "tris": 40,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      20.18,
+      8.95,
+      13.18
+     ]
+    }
+   ]
+  },
   "cr-desert-modern": {
    "author": "PvPSpinArena",
    "licence": "Original work (procedural)",
@@ -16335,6 +16445,61 @@
       12.4,
       8.95,
       10.9
+     ]
+    }
+   ]
+  },
+  "cr-diner-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Roadside diner with flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Crossroads: a roadside diner in turquoise and cream, a band of glass along the street, a tall sign on the roof's edge, two flats upstairs and a roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    14.18,
+    8.95,
+    11.3
+   ],
+   "sourceTris": 3686,
+   "lods": [
+    {
+     "file": "/fps/br/models/cr-diner-flats.polish-v2.lod0.glb",
+     "tris": 3686,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 101,
+     "size": [
+      14.18,
+      8.95,
+      11.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-diner-flats.polish-v2.lod1.glb",
+     "tris": 352,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 23,
+     "size": [
+      14.18,
+      8.95,
+      11.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-diner-flats.polish-v2.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      14.18,
+      8.95,
+      11.3
      ]
     }
    ]
@@ -16724,6 +16889,116 @@
     }
    ]
   },
+  "cr-spanish-revival": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Spanish revival villa",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Crossroads: a white Spanish revival villa under red clay tiles, a wrought-iron balcony over the door, dark wood shutters, and a flat-roofed side wing whose roof is a terrace (modelled in Blender, 2026-11-29)",
+   "size": [
+    17.24,
+    9.74,
+    11.54
+   ],
+   "sourceTris": 5072,
+   "lods": [
+    {
+     "file": "/fps/br/models/cr-spanish-revival.polish-v2.lod0.glb",
+     "tris": 5072,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 115,
+     "size": [
+      17.24,
+      9.74,
+      11.54
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-spanish-revival.polish-v2.lod1.glb",
+     "tris": 636,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 27,
+     "size": [
+      17.24,
+      9.74,
+      11.54
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-spanish-revival.polish-v2.lod2.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      17.24,
+      9.74,
+      11.54
+     ]
+    }
+   ]
+  },
+  "cr-stone-ranch": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Stone ranch house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Crossroads: a long two-storey ranch house, fieldstone below and red board above, a low steel hip roof, a porch the length of the front whose roof is a deck off the bedrooms (modelled in Blender, 2026-11-29)",
+   "size": [
+    15.08,
+    9.34,
+    11.98
+   ],
+   "sourceTris": 3732,
+   "lods": [
+    {
+     "file": "/fps/br/models/cr-stone-ranch.polish-v2.lod0.glb",
+     "tris": 3732,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 101,
+     "size": [
+      15.08,
+      9.34,
+      11.98
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-stone-ranch.polish-v2.lod1.glb",
+     "tris": 662,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 28,
+     "size": [
+      15.08,
+      9.34,
+      11.98
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-stone-ranch.polish-v2.lod2.glb",
+     "tris": 38,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      15.08,
+      9.34,
+      11.98
+     ]
+    }
+   ]
+  },
   "cr-stucco-duplex": {
    "author": "PvPSpinArena",
    "licence": "Original work (procedural)",
@@ -16775,6 +17050,61 @@
       14.98,
       8.95,
       10.94
+     ]
+    }
+   ]
+  },
+  "cr-territorial": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Territorial house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Crossroads: a two-storey Territorial adobe, its flat roof's parapet capped with fired brick, white window heads, a long portal on square white posts, and a roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    13.18,
+    8.95,
+    14.08
+   ],
+   "sourceTris": 4052,
+   "lods": [
+    {
+     "file": "/fps/br/models/cr-territorial.polish-v2.lod0.glb",
+     "tris": 4052,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 93,
+     "size": [
+      13.18,
+      8.95,
+      14.08
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-territorial.polish-v2.lod1.glb",
+     "tris": 802,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 25,
+     "size": [
+      13.18,
+      8.95,
+      14.08
+     ]
+    },
+    {
+     "file": "/fps/br/models/cr-territorial.polish-v2.lod2.glb",
+     "tris": 32,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      13.18,
+      8.95,
+      14.08
      ]
     }
    ]
@@ -32435,6 +32765,61 @@
     }
    ]
   },
+  "mh-bakery-row": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Bakery row",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Millhaven: two painted-brick shops in a row, a bakery and a hardware store, their glass fronts under striped awnings, flats above, roof terraces behind parapets (modelled in Blender, 2026-11-29)",
+   "size": [
+    14.64,
+    11.95,
+    11.74
+   ],
+   "sourceTris": 6220,
+   "lods": [
+    {
+     "file": "/fps/br/models/mh-bakery-row.polish-v2.lod0.glb",
+     "tris": 6220,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 136,
+     "size": [
+      14.64,
+      11.95,
+      11.74
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-bakery-row.polish-v2.lod1.glb",
+     "tris": 816,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 31,
+     "size": [
+      14.64,
+      11.95,
+      11.74
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-bakery-row.polish-v2.lod2.glb",
+     "tris": 40,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      14.64,
+      11.95,
+      11.74
+     ]
+    }
+   ]
+  },
   "mh-block-flats": {
    "author": "PvPSpinArena",
    "licence": "Original work (procedural)",
@@ -32486,6 +32871,116 @@
       18.18,
       17.65,
       12.2
+     ]
+    }
+   ]
+  },
+  "mh-boarding-house": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Boarding house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Millhaven: a tall clapboard boarding house painted faded green, its fire escape down the side, white trim, a bracketed cornice and a roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    12.52,
+    14.95,
+    11.64
+   ],
+   "sourceTris": 9214,
+   "lods": [
+    {
+     "file": "/fps/br/models/mh-boarding-house.polish-v2.lod0.glb",
+     "tris": 9214,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 160,
+     "size": [
+      12.52,
+      14.95,
+      11.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-boarding-house.polish-v2.lod1.glb",
+     "tris": 828,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 25,
+     "size": [
+      12.52,
+      14.95,
+      11.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-boarding-house.polish-v2.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      12.52,
+      14.95,
+      11.64
+     ]
+    }
+   ]
+  },
+  "mh-brewery": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Brewery",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Millhaven: a brick brewery under a tin shed roof, its tall round-shouldered stack, the brewhouse wing's roof a railed deck, a painted sign over the loading door (modelled in Blender, 2026-11-29)",
+   "size": [
+    18.9,
+    16.14,
+    11.8
+   ],
+   "sourceTris": 5274,
+   "lods": [
+    {
+     "file": "/fps/br/models/mh-brewery.polish-v2.lod0.glb",
+     "tris": 5274,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 131,
+     "size": [
+      18.9,
+      16.14,
+      11.8
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-brewery.polish-v2.lod1.glb",
+     "tris": 548,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 29,
+     "size": [
+      18.9,
+      16.14,
+      11.8
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-brewery.polish-v2.lod2.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      18.9,
+      16.14,
+      11.8
      ]
     }
    ]
@@ -32930,6 +33425,61 @@
     }
    ]
   },
+  "mh-pumphouse-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Pump house flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Millhaven: the old waterworks pump house, a rough stone ground floor and dark brick over it under a steel hip roof, the engine room's low wing with a railed roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    16.54,
+    13.74,
+    10.88
+   ],
+   "sourceTris": 5940,
+   "lods": [
+    {
+     "file": "/fps/br/models/mh-pumphouse-flats.polish-v2.lod0.glb",
+     "tris": 5940,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 160,
+     "size": [
+      16.54,
+      13.74,
+      10.88
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-pumphouse-flats.polish-v2.lod1.glb",
+     "tris": 628,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 37,
+     "size": [
+      16.54,
+      13.74,
+      10.88
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-pumphouse-flats.polish-v2.lod2.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      16.54,
+      13.74,
+      10.88
+     ]
+    }
+   ]
+  },
   "mh-sawtooth-works": {
    "author": "PvPSpinArena",
    "licence": "Original work (procedural)",
@@ -32985,6 +33535,61 @@
     }
    ]
   },
+  "mh-steel-lofts": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Steel-clad lofts",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Millhaven: a four-storey warehouse re-clad in corrugated steel, rust-red trim round wide factory windows, a roof deck behind a steel rail with a pergola (modelled in Blender, 2026-11-29)",
+   "size": [
+    13.18,
+    14.95,
+    11.4
+   ],
+   "sourceTris": 6598,
+   "lods": [
+    {
+     "file": "/fps/br/models/mh-steel-lofts.polish-v2.lod0.glb",
+     "tris": 6598,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 126,
+     "size": [
+      13.18,
+      14.95,
+      11.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-steel-lofts.polish-v2.lod1.glb",
+     "tris": 1000,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 27,
+     "size": [
+      13.18,
+      14.95,
+      11.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-steel-lofts.polish-v2.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      13.18,
+      14.95,
+      11.4
+     ]
+    }
+   ]
+  },
   "mh-tenement": {
    "author": "PvPSpinArena",
    "licence": "Original work (procedural)",
@@ -33036,6 +33641,61 @@
       10.06,
       17.45,
       15.06
+     ]
+    }
+   ]
+  },
+  "mh-union-hall": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Union hall",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Millhaven: the mill workers' union hall, four storeys of board-marked concrete with deep floor bands, a red banner sign, offices and flats over the meeting hall, solar panels on the roof (modelled in Blender, 2026-11-29)",
+   "size": [
+    15.24,
+    14.95,
+    12.42
+   ],
+   "sourceTris": 7152,
+   "lods": [
+    {
+     "file": "/fps/br/models/mh-union-hall.polish-v2.lod0.glb",
+     "tris": 7152,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 129,
+     "size": [
+      15.24,
+      14.95,
+      12.42
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-union-hall.polish-v2.lod1.glb",
+     "tris": 530,
+     "draws": 2,
+     "textureMB": 0.06,
+     "kB": 19,
+     "size": [
+      15.24,
+      14.95,
+      12.42
+     ]
+    },
+    {
+     "file": "/fps/br/models/mh-union-hall.polish-v2.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      15.24,
+      14.95,
+      12.42
      ]
     }
    ]
@@ -34499,6 +35159,391 @@
     }
    ]
   },
+  "nf-colonial-revival": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Colonial revival house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northfield: a brick colonial revival house, a two-storey white portico on tall columns, black shutters, a slate hip roof, and the sunroom wing's roof a deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    17.54,
+    9.94,
+    12.14
+   ],
+   "sourceTris": 5286,
+   "lods": [
+    {
+     "file": "/fps/br/models/nf-colonial-revival.polish-v2.lod0.glb",
+     "tris": 5286,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 148,
+     "size": [
+      17.54,
+      9.94,
+      12.14
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-colonial-revival.polish-v2.lod1.glb",
+     "tris": 1048,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 42,
+     "size": [
+      17.54,
+      9.94,
+      12.14
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-colonial-revival.polish-v2.lod2.glb",
+     "tris": 48,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      17.54,
+      9.94,
+      12.14
+     ]
+    }
+   ]
+  },
+  "nf-corner-cafe": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Corner café",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northfield: a terracotta corner café, its glass front and side under green awnings, the owner's flat upstairs, and a roof terrace with a pergola and planters (modelled in Blender, 2026-11-29)",
+   "size": [
+    12.52,
+    8.95,
+    11.72
+   ],
+   "sourceTris": 2574,
+   "lods": [
+    {
+     "file": "/fps/br/models/nf-corner-cafe.polish-v2.lod0.glb",
+     "tris": 2574,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 87,
+     "size": [
+      12.52,
+      8.95,
+      11.72
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-corner-cafe.polish-v2.lod1.glb",
+     "tris": 432,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 24,
+     "size": [
+      12.52,
+      8.95,
+      11.72
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-corner-cafe.polish-v2.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      12.52,
+      8.95,
+      11.72
+     ]
+    }
+   ]
+  },
+  "nf-gallery-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Gallery flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northfield: a three-storey block of flats in buff brick, its flats opening onto open galleries along the back, blue doors, and a roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    15.18,
+    11.95,
+    11.92
+   ],
+   "sourceTris": 7304,
+   "lods": [
+    {
+     "file": "/fps/br/models/nf-gallery-flats.polish-v2.lod0.glb",
+     "tris": 7304,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 145,
+     "size": [
+      15.18,
+      11.95,
+      11.92
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-gallery-flats.polish-v2.lod1.glb",
+     "tris": 1134,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 33,
+     "size": [
+      15.18,
+      11.95,
+      11.92
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-gallery-flats.polish-v2.lod2.glb",
+     "tris": 32,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      15.18,
+      11.95,
+      11.92
+     ]
+    }
+   ]
+  },
+  "nf-garage-duplex": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Garage duplex",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northfield: a duplex of two narrow houses in sage and mauve siding, each with its garage door and a roof deck behind a rail (modelled in Blender, 2026-11-29)",
+   "size": [
+    14.18,
+    8.95,
+    10.18
+   ],
+   "sourceTris": 4580,
+   "lods": [
+    {
+     "file": "/fps/br/models/nf-garage-duplex.polish-v2.lod0.glb",
+     "tris": 4580,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 101,
+     "size": [
+      14.18,
+      8.95,
+      10.18
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-garage-duplex.polish-v2.lod1.glb",
+     "tris": 1028,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 28,
+     "size": [
+      14.18,
+      8.95,
+      10.18
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-garage-duplex.polish-v2.lod2.glb",
+     "tris": 40,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      14.18,
+      8.95,
+      10.18
+     ]
+    }
+   ]
+  },
+  "nf-modern-box": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "White modern house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northfield: a white modern house of stacked boxes, a timber-clad top floor, wide glass, a roof deck behind a glass rail with planters (modelled in Blender, 2026-11-29)",
+   "size": [
+    12.18,
+    11.95,
+    10.4
+   ],
+   "sourceTris": 4880,
+   "lods": [
+    {
+     "file": "/fps/br/models/nf-modern-box.polish-v2.lod0.glb",
+     "tris": 4880,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 127,
+     "size": [
+      12.18,
+      11.95,
+      10.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-modern-box.polish-v2.lod1.glb",
+     "tris": 838,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 33,
+     "size": [
+      12.18,
+      11.95,
+      10.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-modern-box.polish-v2.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      12.18,
+      11.95,
+      10.4
+     ]
+    }
+   ]
+  },
+  "nf-split-level": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Split-level house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northfield: a suburban split-level in tan siding and brick, a low hip roof, the garage wing's flat roof a railed deck off the upper floor (modelled in Blender, 2026-11-29)",
+   "size": [
+    16.14,
+    8.13,
+    10.28
+   ],
+   "sourceTris": 3600,
+   "lods": [
+    {
+     "file": "/fps/br/models/nf-split-level.polish-v2.lod0.glb",
+     "tris": 3600,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 121,
+     "size": [
+      16.14,
+      8.13,
+      10.28
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-split-level.polish-v2.lod1.glb",
+     "tris": 540,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 34,
+     "size": [
+      16.14,
+      8.13,
+      10.28
+     ]
+    },
+    {
+     "file": "/fps/br/models/nf-split-level.polish-v2.lod2.glb",
+     "tris": 24,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      16.14,
+      8.13,
+      10.28
+     ]
+    }
+   ]
+  },
+  "ns-bank-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Savings bank with flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northstar Town: the old savings bank in pale sandstone, a columned porch across its front, a heavy cornice, two floors of flats over the banking hall and a roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    12.8,
+    11.95,
+    14.64
+   ],
+   "sourceTris": 6932,
+   "lods": [
+    {
+     "file": "/fps/br/models/ns-bank-flats.polish-v2.lod0.glb",
+     "tris": 6932,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 144,
+     "size": [
+      12.8,
+      11.95,
+      14.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-bank-flats.polish-v2.lod1.glb",
+     "tris": 898,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 30,
+     "size": [
+      12.8,
+      11.95,
+      14.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-bank-flats.polish-v2.lod2.glb",
+     "tris": 32,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      12.8,
+      11.95,
+      14.64
+     ]
+    }
+   ]
+  },
   "ns-brick-walkup": {
    "author": "PvPSpinArena",
    "licence": "Original work (procedural)",
@@ -34719,6 +35764,171 @@
     }
    ]
   },
+  "ns-deco-hotel": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Art Deco hotel",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northstar Town: the five-storey Hotel Northstar, pale mint render with jade bands at every floor, a sign and a canopy over the lobby, a roof terrace with planters and a pergola (modelled in Blender, 2026-11-29)",
+   "size": [
+    14.64,
+    17.95,
+    14.14
+   ],
+   "sourceTris": 10598,
+   "lods": [
+    {
+     "file": "/fps/br/models/ns-deco-hotel.polish-v2.lod0.glb",
+     "tris": 10598,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 187,
+     "size": [
+      14.64,
+      17.95,
+      14.14
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-deco-hotel.polish-v2.lod1.glb",
+     "tris": 788,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 28,
+     "size": [
+      14.64,
+      17.95,
+      14.14
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-deco-hotel.polish-v2.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      14.64,
+      17.95,
+      14.14
+     ]
+    }
+   ]
+  },
+  "ns-federal-house": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Federal double house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northstar Town: a three-storey Federal double house in soft red brick, white trim and a slate hip roof with dormers, a chimney at each end, the back wing's roof a railed deck off the first floor (modelled in Blender, 2026-11-29)",
+   "size": [
+    13.46,
+    12.34,
+    14.54
+   ],
+   "sourceTris": 7496,
+   "lods": [
+    {
+     "file": "/fps/br/models/ns-federal-house.polish-v2.lod0.glb",
+     "tris": 7496,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 161,
+     "size": [
+      13.46,
+      12.34,
+      14.54
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-federal-house.polish-v2.lod1.glb",
+     "tris": 664,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 31,
+     "size": [
+      13.46,
+      12.34,
+      14.54
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-federal-house.polish-v2.lod2.glb",
+     "tris": 48,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      13.46,
+      12.34,
+      14.54
+     ]
+    }
+   ]
+  },
+  "ns-firehouse-lofts": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Firehouse lofts",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northstar Town: an old brick firehouse turned lofts, its two engine doors on the street glazed, white trim and a painted sign, a hose tower's brick stack, a roof deck with solar panels (modelled in Blender, 2026-11-29)",
+   "size": [
+    13.64,
+    14.64,
+    11.64
+   ],
+   "sourceTris": 5328,
+   "lods": [
+    {
+     "file": "/fps/br/models/ns-firehouse-lofts.polish-v2.lod0.glb",
+     "tris": 5328,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 122,
+     "size": [
+      13.64,
+      14.64,
+      11.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-firehouse-lofts.polish-v2.lod1.glb",
+     "tris": 574,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 26,
+     "size": [
+      13.64,
+      14.64,
+      11.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-firehouse-lofts.polish-v2.lod2.glb",
+     "tris": 32,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      13.64,
+      14.64,
+      11.64
+     ]
+    }
+   ]
+  },
   "ns-fourplex": {
    "author": "PvPSpinArena",
    "licence": "Original work (procedural)",
@@ -34825,6 +36035,61 @@
       21.18,
       11.95,
       12.1
+     ]
+    }
+   ]
+  },
+  "ns-glass-townhouses": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Glass-fronted townhouses",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northstar Town: two new townhouses, white render and black-framed glass from floor to ceiling, a balcony off each top floor, roof decks behind glass-and-steel rails (modelled in Blender, 2026-11-29)",
+   "size": [
+    13.38,
+    11.95,
+    11.2
+   ],
+   "sourceTris": 6608,
+   "lods": [
+    {
+     "file": "/fps/br/models/ns-glass-townhouses.polish-v2.lod0.glb",
+     "tris": 6608,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 137,
+     "size": [
+      13.38,
+      11.95,
+      11.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-glass-townhouses.polish-v2.lod1.glb",
+     "tris": 1256,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 34,
+     "size": [
+      13.38,
+      11.95,
+      11.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-glass-townhouses.polish-v2.lod2.glb",
+     "tris": 40,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      13.38,
+      11.95,
+      11.2
      ]
     }
    ]
@@ -35045,6 +36310,61 @@
       14.6,
       9.74,
       13.3
+     ]
+    }
+   ]
+  },
+  "ns-shingle-cottage": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Shingle-style cottage",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Northstar Town: a weathered grey shingle-style cottage, a steep slate gable, a deep porch whose flat roof is a deck off the bedroom, and a stone chimney (modelled in Blender, 2026-11-29)",
+   "size": [
+    12.1,
+    11.05,
+    11.98
+   ],
+   "sourceTris": 3212,
+   "lods": [
+    {
+     "file": "/fps/br/models/ns-shingle-cottage.polish-v2.lod0.glb",
+     "tris": 3212,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 91,
+     "size": [
+      12.1,
+      11.05,
+      11.98
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-shingle-cottage.polish-v2.lod1.glb",
+     "tris": 550,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 26,
+     "size": [
+      12.1,
+      11.05,
+      11.98
+     ]
+    },
+    {
+     "file": "/fps/br/models/ns-shingle-cottage.polish-v2.lod2.glb",
+     "tris": 38,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      12.1,
+      11.05,
+      11.98
      ]
     }
    ]
@@ -45222,6 +46542,116 @@
     }
    ]
   },
+  "rw-a-frame": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "A-frame cabin",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Riverwood: an A-frame cabin, its steep green steel roof falling almost to the ground, a glazed gable end, and a deck on posts across the front whose roof is a deck off the loft (modelled in Blender, 2026-11-29)",
+   "size": [
+    9.88,
+    16.28,
+    12.88
+   ],
+   "sourceTris": 3044,
+   "lods": [
+    {
+     "file": "/fps/br/models/rw-a-frame.polish-v2.lod0.glb",
+     "tris": 3044,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 72,
+     "size": [
+      9.88,
+      16.28,
+      12.88
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-a-frame.polish-v2.lod1.glb",
+     "tris": 530,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 20,
+     "size": [
+      9.88,
+      16.28,
+      12.88
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-a-frame.polish-v2.lod2.glb",
+     "tris": 38,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      9.88,
+      16.28,
+      12.88
+     ]
+    }
+   ]
+  },
+  "rw-black-barnhouse": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Black barn house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Riverwood: a Scandinavian barn house in black-stained battens under a tight black steel gable, big glass on the river side, and a cedar side wing with a railed roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    17.3,
+    10.42,
+    9.38
+   ],
+   "sourceTris": 2972,
+   "lods": [
+    {
+     "file": "/fps/br/models/rw-black-barnhouse.polish-v2.lod0.glb",
+     "tris": 2972,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 91,
+     "size": [
+      17.3,
+      10.42,
+      9.38
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-black-barnhouse.polish-v2.lod1.glb",
+     "tris": 450,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 25,
+     "size": [
+      17.3,
+      10.42,
+      9.38
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-black-barnhouse.polish-v2.lod2.glb",
+     "tris": 24,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      17.3,
+      10.42,
+      9.38
+     ]
+    }
+   ]
+  },
   "rw-boathouse": {
    "author": "PvPSpinArena",
    "licence": "Original work (procedural)",
@@ -45438,6 +46868,116 @@
       12.9,
       10.14,
       13.58
+     ]
+    }
+   ]
+  },
+  "rw-fisher-house": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Fisherman's cedar house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Riverwood: a fisherman's house in silvered cedar under a long saltbox slope, a red door, net floats on the wall, and a back deck on posts whose roof is a lookout (modelled in Blender, 2026-11-29)",
+   "size": [
+    10.8,
+    8.66,
+    12.04
+   ],
+   "sourceTris": 3546,
+   "lods": [
+    {
+     "file": "/fps/br/models/rw-fisher-house.polish-v2.lod0.glb",
+     "tris": 3546,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 82,
+     "size": [
+      10.8,
+      8.66,
+      12.04
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-fisher-house.polish-v2.lod1.glb",
+     "tris": 474,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 20,
+     "size": [
+      10.8,
+      8.66,
+      12.04
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-fisher-house.polish-v2.lod2.glb",
+     "tris": 26,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      10.8,
+      8.66,
+      12.04
+     ]
+    }
+   ]
+  },
+  "rw-glass-cabin": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Glass cabin",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Riverwood: a modern cabin of board-marked concrete and cedar, glass from floor to ceiling, a single steep steel slope, and a deck on steel posts along the side whose roof is a terrace (modelled in Blender, 2026-11-29)",
+   "size": [
+    14.34,
+    8.47,
+    10
+   ],
+   "sourceTris": 2848,
+   "lods": [
+    {
+     "file": "/fps/br/models/rw-glass-cabin.polish-v2.lod0.glb",
+     "tris": 2848,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 92,
+     "size": [
+      14.34,
+      8.47,
+      10
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-glass-cabin.polish-v2.lod1.glb",
+     "tris": 474,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 25,
+     "size": [
+      14.34,
+      8.47,
+      10
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-glass-cabin.polish-v2.lod2.glb",
+     "tris": 26,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      14.34,
+      8.47,
+      10
      ]
     }
    ]
@@ -45713,6 +47253,116 @@
       15.18,
       11.95,
       12.3
+     ]
+    }
+   ]
+  },
+  "rw-river-inn": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "River inn",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Riverwood: a three-storey white clapboard inn with green trim, two tiers of porches across the front, a shingle gable with dormers, a hanging sign, the top porch roof a deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    15.1,
+    13.44,
+    12.98
+   ],
+   "sourceTris": 8480,
+   "lods": [
+    {
+     "file": "/fps/br/models/rw-river-inn.polish-v2.lod0.glb",
+     "tris": 8480,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 161,
+     "size": [
+      15.1,
+      13.44,
+      12.98
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-river-inn.polish-v2.lod1.glb",
+     "tris": 892,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 30,
+     "size": [
+      15.1,
+      13.44,
+      12.98
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-river-inn.polish-v2.lod2.glb",
+     "tris": 38,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      15.1,
+      13.44,
+      12.98
+     ]
+    }
+   ]
+  },
+  "rw-sawyer-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Sawyer's flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Riverwood: three storeys of flats over a fieldstone base, rough-sawn log siding above, timber balconies off every upper floor, and a roof deck with a pergola over the river (modelled in Blender, 2026-11-29)",
+   "size": [
+    13.18,
+    11.95,
+    12.5
+   ],
+   "sourceTris": 7094,
+   "lods": [
+    {
+     "file": "/fps/br/models/rw-sawyer-flats.polish-v2.lod0.glb",
+     "tris": 7094,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 154,
+     "size": [
+      13.18,
+      11.95,
+      12.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-sawyer-flats.polish-v2.lod1.glb",
+     "tris": 1132,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 36,
+     "size": [
+      13.18,
+      11.95,
+      12.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/rw-sawyer-flats.polish-v2.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      13.18,
+      11.95,
+      12.5
      ]
     }
    ]

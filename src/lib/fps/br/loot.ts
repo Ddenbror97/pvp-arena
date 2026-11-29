@@ -258,6 +258,37 @@ put("residential", "indoor", 6, [
   "rw-cabin-duplex",
   "rw-mill-row",
 ]);
+// The fifty infill buildings (2026-11-29, designs_infill.py): two to five storeys, a stair to
+// every floor and a roof top on each; the shops and cafés with flats over them city loot.
+put("city", "indoor", 10, ["ns-bank-flats", "nf-corner-cafe"]);
+put("city", "indoor", 9, ["cr-diner-flats", "mh-bakery-row", "mh-brewery"]);
+put("residential", "indoor", 12, ["ns-deco-hotel"]);
+put("residential", "indoor", 11, ["mh-union-hall", "rw-river-inn"]);
+put("residential", "indoor", 10, [
+  "cr-courtyard-flats",
+  "mh-steel-lofts",
+  "nf-gallery-flats",
+  "rw-sawyer-flats",
+]);
+put("residential", "indoor", 9, ["mh-boarding-house", "ns-firehouse-lofts"]);
+put("residential", "indoor", 8, [
+  "cr-spanish-revival",
+  "cr-stone-ranch",
+  "cr-territorial",
+  "mh-pumphouse-flats",
+  "nf-colonial-revival",
+  "nf-modern-box",
+  "ns-federal-house",
+  "ns-glass-townhouses",
+]);
+put("residential", "indoor", 7, [
+  "cr-casita-mirador",
+  "nf-garage-duplex",
+  "nf-split-level",
+  "ns-shingle-cottage",
+  "rw-black-barnhouse",
+]);
+put("residential", "indoor", 6, ["rw-a-frame", "rw-fisher-house", "rw-glass-cabin"]);
 // The Quay and the harbours (2026-11-15).
 put("city", "indoor", 8, ["customs-house", "harbour-office"]);
 put("warehouse", "indoor", 10, ["fish-market"]);

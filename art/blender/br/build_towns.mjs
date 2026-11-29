@@ -34,6 +34,23 @@
  *   node art/blender/br/model-files.mjs
  * The collision's walls are horizontal bands with no slab in a glazed opening (its pane is solid
  * until shot): the island's collision payload has a budget (tests/br-static-world.test.ts).
+ *
+ * The fifty infill buildings (2026-11-29, designs_infill.py: 30 designs) went the same way, from
+ * polish-v1, the build's TAG apart from every later revision's name (glass_panes.mjs writes
+ * <id>.<revision>.lod0.glb: the same name would overwrite the build's own file):
+ *   TAG=polish-v2 BUILT=2026-11-29 node art/blender/br/build_towns.mjs <ids>
+ *   ONLY=<ids> node art/blender/br/build_collision.mjs
+ *   node art/blender/br/add_models.mjs models.polish-v1.json collision.polish-v1.json polish-v2a <ids>
+ *   node art/blender/br/offset_coplanar.mjs models.polish-v2a.json --tag=zfix-v24 --only=<ids>
+ *   node art/blender/br/glass_panes.mjs polish-v2a infill-v1 --only=<ids>   (merged, as above)
+ *   node art/blender/br/fill_collision.mjs --public=public --ids=<ids> \
+ *     --models=public/fps/br/models/models.infill-v1.json --collision=public/fps/br/models/collision.infill-v1.json
+ *   node art/blender/br/build_facades.mjs models.infill-v1.json far-facades-v4 4096 --far --density=2.75
+ *     (models.far-facades-v4.json kept as models.infill-v2.json, with collision.infill-v1.json's copy)
+ *   node scripts/br/facades/bake.mjs far-facades-v4
+ *   BASE=doors.v28 ONLY=<ids> node scripts/br/doors/bake.mjs   (doors.v29)
+ *   node art/blender/br/model-files.mjs; the zfix-v24 near LODs the panes replaced deleted
+ *     (scripts/br/published-assets.mjs --check)
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -43,6 +60,8 @@ import { MeshoptDecoder } from "meshoptimizer";
 import { MATERIALS, publishTextured } from "./textured-kit.mjs";
 
 const TAG = process.env.TAG ?? "towns-v1";
+/** The day the designs were modelled (the models.json entry says so). */
+const BUILT = process.env.BUILT ?? "2026-11-27";
 const SRC = "art/br/towns/blender";
 await MeshoptDecoder.ready;
 const io = new NodeIO()
@@ -152,7 +171,7 @@ for (const id of ids) {
     source: "art/blender/br/build_towns.mjs",
     textures:
       "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
-    use: `${meta.use} (modelled in Blender, 2026-11-27)`,
+    use: `${meta.use} (modelled in Blender, ${BUILT})`,
     class: "building",
     ring: "dwelling",
     texture: 256,

@@ -26,6 +26,8 @@
  * loot (upper floors, roof tops, the roadside buildings) and no parked vehicle under a roof;
  * 23 (2026-11-29): the world polish (world polish-v1): the house lots' fences and garden walls
  * collide, rails, bars and broken pickets stop bodies but not shots or sight, and the houses'
- * rooms are furnished, all predicted by the client.
+ * rooms are furnished, all predicted by the client; 24 (2026-11-29): fifty new multi-storey
+ * buildings in the five towns' empty lots (world infill-v2), furnished, with their loot,
+ * predicted by the client.
  */
-export const BR_RULESET_VERSION = 23;
+export const BR_RULESET_VERSION = 24;
