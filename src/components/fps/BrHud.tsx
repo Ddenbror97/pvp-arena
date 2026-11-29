@@ -12,7 +12,6 @@ import {
   ITEMS,
   laserHipScale,
   magSize,
-  RARITY,
   type ItemDef,
   type ItemId,
   type OpticDef,
@@ -37,7 +36,6 @@ import {
  * here decides what the player owns.
  */
 const def = (id: string) => ITEMS[id as ItemId] as ItemDef;
-const rarityColor = (id: string) => RARITY[def(id).rarity].color;
 const count = (kit: BrKitView, id: string) =>
   kit.bag.reduce((n, s) => n + (s.item === id ? s.qty : 0), 0);
 
@@ -336,18 +334,10 @@ export function BrCentre({
       )}
       {/* Driving: the vehicle panel already says "E exit"; the view stays clear. */}
       {hud.prompt && !action && hud.prompt.kind !== "exit" && (
-        <div
-          className="br-prompt"
-          style={{ "--rar": hud.prompt.color } as React.CSSProperties}
-          data-rar={hud.prompt.color ? "" : undefined}
-          role="status"
-        >
+        <div className="br-prompt" role="status">
           <kbd className="br-prompt-key">E</kbd>
           <div className="br-prompt-body">
-            <span className="br-prompt-name">
-              {hud.prompt.name}
-              {hud.prompt.rarity && <i>{hud.prompt.rarity}</i>}
-            </span>
+            <span className="br-prompt-name">{hud.prompt.name}</span>
             {/* Only the action: no distances, counts or times (owner, 2026-11-17: "dont
                 display '30 rounds' / down the face 130 m. clean and lean"). */}
             {actShown && <span className="br-prompt-act">{actShown}</span>}
@@ -913,7 +903,9 @@ function stats(
   extra: { durability?: number; mag?: number; qty?: number; extMag?: ItemId | null },
 ) {
   const d = def(id);
-  const rows: Array<[string, string]> = [["Rarity", RARITY[d.rarity].label]];
+  // No rarity (owner, 2026-11-29: "Remove the "rare and blue color" when looting items …
+  // only name of the item no colors or rare/etc").
+  const rows: Array<[string, string]> = [];
   switch (d.category) {
     case "weapon": {
       const w = d as WeaponDef;
@@ -1231,7 +1223,6 @@ export function BrInventory({
         type="button"
         key={slot}
         className={`br-inv-tile ${e ? "" : "empty"} ${sel?.kind === "equip" && sel.slot === slot ? "sel" : ""} ${over === slot ? "over" : ""}`}
-        style={e ? ({ "--rar": rarityColor(e.item) } as React.CSSProperties) : undefined}
         title={d ? d.name : SLOT_LABEL[slot]}
         onClick={select(e ? { kind: "equip", slot } : null)}
         draggable={!!e}
@@ -1347,7 +1338,6 @@ export function BrInventory({
           e.stopPropagation();
           act({ act: "pickup", id: n.id });
         }}
-        style={{ "--rar": n.color } as React.CSSProperties}
         title={`Take ${n.name}`}
       >
         <span className="br-inv-thumb">
@@ -1442,7 +1432,6 @@ export function BrInventory({
                   draggable
                   onDragStart={start({ kind: "bag", index: i })}
                   className={`br-inv-cell ${sel?.kind === "bag" && sel.index === i ? "sel" : ""}`}
-                  style={{ "--rar": rarityColor(s.item) } as React.CSSProperties}
                   title={sd.name}
                   onClick={select({ kind: "bag", index: i })}
                   onDoubleClick={() => {
@@ -1478,12 +1467,7 @@ export function BrInventory({
                   <ItemIcon id={picked.item} />
                 </span>
                 <div className="br-inv-detail-text">
-                  <h4>
-                    {d.name}{" "}
-                    <small style={{ color: rarityColor(picked.item) }}>
-                      {RARITY[d.rarity].label}
-                    </small>
-                  </h4>
+                  <h4>{d.name}</h4>
                   <dl>
                     {stats(
                       picked.item,

@@ -61,7 +61,6 @@ import {
   INVENTORY,
   ITEMS,
   magSize,
-  RARITY,
   type ItemId,
   type OpticDef,
   type WeaponDef,
@@ -3290,8 +3289,9 @@ export function createBrArena(
         item: i.item,
         name: def.name,
         detail: detailOf(i),
-        color: RARITY[def.rarity].color,
-        rarity: RARITY[def.rarity].label,
+        // Name only: no rarity word or colour (owner, 2026-11-29).
+        color: "",
+        rarity: "",
         category: def.category,
         qty: i.qty,
         dist: d,
@@ -5678,8 +5678,10 @@ export function createBrArena(
           prompt = {
             id: item.id,
             name: d.name,
-            rarity: RARITY[d.rarity].label,
-            color: RARITY[d.rarity].color,
+            // Name only: no rarity word or colour (owner, 2026-11-29: "Remove the "rare and
+            // blue color" when looting items … only name of the item").
+            rarity: "",
+            color: "",
             detail: detailOf(item),
           };
         }
