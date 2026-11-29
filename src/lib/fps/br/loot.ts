@@ -556,6 +556,9 @@ function settle(world: StaticWorld, meta: WorldMeta, x: number, y: number, z: nu
  * Roll one match's loot. Same seed, same island → same loot (tests, replays); a new match
  * seed → a different arrangement over the same valid spots.
  */
+/** Whether a placement can contribute loot after the collision world is built. */
+export const hasLoot = (model: string) => !!MODEL_CLASS[model];
+
 /** Loot spots per placement of the island (the placements live as long as the island). */
 type LootSpot = { x: number; y: number; z: number; roof?: true };
 const spotsOf = new WeakMap<Placement, LootSpot[]>();

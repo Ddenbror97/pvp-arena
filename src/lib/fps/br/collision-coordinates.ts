@@ -1,7 +1,7 @@
 /** Immutable after construction. Consecutive model boxes reuse many coordinates.
  * Encode one bounded page at a time so world construction never needs a second
  * full-size coordinate buffer. The palette stores the original float32 bit patterns. */
-const SHIFT = 12;
+const SHIFT = 10;
 const PAGE = 1 << SHIFT;
 type Page = { values: Float32Array; codes?: Uint8Array | Uint16Array };
 
