@@ -171,10 +171,11 @@ describe("the buildings' windows are breakable glass", () => {
     for (const id of ids) {
       // (Or that file with its last overlapping faces lifted apart, zfix-v21, or with its window
       // reveals lit as the wall, reveal-v1, or with faces added where it was left open, gaps-v1,
-      // or a floor carried to its walls, polish-v1, or textured with its panes framed, dress-v1.)
+      // or a floor carried to its walls, polish-v1, or textured with its panes framed, dress-v1,
+      // or a part moved, fix-v1.)
       expect(manifest.models[id]!.lods[0]!.file).toMatch(
         new RegExp(
-          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1)\\.lod0\\.`,
+          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1)\\.lod0\\.`,
         ),
       );
       for (const [x0, x1, z0, z1, y0, y1] of models[id]!) {
