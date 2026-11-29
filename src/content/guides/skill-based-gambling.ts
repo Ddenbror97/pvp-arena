@@ -148,5 +148,5 @@ For a concrete skill-match example, the [FPS money hub](/guides/fps-for-money-hu
     "fps-for-money-hub",
     "online-coin-flip-game",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

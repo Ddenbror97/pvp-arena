@@ -206,6 +206,6 @@ A different on-ramp with its own limits is [buy crypto with PayPal](/guides/buy-
     "buy-crypto-with-paypal",
     "crypto-debit-card",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   howTo: true,
 };

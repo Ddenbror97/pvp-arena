@@ -187,5 +187,5 @@ Valve can rotate the Armory, change attach rules, or add more slots. A charm you
     "cs2-inventory-value",
     "cs2-skin-prices",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
 };

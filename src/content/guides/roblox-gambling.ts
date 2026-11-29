@@ -117,5 +117,5 @@ Roblox rules and parent controls matter more than any wager tip. Off-platform Ro
     "fake-casino-sites",
     "skin-gambling-vs-crypto",
   ],
-  updated: "2026-11-05",
+  updated: "2026-11-29",
 };

@@ -181,5 +181,5 @@ A cash pot will not make you a better Pyro. It will not make the Unusual rarer. 
     },
   ],
   related: ["pvp-gambling", "rust-gambling", "rust-skin-prices", "csgo-coinflip", "cs2-roulette"],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

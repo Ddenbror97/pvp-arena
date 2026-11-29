@@ -197,5 +197,5 @@ Buy the inspect you planned. Close the tab. Play the game, or do not. Do not ope
     "csfloat-vs-skinport",
     "cs2-float-checker",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

@@ -200,5 +200,5 @@ PVPspinArena runs cash PvP — Jackpot and Coinflip — plus a coloured Roulette
     "cs2-agents",
     "cs2-charms",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

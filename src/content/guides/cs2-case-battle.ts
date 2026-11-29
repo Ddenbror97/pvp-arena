@@ -150,5 +150,5 @@ Case battles add peer competition on top of case margins. If you cannot explain 
     },
   ],
   related: ["csgo-case-battle-sites", "cs2-case-odds", "csgo-case-opening", "provably-fair-games"],
-  updated: "2026-11-05",
+  updated: "2026-11-29",
 };

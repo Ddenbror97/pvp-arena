@@ -127,5 +127,5 @@ For a cash challenge in which you play the match yourself, use the existing [wag
     },
   ],
   related: ["skin-changer-ban-risk", "gambling-age-us", "fake-casino-sites", "fps-for-money-hub"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

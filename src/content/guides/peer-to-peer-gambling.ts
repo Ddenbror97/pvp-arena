@@ -156,5 +156,5 @@ Friends and small games use the same pot. [Betting with friends online](/guides/
     },
   ],
   related: ["pvp-gambling", "house-edge", "csgo-gambling-history", "provably-fair-casino"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

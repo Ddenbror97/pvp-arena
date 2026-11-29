@@ -173,5 +173,5 @@ Help options, blocking tools and the adult-only rule are on the [responsible gam
     { label: "UK Gambling Commission", url: "https://www.gamblingcommission.gov.uk/" },
   ],
   related: ["pvp-gambling", "rust-skin-prices", "tf2-gambling", "csgo-coinflip", "cs2-roulette"],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

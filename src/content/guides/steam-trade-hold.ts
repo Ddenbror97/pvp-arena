@@ -210,5 +210,5 @@ If you play elsewhere with a token, there is still a delay: chain confirmation. 
     "cs2-operation",
     "steam-market-fees",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

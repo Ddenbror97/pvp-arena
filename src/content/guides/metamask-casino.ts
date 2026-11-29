@@ -35,14 +35,22 @@ There are two common designs:
 - **Wallet as identity.** You connect MetaMask and sign a message to prove you own an address. The site links that address to your account and credits deposits sent from it.
 - **Wallet as login.** Some sites let you sign in with only your wallet, with no email or password.
 
-PVPspinArena uses the first design. You sign in with an email code, then verify your MetaMask wallet on your profile. Deposits sent from that verified address on Base are matched to your account.
+PVPspinArena uses the first design. You sign in with an email code, then link your MetaMask wallet by signing a message. USDC or ETH sent from that linked address on Base is matched to your account. Bitcoin deposits do not involve MetaMask: they are paid on-chain to an invoice from any Bitcoin wallet.
 
 In both designs, your funds stay in your wallet until you choose to send them. The site never has permission to move tokens out of MetaMask on its own, as long as you only sign messages and never approve token spending you do not understand.`,
     },
     {
       id: "choosing-a-casino",
       title: "How to compare MetaMask casinos",
-      body: "Start with the operator, supported network, deposit asset, withdrawal rules, and fees. Supporting MetaMask describes a wallet connection; it does not establish a casino\u0027s licensing, solvency, or fairness. Check the connection and transfer instructions before sending funds. If the extension will not connect, use [MetaMask login help](/guides/metamask-login-help). If the request asks for your recovery phrase or an unexplained spending permission, compare it with the [MetaMask scam warning signs](/guides/metamask-scams) and stop before signing.",
+      body: `"Accepts MetaMask" tells you how you will connect. It tells you nothing about who runs the site, whether it is licensed, whether it can pay, or whether its games are fair. Before you send anything, find out five things:
+
+- **Who operates it.** A company name, terms and a way to reach support.
+- **Which network and which asset it credits.** USDC on Base and USDC on Ethereum are different deposits, even from the same address.
+- **How a deposit is matched to you.** By the sending address, by a per-user deposit address, or by a memo.
+- **The withdrawal rules.** Minimum, daily limit, review thresholds and any wagering condition.
+- **What it asks MetaMask to sign.** A readable message and a plain transfer are normal. A spending approval for a simple deposit is not.
+
+If the extension will not connect at all, [MetaMask login help](/guides/metamask-login-help) covers the usual causes. If a site asks for your recovery phrase or for a spending permission you cannot explain, compare the request with the [MetaMask scam warning signs](/guides/metamask-scams) before you sign anything.`,
     },
     {
       id: "setup",
@@ -90,7 +98,7 @@ On your profile, choose to verify a wallet. MetaMask asks to connect, then asks 
 
 ### Signing a message
 
-A plain message signature, often labelled "Signature request", shows readable text such as "Verify wallet for PVPspinArena" with a unique code. Signing it proves you control the address. It costs no gas, sends nothing on-chain and cannot move tokens.
+A plain message signature, often labelled "Signature request", shows readable text that names the site and carries a one-time code. Signing it proves you control the address. It costs no gas, sends nothing on-chain and cannot move tokens.
 
 ### Sending a transaction
 
@@ -134,9 +142,9 @@ For your first deposit, send a small amount and wait until it is credited before
 
 ### What to expect
 
-- You request an amount on the wallet page.
+- You request an amount on the wallet page. On PVPspinArena the minimum is $20, and you need to have wagered at least half of what you deposited.
 - The site checks your balance and holds the amount.
-- The payout is sent on Base. On PVPspinArena, withdrawals are only marked finished once the payment is in a safe block and two independent blockchain data providers agree.
+- The payout is sent on Base to the wallet you linked. On PVPspinArena, withdrawals are only marked finished once the payment is in a safe block and two independent blockchain data providers agree.
 - The tokens appear in MetaMask.
 
 ### Limits and reviews
@@ -147,7 +155,7 @@ Many sites have withdrawal limits and manual reviews for larger amounts. On PVPs
 
 If MetaMask does not display received USDC, the token may just need adding. Search for USDC in MetaMask's token list on Base, or import it using the official USDC contract address for Base published by Circle. Check the transaction on a Base block explorer to confirm it arrived.
 
-Our upcoming [crypto casino withdrawals guide](/guides/crypto-casino-withdrawals) covers timings and common delays in more depth.`,
+Our [crypto casino withdrawals guide](/guides/crypto-casino-withdrawals) covers timings and common delays in more depth.`,
     },
     {
       id: "safety",
@@ -184,7 +192,7 @@ If a deposit still does not show after confirmations, keep the transaction hash 
       title: "Where to go next",
       body: `Once your wallet is verified and funded, read [how it works](/how-it-works) for an overview of PVPspinArena's games, balances and payments. You can check any finished game on the [Fairness page](/fairness), which runs every check in your own browser.
 
-The wallet itself, before any casino, is [what is MetaMask](/guides/what-is-metamask). XRP and Litecoin are not native assets in it: see [does MetaMask support XRP](/guides/does-metamask-support-xrp) and [how to add Litecoin to MetaMask](/guides/how-to-add-litecoin-to-metamask).`,
+If you want to understand the wallet before you take it anywhere near a casino, start with [what is MetaMask](/guides/what-is-metamask). People often ask whether it can hold XRP or Litecoin; the answers are in [does MetaMask support XRP](/guides/does-metamask-support-xrp) and [how to add Litecoin to MetaMask](/guides/how-to-add-litecoin-to-metamask).`,
     },
     {
       id: "summary",
@@ -228,6 +236,10 @@ More crypto payments reading lives in our [Crypto payments guides](/guides/topic
     },
     { label: "Ethereum.org: wallets", url: "https://ethereum.org/en/wallets/" },
     { label: "EIP-191: Signed data standard", url: "https://eips.ethereum.org/EIPS/eip-191" },
+    {
+      label: "EIP-2612: permit, approvals given by signature",
+      url: "https://eips.ethereum.org/EIPS/eip-2612",
+    },
   ],
   related: [
     "usdc-casino",
@@ -243,5 +255,5 @@ More crypto payments reading lives in our [Crypto payments guides](/guides/topic
     "does-metamask-support-xrp",
     "how-to-add-litecoin-to-metamask",
   ],
-  updated: "2026-11-18",
+  updated: "2026-11-29",
 };

@@ -230,7 +230,7 @@ If two sites disagree on the fourth decimal, believe the inspect payload over a 
     "most-expensive-cs2-skins",
     "cs2-knife-prices",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   howTo: true,
   widget: "cs2-float",
 };

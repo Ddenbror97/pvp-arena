@@ -198,5 +198,5 @@ Valve can change drop pools, retire a pass, or alter the market fee. None of tho
     "cs2-float-checker",
     "cs2-inventory-value",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

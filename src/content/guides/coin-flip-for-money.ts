@@ -135,5 +135,5 @@ If flips are becoming compulsive, use [responsible gambling](/responsible-gambli
     "provably-fair-games",
     "online-coin-flip-game",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

@@ -242,5 +242,5 @@ The public fight over those skin casinos is the [Valve gambling lawsuit](/guides
     "duel-arena-gambling",
     "osrs-gambling",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

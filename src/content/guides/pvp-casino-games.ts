@@ -151,5 +151,5 @@ How it works on this site is summarised on [how it works](/how-it-works). Deposi
     },
   ],
   related: ["pvp-gambling", "csgo-coinflip", "coin-flip-odds", "house-edge"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

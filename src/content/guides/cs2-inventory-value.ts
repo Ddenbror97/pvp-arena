@@ -231,7 +231,7 @@ PVPspinArena will not import this worksheet. It does not list skins, open cases 
     "cs2-knife-prices",
     "cs2-doppler-phases",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   howTo: true,
   widget: "cs2-inventory",
 };

@@ -206,5 +206,5 @@ Re-check bid, ask and last fills whenever an overlay shows one “value.” If y
     "cs2-case-prices",
     "cs2-case-simulator",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
 };

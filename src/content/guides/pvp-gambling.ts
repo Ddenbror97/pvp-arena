@@ -189,5 +189,5 @@ After settlement the seed is revealed. Anyone can open the game's audit page, co
     "bet-with-friends-online",
     "skill-based-gambling",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
 };

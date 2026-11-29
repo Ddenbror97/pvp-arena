@@ -124,5 +124,5 @@ Steam Wallet balance is not a cash withdrawal rail. Grey workarounds trade ban a
     },
   ],
   related: ["steam-market-fees", "steam-trade-ban", "how-to-sell-cs2-skins", "fake-casino-sites"],
-  updated: "2026-11-05",
+  updated: "2026-11-29",
 };

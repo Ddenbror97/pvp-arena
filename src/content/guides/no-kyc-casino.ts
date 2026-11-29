@@ -103,5 +103,5 @@ export const guide: Guide = {
     "vpn-casino",
     "aml-gambling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

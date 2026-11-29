@@ -12,7 +12,7 @@ export const guide: Guide = {
   ],
   title: "Crypto Roulette: Odds, Payouts and Provably Fair Spins",
   description:
-    "Crypto roulette explained: odds and payouts per wheel, how to verify a provably fair spin, depositing and withdrawing USDC, and what to check before you bet.",
+    "Crypto roulette explained: odds and payouts per wheel, how to verify a provably fair spin, deposits in Bitcoin, USDC or ETH, and what to check first.",
   h1: "Crypto roulette: how it works, odds and fair play",
   answer:
     "Crypto roulette is roulette played with cryptocurrency, usually stablecoins like USDC, instead of bank money. You deposit from a wallet, bet on colors or numbers, and winnings are credited to your balance. The best versions are provably fair, meaning each spin's result is committed in advance and can be verified. The odds work the same as normal roulette: every bet has a built-in house edge.",
@@ -113,41 +113,43 @@ For a step-by-step walkthrough, read our [provably fair roulette guide](/guides/
 
 ### What you need
 
-- A self-custody wallet such as MetaMask. See our [MetaMask casino guide](/guides/metamask-casino).
-- USDC on the right network. PVPspinArena accepts USDC on Base.
-- A small amount of ETH on Base in your wallet to pay network fees when you send.
+PVPspinArena takes two routes, and you need only one of them.
+
+- **Bitcoin.** Any wallet or exchange that can send on-chain Bitcoin. On the wallet page you choose Bitcoin, enter a dollar amount and get an address with the exact amount to send. The deposit is credited in US dollars after the confirmations shown on that invoice. Lightning payments are not accepted.
+- **USDC or ETH on Base.** A self-custody wallet such as MetaMask or Coinbase Wallet, linked to your account by signing a message. See our [MetaMask casino guide](/guides/metamask-casino). Keep a little ETH on Base to pay the network fee when you send USDC.
 
 If you do not own USDC yet, our [how to buy USDC guide](/guides/how-to-buy-usdc) covers the usual options, and [how to add Base to MetaMask](/guides/add-base-network-metamask) shows the network setup.
 
 ### How deposits are matched
 
-On PVPspinArena, you verify your wallet address on your profile. Deposits from that verified address to the platform's deposit address are detected on Base, checked and credited to your USD balance automatically. Amounts are recorded in cents in a double-entry ledger, so every credit has a matching record.
+A Bitcoin deposit is matched by its invoice: the address and the amount. A Base deposit is matched by its sender: you send from the wallet you linked, the transfer is detected on Base, checked by two independent network providers and credited to your USD balance automatically. Either way the amount is recorded in cents in a double-entry ledger, so every credit has a matching record.
 
 ### Common mistakes
 
-- Sending on the wrong network.
-- Sending from an exchange address that you have not verified.
-- Sending a token other than USDC.
+- Sending USDC or ETH on a network other than Base.
+- Sending from an exchange account when the site expects the wallet you linked.
+- Sending some other token to the Base address.
+- Paying a Bitcoin invoice with a different amount from the one shown, or trying to pay it over Lightning.
 
 Always send a small test amount first if you are unsure. The [wallet page](/how-it-works#wallet) shows the exact address and network.`,
     },
     {
       id: "withdrawals",
       title: "Withdrawing roulette winnings",
-      body: `Withdrawals move your USD balance back to your wallet as USDC.
+      body: `Withdrawals move your USD balance back out as Bitcoin, USDC or ETH.
 
 ### How it works on PVPspinArena
 
-1. Request a withdrawal from the [wallet page](/how-it-works#wallet).
+1. Request a withdrawal from the [wallet page](/how-it-works#wallet). The minimum is $20, and you need to have wagered at least half of what you deposited.
 2. The amount is held immediately, so it cannot be spent while the payout is processed.
-3. The payout is signed and sent on Base.
-4. The withdrawal is marked finished only once the transaction is in a safe block and two separate network providers agree it succeeded.
+3. USDC and ETH go out on Base to the wallet you linked. Bitcoin goes to a bc1 address you enter.
+4. A Base withdrawal is marked finished only once the transaction is in a safe block and two separate network providers agree it succeeded. A Bitcoin withdrawal is finished once the payment is confirmed on-chain.
 
 This design prevents double payouts and avoids marking a payment finished too early. Daily limits apply, and larger requests may be reviewed first.
 
 ### Timing
 
-Most withdrawals complete in minutes. Delays usually come from review, high network load or provider disagreements, in which case the funds stay held until the result is clear.
+A Base payout usually completes in minutes. A Bitcoin payout waits for Bitcoin blocks, which arrive about every ten minutes. Delays beyond that usually come from review, high network load or provider disagreements, in which case the funds stay held until the result is clear.
 
 Read our [crypto casino withdrawals guide](/guides/crypto-casino-withdrawals) for more detail on safe blocks, fees and what to check.`,
     },
@@ -168,7 +170,7 @@ Provably fair crypto roulette lets you verify results. Most regular sites rely o
 
 ### Price risk
 
-Using volatile coins like Bitcoin means your balance can change value while you play. Stablecoins remove most of that risk. See [USDC vs USDT](/guides/usdc-vs-usdt-gambling) for the differences between the main stablecoins.
+On a site that keeps your balance in Bitcoin or ETH, the balance changes value while you play. A site that converts to dollars on deposit, as PVPspinArena does, moves that risk to the hours before you deposit and after you withdraw. Stablecoins remove most of it. See [USDC vs USDT](/guides/usdc-vs-usdt-gambling) for the differences between the main stablecoins.
 
 ### Mistakes are harder to undo
 
@@ -202,10 +204,10 @@ Betting systems like Martingale do not change the maths. Our [martingale strateg
       body: `Numbers make the cost of crypto roulette easier to picture. Imagine a player with a $20 budget who bets $1 per round on Silver for 60 rounds.
 
 - Total wagered: $60, three times the starting budget, because winnings are re-bet.
-- Expected cost at about a 7.88% Purple or Silver edge after the win fee: about $4.
-- Expected wins: about 28 of the 60 rounds.
+- Expected cost at about a 7.88% Purple or Silver edge after the win fee: about $4.70.
+- Expected wins: about 29 of the 60 rounds.
 
-In practice the result could easily be anywhere from a $15 loss to a small profit. That spread is variance. If the same player bet on Green instead, the average cost would be the same, but the range would be much wider: several Green hits could double the budget, and no hits at all in 60 rounds is possible (about a 1.6% chance).
+In practice the result could easily be anywhere from a $15 loss to a small profit. That spread is variance. If the same player bet on Green instead, the plan would not survive: at Green's 59.70% edge the average cost of $60 wagered is about $36, more than the whole budget. No Green in the first 20 spins happens about 54% of the time, and that ends the session at round 20.
 
 ### What to take from it
 
@@ -220,7 +222,7 @@ Stablecoins solve most of this. USDC is designed to track the US dollar, so a $5
 
 More games & odds reading lives in our [Games & odds guides](/guides/topics/games-and-odds).
 
-A public hash does not pick the wheel you wanted. [Chainlink VRF](/guides/chainlink-vrf-gambling) is a different randomness product, and it is still not this site's Base roulette unless the rules say so.`,
+Some on-chain games take their randomness from [Chainlink VRF](/guides/chainlink-vrf-gambling) instead of a committed server seed. PVPspinArena's wheel uses the commit-and-reveal method described above.`,
     },
   ],
   faqs: [
@@ -230,7 +232,7 @@ A public hash does not pick the wheel you wanted. [Chainlink VRF](/guides/chainl
     },
     {
       q: "What crypto can I use for roulette on PVPspinArena?",
-      a: "PVPspinArena accepts USDC on the Base network. Balances are shown and settled in USD.",
+      a: "On-chain Bitcoin, or USDC or ETH on the Base network. Whichever you send, your balance is shown and settled in US dollars.",
     },
     {
       q: "What is the house edge on crypto roulette?",
@@ -238,7 +240,7 @@ A public hash does not pick the wheel you wanted. [Chainlink VRF](/guides/chainl
     },
     {
       q: "How long do crypto roulette withdrawals take?",
-      a: "Usually minutes. On PVPspinArena, a payout is finished once it is in a safe block and two providers agree, and larger requests may be reviewed first.",
+      a: "Usually minutes on Base, and longer for Bitcoin, which waits for its own blocks. On PVPspinArena a Base payout is finished once it is in a safe block and two providers agree, and larger requests may be reviewed first.",
     },
     {
       q: "Can I verify a crypto roulette spin myself?",
@@ -257,5 +259,5 @@ A public hash does not pick the wheel you wanted. [Chainlink VRF](/guides/chainl
     "how-to-win-at-roulette",
     "house-edge",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
 };
