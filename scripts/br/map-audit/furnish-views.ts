@@ -16,6 +16,9 @@ const buf = (p: string) => {
 };
 const meta = JSON.parse(readFileSync(`public${WORLD_ASSETS.meta}`, "utf8"));
 const col = JSON.parse(readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"));
+const manifest = JSON.parse(readFileSync(`public${WORLD_ASSETS.models}`, "utf8")) as {
+  models: Record<string, { size?: number[] }>;
+};
 const hf = await decodeHeightfield(buf(`public${WORLD_ASSETS.height}`));
 const cover = await decodeLandCover(buf(`public${WORLD_ASSETS.landcover}`));
 const isl = buildIsland(hf, cover, meta, col);
@@ -27,7 +30,12 @@ for (const model of process.argv.slice(2)) {
   let k = 0;
   for (const h of homes) {
     if (k >= 2) break;
-    const mine = pieces.filter((q) => Math.hypot(q.x - h.x, q.z - h.z) < 18 && q.y < h.y + 1);
+    // The pieces in this building (inside its footprint), not a neighbour's.
+    const size = (manifest.models[model]?.size ?? [36, 0, 36]) as number[];
+    const [hx, hz] = h.turn % 2 ? [size[2]! / 2, size[0]! / 2] : [size[0]! / 2, size[2]! / 2];
+    const mine = pieces.filter(
+      (q) => Math.abs(q.x - h.x) < hx - 0.3 && Math.abs(q.z - h.z) < hz - 0.3 && q.y < h.y + 1,
+    );
     const q = mine[k % Math.max(1, mine.length)];
     if (!q) continue;
     const [fx, fz] = turnPoint(0, 1, q.turn);
