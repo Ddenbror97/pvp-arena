@@ -3862,3 +3862,15 @@ button.br-inv-cell:hover,
     animation: none;
   }
 }
+
+/* Inventory: outside the panels, a drag from the bag or the equipment drops the item on the
+   ground (owner, 2026-11-29: "cannot drop any weapon"). The catcher fills the layer under the
+   panels; while an item is over it the edges glow the drop colour. */
+.br-inv-away {
+  position: absolute;
+  inset: 0;
+}
+.br-inventory.dropping ~ .br-inv-away,
+.br-inv-away:has(+ .br-inventory.dropping) {
+  box-shadow: inset 0 0 0 3px rgba(240, 120, 90, 0.55);
+}

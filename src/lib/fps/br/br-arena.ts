@@ -625,6 +625,8 @@ export type BrArenaControls = {
  * slopes to the snow line (terrain.ts paints snow from 395 m).
  */
 const AMBIENCE_MS = 250;
+/** A weapon switch the room's kit has not shown yet is sent again after this long (ms). */
+const SWITCH_RESEND_MS = 450;
 /** The waves' sound: full within SHORE_NEAR_M of the water, gone at SHORE_FAR_M (15 yards). */
 const SHORE_NEAR_M = 2;
 const SHORE_FAR_M = 13.7;
@@ -2488,16 +2490,14 @@ export function createBrArena(
       return had;
     };
     // An overlay (inventory, map, tablet) is open: no discrete actions leak from the keys
-    // (movement continues, as in PUBG: the match never pauses).
+    // (movement continues, as in PUBG: the match never pauses). The weapon keys still switch
+    // guns (owner, 2026-11-29: with the inventory open, 2 did nothing and the AWP stayed in
+    // the hand: "cant switch weapon from AWP to AK").
     if (inventoryOpen)
       for (const c of [
         binds.interact,
         binds.reload,
         binds.cancel,
-        binds.primary,
-        binds.secondary,
-        binds.pistol,
-        binds.knife,
         binds.bandage,
         binds.painkillers,
         binds.medkit,
@@ -2508,7 +2508,7 @@ export function createBrArena(
     // Wire slots: 0 / 1 the main guns, 3 the pistol, 2 the Karambit.
     const wheeled = inventoryOpen ? undefined : wheelSlot;
     wheelSlot = undefined;
-    const slot = edge(binds.primary)
+    const asked = edge(binds.primary)
       ? 0
       : edge(binds.secondary)
         ? 1
@@ -2517,6 +2517,7 @@ export function createBrArena(
           : edge(binds.knife)
             ? 2
             : wheeled;
+    const slot = switchRequest(asked);
     if (nadeHand) {
       const carried = () =>
         kit?.bag.reduce((n, b) => n + (b.item === `grenade-${nadeHand}` ? b.qty : 0), 0) ?? 0;
@@ -2684,6 +2685,35 @@ export function createBrArena(
       reload,
       ...(slot !== undefined ? { slot } : {}),
     };
+  }
+
+  /**
+   * A weapon switch is sent once, on the key press. Until the room's kit shows that weapon in
+   * the hand, it is sent again every SWITCH_RESEND_MS (a few times at most): a lost or dropped
+   * packet otherwise lost the switch for good (owner, 2026-11-29). Sending it again is harmless:
+   * the room ignores a switch to the weapon already in the hand.
+   */
+  let switchAsk: { slot: 0 | 1 | 2 | 3; at: number; tries: number } | null = null;
+  function switchRequest(asked: 0 | 1 | 2 | 3 | undefined) {
+    const t = performance.now();
+    if (asked !== undefined) {
+      switchAsk = { slot: asked, at: t, tries: 0 };
+      return asked;
+    }
+    if (!switchAsk) return undefined;
+    const want = switchAsk.slot === 3 ? 2 : switchAsk.slot === 2 ? -1 : switchAsk.slot;
+    if (!kit || kit.dead || kit.active === want || (want >= 0 && !kit.guns[want])) {
+      switchAsk = null;
+      return undefined;
+    }
+    if (t - switchAsk.at < SWITCH_RESEND_MS) return undefined;
+    if (switchAsk.tries >= 3 || !onFoot() || seatedMe()) {
+      switchAsk = null;
+      return undefined;
+    }
+    switchAsk.at = t;
+    switchAsk.tries++;
+    return switchAsk.slot;
   }
 
   /** The Karambit is in the hand: on foot, alive, no gun drawn, no grenade up, not driving. */

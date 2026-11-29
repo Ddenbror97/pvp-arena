@@ -1197,6 +1197,19 @@ export function BrInventory({
       dropOn(target);
     },
   });
+  /** Outside every panel: a drag from the bag or the equipment drops the item. */
+  const away = {
+    onDragOver: (e: React.DragEvent) => {
+      if (!drag.current || drag.current.kind === "near") return;
+      e.preventDefault();
+      if (over !== "away") setOver("away");
+    },
+    onDragLeave: () => setOver((o) => (o === "away" ? null : o)),
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      dropOn("near");
+    },
+  };
   const start = (d: InvDrag) => (e: React.DragEvent) => {
     e.stopPropagation();
     drag.current = d;
@@ -1351,202 +1364,213 @@ export function BrInventory({
   const crateLoot = nearby.filter((n) => n.crate);
   const groundLoot = nearby.filter((n) => !n.crate);
   return (
-    <div className="br-inventory" role="dialog" aria-label="Inventory" onClick={() => setSel(null)}>
-      <section
-        className={`br-inv-panel br-inv-near ${over === "near" ? "over" : ""}`}
-        {...zone("near")}
+    <>
+      {/* Dragged out of the panels, into the world: dropped on the ground, as on the Nearby
+        panel (owner, 2026-11-29: "cannot drop any weapon"). */}
+      <div className="br-inv-away" onClick={() => setSel(null)} {...away} />
+      <div
+        className={`br-inventory ${over === "away" ? "dropping" : ""}`}
+        role="dialog"
+        aria-label="Inventory"
+        onClick={() => setSel(null)}
+        {...away}
       >
-        <h3>
-          <PanelIcon kind="near" /> Nearby
-        </h3>
-        {crateLoot.length > 0 && (
-          <>
-            <p className="br-inv-sub br-inv-crate">Supply crate ({crateLoot.length})</p>
-            <ul>{crateLoot.map(nearRow)}</ul>
-          </>
-        )}
-        <p className="br-inv-sub">Ground ({groundLoot.length})</p>
-        {groundLoot.length ? (
-          <ul>{groundLoot.map(nearRow)}</ul>
-        ) : crateLoot.length ? null : (
-          <p className="br-inv-note">Nothing within reach. Walk up to loot to see it here.</p>
-        )}
-        <footer className="br-inv-note">
-          Click or drag into the bag to take · drag here to drop
-        </footer>
-      </section>
+        <section
+          className={`br-inv-panel br-inv-near ${over === "near" ? "over" : ""}`}
+          {...zone("near")}
+        >
+          <h3>
+            <PanelIcon kind="near" /> Nearby
+          </h3>
+          {crateLoot.length > 0 && (
+            <>
+              <p className="br-inv-sub br-inv-crate">Supply crate ({crateLoot.length})</p>
+              <ul>{crateLoot.map(nearRow)}</ul>
+            </>
+          )}
+          <p className="br-inv-sub">Ground ({groundLoot.length})</p>
+          {groundLoot.length ? (
+            <ul>{groundLoot.map(nearRow)}</ul>
+          ) : crateLoot.length ? null : (
+            <p className="br-inv-note">Nothing within reach. Walk up to loot to see it here.</p>
+          )}
+          <footer className="br-inv-note">
+            Click or drag into the bag to take · drag here or out of the panels to drop
+          </footer>
+        </section>
 
-      <section
-        className={`br-inv-panel br-inv-bag ${over === "bag" ? "over" : ""}`}
-        {...zone("bag")}
-      >
-        <h3>
-          <PanelIcon kind="bag" /> Inventory
-          <span className="br-inv-cap">
-            <span>
-              <b>{kit.bag.length}</b> / {kit.capacity} slots
+        <section
+          className={`br-inv-panel br-inv-bag ${over === "bag" ? "over" : ""}`}
+          {...zone("bag")}
+        >
+          <h3>
+            <PanelIcon kind="bag" /> Inventory
+            <span className="br-inv-cap">
+              <span>
+                <b>{kit.bag.length}</b> / {kit.capacity} slots
+              </span>
+              <Bar
+                value={kit.bag.length}
+                max={kit.capacity}
+                tone={kit.bag.length >= kit.capacity ? "#f0c24b" : "#6fcf5a"}
+              />
             </span>
-            <Bar
-              value={kit.bag.length}
-              max={kit.capacity}
-              tone={kit.bag.length >= kit.capacity ? "#f0c24b" : "#6fcf5a"}
-            />
-          </span>
-        </h3>
-        <nav className="br-inv-tabs">
-          {CATEGORIES.map(([k, label]) => (
-            <button
-              type="button"
-              key={k}
-              className={filter === k ? "on" : ""}
-              onClick={(e) => {
-                e.stopPropagation();
-                setFilter(k);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-        <div className="br-inv-grid">
-          {shown.map(([s, i]) => {
-            const sd = def(s.item);
-            const level = sd.category !== "plate" && "level" in sd ? sd.level : 0;
-            return (
+          </h3>
+          <nav className="br-inv-tabs">
+            {CATEGORIES.map(([k, label]) => (
               <button
                 type="button"
-                key={i}
-                draggable
-                onDragStart={start({ kind: "bag", index: i })}
-                className={`br-inv-cell ${sel?.kind === "bag" && sel.index === i ? "sel" : ""}`}
-                style={{ "--rar": rarityColor(s.item) } as React.CSSProperties}
-                title={sd.name}
-                onClick={select({ kind: "bag", index: i })}
-                onDoubleClick={() => {
-                  if (sd.category === "heal")
-                    act({ act: "heal", item: s.item as "bandage" | "medkit" | "painkillers" });
-                  else {
-                    const t = equipTarget(kit, s.item);
-                    if (t !== null) act({ act: "equip", index: i, target: t });
-                  }
+                key={k}
+                className={filter === k ? "on" : ""}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setFilter(k);
                 }}
               >
-                <ItemIcon id={s.item} />
-                {level ? <i className="br-inv-lv">Lv.{level}</i> : null}
-                <b>{shortName(s.item)}</b>
-                {s.qty > 1 && <em>{s.qty}</em>}
-                {s.durability !== undefined && "durability" in sd && (
-                  <Bar value={s.durability} max={sd.durability} tone="#cfd6c5" />
-                )}
+                {label}
               </button>
-            );
-          })}
-          {Array.from(
-            { length: filter === "all" ? Math.max(0, kit.capacity - kit.bag.length) : 0 },
-            (_, i) => (
-              <div key={`e${i}`} className="br-inv-cell empty" />
-            ),
-          )}
-        </div>
-        <div className="br-inv-detail" onClick={(e) => e.stopPropagation()}>
-          {picked && d ? (
-            <>
-              <span className="br-inv-thumb big">
-                <ItemIcon id={picked.item} />
-              </span>
-              <div className="br-inv-detail-text">
-                <h4>
-                  {d.name}{" "}
-                  <small style={{ color: rarityColor(picked.item) }}>
-                    {RARITY[d.rarity].label}
-                  </small>
-                </h4>
-                <dl>
-                  {stats(
-                    picked.item,
-                    picked as {
-                      durability?: number;
-                      mag?: number;
-                      qty?: number;
-                      extMag?: ItemId | null;
-                    },
-                  )
-                    .slice(1)
-                    .map(([k, v]) => (
-                      <div key={k}>
-                        <dt>{k}</dt>
-                        <dd>{v}</dd>
-                      </div>
-                    ))}
-                </dl>
-              </div>
-              <div className="br-inv-actions">
-                {d.category === "tablet" && openTablet && (
-                  <button type="button" className="br-inv-primary" onClick={openTablet}>
-                    Open · choose perks ({tabletKey})
-                  </button>
-                )}
-                {actions.map(([label, a]) => (
-                  <button type="button" key={label} onClick={() => act(a)}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="br-inv-note">
-              Select an item for details · double-click to use or equip · drag to move
-            </p>
-          )}
-        </div>
-      </section>
-
-      <section className="br-inv-panel br-inv-equip">
-        <h3>
-          <PanelIcon kind="equip" /> Equipment
-          <button
-            type="button"
-            className="br-inv-close"
-            onClick={(e) => {
-              e.stopPropagation();
-              close();
-            }}
-            aria-label="Close inventory"
-          >
-            <kbd>B</kbd>
-          </button>
-        </h3>
-        <div className="br-inv-body">
-          <div className="br-inv-wear">{(["helmet", "vest", "backpack"] as const).map(tile)}</div>
-          <Operator figure={figure} />
-          <div className="br-inv-plates">
-            <small>Plates</small>
-            {(["plate0", "plate1", "plate2"] as const).map(tile)}
+            ))}
+          </nav>
+          <div className="br-inv-grid">
+            {shown.map(([s, i]) => {
+              const sd = def(s.item);
+              const level = sd.category !== "plate" && "level" in sd ? sd.level : 0;
+              return (
+                <button
+                  type="button"
+                  key={i}
+                  draggable
+                  onDragStart={start({ kind: "bag", index: i })}
+                  className={`br-inv-cell ${sel?.kind === "bag" && sel.index === i ? "sel" : ""}`}
+                  style={{ "--rar": rarityColor(s.item) } as React.CSSProperties}
+                  title={sd.name}
+                  onClick={select({ kind: "bag", index: i })}
+                  onDoubleClick={() => {
+                    if (sd.category === "heal")
+                      act({ act: "heal", item: s.item as "bandage" | "medkit" | "painkillers" });
+                    else {
+                      const t = equipTarget(kit, s.item);
+                      if (t !== null) act({ act: "equip", index: i, target: t });
+                    }
+                  }}
+                >
+                  <ItemIcon id={s.item} />
+                  {level ? <i className="br-inv-lv">Lv.{level}</i> : null}
+                  <b>{shortName(s.item)}</b>
+                  {s.qty > 1 && <em>{s.qty}</em>}
+                  {s.durability !== undefined && "durability" in sd && (
+                    <Bar value={s.durability} max={sd.durability} tone="#cfd6c5" />
+                  )}
+                </button>
+              );
+            })}
+            {Array.from(
+              { length: filter === "all" ? Math.max(0, kit.capacity - kit.bag.length) : 0 },
+              (_, i) => (
+                <div key={`e${i}`} className="br-inv-cell empty" />
+              ),
+            )}
           </div>
-          <div className="br-inv-guns">{([0, 1, 2] as const).map(gunCard)}</div>
-        </div>
-        <div className="br-inv-quick">
-          {quick.map(([key, label, icon, n, use]) => (
+          <div className="br-inv-detail" onClick={(e) => e.stopPropagation()}>
+            {picked && d ? (
+              <>
+                <span className="br-inv-thumb big">
+                  <ItemIcon id={picked.item} />
+                </span>
+                <div className="br-inv-detail-text">
+                  <h4>
+                    {d.name}{" "}
+                    <small style={{ color: rarityColor(picked.item) }}>
+                      {RARITY[d.rarity].label}
+                    </small>
+                  </h4>
+                  <dl>
+                    {stats(
+                      picked.item,
+                      picked as {
+                        durability?: number;
+                        mag?: number;
+                        qty?: number;
+                        extMag?: ItemId | null;
+                      },
+                    )
+                      .slice(1)
+                      .map(([k, v]) => (
+                        <div key={k}>
+                          <dt>{k}</dt>
+                          <dd>{v}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                </div>
+                <div className="br-inv-actions">
+                  {d.category === "tablet" && openTablet && (
+                    <button type="button" className="br-inv-primary" onClick={openTablet}>
+                      Open · choose perks ({tabletKey})
+                    </button>
+                  )}
+                  {actions.map(([label, a]) => (
+                    <button type="button" key={label} onClick={() => act(a)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="br-inv-note">
+                Select an item for details · double-click to use or equip · drag to move
+              </p>
+            )}
+          </div>
+        </section>
+
+        <section className="br-inv-panel br-inv-equip">
+          <h3>
+            <PanelIcon kind="equip" /> Equipment
             <button
               type="button"
-              key={key}
-              className={`br-inv-q ${n ? "" : "empty"}`}
-              disabled={!use || !n}
+              className="br-inv-close"
               onClick={(e) => {
                 e.stopPropagation();
-                use?.();
+                close();
               }}
-              title={use && n ? `Use ${label.toLowerCase()}` : label}
+              aria-label="Close inventory"
             >
-              <kbd>{key}</kbd>
-              <b>{label}</b>
-              <ItemIcon id={icon} ghost={!n} />
-              <em>{n}</em>
+              <kbd>B</kbd>
             </button>
-          ))}
-        </div>
-      </section>
-    </div>
+          </h3>
+          <div className="br-inv-body">
+            <div className="br-inv-wear">{(["helmet", "vest", "backpack"] as const).map(tile)}</div>
+            <Operator figure={figure} />
+            <div className="br-inv-plates">
+              <small>Plates</small>
+              {(["plate0", "plate1", "plate2"] as const).map(tile)}
+            </div>
+            <div className="br-inv-guns">{([0, 1, 2] as const).map(gunCard)}</div>
+          </div>
+          <div className="br-inv-quick">
+            {quick.map(([key, label, icon, n, use]) => (
+              <button
+                type="button"
+                key={key}
+                className={`br-inv-q ${n ? "" : "empty"}`}
+                disabled={!use || !n}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  use?.();
+                }}
+                title={use && n ? `Use ${label.toLowerCase()}` : label}
+              >
+                <kbd>{key}</kbd>
+                <b>{label}</b>
+                <ItemIcon id={icon} ghost={!n} />
+                <em>{n}</em>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
   );
 }
 

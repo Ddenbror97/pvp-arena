@@ -12,7 +12,7 @@ import { decodeHeightfield } from "../../../src/lib/fps/br/heightfield";
 import { buildIsland } from "../../../src/lib/fps/br/island";
 import { decodeLandCover } from "../../../src/lib/fps/br/landcover";
 import { ITEMS } from "../../../src/lib/fps/br/items";
-import { pickUp } from "../../../src/lib/fps/br/inventory";
+import { pickUp, selectGun } from "../../../src/lib/fps/br/inventory";
 import { rollLoot } from "../../../src/lib/fps/br/loot";
 import {
   BrSeatSync,
@@ -127,6 +127,16 @@ declare global {
         muzzle?: string | null,
         laser?: string | null,
       ) => void;
+      /** Weapon-lock check (weapon-lock.mjs): an item picked up as from the ground (E). */
+      giveItem?: (item: string, qty?: number) => void;
+      /** The room's own copy of the local player's kit (what the server holds). */
+      serverKit?: () => unknown;
+      /** The weapon slots the client has sent since the last call. */
+      slotsSent?: () => number[];
+      /** Each tick that carried a weapon slot: asked, before, after (weapon-lock.mjs). */
+      slotTrace?: () => unknown[];
+      /** Draw a gun in the room directly, as a switch the room took (weapon-lock.mjs). */
+      serverSelect?: (slot: number) => void;
       /**
        * Laser Sight check (laser-capture.mjs): the other player `ahead` metres in front and
        * `right` to the side, turned `turn` from facing you, holding `item` with a laser on, their
@@ -312,6 +322,11 @@ const ready = (async () => {
   /** The other player's turn rate (rad/s) while it swims a circle (otherSwim), else 0. */
   let orbit = 0;
   let lastInput: BrInput | null = null;
+  /** The weapon slots the client asked for, in order (weapon-lock.mjs). */
+  const slotsSent: number[] = [];
+  window.sim.slotsSent = () => slotsSent.splice(0);
+  const slotTrace: unknown[] = [];
+  window.sim.slotTrace = () => slotTrace.splice(0);
   arena.setSender((message) => {
     const raw = JSON.parse(message);
     if (raw?.type === "br-act") {
@@ -323,6 +338,7 @@ const ready = (async () => {
     const input = validateBrInput(raw);
     if (!input) throw new Error("client sent an invalid input");
     lastInput = input;
+    if (input.slot !== undefined) slotsSent.push(input.slot);
     queue.push(input);
     while (queue.length > 8) queue.shift();
     roomQueue.push(input, performance.now());
@@ -375,7 +391,17 @@ const ready = (async () => {
     if (otherActs.length) acts.set(other, otherActs.splice(0, 4));
     const held = state.seats[me]!.body;
     if (zipHold !== null && held.phase === "zip" && held.zip) held.zip.ms = zipHold - TICK_MS;
+    const slotAsked = inputs.get(me)?.slot;
+    const activeWas = state.seats[me]!.kit.active;
     stepBrMatch(state, world, meta, inputs, clock, TICK_MS, acts);
+    if (slotAsked !== undefined)
+      slotTrace.push({
+        slot: slotAsked,
+        was: activeWas,
+        now: state.seats[me]!.kit.active,
+        phase: state.seats[me]!.body.phase,
+        matchPhase: state.phase,
+      });
     if (otherShot) {
       // (After the step: the tick's events are cleared at its start.)
       otherShot = false;
@@ -935,6 +961,14 @@ const ready = (async () => {
     });
     pickUp(kit, { item: d.ammo as keyof typeof ITEMS, qty: 60 });
     state.seats[me]!.kitVersion++;
+  };
+  window.sim.giveItem = (item, qty = 1) => {
+    pickUp(state.seats[me]!.kit, { item: item as keyof typeof ITEMS, qty });
+    state.seats[me]!.kitVersion++;
+  };
+  window.sim.serverKit = () => JSON.parse(JSON.stringify(state.seats[me]!.kit));
+  window.sim.serverSelect = (slot) => {
+    if (selectGun(state.seats[me]!.kit, slot)) state.seats[me]!.kitVersion++;
   };
   window.sim.laserOther = (ahead, right, turn, pitch, item = "ak47") => {
     const b = state.seats[me]!.body,

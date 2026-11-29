@@ -28,11 +28,26 @@ export class BrInputQueue {
    */
   push(input: BrInput, at: number, viewMs = 0) {
     this.queue.push({ input, at, viewMs });
-    if (this.queue.length > MAX_BACKLOG) this.queue.shift();
+    if (this.queue.length > MAX_BACKLOG) this.carry(this.queue.shift()!.input);
+  }
+
+  /**
+   * One-shot requests of an input dropped unapplied (too old, or over the backlog), handed to
+   * the next input taken. A weapon switch sent once on a key press was lost with its packet,
+   * and the gun stayed in the hand (owner, 2026-11-29: "cant switch weapon from AWP to AK").
+   * Shots and jumps are not carried: a late one would land somewhere the player no longer is.
+   */
+  private pending: Pick<BrInput, "slot" | "reload" | "jumpOut" | "deploy"> = {};
+  private carry(input: BrInput) {
+    if (input.slot !== undefined) this.pending.slot = input.slot;
+    if (input.reload) this.pending.reload = true;
+    if (input.jumpOut) this.pending.jumpOut = true;
+    if (input.deploy) this.pending.deploy = true;
   }
 
   take(clock: number, now: number): BrInput | undefined {
-    while (this.queue.length && now - this.queue[0]!.at > MAX_PACKET_AGE_MS) this.queue.shift();
+    while (this.queue.length && now - this.queue[0]!.at > MAX_PACKET_AGE_MS)
+      this.carry(this.queue.shift()!.input);
     let next = this.queue.shift();
     if (next && this.queue.length > TARGET_BACKLOG && !acts(next.input)) {
       this.skipped++;
@@ -40,6 +55,21 @@ export class BrInputQueue {
     }
     this.lastWaitMs = next ? now - next.at : NaN;
     if (next) {
+      const p = this.pending;
+      if (p.slot !== undefined || p.reload || p.jumpOut || p.deploy) {
+        // A later request of its own wins (a newer switch replaces a lost one).
+        next = {
+          ...next,
+          input: {
+            ...next.input,
+            ...(p.slot !== undefined && next.input.slot === undefined ? { slot: p.slot } : {}),
+            ...(p.reload ? { reload: true } : {}),
+            ...(p.jumpOut ? { jumpOut: true } : {}),
+            ...(p.deploy ? { deploy: true } : {}),
+          },
+        };
+        this.pending = {};
+      }
       this.held = { input: next.input, at: next.at, clock };
       // Shots rewind by the sender's view plus the time this input waited here for its tick.
       return { ...next.input, rewindMs: brRewindMs(next.viewMs, now - next.at) };

@@ -69,8 +69,12 @@ describe("inventory drag and drop", () => {
       index: 3,
       target: 1,
     });
-    // The pistol takes no suppressor.
-    expect(dropAction(kit, nearby, { kind: "bag", index: 0 }, "gun2")).toBeNull();
+    // The Desert Eagle takes the suppressor too (#417).
+    expect(dropAction(kit, nearby, { kind: "bag", index: 0 }, "gun2")).toEqual({
+      act: "equip",
+      index: 0,
+      target: 2,
+    });
     expect(dropAction(kit, nearby, { kind: "bag", index: 2 }, "gun0")).toBeNull();
   });
   it("moves a fitted attachment to the matching slot of the gun it lands on", () => {
