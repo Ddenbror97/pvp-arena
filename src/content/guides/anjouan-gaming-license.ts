@@ -72,6 +72,6 @@ export const guide: Guide = {
       url: "https://anjouangaming.com/about-the-authority/",
     },
   ],
-  related: ["crypto-casino-license", "curacao-gambling-license"],
+  related: ["crypto-casino-license", "curacao-gambling-license", "kahnawake-gaming-license"],
   updated: "2026-11-26",
 };

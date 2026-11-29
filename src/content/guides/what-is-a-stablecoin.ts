@@ -95,7 +95,6 @@ export const guide: Guide = {
   related: [
     "what-is-a-crypto-casino",
     "stablecoin-casino",
-    "usdt-casino",
     "usdc-vs-usdt-gambling",
     "stablecoin-payments-gambling",
     "what-is-tether",

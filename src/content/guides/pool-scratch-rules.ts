@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "pool-scratch-rules",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "pool scratch rules",
   secondary: [
     "8 ball pool scratch",
@@ -52,7 +52,7 @@ This site's 8-ball uses a third sentence. A scratch while pocketing the 8 loses 
       title: "Where the cue ball rule is written next",
       body: `A scratch is a foul with a named cue-ball penalty. It is not the fee. The fee lives on [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [the 8-ball card](/guides/8-ball-pool-rules), [9-ball fouls](/guides/9-ball-rules), and [a kitchen scratch](/guides/one-pocket-pool). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [the 8-ball card](/guides/8-ball-pool-rules), [9-ball fouls](/guides/9-ball-rules), and [a kitchen scratch](/guides/one-pocket-pool). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "break-scratch",

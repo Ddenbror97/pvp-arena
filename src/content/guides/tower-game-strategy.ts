@@ -30,7 +30,7 @@ export const guide: Guide = {
 2. Advance one rung or cash out.
 3. Repeat until stop or fail.
 
-There is no skill path. The tower game strategy conversation is entirely cash-out depth, difficulty, stake size, and round count. Our [tower game casino](/guides/tower-game-casino) guide derives the product formula; this page covers decisions without myth.
+There is no skill path. The tower game strategy conversation is entirely cash-out depth, difficulty, stake size, and round count. Our tower game casino guide derives the product formula; this page covers decisions without myth.
 
 Survival ladders belong in [games and odds](/guides/topics/games-and-odds) alongside mines and crash — same invert check, different skin.
 
@@ -215,12 +215,6 @@ Write the invert result on the same sticky note as your rung cap. If the math sa
       url: "https://wizardofodds.com/gambling/house-edge/",
     },
   ],
-  related: [
-    "tower-game-casino",
-    "house-edge",
-    "crash-gambling",
-    "variance-in-gambling",
-    "loss-aversion-gambling",
-  ],
+  related: ["house-edge", "crash-gambling", "variance-in-gambling", "loss-aversion-gambling"],
   updated: "2026-10-21",
 };

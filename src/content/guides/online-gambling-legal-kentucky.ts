@@ -25,7 +25,7 @@ export const guide: Guide = {
     {
       id: "sports",
       title: "What Kentucky authorizes online",
-      body: "KRS 230.805 sets the framework for mobile and website sports wagering. KRS 230.811 requires licensing; an offshore registration is not a Kentucky sports-wagering licence. The Kentucky Horse Racing and Gaming Corporation publishes a licensee-search link on its sports-wagering page. Use that register to match the operator, rather than relying on an app-store listing.\n\nFor the meaning of a market or ticket, use [sports betting explained](/guides/what-is-sports-betting). That describes the product; the state sources below establish the authorization.",
+      body: "KRS 230.805 sets the framework for mobile and website sports wagering. KRS 230.811 requires licensing; an offshore registration is not a Kentucky sports-wagering licence. The Kentucky Horse Racing and Gaming Corporation publishes a licensee-search link on its sports-wagering page. Use that register to match the operator, rather than relying on an app-store listing.",
     },
     {
       id: "eligibility",
@@ -35,7 +35,7 @@ export const guide: Guide = {
     {
       id: "casino",
       title: "Sports authorization is not an online casino licence",
-      body: "The permission in KRS 230.805 is specifically for sports wagering. It does not grant a general online-casino licence for slots, roulette or poker. A casino tab, a cryptocurrency deposit option or a licence issued elsewhere does not demonstrate Kentucky authorization for that separate product.\n\nKeep [online casino legality](/guides/is-online-casino-legal) separate from [Kentucky Derby betting](/guides/kentucky-derby-betting). The first concerns product authorization; the second explains race wagers. Neither changes the scope of a sportsbook licence.",
+      body: "The permission in KRS 230.805 is specifically for sports wagering. It does not grant a general online-casino licence for slots, roulette or poker. A casino tab, a cryptocurrency deposit option or a licence issued elsewhere does not demonstrate Kentucky authorization for that separate product.\n\nKeep [online casino legality](/guides/is-online-casino-legal) separate from Kentucky Derby betting. The first concerns product authorization; the second explains race wagers. Neither changes the scope of a sportsbook licence.",
     },
     {
       id: "check",
@@ -75,10 +75,6 @@ export const guide: Guide = {
       url: "https://khrc.ky.gov/newstatic_info.aspx/?static_ID=694",
     },
   ],
-  related: [
-    "is-online-casino-legal",
-    "online-gambling-legal-south-carolina",
-    "kentucky-derby-betting",
-  ],
+  related: ["is-online-casino-legal", "online-gambling-legal-south-carolina", "gambling-age-us"],
   updated: "2026-11-26",
 };

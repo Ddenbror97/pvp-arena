@@ -73,6 +73,6 @@ export const guide: Guide = {
     },
     { label: "UK Gambling Commission", url: "https://www.gamblingcommission.gov.uk/" },
   ],
-  related: ["crypto-casino-usa", "no-kyc-casino"],
+  related: ["crypto-casino-usa", "no-kyc-casino", "new-crypto-casinos"],
   updated: "2026-11-26",
 };

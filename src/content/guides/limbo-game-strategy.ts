@@ -213,12 +213,6 @@ A final comparison helps. Crash lets you flinch as the number rises; that flinch
       url: "https://wizardofodds.com/gambling/house-edge/",
     },
   ],
-  related: [
-    "crypto-jackpot",
-    "crash-gambling",
-    "crypto-blackjack",
-    "crash-game-strategy",
-    "crypto-lottery",
-  ],
+  related: ["crypto-jackpot", "crash-gambling", "crash-game-strategy"],
   updated: "2026-10-20",
 };

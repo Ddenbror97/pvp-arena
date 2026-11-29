@@ -33,7 +33,7 @@ Adults 18+ only. A stake on a card game can be restricted where you live even wh
     {
       id: "rules-pointer",
       title: "Read the rules once, then price the bid",
-      body: `Bidding, tricks, nil, blind nil, and bags are taught in [how to play spades](/guides/how-to-play-spades). Use that page to stop arguing about whether spades can be led early or how a nil is scored. Use this page once those sentences are settled and someone wants to attach dollars.
+      body: `Use that page to stop arguing about whether spades can be led early or how a nil is scored. Use this page once those sentences are settled and someone wants to attach dollars.
 
 The money lives in the conversion. Some tables play to 500 and then pay a flat match stake. Some pay a dime a point on the difference. Some add a side price for nil. Those are different products. A flat match stake punishes a long rubber less than a per-point price does, because a per-point price keeps charging while the bags accumulate. If you sit down without asking which product you joined, you will discover it at settlement, which is late.
 
@@ -150,11 +150,6 @@ Play the partnership you trust, at a price you repeated out loud. The cards are 
     { label: "Spades (Wikipedia)", url: "https://en.wikipedia.org/wiki/Spades_(card_game)" },
     { label: "Spades rules (Pagat)", url: "https://www.pagat.com/boston/spades.html" },
   ],
-  related: [
-    "solitaire-for-money",
-    "backgammon-for-money",
-    "gin-rummy-for-money",
-    "how-to-play-spades",
-  ],
+  related: ["solitaire-for-money", "backgammon-for-money", "gin-rummy-for-money"],
   updated: "2026-10-07",
 };

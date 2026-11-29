@@ -74,7 +74,7 @@ Case battles and other comparison modes can be P2P if player stakes fund the pri
 
 Shared roulette with fixed multipliers, crash curves paid by the house, and most slots. PVPspinArena’s [Roulette](/roulette) is in this group on purpose.
 
-Sharing one jackpot ticket needs the same kind of rules. A [lottery pool agreement](/guides/lottery-pool-agreement) writes them down. A grid of final scores is a different friends game. [Super Bowl squares](/guides/super-bowl-squares) explains who owns which box.`,
+Sharing one jackpot ticket needs the same kind of rules. A lottery pool agreement writes them down. A grid of final scores is a different friends game. Super Bowl squares explains who owns which box.`,
     },
     {
       id: "fee-math",

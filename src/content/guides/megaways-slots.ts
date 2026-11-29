@@ -9,15 +9,7 @@ export const guide: Guide = {
   description:
     "Understand how Megaways slots calculate ways from reel heights, how reaction wins continue a round, and why maximum ways cannot identify return or hit rate.",
   h1: "Megaways Slots: Variable Reels and Winning Ways",
-  related: [
-    "slot-paylines-explained",
-    "house-edge",
-    "how-do-slot-machines-work",
-    "bonanza-megaways-slot",
-    "sugar-rush-1000-slot",
-    "buffalo-king-megaways",
-    "madame-destiny-megaways",
-  ],
+  related: ["slot-paylines-explained", "house-edge", "how-do-slot-machines-work"],
   updated: "2026-11-26",
   answer:
     "Megaways slots change the number of displayed symbols on each reel, producing a variable number of possible winning combinations. Multiply the active reel heights to calculate ways. Big Time Gaming’s Bonanza lists a maximum of 117,649; that count is not the probability of winning.",
@@ -34,12 +26,12 @@ export const guide: Guide = {
     {
       id: "section-2",
       title: "Reactions remain within the paid spin",
-      body: "In titles such as [Bonanza](/guides/bonanza-megaways-slot), a win can remove symbols and allow replacements. That continuation is part of the same paid round. It does not mean the next purchased round inherits a better chance.",
+      body: "In titles such as Bonanza, a win can remove symbols and allow replacements. That continuation is part of the same paid round. It does not mean the next purchased round inherits a better chance.",
     },
     {
       id: "section-3",
       title: "The brand does not determine RTP",
-      body: "[Buffalo King Megaways](/guides/buffalo-king-megaways) and Extra Chilli have different bonuses. Compare the active return configuration and total cost rather than sorting games by their largest ways label. The [Slots hub](/guides/topics/slots) separates feature types, while [RTP](/guides/rtp-explained) describes long-run cost.",
+      body: "Buffalo King Megaways and Extra Chilli have different bonuses. Compare the active return configuration and total cost rather than sorting games by their largest ways label. The [Slots hub](/guides/topics/slots) separates feature types, while [RTP](/guides/rtp-explained) describes long-run cost.",
     },
     {
       id: "section-4",

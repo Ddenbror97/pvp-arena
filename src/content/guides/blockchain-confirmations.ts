@@ -72,6 +72,6 @@ export const guide: Guide = {
       url: "https://developer.bitcoin.org/devguide/block_chain.html",
     },
   ],
-  related: ["stuck-crypto-transaction", "crypto-casino-deposit-fees"],
+  related: ["stuck-crypto-transaction", "crypto-casino-deposit-fees", "crypto-casino-withdrawals"],
   updated: "2026-11-26",
 };

@@ -77,6 +77,6 @@ export const guide: Guide = {
       url: "https://support.metamask.io/start/getting-started-with-metamask/",
     },
   ],
-  related: ["walletconnect-casino", "is-metamask-safe"],
+  related: ["walletconnect-casino", "is-metamask-safe", "what-is-metamask"],
   updated: "2026-10-29",
 };

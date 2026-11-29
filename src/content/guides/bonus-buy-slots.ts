@@ -16,8 +16,6 @@ export const guide: Guide = {
     "slot-machine-odds",
     "progressive-jackpot-odds",
     "twitch-slots-ban",
-    "wanted-dead-or-a-wild",
-    "san-quentin-slot",
   ],
   updated: "2026-11-26",
   answer:
@@ -35,7 +33,7 @@ export const guide: Guide = {
     {
       id: "section-2",
       title: "Compare the actual feature",
-      body: "[Wanted Dead or a Wild](/guides/wanted-dead-or-a-wild) offers distinct bonuses with different wild behaviour. [Extra Chilli](/guides/extra-chilli-slot) uses Feature Drop terminology. Check the exact menu and edition instead of assuming every buy offers the same experience. See the [Slots topic](/guides/topics/slots).",
+      body: "Wanted Dead or a Wild offers distinct bonuses with different wild behaviour. Extra Chilli uses Feature Drop terminology. Check the exact menu and edition instead of assuming every buy offers the same experience. See the [Slots topic](/guides/topics/slots).",
     },
     {
       id: "section-3",

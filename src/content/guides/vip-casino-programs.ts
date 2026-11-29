@@ -158,9 +158,7 @@ Stepping off can feel like losing a social role. That feeling fades. A Tuesday w
 
 If a host or a tier is the reason you cannot close the app, use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). Our [Foundations guides](/guides/topics/foundations) cover bonuses and cashback in more detail. Help links sit on [responsible gambling](/responsible-gambling).
 
-If you drop a tier this month, let the mail bounce. The badge was a receipt for volume you already spent. You do not owe the programme a maintenance binge. A quiet month is the point of a budget, not a failure of loyalty.
-
-The person who actually works a high-value account is the [casino host](/guides/casino-host).`,
+If you drop a tier this month, let the mail bounce. The badge was a receipt for volume you already spent. You do not owe the programme a maintenance binge. A quiet month is the point of a budget, not a failure of loyalty.`,
     },
   ],
   faqs: [
@@ -200,7 +198,6 @@ The person who actually works a high-value account is the [casino host](/guides/
     "gambling-budget",
     "what-is-a-crypto-casino",
     "house-edge",
-    "casino-host",
   ],
   updated: "2026-10-21",
 };

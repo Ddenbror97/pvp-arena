@@ -41,7 +41,7 @@ export const guide: Guide = {
     {
       id: "where-to-read-the-two-closest-explainers",
       title: "Where to read the two closest explainers",
-      body: "Crypto rails add custody, coin units, and on-chain fees on top of the same basic business. [How crypto casinos make money](/guides/how-crypto-casinos-make-money) stays on that version of the model, including what changes when the cashier is a wallet instead of a card. Read it when the site you are judging takes coins, and keep the dollar value of every stake in view.\n\nIf you want the game-math half on its own, without the bonus and cashier layers, [house edge](/guides/house-edge) shows how a paytable becomes a margin. Use it to read a specific game. Do not treat an example on that page as the edge of a different game you have not opened.\n\nAfter either article, the boundary is the same. Adults 18 or older, or the age required where you live only. A dollar limit chosen before the session. A willingness to close the tab when the limit is hit.\n\nThe rest of this subject is on the [Foundations guides](/guides/topics/foundations). See [how crypto casinos make money](/guides/how-crypto-casinos-make-money), [house edge](/guides/house-edge), [what is a crypto casino](/guides/what-is-a-crypto-casino). PVPspinArena settles jackpot, coinflip, roulette, P2P Slott, and six-max poker in US dollars. Read [responsible gambling](/responsible-gambling) before you play.\n\nRunning one is a different project from playing at one. [How to start an online casino](/guides/how-to-start-an-online-casino) is that project, including the licence and the payments you would be responsible for.",
+      body: "Crypto rails add custody, coin units, and on-chain fees on top of the same basic business. [How crypto casinos make money](/guides/how-crypto-casinos-make-money) stays on that version of the model, including what changes when the cashier is a wallet instead of a card. Read it when the site you are judging takes coins, and keep the dollar value of every stake in view.\n\nIf you want the game-math half on its own, without the bonus and cashier layers, [house edge](/guides/house-edge) shows how a paytable becomes a margin. Use it to read a specific game. Do not treat an example on that page as the edge of a different game you have not opened.\n\nAfter either article, the boundary is the same. Adults 18 or older, or the age required where you live only. A dollar limit chosen before the session. A willingness to close the tab when the limit is hit.\n\nThe rest of this subject is on the [Foundations guides](/guides/topics/foundations). See [how crypto casinos make money](/guides/how-crypto-casinos-make-money), [house edge](/guides/house-edge), [what is a crypto casino](/guides/what-is-a-crypto-casino). PVPspinArena settles jackpot, coinflip, roulette, P2P Slott, and six-max poker in US dollars. Read [responsible gambling](/responsible-gambling) before you play.",
     },
   ],
   faqs: [
@@ -73,6 +73,6 @@ export const guide: Guide = {
     },
     { label: "Wikipedia: Casino game", url: "https://en.wikipedia.org/wiki/Casino_game" },
   ],
-  related: ["how-crypto-casinos-make-money", "house-edge"],
+  related: ["how-crypto-casinos-make-money", "house-edge", "new-crypto-casinos"],
   updated: "2026-11-26",
 };

@@ -73,6 +73,6 @@ export const guide: Guide = {
     },
     { label: "Wikipedia: Money laundering", url: "https://en.wikipedia.org/wiki/Money_laundering" },
   ],
-  related: ["no-kyc-casino", "crypto-casino-license"],
+  related: ["no-kyc-casino", "crypto-casino-license", "anjouan-gaming-license"],
   updated: "2026-11-26",
 };

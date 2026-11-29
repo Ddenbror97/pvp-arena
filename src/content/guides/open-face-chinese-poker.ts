@@ -100,7 +100,7 @@ We do not list a promo code for an open-face app. PVPspinArena does not deal thi
 | Promo code | not a brand deal | not published | we do not list a promo code |
 | Account | cash at the end of the sheet | not published | US dollars from Bitcoin, or USDC or ETH on Base |
 
-[Video poker paytables](/guides/video-poker-paytables) is another place people confuse a fixed pay schedule with a player-versus-player pot. Open-face royalties are closer to a sheet you wrote than to a slot paytable.`,
+Video poker paytables is another place people confuse a fixed pay schedule with a player-versus-player pot. Open-face royalties are closer to a sheet you wrote than to a slot paytable.`,
     },
     {
       id: "dollars",
@@ -242,12 +242,6 @@ Do not chase a top-row bonus that leaves the layout illegal. Keep score where bo
       url: "https://www.wsop.com/",
     },
   ],
-  related: [
-    "how-to-play-poker",
-    "seven-card-stud",
-    "video-poker-paytables",
-    "texas-holdem-rules",
-    "slow-play-poker",
-  ],
+  related: ["how-to-play-poker", "seven-card-stud", "texas-holdem-rules", "slow-play-poker"],
   updated: "2026-11-26",
 };

@@ -9,13 +9,7 @@ export const guide: Guide = {
   description:
     "Learn how hold and win slots lock value symbols, reset a respin counter and settle prizes, with real provider examples that show why triggers differ.",
   h1: "Hold and Win Slots: Locked Values and Respins",
-  related: [
-    "bonus-buy-slots",
-    "slot-volatility",
-    "rtp-calculator",
-    "megaways-slots",
-    "divine-fortune-slot",
-  ],
+  related: ["bonus-buy-slots", "slot-volatility", "rtp-calculator", "megaways-slots"],
   updated: "2026-11-26",
   answer:
     "Hold and win slots use a feature where qualifying value symbols remain on the grid while unfilled positions respin. New symbols often reset a counter, and the feature settles according to its own collection rules. Trigger counts, full-grid prizes and payment timing vary between games.",
@@ -32,7 +26,7 @@ export const guide: Guide = {
     {
       id: "section-2",
       title: "Two provider examples differ",
-      body: "[Wolf Gold](/guides/wolf-gold-slot) sums its visible money at the end and adds the Mega award for filling 15 positions. [Floating Dragon](/guides/floating-dragon-slot) describes awards of visible values as new money arrives. Do not assume identical payment timing because both use respins. More examples appear in the [Slots hub](/guides/topics/slots).",
+      body: "Wolf Gold sums its visible money at the end and adds the Mega award for filling 15 positions. Floating Dragon describes awards of visible values as new money arrives. Do not assume identical payment timing because both use respins. More examples appear in the [Slots hub](/guides/topics/slots).",
     },
     {
       id: "section-3",

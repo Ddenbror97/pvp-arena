@@ -193,13 +193,7 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
     },
     { label: "NCPG — Responsible gambling resources", url: "https://www.ncpgambling.org/" },
   ],
-  related: [
-    "pvp-gambling",
-    "esports-betting",
-    "cs2-betting",
-    "best-csgo-gambling-sites",
-    "csgo-coinflip-sites",
-  ],
+  related: ["pvp-gambling", "best-csgo-gambling-sites", "csgo-coinflip-sites"],
   updated: "2026-10-20",
   cta: {
     title: "Head-to-head, without the case edge",

@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "bet-tracker",
-  cluster: "Sports betting",
+  cluster: "Games & odds",
   keyword: "bet tracker",
   secondary: ["betting spreadsheet", "wager log", "ROI tracker", "closing line log"],
   title: "Bet Tracker: Free Template to Track Every Wager and ROI",
@@ -22,7 +22,7 @@ export const guide: Guide = {
     {
       id: "what-it-is",
       title: "What a bet tracker is for",
-      body: 'A bet tracker is a record you fill before the memory rewrites the ticket. Sportsbook history screens hide the price you could have had at close, and they bury voids inside a profit graph. Your sheet should be boring enough that a bad Saturday still fits on one row.\n\nThe point is not motivation. The point is arithmetic you can audit. Net profit without the stake is a mood. A closing number you did not write down becomes "I knew it" after the game. [Closing line value](/guides/closing-line-value) is the habit of storing that number. [Implied probability](/guides/implied-probability) is how you turn the odds into a percent before you decide the row was a price you understood.\n\nThis is not a bankroll-management guide. It does not tell you what fraction of a roll to put on a spread. Sizing is a different subject. Here the stake column is a fact about a ticket you already placed, or are about to place. The loss limit you refuse to cross lives on [gambling budget](/guides/gambling-budget). Use that page for the ceiling. Use this page for the rows under it.',
+      body: 'A bet tracker is a record you fill before the memory rewrites the ticket. Sportsbook history screens hide the price you could have had at close, and they bury voids inside a profit graph. Your sheet should be boring enough that a bad Saturday still fits on one row.\n\nThe point is not motivation. The point is arithmetic you can audit. Net profit without the stake is a mood. A closing number you did not write down becomes "I knew it" after the game. Closing line value is the habit of storing that number. [Implied probability](/guides/implied-probability) is how you turn the odds into a percent before you decide the row was a price you understood.\n\nThis is not a bankroll-management guide. It does not tell you what fraction of a roll to put on a spread. Sizing is a different subject. Here the stake column is a fact about a ticket you already placed, or are about to place. The loss limit you refuse to cross lives on [gambling budget](/guides/gambling-budget). Use that page for the ceiling. Use this page for the rows under it.',
     },
     {
       id: "columns",
@@ -32,7 +32,7 @@ export const guide: Guide = {
     {
       id: "roi",
       title: "How to measure ROI without a story",
-      body: 'ROI is net profit divided by total stake, expressed as a percent. Profit of $10 on $100 staked is 10% ROI. Profit of −$10 on $100 is −10% ROI. Winning six bets out of ten does not tell you the ROI until you know the prices. A bettor who wins often at very short odds can still be down. A bettor who wins rarely at long odds can be up. The sheet is the only place those patterns stay honest.\n\n[Closing line value](/guides/closing-line-value) sits in the last column so you can separate "the ticket won" from "the price was good." You beat the close when you took a better number than the market\'s last number on that side. Plus 150 beaten by a close of plus 130 is a win on price, whether the club wins or not. Minus 110 that closes minus 105 is a worse price than the close. The bet can still win. The log should say you did not beat the number.\n\nLeaks are rows that repeat. The same market you cannot explain. Live bets after a loss, with worse prices than your pre-game rows. Stakes that jump after a void because the refund felt like a start. A month of those rows is more useful than a tip. You do not need a model. You need the sort function.\n\nDo not drop losing rows because the book voided a different bet, and do not add imaginary clv. If you forget the close, the cell stays "no close." Pretending every win beat the market is how a tracker becomes advertising.\n\nA small sample will bounce. Twenty bets can show a shiny ROI that ten more bets erase. Report the count next to the percent. ROI of 15% over 12 wagers is a story with a denominator. ROI of 2% over 400 wagers is a different kind of sentence. Choose the market labels that match your actual receipts and keep them consistent across rows. It will tell you not to hide the count.',
+      body: 'ROI is net profit divided by total stake, expressed as a percent. Profit of $10 on $100 staked is 10% ROI. Profit of −$10 on $100 is −10% ROI. Winning six bets out of ten does not tell you the ROI until you know the prices. A bettor who wins often at very short odds can still be down. A bettor who wins rarely at long odds can be up. The sheet is the only place those patterns stay honest.\n\nClosing line value sits in the last column so you can separate "the ticket won" from "the price was good." You beat the close when you took a better number than the market\'s last number on that side. Plus 150 beaten by a close of plus 130 is a win on price, whether the club wins or not. Minus 110 that closes minus 105 is a worse price than the close. The bet can still win. The log should say you did not beat the number.\n\nLeaks are rows that repeat. The same market you cannot explain. Live bets after a loss, with worse prices than your pre-game rows. Stakes that jump after a void because the refund felt like a start. A month of those rows is more useful than a tip. You do not need a model. You need the sort function.\n\nDo not drop losing rows because the book voided a different bet, and do not add imaginary clv. If you forget the close, the cell stays "no close." Pretending every win beat the market is how a tracker becomes advertising.\n\nA small sample will bounce. Twenty bets can show a shiny ROI that ten more bets erase. Report the count next to the percent. ROI of 15% over 12 wagers is a story with a denominator. ROI of 2% over 400 wagers is a different kind of sentence. Choose the market labels that match your actual receipts and keep them consistent across rows. It will tell you not to hide the count.',
     },
     {
       id: "example-roi",
@@ -57,7 +57,7 @@ export const guide: Guide = {
     {
       id: "settled-records",
       title: "Separate money movement from bet performance",
-      body: "Use the operator’s settlement labels consistently: a win, loss, push, void and early cash-out are different outcomes. DraftKings’ glossary defines pushes and void selections; record their returned stakes as zero net profit rather than as wins. Calculate tracker profit as total returned money minus total stakes, and betting ROI as that profit divided by stakes. Deposits and withdrawals change cash held but are not betting profit. Keep the original receipt so a later correction can be reconciled.\n\nExplore the [sports betting topic](/guides/topics/sports-betting) for related rules and examples.\n\nUse [responsible gambling tools](/responsible-gambling) to keep spending within an affordable limit.",
+      body: "Use the operator’s settlement labels consistently: a win, loss, push, void and early cash-out are different outcomes. DraftKings’ glossary defines pushes and void selections; record their returned stakes as zero net profit rather than as wins. Calculate tracker profit as total returned money minus total stakes, and betting ROI as that profit divided by stakes. Deposits and withdrawals change cash held but are not betting profit. Keep the original receipt so a later correction can be reconciled.\n\nUse [responsible gambling tools](/responsible-gambling) to keep spending within an affordable limit.",
     },
   ],
   faqs: [
@@ -84,12 +84,7 @@ export const guide: Guide = {
       url: "https://support.draftkings.com/dk/en-us/glossary-of-betting-terms?id=kb_article_view&sysparm_article=KB0010398",
     },
   ],
-  related: [
-    "closing-line-value",
-    "gambling-budget",
-    "implied-probability",
-    "moneyline-betting-explained",
-  ],
+  related: ["gambling-budget", "implied-probability", "hedge-betting"],
   widget: "bet-tracker",
   updated: "2026-11-26",
 };

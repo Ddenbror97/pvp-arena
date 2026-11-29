@@ -41,7 +41,7 @@ Betfair’s Exchange charges distinguish commission on net market winnings from 
 
 Partial fills matter. You wanted 100 on your side and only 40 was matched. The app should cancel or return the other 60, and it should say which. A bet that silently becomes 40 is how people swear they were “on for a hundred” and then get paid as if they were not. Read the unmatched-stake rule before you post size.
 
-The line itself may be yours. If you offer a bad price, a stranger will take it, and the app will be delighted because the fee arrives either way. The app is not your handicapper. [Peer-to-peer sports betting](/guides/peer-to-peer-sports-betting) goes further on sports markets between people. Use that page for the sports pricing. Use this page for what the app is doing around the price.
+The line itself may be yours. If you offer a bad price, a stranger will take it, and the app will be delighted because the fee arrives either way. The app is not your handicapper. Peer-to-peer sports betting goes further on sports markets between people. Use that page for the sports pricing. Use this page for what the app is doing around the price.
 
 Practical example. You post 25 to win 20 on a friend’s side prop, they accept 20 to win 25, the app takes 5% of the combined 45. Winner’s math has to be written: usually the winner gets their stake back plus the loser’s stake, minus the fee. Do the subtraction on paper. If you cannot, you do not know the bet you accepted. A 5% fee on 45 is 2.25, and someone has to say whether it comes out of the profit or the whole pot. Those are different bets.`,
     },
@@ -58,7 +58,7 @@ Practical example. You post 25 to win 20 on a friend’s side prop, they accept 
 | How the house is paid | Pot fee or commission | Commission on wins | The vig inside the odds | A posted fee on the pot |
 | What you came for | A custom or friend bet | A two-way market you can lay | A ready-made ticket | A chance round against players |
 
-[Betting exchange explained](/guides/betting-exchange-explained) is the order-book version: you can back or lay, and unmatched bets expire. A friends app is usually all-or-nothing between two people. A 1v1 you play yourself, rather than a sports result, is a [wager app](/guides/wager-app). Do not assume exchange tools, like cash out against the market, exist in a side-bet app. If cash out exists, it is someone else taking the other side of your remaining risk, and it will be priced.
+Betting exchange explained is the order-book version: you can back or lay, and unmatched bets expire. A friends app is usually all-or-nothing between two people. A 1v1 you play yourself, rather than a sports result, is a [wager app](/guides/wager-app). Do not assume exchange tools, like cash out against the market, exist in a side-bet app. If cash out exists, it is someone else taking the other side of your remaining risk, and it will be priced.
 
 A PvP crypto site is not taking your opinion on a match. [Coinflip](/coinflip) is two stakes and a bit. Jackpot is a share of a pot. Those are clean when you wanted a chance game and a bad substitute when you wanted a sports price. Do not force a friend bet into a coin because the coin was easier to deposit.`,
     },
@@ -156,11 +156,6 @@ If the stake would hurt, do not match it. The app will still be there. The other
       url: "https://support.betfair.com/app/answers/detail/betfair-charges/",
     },
   ],
-  related: [
-    "peer-to-peer-sports-betting",
-    "betting-exchange-explained",
-    "crypto-betting-app",
-    "peer-to-peer-gambling",
-  ],
+  related: ["crypto-betting-app", "peer-to-peer-gambling", "wager-app"],
   updated: "2026-11-26",
 };

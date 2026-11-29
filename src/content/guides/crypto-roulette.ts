@@ -220,9 +220,7 @@ Stablecoins solve most of this. USDC is designed to track the US dollar, so a $5
 
 More games & odds reading lives in our [Games & odds guides](/guides/topics/games-and-odds).
 
-A public hash does not pick the wheel you wanted. [Chainlink VRF](/guides/chainlink-vrf-gambling) is a different randomness product, and it is still not this site's Base roulette unless the rules say so.
-
-A branded live-roulette product with lightning multipliers is [Lightning Roulette](/guides/lightning-roulette).`,
+A public hash does not pick the wheel you wanted. [Chainlink VRF](/guides/chainlink-vrf-gambling) is a different randomness product, and it is still not this site's Base roulette unless the rules say so.`,
     },
   ],
   faqs: [
@@ -258,7 +256,6 @@ A branded live-roulette product with lightning multipliers is [Lightning Roulett
     "roulette-colors",
     "how-to-win-at-roulette",
     "house-edge",
-    "lightning-roulette",
   ],
   updated: "2026-09-25",
 };

@@ -67,6 +67,6 @@ export const guide: Guide = {
     },
   ],
   sources: [{ label: "Kahnawà:ke Gaming Commission", url: "https://gamingcommission.ca/" }],
-  related: ["crypto-casino-license"],
+  related: ["crypto-casino-license", "anjouan-gaming-license", "aml-gambling"],
   updated: "2026-11-26",
 };

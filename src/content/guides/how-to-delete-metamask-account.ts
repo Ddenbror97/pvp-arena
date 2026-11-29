@@ -72,6 +72,6 @@ export const guide: Guide = {
       url: "https://support.metamask.io/start/getting-started-with-metamask/",
     },
   ],
-  related: ["seed-phrase", "self-custody-wallet"],
+  related: ["seed-phrase", "self-custody-wallet", "what-is-metamask"],
   updated: "2026-11-26",
 };

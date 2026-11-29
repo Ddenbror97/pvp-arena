@@ -91,7 +91,6 @@ export const guide: Guide = {
     "usdc-casino",
     "what-is-a-stablecoin",
     "stablecoin-casino",
-    "usdt-casino",
     "usdc-vs-usdt-gambling",
     "what-is-tether",
   ],

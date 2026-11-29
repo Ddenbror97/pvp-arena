@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "gambling-statistics",
-  cluster: "Casino knowledge",
+  cluster: "Games & odds",
   keyword: "gambling statistics",
   secondary: [
     "gambling facts",
@@ -46,7 +46,7 @@ Researchers measure harm with screening tools. The Problem Gambling Severity Ind
 
 ### Method
 
-Telephone, face-to-face and online surveys reach different people and get different answers. That alone can move a prevalence estimate several-fold, as the British example below shows. This guide is part of the [Casino knowledge topic](/guides/topics/casino-knowledge).`,
+Telephone, face-to-face and online surveys reach different people and get different answers. That alone can move a prevalence estimate several-fold, as the British example below shows. This guide is part of the [odds and probability topic](/guides/topics/games-and-odds).`,
     },
     {
       id: "participation",
@@ -79,7 +79,7 @@ Across most national surveys, men are more likely to gamble than women and more 
 
 The American Gaming Association reported that US commercial gaming revenue reached a record of about $66.5 billion in 2023, covering commercial casinos, sports betting and online casino games in states where they are legal. That figure excludes tribal casinos, which report separately to the National Indian Gaming Commission and add tens of billions more. State lotteries are separate again; US lottery ticket sales have been reported at more than $100 billion a year in recent years, though sales are not the same as revenue because a large share is paid back as prizes.
 
-Legal sports betting spread quickly after the US Supreme Court struck down the federal sports betting ban in Murphy v. NCAA in May 2018. States now regulate it individually, as the [sports betting legal states guide](/guides/sports-betting-legal-states) explains.
+Legal sports betting spread quickly after the US Supreme Court struck down the federal sports betting ban in Murphy v. NCAA in May 2018. States now regulate it individually, as the sports betting legal states guide explains.
 
 ### Great Britain
 

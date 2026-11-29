@@ -86,7 +86,6 @@ Cash poker is for eligible adults with an affordable loss limit. [Responsible ga
     },
   ],
   related: [
-    "famous-gamblers",
     "gto-poker-strategy",
     "texas-holdem-rules",
     "heads-up-poker-strategy",

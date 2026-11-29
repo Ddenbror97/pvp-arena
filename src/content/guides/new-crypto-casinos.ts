@@ -81,6 +81,10 @@ export const guide: Guide = {
       url: "https://www.fatf-gafi.org/en/topics/virtual-assets.html",
     },
   ],
-  related: ["best-crypto-gambling-sites", "crypto-casino-reddit-advice"],
+  related: [
+    "best-crypto-gambling-sites",
+    "crypto-casino-reddit-advice",
+    "best-payout-online-casinos",
+  ],
   updated: "2026-11-26",
 };

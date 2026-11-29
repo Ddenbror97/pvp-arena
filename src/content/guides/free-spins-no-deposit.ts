@@ -195,7 +195,6 @@ If you still want a $0 pack, screenshot wagering, max cashout and the game list 
     "what-is-a-crypto-casino",
     "online-casino-real-money",
     "gambling-budget",
-    "no-deposit-sweepstakes-casinos",
   ],
   updated: "2026-10-21",
 };

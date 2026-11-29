@@ -67,6 +67,6 @@ export const guide: Guide = {
     },
   ],
   sources: [{ label: "ethereum.org — Ethereum wallets", url: "https://ethereum.org/en/wallets/" }],
-  related: ["cold-wallet-vs-hot-wallet", "ledger-vs-trezor"],
+  related: ["cold-wallet-vs-hot-wallet", "ledger-vs-trezor", "wallet-security-checklist"],
   updated: "2026-11-26",
 };

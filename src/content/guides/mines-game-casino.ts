@@ -229,7 +229,6 @@ If a site sells a “mines predictor,” read [mines predictor](/guides/mines-pr
     "crypto-jackpot",
     "limbo-game-strategy",
     "crash-gambling",
-    "crypto-blackjack",
     "crypto-poker",
     "mines-game-strategy",
     "mines-predictor",

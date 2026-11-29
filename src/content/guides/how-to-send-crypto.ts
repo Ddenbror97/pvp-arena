@@ -79,6 +79,6 @@ See [crypto payments](/guides/topics/crypto-payments) for related guides. A legi
       url: "https://ethereum.org/developers/docs/transactions",
     },
   ],
-  related: ["gas-fees-explained", "stuck-crypto-transaction"],
+  related: ["gas-fees-explained", "stuck-crypto-transaction", "wallet-security-checklist"],
   updated: "2026-11-05",
 };

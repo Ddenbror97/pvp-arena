@@ -144,9 +144,7 @@ The committed seed plus round data pick a point on the pot line. Tickets are pro
 
 ### What to remember
 
-How random number generators work is the easy half: seed, expand, map. The hard half is whether you are asked to trust a lab, or whether you are given a hash you can check. PVPspinArena chooses the second. Gambling is still 18+ and still has a cost on house-banked bets. Use the verifier; do not treat a fair draw as a reason to raise the stake.
-
-A physical shuffle is a different randomness problem; see [how to shuffle cards](/guides/how-to-shuffle-cards).`,
+How random number generators work is the easy half: seed, expand, map. The hard half is whether you are asked to trust a lab, or whether you are given a hash you can check. PVPspinArena chooses the second. Gambling is still 18+ and still has a cost on house-banked bets. Use the verifier; do not treat a fair draw as a reason to raise the stake.`,
     },
   ],
   faqs: [
@@ -195,7 +193,6 @@ A physical shuffle is a different randomness problem; see [how to shuffle cards]
     "hmac-sha256-provably-fair",
     "provably-fair-calculator",
     "server-seed-client-seed",
-    "how-to-shuffle-cards",
   ],
   updated: "2026-10-21",
 };

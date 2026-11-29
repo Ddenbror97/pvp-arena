@@ -201,13 +201,7 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
     { label: "Circle — USDC overview", url: "https://www.circle.com/usdc" },
     { label: "NCPG — Responsible gambling resources", url: "https://www.ncpgambling.org/" },
   ],
-  related: [
-    "pvp-gambling",
-    "csgo-case-battle-sites",
-    "esports-betting",
-    "cs2-betting",
-    "best-csgo-gambling-sites",
-  ],
+  related: ["pvp-gambling", "csgo-case-battle-sites", "best-csgo-gambling-sites"],
   updated: "2026-09-25",
   cta: {
     title: "Flip with exact stakes",

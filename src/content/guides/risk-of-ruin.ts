@@ -39,7 +39,7 @@ Three inputs drive the answer.
 
 A fourth input, the **goal**, turns the question into a race: will you hit the target before you hit zero? Without a goal, the question becomes whether you ever go broke over an unlimited number of bets.
 
-This page covers the mathematics. To size a real session budget with your own numbers, use the [bankroll calculator](/guides/bankroll-calculator). For blackjack-specific ruin figures from simulations, the [blackjack simulator](/guides/blackjack-simulator) guide keeps those.
+This page covers the mathematics. To size a real session budget with your own numbers, use the [bankroll calculator](/guides/bankroll-calculator).
 
 MIT derives gambler’s ruin with fixed steps and absorbing bankroll boundaries. Changing the stake size or stopping rule changes the calculation.`,
     },
@@ -145,9 +145,7 @@ This is not a recommendation. It is a statement about a narrow problem: one fixe
 
 ### Progressions and ruin
 
-Doubling systems such as the [Martingale strategy](/guides/martingale-strategy) look like they lower risk because most sessions end with a small win. What they actually do is concentrate risk into rare, large losses that reach ruin quickly. A constant stake, covered in [flat betting](/guides/flat-betting), makes the risk easier to see and to budget.
-
-The story of [Archie Karas](/guides/archie-karas), who reportedly ran a small stake into a fortune and then lost it, is often retold as a risk-of-ruin lesson: at a negative edge, a bankroll that keeps playing keeps being exposed.`,
+Doubling systems such as the [Martingale strategy](/guides/martingale-strategy) look like they lower risk because most sessions end with a small win. What they actually do is concentrate risk into rare, large losses that reach ruin quickly. A constant stake, covered in [flat betting](/guides/flat-betting), makes the risk easier to see and to budget.`,
     },
     {
       id: "pvpspinarena",

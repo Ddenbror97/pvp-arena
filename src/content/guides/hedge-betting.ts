@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "hedge-betting",
-  cluster: "Sports betting",
+  cluster: "Games & odds",
   keyword: "hedge betting",
   secondary: ["hedge calculator", "lock a profit", "hedge a parlay"],
   title: "Hedge Betting: When to Hedge and a Free Hedge Calculator",
@@ -23,7 +23,7 @@ export const guide: Guide = {
     {
       id: "what-a-hedge-is",
       title: "What hedge betting is",
-      body: "Hedge betting means you already have a bet, and you place another bet that wins when the first one loses. The point is the pair. You are not picking a new side from a blank page. You are choosing a net number across two tickets. If the original wins, you collect its profit and lose the hedge stake. If the hedge wins, you collect the hedge profit and lose the original stake. The calculator asks what hedge stake makes those two nets match.\n\nThe original price does not improve because you hedged. You accepted it earlier. The hedge is filled at today's price, which can be worse than the price you would have wanted. [Implied probability](/guides/implied-probability) is how to read that new price as a percentage before you decide the certainty is worth it. A hedge is not a void and not a push. Both bets can still lose if you hedge the wrong market, such as a different spread from the one on the ticket.\n\n[Sports betting guides](/guides/topics/sports-betting) separate this from products that only look similar. A [parlay](/guides/parlay-betting-explained) is one stake that needs several legs. Hedging the last leg is a second stake. [Cash out](/guides/cash-out-betting) is the book buying your ticket back at a number it chooses. You can compare that offer with the hedge stake. They are not the same button.",
+      body: "Hedge betting means you already have a bet, and you place another bet that wins when the first one loses. The point is the pair. You are not picking a new side from a blank page. You are choosing a net number across two tickets. If the original wins, you collect its profit and lose the hedge stake. If the hedge wins, you collect the hedge profit and lose the original stake. The calculator asks what hedge stake makes those two nets match.\n\nThe original price does not improve because you hedged. You accepted it earlier. The hedge is filled at today's price, which can be worse than the price you would have wanted. [Implied probability](/guides/implied-probability) is how to read that new price as a percentage before you decide the certainty is worth it. A hedge is not a void and not a push. Both bets can still lose if you hedge the wrong market, such as a different spread from the one on the ticket.\n\nA parlay is one stake that needs several legs. Hedging the last leg is a second stake. Cash out is the book buying your ticket back at a number it chooses. You can compare that offer with the hedge stake. They are not the same button.",
     },
     {
       id: "calculator",
@@ -38,7 +38,7 @@ export const guide: Guide = {
     {
       id: "parlays-and-futures",
       title: "Parlays, futures, and the last leg",
-      body: 'A parlay hedge is usually the last leg. You have two legs already won, and one game left, and the parlay will pay a known profit if that game hits. Plug that profit in as P and the original parlay stake as S0. Then price the opposite side of the remaining game, not a different spread and not a player prop that can win while your leg loses. If you hedge before the last leg, you can win the hedge and still lose the parlay to an earlier game, or win the parlay and lose a hedge you did not need. That is two risks, not a lock.\n\nA futures hedge has the same equation and a harsher scale. A small longshot stake can require a large hedge once the team is close, because P is large and the opponent\'s price is short. A long-priced [moneyline](/guides/moneyline-betting-explained) is the same shape of ticket when the market is a single game rather than a title. Bring the equation to it. Do not hedge a futures price with a regular-season side that does not settle the title. The markets have to be opposites of the same outcome, or the "lock" has a hole where both lose.\n\nPartial hedges are allowed by the arithmetic. Stake half of S and you keep more upside and more downside. The table will not show one number. It will show two nets, and you pick the pair you can stand. There is no correct fraction. There is only a pair of nets you computed before the game, instead of during it.',
+      body: 'A parlay hedge is usually the last leg. You have two legs already won, and one game left, and the parlay will pay a known profit if that game hits. Plug that profit in as P and the original parlay stake as S0. Then price the opposite side of the remaining game, not a different spread and not a player prop that can win while your leg loses. If you hedge before the last leg, you can win the hedge and still lose the parlay to an earlier game, or win the parlay and lose a hedge you did not need. That is two risks, not a lock.\n\nA futures hedge has the same equation and a harsher scale. A small longshot stake can require a large hedge once the team is close, because P is large and the opponent\'s price is short. A long-priced moneyline is the same shape of ticket when the market is a single game rather than a title. Bring the equation to it. Do not hedge a futures price with a regular-season side that does not settle the title. The markets have to be opposites of the same outcome, or the "lock" has a hole where both lose.\n\nPartial hedges are allowed by the arithmetic. Stake half of S and you keep more upside and more downside. The table will not show one number. It will show two nets, and you pick the pair you can stand. There is no correct fraction. There is only a pair of nets you computed before the game, instead of during it.',
     },
     {
       id: "when-it-costs",
@@ -88,12 +88,7 @@ export const guide: Guide = {
       url: "https://www.ncpgambling.org/help-treatment/",
     },
   ],
-  related: [
-    "cash-out-betting",
-    "parlay-betting-explained",
-    "implied-probability",
-    "moneyline-betting-explained",
-  ],
+  related: ["implied-probability", "arbitrage-betting", "bet-tracker"],
   widget: "hedge",
   updated: "2026-11-26",
 };

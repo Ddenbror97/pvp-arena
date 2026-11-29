@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "monty-hall-problem",
-  cluster: "Casino knowledge",
+  cluster: "Games & odds",
   keyword: "monty hall problem",
   secondary: [
     "monty hall paradox",
@@ -142,7 +142,7 @@ Related puzzles make the same point. Bertrand's box paradox (1889) and the three
 - **Your first choice does not become luckier because you made it.** Many players feel attached to their original door, number or seat. The probability attached to your choice was fixed when you made it.
 - **Updating is a skill.** Poker is built on it: every bet an opponent makes is a host opening a door. See [how to win at poker](/guides/how-to-win-at-poker) for how that plays out over a session.
 
-For more puzzles where intuition and arithmetic disagree, the [St Petersburg paradox](/guides/st-petersburg-paradox) and the rest of the [casino knowledge topic](/guides/topics/casino-knowledge) are good next reads.`,
+For more puzzles where intuition and arithmetic disagree, the [St Petersburg paradox](/guides/st-petersburg-paradox) and the rest of the [odds and probability topic](/guides/topics/games-and-odds) are good next reads.`,
     },
     {
       id: "pvpspinarena",

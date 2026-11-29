@@ -44,9 +44,7 @@ Opt-in versus auto-opt-in matters. Some cashiers attach a match unless you untic
 
 A bonus code from a stream is still a contract with the casino, not with the streamer. The streamer is paid. The T&Cs on the site win.
 
-If you cannot find T&Cs in two clicks, you do not have a bonus. You have a banner. Banners are cheap. Playthrough is not. Wait until the rules are on a static page you can screenshot. If support will only paste terms in chat, those terms can change. Ask for a public page.
-
-Sportsbook credit that is not withdrawable cash is covered in [bonus bets explained](/guides/bonus-bets-explained).`,
+If you cannot find T&Cs in two clicks, you do not have a bonus. You have a banner. Banners are cheap. Playthrough is not. Wait until the rules are on a static page you can screenshot. If support will only paste terms in chat, those terms can change. Ask for a public page.`,
     },
     {
       id: "wagering",
@@ -163,7 +161,7 @@ If a promo is already chasing you more than you are using it, open [how to stop 
 
 If you keep a bonus you will not finish, it will nag you. Decline or forfeit. An unfinished multiple sitting in a cashier is a cue. Removing the cue is part of reading bonuses well, not a failure to “get value.” Value that costs sleep is not value.
 
-The headline chip has a few common shapes. A [deposit match bonus](/guides/deposit-match-bonus) rides the first cashier. A [reload bonus](/guides/reload-bonus-casino) shows up later. A [casino referral bonus](/guides/casino-referral-bonus) pays you for sending someone else. [Casino comps](/guides/casino-comps) are rooms and free play priced off expected loss.`,
+The headline chip has a few common shapes. A [deposit match bonus](/guides/deposit-match-bonus) rides the first cashier. A [reload bonus](/guides/reload-bonus-casino) shows up later. A [casino referral bonus](/guides/casino-referral-bonus) pays you for sending someone else. Casino comps are rooms and free play priced off expected loss.`,
     },
   ],
   faqs: [

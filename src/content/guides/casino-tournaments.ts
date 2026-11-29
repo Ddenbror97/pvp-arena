@@ -83,11 +83,9 @@ If the tournament slot’s info panel hides RTP, treat the scoring build as unkn
     {
       id: "tables",
       title: "Table-game tournaments",
-      body: `Blackjack and roulette tournaments add opponent-aware decisions: when to take a risk to climb a pay jump. That is interesting. It is not [blackjack basic strategy](/guides/blackjack-basic-strategy) for cash EV. The optimal cash play and the optimal tournament play diverge when you need to pass the chip count on your left.
+      body: `Blackjack and roulette tournaments add opponent-aware decisions: when to take a risk to climb a pay jump. That is interesting. It is not blackjack basic strategy for cash EV. The optimal cash play and the optimal tournament play diverge when you need to pass the chip count on your left.
 
 Live-dealer tournaments add stream delay and seat limits. Crypto versions may run on RNG tables. Either way, the fee is still taken at entry.
-
-Do not confuse this with a [casino hold'em](/guides/casino-hold-em) cash game against a posted paytable. Different product.
 
 Rebuy periods turn a single buy-in into a stack auction. Decide a rebuy cap in dollars, not in “until I have a stack I like.” Stacks you like are unbounded.
 
@@ -150,9 +148,7 @@ Late night races stack badly with sleep loss. If the only time you can play is 1
 
 If races have become the thing you cannot skip, use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). More product pages live in our [Foundations guides](/guides/topics/foundations). Help: [responsible gambling](/responsible-gambling).
 
-If you are staring at a late-reg button after two re-entries, the event is no longer the $11 story you priced. Close it. A leaderboard will run again tomorrow. Your weekly number will not refill because a race looked close. Close is a score, not a coupon.
-
-Blackjack has its own clock and chip stack. [Blackjack tournaments](/guides/blackjack-tournaments) pay the leaderboard, not the correct basic-strategy decision.`,
+If you are staring at a late-reg button after two re-entries, the event is no longer the $11 story you priced. Close it. A leaderboard will run again tomorrow. Your weekly number will not refill because a race looked close. Close is a score, not a coupon.`,
     },
   ],
   faqs: [

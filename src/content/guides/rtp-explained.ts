@@ -110,9 +110,7 @@ Sample size does not create an edge. Playing longer does not “unlock” the 96
 
 Purple: 16/33 × 2 = 0.9697, so RTP = 96.97% before the 5% win fee. Green: 1/33 × 14 = 0.4242. The hit rates differ, and Green costs much more. You can count the 33 slots on the live [Roulette](/roulette) wheel and repeat the multiplication yourself.
 
-On a 5% fee PvP [Coinflip](/coinflip) or [Jackpot](/), players fund the pot and the site does not take the other side, so RTP between players is 95%. Individual players still finish up or down; the group as a whole is charged that keep-rate.
-
-A scratch ticket prints its return on the back. [Scratch off odds](/guides/scratch-off-odds) is that label, not a slot RTP.`,
+On a 5% fee PvP [Coinflip](/coinflip) or [Jackpot](/), players fund the pot and the site does not take the other side, so RTP between players is 95%. Individual players still finish up or down; the group as a whole is charged that keep-rate.`,
     },
     {
       id: "pvp-and-slots",
@@ -135,9 +133,7 @@ Your chance equals your share of the pot. With a 5% fee, expected return is 95% 
 
 ### 18+ and cost
 
-None of these figures is a reason to play more. They are a reason to know the price. If the entertainment is not worth the expected cost, do not buy it. PVPspinArena is 18+ only.
-
-A series is not one RTP. [Big Bass Bonanza](/guides/big-bass-bonanza), [Big Bass Amazon Xtreme](/guides/big-bass-amazon-xtreme) and [Big Bass Splash](/guides/big-bass-splash) stay on separate glasses. The [buffalo cabinet name](/guides/buffalo-slot-machine), [Moon Princess powers](/guides/moon-princess-slot) and [Queen of the Nile](/guides/queen-of-the-nile-slot) do the same.`,
+None of these figures is a reason to play more. They are a reason to know the price. If the entertainment is not worth the expected cost, do not buy it. PVPspinArena is 18+ only.`,
     },
     {
       id: "use-rtp",
@@ -201,7 +197,6 @@ If you want the dollar formula for one bet, continue with expected value. If you
     "odds-converter",
     "best-payout-online-casinos",
     "law-of-large-numbers-gambling",
-    "big-bass-bonanza",
   ],
   updated: "2026-09-26",
 };

@@ -199,8 +199,6 @@ Bitcoin prices fees in sat/vB, not gas; that schedule is [bitcoin fees](/guides/
     "usdc-casino",
     "crypto-bridge",
     "bitcoin-casino",
-    "solana-casino",
-    "litecoin-casino",
     "metamask-swap-fees",
     "how-to-send-crypto",
     "blockchain-confirmations",

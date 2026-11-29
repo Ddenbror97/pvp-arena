@@ -111,7 +111,6 @@ export const guide: Guide = {
     "kahnawake-gaming-license",
     "crypto-casino-australia",
     "is-crypto-gambling-legal",
-    "how-to-start-an-online-casino",
     "aml-gambling",
   ],
   updated: "2026-11-26",

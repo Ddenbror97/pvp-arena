@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 ### Sportsbook H2H
 
-You pick a side in a match. The book posts odds. If you win, the book pays you. If you lose, the book keeps the stake. The long-run cost is built into the price. [Moneyline betting explained](/guides/moneyline-betting-explained) covers one common H2H quote style. [Implied probability](/guides/implied-probability) converts those quotes into percentages.
+You pick a side in a match. The book posts odds. If you win, the book pays you. If you lose, the book keeps the stake. The long-run cost is built into the price. Moneyline betting explained covers one common H2H quote style. [Implied probability](/guides/implied-probability) converts those quotes into percentages.
 
 ### PvP duel H2H
 
@@ -45,7 +45,7 @@ A clearer head to head betting label does not fix a compulsive loop. Only a hard
       title: "How sportsbook head-to-head prices work",
       body: `A head-to-head sports market ignores most other outcomes and asks who finishes ahead under the market’s rules. Moneylines, match winners, and some map winners in esports are H2H styles. The book’s margin sits inside the odds. Two sides that should sum to 100% in a fair world will sum to more than 100% after the juice.
 
-[Odds converter](/guides/odds-converter) helps move between American, decimal, and fractional formats. [Esports odds explained](/guides/esports-odds-explained) is useful if the match is a game, not a stadium sport.
+[Odds converter](/guides/odds-converter) helps move between American, decimal, and fractional formats. Esports odds explained is useful if the match is a game, not a stadium sport.
 
 You are not playing the other bettor directly in a standard book market. You are playing the book’s price. That is still head-to-head in outcome space. It is not peer funding.`,
     },
@@ -128,6 +128,6 @@ Deposits use USDC or ETH on Base after you verify a wallet. The flow is on [how 
       url: "https://www.begambleaware.org/understanding-gambling",
     },
   ],
-  related: ["moneyline-betting-explained", "coin-flip-odds", "pvp-gambling", "implied-probability"],
+  related: ["coin-flip-odds", "pvp-gambling", "implied-probability"],
   updated: "2026-11-26",
 };

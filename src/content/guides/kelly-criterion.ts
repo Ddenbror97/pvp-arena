@@ -153,9 +153,7 @@ It can:
 
 If you take one number from this page, take f* ≈ −3.03% on Purple. That is the formula telling you the growth-optimal stake is empty. Treat any stake you do place as the price of a night out, sized from a budget, not from a growth criterion that does not apply.
 
-A last arithmetic check you can do in the lobby: write p, write b, write 2p − 1 for a 2x colour. If the sign is minus, Kelly is finished and the rest of the night is entertainment accounting. If you cannot write p, you do not have a Kelly problem — you have a pricing problem, and you should not be sizing a growth bet at all.
-
-The person who brought Kelly from the lab to the blackjack table is [Edward Thorp](/guides/edward-thorp).`,
+A last arithmetic check you can do in the lobby: write p, write b, write 2p − 1 for a 2x colour. If the sign is minus, Kelly is finished and the rest of the night is entertainment accounting. If you cannot write p, you do not have a Kelly problem — you have a pricing problem, and you should not be sizing a growth bet at all.`,
     },
   ],
   faqs: [
@@ -195,13 +193,6 @@ The person who brought Kelly from the lab to the blackjack table is [Edward Thor
       url: "https://wizardofodds.com/gambling/betting-systems/",
     },
   ],
-  related: [
-    "crypto-jackpot",
-    "blackjack-basic-strategy",
-    "card-counting",
-    "gamblers-fallacy",
-    "martingale-strategy",
-    "edward-thorp",
-  ],
+  related: ["crypto-jackpot", "gamblers-fallacy", "martingale-strategy"],
   updated: "2026-09-26",
 };

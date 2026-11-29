@@ -95,9 +95,7 @@ A table that folds too much pays steals. A table that calls too much pays value 
 
 Pot odds still decide calls. A fee already taken does not change the chips in the pot you see. It changed the pot before the decision. Use the current pot, the current bet, and your chance of winning. Do not add a ghost rake on top of a pot that was already raked. Double-counting the cap makes you fold calls you should make.
 
-[Crypto poker](/guides/crypto-poker) is relevant when the cashier is a coin and the table is still a cash game. The strategy does not care that the buy-in arrived as USDC. The cashier cares. Know the unit your rent is denominated in. A chip graph and a dollar graph can diverge when the coin moves.
-
-Strategy notes are not a biography. [The televised cash-game name](/guides/tom-dwan) is the public high-stakes figure, and the challenge settlement is not printed.`,
+[Crypto poker](/guides/crypto-poker) is relevant when the cashier is a coin and the table is still a cash game. The strategy does not care that the buy-in arrived as USDC. The cashier cares. Know the unit your rent is denominated in. A chip graph and a dollar graph can diverge when the coin moves.`,
     },
     {
       id: "standup",
@@ -172,7 +170,6 @@ If the fee card is missing, ask or leave. A table that will not show its price i
     "poker-staking",
     "texas-holdem-strategy",
     "straddle-poker",
-    "tom-dwan",
   ],
   updated: "2026-11-26",
 };

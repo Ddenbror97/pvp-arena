@@ -7,7 +7,12 @@ import { FPS_PLAN_REUSE } from "@/content/guides/fps-topics";
 import { pruneGuideAssets } from "../scripts/emit-guide-assets";
 import removals from "../docs/seo/review-removals-2026-11-15.json";
 import removals2 from "../docs/seo/review-removals-2026-11-18.json";
-import { GONE_GUIDES, MOVED_GUIDES, retiredGuideResponse } from "@/lib/guides/retired";
+import removals3 from "../docs/seo/relevance-removals-2026-11-29.json";
+import { GONE_GUIDES, GONE_TOPICS, MOVED_GUIDES, retiredGuideResponse } from "@/lib/guides/retired";
+import { publishedTopics } from "@/lib/guides/catalog";
+
+/** Removed since by the relevance pass (2026-11-29): no longer expected to be published. */
+const later = new Set<string>(removals3.removed);
 
 describe("retired review articles", () => {
   it("removes the agreed reviews without removing the retained selection or leaving references", () => {
@@ -20,7 +25,8 @@ describe("retired review articles", () => {
       expect(references, slug).not.toContain(slug);
     }
     for (const slug of removals.retained)
-      if (!removals2.removed.includes(slug)) expect(published.has(slug), slug).toBe(true);
+      if (!removals2.removed.includes(slug) && !later.has(slug))
+        expect(published.has(slug), slug).toBe(true);
     for (const groups of Object.values(CLUSTER_GROUPS))
       for (const group of groups) expect(group.slugs.length, group.name).toBeGreaterThan(0);
   });
@@ -50,7 +56,8 @@ describe("retired review articles", () => {
       expect(references, slug).not.toContain(`"${slug}"`);
       expect(references, slug).not.toContain(`/guides/${slug})`);
     }
-    for (const slug of removals2.retained) expect(published.has(slug), slug).toBe(true);
+    for (const slug of removals2.retained)
+      if (!later.has(slug)) expect(published.has(slug), slug).toBe(true);
     for (const [from, to] of Object.entries(MOVED_GUIDES)) {
       expect(published.has(from), from).toBe(false);
       expect(published.has(to), `${from} -> ${to}`).toBe(true);
@@ -67,5 +74,67 @@ describe("retired review articles", () => {
     expect(
       retiredGuideResponse(new URL("https://pvpspinarena.com/guides/topics/poker")),
     ).toBeNull();
+  });
+
+  it("removes the guides about products the site does not offer, with every link to them", () => {
+    expect(removals3.removed).toHaveLength(461);
+    expect(GUIDES).toHaveLength(removals3.guidesAfter);
+    const published = new Set(GUIDES.map((guide) => guide.slug));
+    // Every place a guide names another: related lists, topic groups, the FPS plan, and links
+    // in the text (a section id may share a removed guide's name; that is not a reference).
+    const named = new Set<string>([
+      ...GUIDES.flatMap((guide) => guide.related),
+      ...Object.values(CLUSTER_GROUPS).flatMap((groups) => groups.flatMap((g) => g.slugs)),
+    ]);
+    const plan = JSON.stringify(FPS_PLAN_REUSE);
+    const linked = new Set<string>();
+    for (const m of JSON.stringify(GUIDES).matchAll(/\/guides\/([a-z0-9-]+)[)#]/g))
+      linked.add(m[1]!);
+    for (const slug of removals3.removed) {
+      expect(published.has(slug), slug).toBe(false);
+      expect(named.has(slug), `${slug} is still in a related list or a topic group`).toBe(false);
+      expect(linked.has(slug), `${slug} is still linked from a guide's text`).toBe(false);
+      expect(plan.includes(`"${slug}"`), `${slug} is still in the FPS plan`).toBe(false);
+      const res = retiredGuideResponse(new URL(`https://pvpspinarena.com/guides/${slug}`))!;
+      expect(res.status, slug).toBe(410);
+    }
+    // A move whose destination was removed answers 410 itself, not a redirect to a 410.
+    for (const from of [
+      "offshore-sportsbook",
+      "bubble-craps",
+      "four-card-keno",
+      "beginners-luck",
+    ]) {
+      expect(from in MOVED_GUIDES, from).toBe(false);
+      expect(
+        retiredGuideResponse(new URL(`https://pvpspinarena.com/guides/${from}`))!.status,
+        from,
+      ).toBe(410);
+    }
+    for (const to of Object.values(MOVED_GUIDES)) expect(published.has(to), to).toBe(true);
+    // The pages moved to another topic are still published, and no group is left empty.
+    for (const slugs of Object.values(removals3.reclustered))
+      for (const slug of slugs) expect(published.has(slug), slug).toBe(true);
+    for (const groups of Object.values(CLUSTER_GROUPS))
+      for (const group of groups) expect(group.slugs.length, group.name).toBeGreaterThan(0);
+  });
+
+  it("answers the emptied topic pages with 410 and links to none of them", () => {
+    const topics = new Set(publishedTopics().map((t) => t.slug));
+    const text = JSON.stringify(GUIDES);
+    for (const slug of removals3.topicsRemoved) {
+      expect(GONE_TOPICS.has(slug)).toBe(true);
+      expect(topics.has(slug), slug).toBe(false);
+      expect(text.includes(`/guides/topics/${slug})`), `${slug} topic is still linked`).toBe(false);
+      expect(
+        retiredGuideResponse(new URL(`https://pvpspinarena.com/guides/topics/${slug}`))!.status,
+        slug,
+      ).toBe(410);
+    }
+    for (const t of topics)
+      expect(
+        retiredGuideResponse(new URL(`https://pvpspinarena.com/guides/topics/${t}`)),
+        t,
+      ).toBeNull();
   });
 });

@@ -38,7 +38,7 @@ export const guide: Guide = {
     {
       id: "sports",
       title: "Sports betting after the 2022 vote",
-      body: "In November 2022 California voters rejected Proposition 26 and Proposition 27. Those measures were different plans for sports betting, one more tribal and retail, one more commercial and online. Both failed. A failed ballot measure is not a secret yes, and it is not a permanent ban that no later Legislature or ballot could touch. It is the last clear statewide answer, and you should check whether anything newer has actually been enacted before you believe a promo.\n\n[Where is sports betting legal](/guides/sports-betting-legal-states) is the national map of how states chose after 2018. California did not come out of 2022 with a licensed statewide sportsbook. A book licensed in another state does not cover a couch in San Diego. Daily fantasy and event-contract apps sometimes claim a different statute. Read the product in front of you. Do not borrow a yes from a category you have not checked.\n\nAge sits beside legality. [Gambling age by state](/guides/gambling-age-us) explains why 18 and 21 both show up. California casino and card-room patrons are generally 21. The lottery has allowed younger adults for tickets. Confirm the product. A site that skips the question is not doing you a favor.\n\nWorked example 2. A national ad during a football game shows a sportsbook and a fine-print list of states. California is absent from the list, or it appears only in a “coming soon” line. Coming soon is not licensed. Wait for an operator named on an official California list, if that list ever exists.",
+      body: "In November 2022 California voters rejected Proposition 26 and Proposition 27. Those measures were different plans for sports betting, one more tribal and retail, one more commercial and online. Both failed. A failed ballot measure is not a secret yes, and it is not a permanent ban that no later Legislature or ballot could touch. It is the last clear statewide answer, and you should check whether anything newer has actually been enacted before you believe a promo.\n\nWhere is sports betting legal is the national map of how states chose after 2018. California did not come out of 2022 with a licensed statewide sportsbook. A book licensed in another state does not cover a couch in San Diego. Daily fantasy and event-contract apps sometimes claim a different statute. Read the product in front of you. Do not borrow a yes from a category you have not checked.\n\nAge sits beside legality. [Gambling age by state](/guides/gambling-age-us) explains why 18 and 21 both show up. California casino and card-room patrons are generally 21. The lottery has allowed younger adults for tickets. Confirm the product. A site that skips the question is not doing you a favor.\n\nWorked example 2. A national ad during a football game shows a sportsbook and a fine-print list of states. California is absent from the list, or it appears only in a “coming soon” line. Coming soon is not licensed. Wait for an operator named on an official California list, if that list ever exists.",
     },
     {
       id: "online",
@@ -48,7 +48,7 @@ export const guide: Guide = {
     {
       id: "sweeps",
       title: "Sweepstakes need a separate legal check",
-      body: "Promotional sweepstakes sites are common in states that do not license cash online casinos. They usually sell an entertainment coin and distribute a second coin under sweepstakes rules. California has its own enforcement history and its own political fights about that model.\n\nUse [California sweepstakes casino rules](/guides/sweepstakes-casinos-legal-california) for that check. That page refuses a flat yes or no on purpose. Use [sweepstakes casino legal states](/guides/sweepstakes-casino-legal-states) only as national orientation. Neither page is a substitute for the Attorney General’s current materials or the operator’s current official rules.\n\nDo not treat a successful card charge as a legal finding. Do not treat a blocked state list that omits California as a finding either, if you have not read why the operator drew the list. The structure can be lawful promotion, unlicensed gambling, or something a new statute just changed. You have to look it up for the month you are playing.\n\nSocial games with no redeemable prize are yet another category. They can still be a bad habit. They do not prove that a redeemable site is licensed.",
+      body: "Promotional sweepstakes sites are common in states that do not license cash online casinos. They usually sell an entertainment coin and distribute a second coin under sweepstakes rules. California has its own enforcement history and its own political fights about that model.\n\nThat page refuses a flat yes or no on purpose. Neither page is a substitute for the Attorney General’s current materials or the operator’s current official rules.\n\nDo not treat a successful card charge as a legal finding. Do not treat a blocked state list that omits California as a finding either, if you have not read why the operator drew the list. The structure can be lawful promotion, unlicensed gambling, or something a new statute just changed. You have to look it up for the month you are playing.\n\nSocial games with no redeemable prize are yet another category. They can still be a bad habit. They do not prove that a redeemable site is licensed.",
     },
     {
       id: "check",
@@ -105,13 +105,6 @@ export const guide: Guide = {
       url: "https://www.ncpgambling.org/",
     },
   ],
-  related: [
-    "is-online-casino-legal",
-    "sports-betting-legal-states",
-    "sweepstakes-casino-legal-states",
-    "sweepstakes-casinos-legal-california",
-    "gambling-age-us",
-    "gambling-legal-hawaii",
-  ],
+  related: ["is-online-casino-legal", "gambling-age-us", "gambling-legal-hawaii"],
   updated: "2026-11-26",
 };

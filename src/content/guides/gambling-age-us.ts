@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "split",
       title: "Why the US uses two ages",
-      body: "Gambling age by state grew out of separate industries. Lotteries were sold as a state revenue product and often aligned with 18. Commercial casinos, especially after alcohol and “resort” licensing, often aligned with 21. Sports betting, legalised state by state after 2018, frequently copied the 21 casino line. Tribal nations set their own rules on their lands, sometimes matching the surrounding state, sometimes not.\n\nThat history is why a person can be old enough to buy a scratch-off and not old enough to sit a sportsbook. Check the age for the specific product and jurisdiction before opening an account. Tables go stale when a legislature moves a product from 18 to 21, or when a compact changes. Treat every specific number you see on a blog as a hint to check the regulator, not as the law.\n\nThis [Foundations](/guides/topics/foundations) guide is for adults who need the shape of the rule. It is not legal advice. If you are under 18, stop. If you are 18–20, do not assume “gambling” is one door.\n\nFor sports-specific age questions see [how old to sports bet](/guides/how-old-to-sports-bet). For which states offer legal books, [sports betting legal states](/guides/sports-betting-legal-states) is a related map — also not a live API.\n\nFederal law still touches pieces of the stack — banking, advertising, tribal sovereignty, interstate issues — but it does not hand you a single birthday that unlocks every product. Anyone who says “the US gambling age is 21” is flattening lottery, tribes, and state experiments into one slogan. Anyone who says “it is 18 everywhere” is doing the same in the other direction.",
+      body: "Gambling age by state grew out of separate industries. Lotteries were sold as a state revenue product and often aligned with 18. Commercial casinos, especially after alcohol and “resort” licensing, often aligned with 21. Sports betting, legalised state by state after 2018, frequently copied the 21 casino line. Tribal nations set their own rules on their lands, sometimes matching the surrounding state, sometimes not.\n\nThat history is why a person can be old enough to buy a scratch-off and not old enough to sit a sportsbook. Check the age for the specific product and jurisdiction before opening an account. Tables go stale when a legislature moves a product from 18 to 21, or when a compact changes. Treat every specific number you see on a blog as a hint to check the regulator, not as the law.\n\nThis [Foundations](/guides/topics/foundations) guide is for adults who need the shape of the rule. It is not legal advice. If you are under 18, stop. If you are 18–20, do not assume “gambling” is one door.\n\nFederal law still touches pieces of the stack — banking, advertising, tribal sovereignty, interstate issues — but it does not hand you a single birthday that unlocks every product. Anyone who says “the US gambling age is 21” is flattening lottery, tribes, and state experiments into one slogan. Anyone who says “it is 18 everywhere” is doing the same in the other direction.",
     },
     {
       id: "products",
@@ -37,7 +37,7 @@ export const guide: Guide = {
     {
       id: "online-crypto",
       title: "Online, offshore and crypto do not reset your age",
-      body: "A site that accepts a card or a wallet is not a court. [Online casino real money](/guides/online-casino-real-money) play is still subject to the law where you are.\n\nCrypto rails make it easier to ignore a geofence. They do not create a legal exception. A [crypto casino](/guides/what-is-a-crypto-casino) that never asks your age is a risk signal, not a permission slip.\n\nPVPspinArena is for people who meet 18 and any higher local minimum. If you are not sure, do not deposit. Read [terms](/terms) and [how it works](/how-it-works).\n\nParents: a teen with a borrowed wallet is not a “free casino game” problem only. It is an age and money problem. [Free casino games](/guides/free-casino-games) are still adult products.\n\nKYC after a win is how licensed operators catch borrowed IDs. Crypto operators that never KYC can miss that — which is a reason they are risky, not a reason they are “better for 19-year-olds.” An operator omitting an age check does not change the minimum legal age.\n\nIf you are 18–20 and a site lets you in, that is not a legal memo you can show a court. It is a site taking your deposit.\n\nAge rules on tribal floors follow the compact and the nation, not one federal birthday. [Tribal Class III compacts](/guides/native-american-casinos) name the 1988 act and stop before a section number.",
+      body: "A site that accepts a card or a wallet is not a court. [Online casino real money](/guides/online-casino-real-money) play is still subject to the law where you are.\n\nCrypto rails make it easier to ignore a geofence. They do not create a legal exception. A [crypto casino](/guides/what-is-a-crypto-casino) that never asks your age is a risk signal, not a permission slip.\n\nPVPspinArena is for people who meet 18 and any higher local minimum. If you are not sure, do not deposit. Read [terms](/terms) and [how it works](/how-it-works).\n\nParents: a teen with a borrowed wallet is not a “free casino game” problem only. It is an age and money problem. [Free casino games](/guides/free-casino-games) are still adult products.\n\nKYC after a win is how licensed operators catch borrowed IDs. Crypto operators that never KYC can miss that — which is a reason they are risky, not a reason they are “better for 19-year-olds.” An operator omitting an age check does not change the minimum legal age.\n\nIf you are 18–20 and a site lets you in, that is not a legal memo you can show a court. It is a site taking your deposit.",
     },
     {
       id: "not-database",
@@ -98,13 +98,10 @@ export const guide: Guide = {
   related: [
     "online-gambling",
     "what-is-a-crypto-casino",
-    "how-old-to-sports-bet",
-    "sports-betting-legal-states",
     "gambling-budget",
     "online-casino-real-money",
     "underage-gambling-risks",
     "is-online-casino-legal",
-    "native-american-casinos",
   ],
   updated: "2026-11-26",
 };

@@ -147,7 +147,7 @@ Online versions reproduce the layout and racetrack, and many apply la partage au
 3. **Size bets to the spin rate.** A live table might deal a few dozen spins an hour; an automated or online wheel can do far more. At $10 on red with la partage, each spin costs about $0.135 in expectation, so 50 spins is about $6.75 and 200 spins about $27.
 4. **Treat call bets as entertainment.** Voisins with 9 chips of $5 is $45 a spin at 2.70%, about $1.22 expected cost per spin.
 
-Progression systems do not change the edge; the [Martingale strategy](/guides/martingale-strategy) guide walks through why. Live studio variants that add random multipliers, such as [Lightning Roulette](/guides/lightning-roulette), change the payout structure and the RTP, so compare them on their own numbers. The [casino games hub](/guides/topics/casino-games) collects the other table games in this series.`,
+Progression systems do not change the edge; the [Martingale strategy](/guides/martingale-strategy) guide walks through why. Live studio variants that add random multipliers, such as Lightning Roulette, change the payout structure and the RTP, so compare them on their own numbers. The [casino games hub](/guides/topics/casino-games) collects the other table games in this series.`,
     },
     {
       id: "pvp",
@@ -156,9 +156,7 @@ Progression systems do not change the edge; the [Martingale strategy](/guides/ma
 
 PVPspinArena [Roulette](/roulette) is a different wheel with the edge built into the payout rather than a zero pocket. It has 33 slots: 16 Purple and 16 Silver pay 2x, and 1 Green pays 14x. Purple and Silver return 32/33 and Green returns 14/33 before the 5% win fee. That is higher than a French even-money bet at 1.35%, Purple and Silver are the same price, and Green costs more. Results come from committed seeds, and you can check any settled spin on the [fairness](/fairness) page.
 
-Gambling is 18+ (or the local legal age). If you are chasing losses at any wheel, the [responsible gambling](/responsible-gambling) page has tools to set limits or take a break.
-
-In the same cluster, see also [teen patti](/guides/teen-patti), [pai gow tiles](/guides/pai-gow-tiles), and [craps strategy](/guides/craps-strategy).`,
+Gambling is 18+ (or the local legal age). If you are chasing losses at any wheel, the [responsible gambling](/responsible-gambling) page has tools to set limits or take a break.`,
     },
   ],
   faqs: [
@@ -195,16 +193,6 @@ In the same cluster, see also [teen patti](/guides/teen-patti), [pai gow tiles](
       url: "https://www.britannica.com/topic/roulette",
     },
   ],
-  related: [
-    "roulette-odds-chart",
-    "how-to-win-at-roulette",
-    "lightning-roulette",
-    "roulette-colors",
-    "crypto-roulette",
-    "sic-bo-strategy",
-    "teen-patti",
-    "pai-gow-tiles",
-    "craps-strategy",
-  ],
+  related: ["roulette-odds-chart", "how-to-win-at-roulette", "roulette-colors", "crypto-roulette"],
   updated: "2026-09-27",
 };

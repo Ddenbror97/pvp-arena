@@ -144,7 +144,7 @@ As the subsidy shrinks, fees are meant to take over as the main payment for secu
 
 ### A note on other bitcoin-derived chains
 
-Forks such as Bitcoin Cash took a different path, raising the block size so that fees stay very low, with different trade-offs. That approach, and what it means for payments, is covered in [Bitcoin Cash casino](/guides/bitcoin-cash-casino).`,
+Forks such as Bitcoin Cash took a different path, raising the block size so that fees stay very low, with different trade-offs.`,
     },
     {
       id: "exchange",
@@ -208,7 +208,6 @@ Fees are a cost before a single round is played. On a $20 session, a $4 fee is 2
     "crypto-casino-deposit-fees",
     "stuck-crypto-transaction",
     "lightning-network-gambling",
-    "bitcoin-cash-casino",
     "cash-app-bitcoin",
   ],
   updated: "2026-09-27",

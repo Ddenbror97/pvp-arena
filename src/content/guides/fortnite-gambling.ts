@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 This explainer sits with other game-economy risk pages in [CS:GO heritage](/guides/topics/csgo-heritage) because readers arrive from skin-era habits. Adults 18+ only. It is parent- and player-safety oriented, not a how-to for underage wagering.
 
-Fortnite cosmetics are licensed items inside Epic’s ecosystem. They are not CS2 skins you list on a peer book. If your mental model is “cash out the skin,” you are in the wrong franchise. See [esports betting](/guides/esports-betting) for match-betting concepts that sometimes get pasted onto Fortnite brackets.`,
+Fortnite cosmetics are licensed items inside Epic’s ecosystem. They are not CS2 skins you list on a peer book. If your mental model is “cash out the skin,” you are in the wrong franchise.`,
     },
     {
       id: "custom",
@@ -126,12 +126,6 @@ For a cash challenge in which you play the match yourself, use the existing [wag
       url: "https://www.epicgames.com/fortnite/en-US/news/parental-controls",
     },
   ],
-  related: [
-    "esports-betting",
-    "skin-changer-ban-risk",
-    "gambling-age-us",
-    "fake-casino-sites",
-    "fps-for-money-hub",
-  ],
+  related: ["skin-changer-ban-risk", "gambling-age-us", "fake-casino-sites", "fps-for-money-hub"],
   updated: "2026-11-26",
 };

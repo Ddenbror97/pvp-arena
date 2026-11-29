@@ -156,9 +156,7 @@ If you take one default into a session, take position. Open tighter up front, wi
 
 One opponent changes the ranges. [Heads up poker strategy](/guides/heads-up-poker-strategy) is that match, including the rake that can eat a short one.
 
-The combinatorics behind those streets is [poker math](/guides/poker-math).
-
-The book that taught a generation of Hold'em is tied to [Doyle Brunson](/guides/doyle-brunson).`,
+The combinatorics behind those streets is [poker math](/guides/poker-math).`,
     },
   ],
   faqs: [
@@ -209,7 +207,6 @@ The book that taught a generation of Hold'em is tied to [Doyle Brunson](/guides/
     "how-to-win-at-poker",
     "how-to-play-poker",
     "poker-math",
-    "doyle-brunson",
   ],
   updated: "2026-11-26",
 };

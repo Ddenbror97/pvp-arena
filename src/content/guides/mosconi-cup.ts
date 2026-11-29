@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "mosconi-cup",
-  cluster: "Casino knowledge",
+  cluster: "Skill wagers",
   keyword: "mosconi cup",
   secondary: ["mosconi cup pool", "mosconi cup 2025"],
   title: "Mosconi Cup: Team Nineball and the 2026 Event",

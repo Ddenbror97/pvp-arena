@@ -189,7 +189,6 @@ If you want the cap without the pyramid, that is [flat betting](/guides/flat-bet
     "dalembert-strategy",
     "fibonacci-betting-system",
     "kelly-criterion",
-    "blackjack-basic-strategy",
     "flat-betting",
   ],
   updated: "2026-09-26",

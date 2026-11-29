@@ -283,12 +283,6 @@ During your first week on any decentralised label, write nightly notes: where fu
     },
     { label: "Chainlink — Decentralized oracle network overview", url: "https://docs.chain.link/" },
   ],
-  related: [
-    "web3-casino",
-    "proof-of-reserves",
-    "provably-fair-casino",
-    "crypto-casino-license",
-    "polymarket-alternatives",
-  ],
+  related: ["web3-casino", "proof-of-reserves", "provably-fair-casino", "crypto-casino-license"],
   updated: "2026-10-21",
 };

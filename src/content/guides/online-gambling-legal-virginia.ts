@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "legal",
       title: "What is legal online in Virginia",
-      body: "| Product | Legal online in Virginia? | Regulator |\n| --- | --- | --- |\n| Sports betting | Yes, since January 2021 (21+) | Virginia Lottery |\n| Lottery tickets | Yes | Virginia Lottery |\n| Daily fantasy sports | Yes, regulated | State regulation of DFS operators |\n| Online casino (slots, table games) | **No** | Not authorized |\n| Online poker | **No** | Not authorized |\n| Horse racing wagers | Yes, through licensed advance-deposit wagering | Virginia Racing Commission |\n\nSports betting apps must check that you are physically in Virginia when you bet. [Where sports betting is legal](/guides/sports-betting-legal-states) compares Virginia with other states, and [is online casino legal](/guides/is-online-casino-legal) explains the difference between a sportsbook licence and an online casino licence.",
+      body: "| Product | Legal online in Virginia? | Regulator |\n| --- | --- | --- |\n| Sports betting | Yes, since January 2021 (21+) | Virginia Lottery |\n| Lottery tickets | Yes | Virginia Lottery |\n| Daily fantasy sports | Yes, regulated | State regulation of DFS operators |\n| Online casino (slots, table games) | **No** | Not authorized |\n| Online poker | **No** | Not authorized |\n| Horse racing wagers | Yes, through licensed advance-deposit wagering | Virginia Racing Commission |\n\nSports betting apps must check that you are physically in Virginia when you bet. Where sports betting is legal compares Virginia with other states, and [is online casino legal](/guides/is-online-casino-legal) explains the difference between a sportsbook licence and an online casino licence.",
     },
     {
       id: "igaming",
@@ -90,12 +90,6 @@ export const guide: Guide = {
       url: "https://www.valottery.com/aboutus/casinosandsportsbetting",
     },
   ],
-  related: [
-    "sports-betting-legal-states",
-    "is-online-casino-legal",
-    "sweepstakes-casino-legal-states",
-    "gambling-age-us",
-    "online-gambling-legal-north-carolina",
-  ],
+  related: ["is-online-casino-legal", "gambling-age-us", "online-gambling-legal-north-carolina"],
   updated: "2026-11-26",
 };

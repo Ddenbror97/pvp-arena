@@ -188,7 +188,6 @@ A written-line progression in the same family is the [Labouchere system](/guides
   related: [
     "crypto-jackpot",
     "kelly-criterion",
-    "blackjack-basic-strategy",
     "dalembert-strategy",
     "gamblers-fallacy",
     "labouchere-system",

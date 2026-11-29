@@ -193,9 +193,7 @@ The player-versus-player formats survived. Today's crypto PvP sites can offer th
 
 More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/csgo-heritage).
 
-The public fight over those skin casinos is the [Valve gambling lawsuit](/guides/valve-gambling-lawsuit) period: bots, undisclosed ownership and an audience that included minors. It is history, not a template.
-
-Skin sites are a late chapter; the longer arc is [history of gambling](/guides/history-of-gambling).`,
+The public fight over those skin casinos is the [Valve gambling lawsuit](/guides/valve-gambling-lawsuit) period: bots, undisclosed ownership and an audience that included minors. It is history, not a template.`,
     },
   ],
   faqs: [
@@ -243,7 +241,6 @@ Skin sites are a late chapter; the longer arc is [history of gambling](/guides/h
     "cs2-roulette",
     "duel-arena-gambling",
     "osrs-gambling",
-    "history-of-gambling",
   ],
   updated: "2026-10-21",
 };

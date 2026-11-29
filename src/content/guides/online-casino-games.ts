@@ -90,7 +90,7 @@ A [crypto dice](/guides/crypto-dice-game) roll-under 50 at 1% edge pays about 1.
 
 ### Tables with a paper trail
 
-[How to play baccarat](/guides/baccarat-rules), [craps odds](/guides/craps-odds) and [crypto blackjack](/guides/crypto-blackjack) are games where a published combination count plus a payoff schedule gives you the edge. If the site changes commission, blackjack payout or come-out rules, the banner number is fiction.
+How to play baccarat, craps odds and crypto blackjack are games where a published combination count plus a payoff schedule gives you the edge. If the site changes commission, blackjack payout or come-out rules, the banner number is fiction.
 
 ### Instant games that borrowed a vibe
 
@@ -169,7 +169,7 @@ Set a money cap and a time cap before the first click. Count total wagered, not 
 
 The [responsible gambling](/responsible-gambling) page lists tools on this site. PVPspinArena does not offer the wider casino catalogue. If you came here from a lobby full of tiles, take the map, then decide whether any of those purchases are worth their keep-rate.
 
-A few felt games are easy to misread from the name. [Pai gow poker](/guides/pai-gow-poker), [casino war](/guides/casino-war-game), [sic bo](/guides/sic-bo-online) and [pachinko odds](/guides/pachinko-odds) each hide the edge in a different rule. A crypto lobby that uses the same names is [crypto casino games](/guides/crypto-casino-games).`,
+A few felt games are easy to misread from the name. Pai gow poker, casino war, sic bo and pachinko odds each hide the edge in a different rule. A crypto lobby that uses the same names is [crypto casino games](/guides/crypto-casino-games).`,
     },
   ],
   faqs: [
@@ -206,15 +206,6 @@ A few felt games are easy to misread from the name. [Pai gow poker](/guides/pai-
     { label: "Wikipedia: Casino game", url: "https://en.wikipedia.org/wiki/Casino_game" },
     { label: "Wikipedia: Return to player", url: "https://en.wikipedia.org/wiki/Return_to_player" },
   ],
-  related: [
-    "live-dealer-casino",
-    "baccarat-rules",
-    "house-edge",
-    "rtp-explained",
-    "keno-odds",
-    "crypto-blackjack",
-    "crypto-casino-games",
-    "online-craps",
-  ],
+  related: ["house-edge", "rtp-explained", "crypto-casino-games"],
   updated: "2026-10-21",
 };

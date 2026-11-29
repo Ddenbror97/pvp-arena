@@ -95,7 +95,6 @@ PVPspinArena’s [poker table](/poker) is a separate six-max online game, with a
     "texas-holdem-rules",
     "gto-poker-strategy",
     "heads-up-poker-strategy",
-    "famous-gamblers",
     "daniel-negreanu",
     "wsop-main-event",
   ],

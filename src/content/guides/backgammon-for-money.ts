@@ -35,7 +35,7 @@ The U.S. Backgammon Federation publishes separate online tournament rules. Agree
     {
       id: "rules-pointer",
       title: "Rules and strategy live next door; the cube is the money",
-      body: `Setup, hitting, the bar, and bearing off are in [backgammon rules](/guides/backgammon-rules). Choosing when a blot is a gift and when a double is premature is the work of [backgammon strategy](/guides/backgammon-strategy). Read those so the cube discussion below is about dollars, not about how a checker moves.
+      body: `Choosing when a blot is a gift and when a double is premature is the work of backgammon strategy. Read those so the cube discussion below is about dollars, not about how a checker moves.
 
 The cube is a stake changer either player may offer on their turn, under the rules you adopted. The other player takes, and the stake multiplies, or passes, and the game ends for the current stake. In a match, cube ownership and the score often restrict it. A Crawford-style rule stops a double in the game where a player is one point from victory. If your money game ignores that convention, say so. Mixing a cubeless habit with a cubed cash habit is how someone feels cheated by a rule they used for years without dollars.
 
@@ -165,6 +165,6 @@ Leave the base stake alone when you cannot describe the gammon price without loo
       url: "https://usbgf.org/tournament-rules/rules-for-online-play/",
     },
   ],
-  related: ["spades-for-money", "gin-rummy-for-money", "trivia-for-money", "backgammon-rules"],
+  related: ["spades-for-money", "gin-rummy-for-money", "trivia-for-money"],
   updated: "2026-11-26",
 };

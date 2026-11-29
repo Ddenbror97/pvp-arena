@@ -78,6 +78,6 @@ export const guide: Guide = {
     },
     { label: "UK Gambling Commission", url: "https://www.gamblingcommission.gov.uk/" },
   ],
-  related: ["are-online-casinos-rigged", "fake-casino-sites"],
+  related: ["are-online-casinos-rigged", "fake-casino-sites", "new-crypto-casinos"],
   updated: "2026-11-26",
 };

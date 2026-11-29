@@ -47,15 +47,13 @@ Fair coinflip, proportional jackpot draws, roulette. See [coin flip odds](/guide
 
 ### Mixed
 
-Sports betting and esports markets: prices can be beaten by better information, but the book builds in margin and variance is large. [Implied probability](/guides/implied-probability) and [esports odds explained](/guides/esports-odds-explained) help you read quotes.
+Sports betting and esports markets: prices can be beaten by better information, but the book builds in margin and variance is large. [Implied probability](/guides/implied-probability) and esports odds explained help you read quotes.
 
 ### Skill-leaning
 
 Cash poker over many hands can reward better decisions while rake still taxes the pool. That is not the same as a one-click flip.
 
-Labels from marketing teams are not scientific classifications. Read the settlement rule.
-
-Salary-cap lineups are the daily-fantasy version of that idea. [DFS strategy](/guides/dfs-strategy) is about roster construction, not a coin flip.`,
+Labels from marketing teams are not scientific classifications. Read the settlement rule.`,
     },
     {
       id: "false-labels",

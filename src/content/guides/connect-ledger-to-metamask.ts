@@ -76,6 +76,6 @@ export const guide: Guide = {
       url: "https://support.metamask.io/more-web3/wallets/how-to-connect-a-trezor-or-ledger-hardware-wallet/",
     },
   ],
-  related: ["ledger-vs-trezor", "cold-wallet-vs-hot-wallet"],
+  related: ["ledger-vs-trezor", "cold-wallet-vs-hot-wallet", "metamask-scams"],
   updated: "2026-11-26",
 };

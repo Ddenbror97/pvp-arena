@@ -75,9 +75,7 @@ Fractions that do not simplify cleanly are why people reach for a converter. 11/
 - 9/4 → 3.25, +225, implied 30.8%.
 - 20/1 → 21.00, +2000, implied 4.76%.
 
-None of those is a casino colour on this site. They are here so you can see the converter is mechanical. When a streamer says “it’s 2 to 1 on Green”, they are wrong about this wheel: Green is 13 to 1 on profit, 14.00 decimal, and still minus-EV.
-
-Track prices are written as a fraction on the tote. [Horse racing odds explained](/guides/horse-racing-odds-explained) turns that board into a payout.`,
+None of those is a casino colour on this site. They are here so you can see the converter is mechanical. When a streamer says “it’s 2 to 1 on Green”, they are wrong about this wheel: Green is 13 to 1 on profit, 14.00 decimal, and still minus-EV.`,
     },
     {
       id: "american",

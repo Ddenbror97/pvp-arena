@@ -118,7 +118,7 @@ If you use a HUD later, treat stats as samples. Twenty hands is not a VPIP. Two 
     {
       id: "house-games",
       title: "Tips that do not transfer",
-      body: `“Play tight on the button” does not apply to [video poker](/guides/video-poker-paytables). That is a house paytable. “Fold junk” does not apply to Purple on this site’s wheel. Different products.
+      body: `That is a house paytable. “Fold junk” does not apply to Purple on this site’s wheel. Different products.
 
 If you want a verifiable one-shot after you close the poker client, check [fairness](/fairness) on a PvP round. That check will not improve your Hold'em. It will confirm a different game was not swapped after you joined.
 

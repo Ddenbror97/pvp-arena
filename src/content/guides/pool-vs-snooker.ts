@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "pool-vs-snooker",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "pool vs snooker",
   secondary: ["snooker vs pool", "difference between pool and snooker", "snooker betting"],
   title: "Pool vs Snooker: Balls, Scoring and Rule Differences",

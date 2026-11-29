@@ -167,6 +167,6 @@ See also: [Stake poker](/guides/stake-poker).`,
       url: "https://www.pokerstars.com/help/articles/ring-explanations/14982/",
     },
   ],
-  related: ["acr-poker-review", "crypto-poker"],
+  related: ["acr-poker-review", "crypto-poker", "stake-poker"],
   updated: "2026-11-26",
 };

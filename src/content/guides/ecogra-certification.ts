@@ -67,6 +67,6 @@ export const guide: Guide = {
     },
   ],
   sources: [{ label: "eCOGRA — testing and certification services", url: "https://ecogra.org/" }],
-  related: ["casino-fairness-audits", "are-online-casinos-rigged"],
+  related: ["casino-fairness-audits", "are-online-casinos-rigged", "provably-fair-calculator"],
   updated: "2026-10-21",
 };

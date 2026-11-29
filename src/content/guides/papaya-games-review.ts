@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 Searchers often type Bingo Clash next to Papaya. Bingo Clash is a real cash bingo app, and it is published by AviaGames, not by Papaya. Solitaire Clash is Avia’s card app in the same family. Papaya’s bingo app is Bingo Cash. Papaya’s solitaire app is Solitaire Cash. The icons can sit beside each other in a store, and the words rhyme. The cashier, the terms, and the support address do not rhyme. Confirm the publisher on the store page before you deposit, because a careful review of one studio does not cover the other.
 
-This page stays with Papaya. It will not teach card layouts or bingo patterns. Those explainers are [solitaire rules](/guides/solitaire-rules) and [bingo odds](/guides/bingo-odds). What belongs here is the fee Papaya’s contests charge, how a prize becomes withdrawable cash, and how to tell a portfolio of apps from a single magic wallet.
+This page stays with Papaya. It will not teach card layouts or bingo patterns. What belongs here is the fee Papaya’s contests charge, how a prize becomes withdrawable cash, and how to tell a portfolio of apps from a single magic wallet.
 
 [Skill-based gambling](/guides/skill-based-gambling) is the standard behind the marketing. A shared setup gives skill a chance to show. Short rounds give chance a chance to shout. Across a handful of contests, the shout is louder than people expect. Across a written log, you can see whether your places clear the entry. The studio’s belief in skill does not replace your log.
 

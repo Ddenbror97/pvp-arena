@@ -79,7 +79,6 @@ export const guide: Guide = {
     "online-gambling-legal-nevada",
     "online-gambling-legal-colorado",
     "is-crypto-gambling-legal",
-    "sports-betting-legal-states",
   ],
   updated: "2026-11-26",
 };

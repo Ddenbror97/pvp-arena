@@ -67,6 +67,6 @@ export const guide: Guide = {
     },
   ],
   sources: [{ label: "ethereum.org — Ethereum wallets", url: "https://ethereum.org/en/wallets/" }],
-  related: ["best-crypto-wallet-for-gambling", "self-custody-wallet"],
+  related: ["best-crypto-wallet-for-gambling", "self-custody-wallet", "wallet-security-checklist"],
   updated: "2026-11-26",
 };

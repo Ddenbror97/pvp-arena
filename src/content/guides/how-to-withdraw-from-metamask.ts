@@ -79,6 +79,6 @@ More transfer explanations are in [crypto payments](/guides/topics/crypto-paymen
       url: "https://ethereum.org/developers/docs/transactions",
     },
   ],
-  related: ["crypto-casino-withdrawals", "coinbase-to-metamask-transfer"],
+  related: ["crypto-casino-withdrawals", "coinbase-to-metamask-transfer", "metamask-scams"],
   updated: "2026-11-05",
 };

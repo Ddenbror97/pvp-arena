@@ -27,7 +27,7 @@ export const guide: Guide = {
 
 Suppose the terms say "100% up to $200" and you deposit $50. The match is $50, not $200. The cap only matters if you deposit enough to reach it. Deposit $250 under that same sentence and the bonus is $200, not $250.
 
-Now the requirement. "20x bonus" on a $50 bonus is $1,000 of stakes. "20x deposit plus bonus" on a $50 deposit and a $50 bonus is $2,000 of stakes. Same headline, twice the handle. [Casino wagering requirements](/guides/casino-wagering-requirements) is the longer page on that distinction.
+Now the requirement. "20x bonus" on a $50 bonus is $1,000 of stakes. "20x deposit plus bonus" on a $50 deposit and a $50 bonus is $2,000 of stakes. Same headline, twice the handle. Casino wagering requirements is the longer page on that distinction.
 
 If the terms do not say which base they use, you do not have a number. Leave it blank. Do not borrow 20 from this paragraph.
 
@@ -88,11 +88,6 @@ PVPspinArena does not attach a deposit match to Jackpot, Coinflip, Roulette, P2P
     },
     { label: "PVPspinArena terms", url: "https://pvpspinarena.com/terms" },
   ],
-  related: [
-    "casino-wagering-requirements",
-    "reload-bonus-casino",
-    "house-edge",
-    "what-is-a-crypto-casino",
-  ],
+  related: ["reload-bonus-casino", "house-edge", "what-is-a-crypto-casino"],
   updated: "2026-10-21",
 };

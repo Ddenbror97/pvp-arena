@@ -98,7 +98,6 @@ GTO concepts concern decisions against opponents with hidden cards. Roulette and
     "kelly-criterion",
     "poker-math",
     "slow-play-poker",
-    "phil-hellmuth",
   ],
   updated: "2026-11-26",
 };

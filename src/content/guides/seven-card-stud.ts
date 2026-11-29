@@ -32,7 +32,7 @@ export const guide: Guide = {
 
 Clockwise action follows. Players may fold, call the bring-in, or complete to a small bet. A complete reopens the action the way a raise does. When the betting is done, fourth street gives everyone still in one more up card.
 
-There is no flop and no board. [Texas Hold’em rules](/guides/texas-holdem-rules) are a different game that shares only the hand rankings. [Poker hand rankings](/guides/poker-hand-rankings) are the five-card order you will use at the end. [History of poker](/guides/history-of-poker) is where stud’s older place in the casino story lives. This page is the deal.
+There is no flop and no board. [Texas Hold’em rules](/guides/texas-holdem-rules) are a different game that shares only the hand rankings. [Poker hand rankings](/guides/poker-hand-rankings) are the five-card order you will use at the end. History of poker is where stud’s older place in the casino story lives. This page is the deal.
 
 The [Poker guides](/guides/topics/poker) hub is the index if you want Hold’em next. Stud rewards memory more than position nicknames.
 
@@ -152,7 +152,6 @@ High stud is not ace-to-five low. [Stud played for the low](/guides/razz-poker) 
   ],
   related: [
     "poker-hand-rankings",
-    "history-of-poker",
     "texas-holdem-rules",
     "poker-for-beginners",
     "razz-poker",

@@ -57,7 +57,7 @@ export const guide: Guide = {
     {
       id: "next",
       title: "Next steps",
-      body: "Export the ledger. Stamp FMV on volatile tokens. Separate deposits from results. File with current instructions or hire help.\n\nPlay [Jackpot](/) or [Roulette](/roulette) only if you can afford the entertainment cost and the paperwork. If wins are already funding chasing, stop — [gambling self-exclusion](/guides/gambling-self-exclusion).\n\nA jackpot withholding line is its own worksheet. See [Lottery taxes](/guides/lottery-taxes).\n\nSee also: [Form W-2G explained](/guides/w2g-form).",
+      body: "Export the ledger. Stamp FMV on volatile tokens. Separate deposits from results. File with current instructions or hire help.\n\nPlay [Jackpot](/) or [Roulette](/roulette) only if you can afford the entertainment cost and the paperwork. If wins are already funding chasing, stop — [gambling self-exclusion](/guides/gambling-self-exclusion).\n\nSee also: [Form W-2G explained](/guides/w2g-form).",
     },
   ],
   faqs: [

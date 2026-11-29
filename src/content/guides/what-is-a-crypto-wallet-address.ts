@@ -67,6 +67,6 @@ export const guide: Guide = {
     },
   ],
   sources: [{ label: "ethereum.org — Ethereum wallets", url: "https://ethereum.org/en/wallets/" }],
-  related: ["how-to-send-crypto", "crypto-casino-payment-methods"],
+  related: ["how-to-send-crypto", "crypto-casino-payment-methods", "wallet-security-checklist"],
   updated: "2026-11-26",
 };

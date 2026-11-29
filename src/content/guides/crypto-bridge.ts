@@ -190,13 +190,6 @@ PVPspinArena will still be PvP Roulette, P2P Slott, six-max poker, Jackpot, and 
     { label: "L2BEAT — Bridges", url: "https://l2beat.com/bridges/summary" },
     { label: "Base documentation", url: "https://docs.base.org/" },
   ],
-  related: [
-    "usdc-casino",
-    "bitcoin-casino",
-    "solana-casino",
-    "litecoin-casino",
-    "dogecoin-casino",
-    "sent-crypto-to-wrong-network",
-  ],
+  related: ["usdc-casino", "bitcoin-casino", "sent-crypto-to-wrong-network"],
   updated: "2026-10-21",
 };

@@ -173,9 +173,7 @@ A corner at 9x on 4/37 returns 36/37, same as a straight-up at 36x on 1/37. The 
 
 Use the chart to pick a cheaper wheel and a variance you can survive. Do not use it to invent a winning pattern. Count the pockets in front of you, including ours on Roulette, before you import someone else’s percentages.
 
-La partage and en prison, which the chart only names, are unpacked in [French roulette](/guides/french-roulette).
-
-A live variant that rewrites the straight-up pay is [Lightning Roulette](/guides/lightning-roulette).`,
+La partage and en prison, which the chart only names, are unpacked in [French roulette](/guides/french-roulette).`,
     },
   ],
   faqs: [
@@ -219,7 +217,6 @@ A live variant that rewrites the straight-up pay is [Lightning Roulette](/guides
     "house-edge",
     "coin-flip-odds",
     "french-roulette",
-    "lightning-roulette",
   ],
   updated: "2026-09-26",
 };

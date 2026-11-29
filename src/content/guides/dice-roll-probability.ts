@@ -24,8 +24,6 @@ export const guide: Guide = {
       title: "One die: faces, not folklore",
       body: `If a cube is fair, the sample space is {1, 2, 3, 4, 5, 6} and each point has probability 1/6 ≈ 16.67%.
 
-P(even) = P(2,4,6) = 3/6 = 1/2. P(4 or higher) = 3/6 = 1/2. P(exactly 6) = 1/6. Those are definitions, not [lucky numbers](/guides/lucky-numbers-gambling).
-
 ### Independent rolls
 
 A second roll does not correct the first. After three 6s, P(6) is still 1/6. That is the [gambler's fallacy](/guides/gamblers-fallacy) in cube form. Physical dice can be slightly biased; casino-grade and digital generators are built to remove that story as a strategy.
@@ -171,11 +169,7 @@ P(at least one six in two dice) = 1 − (5/6)^2 = 11/36 ≈ 30.6%, not 1/3, not 
       title: "Summary",
       body: `Dice roll probability is counting. One fair die is 1/6 per face. Two dice are 36 ordered pairs; 7 leads at 6/36, 2 and 12 trail at 1/36. Craps uses that table and then short-pays through its sequence rules. Instant crypto dice is usually a uniform slider with the edge already inside the payout quote.
 
-Write p × r for every bet. If the product is less than 1, you have found the house. PVPspinArena does not offer dice; use Coinflip or Roulette when you want a sample space printed on the page.
-
-Those same dice frequencies show up in [Farkle](/guides/farkle-rules).
-
-A three-dice cage game priced against you is [chuck-a-luck](/guides/chuck-a-luck).`,
+Write p × r for every bet. If the product is less than 1, you have found the house. PVPspinArena does not offer dice; use Coinflip or Roulette when you want a sample space printed on the page.`,
     },
   ],
   faqs: [
@@ -209,15 +203,6 @@ A three-dice cage game priced against you is [chuck-a-luck](/guides/chuck-a-luck
     { label: "Wikipedia: Craps", url: "https://en.wikipedia.org/wiki/Craps" },
     { label: "Wizard of Odds: craps", url: "https://wizardofodds.com/games/craps/" },
   ],
-  related: [
-    "crypto-jackpot",
-    "mines-game-casino",
-    "limbo-game-strategy",
-    "crash-gambling",
-    "crypto-blackjack",
-    "farkle-rules",
-    "chuck-a-luck",
-    "lucky-numbers-gambling",
-  ],
+  related: ["crypto-jackpot", "mines-game-casino", "limbo-game-strategy", "crash-gambling"],
   updated: "2026-10-20",
 };

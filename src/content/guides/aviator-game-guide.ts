@@ -68,6 +68,6 @@ export const guide: Guide = {
     },
     { label: "Wikipedia: Return to player", url: "https://en.wikipedia.org/wiki/Return_to_player" },
   ],
-  related: ["crash-gambling", "crash-game-strategy"],
+  related: ["crash-gambling", "crash-game-strategy", "mines-predictor"],
   updated: "2026-10-21",
 };

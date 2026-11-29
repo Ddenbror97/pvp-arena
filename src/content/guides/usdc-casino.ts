@@ -156,13 +156,7 @@ A dollar balance can still be a different contract. [Stablecoin casinos](/guides
     { label: "Base — Network documentation", url: "https://docs.base.org/" },
     { label: "BaseScan — Base block explorer", url: "https://basescan.org/" },
   ],
-  related: [
-    "what-is-usdc",
-    "what-is-a-stablecoin",
-    "stablecoin-casino",
-    "usdt-casino",
-    "usdc-vs-usdt-gambling",
-  ],
+  related: ["what-is-usdc", "what-is-a-stablecoin", "stablecoin-casino", "usdc-vs-usdt-gambling"],
   updated: "2026-09-25",
   howTo: true,
 };

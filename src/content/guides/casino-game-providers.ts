@@ -31,7 +31,7 @@ export const guide: Guide = {
     {
       id: "section-2",
       title: "A concrete configuration example",
-      body: "[Wanted Dead or a Wild](/guides/wanted-dead-or-a-wild) lists four RTP options. The studio’s highest reference figure does not prove that every lobby serves it. Read the active game information and mode. [RTP](/guides/rtp-explained) and [bonus buys](/guides/bonus-buy-slots) explain the associated cost questions.",
+      body: "Wanted Dead or a Wild lists four RTP options. The studio’s highest reference figure does not prove that every lobby serves it. Read the active game information and mode. [RTP](/guides/rtp-explained) and [bonus buys](/guides/bonus-buy-slots) explain the associated cost questions.",
     },
     {
       id: "section-3",

@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "one-pocket-pool",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "one pocket",
   secondary: ["one pocket pool", "one pocket rules", "one-pocket race"],
   title: "One Pocket: Eight Balls in Your Own Foot Pocket",
@@ -49,7 +49,7 @@ The points you have already stored can be taken back by a foul. A foul costs one
       title: "Races that score in a different currency",
       body: `One pocket is a race to eight in a single pocket. This site does not stake it. The 8-ball match is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [called banks](/guides/bank-pool), [continuous points](/guides/straight-pool), and [where a scratch leaves the cue ball](/guides/pool-scratch-rules). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [called banks](/guides/bank-pool), [continuous points](/guides/straight-pool), and [where a scratch leaves the cue ball](/guides/pool-scratch-rules). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "kitchen",

@@ -57,7 +57,7 @@ export const guide: Guide = {
     {
       id: "pvp-path",
       title: "If you hold Bitcoin and want to use PVPspinArena",
-      body: 'You can deposit on-chain Bitcoin directly. You do not have to convert it to USDC first.\n\n### Practical path\n\n- On the wallet page, choose Bitcoin and send the exact on-chain amount on the invoice.\n- Wait for the confirmations shown there. The credit is in US dollars.\n- Cash out to a bc1 address, or use USDC or ETH on Base if you prefer that rail.\n- Alternatively, withdraw ETH on Base and deposit ETH; the site converts it to a dollar balance when it credits.\n\n### Habits that prevent losses\n\n- Never share a seed phrase with a casino, a support chat or a "bonus" site.\n- Bookmark the real domain and ignore deposit links in messages.\n- Send only what you planned to play with. Keep long-term BTC in a separate wallet.\n- Read [how it works](/how-it-works) so you know P2P Slott, six-max poker, Jackpot, Coinflip, and Roulette before you deposit.\n\nA bitcoin casino that keeps the stack in BTC is a different product. On PVPspinArena the deposit can be Bitcoin, and the balance you play with is still US dollars, fixed when the deposit credits.\n\nOther coins get the same cashier mistakes under a different ticker. [Dogecoin](/guides/dogecoin-casino), [Tron](/guides/tron-casino) and [Polygon](/guides/polygon-casino) are separate networks, not Bitcoin with a new logo.\n\nThe network fee you pay before the casino fee is [bitcoin fees](/guides/bitcoin-fees). Sites that hand out free satoshis are a [bitcoin faucet](/guides/bitcoin-faucet), not a deposit method.\n\nA cheaper-fee bitcoin fork used at some cashiers is [bitcoin cash casino](/guides/bitcoin-cash-casino).',
+      body: 'You can deposit on-chain Bitcoin directly. You do not have to convert it to USDC first.\n\n### Practical path\n\n- On the wallet page, choose Bitcoin and send the exact on-chain amount on the invoice.\n- Wait for the confirmations shown there. The credit is in US dollars.\n- Cash out to a bc1 address, or use USDC or ETH on Base if you prefer that rail.\n- Alternatively, withdraw ETH on Base and deposit ETH; the site converts it to a dollar balance when it credits.\n\n### Habits that prevent losses\n\n- Never share a seed phrase with a casino, a support chat or a "bonus" site.\n- Bookmark the real domain and ignore deposit links in messages.\n- Send only what you planned to play with. Keep long-term BTC in a separate wallet.\n- Read [how it works](/how-it-works) so you know P2P Slott, six-max poker, Jackpot, Coinflip, and Roulette before you deposit.\n\nA bitcoin casino that keeps the stack in BTC is a different product. On PVPspinArena the deposit can be Bitcoin, and the balance you play with is still US dollars, fixed when the deposit credits.\n\nThe network fee you pay before the casino fee is [bitcoin fees](/guides/bitcoin-fees). Sites that hand out free satoshis are a [bitcoin faucet](/guides/bitcoin-faucet), not a deposit method.',
     },
   ],
   faqs: [
@@ -96,13 +96,9 @@ export const guide: Guide = {
   ],
   related: [
     "usdc-casino",
-    "solana-casino",
-    "litecoin-casino",
-    "dogecoin-casino",
     "lightning-network-gambling",
     "does-metamask-support-bitcoin",
     "bitcoin-fees",
-    "bitcoin-cash-casino",
     "bitcoin-faucet",
   ],
   updated: "2026-11-26",

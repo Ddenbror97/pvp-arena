@@ -89,7 +89,6 @@ export const guide: Guide = {
   related: [
     "online-gambling-legal-utah",
     "is-online-casino-legal",
-    "sweepstakes-casino-legal-states",
     "is-crypto-gambling-legal",
     "online-gambling-legal-nevada",
   ],

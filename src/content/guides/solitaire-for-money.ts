@@ -35,7 +35,7 @@ Skillz describes matched score-based cash competitions and separate virtual-curr
     {
       id: "rules-pointer",
       title: "One pointer to the rules, then the stake",
-      body: `Klondike’s columns, stock, foundations, and redeals are covered in [solitaire rules](/guides/solitaire-rules). Read that when you are still losing to the tableau. Come back when you can finish deals and you want to know what a dollar does to the hobby.
+      body: `Read that when you are still losing to the tableau. Come back when you can finish deals and you want to know what a dollar does to the hobby.
 
 The stake does not change the tableau. It changes the reason a missed ace hurts. In a free game the missed ace is a story. In a cash game it is a line on a balance, and the balance already includes a fee whether you notice it or not. People who know the rules cold still misread the prize list, because the prize list is not a card-play skill. It is a receipt.
 

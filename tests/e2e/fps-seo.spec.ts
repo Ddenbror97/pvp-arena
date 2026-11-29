@@ -68,8 +68,6 @@ test("all FPS guides are server-rendered, unique, indexable and discoverable", a
     "wagr-review",
     "fortnite-gambling",
     "skill-based-gambling",
-    "cs2-betting",
-    "valorant-betting",
     "cod-wagers",
     "games-that-pay-real-money",
     "gamefi",

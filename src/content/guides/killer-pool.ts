@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "killer-pool",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "killer pool",
   secondary: ["killer pool rules", "pool lives game", "party pool"],
   title: "Killer Pool: Lives, Misses, and House Rules",
@@ -30,7 +30,7 @@ What the players share is a pile of chances and a table. You shoot. Something in
       title: "Other informal games, and the game this site books",
       body: `Killer is lives, not groups. This site does not run it for a stake. The cash 8-ball game is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [three players, five balls](/guides/cutthroat-pool) and [a different cue game](/guides/pool-vs-snooker). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [three players, five balls](/guides/cutthroat-pool) and [a different cue game](/guides/pool-vs-snooker). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "miss-or-scratch",

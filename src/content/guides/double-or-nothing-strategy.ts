@@ -153,7 +153,7 @@ The most expensive version is automatic: you hit a feature, feel rich, and the U
 
 ### Table games and “double for even money”
 
-Some blackjack side flows offer even money on insurance-like doubles. That is not the same product as 2× stack parlay, but the streak instinct rhymes. Read the exact pay and p. [Blackjack basic strategy](/guides/blackjack-basic-strategy) covers main-game edges; side doubles are separate rows.`,
+Some blackjack side flows offer even money on insurance-like doubles. That is not the same product as 2× stack parlay, but the streak instinct rhymes. Read the exact pay and p. Blackjack basic strategy covers main-game edges; side doubles are separate rows.`,
     },
     {
       id: "fair-alternatives",

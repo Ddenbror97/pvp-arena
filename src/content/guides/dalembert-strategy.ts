@@ -185,8 +185,6 @@ Labouchere is the cancellation cousin of d'Alembert; see the [Labouchere system]
     "crypto-jackpot",
     "fibonacci-betting-system",
     "kelly-criterion",
-    "blackjack-basic-strategy",
-    "card-counting",
     "labouchere-system",
     "flat-betting",
   ],

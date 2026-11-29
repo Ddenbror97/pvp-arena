@@ -109,7 +109,7 @@ You play enough hands that a 20-buy-in swing is a calendar event, not a story. T
 
 ### House games
 
-[Video poker](/guides/video-poker-paytables) and [Three Card Poker](/guides/three-card-poker-strategy) are house edges. There is no “move up when you have 40 machines”. There is only a budget. Do not dress a minus-EV cabinet in cash-game roll language.
+Video poker and Three Card Poker are house edges. There is no “move up when you have 40 machines”. There is only a budget. Do not dress a minus-EV cabinet in cash-game roll language.
 
 ### This site
 

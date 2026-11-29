@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "10-ball-pool",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "10 ball pool",
   secondary: ["10 ball rules", "ten-ball", "call shot rotation"],
   title: "10 Ball Pool: Call the 10 or It Does Not Win",
@@ -30,7 +30,7 @@ That single limit is why players who like 9-ball sometimes hate 10-ball, and why
       title: "Called shots beside the rotation games",
       body: `10-ball is a called rotation game. This site does not run it for money. The 8-ball cashier is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [the 9-ball push](/guides/9-ball-rules), [a called bank](/guides/bank-pool), and [8-ball calls](/guides/8-ball-pool-rules). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [the 9-ball push](/guides/9-ball-rules), [a called bank](/guides/bank-pool), and [8-ball calls](/guides/8-ball-pool-rules). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "triangle-push",

@@ -26,7 +26,7 @@ export const guide: Guide = {
     {
       id: "section-2",
       title: "A trigger is not its probability",
-      body: "Knowing that four symbols start a feature does not tell you how often four appear. Symbol weights and reel structure determine frequency. Three symbols in [Wolf Gold](/guides/wolf-gold-slot) and four in [Sweet Bonanza](/guides/sweet-bonanza) cannot be compared by count alone. More mechanics are in the [Slots topic](/guides/topics/slots).",
+      body: "Knowing that four symbols start a feature does not tell you how often four appear. Symbol weights and reel structure determine frequency. Three symbols in Wolf Gold and four in Sweet Bonanza cannot be compared by count alone. More mechanics are in the [Slots topic](/guides/topics/slots).",
     },
     {
       id: "section-3",

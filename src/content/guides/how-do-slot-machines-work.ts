@@ -93,7 +93,7 @@ Avalanche or tumble engines pay a cluster, remove those symbols, drop new ones, 
 
 Suppose a cascade state has a 12% chance to continue after a win and the average continue adds 0.6× more. That is a teaching sketch, not a par sheet. The point is that the advertised RTP already includes those continues. Sitting through empty base spins to “build toward” a cascade is not how the memoryless draw works. There is no build. There is a new index.
 
-[That NetEnt gem sheet](/guides/starburst-slot) prints a 96.08% return, 10 lines, and an expanding wild. The respin is a second state, not a second RTP.`,
+Starburst's NetEnt sheet prints a 96.08% return, 10 lines, and an expanding wild. The respin is a second state, not a second RTP.`,
     },
     {
       id: "rng-vs-pf",
@@ -174,7 +174,7 @@ If you are opening titles to “see the strips” you will never be shown, or ch
 
 Why a reel is built to feel “almost” is the [Skinner box](/guides/skinner-box-slot-machines).
 
-A 5×5 punk title prints three RTP files and a 10,000× cap, and the same page lists both 15 and 19 paylines. [That clash on the studio page](/guides/chaos-crew-slot) is a reason to read the glass in front of you.`,
+A 5×5 punk title prints three RTP files and a 10,000× cap, and the same page lists both 15 and 19 paylines. That clash on the studio page is a reason to read the glass in front of you.`,
     },
   ],
   faqs: [

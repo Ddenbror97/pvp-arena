@@ -75,6 +75,6 @@ The [crypto payments topic](/guides/topics/crypto-payments) groups these routes.
       url: "https://ethereum.org/developers/docs/transactions",
     },
   ],
-  related: ["how-to-swap-tokens", "gas-fees-explained"],
+  related: ["how-to-swap-tokens", "gas-fees-explained", "metamask-scams"],
   updated: "2026-11-05",
 };

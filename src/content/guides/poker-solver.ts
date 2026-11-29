@@ -104,7 +104,7 @@ Two $50 Coinflip stakes make a $100 pot. The fee is $5, and the winner is paid $
 
 Roulette on Purple or Silver is about 7.88% after the fee. Slott takes 10% of the winning pot. Those figures are in the [terms](/terms), and a node's EV does not refund them.
 
-[The built-in cut](/guides/house-edge) is the house column as one number. [A book's margin](/guides/vig-betting) is the same idea on a sports price. [Seed-checked play](/guides/provably-fair-casino) is how a hashed game is audited, and none of those pages is a solve.
+[The built-in cut](/guides/house-edge) is the house column as one number. A book's margin is the same idea on a sports price. [Seed-checked play](/guides/provably-fair-casino) is how a hashed game is audited, and none of those pages is a solve.
 
 [Poker](/poker) is the table on this site. [Fairness](/fairness) checks a seed. A vendor grid does not audit that seed.`,
     },

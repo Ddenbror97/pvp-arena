@@ -62,7 +62,7 @@ A PvP duel where both players fund a pot and a 50/50 bit decides — that is [Co
 
 **1d6, ties lose.** EV = 0.833. Expected cost on $1,200 ≈ **$200**. The “simpler” duel is the worse row if ties are kept.
 
-If the UI says “dice war” and hides the tie line in a footnote, assume the expensive row until proven otherwise. [Craps odds](/guides/craps-odds) use the same 36 pairs for a sequence; they are not a duel. Do not import pass-line 1.41% onto a ties-lose showdown.`,
+If the UI says “dice war” and hides the tie line in a footnote, assume the expensive row until proven otherwise. Craps odds use the same 36 pairs for a sequence; they are not a duel. Do not import pass-line 1.41% onto a ties-lose showdown.`,
     },
     {
       id: "variants",
@@ -182,12 +182,6 @@ Cap rematches. One hundred $6 ties-lose 2d6 duels is $600 through 11.27%, about 
       url: "https://wizardofodds.com/games/craps/",
     },
   ],
-  related: [
-    "dice-roll-probability",
-    "crypto-dice-game",
-    "craps-odds",
-    "house-edge",
-    "online-casino-games",
-  ],
+  related: ["dice-roll-probability", "crypto-dice-game", "house-edge", "online-casino-games"],
   updated: "2026-10-20",
 };

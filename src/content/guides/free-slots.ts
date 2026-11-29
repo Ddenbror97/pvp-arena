@@ -29,7 +29,7 @@ export const guide: Guide = {
     {
       id: "section-1",
       title: "What practice can teach",
-      body: "Use a demo to find the help menu, total-bet setting, wild exceptions and bonus entry. [Sweet Bonanza](/guides/sweet-bonanza) provides an example where understanding anywhere pays prevents a real rules mistake. The [Slots topic](/guides/topics/slots) groups more formats.",
+      body: "Use a demo to find the help menu, total-bet setting, wild exceptions and bonus entry. Sweet Bonanza provides an example where understanding anywhere pays prevents a real rules mistake. The [Slots topic](/guides/topics/slots) groups more formats.",
     },
     {
       id: "section-2",

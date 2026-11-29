@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "define",
       title: "What people mean by crypto betting app",
-      body: "Searchers lump three products together: mobile crypto sportsbooks, mobile crypto casinos, and PvP original-game sites that happen to work on a phone. A crypto betting app label in an ad may mean any of them. An app whose job is to match two people and hold their bet is a [P2P betting app](/guides/p2p-betting-app), not a mobile sportsbook.\n\nStart with [what is a crypto casino](/guides/what-is-a-crypto-casino) and [best crypto gambling sites](/guides/best-crypto-gambling-sites) for rail literacy. For sports legality orientation in the US, see [sports betting legal states](/guides/sports-betting-legal-states). For esports as a category, see the [esports betting topic](/guides/topics/esports-betting) and [esports betting](/guides/esports-betting).\n\nThis [Foundations](/guides/topics/foundations) guide is for adults 18+. Not legal advice. PVPspinArena is not a licensed sportsbook and does not sell an APK in Google Play as a regulated betting app.",
+      body: "Searchers lump three products together: mobile crypto sportsbooks, mobile crypto casinos, and PvP original-game sites that happen to work on a phone. A crypto betting app label in an ad may mean any of them. An app whose job is to match two people and hold their bet is a [P2P betting app](/guides/p2p-betting-app), not a mobile sportsbook.\n\nStart with [what is a crypto casino](/guides/what-is-a-crypto-casino) and [best crypto gambling sites](/guides/best-crypto-gambling-sites) for rail literacy.\n\nThis [Foundations](/guides/topics/foundations) guide is for adults 18+. Not legal advice. PVPspinArena is not a licensed sportsbook and does not sell an APK in Google Play as a regulated betting app.",
     },
     {
       id: "mobile",
@@ -42,7 +42,7 @@ export const guide: Guide = {
     {
       id: "fairness",
       title: "Fairness and product checks that survive the small screen",
-      body: "Open fairness docs before the first bet. [Provably fair casino](/guides/provably-fair-casino) explains commit-reveal. Verify a sample round on [Fairness](/fairness) when using this site.\n\nPrice the game with [house edge](/guides/house-edge) literacy. Mobile skins do not change RTP. Bonus banners still hide [casino wagering requirements](/guides/casino-wagering-requirements).\n\nSports and esports apps need integrity awareness — [esports match fixing](/guides/esports-match-fixing) — and licensed-book checks where you live. A crypto rail does not create a state sports licence.",
+      body: "Open fairness docs before the first bet. [Provably fair casino](/guides/provably-fair-casino) explains commit-reveal. Verify a sample round on [Fairness](/fairness) when using this site.\n\nPrice the game with [house edge](/guides/house-edge) literacy. Mobile skins do not change RTP.",
     },
     {
       id: "legal",
@@ -89,11 +89,6 @@ export const guide: Guide = {
     },
     { label: "FTC — Consumer advice on mobile apps and privacy", url: "https://consumer.ftc.gov/" },
   ],
-  related: [
-    "what-is-a-crypto-casino",
-    "best-crypto-gambling-sites",
-    "esports-betting",
-    "sports-betting-legal-states",
-  ],
+  related: ["what-is-a-crypto-casino", "best-crypto-gambling-sites", "online-gambling"],
   updated: "2026-11-26",
 };

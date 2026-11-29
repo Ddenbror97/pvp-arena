@@ -31,7 +31,7 @@ export const guide: Guide = {
     {
       id: "activity",
       title: "A familiar brand can offer different products",
-      body: "Match the legal entity, domain and game to the state approval. A sports app and a casino lobby sharing a brand do not share every permission. [US sports-betting states](/guides/sports-betting-legal-states) and [sweepstakes legal checks](/guides/sweepstakes-casino-legal-states) concern different product questions.",
+      body: "Match the legal entity, domain and game to the state approval. A sports app and a casino lobby sharing a brand do not share every permission. US sports-betting states and sweepstakes legal checks concern different product questions.",
     },
     {
       id: "payments",
@@ -72,12 +72,6 @@ export const guide: Guide = {
       url: "https://gamingcontrolboard.pa.gov/pa-licensed-online-gaming-operators",
     },
   ],
-  related: [
-    "gambling-age-us",
-    "sports-betting-legal-states",
-    "sweepstakes-casino-legal-states",
-    "crypto-casino-license",
-    "vpn-casino",
-  ],
+  related: ["gambling-age-us", "crypto-casino-license", "vpn-casino"],
   updated: "2026-11-26",
 };

@@ -75,7 +75,7 @@ If the casino’s double button is a hidden 45% (red/black card with a joker los
       title: "Optional doubles, card colours and “one more”",
       body: `**Optional after a slot win.** The bonus you already won is now the stake. A fair 50/50 does not steal EV. A 45% colour does. Many “red or black” cards include a joker or dealer colour that takes the pot. Read the third outcome.
 
-**Dedicated 8-step tower of doubles.** This is [tower game gambling](/guides/tower-game-casino) with p ≈ 0.5 and r = 2. Invert each rung. If rung 6 pays 32x but P(reach) is 0.49^6 ≈ 1.4%, fair is about 72x. A 32x posted on that p is a massacre.
+**Dedicated 8-step tower of doubles.** This is tower game gambling with p ≈ 0.5 and r = 2. Invert each rung. If rung 6 pays 32x but P(reach) is 0.49^6 ≈ 1.4%, fair is about 72x. A 32x posted on that p is a massacre.
 
 **Stopping rules.** The only EV-preserving move on a fair coin is to stop whenever you like; every prefix has EV 1. On a negative step, **fewer steps** cost less. “I feel lucky so I continue” is how 0.98 becomes 0.90.
 

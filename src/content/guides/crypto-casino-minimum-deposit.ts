@@ -76,6 +76,10 @@ export const guide: Guide = {
       url: "https://pvpspinarena.com/terms",
     },
   ],
-  related: ["crypto-casino-deposit-fees", "crypto-casino-payment-methods"],
+  related: [
+    "crypto-casino-deposit-fees",
+    "crypto-casino-payment-methods",
+    "crypto-casino-withdrawals",
+  ],
   updated: "2026-11-26",
 };

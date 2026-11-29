@@ -41,9 +41,7 @@ The best-known example happened at the Monte Carlo Casino in 1913, when black is
 
 ### Why it matters
 
-The fallacy is not just a curiosity. It changes how people bet. If you think a result is due, you are more likely to bet bigger on it, and bigger bets on a false belief cost more. If terms like probability and independence are new, our [casino terminology guide](/guides/casino-terminology) covers them.
-
-Pick 3 boards invite the same mistake. [Pick 3 strategy](/guides/pick-3-strategy) shows why a hot number is still 1 in 1,000 straight.`,
+The fallacy is not just a curiosity. It changes how people bet. If you think a result is due, you are more likely to bet bigger on it, and bigger bets on a false belief cost more. If terms like probability and independence are new, our [casino terminology guide](/guides/casino-terminology) covers them.`,
     },
     {
       id: "why-brain",
@@ -193,9 +191,7 @@ Randomness does not balance out in the short run, and it never owes you anything
 
 More games & odds reading lives in our [Games & odds guides](/guides/topics/games-and-odds).
 
-The complementary mistake — treating a hot streak as a skill signal — is covered in [regression to the mean](/guides/regression-to-the-mean-gambling).
-
-A crowded side on a ticket graphic is a pattern of other bettors, not a debt the next game owes you. [That graphic versus the price](/guides/public-betting-percentages) leaves today's split unpublished.`,
+The complementary mistake — treating a hot streak as a skill signal — is covered in [regression to the mean](/guides/regression-to-the-mean-gambling).`,
     },
   ],
   faqs: [

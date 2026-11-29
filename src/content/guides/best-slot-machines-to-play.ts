@@ -26,7 +26,7 @@ export const guide: Guide = {
     {
       id: "section-1",
       title: "Start with the offered configuration",
-      body: "[Wanted Dead or a Wild](/guides/wanted-dead-or-a-wild) lists multiple RTP versions. A review using its highest reference figure does not identify the file an operator serves. Read the current game information before comparing percentages.",
+      body: "Wanted Dead or a Wild lists multiple RTP versions. A review using its highest reference figure does not identify the file an operator serves. Read the current game information before comparing percentages.",
     },
     {
       id: "section-2",

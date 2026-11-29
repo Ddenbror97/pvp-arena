@@ -147,9 +147,7 @@ Players who bounce between plinko and crash mid-session are comparing feelings, 
 
 Screenshot the multiplier vector and row count, then run Σ P m before every session on that site. Studios A/B test RTP skins under the same art. Yesterday’s priced board is not today’s unless the numbers match. A one-time notebook entry beats trusting chat “meta” about which risk is hot this week.
 
-If your stop rule says “leave after one edge hit,” compute how many balls that expects on your row count. On 8-row high risk, outer buckets are about 1 in 128 per side — a mean of 128 balls to see one outer pair once, not a promise on ball 130. Writing the expected wait next to the stop rule prevents renaming impatience as strategy when you bump risk mid-session.
-
-Risk rows on a digital board map to peg rows on a [plinko board](/guides/plinko-board).`,
+If your stop rule says “leave after one edge hit,” compute how many balls that expects on your row count. On 8-row high risk, outer buckets are about 1 in 128 per side — a mean of 128 balls to see one outer pair once, not a promise on ball 130. Writing the expected wait next to the stop rule prevents renaming impatience as strategy when you bump risk mid-session.`,
     },
   ],
   faqs: [
@@ -188,6 +186,6 @@ Risk rows on a digital board map to peg rows on a [plinko board](/guides/plinko-
       url: "https://stake.com/provably-fair/game-events",
     },
   ],
-  related: ["plinko-gambling", "plinko-odds", "house-edge", "variance-in-gambling", "plinko-board"],
+  related: ["plinko-gambling", "plinko-odds", "house-edge", "variance-in-gambling"],
   updated: "2026-11-26",
 };

@@ -117,6 +117,6 @@ The rest of this subject is on the [Provably fair guides](/guides/topics/provabl
       url: "https://ethereum.org/developers/docs/smart-contracts/security/",
     },
   ],
-  related: ["smart-contract-casino", "casino-fairness-audits"],
+  related: ["smart-contract-casino", "casino-fairness-audits", "provably-fair-calculator"],
   updated: "2026-11-26",
 };

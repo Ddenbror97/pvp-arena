@@ -70,7 +70,6 @@ export const guide: Guide = {
   related: [
     "lightning-network-gambling",
     "crypto-casino-bonus-codes",
-    "polygon-casino",
     "bitcoin-fees",
     "fake-casino-sites",
     "bitcoin-casino",

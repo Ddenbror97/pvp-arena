@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "9-ball-rules",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "9 ball rules",
   secondary: ["9 ball pool", "nine-ball rules", "push out"],
   title: "9 Ball Rules: Order, the Push Out, and the Rack",
@@ -48,7 +48,7 @@ The incoming player needs the right word, because a foul break and an illegal br
       title: "Rotation games and the 8-ball card",
       body: `9-ball is rotation to the 9. This site does not stake it. The only money game here is 8-ball, on [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [called 10-ball](/guides/10-ball-pool), [8-ball groups](/guides/8-ball-pool-rules), and [straight pool points](/guides/straight-pool). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [called 10-ball](/guides/10-ball-pool), [8-ball groups](/guides/8-ball-pool-rules), and [straight pool points](/guides/straight-pool). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "push",

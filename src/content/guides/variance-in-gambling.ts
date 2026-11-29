@@ -85,7 +85,7 @@ A low-edge, high-variance game (rare huge jackpot, small published edge) can bus
 
 PvP [Coinflip](/coinflip) with a 5% pot fee has about a 5% edge and still has full-stake variance: one flip is ±100% of the stake. Edge and variance parted company there. You can be in a fair game and have a brutal hour.
 
-Daily fantasy swings for the same reason a short sample lies. [DFS strategy](/guides/dfs-strategy) is about that spread. A practice wheel that does not change the edge is the [roulette simulator](/guides/roulette-simulator).`,
+Daily fantasy swings for the same reason a short sample lies. DFS strategy is about that spread. A practice wheel that does not change the edge is the [roulette simulator](/guides/roulette-simulator).`,
     },
     {
       id: "worked",

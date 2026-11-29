@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "straight-pool",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "straight pool",
   secondary: ["14.1 continuous", "straight pool rules", "continuous pool"],
   title: "Straight Pool: Points, Reracks, and a Minus Foul",
@@ -30,7 +30,7 @@ A safety is not a back door into those points. Balls pocketed on a safety are sp
       title: "Other called games with a different score",
       body: `Straight pool scores points until the race ends. It is not the 8-ball pot. That pot is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [a race to eight](/guides/one-pocket-pool), [rotation instead of points](/guides/9-ball-rules), and [names for the shots](/guides/pool-shots). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [a race to eight](/guides/one-pocket-pool), [rotation instead of points](/guides/9-ball-rules), and [names for the shots](/guides/pool-shots). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "minus-two",

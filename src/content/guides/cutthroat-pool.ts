@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "cutthroat-pool",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "cutthroat pool",
   secondary: ["cutthroat pool rules", "three player pool", "cut throat pool"],
   title: "Cutthroat Pool: Three Players and Five Balls Each",
@@ -30,7 +30,7 @@ That picture is widely played. It is not a single official rulebook, and this pa
       title: "Party games and the two-player card",
       body: `Cutthroat is three players and five balls each. This table is two players and groups. The money version of the two-player game is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [lives, not groups](/guides/killer-pool) and [two-player 8-ball](/guides/8-ball-pool-rules). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [lives, not groups](/guides/killer-pool) and [two-player 8-ball](/guides/8-ball-pool-rules). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "last-ball",

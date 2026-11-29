@@ -166,9 +166,7 @@ Start with the [FPS & aim topic](/guides/topics/fps-and-aim). Cash play is for e
 | Client | Valve game on Steam | Separate browser game |
 | Maps and weapons | CS2 server configuration | Arena and loadout defined here |
 | Score authority | CS2 host and competition rules | Our authoritative match runtime |
-| Cash terms | Organizer-specific, if offered | Entry and 5% pot fee shown before acceptance |
-
-CS2 betting on a professional team belongs to the existing [CS2 betting page](/guides/cs2-betting), not to this player-versus-player guide.`,
+| Cash terms | Organizer-specific, if offered | Entry and 5% pot fee shown before acceptance |`,
       ],
       [
         "Set fair conditions before the first shot",
@@ -206,7 +204,7 @@ The [FPS money hub](/guides/fps-for-money-hub) explains pot versus profit. Compa
       },
     ],
     sources: [store, workshop],
-    related: ["cs2-aim-maps", "fps-1v1-strategy", "cs2-betting", "checkmate-gaming-review"],
+    related: ["cs2-aim-maps", "fps-1v1-strategy", "checkmate-gaming-review"],
   }),
   article({
     slug: "crypto-fps-game",
@@ -2086,7 +2084,7 @@ Do not claim an exact current menu or mode restriction from an old video; use th
       ],
       [
         "Wagering is a separate question",
-        `The existing [Valorant betting guide](/guides/valorant-betting) covers external match betting. Neither it nor a custom-game invitation proves that a peer cash wager is authorized in your location or under publisher rules.
+        `The existing Valorant betting guide covers external match betting. Neither it nor a custom-game invitation proves that a peer cash wager is authorized in your location or under publisher rules.
 
 [PvPStrike](/fps-1v1) is a separate browser product, not Valorant wagering infrastructure. Find the [FPS money hub](/guides/fps-for-money-hub) and [topic hub](/guides/topics/fps-and-aim) for that distinction.`,
       ],
@@ -2110,7 +2108,7 @@ Do not claim an exact current menu or mode restriction from an old video; use th
       },
     ],
     sources: [{ label: "Riot Games: Valorant", url: "https://playvalorant.com/en-us/" }],
-    related: ["cs2-vs-valorant", "edpi-calculator", "cs2-aim-training", "valorant-betting"],
+    related: ["cs2-vs-valorant", "edpi-calculator", "cs2-aim-training"],
   }),
   article({
     slug: "cs2-vs-valorant",

@@ -93,12 +93,6 @@ export const guide: Guide = {
     { label: "Base documentation", url: "https://docs.base.org/" },
     { label: "Etherscan gas tracker", url: "https://etherscan.io/gastracker" },
   ],
-  related: [
-    "usdc-casino",
-    "gas-fees-explained",
-    "crypto-bridge",
-    "bitcoin-casino",
-    "solana-casino",
-  ],
+  related: ["usdc-casino", "gas-fees-explained", "crypto-bridge", "bitcoin-casino"],
   updated: "2026-11-26",
 };

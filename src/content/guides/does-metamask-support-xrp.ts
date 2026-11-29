@@ -76,6 +76,10 @@ export const guide: Guide = {
       url: "https://support.metamask.io/start/getting-started-with-metamask/",
     },
   ],
-  related: ["best-crypto-wallet-for-gambling"],
+  related: [
+    "best-crypto-wallet-for-gambling",
+    "does-metamask-support-solana",
+    "does-metamask-support-bitcoin",
+  ],
   updated: "2026-11-26",
 };

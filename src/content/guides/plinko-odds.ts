@@ -183,9 +183,7 @@ Do not import a “row strategy.” Changing n or risk changes variance. It does
 
 ### Paper check you can do in sixty seconds
 
-Pick the board on screen. Write n, risk label, and the nine or more multipliers. If n is 8, copy P from the 256-path table. Multiply down the row. If E lands between 0.97 and 0.99 you have a typical crypto board. If E lands at 0.94, the art is the same and the leak is fatter. If you cannot finish the multiply, you do not have plinko odds. You have a cartoon.
-
-Those bin probabilities are the same maths as a [plinko board](/guides/plinko-board).`,
+Pick the board on screen. Write n, risk label, and the nine or more multipliers. If n is 8, copy P from the 256-path table. Multiply down the row. If E lands between 0.97 and 0.99 you have a typical crypto board. If E lands at 0.94, the art is the same and the leak is fatter. If you cannot finish the multiply, you do not have plinko odds. You have a cartoon.`,
     },
   ],
   faqs: [
@@ -225,6 +223,6 @@ Those bin probabilities are the same maths as a [plinko board](/guides/plinko-bo
       url: "https://wizardofodds.com/gambling/house-edge/",
     },
   ],
-  related: ["plinko-gambling", "house-edge", "rtp-explained", "pachinko-odds", "plinko-board"],
+  related: ["plinko-gambling", "house-edge", "rtp-explained"],
   updated: "2026-10-21",
 };

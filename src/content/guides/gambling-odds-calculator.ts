@@ -130,7 +130,7 @@ Legs at 1.80, 2.10 and 1.50.
 
 Two −110 legs: 1.909 × 1.909 ≈ 3.644. $20 returns ≈ $72.88 if both win. Naive implied ≈ 27.4%. Two independent fair coin flips at true 50% each would be 25% combined — the extra is stacked juice, not magic.
 
-If each leg’s true chance equals its implied chance and legs are independent, true combined p equals the product of true chances. If each leg is juiced, the product stacks the juice. [Parlay betting explained](/guides/parlay-betting-explained) covers the product trap in more depth.
+If each leg’s true chance equals its implied chance and legs are independent, true combined p equals the product of true chances. If each leg is juiced, the product stacks the juice. Parlay betting explained covers the product trap in more depth.
 
 ### Casino “parlay” warning
 
@@ -295,12 +295,6 @@ After every conversion, multiply stake × decimal on paper once. If the screen a
       url: "https://support.betfair.com/app/answers/detail/betfair-charges/",
     },
   ],
-  related: [
-    "odds-converter",
-    "implied-probability",
-    "parlay-betting-explained",
-    "expected-value-gambling",
-    "house-edge",
-  ],
+  related: ["odds-converter", "implied-probability", "expected-value-gambling", "house-edge"],
   updated: "2026-11-26",
 };

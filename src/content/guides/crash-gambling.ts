@@ -240,9 +240,7 @@ Your choice of target is really a choice of how bumpy you want the ride to be. I
 
 If any of these are missing, treat the game with extra caution, or choose a different one.
 
-More games & odds reading lives in our [Games & odds guides](/guides/topics/games-and-odds).
-
-A named crash title with its own RTP card is [JetX](/guides/jetx-game).`,
+More games & odds reading lives in our [Games & odds guides](/guides/topics/games-and-odds).`,
     },
   ],
   faqs: [
@@ -280,15 +278,11 @@ A named crash title with its own RTP card is [JetX](/guides/jetx-game).`,
   ],
   related: [
     "crypto-jackpot",
-    "crypto-blackjack",
     "crypto-poker",
-    "crypto-lottery",
-    "bitcoin-lottery",
     "crash-game-strategy",
     "crash-vs-plinko",
     "crash-cashout-calculator",
     "aviator-game-guide",
-    "jetx-game",
   ],
   updated: "2026-10-21",
 };

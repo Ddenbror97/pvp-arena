@@ -37,7 +37,7 @@ export const guide: Guide = {
     {
       id: "bonuses",
       title: "Bonus math is a product, not a gift",
-      body: "Welcome matches and [crypto casino bonus codes](/guides/crypto-casino-bonus-codes) look like the room is giving money away. The room is buying handle.\n\nIf they grant $50 and require $2,000 of weighted wagering at a 4 percent edge, expected game revenue is about $80. They can “lose” the $50 and still be ahead on average, before anyone busts out early. Max cashout clauses clip the left tail — the nights where you would have been expensive.\n\nWagering weights steer you onto high-edge or high-speed titles. A “any game” banner with a 0 percent weight on the fair table is a funnel.\n\nThis is why a site can advertise huge codes and still be a business. You are not beating a glitch. You are walking a priced corridor. [Casino wagering requirements](/guides/casino-wagering-requirements) is the clause-level guide.",
+      body: "Welcome matches and [crypto casino bonus codes](/guides/crypto-casino-bonus-codes) look like the room is giving money away. The room is buying handle.\n\nIf they grant $50 and require $2,000 of weighted wagering at a 4 percent edge, expected game revenue is about $80. They can “lose” the $50 and still be ahead on average, before anyone busts out early. Max cashout clauses clip the left tail — the nights where you would have been expensive.\n\nWagering weights steer you onto high-edge or high-speed titles. A “any game” banner with a 0 percent weight on the fair table is a funnel.\n\nThis is why a site can advertise huge codes and still be a business. You are not beating a glitch. You are walking a priced corridor. Casino wagering requirements is the clause-level guide.",
     },
     {
       id: "cashier",
@@ -108,7 +108,6 @@ export const guide: Guide = {
     "rtp-explained",
     "skin-gambling-vs-crypto",
     "how-do-online-casinos-make-money",
-    "how-do-sweepstakes-casinos-make-money",
   ],
   updated: "2026-11-26",
 };

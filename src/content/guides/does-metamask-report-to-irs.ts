@@ -71,6 +71,6 @@ export const guide: Guide = {
     },
   ],
   sources: [{ label: "IRS: digital assets", url: "https://www.irs.gov/filing/digital-assets" }],
-  related: ["crypto-gambling-taxes", "report-gambling-winnings"],
+  related: ["crypto-gambling-taxes", "report-gambling-winnings", "metamask-scams"],
   updated: "2026-11-26",
 };

@@ -22,7 +22,7 @@ export const guide: Guide = {
     {
       id: "what",
       title: "What you are buying",
-      body: 'Solana is a proof-of-stake blockchain whose mainnet beta launched in 2020. Its native coin, SOL, does three jobs: it pays transaction fees, it is staked by holders to secure the network, and it is the base asset most Solana apps price things in. When people say "buy Solana", they mean buying SOL.\n\nTwo points shape how you buy it:\n\n- **SOL is volatile.** Unlike a stablecoin, its price moves by several percent on ordinary days. If you want a dollar-stable balance on Solana, you would buy SOL for fees and a stablecoin for the balance.\n- **Solana is its own ecosystem.** Its wallets, addresses and token standard (SPL tokens) differ from Ethereum\'s. A MetaMask address is not a Solana address unless the wallet explicitly supports Solana; see [does MetaMask support Solana](/guides/does-metamask-support-solana).\n\nUsing SOL at casinos is a separate topic, covered in [Solana casino](/guides/solana-casino).',
+      body: 'Solana is a proof-of-stake blockchain whose mainnet beta launched in 2020. Its native coin, SOL, does three jobs: it pays transaction fees, it is staked by holders to secure the network, and it is the base asset most Solana apps price things in. When people say "buy Solana", they mean buying SOL.\n\nTwo points shape how you buy it:\n\n- **SOL is volatile.** Unlike a stablecoin, its price moves by several percent on ordinary days. If you want a dollar-stable balance on Solana, you would buy SOL for fees and a stablecoin for the balance.\n- **Solana is its own ecosystem.** Its wallets, addresses and token standard (SPL tokens) differ from Ethereum\'s. A MetaMask address is not a Solana address unless the wallet explicitly supports Solana; see [does MetaMask support Solana](/guides/does-metamask-support-solana).',
     },
     {
       id: "where",
@@ -90,7 +90,6 @@ export const guide: Guide = {
     { label: "Phantom wallet", url: "https://phantom.com/" },
   ],
   related: [
-    "solana-casino",
     "phantom-wallet-gambling",
     "does-metamask-support-solana",
     "how-to-buy-usdt",

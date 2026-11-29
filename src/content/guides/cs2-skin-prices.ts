@@ -47,7 +47,7 @@ Wear bands matter almost as much as the name. Factory New and Minimal Wear copie
 - A streamer using it for one match, unless that clip actually changes demand.
 - A gambling site's internal credit value. That is their spreadsheet.
 
-Patches, operations and trade-up recipes can reprice a whole collection in a week. If you hold an item as "value", you are holding fashion inventory. Our [CS2 betting guide](/guides/cs2-betting) is about match odds. This page is about why the sticker on your rifle is not a savings account.
+Patches, operations and trade-up recipes can reprice a whole collection in a week. If you hold an item as "value", you are holding fashion inventory. Our CS2 betting guide is about match odds. This page is about why the sticker on your rifle is not a savings account.
 
 ### A supply shock you can picture
 

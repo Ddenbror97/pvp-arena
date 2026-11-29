@@ -108,7 +108,7 @@ That is the whole job of rankings: name the category, then compare the five card
 
 ### Casino games that look similar
 
-[Video poker paytables](/guides/video-poker-paytables) pay a posted schedule for five-card categories. That is a house game. [Three Card Poker strategy](/guides/three-card-poker-strategy) uses a three-card order and ante bonuses. Do not export Hold'em folklore onto those felts. They are not the same ranking job.
+Video poker paytables pay a posted schedule for five-card categories. That is a house game. Three Card Poker strategy uses a three-card order and ante bonuses. Do not export Hold'em folklore onto those felts. They are not the same ranking job.
 
 Omaha high uses this same list but you must use exactly two hole cards and three board cards. A flush in your hand with one suit on the board is not a flush. Short-deck (six-plus) often ranks a flush above a full house because the stripped deck changes frequencies. If the sticker says short-deck, ask for that order before you put a chip in. Read the complete five-card hand before comparing kickers.`,
     },
@@ -198,13 +198,6 @@ How often those hands show up, and what they are worth, is [poker math](/guides/
       url: "https://wizardofodds.com/games/video-poker/",
     },
   ],
-  related: [
-    "how-to-play-poker",
-    "texas-holdem-rules",
-    "poker-for-beginners",
-    "video-poker-paytables",
-    "three-card-poker-strategy",
-    "poker-math",
-  ],
+  related: ["how-to-play-poker", "texas-holdem-rules", "poker-for-beginners", "poker-math"],
   updated: "2026-11-26",
 };

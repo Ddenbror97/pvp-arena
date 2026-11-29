@@ -172,6 +172,6 @@ Play only if those three documents are acceptable on the day you deposit. If one
       url: "https://en.wikipedia.org/wiki/Online_poker",
     },
   ],
-  related: ["real-money-poker-apps", "crypto-poker"],
+  related: ["real-money-poker-apps", "crypto-poker", "stake-poker"],
   updated: "2026-11-26",
 };

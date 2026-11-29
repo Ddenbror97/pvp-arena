@@ -41,7 +41,7 @@ Escrow is the debit that happens first. The general version of that hold, includ
 
 Team wagers need a payee list. If only the captain can withdraw, the app has pushed the hard part onto you. Prefer a credit to each winner’s seat. If you accept a captain, the captain is your counterparty for your share, and you should know them.
 
-[Peer-to-peer sports betting](/guides/peer-to-peer-sports-betting) is the cousin that prices outside sports between users. A wager app prices your own match. The overlap is the peer funding. The ticket is not the same. Do not hedge a money match by betting the sport on another app unless you can afford to lose both, because they do not cancel cleanly.
+Peer-to-peer sports betting is the cousin that prices outside sports between users. A wager app prices your own match. The overlap is the peer funding. The ticket is not the same. Do not hedge a money match by betting the sport on another app unless you can afford to lose both, because they do not cancel cleanly.
 
 Disconnect policy belongs next to the payout number. A match that voids and refunds is a different product from a match that forfeits. Both can be honest. A match that waits for a support agent who is also the opponent is not.`,
     },
@@ -162,7 +162,6 @@ For a shooter-specific entry decision, compare the [FPS cash-match guide](/guide
     "bet-with-friends-online",
     "peer-to-peer-gambling",
     "fake-casino-sites",
-    "peer-to-peer-sports-betting",
     "fps-for-money-hub",
     "crypto-fps-game",
   ],

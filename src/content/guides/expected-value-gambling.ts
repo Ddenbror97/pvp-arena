@@ -145,7 +145,7 @@ If you cannot complete step 2, you do not have a price. Slots with hidden states
 
 Expected value gambling is this checklist. It is not a slogan on a Discord call. It will not make Purple plus. It will stop you from describing Purple as plus.
 
-A jackpot cash figure after withholding is a different worksheet. The [lottery calculator](/guides/lottery-calculator) prices the ticket, not a table edge. A brokerage screen is not that ticket either, and [is day trading gambling](/guides/is-day-trading-gambling) keeps the two apart.`,
+A jackpot cash figure after withholding is a different worksheet. The [lottery calculator](/guides/lottery-calculator) prices the ticket, not a table edge. A brokerage screen is not that ticket either, and is day trading gambling keeps the two apart.`,
     },
     {
       id: "limits",

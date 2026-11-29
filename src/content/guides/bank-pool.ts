@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "bank-pool",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "bank pool",
   secondary: ["bank pool rules", "called bank", "nine-ball banks"],
   title: "Bank Pool: A Called Bank Is the Only Score",
@@ -48,7 +48,7 @@ This is stricter than a game that only asks you to name a pocket. The cushion li
       title: "Other games that live and die by a call",
       body: `Bank pool scores only a called bank. This site does not stake that race. The 8-ball payment table is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [eight in one pocket](/guides/one-pocket-pool), [a called 10](/guides/10-ball-pool), and [shot vocabulary](/guides/pool-shots). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [eight in one pocket](/guides/one-pocket-pool), [a called 10](/guides/10-ball-pool), and [shot vocabulary](/guides/pool-shots). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "extras",

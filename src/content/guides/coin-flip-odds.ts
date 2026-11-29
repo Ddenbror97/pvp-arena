@@ -182,9 +182,7 @@ Even with zero expected value, results swing. After 100 flips at $10 each, a typ
 
 ### Martingale does not help
 
-Doubling your stake after each loss aims to recover all losses with one win. It works until you hit a long losing streak, which the table above shows is common. Seven losses in a row, a 1 in 128 event for each attempt, turns a $1 starting stake into a $128 required bet. Our upcoming [Martingale guide](/guides/martingale-strategy) covers this in detail.
-
-A draw with millions of tickets is the same count at a different scale. The [odds of winning the lottery](/guides/odds-of-winning-the-lottery) walk through that arithmetic.`,
+Doubling your stake after each loss aims to recover all losses with one win. It works until you hit a long losing streak, which the table above shows is common. Seven losses in a row, a 1 in 128 event for each attempt, turns a $1 starting stake into a $128 required bet. Our upcoming [Martingale guide](/guides/martingale-strategy) covers this in detail.`,
     },
     {
       id: "next",

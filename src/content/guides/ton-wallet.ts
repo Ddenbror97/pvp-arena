@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "casino-network-check",
       title: "Check the network before using a TON casino",
-      body: "The [TON casino guide](/guides/ton-casino) explains the difference between holding Toncoin and using it at a gambling operator. Confirm the operator and its supported deposit network independently before sending anything. PVPspinArena does not accept TON; an article about TON casinos is not a TON deposit option here.",
+      body: "The TON casino guide explains the difference between holding Toncoin and using it at a gambling operator. Confirm the operator and its supported deposit network independently before sending anything. PVPspinArena does not accept TON; an article about TON casinos is not a TON deposit option here.",
     },
     {
       id: "not-here",

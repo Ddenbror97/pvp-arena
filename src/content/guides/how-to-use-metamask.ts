@@ -77,6 +77,6 @@ export const guide: Guide = {
       url: "https://support.metamask.io/start/getting-started-with-metamask/",
     },
   ],
-  related: ["metamask-casino", "how-to-swap-tokens"],
+  related: ["metamask-casino", "how-to-swap-tokens", "what-is-metamask"],
   updated: "2026-11-26",
 };

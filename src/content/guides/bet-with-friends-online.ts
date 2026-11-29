@@ -45,9 +45,7 @@ A clearer online betting with friends label does not fix a compulsive loop. Only
 
 Warning signs: one friend always owes, stakes rise to “make it fair,” or someone borrows to cover. That is no longer a joke bet. [Gambling addiction signs](/guides/gambling-addiction-signs) and [responsible gambling](/responsible-gambling) apply inside friend groups too.
 
-[Gambling budget](/guides/gambling-budget) still helps: each person names a max weekly social-bet number.
-
-An office draw needs rules before the numbers are called. A [lottery pool agreement](/guides/lottery-pool-agreement) is that contract.`,
+[Gambling budget](/guides/gambling-budget) still helps: each person names a max weekly social-bet number.`,
     },
     {
       id: "pvp-rooms",
@@ -73,7 +71,7 @@ Jackpot on the [home page](/) is a multi-player pot, not a two-friend match, unl
     {
       id: "not-a-book",
       title: "Friend bets are not a sportsbook",
-      body: `Handicapping a match among friends is fine when rules are clear. It is not the same as a licensed book’s moneyline. If you want market prices, learn [moneyline betting explained](/guides/moneyline-betting-explained) and [implied probability](/guides/implied-probability) — then still check whether that activity is legal for you.
+      body: `Handicapping a match among friends is fine when rules are clear. It is not the same as a licensed book’s moneyline. If you want market prices, learn moneyline betting explained and [implied probability](/guides/implied-probability) — then still check whether that activity is legal for you.
 
 Do not mix “friendly odds” that change after kickoff. Changing prices mid-event is how arguments start.`,
     },
@@ -94,9 +92,7 @@ Obvious is good. If the dollar cost feels too high for a friendship activity, sh
 5. Play one duel on [Coinflip](/coinflip), then stop unless a new written agreement exists.
 6. Read [how it works](/how-it-works) so nobody confuses Roulette’s house edge with a friend duel.
 
-[House edge](/guides/house-edge) is for house games. Fees are for PvP pots. Use the right word so friends do not feel misled.
-
-An office sheet still needs its own fee written down before the season. [Survivor and confidence sheets](/guides/pick-em-pool) are that paragraph, not an app cashier.`,
+[House edge](/guides/house-edge) is for house games. Fees are for PvP pots. Use the right word so friends do not feel misled.`,
     },
   ],
   faqs: [

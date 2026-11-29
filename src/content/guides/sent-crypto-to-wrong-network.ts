@@ -76,6 +76,6 @@ export const guide: Guide = {
       url: "https://ethereum.org/developers/docs/transactions",
     },
   ],
-  related: ["stuck-crypto-transaction", "crypto-bridge"],
+  related: ["stuck-crypto-transaction", "crypto-bridge", "crypto-casino-withdrawals"],
   updated: "2026-11-26",
 };

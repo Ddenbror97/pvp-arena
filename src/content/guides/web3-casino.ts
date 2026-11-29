@@ -112,8 +112,6 @@ export const guide: Guide = {
     "smart-contract-casino",
     "decentralized-casino-explained",
     "chainlink-vrf-gambling",
-    "crypto-prediction-markets",
-    "polymarket-alternatives",
   ],
   updated: "2026-11-26",
 };

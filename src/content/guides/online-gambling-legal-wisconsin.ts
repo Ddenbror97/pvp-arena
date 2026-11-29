@@ -32,7 +32,7 @@ export const guide: Guide = {
     {
       id: "legal",
       title: "What is legal in Wisconsin today",
-      body: "| Product | Status |\n| --- | --- |\n| Sports betting at tribal casinos | Legal, in person at participating casinos |\n| Online sports betting | Allowed by the 2026 law once compacts are amended; check if live |\n| Online casino (slots, table games) | **Not legal** |\n| Online poker | **Not legal** |\n| Lottery | State lottery products |\n\n[Native American casinos](/guides/native-american-casinos) explains how tribal compacts work, and [where sports betting is legal](/guides/sports-betting-legal-states) compares states.",
+      body: "| Product | Status |\n| --- | --- |\n| Sports betting at tribal casinos | Legal, in person at participating casinos |\n| Online sports betting | Allowed by the 2026 law once compacts are amended; check if live |\n| Online casino (slots, table games) | **Not legal** |\n| Online poker | **Not legal** |\n| Lottery | State lottery products |",
     },
     {
       id: "offshore",
@@ -85,12 +85,6 @@ export const guide: Guide = {
       url: "https://content.govdelivery.com/attachments/WIGOV/2026/04/09/file_attachments/3612806/AB%20601%20Signing%20Statement_signed.pdf",
     },
   ],
-  related: [
-    "sports-betting-legal-states",
-    "native-american-casinos",
-    "is-online-casino-legal",
-    "gambling-legal-minnesota",
-    "online-gambling-legal-illinois",
-  ],
+  related: ["is-online-casino-legal", "online-gambling-legal-illinois", "gambling-age-us"],
   updated: "2026-11-26",
 };

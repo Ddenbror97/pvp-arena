@@ -172,7 +172,7 @@ European roulette is the cheapest at 2.70%. American is 5.26%. PVPspinArena's co
 
 ### Speed
 
-Coloured wheels run on a fixed timer with short rounds. That makes them fast, and fast games raise the total you wager per hour. A lower edge on a slow game can cost less per hour than a higher edge on a fast one, and vice versa. Big-wheel games use the same trade of common and rare segments; [wheel of fortune odds](/guides/wheel-of-fortune-odds) prices each segment the same way.
+Coloured wheels run on a fixed timer with short rounds. That makes them fast, and fast games raise the total you wager per hour. A lower edge on a slow game can cost less per hour than a higher edge on a fast one, and vice versa. Big-wheel games use the same trade of common and rare segments; wheel of fortune odds prices each segment the same way.
 
 ### Transparency
 

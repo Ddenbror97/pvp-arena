@@ -130,7 +130,7 @@ Four biases do the work. **Survivorship bias:** only winners post screenshots. *
 5. **Account and wallet theft.** APKs and extensions that request your casino login, two-factor codes, remote access or wallet connection are credential stealers. Any request for a seed phrase is theft.
 6. **Recovery scams.** After a loss, the same channels advertise “fund recovery” services that charge a fee and recover nothing.
 
-Telegram is the main venue for these schemes; the [Telegram casino bot guide](/guides/telegram-casino-bot) covers the platform's specific patterns. Similar scam apps surround other instant games, as noted in the [Chicken Road guide](/guides/chicken-road-game).`,
+Telegram is the main venue for these schemes; the [Telegram casino bot guide](/guides/telegram-casino-bot) covers the platform's specific patterns.`,
     },
     {
       id: "flags",
@@ -164,9 +164,7 @@ A legitimate [provably fair calculator](/guides/provably-fair-calculator) only c
 
 The odds are public instead. A Coinflip is a 50/50 between two players. In Jackpot your win chance equals your share of the pot. Roulette's 33-slot wheel pays 2x on Purple or Silver and 14x on Green, returning 32/33 on Purple or Silver and 14/33 on Green before the 5% win fee on every bet. Anyone selling a PVPspinArena predictor is running one of the scams above.
 
-Play is 18+. If you have been paying for signals to win back losses, the [responsible gambling](/responsible-gambling) page has limits and support.
-
-In the same cluster, see also [jetx](/guides/jetx-game).`,
+Play is 18+. If you have been paying for signals to win back losses, the [responsible gambling](/responsible-gambling) page has limits and support.`,
     },
   ],
   faqs: [
@@ -209,13 +207,6 @@ In the same cluster, see also [jetx](/guides/jetx-game).`,
       url: "https://stake.com/provably-fair/game-events",
     },
   ],
-  related: [
-    "mines-game-strategy",
-    "mines-game-casino",
-    "chicken-road-game",
-    "jetx-game",
-    "spaceman-game",
-    "telegram-casino-bot",
-  ],
+  related: ["mines-game-strategy", "mines-game-casino", "telegram-casino-bot"],
   updated: "2026-11-26",
 };

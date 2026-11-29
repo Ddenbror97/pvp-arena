@@ -92,12 +92,6 @@ export const guide: Guide = {
       url: "https://consumer.ftc.gov/articles/what-know-about-cryptocurrency-and-scams",
     },
   ],
-  related: [
-    "usdc-casino",
-    "what-is-usdc",
-    "what-is-a-stablecoin",
-    "stablecoin-casino",
-    "usdt-casino",
-  ],
+  related: ["usdc-casino", "what-is-usdc", "what-is-a-stablecoin", "stablecoin-casino"],
   updated: "2026-11-26",
 };

@@ -167,8 +167,6 @@ PVPspinArena will not deal you a flop. Use this cluster to learn the real game, 
 
 Table talk is collected in [poker slang](/guides/poker-slang).
 
-Where the game came from is [history of poker](/guides/history-of-poker).
-
 Learning the streets is not hosting. [A home game with a written blind](/guides/how-to-host-a-poker-night) is the page for chips, food, and a house that does not rake unless everyone agreed.`,
     },
   ],
@@ -211,7 +209,6 @@ Learning the streets is not hosting. [A home game with a written blind](/guides/
     "how-to-win-at-poker",
     "gambling-budget",
     "poker-slang",
-    "history-of-poker",
     "how-to-host-a-poker-night",
     "open-face-chinese-poker",
   ],

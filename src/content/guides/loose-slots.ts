@@ -21,7 +21,6 @@ export const guide: Guide = {
     "slot-volatility",
     "penny-slots-online",
     "high-limit-slots",
-    "pachislot",
     "best-payout-online-casinos",
   ],
   updated: "2026-11-26",

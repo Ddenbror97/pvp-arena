@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "legal",
       title: "What is legal online in Missouri",
-      body: "| Product | Legal online? | Notes |\n| --- | --- | --- |\n| Sports betting | Yes, since 1 December 2025 | 21+, licensed by the Missouri Gaming Commission |\n| Online casino (slots, table games) | **No** | Casinos are land-based |\n| Online poker | **No** | — |\n| Lottery | State lottery products | Missouri Lottery |\n| Daily fantasy sports | Regulated under a 2016 law | — |\n\nMissouri voters narrowly approved Amendment 2 in November 2024, and the state launched sports betting on 1 December 2025, as [Gambling Insider reported](https://www.gamblinginsider.com/news/29501/sports-wagering-set-to-debut-in-missouri-1-december). [Where sports betting is legal](/guides/sports-betting-legal-states) compares states.",
+      body: "| Product | Legal online? | Notes |\n| --- | --- | --- |\n| Sports betting | Yes, since 1 December 2025 | 21+, licensed by the Missouri Gaming Commission |\n| Online casino (slots, table games) | **No** | Casinos are land-based |\n| Online poker | **No** | — |\n| Lottery | State lottery products | Missouri Lottery |\n| Daily fantasy sports | Regulated under a 2016 law | — |",
     },
     {
       id: "casino",
@@ -85,12 +85,6 @@ export const guide: Guide = {
       url: "https://www.ncpgambling.org/",
     },
   ],
-  related: [
-    "sports-betting-legal-states",
-    "is-online-casino-legal",
-    "sweepstakes-casino-legal-states",
-    "gambling-age-us",
-    "sports-betting-legal-oklahoma",
-  ],
+  related: ["is-online-casino-legal", "gambling-age-us", "online-casino-legal-ohio"],
   updated: "2026-11-26",
 };

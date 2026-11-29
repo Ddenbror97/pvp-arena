@@ -62,7 +62,7 @@ export const guide: Guide = {
     {
       id: "next",
       title: "Run the list, then run a tiny test — or stop",
-      body: "Crypto betting sites should be judged like any other cashier: price, settlement, withdrawals, terms, limits. Reuse the [best crypto gambling sites](/guides/best-crypto-gambling-sites) habit every time a logo changes.\n\nIf you test, deposit small, settle one bet or one round, withdraw small. If you cannot stop after the test, skip the second site. Use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). More foundations: [Foundations guides](/guides/topics/foundations). Sports rail context: [sports betting with crypto](/guides/sports-betting-with-crypto).\n\nIf a ranking table is still open in another tab, close it. You already have the questions. A logo order will not answer juice, voids, or a daily cap. Your notes will. If the notes are empty, you are not ready to send coins.\n\nThe same books show up as installs. A [crypto betting app](/guides/crypto-betting-app) is that cashier on a phone, with the same edge and a push notification added.",
+      body: "Crypto betting sites should be judged like any other cashier: price, settlement, withdrawals, terms, limits. Reuse the [best crypto gambling sites](/guides/best-crypto-gambling-sites) habit every time a logo changes.\n\nIf you test, deposit small, settle one bet or one round, withdraw small. If you cannot stop after the test, skip the second site. Use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). More foundations: [Foundations guides](/guides/topics/foundations).\n\nIf a ranking table is still open in another tab, close it. You already have the questions. A logo order will not answer juice, voids, or a daily cap. Your notes will. If the notes are empty, you are not ready to send coins.\n\nThe same books show up as installs. A [crypto betting app](/guides/crypto-betting-app) is that cashier on a phone, with the same edge and a push notification added.",
     },
   ],
   faqs: [
@@ -99,7 +99,6 @@ export const guide: Guide = {
   related: [
     "best-crypto-gambling-sites",
     "what-is-a-crypto-casino",
-    "sports-betting-with-crypto",
     "are-online-casinos-rigged",
     "no-kyc-casino",
     "online-gambling",
