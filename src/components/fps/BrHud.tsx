@@ -1547,26 +1547,29 @@ export function BrInventory({
               {(["plate0", "plate1", "plate2"] as const).map(tile)}
             </div>
             <div className="br-inv-guns">{([0, 1, 2] as const).map(gunCard)}</div>
-          </div>
-          <div className="br-inv-quick">
-            {quick.map(([key, label, icon, n, use]) => (
-              <button
-                type="button"
-                key={key}
-                className={`br-inv-q ${n ? "" : "empty"}`}
-                disabled={!use || !n}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  use?.();
-                }}
-                title={use && n ? `Use ${label.toLowerCase()}` : label}
-              >
-                <kbd>{key}</kbd>
-                <b>{label}</b>
-                <ItemIcon id={icon} ghost={!n} />
-                <em>{n}</em>
-              </button>
-            ))}
+            {/* Grenades and healing under the character, beside the guns (owner, 2026-11-29:
+                "make the granades and healing spot placed below the character, better ux
+                cleaner and easier to see"): the panel no longer scrolls. */}
+            <div className="br-inv-quick">
+              {quick.map(([key, label, icon, n, use]) => (
+                <button
+                  type="button"
+                  key={key}
+                  className={`br-inv-q ${n ? "" : "empty"}`}
+                  disabled={!use || !n}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    use?.();
+                  }}
+                  title={use && n ? `Use ${label.toLowerCase()}` : label}
+                >
+                  <kbd>{key}</kbd>
+                  <b>{label}</b>
+                  <ItemIcon id={icon} ghost={!n} />
+                  <em>{n}</em>
+                </button>
+              ))}
+            </div>
           </div>
         </section>
       </div>
