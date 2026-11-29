@@ -66,7 +66,8 @@ describe("the 15× scope", () => {
     // Longest along Z (the barrel), about 31 cm.
     expect(size[2]).toBeGreaterThan(size[0]! * 4);
     expect(size[2]).toBeCloseTo(0.31, 2);
-    expect(data.byteLength).toBeLessThan(760_000);
+    // (With the Laser Sight since 2026-11-29: 98 kB more.)
+    expect(data.byteLength).toBeLessThan(860_000);
   });
 });
 

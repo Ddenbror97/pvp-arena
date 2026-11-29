@@ -38,6 +38,8 @@ export type BrAct =
   | { act: "move"; slot: EquipSlot; to: EquipSlot }
   | { act: "heal"; item: "bandage" | "medkit" }
   | { act: "cancel" }
+  /** Switch the Laser Sight on or off (L): one switch for every laser carried. */
+  | { act: "laser" }
   | { act: "throw"; nade: "he" | "smoke" | "fire"; kind: "over" | "medium" | "under" }
   | { act: "enter"; id: number }
   | { act: "exit" }
@@ -68,6 +70,7 @@ const KEYS: Record<BrAct["act"], readonly string[]> = {
   move: ["slot", "to"],
   heal: ["item"],
   cancel: [],
+  laser: [],
   throw: ["nade", "kind"],
   enter: ["id"],
   exit: [],
@@ -148,6 +151,8 @@ export function validateBrAct(raw: unknown): BrAct | null {
       return r.item === "bandage" || r.item === "medkit" ? { act: "heal", item: r.item } : null;
     case "cancel":
       return { act: "cancel" };
+    case "laser":
+      return { act: "laser" };
     case "enter":
       return int(r.id, 0, 999) ? { act: "enter", id: r.id as number } : null;
     case "exit":
@@ -236,7 +241,7 @@ export function applyBrAct(
   });
   if (f.dead) return res(false, "You are out");
   const onFoot = f.body.phase === "ground" || f.body.phase === "swim";
-  if (!onFoot && a.act !== "cancel") return res(false, "Land first");
+  if (!onFoot && a.act !== "cancel" && a.act !== "laser") return res(false, "Land first");
   const changed = () => {
     f.kitVersion++;
   };
@@ -344,6 +349,13 @@ export function applyBrAct(
         f.hands.heal = null;
         changed();
       }
+      return res(true);
+    }
+    case "laser": {
+      // Only with a laser fitted to some gun: nothing to switch otherwise.
+      if (!f.kit.guns.some((g) => g?.laser)) return res(false, "No laser sight fitted");
+      f.kit.laserOff = !f.kit.laserOff;
+      changed();
       return res(true);
     }
   }

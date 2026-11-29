@@ -31,6 +31,7 @@ export type Category =
   | "optic"
   | "muzzle"
   | "magazine"
+  | "laser"
   | "grenade"
   | "tablet";
 
@@ -136,6 +137,20 @@ export type MuzzleDef = Base & {
 };
 /** The Extended Magazine: one item for every gun; each gun's `extMag` says how many more. */
 export type MagazineDef = Base & { category: "magazine" };
+/**
+ * The Laser Sight (owner, 2026-11-29): one item for every gun, on the side of a rifle's
+ * handguard or under a pistol's frame (attachment-fit.ts). With it switched on (L) and the gun in
+ * hand, the hip-fire cone narrows to `hipSpreadScale` of the gun's own (or `gunScale`'s figure
+ * for that gun); aimed fire, recoil, damage, fire rate and bullet speed are unchanged. Its beam
+ * is drawn for everyone who can see the player (laser-beam.ts), out to `rangeM`.
+ */
+export type LaserDef = Base & {
+  category: "laser";
+  mesh: string;
+  hipSpreadScale: number;
+  gunScale: Partial<Record<WeaponId, number>>;
+  rangeM: number;
+};
 export type GrenadeDef = Base & {
   category: "grenade";
   /** The existing grenade (grenades/rules.ts): throw, fuse and effect rules come from there. */
@@ -153,6 +168,7 @@ export type ItemDef =
   | OpticDef
   | MuzzleDef
   | MagazineDef
+  | LaserDef
   | GrenadeDef
   | TabletDef;
 
@@ -692,6 +708,24 @@ export const ITEMS = {
     mesh: "Scope 15x",
     reticle: "precision",
   },
+  // (Appended, so the items before it keep their wire codes.) Owner, 2026-11-29: "Laser Sight —
+  // improves hip-fire accuracy but may reveal your position to nearby enemies"; rare, "rare but
+  // not super rare". Its balance (claude/laser-sight-2026-11-29.md): a quarter off the rifles',
+  // the MP5's and the Desert Eagle's hip-fire cone (AK 1.2° → 0.9°, MP5 0.85° → 0.64°); a
+  // fifth off the bolt actions' (AWP 2.5° → 2°: a no-scope stays a gamble); 15 % off the
+  // SPAS-12's, whose pellets spread in their own cone anyway. Moving, jumping and spraying
+  // widen it as before. "Laser Sight SBAL-PL" by Mikesaz, CC BY 4.0
+  // (art/blender/br/build_laser.mjs).
+  laser: {
+    name: "Laser Sight",
+    short: "Tighter hip fire · enemies may see the beam",
+    category: "laser",
+    rarity: "rare",
+    mesh: "Laser",
+    hipSpreadScale: 0.75,
+    gunScale: { awp: 0.8, hunting: 0.8, spas12: 0.85 },
+    rangeM: 150,
+  },
 } as const satisfies Record<string, ItemDef>;
 
 export type ItemId = keyof typeof ITEMS;
@@ -701,10 +735,22 @@ export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 export function fitsGun(gun: WeaponId, attachment: ItemId): boolean {
   const w = ITEMS[gun] as WeaponDef;
   const a = ITEMS[attachment];
-  if (a.category === "magazine") return true; // every gun takes the Extended Magazine
+  // Every gun takes the Extended Magazine and the Laser Sight.
+  if (a.category === "magazine" || a.category === "laser") return true;
   if (a.category === "muzzle") return w.fits.muzzle;
   if (a.category !== "optic") return false;
   return w.fits.optics === "all" || w.fits.optics.includes(attachment as OpticId);
+}
+
+/**
+ * The hip-fire cone's scale for a gun in hand: the Laser Sight's while it is fitted and switched
+ * on, else 1. One laser per gun (its one slot), so the bonus never stacks.
+ */
+export function laserHipScale(gun: { item: WeaponId; laser?: ItemId | null }, off: boolean) {
+  if (!gun.laser || off) return 1;
+  const l = ITEMS[gun.laser] as ItemDef;
+  if (l.category !== "laser") return 1;
+  return l.gunScale[gun.item] ?? l.hipSpreadScale;
 }
 
 /** A carried gun's magazine size: its own, plus `extMag` with the Extended Magazine fitted. */

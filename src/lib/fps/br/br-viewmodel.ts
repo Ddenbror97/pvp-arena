@@ -181,17 +181,20 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
   /** The fitted optic's mesh: hidden only behind a magnified scope's full-screen view. */
   let opticMesh: THREE.Object3D | null = null;
   let gunOptic: OpticDef | null = null;
+  /** The fitted Laser Sight's lens point (laser-beam.ts), null without one. */
+  let laserEmitter: THREE.Object3D | null = null;
   function fit(gun: Gun) {
     const id = gun.item as Variant;
-    const key = `${id}:${gun.optic}:${gun.muzzle}`;
+    const key = `${id}:${gun.optic}:${gun.muzzle}:${gun.laser ?? null}`;
     const mount = mountFor(id);
     if (!mount || key === fitted) return;
     fitted = key;
     removeAttachments(fittedParts);
-    const r = fitAttachments(mount, id, parts, gun.optic, gun.muzzle);
+    const r = fitAttachments(mount, id, parts, gun.optic, gun.muzzle, {}, gun.laser ?? null);
     fittedParts.push(...r.added);
     opticAim = r.opticAim;
     opticMesh = r.opticMesh;
+    laserEmitter = r.laserEmitter;
     gunOptic = gun.optic ? (ITEMS[gun.optic] as OpticDef) : null;
   }
 
@@ -243,7 +246,8 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       try {
         for (const [id, def] of Object.entries(ITEMS)) {
           if (def.category !== "optic") continue;
-          fit({ item: "m4", mag: 0, optic: id as ItemId, muzzle: "silencer" });
+          // (The Laser Sight with each: its materials compiled too.)
+          fit({ item: "m4", mag: 0, optic: id as ItemId, muzzle: "silencer", laser: "laser" });
           await renderer.compileAsync(viewScene, viewCamera);
         }
       } finally {
@@ -488,6 +492,26 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       handsUp = view.kind !== "hidden";
     },
     /** Draw the gun over the scene; true when it was drawn (its pass clears the depth). */
+    /**
+     * The Laser Sight's lens in the view camera's own space (its depth −z), or false with no
+     * laser on the gun in hand (none fitted, the gun lowered for the knife or a grenade).
+     * Each node's matrix is made from its pose as it stands (the animation's), so this matches
+     * the frame about to be drawn.
+     */
+    laserEmitter(out: THREE.Vector3) {
+      if (!laserEmitter || !current || knifeUp || handsUp) return false;
+      out.set(0, 0, 0);
+      for (let o: THREE.Object3D | null = laserEmitter; o && o !== viewCamera; o = o.parent) {
+        if (!o.visible) return false;
+        o.updateMatrix();
+        out.applyMatrix4(o.matrix);
+      }
+      return true;
+    },
+    /** The view camera's vertical field of view (degrees): the gun is drawn with it. */
+    get viewFov() {
+      return viewCamera.fov;
+    },
     render(camera: THREE.PerspectiveCamera, hidden: boolean) {
       if (hidden || (!current && !handsUp && !knifeUp)) return false;
       if (viewCamera.aspect !== camera.aspect) {

@@ -16,7 +16,14 @@ import type { Player } from "../protocol";
 import { applyBrDamage } from "./armor";
 import { activeGun, finishReload, ammoFor, loadShell, perksOf, type Loadout } from "./inventory";
 import { PERK_EFFECT, perkOn } from "./perks";
-import { ITEMS, magSize, type MuzzleDef, type WeaponDef, type WeaponId } from "./items";
+import {
+  ITEMS,
+  laserHipScale,
+  magSize,
+  type MuzzleDef,
+  type WeaponDef,
+  type WeaponId,
+} from "./items";
 import type { DropBody } from "./drop";
 import { hitNormal, type RayHit, type StaticWorld } from "./static-world";
 import { newFlight, sweepFlight, type Flight } from "./ballistics";
@@ -248,11 +255,23 @@ export function shotRewindMs(input: Pick<ShotInput, "playbackMs" | "rewindMs">) 
 }
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
-/** Original angular tuning; optical zoom does not grant extra accuracy over iron sights. */
-export function brSpread(d: WeaponDef, h: Hands, body: DropBody, input: ShotInput, now: number) {
+/**
+ * Original angular tuning; optical zoom does not grant extra accuracy over iron sights. A
+ * switched-on Laser Sight narrows the hip-fire cone (`laser`: items.ts laserHipScale); aimed,
+ * the cone settles to the gun's own ADS figure as before, so the laser gives nothing there.
+ */
+export function brSpread(
+  d: WeaponDef,
+  h: Hands,
+  body: DropBody,
+  input: ShotInput,
+  now: number,
+  laser = 1,
+) {
   const settle =
     h.aimSince > 0 && now >= h.aimSince ? Math.min(1, (now - h.aimSince) / d.adsSettleMs) : 0;
-  const base = d.hipSpreadDeg + (d.adsSpreadDeg - d.hipSpreadDeg) * settle;
+  const hip = d.hipSpreadDeg * Math.min(1, Math.max(0, laser));
+  const base = hip + (d.adsSpreadDeg - hip) * settle;
   const moving =
     Math.hypot(input.forward, input.strafe) > 0.1 || Math.hypot(body.vx, body.vz) > 0.15;
   const motion = moving ? (input.walk ? 1.5 : body.crouched ? 1.6 : 2.5) : 1;
@@ -783,7 +802,7 @@ export function fire(
   recoverCombatRecoil(h as unknown as Player, now);
   const awp = !d.recoil;
   const muzzle = g.muzzle ? (ITEMS[g.muzzle] as MuzzleDef) : null;
-  const spread = brSpread(d, h, f.body, input, now);
+  const spread = brSpread(d, h, f.body, input, now, laserHipScale(g, !!f.kit.laserOff));
   g.mag--;
   f.kitVersion++;
   h.lastShotAt = now;

@@ -3781,3 +3781,12 @@ button.br-inv-cell:hover,
     opacity: 0;
   }
 }
+
+/* The Laser Sight on (2026-11-29): the hip-fire crosshair a little tighter (its cone is). */
+.br-laser-on,
+.br-laser-off {
+  display: contents;
+}
+.br-laser-on .duel-crosshair {
+  --duel-spread: -1.5px;
+}

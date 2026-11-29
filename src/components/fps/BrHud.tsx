@@ -10,6 +10,7 @@ import {
   INVENTORY,
   fitsGun,
   ITEMS,
+  laserHipScale,
   magSize,
   RARITY,
   type ItemDef,
@@ -234,6 +235,7 @@ export function BrStatus({ hud, tabletKey = "T" }: { hud: BrHud; tabletKey?: str
                 {gun.optic ? ` · ${def(gun.optic).name.toUpperCase()}` : ""}
                 {gun.muzzle ? ` · ${def(gun.muzzle).short.toUpperCase()}` : ""}
                 {gun.extMag ? " · EXT MAG" : ""}
+                {gun.laser ? (kit.laserOff ? " · LASER OFF" : " · LASER") : ""}
               </small>
               <strong>
                 {mag}
@@ -281,7 +283,10 @@ export function BrCentre({
   return (
     <>
       {!hud.scope && hud.onFoot && !hud.vehicle && !aimed && (
-        <StrikeCrosshair settings={crosshair} />
+        // (A switched-on Laser Sight narrows the hip-fire cone: the crosshair closes a little.)
+        <div className={hud.laser ? "br-laser-on" : "br-laser-off"}>
+          <StrikeCrosshair settings={crosshair} />
+        </div>
       )}
       {showHit && (
         <div
@@ -935,6 +940,18 @@ function stats(
         rows.push([w.name, `${w.magazine} → ${w.magazine + w.extMag} rounds`]);
       }
       break;
+    case "laser":
+      // Per gun, the hip-fire cone with it on (items.ts laserHipScale); L switches it.
+      for (const g of GUN_IDS) {
+        const w = def(g) as WeaponDef;
+        const k = laserHipScale({ item: g as WeaponId, laser: id as ItemId }, false);
+        rows.push([
+          `${w.name} hip fire`,
+          `${w.hipSpreadDeg}° → ${+(w.hipSpreadDeg * k).toFixed(2)}°`,
+        ]);
+      }
+      rows.push(["Aimed fire", "Unchanged"], ["Switch", "L (on by default)"]);
+      break;
   }
   return rows;
 }
@@ -965,7 +982,9 @@ function equipped(
           ? g.optic
           : slot.startsWith("mag")
             ? (g.extMag ?? null)
-            : g.muzzle
+            : slot.startsWith("laser")
+              ? (g.laser ?? null)
+              : g.muzzle
         : null;
       return id ? { item: id } : null;
     }
@@ -990,6 +1009,9 @@ const SLOT_LABEL: Record<EquipSlot, string> = {
   mag0: "Magazine",
   mag1: "Magazine",
   mag2: "Magazine",
+  laser0: "Laser",
+  laser1: "Laser",
+  laser2: "Laser",
 };
 
 const CATEGORIES: Array<[string, string, (c: string) => boolean]> = [
@@ -998,7 +1020,11 @@ const CATEGORIES: Array<[string, string, (c: string) => boolean]> = [
   ["med", "Medical", (c) => c === "heal"],
   ["nade", "Grenades", (c) => c === "grenade"],
   ["armour", "Armour", (c) => c === "helmet" || c === "vest" || c === "plate"],
-  ["att", "Attachments", (c) => c === "optic" || c === "muzzle" || c === "magazine"],
+  [
+    "att",
+    "Attachments",
+    (c) => c === "optic" || c === "muzzle" || c === "magazine" || c === "laser",
+  ],
   ["other", "Other", (c) => c === "backpack" || c === "tablet"],
 ];
 /** The inventory icon of an item (scripts/br/icons renders them from the game's models). */
@@ -1032,6 +1058,9 @@ const GHOST: Record<EquipSlot, string> = {
   mag0: "mag-ext",
   mag1: "mag-ext",
   mag2: "mag-ext",
+  laser0: "laser",
+  laser1: "laser",
+  laser2: "laser",
 };
 /** A cell's name: levelled gear drops the "level N" (the badge shows it). */
 const shortName = (id: string) => def(id).name.replace(/ level \d$/, "");
@@ -1198,6 +1227,7 @@ export function BrInventory({
           {/* The pistol takes no muzzle device. */}
           {i < 2 && tile(`muzzle${i}` as EquipSlot)}
           {tile(`mag${i}` as EquipSlot)}
+          {tile(`laser${i}` as EquipSlot)}
         </div>
       </div>
     );
@@ -1213,7 +1243,12 @@ export function BrInventory({
     if (d.category === "plate")
       for (const t of [0, 1, 2])
         actions.push([`Plate ${t + 1}`, { act: "equip", index, target: t }]);
-    if (d.category === "optic" || d.category === "muzzle" || d.category === "magazine")
+    if (
+      d.category === "optic" ||
+      d.category === "muzzle" ||
+      d.category === "magazine" ||
+      d.category === "laser"
+    )
       for (const t of [0, 1, 2] as const) {
         const g = kit.guns[t];
         if (g && fitsGun(g.item, picked.item as ItemId))

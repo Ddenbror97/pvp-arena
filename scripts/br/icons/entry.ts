@@ -394,14 +394,20 @@ async function shots(): Promise<Record<string, Shot>> {
   out["spas12"] = { object: profile(spas12, eul("spas12", [0, 0, 0]), true), dir: SIDE };
   for (const id of Object.keys(ITEMS) as ItemId[]) {
     const d = ITEMS[id];
-    if (d.category === "optic" || d.category === "muzzle")
+    if (d.category === "optic" || d.category === "muzzle" || d.category === "laser")
       out[id] = {
         object: profile(
           findNode(att, (d as { mesh: string }).mesh).clone(),
           eul(id, [0, 0, 0]),
           d.category === "muzzle",
         ),
-        dir: d.category === "optic" ? new THREE.Vector3(1, 0.35, 0.65) : SIDE,
+        // (The Laser Sight from in front and to its side: both lenses and the clamp show.)
+        dir:
+          d.category === "optic"
+            ? new THREE.Vector3(1, 0.35, 0.65)
+            : d.category === "laser"
+              ? new THREE.Vector3(0.9, 0.45, -0.75)
+              : SIDE,
       };
   }
   for (const [id, node] of [

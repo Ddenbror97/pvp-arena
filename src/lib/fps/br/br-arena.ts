@@ -187,6 +187,10 @@ import { SWIM_EYE } from "../swim-stroke";
 import { createSwimSplash } from "./swim-splash";
 import { createDamageFeedback } from "../damage-feedback";
 import { anchorHit, createImpactEffects } from "../impacts";
+import { createLaserBeams, laserBodyHit, lookDirection, type LaserBody } from "./laser-beam";
+import { characterLaserEmitter } from "./attachment-fit";
+import { laserPitch } from "./match";
+import { EYE_HEIGHT, CROUCH_EYE_HEIGHT } from "../map";
 import { pullDepth } from "./depth-bias";
 
 /** The guns worn on the back (the Desert Eagle has the thigh holster). */
@@ -353,6 +357,8 @@ export type BrHud = {
   prompt: BrPrompt | null;
   /** The player is on foot and may act (inventory, pickups). */
   onFoot: boolean;
+  /** The gun in hand has its Laser Sight on: the hip-fire crosshair draws tighter. */
+  laser?: boolean;
   /** Grenade in hand (key 4; left mouse overhand, right mouse underhand). */
   nade: "he" | "smoke" | "fire" | null;
   alive: number | null;
@@ -1099,6 +1105,13 @@ export function createBrArena(
     waterAt: () => null,
   });
   const MARK_SURFACE = ["concrete", "wood", "ground", "water", "metal"] as const;
+  // Laser Sight beams and dots (laser-beam.ts): yours, and the nearest others' with theirs on.
+  // The performance tier draws fewer of the others' and not as far.
+  const LASER_RANGE = (ITEMS.laser as { rangeM: number }).rangeM;
+  const laserFx = createLaserBeams(scene, tier.tier === "low" ? 5 : 9);
+  const LASER_OTHERS = tier.tier === "low" ? 4 : 8;
+  const LASER_SEEN_M = tier.tier === "low" ? 80 : 120;
+  laserFx.range = LASER_SEEN_M;
   const splash = (x: number, y: number, z: number, strength: number) =>
     swimSplash.add(x, y, z, strength);
   let parachuteLandingArmed = false;
@@ -1369,6 +1382,7 @@ export function createBrArena(
     primary: "ak47" | "m4" | "awp" | "hunting" | "mp5" | "deagle" | "spas12" | "none",
     optic: ItemId | null,
     muzzle: ItemId | null,
+    laser: ItemId | null = null,
   ) {
     // Settled at the ready (the same pose as the old picture), the knife when no gun.
     for (let i = 0; i < 40; i++)
@@ -1376,7 +1390,7 @@ export function createBrArena(
         primary,
         weapon: primary === "none" ? "knife" : "rifle",
       });
-    fitCharacterGun(figureActor, attachmentParts, optic, muzzle);
+    fitCharacterGun(figureActor, attachmentParts, optic, muzzle, laser);
     fitCharacterGear(figureActor, gear);
     figureActor.root.updateMatrixWorld(true);
   }
@@ -2113,8 +2127,8 @@ export function createBrArena(
   }
   /** The watched player's gun as a Gun (from their row's codes), kept while it is the same. */
   const povGunCache = { key: "", gun: null as Gun | null };
-  function povGunFor(gun: number, optic: number, muzzle: number): Gun | null {
-    const key = `${gun}/${optic}/${muzzle}`;
+  function povGunFor(gun: number, optic: number, muzzle: number, laser = 0): Gun | null {
+    const key = `${gun}/${optic}/${muzzle}/${laser > 0}`;
     if (key !== povGunCache.key) {
       const item = itemFromCode(gun);
       povGunCache.key = key;
@@ -2125,16 +2139,124 @@ export function createBrArena(
               mag: 1,
               optic: optic >= 0 ? (itemFromCode(optic) ?? null) : null,
               muzzle: muzzle >= 0 ? (itemFromCode(muzzle) ?? null) : null,
+              ...(laser > 0 ? { laser: "laser" as const } : {}),
             }
           : null;
     }
     return povGunCache.gun;
+  }
+  /**
+   * This frame's Laser Sight beams (laser-beam.ts). Yours (or, spectating in first person, the
+   * watched player's): from the lens on the gun as drawn (the viewmodel's own camera, carried
+   * over to the scene camera at the same depth and place on the screen) to where the middle of
+   * the screen meets the world, as the hip-fire cone is centred there. Others': from the lens on
+   * the gun their character holds to where their view (their heading, the pitch in their row)
+   * meets the world. A beam stops at the first wall, the ground, a tree or a body in its way.
+   */
+  const laserView = new THREE.Vector3(),
+    laserFrom = new THREE.Vector3(),
+    laserTo = new THREE.Vector3(),
+    laserDir = new THREE.Vector3(),
+    laserEye = new THREE.Vector3();
+  const laserBodies: LaserBody[] = [];
+  const laserNear: OtherPose[] = [];
+  let laserViewSeen = false;
+  /** drawLasers' time, summed since the arena began (debug(): the cost a frame). */
+  const laserCost = { ms: 0, frames: 0 };
+  function laserEnd(origin: THREE.Vector3, dir: THREE.Vector3, skip: number, out: THREE.Vector3) {
+    const hit = solid().raycast(origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, LASER_RANGE);
+    const t = laserBodyHit(origin, dir, hit ? hit.distance : LASER_RANGE, laserBodies, skip);
+    out.copy(origin).addScaledVector(dir, t);
+    return t < LASER_RANGE - 0.01;
+  }
+  function drawLasers(pov: OtherPose | null) {
+    laserFx.begin();
+    // The bodies a beam can stop on: those drawn near, and you.
+    laserBodies.length = 0;
+    for (const o of others)
+      if (!o.occluded && o.phase !== "dead" && o.d < LASER_RANGE * LASER_RANGE)
+        laserBodies.push({
+          x: o.pos.x,
+          y: o.pos.y,
+          z: o.pos.z,
+          height: o.crouched ? 1.2 : 1.8,
+          seat: o.seat,
+        });
+    if (kit && !kit.dead && body.phase !== "plane")
+      laserBodies.push({
+        x: body.x,
+        y: body.y,
+        z: body.z,
+        height: body.crouched ? 1.2 : 1.8,
+        seat: mySeat,
+      });
+    const g = activeGun();
+    const mine = pov
+      ? !!povGunNow && pov.laser >= 2
+      : !!kit &&
+        !kit.dead &&
+        !!g?.laser &&
+        !laserOff() &&
+        (body.phase === "ground" || body.phase === "lift") &&
+        !seatedMe() &&
+        !nadeHand &&
+        !knifeDrawn() &&
+        !kit.heal &&
+        rappelBlend < 0.05;
+    if (mine && viewmodel) {
+      // The lens as drawn; the last place seen while the gun is out of view (a scope's view).
+      if (viewmodel.laserEmitter(laserView)) laserViewSeen = true;
+      if (laserViewSeen) {
+        const k =
+          Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) /
+          Math.tan(THREE.MathUtils.degToRad(viewmodel.viewFov) / 2);
+        laserFrom
+          .set(laserView.x * k, laserView.y * k, laserView.z)
+          .applyMatrix4(camera.matrixWorld);
+        camera.getWorldDirection(laserDir);
+        const lit = laserEnd(camera.position, laserDir, pov ? pov.seat : mySeat, laserTo);
+        laserFx.add(laserFrom, laserTo, 0.5, lit);
+      }
+    } else laserViewSeen = false;
+    // Others', nearest first.
+    laserNear.length = 0;
+    const seen = LASER_SEEN_M * LASER_SEEN_M;
+    for (const o of others)
+      if (o.laser >= 2 && !o.occluded && o.seat !== povSeat && o.phase === "ground" && o.d < seen)
+        laserNear.push(o);
+    laserNear.sort((a, b) => a.d - b.d);
+    let drawnOthers = 0;
+    for (const o of laserNear) {
+      if (drawnOthers >= LASER_OTHERS) break;
+      const slot = actors.find((s) => s.seat === o.seat);
+      const emitter = slot && slot.actor.root.visible ? characterLaserEmitter(slot.actor) : null;
+      if (!emitter) continue;
+      emitter.getWorldPosition(laserFrom);
+      const pitch = laserPitch(o.laser) ?? 0;
+      lookDirection(o.yaw, pitch, laserDir);
+      laserEye.set(o.pos.x, o.pos.y + (o.crouched ? CROUCH_EYE_HEIGHT : EYE_HEIGHT), o.pos.z);
+      const lit = laserEnd(laserEye, laserDir, o.seat, laserTo);
+      // From the lens towards where they look (the beam bends nowhere: it leaves the lens for
+      // that point).
+      const dist = Math.sqrt(o.d);
+      const fade =
+        1 - Math.max(0, Math.min(1, (dist - LASER_SEEN_M * 0.75) / (LASER_SEEN_M * 0.25)));
+      laserFx.add(laserFrom, laserTo, 0.42 * fade, lit);
+      drawnOthers++;
+    }
+    laserFx.end(camera, drawSize.y);
   }
   const onFoot = () => flight.seat === null && (body.phase === "ground" || body.phase === "swim");
   /** On the climbing rope (a "ladder" whose climb is the rope's: ladders.ts). */
   const onRope = () =>
     body.phase === "ladder" && !!island && !!ladders(island.hf)[body.ladder?.id ?? -1]?.rope;
   const sendAct = (a: BrAct) => send?.(JSON.stringify({ v: 1, type: "br-act", ...a }));
+  /** The Laser Sight's switch as just pressed, until the kit carries it (or 1.5 s pass). */
+  const laserSwitch = { off: false, until: 0 };
+  const laserOff = () =>
+    performance.now() < laserSwitch.until && laserSwitch.off !== !!kit?.laserOff
+      ? laserSwitch.off
+      : !!kit?.laserOff;
   const myRopeHeard = () =>
     body.phase === "rappel" && body.rappel && !kit?.dead ? rappelSeen(body.rappel, myHeard) : null;
   /** A rappel's sounds as its descent passes them (`at` null: yours, centred). */
@@ -2228,6 +2350,7 @@ export function createBrArena(
         binds.knife,
         binds.bandage,
         binds.medkit,
+        binds.laser,
       ])
         edges.delete(c);
     const space = edge(binds.jump);
@@ -2370,6 +2493,19 @@ export function createBrArena(
     if (edge(binds.bandage) && onFoot()) sendAct({ act: "heal", item: "bandage" });
     if (edge(binds.medkit) && onFoot()) sendAct({ act: "heal", item: "medkit" });
     if (edge(binds.cancel) && kit?.heal) sendAct({ act: "cancel" });
+    // The Laser Sight's switch: shown at once (the server's answer confirms it in the kit).
+    if (edge(binds.laser) && kit && !kit.dead) {
+      if (kit.guns.some((g) => g?.laser)) {
+        laserSwitch.off = !laserOff();
+        laserSwitch.until = performance.now() + 1500;
+        audio.zoom(!laserSwitch.off);
+        feed({ kind: "toast", text: laserSwitch.off ? "Laser off" : "Laser on", tone: "ok" });
+        sendAct({ act: "laser" });
+      } else {
+        audio.denied();
+        feed({ kind: "toast", text: "NO LASER SIGHT FITTED", tone: "warn" });
+      }
+    }
     const armed = !inventoryOpen && locked();
     const tapped = fireTapped,
       stab = stabTapped;
@@ -2967,6 +3103,8 @@ export function createBrArena(
     optic: number;
     muzzle: number;
     gear: number;
+    /** The Laser Sight on the gun in hand (match.ts laserRow): 0 none, 1 off, 2+ on. */
+    laser: number;
     /** The main guns worn on the back (match.ts carriedRow). */
     carried: number;
     /** The vehicle they drive, or −1. */
@@ -3352,6 +3490,7 @@ export function createBrArena(
             optic: -1,
             muzzle: -1,
             gear: 0,
+            laser: 0,
             carried: 0,
             vehicle: -1,
             rappel: null,
@@ -3384,7 +3523,9 @@ export function createBrArena(
         pose.stance = ((ra[7] ?? 0) & 1) + (((rb[7] ?? 0) & 1) - ((ra[7] ?? 0) & 1)) * k;
         pose.optic = state[9] ?? -1;
         pose.muzzle = state[10] ?? -1;
-        pose.gear = state[11] ?? 0;
+        // Worn gear in the low six bits; the laser above them (match.ts laserRow).
+        pose.gear = (state[11] ?? 0) & 63;
+        pose.laser = (state[11] ?? 0) >> 6;
         pose.carried = state[12] ?? 0;
         pose.vehicle = state[8] ?? -1;
         pose.rappel = pose.phase === "rappel" ? readRappelRow(state, 13, pose.rappelSeen) : null;
@@ -3779,6 +3920,7 @@ export function createBrArena(
             attachmentParts,
             itemFromCode(o.optic) ?? null,
             itemFromCode(o.muzzle) ?? null,
+            o.laser > 0 ? "laser" : null,
           );
           fitCharacterGear(slot.actor, o.gear);
         }
@@ -4775,7 +4917,7 @@ export function createBrArena(
     povGunNow =
       // (Swimming, the hands are busy: no gun in view, theirs or yours.)
       pov && pov.phase === "ground" && pov.gun >= 0
-        ? povGunFor(pov.gun, pov.optic, pov.muzzle)
+        ? povGunFor(pov.gun, pov.optic, pov.muzzle, pov.laser)
         : null;
     povKnife = !!pov && pov.gun < 0 && pov.phase === "ground";
     const gun = pov
@@ -5316,6 +5458,10 @@ export function createBrArena(
       lookDir.z,
       kit && !kit.dead ? kit.hp / 100 : null,
     );
+    const laserT0 = performance.now();
+    drawLasers(pov);
+    laserCost.ms += performance.now() - laserT0;
+    laserCost.frames++;
     gpu.begin();
     renderer.render(scene, camera);
     // The scene pass's counts (the viewmodel, portrait and present passes reset renderer.info).
@@ -5343,14 +5489,20 @@ export function createBrArena(
     // few seconds after opening, while late models such as worn gear finish loading).
     if (inventoryOpen && figure && kit) {
       const { gear, gun } = figureState(kit);
-      const key = `${gear}|${gun?.item ?? "-"}|${gun?.optic ?? "-"}|${gun?.muzzle ?? "-"}|${!!attachmentParts}|${gearModelsReady()}`;
+      const key = `${gear}|${gun?.item ?? "-"}|${gun?.optic ?? "-"}|${gun?.muzzle ?? "-"}|${gun?.laser ?? "-"}|${!!attachmentParts}|${gearModelsReady()}`;
       if (!figureOpenedAt) figureOpenedAt = now;
       const settling =
         now - figureOpenedAt < 4000 && Math.floor((now - figureOpenedAt) / 1000) !== figureSecond;
       if (key !== figureKey || settling) {
         figureKey = key;
         figureSecond = Math.floor((now - figureOpenedAt) / 1000);
-        poseFigure(gear, gun?.item ?? "none", gun?.optic ?? null, gun?.muzzle ?? null);
+        poseFigure(
+          gear,
+          gun?.item ?? "none",
+          gun?.optic ?? null,
+          gun?.muzzle ?? null,
+          gun?.laser ?? null,
+        );
         void figure.render().then((url) => {
           if (!url) return;
           // (Pictures finish in the order asked: operator-figure renders one at a time.)
@@ -5447,6 +5599,7 @@ export function createBrArena(
         heal,
         prompt,
         onFoot: onFoot() && !kit?.dead,
+        laser: !!activeGun()?.laser && !laserOff(),
         nade: nadeHand,
         alive: latest.alive ?? null,
         zone: (() => {
@@ -5653,6 +5806,8 @@ export function createBrArena(
     debug() {
       return {
         body: { ...body },
+        /** Laser Sight beams and dots drawn last frame, and their cost so far. */
+        laser: { ...laserFx.count, ...laserCost },
         camera: [camera.position.x, camera.position.y, camera.position.z],
         facing: camera.getWorldDirection(new THREE.Vector3()).toArray() as [number, number, number],
         shown: [shown.x, shown.y, shown.z],
@@ -5733,6 +5888,7 @@ export function createBrArena(
       const lookup = litLookup(renderer, scene);
       mapBuild?.dispose();
       impacts.dispose();
+      laserFx.dispose();
       damageFx.dispose();
       if (mapBlobUrl) URL.revokeObjectURL(mapBlobUrl);
       removeEventListener("keydown", keyDown);

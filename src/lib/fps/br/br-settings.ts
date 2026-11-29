@@ -28,6 +28,9 @@ export const BR_ACTIONS = {
   medkit: { label: "Medkit", group: "Actions", key: "Digit6" },
   bandage: { label: "Bandage", group: "Actions", key: "Digit7" },
   inspect: { label: "Inspect knife / aircraft engine", group: "Actions", key: "KeyF" },
+  // The Laser Sight's switch (2026-11-29): L was free, and is one of the spare keys a saved set
+  // without it takes first when L is bound to something else.
+  laser: { label: "Laser sight on / off", group: "Actions", key: "KeyL" },
   // The aircraft (aircraft-client.ts): W / S throttle, A / D roll, Q / R rudder, Space brakes,
   // C camera and Alt free look share the movement keys; the flap lever has its own.
   flaps: { label: "Aircraft flaps", group: "Actions", key: "KeyG" },

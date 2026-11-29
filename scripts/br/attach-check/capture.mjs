@@ -199,6 +199,57 @@ if (process.argv.includes("--gear")) {
         });
       }
 }
+// The beam alone (`--beam`): laser-beam.ts over the grid.
+if (process.argv.includes("--beam")) {
+  console.log("beam", await page.evaluate(() => window.laserBeam()));
+  await page.screenshot({ path: path.join(outDir, "beam.png") });
+}
+// Laser Sight (`--laser`): every gun with it, in first person, broadside and close on its
+// mount, and in a character's hands (attachment-fit.ts LASER_MOUNTS).
+if (process.argv.includes("--laser")) {
+  await page.evaluate(() => window.thirdReady);
+  const guns = [
+    ["ak47", 30, "sight-red", "silencer"],
+    ["m4", 30, "scope-4x", "compensator"],
+    ["awp", 5, "scope-6x", null],
+    ["hunting", 5, null, null],
+    ["mp5", 30, "sight-red", null],
+    ["spas12", 8, "sight-red", null],
+    ["deagle", 7, "sight-red", null],
+  ];
+  const only = process.env.LASER_GUNS?.split(",");
+  for (const [item, mag, optic, muzzle] of guns) {
+    if (only && !only.includes(item)) continue;
+    const gun = { item, mag, optic, muzzle, laser: "laser" };
+    for (const [view, aim, side, close] of [
+      ["fp", false, false, undefined],
+      ["ads", true, false, undefined],
+      ["side", false, true, undefined],
+      [
+        "close",
+        false,
+        true,
+        process.env.LASER_CLOSE ? JSON.parse(process.env.LASER_CLOSE) : undefined,
+      ],
+    ]) {
+      if (view === "close" && !close) continue;
+      await page.evaluate(
+        ([g, a, s, c]) => {
+          window.closeup = c;
+          window.show(g, a, s);
+          window.closeup = undefined;
+          return true;
+        },
+        [gun, aim, side, close],
+      );
+      await page.screenshot({ path: path.join(outDir, `laser-${item}-${view}.png`) });
+    }
+    for (const view of ["close", "left", "front"]) {
+      await page.evaluate(([g, v]) => window.third(0, g, v), [gun, view]);
+      await page.screenshot({ path: path.join(outDir, `laser-${item}-tp-${view}.png`) });
+    }
+  }
+}
 // Third person (`--third`): other players' guns with attachments.
 if (process.argv.includes("--third")) {
   await page.evaluate(() => window.thirdReady);

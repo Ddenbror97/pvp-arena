@@ -90,8 +90,9 @@ test("ground accessory asset keeps every item, removes powered reticles and limi
   const data = readFileSync("public/fps/br/models/ground-loot-v1.glb");
   expect(data.byteLength).toBeLessThan(1_200_000);
   const gltf = JSON.parse(data.subarray(20, 20 + data.readUInt32LE(12)).toString());
-  // (16: the holographic and reflex sights out, the 15× scope in, 2026-11-29.)
-  expect(gltf.nodes.filter((n: { children?: number[] }) => n.children).length).toBe(16);
+  // (16: the holographic and reflex sights out, the 15× scope in, 2026-11-29; 17 with the Laser
+  // Sight.)
+  expect(gltf.nodes.filter((n: { children?: number[] }) => n.children).length).toBe(17);
   expect(gltf.nodes.some((n: { name: string }) => /_Aim_/.test(n.name))).toBe(false);
   for (const mesh of gltf.meshes) {
     const triangles = mesh.primitives.reduce(

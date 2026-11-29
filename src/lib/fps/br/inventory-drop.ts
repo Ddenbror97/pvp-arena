@@ -18,12 +18,12 @@ const category = (item: string) => (item in ITEMS ? ITEMS[item as ItemId].catego
 
 export const isAttachment = (item: string) => {
   const c = category(item);
-  return c === "optic" || c === "muzzle" || c === "magazine";
+  return c === "optic" || c === "muzzle" || c === "magazine" || c === "laser";
 };
 
 /** The gun a weapon card or any of its attachment tiles stands for (null: not a gun's). */
 export const gunOfSlot = (target: InvDropTarget) =>
-  /^(gun|optic|muzzle|mag)\d$/.test(target) ? (+target.slice(-1) as 0 | 1 | 2) : null;
+  /^(gun|optic|muzzle|mag|laser)\d$/.test(target) ? (+target.slice(-1) as 0 | 1 | 2) : null;
 
 /** Where a bag item goes when equipped (null: it cannot be equipped there). */
 export function equipTarget(kit: BrKitView, item: string, slot?: EquipSlot): number | null {
@@ -34,7 +34,7 @@ export function equipTarget(kit: BrKitView, item: string, slot?: EquipSlot): num
     const free = kit.plates.findIndex((p) => !p);
     return slot === undefined ? Math.max(0, free) : null;
   }
-  if (c === "optic" || c === "muzzle" || c === "magazine") {
+  if (c === "optic" || c === "muzzle" || c === "magazine" || c === "laser") {
     // Only onto a gun it fits (the Desert Eagle takes a red dot, the magazine, nothing else).
     const onto = (i: number) => {
       const g = kit.guns[i as 0 | 1 | 2];
@@ -84,10 +84,11 @@ export function dropAction(
   const to =
     d.slot.startsWith("gun") && gun !== null
       ? `gun${gun}`
-      : /^(optic|muzzle|mag)\d$/.test(d.slot) && gun !== null
+      : /^(optic|muzzle|mag|laser)\d$/.test(d.slot) && gun !== null
         ? `${d.slot.slice(0, -1)}${gun}`
         : target;
-  // Only between slots of one kind (gun, plate, optic, muzzle, magazine); the server decides the rest.
+  // Only between slots of one kind (gun, plate, optic, muzzle, magazine, laser); the server
+  // decides the rest.
   const kind = (s: string) => s.replace(/\d$/, "");
   return to !== d.slot && SLOTS.has(to) && kind(to) === kind(d.slot)
     ? { act: "move", slot: d.slot, to: to as EquipSlot }

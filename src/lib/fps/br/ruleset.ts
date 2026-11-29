@@ -25,6 +25,8 @@
  * match (nine zone phases, a 30 % wider first circle, 35 min from take-off), 12 % more ground
  * loot (upper floors, roof tops, the roadside buildings) and no parked vehicle under a roof;
  * 23 (2026-11-29): one red-dot sight (the holographic and reflex sights gone, their loot the red
- * dot's, so item codes after them moved) and the 15× scope, found only in airdrop crates.
+ * dot's, so item codes after them moved) and the 15× scope, found only in airdrop crates; 24
+ * (2026-11-29): the Laser Sight (an item, its slot on every gun, a twelfth loot-row field, its
+ * state in the player row's gear field, its narrower hip-fire cone on the server).
  */
-export const BR_RULESET_VERSION = 23;
+export const BR_RULESET_VERSION = 24;
