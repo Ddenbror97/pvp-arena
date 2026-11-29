@@ -112,10 +112,8 @@ describe("the buildings' windows are breakable glass", () => {
         // (Or one with its last overlapping faces lifted apart, 2026-11-24: the same triangles,
         // a few moved 1.5 cm along their normal. Or one with its window reveals lit as the wall,
         // reveal-v1, 2026-11-24: the same triangles in the same places, new normals.)
-        // (Or, fix-v1, 2026-11-29: parts moved, move_parts.mjs: the Pueblo terraces' ladders
-        // set against walls: the same triangles.)
         const lifted = (l: unknown) =>
-          /\.(zfix-v21|reveal-v1|fix-v1)\.lod\d\.glb$/.test((l as { file: string }).file);
+          /\.(zfix-v21|reveal-v1)\.lod\d\.glb$/.test((l as { file: string }).file);
         // (Or one with faces added where it was left open, gaps-v1, 2026-11-27: the townhouse's
         // window its stair crossed walled up, panes and all; the apartments' slit by the
         // stairwell door: more triangles, the other windows where they were. Or its floors moved
@@ -124,8 +122,10 @@ describe("the buildings' windows are breakable glass", () => {
         // the same, a few faces added or cut. Or, dress-v1, 2026-11-29: the older procedural
         // buildings' near LOD textured, dress_generic.mjs, a frame round every pane: the same
         // faces, the frames' added.)
+        // (Or fix-v1, 2026-11-29: a part moved, move_parts.mjs, or faces added or set on a line,
+        // the garage's fix_garage_kerbs.mjs and add_garage_walls.mjs.)
         const patched = (l: unknown) =>
-          /\.(gaps-v1|polish-v1|dress-v1)\.lod\d\.glb$/.test((l as { file: string }).file);
+          /\.(gaps-v1|polish-v1|dress-v1|fix-v1)\.lod\d\.glb$/.test((l as { file: string }).file);
         for (const [i, l] of now.lods.entries())
           if (lifted(l))
             expect((l as { tris: number }).tris, id).toBe((was.lods[i] as { tris: number }).tris);

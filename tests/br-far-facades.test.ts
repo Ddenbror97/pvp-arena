@@ -180,16 +180,17 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       if (REBUILT.has(id)) continue;
       for (const [i, l] of m.lods.slice(0, -1).entries()) {
         const was = before.models[id]!.lods[i]!;
-        // (fix-v1, 2026-11-29: parts moved, move_parts.mjs: the Pueblo terraces' two ladders
-        // set against walls: the same triangles.)
-        if (/\.(zfix-v21|plinth-v2|reveal-v1|groundlift-v1|fix-v1)\.lod\d\.glb$/.test(l.file))
+        if (/\.(zfix-v21|plinth-v2|reveal-v1|groundlift-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBe(was.tris);
         else if (/\.(footing-v[12]|well-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThan(was.tris);
         // (gaps-v1: faces added where a building was left open, or its floors moved to their
         // finishes: as many triangles or more. dress-v1: the older procedural buildings' near
         // LOD textured and its panes framed, 2026-11-29: the same faces, the frames' added.)
-        else if (/\.(gaps-v1|polish-v1|dress-v1)\.lod\d\.glb$/.test(l.file))
+        // (fix-v1, 2026-11-29: the Pueblo terraces' ladders moved, move_parts.mjs, the same
+        // triangles; La Shopping garage's kerbs sloped and its ground level's parapet added,
+        // fix_garage_kerbs.mjs and add_garage_walls.mjs, a few more.)
+        else if (/\.(gaps-v1|polish-v1|dress-v1|fix-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // The lift shaft cut out of the lobbies' floors and the pool decks (shaft-v1): the
         // floors split round it, a few more triangles.
