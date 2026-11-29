@@ -13,6 +13,7 @@ import { createCharacter } from "@/lib/fps/authored-character";
 import { createWeaponKit } from "@/lib/fps/weapon";
 import { ITEMS, type OpticDef } from "@/lib/fps/br/items";
 import { normPart } from "@/lib/fps/br/attachment-fit";
+import { createLaserBeams } from "@/lib/fps/br/laser-beam";
 
 /** Viewmodel + attachment check: renders one gun/attachment combination per call. */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -130,7 +131,8 @@ w.thirdReady = Promise.all([
 w.third = (
   seat: 0 | 1,
   gun: Gun | null,
-  view: "side" | "front" | "close" | "back" | "top" | "torso" | "face" | "profile" = "side",
+  view:
+    "side" | "front" | "close" | "left" | "back" | "top" | "torso" | "face" | "profile" = "side",
   gear = 0,
 ) => {
   const c = chars[seat]!;
@@ -142,7 +144,7 @@ w.third = (
       primary: gun ? gun.item : "none",
       silenced: gun?.muzzle === "silencer",
     });
-    fitCharacterGun(c, parts, gun?.optic ?? null, gun?.muzzle ?? null);
+    fitCharacterGun(c, parts, gun?.optic ?? null, gun?.muzzle ?? null, gun?.laser ?? null);
     fitCharacterGear(c, gear);
   }
   const cam = new THREE.PerspectiveCamera(30, 960 / 540, 0.05, 50);
@@ -173,6 +175,8 @@ w.third = (
   }
   if (view === "side") cam.position.set(2.1, 1.35, -0.25);
   else if (view === "close") cam.position.set(0.95, 1.45, -0.45);
+  // (The gun's left side, close: a side-mounted Laser Sight.)
+  else if (view === "left") cam.position.set(-0.95, 1.45, -0.45);
   else if (view === "back") cam.position.set(1.6, 1.6, 1.9);
   else cam.position.set(0.6, 1.5, -2.2);
   if (view === "back") cam.lookAt(0, 1.2, 0);
@@ -496,4 +500,18 @@ w.redraw = () => {
   renderer.render(scene, camera);
   vm.render(camera, false);
   return true;
+};
+
+/** Laser beam check: two beams and their dots across the grid (laser-beam.ts). */
+const beams = createLaserBeams(scene);
+w.laserBeam = () => {
+  camera.position.set(0, 1.6, 0);
+  camera.rotation.set(-0.1, 0, 0);
+  camera.updateMatrixWorld();
+  beams.begin();
+  beams.add(new THREE.Vector3(0.3, 1.3, -0.5), new THREE.Vector3(0, 0, -12), 0.5, true);
+  beams.add(new THREE.Vector3(-3, 1.4, -4), new THREE.Vector3(4, 0.2, -20), 0.42, true);
+  beams.end(camera, 540);
+  renderer.render(scene, camera);
+  return beams.count;
 };

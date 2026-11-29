@@ -795,7 +795,7 @@ function fitFromBag(kit: Loadout, acts: BrAct[]) {
         return; // indexes shift after an equip: one per decision
       }
     }
-    if (c === "optic" || c === "muzzle" || c === "magazine") {
+    if (c === "optic" || c === "muzzle" || c === "magazine" || c === "laser") {
       const key = c === "magazine" ? "extMag" : c;
       const g = kit.guns.findIndex((g) => !!g && !g[key] && fitsGun(g.item, s.item));
       if (g >= 0) {
@@ -880,6 +880,8 @@ function want(kit: Loadout, id: string): number {
         : 0;
     case "magazine":
       return kit.guns.some((g) => g && !g.extMag) ? 0.7 : 0;
+    case "laser":
+      return kit.guns.some((g) => g && !g.laser) ? 0.55 : 0;
     default:
       return 0;
   }

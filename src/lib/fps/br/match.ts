@@ -2850,6 +2850,8 @@ export function kitView(s: BrSeat) {
     tablet: tabletOf(k),
     /** What a used-up tablet locked in (shown while no tablet is carried). */
     perks: k.perks ?? null,
+    /** The Laser Sight switched off (L). */
+    laserOff: !!k.laserOff,
   };
 }
 export type BrKitView = ReturnType<typeof kitView>;
@@ -2933,10 +2935,12 @@ function playerRow(s: BrSeat) {
     // everyone gets the same way).
     gun?.optic ? itemCode(gun.optic) : -1,
     gun?.muzzle ? itemCode(gun.muzzle) : -1,
-    // Worn gear shown on the character: helmet + 4 × vest + 16 × backpack level (0 = none).
+    // Worn gear shown on the character: helmet + 4 × vest + 16 × backpack level (0 = none),
+    // and 64 × the laser on the gun in hand (laserRow).
     wornLevel(s.kit.armour.helmet?.item) +
       4 * wornLevel(s.kit.armour.vest?.item) +
-      16 * wornLevel(s.kit.backpack),
+      16 * wornLevel(s.kit.backpack) +
+      64 * laserRow(s),
     // The guns carried but not in hand, drawn on the back (owner, 2026-11-17: others must see
     // the shotgun on the back of a player holding the sniper): carriedRow.
     s.dead ? 0 : carriedRow(s.kit),
@@ -2949,6 +2953,37 @@ function playerRow(s: BrSeat) {
  * + 256 × (slot 2's + 1), 0 for an empty slot or the gun in hand. The pistol slot is left out
  * (the operator's thigh holster shows one). Read by the client's `readCarried`.
  */
+/**
+ * The Laser Sight on the gun in hand, as others see it (the gear field's bits from 6 up): 0 none,
+ * 1 fitted with its beam off (switched off, or the gun lowered: healing, in a vehicle, on a
+ * rope, swimming), 2 + q its beam on, q the player's view pitch in 127 steps over ±1.5 rad: the
+ * one figure the beam needs that the row has not (the client draws it from the gun's emitter to
+ * where it meets the world). Sent only in rows the viewer already gets, so it reveals nobody the
+ * fog of war hides; the beam itself the viewer works out alone.
+ */
+export function laserRow(
+  s: Pick<BrSeat, "kit" | "hands" | "body" | "dead" | "pitch"> & {
+    vehicle?: number | null;
+    cockpit?: number;
+  },
+) {
+  const gun = activeGun(s.kit);
+  if (!gun?.laser || s.dead) return 0;
+  const on =
+    !s.kit.laserOff &&
+    (s.body.phase === "ground" || s.body.phase === "lift") &&
+    (s.vehicle ?? null) === null &&
+    s.cockpit === undefined &&
+    !s.hands.heal;
+  if (!on) return 1;
+  const q = Math.round(((Math.max(-1.5, Math.min(1.5, s.pitch || 0)) + 1.5) / 3) * 126);
+  return 2 + q;
+}
+/** The view pitch a laserRow code carries (radians), or null with the beam off. */
+export function laserPitch(code: number) {
+  return code >= 2 ? ((code - 2) / 126) * 3 - 1.5 : null;
+}
+
 export function carriedRow(kit: BrSeat["kit"]) {
   const code = (i: 0 | 1) => {
     const g = kit.guns[i];

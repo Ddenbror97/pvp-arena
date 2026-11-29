@@ -113,7 +113,7 @@ function buildKinds(): Map<ItemId, Kind> {
   // Recognisable fallbacks are replaced by the shared, textured gun accessories before ready.
   for (const id of Object.keys(ITEMS) as ItemId[]) {
     const c = ITEMS[id].category;
-    if (c !== "optic" && c !== "muzzle") continue;
+    if (c !== "optic" && c !== "muzzle" && c !== "laser") continue;
     k.set(id, attachmentFallback(c === "optic", id === "silencer" || id.startsWith("scope-")));
   }
   return k;
@@ -527,6 +527,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
           optic: r[8] >= 0 ? (itemFromCode(r[8]) ?? null) : null,
           muzzle: r[9] >= 0 ? (itemFromCode(r[9]) ?? null) : null,
           extMag: (r[10] ?? -1) >= 0 ? (itemFromCode(r[10]!) ?? null) : null,
+          laser: (r[11] ?? -1) >= 0 ? (itemFromCode(r[11]!) ?? null) : null,
         });
       }
       // (A snapshot's loot can be an empty change: nothing to lay out again.)

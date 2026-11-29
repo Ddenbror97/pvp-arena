@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mountReticle, releaseReticles } from "./sight-reticle";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { ITEMS, type ItemId, type MuzzleDef, type OpticDef } from "./items";
+import { ITEMS, type ItemId, type LaserDef, type MuzzleDef, type OpticDef } from "./items";
 
 /**
  * Weapon attachments on a gun model (first person and the guns other players carry): the
@@ -641,7 +641,97 @@ export function findMount(
   };
 }
 
-/** Fit an optic and a muzzle device (either may be null); returns the added objects. */
+/**
+ * Where the Laser Sight sits on each gun (owner, 2026-11-29: "prefer mounting the laser sight on
+ * the side of the weapon … individually calibrated"), measured on the first-person and world
+ * models in the attach-check harness (`--laser`). `at`: its centre's share of the way from the
+ * optic rail's point to the bare muzzle; `side`: "left" (the player's side of a long gun, seen
+ * in first person, its clamp against the handguard) or "under" (beneath a pistol's frame or a
+ * barrel, clamp up); `dy`: the device's centre above the bore line (metres; a side laser's
+ * height on the handguard); `inset`: how far its clamp sinks into the surface it meets
+ * (metres: a rounded handguard touches a flat clamp along one line only).
+ */
+export const LASER_MOUNTS: Record<
+  AttachmentGun,
+  { at: number; side: "left" | "under"; dy: number; inset: number; depth?: number }
+> = {
+  ak47: { at: 0.62, side: "left", dy: 0.004, inset: 0.0015 },
+  m4: { at: 0.58, side: "left", dy: 0.002, inset: 0.0015 },
+  awp: { at: 0.42, side: "left", dy: 0, inset: 0.0015 },
+  hunting: { at: 0.46, side: "left", dy: 0, inset: 0.0015 },
+  mp5: { at: 0.6, side: "left", dy: 0.002, inset: 0.0015 },
+  spas12: { at: 0.55, side: "left", dy: -0.006, inset: 0.0015 },
+  // (Only the frame within `depth` of the bore counts: not the trigger guard behind it.)
+  deagle: { at: 0.62, side: "under", dy: 0, inset: 0.001, depth: 0.03 },
+};
+
+/**
+ * Put a Laser Sight on a gun (LASER_MOUNTS): turned so its clamp faces the gun, then moved out
+ * until no part of the gun within its length and height stands beyond the clamp's face. Adds an
+ * `Emitter` point at the lens (the beam's origin, laser-beam.ts); returns it.
+ */
+function placeLaser(mount: AttachmentMount, id: AttachmentGun, o: THREE.Object3D) {
+  const spec = LASER_MOUNTS[id];
+  const master = mount.master;
+  const u = GUN_UNITS_PER_METRE;
+  const rail = mount.rail,
+    tip = mount.bareMuzzle;
+  // The bore's direction (master space), its left and its up.
+  const fwd = new THREE.Vector3().subVectors(tip, rail).setY(0).normalize();
+  if (!(fwd.lengthSq() > 0)) fwd.set(0, 0, -1);
+  const up = new THREE.Vector3(0, 1, 0);
+  const left = new THREE.Vector3().crossVectors(up, fwd).normalize();
+  const along = rail.clone().lerp(tip, spec.at);
+  const centre = new THREE.Vector3(along.x, tip.y + spec.dy * u, along.z);
+  // The device's own frame: clamp face up (+Y), lens towards −Z. Side: the clamp turned to face
+  // the gun (+Y → −left); under: as it is.
+  const out = spec.side === "left" ? left : up.clone().negate();
+  const z = fwd.clone().negate();
+  const y = out.clone().negate();
+  const x = new THREE.Vector3().crossVectors(y, z);
+  o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+  const extras = (o.userData ?? {}) as { size?: number[]; emitter?: number[] };
+  const size = extras.size ?? [0.031, 0.042, 0.077];
+  // The gun's vertices inside the device's footprint (its length along the bore, its width
+  // across): the furthest out of them is where the clamp's face goes.
+  master.updateWorldMatrix(true, true);
+  const inv = new THREE.Matrix4().copy(master.matrixWorld).invert();
+  const m = new THREE.Matrix4();
+  const v = new THREE.Vector3();
+  const halfL = (size[2]! * u) / 2,
+    halfW = (size[0]! * u) / 2;
+  const across = spec.side === "left" ? up : left;
+  let reach = -Infinity;
+  master.traverse((c) => {
+    if (!(c instanceof THREE.Mesh) || c.userData["attachment"]) return;
+    for (let p: THREE.Object3D | null = c; p && p !== master.parent; p = p.parent)
+      if (!p.visible || p.userData["attachment"]) return;
+    const pos = c.geometry.getAttribute("position");
+    m.multiplyMatrices(inv, c.matrixWorld);
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(m).sub(centre);
+      if (Math.abs(v.dot(fwd)) > halfL || Math.abs(v.dot(across)) > halfW) continue;
+      const r = v.dot(out);
+      if (spec.depth !== undefined && r > spec.depth * u) continue;
+      reach = Math.max(reach, r);
+    }
+  });
+  if (!Number.isFinite(reach)) reach = 0.02 * u;
+  o.position.copy(centre).addScaledVector(out, reach - spec.inset * u);
+  o.updateWorldMatrix(false, true);
+  const emitter = new THREE.Object3D();
+  emitter.name = "Emitter";
+  emitter.userData["laserEmitter"] = true;
+  const e = extras.emitter ?? [0, -0.0156, -0.0352];
+  emitter.position.set(e[0]!, e[1]!, e[2]!);
+  o.add(emitter);
+  return emitter;
+}
+
+/**
+ * Fit an optic, a muzzle device and a Laser Sight (any may be null); returns the added objects
+ * and the laser's emitter point.
+ */
 export function fitAttachments(
   mount: AttachmentMount,
   id: AttachmentGun,
@@ -649,8 +739,10 @@ export function fitAttachments(
   opticId: ItemId | null,
   muzzleId: ItemId | null,
   options: { shadows?: boolean } = {},
+  laserId: ItemId | null = null,
 ) {
   const added: THREE.Object3D[] = [];
+  let laserEmitter: THREE.Object3D | null = null;
   let opticMesh: THREE.Object3D | null = null,
     opticAim: THREE.Vector3 | null = null;
   const optic = opticId ? (ITEMS[opticId] as OpticDef) : null,
@@ -697,7 +789,12 @@ export function fitAttachments(
   const showDevice = muzzle && !(id === "m4" && muzzleId === "silencer");
   if (showDevice && parts.has(normPart(muzzle.mesh)))
     place(parts.get(normPart(muzzle.mesh))!, id === "m4" ? mount.bareMuzzle : mount.muzzle);
-  return { added, opticMesh, opticAim };
+  const laser = laserId ? (ITEMS[laserId] as LaserDef) : null;
+  if (laser && parts.has(normPart(laser.mesh))) {
+    const o = place(parts.get(normPart(laser.mesh))!, mount.rail);
+    laserEmitter = placeLaser(mount, id, o);
+  }
+  return { added, opticMesh, opticAim, laserEmitter };
 }
 
 /**
@@ -719,7 +816,13 @@ type HeldWeapon = {
   master: THREE.Object3D;
   pivot: THREE.Object3D;
 };
-type CharacterFit = { key: string; added: THREE.Object3D[]; mounts: Map<object, AttachmentMount> };
+type CharacterFit = {
+  key: string;
+  added: THREE.Object3D[];
+  mounts: Map<object, AttachmentMount>;
+  /** The fitted Laser Sight's lens point (laser-beam.ts), null without one. */
+  emitter: THREE.Object3D | null;
+};
 const characterFits = new WeakMap<object, CharacterFit>();
 /**
  * Other players: fit attachments on the gun a character holds, refitted only when the gun or
@@ -730,12 +833,14 @@ export function fitCharacterGun(
   parts: AttachmentParts | null,
   optic: ItemId | null,
   muzzle: ItemId | null,
+  laser: ItemId | null = null,
 ) {
   const held = character.heldWeapon();
   if (!held || !parts) return;
   let f = characterFits.get(character);
-  if (!f) characterFits.set(character, (f = { key: "", added: [], mounts: new Map() }));
-  const key = `${held.id}:${optic}:${muzzle}`;
+  if (!f)
+    characterFits.set(character, (f = { key: "", added: [], mounts: new Map(), emitter: null }));
+  const key = `${held.id}:${optic}:${muzzle}:${laser}`;
   if (key === f.key) return;
   removeAttachments(f.added);
   let mount = f.mounts.get(held.view);
@@ -745,6 +850,14 @@ export function fitCharacterGun(
     mount = findMount(held.master, held.id, held.master.worldToLocal(tip));
     f.mounts.set(held.view, mount);
   }
-  f.added = fitAttachments(mount, held.id, parts, optic, muzzle, { shadows: true }).added;
+  const r = fitAttachments(mount, held.id, parts, optic, muzzle, { shadows: true }, laser);
+  f.added = r.added;
+  f.emitter = r.laserEmitter;
   f.key = key;
+}
+
+/** The Laser Sight's lens point on the gun a character holds (null: none fitted, or no gun). */
+export function characterLaserEmitter(character: object): THREE.Object3D | null {
+  const f = characterFits.get(character);
+  return f?.emitter?.parent ? f.emitter : null;
 }
