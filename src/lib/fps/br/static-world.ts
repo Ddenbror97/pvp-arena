@@ -218,7 +218,7 @@ export class StaticWorld {
   }
 
   static fromBaked(hf: Heightfield, vegetation: VegetationWorld, tables: Record<string, unknown>) {
-    const world = Object.assign(Object.create(StaticWorld.prototype) as StaticWorld, tables, {
+    const world: StaticWorld = Object.assign(Object.create(StaticWorld.prototype), tables, {
       hf,
       vegetation,
       roadTop: null,

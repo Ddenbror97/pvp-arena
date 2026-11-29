@@ -75,19 +75,19 @@ export function decodeServerWorld(
   function decode(value: Packed): unknown {
     if (value === null || typeof value !== "object") return value;
     if (Array.isArray(value)) return value.map(decode);
-    if (typeof value.type === "string" && value.type in TYPES) {
-      const Ctor = TYPES[value.type as keyof typeof TYPES];
-      const buffer = chunks[value.chunk as number];
+    if (typeof value["type"] === "string" && value["type"] in TYPES) {
+      const Ctor = TYPES[value["type"] as keyof typeof TYPES];
+      const buffer = chunks[value["chunk"] as number];
       return new Ctor(
         buffer!,
-        value.offset as number,
-        (value.bytes as number) / Ctor.BYTES_PER_ELEMENT,
+        value["offset"] as number,
+        (value["bytes"] as number) / Ctor.BYTES_PER_ELEMENT,
       );
     }
-    if (value.type === "Map")
-      return new Map((value.entries as Packed[][]).map(([k, v]) => [decode(k!), decode(v!)]));
-    if (value.type === "CollisionCoordinates")
-      return Object.assign(new CollisionCoordinates(0), decode(value.fields!) as object);
+    if (value["type"] === "Map")
+      return new Map((value["entries"] as Packed[][]).map(([k, v]) => [decode(k!), decode(v!)]));
+    if (value["type"] === "CollisionCoordinates")
+      return Object.assign(new CollisionCoordinates(0), decode(value["fields"]!) as object);
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, decode(v)]));
   }
   return decode(manifest.tables) as Record<string, unknown>;
