@@ -55,8 +55,6 @@ export type DoorSet = {
 export const DOOR_THICKNESS = 0.08;
 /** How far a player may reach to open or close a door (m, eye to the door's centre line). */
 export const DOOR_REACH = 2.6;
-/** Share of doors left open at the start of a match (looted-looking, some way in at once). */
-const OPEN_AT_START = 0.2;
 
 const G = 0.2; // detection grid (m)
 const DOORLESS = new Set([
@@ -520,16 +518,14 @@ export function doorsNear(set: DoorSet, x: number, z: number, r: number, out: nu
   return out;
 }
 
-/** The match's starting door states: 1 = open (deterministic from the seed). */
-export function initialDoors(seed: number, count: number): Uint8Array {
-  const open = new Uint8Array(count);
-  for (let i = 0; i < count; i++) {
-    let h = Math.imul(i ^ seed, 0x9e3779b1) ^ 0x7f4a7c15;
-    h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
-    h ^= h >>> 13;
-    open[i] = (h >>> 0) / 4294967296 < OPEN_AT_START ? 1 : 0;
-  }
-  return open;
+/**
+ * Every door closed at the start of a match (owner, 2026-11-29: "fix so openble doors are closed
+ * when a battle royale starts, now they are open and closed. confused if a player have entered
+ * the building or not"). An open door now always means someone opened it. (Until then a fifth of
+ * the doors, by the seed, started open.) The seed is kept for the signature's callers.
+ */
+export function initialDoors(_seed: number, count: number): Uint8Array {
+  return new Uint8Array(count);
 }
 
 /** Whether a standing hull overlaps door `d`'s closed panel. */
