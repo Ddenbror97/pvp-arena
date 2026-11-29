@@ -1,0 +1,265 @@
+/**
+ * Frame pacing for machines that cannot draw a frame every screen refresh (2026-11-28; owner,
+ * Intel UHD: "objects sometimes appear to move, jump, shake … when rotating or dragging the
+ * camera", "significantly reduced or disappears when the player stands still").
+ *
+ * Measured on the owner's Intel UHD (144 Hz panel, Low, 1280 × 720, Downtown and the forest, a
+ * slow turn): the picture was steady frame against frame (the steadying pass holds it), but
+ * the frames did not come evenly. The browser hands out the next frame as soon as the GPU has
+ * room for it, two at a time when the GPU is the slow part, so a frame lasted anything from 1
+ * to 14 refreshes: 7 ms, then 42 ms, then 7 ms. 93–97 % of frames lasted a different time
+ * from the one before (the standard deviation of a frame's time was 16–21 ms at 38–40 fps).
+ * The camera turns by the clock, so the world moved in a small step, then a large one, then a
+ * small one: it shakes while the view moves and is still when the view is. On the RTX 2050 a
+ * frame is one refresh and there is nothing to see.
+ *
+ * The pacer draws on a steady beat instead: every `n`th refresh, `n` the smallest count the
+ * machine keeps. With it, 84–92 % of frames lasted exactly four refreshes there (deviation
+ * 2–3 ms, no frame over 42 ms where they ran to 104) at 35 fps: a few frames a second fewer,
+ * each on time. Games on consoles hold 30 or 60 for the same reason.
+ *
+ *  - It only watches until frames come late: a machine that draws every refresh (`n` = 1) is
+ *    left exactly as it was.
+ *  - It takes a beat only where frames last two refreshes or more unpaced, and only one
+ *    that leaves at least `keep` of the frames the machine makes without it (40 uneven frames
+ *    a second to 36 even ones: yes; 100 of the 144 Hz panel's to 72, or 45 on a 60 Hz screen
+ *    to 30: no, those machines are left as they were).
+ *  - It steps back to a faster beat when the frame's cost says there is room, or that the
+ *    beat now costs more frames than it may (the GPU's own time where the browser measures
+ *    it, and the script's), or else tries one now and then. A faster beat that does not hold
+ *    is slowed again like any other, and the next try waits twice as long.
+ *
+ * Pure bookkeeping (tests/br-frame-pacer.test.ts): the arena asks `due(now)` at every
+ * animation frame and draws only when it says so.
+ *
+ * Off for one browser: localStorage "br-pace" = "off".
+ */
+export const PACE = {
+  /** Frames looked at for a decision (about a second). */
+  window: 36,
+  /**
+   * Unpaced: frames later than a refresh above this share, lasting `from` refreshes or more on
+   * average, and the machine needs a beat. (Under two refreshes a frame it is near the
+   * screen's own rate, a frame is one refresh or two, and that is left as it is: the RTX 2050
+   * at 80–140 fps on the 144 Hz panel, any machine at 31 fps or more on a 60 Hz screen.)
+   */
+  late: 0.25,
+  from: 2,
+  /**
+   * On a beat: it is slowed only when more than this share of frames miss it, two windows
+   * running (one window of late frames is a hitch: a town streaming in, a change of player
+   * watched). A frame that slips one refresh now and then (4, 4, 5, 4) is nothing like the
+   * unpaced 1, 6, 1, 7, and a slower beat takes a fifth of the frames from all of them: in
+   * the forest on the Intel UHD 18 % of frames slipped at every 4th refresh, and at a 25 % bar
+   * the pacer sat at every 5th, 29 fps where 34 were to be had (2026-11-28).
+   */
+  slip: 0.35,
+  /** Nearly every frame late: the beat is wrong for this place, and is changed at once. */
+  lost: 0.9,
+  /**
+   * A beat is taken only if it leaves this share of the frames the machine makes without it.
+   * (Every 4th refresh where it makes 38–40 a second unpaced: 0.9. Every 2nd where it makes
+   * 110 of 144, script-bound and near enough even: 0.65, left unpaced. So is 45 on a 60 Hz
+   * screen: 0.67.)
+   */
+  keep: 0.75,
+  /** A faster beat is tried when a frame's cost is under this share of it … */
+  room: 0.85,
+  /** … for this many frames in a row. */
+  roomFrames: 90,
+  /** No beat slower than this (ms a frame): under 29 fps pacing is not what is wrong. */
+  slowest: 35,
+  /**
+   * After the beat was slowed: no faster one is tried for this long (ms). Doubled, up to
+   * `holdMax`, each time a faster beat is tried and does not hold (slowed again within
+   * `trial` ms); back to this once a faster beat has held for `settled`.
+   */
+  hold: 10_000,
+  holdMax: 160_000,
+  trial: 4_000,
+  settled: 30_000,
+  /** Without a measured cost: a faster beat is tried this long (ms) after the last slowing. */
+  probe: 20_000,
+  /** A gap this long (ms) is not a frame (a hidden tab, a stall): ignored. */
+  gap: 250,
+} as const;
+
+/** The player's or tester's switch: localStorage "br-pace" = "off" (never throws). */
+export function paceWanted(): boolean {
+  try {
+    return localStorage.getItem("br-pace") !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export class FramePacer {
+  /** Refreshes a frame: 1 draws every animation frame (the pacer only watches). */
+  n = 1;
+  /** The screen's refresh interval (ms), from the animation frames' own times. */
+  refresh = 0;
+  /** Why the beat is what it is (the developer overlay, debug()). */
+  reason = "";
+  enabled: boolean;
+  private lastTick = -Infinity;
+  private lastDrawn = -Infinity;
+  /** The gaps between animation frames lately (the refresh interval is read from them). */
+  private gaps: number[] = [];
+  private sinceRefresh = 0;
+  /** Refreshes each of the last frames took. */
+  private took: number[] = [];
+  private roomRun = 0;
+  /** Windows running in which the beat was missed too often, and the last one's mean. */
+  private slipping = 0;
+  private slipMean = 0;
+  private holdUntil = -Infinity;
+  private holdMs: number = PACE.hold;
+  private slowedAt = -Infinity;
+  private fasterAt = -Infinity;
+
+  constructor(enabled = true) {
+    this.enabled = enabled;
+  }
+
+  /** On or off (the switch, tools); off or on again, it starts from watching. */
+  set(enabled: boolean) {
+    this.enabled = enabled;
+    this.n = 1;
+    this.took.length = 0;
+    this.roomRun = this.slipping = 0;
+    this.holdUntil = this.slowedAt = this.fasterAt = -Infinity;
+    this.holdMs = PACE.hold;
+    this.reason = "";
+  }
+
+  /**
+   * At every animation frame, with its time (ms): whether to draw this one. `adapt`: whether
+   * the beat may change now (not while the island loads: those stalls are not the machine's
+   * speed).
+   */
+  due(now: number, adapt = true): boolean {
+    const gap = now - this.lastTick;
+    this.lastTick = now;
+    if (gap > 2 && gap < 60) {
+      this.gaps.push(gap);
+      if (this.gaps.length > 600) this.gaps.shift();
+      if (!this.refresh || ++this.sinceRefresh >= 20) this.measureRefresh();
+    }
+    if (!this.enabled || !this.refresh) {
+      this.lastDrawn = now;
+      return true;
+    }
+    const since = now - this.lastDrawn;
+    if (since < (this.n - 0.5) * this.refresh) return false;
+    this.lastDrawn = now;
+    if (since < PACE.gap && adapt) this.note(Math.max(1, Math.round(since / this.refresh)), now);
+    return true;
+  }
+
+  /**
+   * Animation frames come a whole number of refreshes apart: the refresh interval is the
+   * middle of the shortest gaps among the last few hundred. Not the least of them: the browser
+   * rounds and jitters the times it hands out (Chrome 158 on the owner's 144 Hz panel: 6.4 to
+   * 7.4 ms about the true 6.94), and with a refresh read 8 % short every frame counted as a
+   * refresh later than it was (2026-11-28: the pacer slowed the forest to every 6th).
+   */
+  private measureRefresh() {
+    this.sinceRefresh = 0;
+    const sorted = [...this.gaps].sort((a, b) => a - b);
+    // (The third shortest: one stray gap, or two, is not the screen.)
+    const anchor = sorted[Math.min(2, sorted.length - 1)]!;
+    let from = 0,
+      to = sorted.length;
+    while (from < to && sorted[from]! < anchor * 0.85) from++;
+    while (to > from && sorted[to - 1]! > anchor * 1.3) to--;
+    const refresh = sorted[(from + to) >> 1]!;
+    // No frames a refresh apart any more: another screen, or a machine too slow for any beat.
+    // Either way what was learnt no longer holds: back to watching.
+    if (this.n > 1 && refresh > this.refresh * 1.3) {
+      const on = this.enabled;
+      this.set(on);
+    }
+    this.refresh = refresh;
+  }
+
+  /**
+   * After a frame is drawn: what it cost (ms), the script's time and the GPU's where the
+   * browser measures it (null: not known). A faster beat is tried when the cost says so.
+   */
+  drawn(now: number, scriptMs: number, gpuMs: number | null) {
+    if (!this.enabled || this.n <= 1 || !this.refresh) return;
+    if (now < this.holdUntil) {
+      this.roomRun = 0;
+      return;
+    }
+    if (gpuMs === null) {
+      // Not measured: a try now and then.
+      if (now - this.slowedAt > PACE.probe) this.faster(now, "a try");
+      return;
+    }
+    const cost = Math.max(scriptMs, gpuMs);
+    // Room for the next faster beat, or this beat leaves too few of the frames the machine
+    // would make on its own (it took the beat in a heavier place than this one).
+    const room = cost <= (this.n - 1) * this.refresh * PACE.room;
+    const dear = Math.max(1, cost / this.refresh) / this.n < PACE.keep;
+    this.roomRun = room || dear ? this.roomRun + 1 : 0;
+    if (this.roomRun >= PACE.roomFrames) this.faster(now, room ? "room" : "the beat cost too much");
+  }
+
+  private faster(now: number, why: string) {
+    this.n--;
+    this.took.length = 0;
+    this.roomRun = this.slipping = 0;
+    this.fasterAt = now;
+    this.reason = this.n === 1 ? `every refresh (${why})` : `every ${this.n} refreshes (${why})`;
+  }
+
+  /** A frame that took `k` refreshes. */
+  private note(k: number, now: number) {
+    const took = this.took;
+    took.push(k);
+    if (took.length < PACE.window) return;
+    let late = 0,
+      sum = 0;
+    for (const t of took) {
+      sum += t;
+      if (t > this.n) late++;
+    }
+    const mean = sum / took.length,
+      share = late / took.length;
+    took.length = 0;
+    if (share <= (this.n === 1 ? PACE.late : PACE.slip)) {
+      this.slipping = 0;
+      // Kept. A faster beat that has held this long was right: the next try need not wait.
+      if (this.fasterAt > this.slowedAt && now - this.fasterAt > PACE.settled)
+        this.holdMs = PACE.hold;
+      return;
+    }
+    // Frames come late. A faster beat just tried is given up at once; a beat that was held is
+    // slowed only when it is missed two windows running, or by nearly every frame.
+    const tried = now - this.fasterAt < PACE.trial;
+    this.slipping++;
+    // (Unpaced, two windows too, and the lighter of the two is the machine's speed: put down
+    // in a town that is still streaming in, the forest read as every 5th refresh for one
+    // second, and was held there for ten.)
+    const lighter = Math.min(mean, this.slipping > 1 ? this.slipMean : Infinity);
+    this.slipMean = mean;
+    if (this.n === 1 && this.slipping < 2) return;
+    if (this.n > 1 && !tried && share < PACE.lost && this.slipping < 2) return;
+    // The beat the machine does keep, if it leaves enough of the frames it makes now.
+    const slowest = Math.max(1, Math.floor(PACE.slowest / this.refresh));
+    // (One step from a beat that was held or tried; from none, or one lost altogether,
+    // straight to what the frames' own times say.)
+    const jump = this.n === 1 || (share >= PACE.lost && !tried);
+    const speed = this.n === 1 ? lighter : mean;
+    const want = Math.min(slowest, Math.max(this.n + 1, jump ? Math.ceil(speed - 0.25) : 0));
+    if (want <= this.n || speed / want < PACE.keep) return;
+    if (this.n === 1 && speed < PACE.from) return;
+    this.n = want;
+    this.slipping = 0;
+    this.slowedAt = now;
+    this.holdUntil = now + this.holdMs;
+    if (tried) this.holdMs = Math.min(PACE.holdMax, this.holdMs * 2);
+    this.reason = `every ${this.n} refreshes`;
+  }
+}
