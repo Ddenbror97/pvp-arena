@@ -356,7 +356,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
       `late game: ${alive} alive, circle r ${Math.round(c.r)} at ${Math.round(c.x)},${Math.round(c.z)}`,
     );
     await measure("late-look", 8000, pan(-0.04, 1, at.yaw));
-    sim().giveGun!("m4", "sight-holo", null);
+    sim().giveGun!("m4", "sight-red", null);
     await wait(800);
     await hold("Digit1", 300);
     await wait(1000);

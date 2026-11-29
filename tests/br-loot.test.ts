@@ -120,9 +120,14 @@ describe("loot placement", () => {
     // Rarer tiers are rarer.
     expect(s.byRarity.common).toBeGreaterThan(s.byRarity.rare);
     expect(s.byRarity.rare).toBeGreaterThan(s.byRarity.epic);
-    // Everything appears, except the rare Tactical Tablet (some matches have none in the open).
+    // Everything appears, except the rare Tactical Tablet (some matches have none in the open)
+    // and the 15× scope (only in airdrop crates).
     for (const id of ITEM_IDS)
-      if (id !== "tablet") expect(s.byItem[id] ?? 0, id).toBeGreaterThan(0);
+      if (id !== "tablet" && id !== "scope-15x") expect(s.byItem[id] ?? 0, id).toBeGreaterThan(0);
+    expect(s.byItem["scope-15x"] ?? 0).toBe(0);
+    // The Laser Sight (owner, 2026-11-29: "rare but not super rare"): about as many as 4× scopes.
+    expect(s.byItem.laser ?? 0).toBeGreaterThan(150);
+    expect(s.byItem.laser ?? 0).toBeLessThan(450);
   });
 
   it("puts a sniper cache on Iron Peaks' summits: three AWPs and scopes or rounds", () => {

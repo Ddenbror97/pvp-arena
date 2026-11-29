@@ -382,6 +382,22 @@ src/lib/fps/br/rope.ts):
   lead-in (`ROPE_GRABS` in br-audio.ts),
   mono 48 kHz, MP3 at 96 kb/s. One plays each time a hand closes on the rope.
 
+### Crawl (2026-11-29)
+
+The owner's supplied recording, battle royale only (crawling prone, src/lib/fps/br/prone.ts).
+Supplied by the owner in the chat; where it was recorded or downloaded from, and its licence,
+are not recorded here:
+
+- `br-crawl-v1.mp3` ("crawling_on_ground_sound_effect.mp3", 16 s: a body pulled over the ground
+  five times): seven pulls and parts of pulls (from 0:05.20, 0:05.46, 0:10.30, 0:10.62, 0:12.98,
+  0:13.20, 0:02.74), each 0.52 s with a 12 ms fade in and a 160 ms fade out, a 90 Hz high-pass,
+  each levelled to a -6 dBFS peak (the recording's pulls differ by 13 dB), in 0.6 s slots after a
+  0.1 s lead-in (`CRAWL_PULLS` in br-audio.ts), mono 48 kHz, MP3 at 96 kb/s. One plays as each
+  pull of the crawl begins (the animation's own marks, `CRAWL_PULLS` in prone-clip.ts), so the
+  sound keeps the pace of the crawl: built by `node scripts/fps/build-br-crawl-audio.mjs`. The
+  pulls were chosen by the recording's loudness over time, not by ear. The source is kept in
+  `art/audio/owner-2026-11-29/`.
+
 ### Rappel (2026-11-15)
 
 The owner's supplied recording, battle royale only (a rope down a wall from its roof's edge,
@@ -429,3 +445,4 @@ Owner recordings updated 2026-11-28
 - br-parachute-land-v1.mp3 uses the owner's “parachute landing on ground effect.mp3”, with leading silence removed and a high-pass filter.
 - br-plane-roll-loop-v3.mp3 uses the existing owner takeoff recording, a steady 8-second region with a 0.6-second linear overlap. The padded loop region is 0.25–7.65 seconds.
 - br-airplane-loop-v2.mp3 uses the existing owner transport-plane recording with the same overlap treatment. The padded loop region is 0.25–9.65 seconds.
+- br-pills-rattle-v1.mp3 and br-pills-shake-v1.mp3 use the owner's “Pills shake in a bottle sound effect.mp3” (2026-11-29): the shakes at 0.30–0.96 s and the first knock (0–0.20 s), made mono, with short fades and a high-pass filter.

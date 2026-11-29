@@ -10,6 +10,18 @@ import {
   type RappelContacts,
 } from "./rappel-clip";
 import { ropeClimbPose, ropeClimbPoseBuffer, type RopeRig } from "./rope-climb";
+import {
+  CRAWL_PULLS,
+  bindProneClip,
+  crawlPullBegan,
+  loadProneClip,
+  newProneBlend,
+  proneClipReady,
+  proneDeathMs,
+  proneIdleMs,
+  TURN_CYCLE,
+} from "./prone-clip";
+import { PRONE_BODY } from "./br/prone";
 import { Gait, loadLocomotion } from "./locomotion";
 import type { Seat, Weapon } from "./protocol";
 import type { WeaponKit } from "./weapon";
@@ -25,13 +37,14 @@ import {
   MP5_POLICE_VIEWMODEL,
   SPAS12_POLICE_VIEWMODEL,
 } from "./authored-viewmodel";
-import { EYE_HEIGHT, CROUCH_EYE_HEIGHT } from "./map";
+import { EYE_HEIGHT, CROUCH_EYE_HEIGHT, PRONE_EYE_HEIGHT } from "./map";
 import { createMuzzleFlash } from "./muzzle-flash";
 import { ARENA_MODELS, CHARACTER_MODELS, WORLD_RIFLES } from "./model-assets";
 import { KARAMBIT_SCALE } from "./karambit-viewmodel";
 import { quietWhileHidden } from "./quiet-hidden";
 import type { KnifeAttack } from "./protocol";
 import { GRENADE_TYPES, type GrenadeType, type ThrowKind } from "./grenades/rules";
+import { painkillerHold } from "./br/painkiller-anim";
 
 /** A gun that can be worn on the back (the Desert Eagle stays in the thigh holster). */
 export type CarryGun = "ak47" | "m4" | "awp" | "hunting" | "mp5" | "spas12";
@@ -61,6 +74,13 @@ type Motion = {
   /** With weapon "grenade": the type in the hand, and the wind-up while the button is held. */
   nade?: GrenadeType | undefined;
   nadeHold?: ThrowKind | undefined;
+  /**
+   * Taking Painkillers (battle royale): the share of the use (0–1, painkiller-anim.ts
+   * painkillerHold). The gun is down, the bottle (setProp) in the right hand; the left hand opens
+   * its lid, takes the capsules tipped into it up to the mouth, and closes the lid again: the
+   * same moments as the player's own first-person hands (the baked clip's marks).
+   */
+  pills?: number | undefined;
   /**
    * Hanging under a parachute (BR canopy.ts): the rifle slung, both hands up on the steering
    * toggles (each pulled down 0..1), legs hanging with bent knees and swinging a little, drawn
@@ -139,6 +159,16 @@ type Motion = {
         lip: [number, number, number];
       }
     | undefined;
+  /**
+   * Lying prone or on the way (BR prone.ts): `t` how far down the body is (0 on the feet … 1
+   * flat). The crawl clips (prone-clip.ts) drive the whole body from where the root goes: lying
+   * still, crawling forward, back, sideways and any way between, shuffling round as it turns,
+   * and the way down from a crouch (from the feet: through one) and back up. The caller puts the root on the ground
+   * at the body's point, facing where the player looks, and leans it with the ground. A gun in
+   * hand is held to the shoulder lying still (and to fire or reload), and pulled along in the
+   * right hand in a crawl.
+   */
+  prone?: { t: number } | undefined;
   seated?:
     | {
         drop: number;
@@ -527,6 +557,8 @@ export function createCharacter(
       nade,
     ])
       quietWhileHidden(hidden);
+  /** Something held in the grenade's place (the Painkillers' bottle) and its cap. */
+  let prop: { body: THREE.Object3D; lid: THREE.Object3D | null } | null = null;
   let throwAt = -Infinity,
     throwKind: ThrowKind = "over";
   let releasedGrenade: GrenadeType | null = null;
@@ -592,6 +624,13 @@ export function createCharacter(
   void loadDeathClip();
   /** The death animation bound to this rig (death-clip.ts), made at the first death. */
   let deathRig: ReturnType<typeof bindDeathClip> = null;
+  /**
+   * Killed crouching: the crouch's own death (death-clip.ts). `diedCrouched` is settled as the
+   * body is first drawn dead (from how it stood the frame before) and kept until it lives again.
+   */
+  let deathRigCrouch: ReturnType<typeof bindDeathClip> = null;
+  let diedCrouched: boolean | null = null,
+    stoodCrouched = false;
   /** The swim stroke bound to this rig (swim-stroke.ts) at the first swim. */
   let swimRig: ReturnType<typeof bindSwimStroke> = null;
   /** Its cycles so far, how far into the crawl (0 treading), the lean into a turn. */
@@ -657,6 +696,31 @@ export function createCharacter(
     return arms;
   }
   /** The climb bound to this rig (ladder-clip.ts) on the first ladder. */
+  /** The crawl bound to this rig (prone-clip.ts) the first time it lies down. */
+  let proneRig: ReturnType<typeof bindProneClip> = null;
+  const proneBlend = newProneBlend();
+  /** Cycles crawled, how much the gun is in both hands (0 pulled along … 1 shouldered). */
+  let pronePhase = 0,
+    proneTurnPhase = 0,
+    proneIdlePhase = 0,
+    proneGun = 1,
+    /** Pulls of the crawl begun so far (the sound of each is the caller's: `crawlPulls`). */
+    pronePulls = 0;
+  const proneAim = new THREE.Vector3(),
+    proneNeck = new THREE.Vector3(),
+    proneCarry = new THREE.Vector3(),
+    proneDrag = new THREE.Vector3(),
+    proneQ = new THREE.Quaternion(),
+    proneQ2 = new THREE.Quaternion(),
+    proneArm = Array.from({ length: 8 }, () => new THREE.Quaternion());
+  const PRONE_ARMS = [
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+  ] as const;
   let ladderRig: ReturnType<typeof bindLadderClip> = null;
   /** The rappel bound to this rig (rappel-clip.ts) on the first rope down a wall, what its
    * frame says of the boots and hands, and where the rope runs through this body (world). */
@@ -1316,6 +1380,184 @@ export function createCharacter(
    * moves as the server moves it), its sole kept as keyed; the guide hand is put on the rope's
    * straight line from the roof's edge to the harness, and both fists turned to hold it.
    */
+  const smooth = (k: number) => {
+    const c = Math.min(1, Math.max(0, k));
+    return c * c * (3 - 2 * c);
+  };
+  /**
+   * Prone on this rig (prone-clip.ts). `t`: how far down. `distance`: what the root moved this
+   * frame (m). `gun`: the gun in hand (null: none, a knife or a grenade). `died`: dying where
+   * it lies, that share of the prone death (0 alive; the clip is held at its end).
+   */
+  const poseProne = (
+    t: number,
+    seconds: number,
+    distance: number,
+    pitch: number,
+    now: number,
+    gun: typeof weapon | null,
+    reloading: boolean,
+    died: number,
+    stood: number,
+  ) => {
+    const rig = proneRig!;
+    // Dying where it lay: out of the pose it had, into the death, in the first sixth of a second.
+    const limp = died > 0 ? smooth((died * proneDeathMs()) / 160) : 0;
+    // Which crawl, by the way the body goes over the ground (its own frame: forward is −z).
+    const moving = limp ? 0 : Math.min(1, speed / 0.3);
+    const f = Math.max(0, -travelZ),
+      b = Math.max(0, travelZ),
+      r = Math.max(0, travelX),
+      l = Math.max(0, -travelX);
+    const sum = f + b + r + l || 1;
+    // Turning where it lies: the turn's own shuffle, a cycle per TURN_CYCLE turned (no faster
+    // than twice a second: a flick of the view is not a scramble).
+    const turning = limp ? 0 : Math.min(0.85, Math.abs(yawRate) / 1.6) * (1 - 0.7 * moving);
+    const side = (moving * (r - l)) / sum;
+    const along = (moving * (f + b)) / sum;
+    const stride =
+      (f * rig.stride("forward") + b * rig.stride("back") + (r + l) * rig.stride("right")) / sum;
+    // A cycle a stride: what a clip plants on the ground stays there, at any pace.
+    const before = pronePhase,
+      turnBefore = proneTurnPhase;
+    if (moving > 0.01) pronePhase += distance / Math.max(0.1, stride);
+    if (turning > 0.01)
+      proneTurnPhase += Math.min(2.2 * seconds, (Math.abs(yawRate) * seconds) / TURN_CYCLE);
+    proneIdlePhase += (seconds * 1000) / proneIdleMs();
+    if (
+      t >= 1 &&
+      ((moving > 0.5 &&
+        crawlPullBegan(
+          CRAWL_PULLS[
+            Math.abs(side) > along ? (side > 0 ? "right" : "left") : f >= b ? "forward" : "back"
+          ],
+          before,
+          pronePhase,
+        )) ||
+        (turning > 0.3 && crawlPullBegan(CRAWL_PULLS.turn, turnBefore, proneTurnPhase)))
+    )
+      pronePulls++;
+    if (pronePhase > 64) pronePhase -= 64;
+    if (proneTurnPhase > 64) proneTurnPhase -= 64;
+    if (proneIdlePhase > 64) proneIdlePhase -= 64;
+    // The way down ("Crouch To Prone") and, backwards, the way up. From the feet the body
+    // first comes down to the crouch the clip starts in (`stood`: 1 on the feet, 0 crouched).
+    const lead = 0.12 + 0.2 * stood;
+    const flat = t >= 1 ? 1 : 0,
+      mix = t >= 1 ? 1 : smooth(t / lead);
+    const blend = proneBlend;
+    let n = 0;
+    const layer = (clip: (typeof blend.clip)[number], weight: number, phase: number) => {
+      if (!(weight > 0.005) || n >= blend.clip.length) return;
+      blend.clip[n] = clip;
+      blend.phase[n] = phase;
+      blend.weight[n++] = weight;
+    };
+    const live = flat * (1 - limp);
+    if (!flat) layer("down", 1 - limp, Math.max(0, (t - lead * 0.5) / (1 - lead * 0.5)));
+    layer("idle", Math.max(0, 1 - along - Math.abs(side) - turning) * live, proneIdlePhase);
+    layer(f >= b ? "forward" : "back", along * live, pronePhase);
+    layer(side > 0 ? "right" : "left", Math.abs(side) * live, pronePhase);
+    // (The view's heading grows to the left: forward is (−sin yaw, −cos yaw).)
+    layer(yawRate > 0 ? "turnLeft" : "turnRight", turning * live, proneTurnPhase);
+    // Dying where it lay ("Prone Death"): its own time, not the crawl's cycle.
+    layer("death", limp, died);
+    blend.count = n;
+    // (On the way down or up the gun goes with the chest: where the neck is before and after.)
+    const neck = bones.get("Neck")!;
+    if (!flat) {
+      neck.updateWorldMatrix(true, false);
+      root.worldToLocal(proneNeck.setFromMatrixPosition(neck.matrixWorld));
+    }
+    rig.apply(blend, PRONE_BODY.head.at, mix);
+    if (!flat) {
+      root.worldToLocal(proneCarry.setFromMatrixPosition(neck.matrixWorld));
+      proneCarry.sub(proneNeck).add(weaponPivot.position);
+    }
+    // The gun: at the shoulder lying still, firing or reloading; pulled along in a crawl.
+    const ready = gun && (speed < 0.3 || now - (flashUntil - 42) < 600 || reloading) ? 1 : 0;
+    proneGun = THREE.MathUtils.damp(proneGun, ready, 9, seconds);
+    const g = gun ? proneGun : 0,
+      down = smooth(t),
+      low = smooth((t - 0.6) / 0.4);
+    // Propped on the elbows behind the gun: the chest up a little, the head with the aim.
+    const prop = 0.1 * g * low * (1 - limp);
+    turn("Spine1", 1, 0, 0, prop);
+    turn("Spine2", 1, 0, 0, prop);
+    const look = Math.max(-0.45, Math.min(0.5, pitch)) * 0.5 * low * (1 - limp);
+    turn("Neck", 1, 0, 0, look - prop);
+    turn("Head", 1, 0, 0, look - prop);
+    if (gun) {
+      // From where the standing body carries it (set above) down to the ground under the eye.
+      // Carried at the chest while the body comes down, set on the ground as it settles.
+      if (flat) proneAim.set(0.07, 0.1, -0.02);
+      else proneAim.set(0.07, 0.1, -0.02).lerp(proneCarry, 1 - smooth((t - 0.45) / 0.55));
+      const up = Math.max(-0.3, Math.min(0.55, pitch));
+      proneQ.setFromEuler(
+        gaitEuler.set(
+          weaponPivot.rotation.x + (up - weaponPivot.rotation.x) * down,
+          weaponPivot.rotation.y * (1 - down),
+          weaponPivot.rotation.z,
+          "XYZ",
+        ),
+      );
+      // Pulled along: on its side on the ground, the muzzle ahead, the right hand on it.
+      proneQ2.setFromEuler(gaitEuler.set(0.04, 0.1, -1.4, "XYZ"));
+      weaponPivot.quaternion.copy(proneQ2).slerp(proneQ, g);
+      weaponPivot.position.copy(proneAim);
+      weaponPivot.updateWorldMatrix(false, true);
+      if (g < 0.999) {
+        gun.grip("R", proneDrag);
+        root.worldToLocal(proneDrag);
+        root.worldToLocal(target.setFromMatrixPosition(bones.get("RightHand")!.matrixWorld));
+        proneDrag.subVectors(target, proneDrag).add(proneAim);
+        proneDrag.y = Math.max(0.05, proneDrag.y + 0.02);
+        weaponPivot.position.lerpVectors(proneDrag, proneAim, g);
+        weaponPivot.updateWorldMatrix(false, true);
+      }
+      if (g > 0.001) {
+        // Both hands on it, the elbows down on the ground.
+        PRONE_ARMS.forEach((name, i) => proneArm[i]!.copy(bones.get(name)!.quaternion));
+        for (const side of sides) {
+          const sign = side === "Left" ? -1 : 1;
+          gun.grip(side === "Left" ? "L" : "R", target);
+          rotation(weaponPivot, worldQ);
+          cv.set(side === "Left" ? -0.065 : 0.065, side === "Left" ? -0.045 : -0.03, 0.025)
+            .multiplyScalar(HAND_SCALE)
+            .applyQuaternion(worldQ);
+          target.add(cv);
+          bend.set(sign * 0.7, -1, 0.3).transformDirection(root.matrixWorld);
+          limb(
+            bones.get(side + "Arm")!,
+            bones.get(side + "ForeArm")!,
+            bones.get(side + "Hand")!,
+            target,
+            bend,
+          );
+          const hand = bones.get(side + "Hand")!;
+          rotation(hand.parent!, parentQ).invert();
+          rotation(weaponPivot, worldQ).multiply(wristRotations[side]);
+          hand.quaternion.copy(parentQ.multiply(worldQ));
+          hand.updateWorldMatrix(false, true);
+        }
+        if (g < 0.999)
+          PRONE_ARMS.forEach((name, i) => {
+            const bone = bones.get(name)!;
+            bone.quaternion.copy(proneArm[i]!.slerp(bone.quaternion, g));
+            if (i % 3 === 0) bone.updateWorldMatrix(false, true);
+          });
+      }
+    }
+    // Fists round a gun; open hands on the ground.
+    for (const pose of gripPoses) pose.bone.quaternion.copy(g > 0.5 ? pose.q : pose.open);
+    root.updateWorldMatrix(true, true);
+    // A knife or a grenade goes with the right hand as the crawl has it.
+    if (knife.visible || nade.visible) {
+      root.worldToLocal(target.setFromMatrixPosition(bones.get("RightHand")!.matrixWorld));
+      if (knife.visible) knife.position.copy(target).add(cv.set(0, 0.03, -0.06));
+      if (nade.visible) nade.position.copy(target).add(cv.set(0.02, 0.03, -0.05));
+    }
+  };
   const poseRappel = (r: NonNullable<Motion["rappel"]>) => {
     const rig = rappelRig!;
     body.position.set(baseX, baseY, baseZ);
@@ -1551,7 +1793,7 @@ export function createCharacter(
       list.length = 0;
     },
     get deathClipMs() {
-      return loaded && gait ? deathClipMs() : 0;
+      return loaded && gait ? deathClipMs(diedCrouched ?? stoodCrouched) : 0;
     },
     /** The rope climb as last posed (rope-climb.ts) and the rig's measures it is fitted to: for
      * the pose check (scripts/fps/rope-check). Null before the rig has loaded. */
@@ -1571,6 +1813,18 @@ export function createCharacter(
       if (!heldGun || !heldGun.view.loaded) return null;
       const master = heldGun.view.root.getObjectByName("Weapon_Master");
       return master ? { id: heldGun.id, view: heldGun.view, master, pivot: weaponPivot } : null;
+    },
+    /**
+     * What `pills` shows in the right hand (the Painkillers' bottle, its cap apart: the cap's
+     * `userData.capY` is its height on the bottle); clones, owned by this character.
+     */
+    setProp(next: { body: THREE.Object3D; lid: THREE.Object3D | null } | null) {
+      prop?.body.removeFromParent();
+      prop = next;
+      if (prop) {
+        prop.body.visible = false;
+        nade.add(prop.body);
+      }
     },
     /** A grenade left this player's hand (server event): the throw plays from the wind-up. */
     throw(now: number, kind: ThrowKind, type: GrenadeType) {
@@ -1614,7 +1868,13 @@ export function createCharacter(
       root.visible = alive || motion.death !== undefined;
       const stance = motion.stance ?? (crouched ? 1 : 0);
       const crouchOffset = stance * 0.65;
-      anchor.position.y = THREE.MathUtils.lerp(EYE_HEIGHT, CROUCH_EYE_HEIGHT, stance);
+      // Prone (BR): how far down, while alive or dying where it lay.
+      const proneT = motion.prone && !motion.seated && !motion.swim ? motion.prone.t : 0;
+      anchor.position.y = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(EYE_HEIGHT, CROUCH_EYE_HEIGHT, stance),
+        PRONE_EYE_HEIGHT,
+        Math.min(1, proneT),
+      );
       if (!loaded) {
         fallback.update(dt, now, pitch, root.visible, crouched, motion);
         return;
@@ -1651,8 +1911,22 @@ export function createCharacter(
         pose.bone.quaternion.copy(pose.q);
       }
       // Bound with the bones at rest, before anything below poses them.
-      if (motion.death !== undefined && !deathRig && gait && deathClipMs() > 0)
-        deathRig = bindDeathClip(root, bones, gait.legLength);
+      if (motion.death === undefined) {
+        diedCrouched = null;
+        stoodCrouched = stance > 0.5;
+      } else diedCrouched ??= stoodCrouched;
+      if (motion.death !== undefined && gait && deathClipMs() > 0) {
+        if (!deathRig) deathRig = bindDeathClip(root, bones, gait.legLength);
+        if (diedCrouched && !deathRigCrouch && deathClipMs(true) !== deathClipMs())
+          deathRigCrouch = bindDeathClip(root, bones, gait.legLength, true);
+      }
+      const dying = diedCrouched && deathRigCrouch ? deathRigCrouch : deathRig,
+        dyingMs = deathClipMs(!!diedCrouched && !!deathRigCrouch);
+      if (proneT > 0 && !proneRig && gait) {
+        void loadProneClip();
+        if (proneClipReady()) proneRig = bindProneClip(root, bones, gait.legLength);
+      }
+      const lyingDown = proneT > 0 && !!proneRig;
       const swimming = alive && !!motion.swim && motion.death === undefined;
       const swimView = swimming && typeof motion.swim === "object" && !!motion.swim.view;
       if (swimming) {
@@ -1734,6 +2008,9 @@ export function createCharacter(
         !motion.canopy &&
         !motion.zip &&
         !motion.airborne &&
+        // (Flat on the ground the crawl has the whole body; on the way down the gait still
+        // carries what the crawl takes over from.)
+        !(lyingDown && proneT >= 1) &&
         motion.death === undefined;
       const pose = walking ? (gait?.update(dt, speed, travelX, travelZ, stance) ?? null) : null;
       // Let the hips settle into the stride. At full extension the previous
@@ -1929,21 +2206,24 @@ export function createCharacter(
       if (motion.death !== undefined && deathRig) {
         // The gun leaves the hands as the body is hit: it drops to the floor ahead of the
         // body, turning onto its side, and lies there (cosmetic).
-        const s = (motion.death * deathClipMs()) / 1000,
-          from = 1.25 - crouchOffset,
+        // (Killed lying behind it: it was on the ground already, and tips over where it is.)
+        const s = (motion.death * (lyingDown ? proneDeathMs() : dyingMs)) / 1000,
+          from = lyingDown ? 0.1 : 1.25 - crouchOffset,
           land = Math.sqrt((2 * (from - 0.06)) / 9.8),
-          k = Math.min(1, s / land),
+          k = Math.min(1, s / Math.max(0.25, land)),
           eased = k * k * (3 - 2 * k);
         weaponPivot.position.set(
           0.07 + 0.12 * eased,
           Math.max(0.06, from - 0.5 * 9.8 * s * s),
-          -0.35 * eased,
+          lyingDown ? -0.02 - 0.08 * eased : -0.35 * eased,
         );
         weaponPivot.rotation.set(pitch * (1 - eased), 0.5 * eased, (Math.PI / 2) * eased);
       }
       const throwT = (now - throwAt) / NADE_THROW_MS;
       const throwing = throwT >= 0 && throwT < 1;
-      const holdingNade = (motion.weapon === "grenade" && !!motion.nade) || throwing;
+      const pills = motion.pills !== undefined && !!prop && alive ? motion.pills : null;
+      const pillHold = pills !== null ? painkillerHold(pills) : null;
+      const holdingNade = (motion.weapon === "grenade" && !!motion.nade) || throwing || !!pillHold;
       if (!throwing && (!holdingNade || (motion.nade && motion.nade !== releasedGrenade)))
         releasedGrenade = null;
       const holdingKnife = motion.weapon === "knife" && !holdingNade;
@@ -1995,7 +2275,18 @@ export function createCharacter(
             };
       knife.visible = holdingKnife && alive;
       // Grenade in the fist: carried, wound up while held, thrown (the hand empties at release).
-      if (holdingNade) {
+      if (pillHold && prop) {
+        // The bottle in the right fist (where a grenade would be), rolled over to pour; its lid
+        // swings on its hinge (never loose).
+        const [hx, hy, hz] = pillHold.hand;
+        nade.position.set(hx, hy - crouchOffset, hz);
+        nade.rotation.set(0.25, 0, pillHold.roll);
+        for (const model of Object.values(nadeModels)) if (model) model.visible = false;
+        prop.body.visible = pillHold.shown;
+        if (prop.lid) prop.lid.rotation.x = -pillHold.lid;
+        nade.visible = true;
+      } else if (holdingNade) {
+        if (prop) prop.body.visible = false;
         const kind = throwing ? throwKind : (motion.nadeHold ?? null);
         const start = NADE_POSE[kind ?? "carry"];
         nadeFrom.set(start[0], start[1] - crouchOffset, start[2]);
@@ -2018,7 +2309,10 @@ export function createCharacter(
             model.visible = type === (motion.nade ?? "he") && !throwing && type !== releasedGrenade;
         }
         nade.visible = alive;
-      } else nade.visible = false;
+      } else {
+        nade.visible = false;
+        if (prop) prop.body.visible = false;
+      }
       // The Karambit's hold and swings (KNIFE_HOLD, KNIFE_SWING_KEYS), as in first person.
       const swingT = (now - swingAt) / KNIFE_SWING_MS[swingKind],
         swinging = swingT >= 0 && swingT < 1;
@@ -2124,6 +2418,12 @@ export function createCharacter(
         } else if (holdingKnife)
           root.localToWorld(side === "Right" ? target.copy(knifeWristR) : target.copy(knifeWristL));
         else if (reaching && side === "Left") root.localToWorld(target.set(-0.14, 1.12, -0.24));
+        else if (pillHold)
+          root.localToWorld(
+            side === "Right"
+              ? target.copy(nade.position).add(cv.set(0.05, -0.02, 0.05))
+              : target.set(pillHold.left[0], pillHold.left[1] - crouchOffset, pillHold.left[2]),
+          );
         else if (holdingNade)
           root.localToWorld(
             side === "Right"
@@ -2209,7 +2509,20 @@ export function createCharacter(
           pose.bone.quaternion.copy(
             !pose.left ? pose.fist : swinging && swingKind === "slash" ? pose.open : pose.q,
           );
-      if (climbing && ladderRig) {
+      if (lyingDown && (alive || motion.death !== undefined)) {
+        // Lying prone, crawling, or on the way down or up (prone-clip.ts).
+        poseProne(
+          proneT,
+          seconds,
+          distance,
+          pitch,
+          now,
+          empty || holdingKnife || holdingNade || !alive ? null : held,
+          !!motion.reloading,
+          motion.death ?? 0,
+          1 - stance,
+        );
+      } else if (climbing && ladderRig) {
         // The climb drives the whole body (hands on the rungs, feet on the rungs below).
         ladderRig.apply(motion.ladder!.cycles);
         root.updateWorldMatrix(true, true);
@@ -2232,7 +2545,7 @@ export function createCharacter(
         });
       } else if (motion.death !== undefined && deathRig) {
         // The death animation (death-clip.ts) drives the whole body; the gun has dropped.
-        deathRig.apply(motion.death * deathClipMs());
+        dying!.apply(motion.death * dyingMs);
         root.updateWorldMatrix(true, true);
       } else if (motion.death !== undefined) {
         const collapse = motion.death;
@@ -2253,7 +2566,8 @@ export function createCharacter(
         alive &&
         motion.back &&
         motion.death === undefined &&
-        ((climbing && ladderRig) ||
+        (lyingDown ||
+          (climbing && ladderRig) ||
           (roping && ropeRig) ||
           (rappelling && rappelRig) ||
           (swimming && swimRig))
@@ -2276,6 +2590,10 @@ export function createCharacter(
       flash.root.position.x = tip.x;
       // The Police M4A1 is suppressed: a much smaller flash at the can.
       if (motion.silenced ?? (police && held === weapon)) flash.root.scale.multiplyScalar(0.42);
+    },
+    /** Pulls of the crawl begun so far (prone-clip.ts CRAWL_PULLS): one sound each. */
+    get crawlPulls() {
+      return pronePulls;
     },
     dispose() {
       stopped = true;

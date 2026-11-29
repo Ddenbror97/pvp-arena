@@ -10,11 +10,13 @@ import {
   INVENTORY,
   fitsGun,
   ITEMS,
+  laserHipScale,
   magSize,
   RARITY,
   type ItemDef,
   type ItemId,
   type OpticDef,
+  type HealDef,
   type WeaponDef,
   type WeaponId,
 } from "@/lib/fps/br/items";
@@ -76,7 +78,15 @@ const SLOT_ICON = [
   "M12 3h2v3h-2zM9 7h8v2a6 6 0 0 1 2 4.5V17a6 6 0 0 1-12 0v-3.5A6 6 0 0 1 9 9z",
   "M9 4h8v3h5v13H4V7h5zm2 2v1h4V6zm1 4v3H9v2h3v3h2v-3h3v-2h-3v-3z",
   "M5 8h12a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8zm0 3v2h12v-2z",
+  // Painkillers: a pill bottle (cap, shoulder, label window).
+  "M9 2h8v3H9zM8 6h10v1.6c.6.4 1 1 1 1.7V20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.3c0-.7.4-1.3 1-1.7zm1 5v6h8v-6z",
 ];
+
+/** A Painkillers dose's length (s), for the countdown bar by the health. */
+const PK_DOSE_S = (() => {
+  const r = (ITEMS.painkillers as HealDef).regen!;
+  return (r.ticks * r.everyMs) / 1000;
+})();
 
 /**
  * Something to do on the tablet: a free perk slot (the hotbar's tablet key then shows a dot).
@@ -133,6 +143,12 @@ export function BrStatus({ hud, tabletKey = "T" }: { hud: BrHud; tabletKey?: str
       sub: `${count(kit, "bandage")}`,
       on: kit.heal?.item === "bandage",
     },
+    {
+      key: "8",
+      label: "Pills",
+      sub: `${count(kit, "painkillers")}`,
+      on: kit.heal?.item === "painkillers",
+    },
   ];
   // Worn armour in the HUD's small caps ("HELMET 2 · VEST 1 · PLATES 2"), as 5v5 shows KEVLAR.
   const lvl = (w: { item: string } | null) => (w ? (def(w.item) as { level?: number }).level : 0);
@@ -149,7 +165,7 @@ export function BrStatus({ hud, tabletKey = "T" }: { hud: BrHud; tabletKey?: str
       {/* The 1v1 / 5v5 bottom HUD (duel.css): health left, ammo right, on one dark gradient. */}
       <footer className={`duel-hud-bottom br-bottom ${car ? "in-car" : ""}`}>
         <div
-          className={`duel-health ${kit.hp <= 30 ? "br-low" : ""}`}
+          className={`duel-health ${kit.hp <= 30 ? "br-low" : ""} ${hud.regen ? "br-regen-on" : ""} ${hud.regen?.pulse ? "br-regen-pulse" : ""}`}
           aria-label="Health and armour"
         >
           <small>HEALTH</small>
@@ -161,6 +177,21 @@ export function BrStatus({ hud, tabletKey = "T" }: { hud: BrHud; tabletKey?: str
           <div>
             <i style={{ width: `${Math.max(0, Math.min(100, kit.hp))}%` }} />
           </div>
+          {/* Painkillers working (owner's spec: an icon near the health bar and a 30-second
+              countdown, shown at full health too, gone when the dose ends). */}
+          {hud.regen && (
+            <span
+              className="br-regen"
+              role="status"
+              aria-label={`Painkillers working, ${Math.ceil(hud.regen.left)} seconds left`}
+            >
+              <svg viewBox="0 0 26 24" aria-hidden>
+                <path d={SLOT_ICON[7]!} fillRule="evenodd" />
+              </svg>
+              <b>{Math.ceil(hud.regen.left)}s</b>
+              <i style={{ width: `${(hud.regen.left / PK_DOSE_S) * 100}%` }} />
+            </span>
+          )}
         </div>
         <div className="br-slots" aria-label="Hotbar">
           {hot.map((h, i) => {
@@ -234,6 +265,7 @@ export function BrStatus({ hud, tabletKey = "T" }: { hud: BrHud; tabletKey?: str
                 {gun.optic ? ` · ${def(gun.optic).name.toUpperCase()}` : ""}
                 {gun.muzzle ? ` · ${def(gun.muzzle).short.toUpperCase()}` : ""}
                 {gun.extMag ? " · EXT MAG" : ""}
+                {gun.laser ? (kit.laserOff ? " · LASER OFF" : " · LASER") : ""}
               </small>
               <strong>
                 {mag}
@@ -281,7 +313,10 @@ export function BrCentre({
   return (
     <>
       {!hud.scope && hud.onFoot && !hud.vehicle && !aimed && (
-        <StrikeCrosshair settings={crosshair} />
+        // (A switched-on Laser Sight narrows the hip-fire cone: the crosshair closes a little.)
+        <div className={hud.laser ? "br-laser-on" : "br-laser-off"}>
+          <StrikeCrosshair settings={crosshair} />
+        </div>
       )}
       {showHit && (
         <div
@@ -290,10 +325,13 @@ export function BrCentre({
         />
       )}
       {action && (
-        <div className="br-progress" role="status">
+        <div className={`br-progress ${action.icon ? "with-icon" : ""}`} role="status">
+          {action.icon && <ItemIcon id={action.icon} />}
           <span>{action.item}</span>
           <Bar value={action.progress} max={1} tone="#9fd27e" />
-          <small>{action.left.toFixed(1)} s</small>
+          <small>
+            {action.left.toFixed(1)} s{action.cancel ? <em> · {action.cancel} to cancel</em> : null}
+          </small>
         </div>
       )}
       {/* Driving: the vehicle panel already says "E exit"; the view stays clear. */}
@@ -370,6 +408,18 @@ function BrScope({ zoom, reticle }: { zoom: number; reticle: OpticDef["reticle"]
             <s key={`x${k}`} style={{ "--k": k } as React.CSSProperties} />,
             <s key={`y${k}`} className="y" style={{ "--k": k } as React.CSSProperties} />,
           ])}
+        {/* The 15× (airdrop): mil-dots across, a drop ladder below, a lit centre dot. */}
+        {reticle === "precision" && (
+          <>
+            {[-4, -3, -2, -1, 1, 2, 3, 4].map((k) => (
+              <s key={`x${k}`} style={{ "--k": k } as React.CSSProperties} />
+            ))}
+            {[1, 2, 3, 4, 5, 6].map((k) => (
+              <b key={`d${k}`} style={{ "--k": k } as React.CSSProperties} />
+            ))}
+            <em />
+          </>
+        )}
       </div>
       <small>{zoom}×</small>
     </div>
@@ -894,10 +944,16 @@ function stats(
       break;
     case "heal":
       rows.push(
-        ["Heals", `${d.heal} (up to ${d.upTo})`],
+        d.regen
+          ? [
+              "Restores",
+              `${d.regen.perTick} HP a second for ${(d.regen.ticks * d.regen.everyMs) / 1000} s (up to ${d.regen.perTick * d.regen.ticks})`,
+            ]
+          : ["Heals", `${d.heal} (up to ${d.upTo})`],
         ["Use time", `${d.useMs / 1000} s`],
         ["Quantity", `${extra.qty ?? 1}`],
       );
+      if (d.regen) rows.push(["Stacks", "No: one dose at a time"]);
       break;
     case "ammo":
     case "grenade":
@@ -922,6 +978,18 @@ function stats(
         const w = def(g) as WeaponDef;
         rows.push([w.name, `${w.magazine} → ${w.magazine + w.extMag} rounds`]);
       }
+      break;
+    case "laser":
+      // Per gun, the hip-fire cone with it on (items.ts laserHipScale); L switches it.
+      for (const g of GUN_IDS) {
+        const w = def(g) as WeaponDef;
+        const k = laserHipScale({ item: g as WeaponId, laser: id as ItemId }, false);
+        rows.push([
+          `${w.name} hip fire`,
+          `${w.hipSpreadDeg}° → ${+(w.hipSpreadDeg * k).toFixed(2)}°`,
+        ]);
+      }
+      rows.push(["Aimed fire", "Unchanged"], ["Switch", "L (on by default)"]);
       break;
   }
   return rows;
@@ -953,7 +1021,9 @@ function equipped(
           ? g.optic
           : slot.startsWith("mag")
             ? (g.extMag ?? null)
-            : g.muzzle
+            : slot.startsWith("laser")
+              ? (g.laser ?? null)
+              : g.muzzle
         : null;
       return id ? { item: id } : null;
     }
@@ -978,6 +1048,9 @@ const SLOT_LABEL: Record<EquipSlot, string> = {
   mag0: "Magazine",
   mag1: "Magazine",
   mag2: "Magazine",
+  laser0: "Laser",
+  laser1: "Laser",
+  laser2: "Laser",
 };
 
 const CATEGORIES: Array<[string, string, (c: string) => boolean]> = [
@@ -986,7 +1059,11 @@ const CATEGORIES: Array<[string, string, (c: string) => boolean]> = [
   ["med", "Medical", (c) => c === "heal"],
   ["nade", "Grenades", (c) => c === "grenade"],
   ["armour", "Armour", (c) => c === "helmet" || c === "vest" || c === "plate"],
-  ["att", "Attachments", (c) => c === "optic" || c === "muzzle" || c === "magazine"],
+  [
+    "att",
+    "Attachments",
+    (c) => c === "optic" || c === "muzzle" || c === "magazine" || c === "laser",
+  ],
   ["other", "Other", (c) => c === "backpack" || c === "tablet"],
 ];
 /** The inventory icon of an item (scripts/br/icons renders them from the game's models). */
@@ -1020,6 +1097,9 @@ const GHOST: Record<EquipSlot, string> = {
   mag0: "mag-ext",
   mag1: "mag-ext",
   mag2: "mag-ext",
+  laser0: "laser",
+  laser1: "laser",
+  laser2: "laser",
 };
 /** A cell's name: levelled gear drops the "level N" (the badge shows it). */
 const shortName = (id: string) => def(id).name.replace(/ level \d$/, "");
@@ -1186,6 +1266,7 @@ export function BrInventory({
           {/* The pistol takes no muzzle device. */}
           {i < 2 && tile(`muzzle${i}` as EquipSlot)}
           {tile(`mag${i}` as EquipSlot)}
+          {tile(`laser${i}` as EquipSlot)}
         </div>
       </div>
     );
@@ -1195,13 +1276,21 @@ export function BrInventory({
   if (picked && sel?.kind === "bag" && d) {
     const index = sel.index;
     if (d.category === "heal")
-      actions.push([`Use`, { act: "heal", item: picked.item as "bandage" | "medkit" }]);
+      actions.push([
+        `Use`,
+        { act: "heal", item: picked.item as "bandage" | "medkit" | "painkillers" },
+      ]);
     if (d.category === "helmet" || d.category === "vest")
       actions.push(["Equip", { act: "equip", index, target: 0 }]);
     if (d.category === "plate")
       for (const t of [0, 1, 2])
         actions.push([`Plate ${t + 1}`, { act: "equip", index, target: t }]);
-    if (d.category === "optic" || d.category === "muzzle" || d.category === "magazine")
+    if (
+      d.category === "optic" ||
+      d.category === "muzzle" ||
+      d.category === "magazine" ||
+      d.category === "laser"
+    )
       for (const t of [0, 1, 2] as const) {
         const g = kit.guns[t];
         if (g && fitsGun(g.item, picked.item as ItemId))
@@ -1225,6 +1314,13 @@ export function BrInventory({
     ["5", "Grenades", nadeIcon, nades, null],
     ["6", "Medkit", "medkit", count(kit, "medkit"), () => act({ act: "heal", item: "medkit" })],
     ["7", "Bandage", "bandage", count(kit, "bandage"), () => act({ act: "heal", item: "bandage" })],
+    [
+      "8",
+      "Painkillers",
+      "painkillers",
+      count(kit, "painkillers"),
+      () => act({ act: "heal", item: "painkillers" }),
+    ],
   ];
   /** A row of nearby loot (on the ground or in an opened supply crate). */
   const nearRow = (n: BrNearby) => (
@@ -1328,7 +1424,7 @@ export function BrInventory({
                 onClick={select({ kind: "bag", index: i })}
                 onDoubleClick={() => {
                   if (sd.category === "heal")
-                    act({ act: "heal", item: s.item as "bandage" | "medkit" });
+                    act({ act: "heal", item: s.item as "bandage" | "medkit" | "painkillers" });
                   else {
                     const t = equipTarget(kit, s.item);
                     if (t !== null) act({ act: "equip", index: i, target: t });

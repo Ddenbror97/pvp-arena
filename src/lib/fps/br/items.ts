@@ -31,12 +31,13 @@ export type Category =
   | "optic"
   | "muzzle"
   | "magazine"
+  | "laser"
   | "grenade"
   | "tablet";
 
 export type WeaponId = "ak47" | "m4" | "awp" | "hunting" | "mp5" | "deagle" | "spas12";
 export type AmmoId = "ammo-rifle" | "ammo-sniper" | "ammo-9mm" | "ammo-50ae" | "ammo-12g";
-export type OpticId = "sight-red" | "sight-holo" | "sight-reflex" | "scope-4x" | "scope-6x";
+export type OpticId = "sight-red" | "scope-4x" | "scope-6x" | "scope-15x";
 
 type Base = { name: string; category: Category; rarity: Rarity; short: string };
 export type WeaponDef = Base & {
@@ -115,6 +116,15 @@ export type HealDef = Base & {
   useMs: number;
   stack: number;
   pickup: number;
+  /**
+   * Health over time instead of at once (Painkillers, regen.ts): once taken, `ticks` of up to
+   * `perTick` each, `everyMs` apart, the first a period after the use ends. One dose at a time.
+   */
+  regen?: { perTick: number; ticks: number; everyMs: number };
+  /** Kept while hurt (Painkillers): damage does not stop the use, only the player can. */
+  keepOnHit?: boolean;
+  /** Its model (painkillers.glb): the floor pickup, the icon and the bottle in the hands. */
+  mesh?: string;
 };
 export type BackpackDef = Base & { category: "backpack"; level: 1 | 2 | 3; slots: number };
 export type OpticDef = Base & {
@@ -123,7 +133,7 @@ export type OpticDef = Base & {
   zoom: number;
   /** Sight mesh in the accessories pack and its reticle. */
   mesh: string;
-  reticle: "dot" | "holo" | "chevron" | "duplex" | "mil-dot";
+  reticle: "dot" | "duplex" | "mil-dot" | "precision";
 };
 export type MuzzleDef = Base & {
   category: "muzzle";
@@ -136,6 +146,20 @@ export type MuzzleDef = Base & {
 };
 /** The Extended Magazine: one item for every gun; each gun's `extMag` says how many more. */
 export type MagazineDef = Base & { category: "magazine" };
+/**
+ * The Laser Sight (owner, 2026-11-29): one item for every gun, on the side of a rifle's
+ * handguard or under a pistol's frame (attachment-fit.ts). With it switched on (L) and the gun in
+ * hand, the hip-fire cone narrows to `hipSpreadScale` of the gun's own (or `gunScale`'s figure
+ * for that gun); aimed fire, recoil, damage, fire rate and bullet speed are unchanged. Its beam
+ * is drawn for everyone who can see the player (laser-beam.ts), out to `rangeM`.
+ */
+export type LaserDef = Base & {
+  category: "laser";
+  mesh: string;
+  hipSpreadScale: number;
+  gunScale: Partial<Record<WeaponId, number>>;
+  rangeM: number;
+};
 export type GrenadeDef = Base & {
   category: "grenade";
   /** The existing grenade (grenades/rules.ts): throw, fuse and effect rules come from there. */
@@ -153,6 +177,7 @@ export type ItemDef =
   | OpticDef
   | MuzzleDef
   | MagazineDef
+  | LaserDef
   | GrenadeDef
   | TabletDef;
 
@@ -323,7 +348,8 @@ export const ITEMS = {
     rarity: "common",
     model: "mp5",
     slot: "primary",
-    fits: { optics: "all", muzzle: true },
+    // Not the airdrop's 15×: a long-range scope on a submachine gun.
+    fits: { optics: ["sight-red", "scope-4x", "scope-6x"], muzzle: true },
     recoil: "mp5",
     semiAuto: false,
     burstSpread: 0.06,
@@ -520,6 +546,9 @@ export const ITEMS = {
     level: 3,
     slots: 18,
   },
+  // The one red dot (owner, 2026-11-29: "this should be the only red-dot sight in battle
+  // royale, remove the other models and this model take their loot"): the holographic and
+  // reflex sights are gone; their share of the loot is this one's (loot.ts classItem).
   "sight-red": {
     name: "Red dot sight",
     short: "Optic 1.25×",
@@ -528,24 +557,6 @@ export const ITEMS = {
     zoom: 1.25,
     mesh: "Sight 1",
     reticle: "dot",
-  },
-  "sight-holo": {
-    name: "Holographic sight",
-    short: "Optic 1.25×",
-    category: "optic",
-    rarity: "uncommon",
-    zoom: 1.25,
-    mesh: "Sight 2",
-    reticle: "holo",
-  },
-  "sight-reflex": {
-    name: "Reflex sight",
-    short: "Optic 1.5×",
-    category: "optic",
-    rarity: "uncommon",
-    zoom: 1.5,
-    mesh: "Sight 3",
-    reticle: "chevron",
   },
   "scope-4x": {
     name: "4× scope",
@@ -659,7 +670,7 @@ export const ITEMS = {
     model: "spas12",
     slot: "primary",
     // The receiver rail takes the unmagnified sights (owner: "silencer/red dot sights").
-    fits: { optics: ["sight-red", "sight-holo", "sight-reflex"], muzzle: true },
+    fits: { optics: ["sight-red"], muzzle: true },
     recoil: "spas12",
     semiAuto: false,
     burstSpread: 0.2,
@@ -693,6 +704,56 @@ export const ITEMS = {
     stack: 40,
     pickup: 16,
   },
+  // (Appended: the items before it keep their wire codes, but for the two removed sights'.)
+  // The airdrop's scope (owner, 2026-11-29: "a 15x sniper scope that only can be found in the
+  // airdrop box, that will take the 6x scope spot"): never rolled on the island (loot.ts caps);
+  // "Sniper Scope Rework" by Lyndschoko, CC BY 4.0 (art/blender/br/build_scope15.mjs).
+  "scope-15x": {
+    name: "15× scope",
+    short: "Optic 15×",
+    category: "optic",
+    rarity: "epic",
+    zoom: 15,
+    mesh: "Scope 15x",
+    reticle: "precision",
+  },
+  // (Appended, so the items before it keep their wire codes.) Owner, 2026-11-29: "Laser Sight —
+  // improves hip-fire accuracy but may reveal your position to nearby enemies"; rare, "rare but
+  // not super rare". Its balance (claude/laser-sight-2026-11-29.md): a quarter off the rifles',
+  // the MP5's and the Desert Eagle's hip-fire cone (AK 1.2° → 0.9°, MP5 0.85° → 0.64°); a
+  // fifth off the bolt actions' (AWP 2.5° → 2°: a no-scope stays a gamble); 15 % off the
+  // SPAS-12's, whose pellets spread in their own cone anyway. Moving, jumping and spraying
+  // widen it as before. "Laser Sight SBAL-PL" by Mikesaz, CC BY 4.0
+  // (art/blender/br/build_laser.mjs).
+  laser: {
+    name: "Laser Sight",
+    short: "Tighter hip fire · enemies may see the beam",
+    category: "laser",
+    rarity: "rare",
+    mesh: "Laser",
+    hipSpreadScale: 0.75,
+    gunScale: { awp: 0.8, hunting: 0.8, spas12: 0.85 },
+    rangeM: 150,
+  },
+  // (Appended.) Owner, 2026-11-29: Painkillers, "inspired by PUBG's health-over-time
+  // consumables … 5 seconds to take, 2 HP a second for 30 seconds, up to 60"; rare ("rare but
+  // not super rare"). Taken walking, with no sprint, jump, shot, reload or aim meanwhile; a
+  // hit does not stop it; no animation (the gun stays in the hands, as with a bandage). "Pill Bottle_Morphine medicine bottle_3_MB" by Mehdi
+  // Shahsavan, CC BY 4.0, with our own label (art/blender/br/build_painkillers.mjs).
+  painkillers: {
+    name: "Painkillers",
+    short: "Restores 2 HP a second for 30 s (up to 60 HP)",
+    category: "heal",
+    rarity: "rare",
+    heal: 0,
+    upTo: 100,
+    useMs: 5000,
+    stack: 5,
+    pickup: 1,
+    regen: { perTick: 2, ticks: 30, everyMs: 1000 },
+    keepOnHit: true,
+    mesh: "Painkillers",
+  },
 } as const satisfies Record<string, ItemDef>;
 
 export type ItemId = keyof typeof ITEMS;
@@ -702,10 +763,22 @@ export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 export function fitsGun(gun: WeaponId, attachment: ItemId): boolean {
   const w = ITEMS[gun] as WeaponDef;
   const a = ITEMS[attachment];
-  if (a.category === "magazine") return true; // every gun takes the Extended Magazine
+  // Every gun takes the Extended Magazine and the Laser Sight.
+  if (a.category === "magazine" || a.category === "laser") return true;
   if (a.category === "muzzle") return w.fits.muzzle;
   if (a.category !== "optic") return false;
   return w.fits.optics === "all" || w.fits.optics.includes(attachment as OpticId);
+}
+
+/**
+ * The hip-fire cone's scale for a gun in hand: the Laser Sight's while it is fitted and switched
+ * on, else 1. One laser per gun (its one slot), so the bonus never stacks.
+ */
+export function laserHipScale(gun: { item: WeaponId; laser?: ItemId | null }, off: boolean) {
+  if (!gun.laser || off) return 1;
+  const l = ITEMS[gun.laser] as ItemDef;
+  if (l.category !== "laser") return 1;
+  return l.gunScale[gun.item] ?? l.hipSpreadScale;
 }
 
 /** A carried gun's magazine size: its own, plus `extMag` with the Extended Magazine fitted. */

@@ -34,7 +34,7 @@ import { createSharpen, SHARPEN, sharpenWanted } from "./sharpen";
 import { createBrAudio, SPAS12_CUE_LEAD_MS } from "./br-audio";
 import { CanopyLook } from "./canopy-look";
 import { BrStrides } from "./footsteps";
-import { STEP_RANGE_MAX, stepPace } from "./spatial-audio";
+import { CRAWL_SOUND, STEP_RANGE_MAX, stepPace } from "./spatial-audio";
 import type { EngineSource } from "./vehicle-audio";
 import { brVisibleRows, brActorPriority, brRowRenderable, HeldRows } from "./remote-visibility";
 import { createBrViewmodel } from "./br-viewmodel";
@@ -70,6 +70,7 @@ import {
 import { loadIslandScene, type IslandScene } from "./island-scene";
 import {
   defaultBinds,
+  keyLabel,
   VIEW_RANGE,
   viewParams,
   type BrBinds,
@@ -123,6 +124,12 @@ import {
 import { createRappelRopes } from "./rappel-rope";
 import { poseRappelFigure, rappelFigure } from "./rappel-view";
 import { loadRappelClip } from "../rappel-clip";
+import { CrawlCycle, loadProneClip, proneDeathMs } from "../prone-clip";
+import { crouchPressed, newStanceKeys, pronePressed, stanceCleared } from "./stance-keys";
+import { PRONE, lying } from "./prone";
+import { proneFits } from "./movement";
+import { BR_PRONE } from "./remote-visibility";
+import { eyeHeight as eyeOver } from "../map";
 import { ROPE, ropeS, ropeTangent } from "./rope";
 import { ROPE_CLIMB } from "../rope-climb";
 import {
@@ -188,6 +195,13 @@ import { SWIM_EYE } from "../swim-stroke";
 import { createSwimSplash } from "./swim-splash";
 import { createDamageFeedback } from "../damage-feedback";
 import { anchorHit, createImpactEffects } from "../impacts";
+import { createLaserBeams, laserBodyHit, lookDirection, type LaserBody } from "./laser-beam";
+import { characterLaserEmitter } from "./attachment-fit";
+import { laserPitch } from "./match";
+import { regenOf } from "./regen";
+import { PAINKILLER_CUES, PAINKILLER_SECONDS, painkillerProp } from "./painkiller-anim";
+import { PAINKILLER_RANGE_M } from "./painkiller-audio";
+import { EYE_HEIGHT, CROUCH_EYE_HEIGHT } from "../map";
 import { pullDepth } from "./depth-bias";
 
 /** The guns worn on the back (the Desert Eagle has the thigh holster). */
@@ -231,6 +245,9 @@ export type BrView = {
     grounded: boolean;
     airCrouchOffset?: number;
     crouched: boolean;
+    /** Lying prone or on the way down, and how far down (prone.ts; absent on the feet). */
+    prone?: boolean;
+    proneT?: number;
     phase: DropPhase;
     /** On the zip-line: the ride's elapsed time (ms; zipline.ts). */
     zip?: number;
@@ -352,10 +369,21 @@ export type BrHud = {
   scope: { zoom: number; reticle: OpticDef["reticle"] | "awp" } | null;
   /** 0..1 progress of the reload or heal in hand, with its remaining seconds. */
   reload: { progress: number; left: number } | null;
-  heal: { item: string; progress: number; left: number } | null;
+  heal: {
+    item: string;
+    progress: number;
+    left: number;
+    /** The item's icon id and how to stop (Painkillers: "Taking Painkillers…", X). */
+    icon?: string;
+    cancel?: string;
+  } | null;
+  /** Painkillers working: seconds left of the dose (0–30), and whether a tick just healed. */
+  regen?: { left: number; pulse: boolean } | null;
   prompt: BrPrompt | null;
   /** The player is on foot and may act (inventory, pickups). */
   onFoot: boolean;
+  /** The gun in hand has its Laser Sight on: the hip-fire crosshair draws tighter. */
+  laser?: boolean;
   /** Grenade in hand (key 4; left mouse overhand, right mouse underhand). */
   nade: "he" | "smoke" | "fire" | null;
   alive: number | null;
@@ -1104,6 +1132,13 @@ export function createBrArena(
     waterAt: () => null,
   });
   const MARK_SURFACE = ["concrete", "wood", "ground", "water", "metal"] as const;
+  // Laser Sight beams and dots (laser-beam.ts): yours, and the nearest others' with theirs on.
+  // The performance tier draws fewer of the others' and not as far.
+  const LASER_RANGE = (ITEMS.laser as { rangeM: number }).rangeM;
+  const laserFx = createLaserBeams(scene, tier.tier === "low" ? 5 : 9);
+  const LASER_OTHERS = tier.tier === "low" ? 4 : 8;
+  const LASER_SEEN_M = tier.tier === "low" ? 80 : 120;
+  laserFx.range = LASER_SEEN_M;
   const splash = (x: number, y: number, z: number, strength: number) =>
     swimSplash.add(x, y, z, strength);
   let parachuteLandingArmed = false;
@@ -1129,6 +1164,39 @@ export function createBrArena(
     lookY = 0;
   const keys = new Set<string>();
   const edges = new Set<string>();
+  /**
+   * Prone (prone.ts): what the prone key last asked for (a press lies down, a second gets up;
+   * Space and Crouch get up). Sent with every input while it stands; the room decides. `denied`:
+   * steps the room's rules have not let the body down for (a steep bank, deep water, the air):
+   * the wish is dropped, not kept until it happens somewhere else. `known`: taken from the
+   * room's own state once (a reconnect finds you as you were).
+   */
+  /** What the stance keys ask for (stance-keys.ts): Crouch and Prone are pressed, not held. */
+  const stance = newStanceKeys();
+  const proneKey = { denied: 0, known: false };
+  /** Crouch as the room is asked for it: pressed on the feet (stance-keys.ts), held anywhere
+   * else (the water, a seat), where the key means what it did. */
+  const crouchAsked = () =>
+    body.phase === "ground" && !seatedMe() ? stance.crouch : keys.has(binds.crouch);
+  /** Your own crawl's cycle (first person: the gun moves with it, and its sound). */
+  const myCrawl = new CrawlCycle();
+  let myCrawlPulls = 0;
+  /** How far down each other player is drawn (0 … 1), eased from their row's bit at the room's pace. */
+  const proneShown = new Map<number, number>();
+  /** Each drawn character's lean with the ground it lies on, and where that was worked out. */
+  const proneLean = new Map<
+    number,
+    {
+      pitch: number;
+      roll: number;
+      x: number;
+      z: number;
+      yaw: number;
+      toPitch: number;
+      toRoll: number;
+      pulls: number;
+    }
+  >();
   let binds: BrBinds = defaultBinds();
   /**
    * The view distance's ground-texture range, shortened on slow frames but never off (owner,
@@ -1374,6 +1442,7 @@ export function createBrArena(
     primary: "ak47" | "m4" | "awp" | "hunting" | "mp5" | "deagle" | "spas12" | "none",
     optic: ItemId | null,
     muzzle: ItemId | null,
+    laser: ItemId | null = null,
   ) {
     // Settled at the ready (the same pose as the old picture), the knife when no gun.
     for (let i = 0; i < 40; i++)
@@ -1381,7 +1450,7 @@ export function createBrArena(
         primary,
         weapon: primary === "none" ? "knife" : "rifle",
       });
-    fitCharacterGun(figureActor, attachmentParts, optic, muzzle);
+    fitCharacterGun(figureActor, attachmentParts, optic, muzzle, laser);
     fitCharacterGear(figureActor, gear);
     figureActor.root.updateMatrixWorld(true);
   }
@@ -1661,6 +1730,7 @@ export function createBrArena(
   const downloads = new AbortController();
   // The rappel's animation (rappel-clip.ts): in before the first rope is thrown.
   void loadRappelClip();
+  void loadProneClip();
   const ready = (async () => {
     const loaded = await loadIslandScene(base, progress, downloads.signal);
     if (disposed) {
@@ -1742,6 +1812,26 @@ export function createBrArena(
       island.loader,
       new URL("fps/br/models/attachments.glb", base).href,
     ).then((p) => (attachmentParts = p));
+    // The Painkillers' bottle in every character's hand set (setProp): a clone each, shown only
+    // while a player is seen taking them.
+    void island.loader
+      .loadAsync(new URL("fps/br/models/painkillers.glb", base).href)
+      .then((g) => {
+        if (disposed) return;
+        const kit = () => {
+          const made = painkillerProp(g.scene)!;
+          // (Held at its middle: the fist round the label.)
+          made.body.position.set(0, -0.045, 0);
+          made.body.traverse((m) => {
+            if (m instanceof THREE.Mesh) m.castShadow = true;
+          });
+          return made;
+        };
+        if (!painkillerProp(g.scene)) return;
+        for (const slot of actors) slot.actor.setProp(kit());
+        me.setProp(kit());
+      })
+      .catch(() => {});
     // Worn helmets, vests and packs (CC BY models; the procedural pieces stand in until then).
     const gearLoaded = loadGearModels(island.loader, new URL("fps/br/models/gear.glb", base).href);
     const model = async (id: string) => {
@@ -1888,6 +1978,17 @@ export function createBrArena(
       e.preventDefault();
     if (down && !keys.has(e.code)) {
       edges.add(e.code);
+      // Crouch and Prone are pressed, not held (stance-keys.ts): a press of Crouch crouches or
+      // gets up; a press of Prone lies down (where the room will let it) or gets up; Space gets
+      // up (there is no jump from the ground).
+      if (!inventoryOpen && onFoot() && body.phase === "ground" && !seatedMe() && !kit?.dead) {
+        if (e.code === binds.prone) pronePressed(stance, proneFits(solid(), body));
+        else if (e.code === binds.crouch) crouchPressed(stance);
+        else if (e.code === binds.jump) stanceCleared(stance);
+        // (A sprint is on the feet: it gets up from a crouch, not from the ground.)
+        else if (e.code === binds.sprint) stance.crouch = false;
+        proneKey.denied = 0;
+      }
       // The hand changes at once (a click right after 4 throws, it never fires the gun).
       if (e.code === binds.camera && !inventoryOpen) chuteFirstPerson = !chuteFirstPerson;
       if (!inventoryOpen) {
@@ -2123,8 +2224,8 @@ export function createBrArena(
   }
   /** The watched player's gun as a Gun (from their row's codes), kept while it is the same. */
   const povGunCache = { key: "", gun: null as Gun | null };
-  function povGunFor(gun: number, optic: number, muzzle: number): Gun | null {
-    const key = `${gun}/${optic}/${muzzle}`;
+  function povGunFor(gun: number, optic: number, muzzle: number, laser = 0): Gun | null {
+    const key = `${gun}/${optic}/${muzzle}/${laser > 0}`;
     if (key !== povGunCache.key) {
       const item = itemFromCode(gun);
       povGunCache.key = key;
@@ -2135,16 +2236,172 @@ export function createBrArena(
               mag: 1,
               optic: optic >= 0 ? (itemFromCode(optic) ?? null) : null,
               muzzle: muzzle >= 0 ? (itemFromCode(muzzle) ?? null) : null,
+              ...(laser > 0 ? { laser: "laser" as const } : {}),
             }
           : null;
     }
     return povGunCache.gun;
+  }
+  /**
+   * This frame's Laser Sight beams (laser-beam.ts). Yours (or, spectating in first person, the
+   * watched player's): from the lens on the gun as drawn (the viewmodel's own camera, carried
+   * over to the scene camera at the same depth and place on the screen) to where the middle of
+   * the screen meets the world, as the hip-fire cone is centred there. Others': from the lens on
+   * the gun their character holds to where their view (their heading, the pitch in their row)
+   * meets the world. A beam stops at the first wall, the ground, a tree or a body in its way.
+   */
+  const laserView = new THREE.Vector3(),
+    laserFrom = new THREE.Vector3(),
+    laserTo = new THREE.Vector3(),
+    laserDir = new THREE.Vector3(),
+    laserEye = new THREE.Vector3();
+  const laserBodies: LaserBody[] = [];
+  const laserNear: OtherPose[] = [];
+  let laserViewSeen = false;
+  /** drawLasers' time, summed since the arena began (debug(): the cost a frame). */
+  const laserCost = { ms: 0, frames: 0 };
+  function laserEnd(origin: THREE.Vector3, dir: THREE.Vector3, skip: number, out: THREE.Vector3) {
+    const hit = solid().raycast(origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, LASER_RANGE);
+    const t = laserBodyHit(origin, dir, hit ? hit.distance : LASER_RANGE, laserBodies, skip);
+    out.copy(origin).addScaledVector(dir, t);
+    return t < LASER_RANGE - 0.01;
+  }
+  function drawLasers(pov: OtherPose | null) {
+    laserFx.begin();
+    // The bodies a beam can stop on: those drawn near, and you.
+    laserBodies.length = 0;
+    for (const o of others)
+      if (!o.occluded && o.phase !== "dead" && o.d < LASER_RANGE * LASER_RANGE)
+        laserBodies.push({
+          x: o.pos.x,
+          y: o.pos.y,
+          z: o.pos.z,
+          height: o.crouched ? 1.2 : 1.8,
+          seat: o.seat,
+        });
+    if (kit && !kit.dead && body.phase !== "plane")
+      laserBodies.push({
+        x: body.x,
+        y: body.y,
+        z: body.z,
+        height: body.crouched ? 1.2 : 1.8,
+        seat: mySeat,
+      });
+    const g = activeGun();
+    const mine = pov
+      ? !!povGunNow && pov.laser >= 2
+      : !!kit &&
+        !kit.dead &&
+        !!g?.laser &&
+        !laserOff() &&
+        (body.phase === "ground" || body.phase === "lift") &&
+        !seatedMe() &&
+        !nadeHand &&
+        !knifeDrawn() &&
+        !kit.heal &&
+        rappelBlend < 0.05;
+    if (mine && viewmodel) {
+      // The lens as drawn; the last place seen while the gun is out of view (a scope's view).
+      if (viewmodel.laserEmitter(laserView)) laserViewSeen = true;
+      if (laserViewSeen) {
+        const k =
+          Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) /
+          Math.tan(THREE.MathUtils.degToRad(viewmodel.viewFov) / 2);
+        laserFrom
+          .set(laserView.x * k, laserView.y * k, laserView.z)
+          .applyMatrix4(camera.matrixWorld);
+        camera.getWorldDirection(laserDir);
+        const lit = laserEnd(camera.position, laserDir, pov ? pov.seat : mySeat, laserTo);
+        laserFx.add(laserFrom, laserTo, 0.5, lit);
+      }
+    } else laserViewSeen = false;
+    // Others', nearest first.
+    laserNear.length = 0;
+    const seen = LASER_SEEN_M * LASER_SEEN_M;
+    for (const o of others)
+      if (o.laser >= 2 && !o.occluded && o.seat !== povSeat && o.phase === "ground" && o.d < seen)
+        laserNear.push(o);
+    laserNear.sort((a, b) => a.d - b.d);
+    let drawnOthers = 0;
+    for (const o of laserNear) {
+      if (drawnOthers >= LASER_OTHERS) break;
+      const slot = actors.find((s) => s.seat === o.seat);
+      const emitter = slot && slot.actor.root.visible ? characterLaserEmitter(slot.actor) : null;
+      if (!emitter) continue;
+      emitter.getWorldPosition(laserFrom);
+      const pitch = laserPitch(o.laser) ?? 0;
+      lookDirection(o.yaw, pitch, laserDir);
+      laserEye.set(o.pos.x, o.pos.y + (o.crouched ? CROUCH_EYE_HEIGHT : EYE_HEIGHT), o.pos.z);
+      const lit = laserEnd(laserEye, laserDir, o.seat, laserTo);
+      // From the lens towards where they look (the beam bends nowhere: it leaves the lens for
+      // that point).
+      const dist = Math.sqrt(o.d);
+      const fade =
+        1 - Math.max(0, Math.min(1, (dist - LASER_SEEN_M * 0.75) / (LASER_SEEN_M * 0.25)));
+      laserFx.add(laserFrom, laserTo, 0.42 * fade, lit);
+      drawnOthers++;
+    }
+    laserFx.end(camera, drawSize.y);
   }
   const onFoot = () => flight.seat === null && (body.phase === "ground" || body.phase === "swim");
   /** On the climbing rope (a "ladder" whose climb is the rope's: ladders.ts). */
   const onRope = () =>
     body.phase === "ladder" && !!island && !!ladders(island.hf)[body.ladder?.id ?? -1]?.rope;
   const sendAct = (a: BrAct) => send?.(JSON.stringify({ v: 1, type: "br-act", ...a }));
+  /** When a Painkillers tick last raised your health (frame clock): the health bar pulses. */
+  let regenPulseAt = -1e9;
+  /** A use of Painkillers lasts (ms): Field Medic shortens it, as on the server. */
+  const pillsMs = (k: BrKitView | null | undefined) =>
+    (ITEMS.painkillers as { useMs: number }).useMs *
+    (k && perkOn(k.tablet, "field-medic") ? PERK_EFFECT.heal : 1);
+  /** Your own use: its share (0–1) from the kit's end time, or null when not taking them. */
+  const ownPillsShare = (server: number) =>
+    kit && !kit.dead && kit.heal?.item === "painkillers"
+      ? Math.min(0.999, Math.max(0, 1 - (kit.heal.until - server) / pillsMs(kit)))
+      : null;
+  /** Others taking Painkillers: when each was first seen doing it (frame clock). */
+  const pillsSeenAt = new Map<number, number>();
+  /** How far into each use the sounds have played (seat; −1: yours). */
+  const pillsHeard = new Map<number, number>();
+  /**
+   * The use's sounds as its timeline crosses them (PAINKILLER_CUES): yours (or the watched
+   * player's) unplaced; others' at them, close by only (br-audio.ts painkiller). Only players
+   * whose rows this client has: nothing the server withheld.
+   */
+  function pillsSounds(pov: OtherPose | null, own: number | null, now: number) {
+    const cue = (key: number, u: number | null, at: [number, number, number] | null) => {
+      if (u === null) {
+        pillsHeard.delete(key);
+        return;
+      }
+      const was = pillsHeard.get(key) ?? 0;
+      for (const [t, c] of PAINKILLER_CUES) if (t > was && t <= u) audio.painkiller(c, at);
+      pillsHeard.set(key, u);
+    };
+    cue(-1, own, null);
+    for (const o of others) {
+      if (pov && o.seat === pov.seat) continue;
+      const u = pillsShare(o.seat, o.pills > 0 && o.phase === "ground", now);
+      const near = o.d < PAINKILLER_RANGE_M * PAINKILLER_RANGE_M;
+      cue(o.seat, near ? u : null, near ? [o.pos.x, o.pos.y + 1.2, o.pos.z] : null);
+    }
+  }
+  /** Another player's use: its share from when their row first showed it (null: not now). */
+  function pillsShare(seat: number, on: boolean, now: number) {
+    if (!on) {
+      pillsSeenAt.delete(seat);
+      return null;
+    }
+    let at = pillsSeenAt.get(seat);
+    if (at === undefined) pillsSeenAt.set(seat, (at = now));
+    return Math.min(0.999, (now - at) / pillsMs(null));
+  }
+  /** The Laser Sight's switch as just pressed, until the kit carries it (or 1.5 s pass). */
+  const laserSwitch = { off: false, until: 0 };
+  const laserOff = () =>
+    performance.now() < laserSwitch.until && laserSwitch.off !== !!kit?.laserOff
+      ? laserSwitch.off
+      : !!kit?.laserOff;
   const myRopeHeard = () =>
     body.phase === "rappel" && body.rappel && !kit?.dead ? rappelSeen(body.rappel, myHeard) : null;
   /** A rappel's sounds as its descent passes them (`at` null: yours, centred). */
@@ -2237,7 +2494,9 @@ export function createBrArena(
         binds.pistol,
         binds.knife,
         binds.bandage,
+        binds.painkillers,
         binds.medkit,
+        binds.laser,
       ])
         edges.delete(c);
     const space = edge(binds.jump);
@@ -2378,8 +2637,22 @@ export function createBrArena(
       } else if (onFoot()) sendAct({ act: "pickup", id: prompt.id });
     }
     if (edge(binds.bandage) && onFoot()) sendAct({ act: "heal", item: "bandage" });
+    if (edge(binds.painkillers) && onFoot()) sendAct({ act: "heal", item: "painkillers" });
     if (edge(binds.medkit) && onFoot()) sendAct({ act: "heal", item: "medkit" });
     if (edge(binds.cancel) && kit?.heal) sendAct({ act: "cancel" });
+    // The Laser Sight's switch: shown at once (the server's answer confirms it in the kit).
+    if (edge(binds.laser) && kit && !kit.dead) {
+      if (kit.guns.some((g) => g?.laser)) {
+        laserSwitch.off = !laserOff();
+        laserSwitch.until = performance.now() + 1500;
+        audio.zoom(!laserSwitch.off);
+        feed({ kind: "toast", text: laserSwitch.off ? "Laser off" : "Laser on", tone: "ok" });
+        sendAct({ act: "laser" });
+      } else {
+        audio.denied();
+        feed({ kind: "toast", text: "NO LASER SIGHT FITTED", tone: "warn" });
+      }
+    }
     const armed = !inventoryOpen && locked();
     const tapped = fireTapped,
       stab = stabTapped;
@@ -2389,8 +2662,10 @@ export function createBrArena(
       strafe: s,
       yaw,
       pitch,
-      jump: body.phase === "ground" && keys.has(binds.jump),
-      crouch: keys.has(binds.crouch),
+      // (Getting up from prone is not a jump: Space held through it jumps only once up.)
+      jump: body.phase === "ground" && keys.has(binds.jump) && !lying(body),
+      crouch: crouchAsked(),
+      ...(stance.prone && body.phase === "ground" ? { prone: true } : {}),
       sprint: keys.has(binds.sprint) && !aimHeld,
       walk: keys.has(binds.walk),
       // Space: leave the plane (the canopy opens at once); the dive key (Q) under it: dive.
@@ -2746,6 +3021,8 @@ export function createBrArena(
       )
         shellReload.brokenAt = now;
       if (before?.heal && !kit.heal && kit.hp > before.hp) audio.healed();
+      // A Painkillers tick landed (health up with a dose working): the health bar's pulse.
+      if (kit.regen && before && kit.hp > before.hp && !kit.heal) regenPulseAt = now;
     }
     loot?.apply(view.loot);
     vehiclesFx?.apply(view.vehicles, view.tick * TICK_MS);
@@ -2850,6 +3127,16 @@ export function createBrArena(
       airCrouchOffset: y.airCrouchOffset ?? 0,
       crouched: y.crouched,
     });
+    if (y.prone) body.prone = true;
+    else delete body.prone;
+    if (y.proneT) body.proneT = y.proneT;
+    else delete body.proneT;
+    if (!proneKey.known) {
+      proneKey.known = true;
+      // (A reconnect: as the room has the body, not standing up out of it.)
+      stance.prone = !!y.prone;
+      stance.crouch = !y.prone && !!y.crouched && y.phase === "ground";
+    }
     if (y.zip !== undefined) body.zip = { ms: y.zip, ...(y.zipLine ? { id: y.zipLine } : {}) };
     else delete body.zip;
     if (y.ladder)
@@ -2925,7 +3212,7 @@ export function createBrArena(
   function nearbyLoot(): BrNearby[] {
     if (!loot) return [];
     const ex = body.x,
-      ey = body.y + (body.crouched ? 0.95 : 1.6),
+      ey = body.y + eyeOver(body),
       ez = body.z;
     const out: BrNearby[] = [];
     for (const i of loot.items.values()) {
@@ -2976,9 +3263,15 @@ export function createBrArena(
     /** Silent Steps: their run carries less far. */
     soft?: boolean;
     stance: number;
+    /** Lying prone: how far down they are drawn (0 on the feet … 1 flat; prone.ts). */
+    prone: number;
     optic: number;
     muzzle: number;
     gear: number;
+    /** The Laser Sight on the gun in hand (match.ts laserRow): 0 none, 1 off, 2+ on. */
+    laser: number;
+    /** Taking Painkillers (1). */
+    pills: number;
     /** The main guns worn on the back (match.ts carriedRow). */
     carried: number;
     /** The vehicle they drive, or −1. */
@@ -2995,6 +3288,8 @@ export function createBrArena(
   const presentedRows = new Map<number, number[]>();
   const actorForward = new THREE.Vector3();
   const horizontalAxis = new THREE.Vector3(1, 0, 0);
+  const standEuler = new THREE.Euler(),
+    standAt = new THREE.Vector3();
   /**
    * The chase camera above and behind a vehicle as it is drawn this frame (owner, 2026-11-08:
    * "not FPS while driving", "camera angle above the car and bike"): `viewYaw` swings it round
@@ -3160,6 +3455,12 @@ export function createBrArena(
         } else stepOwn(healingInput(input), planeMs);
       }
     }
+    // A wish to lie down that the room's rules do not grant (a steep bank, deep water, the
+    // air) is dropped after a moment; off the ground it ends with the prone itself.
+    if (body.phase !== "ground" || seatedMe() || kit?.dead) stanceCleared(stance);
+    else if (stance.prone && !body.prone) {
+      if (++proneKey.denied > 20) stance.prone = false;
+    } else proneKey.denied = 0;
     // Observe the final predicted body once per frame. Reconciliation replays never emit audio.
     if (body.phase === "parachute" && !kit?.dead) parachuteLandingArmed = true;
     else if (body.phase === "ground" && body.grounded && parachuteLandingArmed) {
@@ -3289,8 +3590,9 @@ export function createBrArena(
     heldInput.forward = Number(keys.has(binds.forward)) - Number(keys.has(binds.back));
     heldInput.strafe = Number(keys.has(binds.right)) - Number(keys.has(binds.left));
     heldInput.yaw = yaw;
-    heldInput.jump = body.phase === "ground" && keys.has(binds.jump);
-    heldInput.crouch = keys.has(binds.crouch);
+    heldInput.jump = body.phase === "ground" && keys.has(binds.jump) && !lying(body);
+    heldInput.crouch = crouchAsked();
+    heldInput.prone = stance.prone && body.phase === "ground";
     heldInput.sprint = keys.has(binds.sprint) && !aimHeld && !kit?.heal;
     heldInput.walk = keys.has(binds.walk) || !!kit?.heal; // healing walks you (healingInput)
     heldInput.dive = body.phase === "parachute" && keys.has(binds.dive);
@@ -3348,6 +3650,8 @@ export function createBrArena(
           ? a.watchPitch + (b.watchPitch - a.watchPitch) * k
           : b.watchPitch;
       brVisibleRows(a, b, t, presentedRows);
+      if (proneShown.size)
+        for (const seat of proneShown.keys()) if (!presentedRows.has(seat)) proneShown.delete(seat);
       for (const [seat, rb] of presentedRows) {
         const ra = a.rows.get(seat) ?? rb;
         const index = others.length;
@@ -3362,9 +3666,12 @@ export function createBrArena(
             crouched: false,
             occluded: false,
             stance: 0,
+            prone: 0,
             optic: -1,
             muzzle: -1,
             gear: 0,
+            laser: 0,
+            pills: 0,
             carried: 0,
             vehicle: -1,
             rappel: null,
@@ -3395,9 +3702,33 @@ export function createBrArena(
         pose.crouched = ((state[7] ?? 0) & 1) === 1;
         pose.soft = ((state[7] ?? 0) & 2) !== 0;
         pose.stance = ((ra[7] ?? 0) & 1) + (((rb[7] ?? 0) & 1) - ((ra[7] ?? 0) & 1)) * k;
+        {
+          // Prone (prone.ts): the row says down or up; the way there is drawn at the room's own
+          // pace from when the bit changes (a body first seen is as its row says).
+          const down = ((state[7] ?? 0) & BR_PRONE) !== 0;
+          const was = proneShown.get(seat);
+          const ms = down
+            ? pose.crouched
+              ? PRONE.crouchDownMs
+              : PRONE.downMs
+            : pose.crouched
+              ? PRONE.crouchUpMs
+              : PRONE.upMs;
+          let shown = was ?? (down ? 1 : 0);
+          // (Dead where they lay: left as they were.)
+          if (pose.phase !== "dead")
+            shown = Math.max(0, Math.min(1, shown + ((down ? 1 : -1) * dtMs) / ms));
+          // (Kept while it is shown, on its feet too: only a body first seen starts as its row.)
+          if (shown !== was) proneShown.set(seat, shown);
+          pose.prone = shown;
+        }
         pose.optic = state[9] ?? -1;
         pose.muzzle = state[10] ?? -1;
-        pose.gear = state[11] ?? 0;
+        // Worn gear in the low six bits; the laser above them (match.ts laserRow), and the
+        // Painkillers being taken (bit 14).
+        pose.gear = (state[11] ?? 0) & 63;
+        pose.laser = ((state[11] ?? 0) >> 6) & 255;
+        pose.pills = ((state[11] ?? 0) >> 14) & 1;
         pose.carried = state[12] ?? 0;
         pose.vehicle = state[8] ?? -1;
         pose.rappel = pose.phase === "rappel" ? readRappelRow(state, 13, pose.rappelSeen) : null;
@@ -3723,8 +4054,10 @@ export function createBrArena(
         // Falling when killed, as in 1v1/5v5 (owner, 2026-11-09): the shared collapse (an
         // accelerating fall backwards that settles, a little roll) onto the floor under him.
         // Cosmetic only; the eliminated player's position is the server's.
+        // (Killed lying prone: it lies where it lay, gone limp; nothing to fall from.)
+        const flatDead = dead && o.prone > 0.5;
         const collapse =
-          dead && !hanging
+          dead && !hanging && !flatDead
             ? deathPose(
                 now - deathAt.get(o.seat)!,
                 o.pos.y,
@@ -3739,8 +4072,56 @@ export function createBrArena(
           root.position.z += Math.cos(o.yaw) * collapse.backward;
         }
         const agl = hanging ? o.pos.y - solid().hf.heightAt(o.pos.x, o.pos.z) : 99;
+        // Lying prone (prone.ts): leant with the ground it lies on, about the body's point: its
+        // length from the ground under the shoulders to the ground under the knees, its width
+        // across the hips. Worked out again only when it has moved or turned.
+        if (o.prone > 0 && o.phase !== "swim") {
+          let lean = proneLean.get(o.seat);
+          if (!lean)
+            proneLean.set(
+              o.seat,
+              (lean = { pitch: 0, roll: 0, x: 1e9, z: 0, yaw: 0, toPitch: 0, toRoll: 0, pulls: 0 }),
+            );
+          if (
+            Math.abs(lean.x - o.pos.x) + Math.abs(lean.z - o.pos.z) > 0.12 ||
+            Math.abs(lean.yaw - o.yaw) > 0.08
+          ) {
+            const world = solid();
+            const fx = -Math.sin(o.yaw),
+              fz = -Math.cos(o.yaw);
+            const top = o.pos.y + 0.5;
+            const at = (along: number, across: number) =>
+              world.supportAt(
+                o.pos.x + fx * along - fz * across,
+                o.pos.z + fz * along + fx * across,
+                0.1,
+                top,
+              );
+            const back = at(-1.2, 0);
+            // (Over an edge behind it, a roof's or a kerb's: level, not hanging down it.)
+            lean.toPitch =
+              o.pos.y - back > 0.9
+                ? 0
+                : Math.max(-0.7, Math.min(0.7, Math.atan2(o.pos.y - back, 1.2)));
+            const right = at(-0.6, 0.3),
+              left = at(-0.6, -0.3);
+            lean.toRoll =
+              Math.abs(right - left) > 0.5
+                ? 0
+                : Math.max(-0.5, Math.min(0.5, Math.atan2(right - left, 0.6)));
+            lean.x = o.pos.x;
+            lean.z = o.pos.z;
+            lean.yaw = o.yaw;
+          }
+          const ease = 1 - Math.exp(-dtMs / 110);
+          lean.pitch += (lean.toPitch - lean.pitch) * ease;
+          lean.roll += (lean.toRoll - lean.roll) * ease;
+          const flat = Math.min(1, o.prone);
+          root.rotation.set(lean.pitch * flat, o.yaw, lean.roll * flat);
+        } else if (proneLean.size) proneLean.delete(o.seat);
         slot.actor.update(dtMs, now, o.seat === povSeat ? povPitch : 0, !dead, o.crouched, {
           stance: o.stance,
+          ...(o.prone > 0 && (o.phase === "ground" || dead) ? { prone: { t: o.prone } } : {}),
           airborne: o.phase === "freefall" || o.phase === "parachute",
           // In the water: the swimming stroke instead of the run.
           // How deep it is there: upright where the feet reach the bottom, the crawl beyond.
@@ -3777,13 +4158,24 @@ export function createBrArena(
               : "none",
           // No gun drawn on foot: the Karambit in the hand (swings from "melee" events).
           weapon: !gun && o.phase === "ground" ? "knife" : "rifle",
+          // Taking Painkillers: the bottle in the hands, at the same moments as their own view
+          // (painkiller-anim.ts), from when their row first showed it.
+          ...(o.pills > 0 && o.phase === "ground" && !dead
+            ? { pills: pillsShare(o.seat, true, now) ?? 0 }
+            : {}),
           // Dead: the guns went to the loot.
           back: dead ? undefined : back,
           pack,
           vest,
           silenced: o.muzzle >= 0 && itemFromCode(o.muzzle) === "silencer",
           // Collapse progress 0–1 (the limbs relax with it), not the time of death.
-          ...(collapse ? { death: collapse.progress } : {}),
+          ...(collapse
+            ? { death: collapse.progress }
+            : flatDead
+              ? {
+                  death: Math.max(1e-3, Math.min(1, (now - deathAt.get(o.seat)!) / proneDeathMs())),
+                }
+              : {}),
         });
         // (Through a swimmer's eyes only the arms are drawn: nothing to fit.)
         if (o.seat !== povSeat) {
@@ -3792,16 +4184,38 @@ export function createBrArena(
             attachmentParts,
             itemFromCode(o.optic) ?? null,
             itemFromCode(o.muzzle) ?? null,
+            o.laser > 0 ? "laser" : null,
           );
           fitCharacterGear(slot.actor, o.gear);
+        }
+        // A crawl's pulls, as its cycle begins them (the owner's recording): heard close by.
+        if (o.prone >= 1 && !dead) {
+          const lean = proneLean.get(o.seat);
+          const pulls = slot.actor.crawlPulls;
+          if (lean && pulls !== lean.pulls) {
+            if (lean.pulls && o.d < CRAWL_SOUND.range * CRAWL_SOUND.range)
+              audio.crawl([o.pos.x, o.pos.y + 0.15, o.pos.z], 1);
+            lean.pulls = pulls;
+          }
         }
         continue;
       }
       // Far away in a vehicle: inside it, nothing to draw.
       if (ground < MAX_PLAYERS && o.vehicle === -1) {
-        const lying = o.phase === "freefall" || o.phase === "dead";
-        q.setFromAxisAngle(horizontalAxis, lying ? -Math.PI / 2 : 0);
-        m4.compose(o.pos, q, one);
+        if (o.prone > 0.5 && o.phase !== "dead") {
+          // Lying prone (prone.ts): along the ground behind its point, the way it faces.
+          q.setFromEuler(standEuler.set(Math.PI / 2, o.yaw, 0, "YXZ"));
+          standAt.set(
+            o.pos.x - Math.sin(o.yaw) * 0.25,
+            o.pos.y + 0.3,
+            o.pos.z - Math.cos(o.yaw) * 0.25,
+          );
+          m4.compose(standAt, q, one);
+        } else {
+          const lying = o.phase === "freefall" || o.phase === "dead";
+          q.setFromAxisAngle(horizontalAxis, lying ? -Math.PI / 2 : 0);
+          m4.compose(o.pos, q, one);
+        }
         stand.setMatrixAt(ground++, m4);
       }
     }
@@ -4013,6 +4427,22 @@ export function createBrArena(
         : Math.max(0, zipBlend - dtMs / (riding ? ZIP_VIEW_BACK_MS : 450));
     const zipShow = riding && zipBlend > 0.3;
     audio.zipRide(riding && myZipMs >= myLine.T.ride ? zipPoseMe.speed / myLine.cruise : null);
+    // Your own crawl's cycle, from the way you go over the ground (prone-clip.ts): the gun in
+    // your hands moves with it, and each pull is heard as it begins.
+    if ((viewPose.body.proneT ?? 0) >= 1 && body.phase === "ground" && !kit?.dead && !seatedMe()) {
+      const dx = px - shown.x,
+        dz = pz - shown.z;
+      if (dx * dx + dz * dz < 1)
+        myCrawl.step(
+          -Math.sin(yaw) * dx - Math.cos(yaw) * dz,
+          Math.cos(yaw) * dx - Math.sin(yaw) * dz,
+          dtMs / 1000,
+        );
+      if (myCrawl.pulls !== myCrawlPulls) {
+        myCrawlPulls = myCrawl.pulls;
+        audio.crawl(null, myCrawl.moving);
+      }
+    } else if (myCrawl.moving) myCrawl.reset();
     shown.set(px, py, pz);
     // On the climbing rope: third person while you hold it (eased in on taking hold, out once
     // you have stepped off or let go; never first person on the rope).
@@ -4300,7 +4730,15 @@ export function createBrArena(
     } else {
       myChase.set = false;
       const seen = viewPose.body;
-      const eyeTarget = seen.phase === "swim" ? SWIM_EYE : seen.crouched ? 0.95 : 1.6;
+      // (Prone, prone.ts: down with the body, eased at both ends of the way.)
+      const lie = seen.proneT ?? 0;
+      const eyeUp = seen.crouched ? 0.95 : 1.6;
+      const eyeTarget =
+        seen.phase === "swim"
+          ? SWIM_EYE
+          : lie
+            ? eyeUp + (PRONE.eye - eyeUp) * (lie * lie * (3 - 2 * lie))
+            : eyeUp;
       // Into and out of the water the server moves the body between the bottom and the surface
       // in one step (drop.ts). The eyes do not jump with it: they keep their height in the world
       // at that moment and ease to the new stance from there.
@@ -4660,7 +5098,9 @@ export function createBrArena(
       watchCam.mode = mode;
       watchCam.set = true;
       if (pov) {
-        const eyeH = pov.phase === "swim" ? SWIM_EYE : 1.6 - (1.6 - 0.95) * pov.stance;
+        const povUp = 1.6 - (1.6 - 0.95) * pov.stance,
+          povLie = pov.prone * pov.prone * (3 - 2 * pov.prone);
+        const eyeH = pov.phase === "swim" ? SWIM_EYE : povUp + (PRONE.eye - povUp) * povLie;
         const bob =
           pov.phase === "swim" ? (actors.find((s) => s.seat === pov.seat)?.actor.swimBob ?? 0) : 0;
         camera.position.set(pov.pos.x, pov.pos.y + eyeH + bob, pov.pos.z);
@@ -4788,7 +5228,7 @@ export function createBrArena(
     povGunNow =
       // (Swimming, the hands are busy: no gun in view, theirs or yours.)
       pov && pov.phase === "ground" && pov.gun >= 0
-        ? povGunFor(pov.gun, pov.optic, pov.muzzle)
+        ? povGunFor(pov.gun, pov.optic, pov.muzzle, pov.laser)
         : null;
     povKnife = !!pov && pov.gun < 0 && pov.phase === "ground";
     const gun = pov
@@ -4892,6 +5332,14 @@ export function createBrArena(
             )
           : { kind: "hidden" },
       );
+      // Taking Painkillers (painkiller-anim.ts): your own use from the kit's, a watched player's
+      // from when their row first showed it; on foot only (the use stops anywhere else).
+      const pillsU = pov
+        ? pillsShare(pov.seat, pov.pills > 0 && pov.phase === "ground", now)
+        : body.phase === "ground" && flight.seat === null && !seatedMe()
+          ? ownPillsShare(server)
+          : null;
+      viewmodel.painkillers(pillsU === null ? null : pillsU * PAINKILLER_SECONDS);
       viewmodel.setGun(gun);
       viewmodel.update(
         dtMs,
@@ -4914,6 +5362,15 @@ export function createBrArena(
               walking: pov.crouched,
               backward: false,
               strafe: 0,
+              ...(pov.prone > 0
+                ? {
+                    prone: {
+                      t: pov.prone,
+                      phase: now / 560,
+                      moving: Math.min(1, povMoved.speed / 0.5),
+                    },
+                  }
+                : {}),
             }
           : {
               gun,
@@ -4932,6 +5389,15 @@ export function createBrArena(
               walking: keys.has(binds.walk) || body.crouched,
               backward: keys.has(binds.back) && !keys.has(binds.forward),
               strafe: moveAxes(keys, binds).strafe,
+              ...(viewPose.body.proneT
+                ? {
+                    prone: {
+                      t: viewPose.body.proneT,
+                      phase: myCrawl.phase,
+                      moving: myCrawl.moving,
+                    },
+                  }
+                : {}),
             },
       );
       lookX = lookY = 0;
@@ -5329,6 +5795,11 @@ export function createBrArena(
       lookDir.z,
       kit && !kit.dead ? kit.hp / 100 : null,
     );
+    pillsSounds(pov, pov ? pillsShare(pov.seat, pov.pills > 0, now) : ownPillsShare(server), now);
+    const laserT0 = performance.now();
+    drawLasers(pov);
+    laserCost.ms += performance.now() - laserT0;
+    laserCost.frames++;
     gpu.begin();
     renderer.render(scene, camera);
     // The scene pass's counts (the viewmodel, portrait and present passes reset renderer.info).
@@ -5356,14 +5827,20 @@ export function createBrArena(
     // few seconds after opening, while late models such as worn gear finish loading).
     if (inventoryOpen && figure && kit) {
       const { gear, gun } = figureState(kit);
-      const key = `${gear}|${gun?.item ?? "-"}|${gun?.optic ?? "-"}|${gun?.muzzle ?? "-"}|${!!attachmentParts}|${gearModelsReady()}`;
+      const key = `${gear}|${gun?.item ?? "-"}|${gun?.optic ?? "-"}|${gun?.muzzle ?? "-"}|${gun?.laser ?? "-"}|${!!attachmentParts}|${gearModelsReady()}`;
       if (!figureOpenedAt) figureOpenedAt = now;
       const settling =
         now - figureOpenedAt < 4000 && Math.floor((now - figureOpenedAt) / 1000) !== figureSecond;
       if (key !== figureKey || settling) {
         figureKey = key;
         figureSecond = Math.floor((now - figureOpenedAt) / 1000);
-        poseFigure(gear, gun?.item ?? "none", gun?.optic ?? null, gun?.muzzle ?? null);
+        poseFigure(
+          gear,
+          gun?.item ?? "none",
+          gun?.optic ?? null,
+          gun?.muzzle ?? null,
+          gun?.laser ?? null,
+        );
         void figure.render().then((url) => {
           if (!url) return;
           // (Pictures finish in the order asked: operator-figure renders one at a time.)
@@ -5404,14 +5881,25 @@ export function createBrArena(
                 ((planeMs < DROP.jumpOpensMs ? DROP.jumpOpensMs : routeMs(route)) - planeMs) / 1000,
               )
             : null;
+      const pk = kit?.heal?.item === "painkillers";
       const heal = kit?.heal
         ? {
-            item: ITEMS[kit.heal.item as ItemId].name,
+            item: pk ? "Taking Painkillers…" : ITEMS[kit.heal.item as ItemId].name,
             progress:
               1 - Math.max(0, kit.heal.until - server) / ITEMS[kit.heal.item as "bandage"].useMs,
             left: Math.max(0, kit.heal.until - server) / 1000,
+            ...(pk ? { icon: "painkillers", cancel: keyLabel(binds.cancel) } : {}),
           }
         : null;
+      // A dose working: what is left of it, and a short pulse on the health bar as a tick lands.
+      const dose = kit?.regen ? regenOf(kit.regen.item as ItemId) : null;
+      const regen =
+        kit && !kit.dead && kit.regen && dose
+          ? {
+              left: Math.max(0, (kit.regen.from + dose.ticks * dose.everyMs - server) / 1000),
+              pulse: now - regenPulseAt < 450,
+            }
+          : null;
       const optic = gun?.optic ? (ITEMS[gun.optic] as OpticDef) : null;
       hudListener({
         phase: latest.phase,
@@ -5458,8 +5946,10 @@ export function createBrArena(
             ? { progress: reloadP, left: reloadLeft / 1000 }
             : null,
         heal,
+        regen,
         prompt,
         onFoot: onFoot() && !kit?.dead,
+        laser: !!activeGun()?.laser && !laserOff(),
         nade: nadeHand,
         alive: latest.alive ?? null,
         zone: (() => {
@@ -5666,6 +6156,8 @@ export function createBrArena(
     debug() {
       return {
         body: { ...body },
+        /** Laser Sight beams and dots drawn last frame, and their cost so far. */
+        laser: { ...laserFx.count, ...laserCost },
         camera: [camera.position.x, camera.position.y, camera.position.z],
         facing: camera.getWorldDirection(new THREE.Vector3()).toArray() as [number, number, number],
         shown: [shown.x, shown.y, shown.z],
@@ -5746,6 +6238,7 @@ export function createBrArena(
       const lookup = litLookup(renderer, scene);
       mapBuild?.dispose();
       impacts.dispose();
+      laserFx.dispose();
       damageFx.dispose();
       if (mapBlobUrl) URL.revokeObjectURL(mapBlobUrl);
       removeEventListener("keydown", keyDown);

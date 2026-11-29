@@ -22,8 +22,11 @@ export type KillConfirm = {
   streak: number;
 };
 
-/** How long the KILLED confirmation stays (ms); its CSS animation (br.css .br-kc) is as long. */
-export const CONFIRM_MS = 2600;
+/**
+ * How long the KILLED confirmation stays (ms); its CSS animation (br.css .br-kc) is as long.
+ * 2.6 s until 2026-11-29 (owner: "displayed slightly too short, add 2 seconds").
+ */
+export const CONFIRM_MS = 4600;
 /** A kill this soon after the last one adds to the streak (ms). */
 export const CONFIRM_STREAK_MS = 4000;
 

@@ -99,11 +99,16 @@ declare global {
         } | null,
       ) => void;
       pump?: () => void;
+      /** Step the match `ms` ahead at once (slow software rendering starves its timer). */
+      advance?: (ms: number) => void;
       /** Spectator lab: the connection's delay changes by `ms` from now on. */
       netShift?: (ms: number) => void;
       otherActLog?: () => string[];
       /** Spectator lab: the other player's input each tick (null: as before). */
       otherScript?: (fn: ((tick: number) => Partial<BrInput> | null) | null) => void;
+      /** Death checks: the other player is shot dead by you this tick (the death is played
+       * once a seat a match). */
+      otherEliminated?: () => void;
       /** Spectator lab: an act of the other player's (enter, exit, zip, ladder…). */
       otherAct?: (a: BrAct) => void;
       /** Spectator lab: you are eliminated and watch `seat` (default: the other player). */
@@ -116,7 +121,35 @@ declare global {
        * Knife and gun checks: a gun into the local player's hands (default the AK-47) with
        * attachments, and rounds for it in the bag.
        */
-      giveGun?: (item?: string, optic?: string | null, muzzle?: string | null) => void;
+      giveGun?: (
+        item?: string,
+        optic?: string | null,
+        muzzle?: string | null,
+        laser?: string | null,
+      ) => void;
+      /**
+       * Laser Sight check (laser-capture.mjs): the other player `ahead` metres in front and
+       * `right` to the side, turned `turn` from facing you, holding `item` with a laser on, their
+       * view `pitch` (radians).
+       */
+      laserOther?: (
+        ahead: number,
+        right: number,
+        turn: number,
+        pitch: number,
+        item?: string,
+      ) => void;
+      /**
+       * Painkillers check (painkiller-capture.mjs): Painkillers into your bag (and the other
+       * player's) and both players' health set to `hp`.
+       */
+      givePills?: (hp: number) => void;
+      /** Laser Sight check: the server's switch for you (true: off). */
+      laserOff?: () => boolean;
+      /** Laser Sight check: beams and dots drawn last frame, and drawLasers' summed cost. */
+      laserDrawn?: () => { beams: number; dots: number; ms: number; frames: number };
+      /** Laser Sight check: `crowd(count)` with a laser on every gun there, switched on or off. */
+      laserCrowd?: (count: number, on: boolean) => number;
       /** Gun checks: the gun in hand on the server (rounds, reload, a shell reload's stage). */
       gun?: () => {
         item: string;
@@ -320,6 +353,8 @@ const ready = (async () => {
     actSeen = new WeakSet<object>();
   window.sim.otherActLog = () => otherActLog.splice(0);
   let otherScript: ((tick: number) => Partial<BrInput> | null) | null = null;
+  let otherShot = false;
+  window.sim.otherEliminated = () => void (otherShot = true);
   const step = () => {
     const mine = queue.shift();
     const input = net ? roomQueue.take(clock, performance.now()) : mine;
@@ -341,6 +376,20 @@ const ready = (async () => {
     const held = state.seats[me]!.body;
     if (zipHold !== null && held.phase === "zip" && held.zip) held.zip.ms = zipHold - TICK_MS;
     stepBrMatch(state, world, meta, inputs, clock, TICK_MS, acts);
+    if (otherShot) {
+      // (After the step: the tick's events are cleared at its start.)
+      otherShot = false;
+      const o = state.seats[other]!;
+      o.dead = true;
+      state.combat.push({
+        type: "elim",
+        seat: other,
+        by: me,
+        gun: "ak47",
+        name: o.name,
+        byName: state.seats[me]!.name,
+      });
+    }
     for (const e of state.combat)
       if (e.type === "act" && e.seat === other && !actSeen.has(e)) {
         actSeen.add(e);
@@ -405,6 +454,9 @@ const ready = (async () => {
     while (net.queue.length && net.queue[0]!.at <= wall) arena.snapshot(net.queue.shift()!.view);
   };
   window.sim.pump = pump;
+  window.sim.advance = (ms) => {
+    for (let i = 0; i < Math.round(ms / TICK_MS); i++) step();
+  };
   setInterval(() => {
     if (net && !net.manual) pump();
   }, 4);
@@ -870,7 +922,7 @@ const ready = (async () => {
     }
     state.seats[me]!.kitVersion++;
   };
-  window.sim.giveGun = (item = "ak47", optic = null, muzzle = null) => {
+  window.sim.giveGun = (item = "ak47", optic = null, muzzle = null, laser = null) => {
     const kit = state.seats[me]!.kit;
     const d = ITEMS[item as keyof typeof ITEMS] as { magazine: number; ammo: string };
     pickUp(kit, {
@@ -879,9 +931,66 @@ const ready = (async () => {
       mag: d.magazine,
       optic: optic as keyof typeof ITEMS | null,
       muzzle: muzzle as keyof typeof ITEMS | null,
+      ...(laser ? { laser: laser as keyof typeof ITEMS } : {}),
     });
     pickUp(kit, { item: d.ammo as keyof typeof ITEMS, qty: 60 });
     state.seats[me]!.kitVersion++;
+  };
+  window.sim.laserOther = (ahead, right, turn, pitch, item = "ak47") => {
+    const b = state.seats[me]!.body,
+      o = state.seats[other]!;
+    const yaw = lastInput?.yaw ?? 0;
+    // Forward (−sin, −cos of the yaw) and right (cos, −sin).
+    o.body.phase = "ground";
+    o.body.x = b.x - Math.sin(yaw) * ahead + Math.cos(yaw) * right;
+    o.body.z = b.z - Math.cos(yaw) * ahead - Math.sin(yaw) * right;
+    o.body.y = hf.heightAt(o.body.x, o.body.z);
+    o.body.vx = o.body.vy = o.body.vz = 0;
+    o.body.grounded = true;
+    o.yaw = yaw + Math.PI + turn;
+    o.pitch = pitch;
+    o.dead = false;
+    o.bot = false;
+    o.kit.hp = 100;
+    o.kit.guns = [null, null, null];
+    o.kit.active = -1;
+    pickUp(o.kit, {
+      item: item as keyof typeof ITEMS,
+      qty: 1,
+      mag: 30,
+      optic: "sight-red",
+      muzzle: null,
+      laser: "laser",
+    });
+    o.kit.laserOff = false;
+    o.kitVersion++;
+  };
+  window.sim.laserOff = () => !!state.seats[me]!.kit.laserOff;
+  window.sim.givePills = (hp) => {
+    for (const seat of [me, other]) {
+      const s = state.seats[seat]!;
+      pickUp(s.kit, { item: "painkillers", qty: 3 });
+      s.kit.hp = hp;
+      s.kitVersion++;
+    }
+  };
+  window.sim.laserDrawn = () => arena.debug().laser;
+  window.sim.laserCrowd = (count, on) => {
+    const placed = window.sim.crowd!(count);
+    let i = 0;
+    for (const s of state.seats) {
+      if (s.seat === me || s.seat === other || s.body.phase !== "ground" || s.dead) continue;
+      const g = s.kit.active >= 0 ? s.kit.guns[s.kit.active] : null;
+      if (!g) continue;
+      g.laser = "laser";
+      s.kit.laserOff = !on;
+      // Looking about: some at you, some across, some at the ground.
+      s.yaw += ((i % 5) - 2) * 0.35;
+      s.pitch = -0.05 - (i % 3) * 0.08;
+      s.kitVersion++;
+      i++;
+    }
+    return placed;
   };
   /** The gun in hand on the server: rounds in it and in the bag, and its reload's state. */
   window.sim.gun = () => {
@@ -1076,6 +1185,7 @@ const ready = (async () => {
       otherSeen: lastView?.players.find((r) => r[0] === other) ?? null,
       otherHp: state.seats[other]!.kit.hp,
       myActive: state.seats[me]!.kit.active,
+      myHeal: state.seats[me]!.hands.heal?.item ?? null,
       zip: state.seats[me]!.body.zip?.ms ?? null,
       otherPhase: state.seats[other]!.body.phase,
       otherPos: [

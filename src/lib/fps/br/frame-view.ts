@@ -134,6 +134,9 @@ export class BrFrameView {
   ): FrameView {
     const { preview, out } = this;
     Object.assign(preview, body);
+    // (Keys a body on its feet does not have: prone.ts.)
+    if (body.prone === undefined) delete preview.prone;
+    if (body.proneT === undefined) delete preview.proneT;
     // The ride's clock is the body's own object: the preview steps a copy of it.
     if (body.zip) preview.zip = { ...body.zip };
     else delete preview.zip;
@@ -178,6 +181,8 @@ export class BrFrameView {
       !body.rappel
     ) {
       const next = Object.assign(this.probe, body);
+      if (body.prone === undefined) delete next.prone;
+      if (body.proneT === undefined) delete next.proneT;
       delete next.zip;
       delete next.ladder;
       delete next.lift;

@@ -279,6 +279,34 @@
   left: 50%;
   top: calc(50% + var(--k) * 5%);
 }
+/*
+ * The 15× (owner, 2026-11-29, the airdrop's scope): long-range posts far out, mil-dots across,
+ * a bullet-drop ladder of short bars below the centre (narrower the further down), and a small
+ * lit red dot at the centre for the aim point at range.
+ */
+.br-scope.precision {
+  --post: 0.66;
+}
+.br-scope-lens b {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--k) * 4%);
+  width: calc(26px - var(--k) * 2.5px);
+  height: 1px;
+  transform: translateX(-50%);
+  background: rgba(8, 8, 8, 0.92);
+}
+.br-scope-lens em {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: #ff2a1f;
+  box-shadow: 0 0 3px rgba(255, 40, 30, 0.8);
+}
 .br-scope > small {
   position: absolute;
   right: calc(50% - min(38vh, 38vw) + 16px);
@@ -3386,7 +3414,9 @@ button.br-inv-cell:hover {
   white-space: nowrap;
   pointer-events: none;
   transform: translateX(-50%);
-  animation: br-kc 2600ms ease-out both;
+  /* 4.6 s (owner, 2026-11-29: "displayed slightly too short, add 2 seconds"): the same
+     entrance and fade as at 2.6 s, held 2 s longer (the keyframes below in that time). */
+  animation: br-kc 4600ms ease-out both;
 }
 /* A soft shade behind the words for bright grass and snow: one gradient, no filter. */
 .br-kc::before {
@@ -3427,7 +3457,7 @@ button.br-inv-cell:hover {
     transparent
   );
   transform-origin: center;
-  animation: br-kc-mark 2600ms ease-out both;
+  animation: br-kc-mark 4600ms ease-out both;
 }
 .br-kc-streak {
   font: 800 15px/1 var(--hud-font);
@@ -3469,18 +3499,19 @@ button.br-inv-cell:hover {
   font-variant-numeric: tabular-nums;
 }
 @keyframes br-kc {
+  /* (0.18 s in, settled by 0.31 s, held to 4.13 s, faded out by 4.6 s.) */
   0% {
     opacity: 0;
     transform: translateX(-50%) translateY(8px) scale(0.94);
   }
-  7% {
+  4% {
     opacity: 1;
     transform: translateX(-50%) scale(1.03);
   }
-  12% {
+  6.8% {
     transform: translateX(-50%);
   }
-  82% {
+  90% {
     opacity: 1;
     transform: translateX(-50%);
   }
@@ -3493,7 +3524,8 @@ button.br-inv-cell:hover {
   0% {
     transform: scaleX(0);
   }
-  14%,
+  /* (Drawn out in 0.36 s.) */
+  7.9%,
   100% {
     transform: scaleX(1);
   }
@@ -3742,10 +3774,91 @@ button.br-inv-cell:hover,
 }
 @keyframes br-kc-still {
   0%,
-  85% {
+  91.5% {
     opacity: 1;
   }
   100% {
     opacity: 0;
+  }
+}
+
+/* The Laser Sight on (2026-11-29): the hip-fire crosshair a little tighter (its cone is). */
+.br-laser-on,
+.br-laser-off {
+  display: contents;
+}
+.br-laser-on .duel-crosshair {
+  --duel-spread: -1.5px;
+}
+
+/* Painkillers (2026-11-29): the use's icon and how to stop it; the dose working by the health
+   bar (an icon, the seconds left and a thin bar that runs down), the bar's soft green glow
+   while it works and a brief pulse as a tick lands. Small, no floating "+2". */
+.br-progress.with-icon {
+  grid-template-columns: 26px 1fr;
+  column-gap: 8px;
+  width: 230px;
+  text-align: left;
+  align-items: center;
+}
+.br-progress.with-icon .br-inv-icon {
+  grid-row: span 3;
+  width: 26px;
+  height: 26px;
+}
+.br-progress em {
+  font-style: normal;
+  opacity: 0.75;
+}
+.br-regen {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 1px 6px 3px 4px;
+  border-radius: 4px;
+  background: #4fb46a26;
+  color: #a8e6b4;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  animation: br-regen-in 240ms ease-out;
+}
+.br-regen svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.br-regen b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.br-regen i {
+  position: absolute;
+  left: 4px;
+  right: auto;
+  bottom: 1px;
+  height: 2px;
+  max-width: calc(100% - 8px);
+  border-radius: 1px;
+  background: #6fd48a;
+  transition: width 300ms linear;
+}
+.br-regen-on > div {
+  box-shadow: 0 0 6px #5fd27a55;
+}
+.br-regen-pulse > div > i {
+  filter: brightness(1.35) saturate(1.2);
+  transition: filter 120ms;
+}
+@keyframes br-regen-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .br-regen {
+    animation: none;
   }
 }

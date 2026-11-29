@@ -2,6 +2,7 @@ import { eyeHeight } from "../map";
 import { GRENADES } from "../grenades/rules";
 import type { BrAct } from "./actions";
 import { activeGun, ammoFor, capacity, countOf, type Loadout } from "./inventory";
+import { regenActive } from "./regen";
 import { fitsGun, ITEMS, magSize, type WeaponDef } from "./items";
 import type { WorldItem } from "./loot";
 import type { LootWorld } from "./loot-world";
@@ -404,10 +405,15 @@ export function botThink(
     bestD = 0,
     aimAt = { x: 0, y: 0, z: 0 };
   for (const c of near.slice(0, 3)) {
-    const tx = c.o.body.x,
+    // (A body lying prone, prone.ts: its chest, behind its point along the way it faces.)
+    const flat = (c.o.body.proneT ?? 0) > 0.5,
+      yaw = flat ? ((c.o as { yaw?: number }).yaw ?? 0) : 0;
+    const tx = c.o.body.x + (flat ? Math.sin(yaw) * 0.3 : 0),
       // (A swimmer lies in the water, player-volumes.ts: the head and shoulders at its surface.)
-      ty = c.o.body.y + (c.o.body.phase === "swim" ? 0.1 : c.o.body.crouched ? 0.85 : 1.15),
-      tz = c.o.body.z;
+      ty =
+        c.o.body.y +
+        (c.o.body.phase === "swim" ? 0.1 : flat ? 0.2 : c.o.body.crouched ? 0.85 : 1.15),
+      tz = c.o.body.z + (flat ? Math.cos(yaw) * 0.3 : 0);
     const dx = tx - eye.x,
       dy = ty - eye.y,
       dz = tz - eye.z;
@@ -769,12 +775,18 @@ function skipItem(mind: BotMind, id: number) {
   if (mind.skip.length > 12) mind.skip.shift();
 }
 
-/** Bandages top up, a medkit when low (or when backing off with nothing else). */
+/**
+ * Bandages top up, a medkit when low (or when backing off with nothing else), Painkillers when
+ * a little hurt with no dose working (they take a while to pay off: not in the thick of it).
+ */
 function heal(kit: Loadout, acts: BrAct[], backingOff: boolean) {
   const medkits = countOf(kit, "medkit"),
-    bandages = countOf(kit, "bandage");
+    bandages = countOf(kit, "bandage"),
+    pills = countOf(kit, "painkillers");
   if (medkits > 0 && (kit.hp < 40 || (backingOff && bandages === 0)))
     acts.push({ act: "heal", item: "medkit" });
+  else if (pills > 0 && kit.hp < 70 && !backingOff && !regenActive(kit.regen))
+    acts.push({ act: "heal", item: "painkillers" });
   else if (bandages > 0 && kit.hp < 75) acts.push({ act: "heal", item: "bandage" });
 }
 
@@ -790,7 +802,7 @@ function fitFromBag(kit: Loadout, acts: BrAct[]) {
         return; // indexes shift after an equip: one per decision
       }
     }
-    if (c === "optic" || c === "muzzle" || c === "magazine") {
+    if (c === "optic" || c === "muzzle" || c === "magazine" || c === "laser") {
       const key = c === "magazine" ? "extMag" : c;
       const g = kit.guns.findIndex((g) => !!g && !g[key] && fitsGun(g.item, s.item));
       if (g >= 0) {
@@ -856,7 +868,10 @@ function want(kit: Loadout, id: string): number {
       return free && countOf(kit, "plate") < 2 ? 0.6 : 0;
     }
     case "heal":
-      return free && countOf(kit, "bandage") + countOf(kit, "medkit") < 5 ? 1 : 0;
+      return free &&
+        countOf(kit, "bandage") + countOf(kit, "medkit") + countOf(kit, "painkillers") < 5
+        ? 1
+        : 0;
     case "grenade":
       // Grenades that hurt (HE and incendiary): up to two; one smoke to cover a retreat.
       if (!free) return 0;
@@ -875,6 +890,8 @@ function want(kit: Loadout, id: string): number {
         : 0;
     case "magazine":
       return kit.guns.some((g) => g && !g.extMag) ? 0.7 : 0;
+    case "laser":
+      return kit.guns.some((g) => g && !g.laser) ? 0.55 : 0;
     default:
       return 0;
   }

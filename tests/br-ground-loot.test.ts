@@ -88,9 +88,12 @@ test("download fallbacks are cylindrical accessories, grounded and visibly diffe
 
 test("ground accessory asset keeps every item, removes powered reticles and limits mesh detail", () => {
   const data = readFileSync("public/fps/br/models/ground-loot-v1.glb");
-  expect(data.byteLength).toBeLessThan(1_200_000);
+  // (1.26 MB with the Laser Sight and the Painkillers' bottle, 2026-11-29.)
+  expect(data.byteLength).toBeLessThan(1_300_000);
   const gltf = JSON.parse(data.subarray(20, 20 + data.readUInt32LE(12)).toString());
-  expect(gltf.nodes.filter((n: { children?: number[] }) => n.children).length).toBe(17);
+  // (16: the holographic and reflex sights out, the 15× scope in, 2026-11-29; 17 with the Laser
+  // Sight; 18 with the Painkillers' bottle.)
+  expect(gltf.nodes.filter((n: { children?: number[] }) => n.children).length).toBe(18);
   expect(gltf.nodes.some((n: { name: string }) => /_Aim_/.test(n.name))).toBe(false);
   for (const mesh of gltf.meshes) {
     const triangles = mesh.primitives.reduce(

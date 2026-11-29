@@ -24,14 +24,20 @@
  * multi-storey houses (world towns-v4), predicted by the client; 22 (2026-11-28): the longer
  * match (nine zone phases, a 30 % wider first circle, 35 min from take-off), 12 % more ground
  * loot (upper floors, roof tops, the roadside buildings) and no parked vehicle under a roof;
- * 23 (2026-11-29): the world polish (world polish-v1): the house lots' fences and garden walls
- * collide, rails, bars and broken pickets stop bodies but not shots or sight, and the houses'
- * rooms are furnished, all predicted by the client; 24 (2026-11-29): fifty new multi-storey
- * buildings in the five towns' empty lots (world infill-v2), furnished, with their loot,
- * predicted by the client; 25 (2026-11-29): Southgate rebuilt as La Shopping (world lashop-v2):
- * its mall, garage and city buildings, collision, loot and furniture, predicted by the client;
- * 26 (2026-11-29): 72 more buildings of 18 new designs on the dead space of Millhaven,
- * Riverwood and Northfield (world more-v2), furnished, with their loot, predicted by the
- * client.
+ * 23 (2026-11-29): one red-dot sight (the holographic and reflex sights gone, their loot the red
+ * dot's, so item codes after them moved) and the 15× scope, found only in airdrop crates; 24
+ * (2026-11-29): the Laser Sight (an item, its slot on every gun, a twelfth loot-row field, its
+ * state in the player row's gear field, its narrower hip-fire cone on the server); 25
+ * (2026-11-29): Painkillers (an item, the heal act takes it, its dose on the loadout stepped by
+ * the match, bit 14 of the player row's gear field while one is being taken); 26 (2026-11-29,
+ * numbered 23 on its branch): the world polish (world polish-v1): the house lots' fences and
+ * garden walls collide, rails, bars and broken pickets stop bodies but not shots or sight, and
+ * the houses' rooms are furnished, all predicted by the client; 27 (2026-11-29): fifty new
+ * multi-storey buildings in the five towns' empty lots (world infill-v2), furnished, with their
+ * loot, predicted by the client; 28 (2026-11-29): Southgate rebuilt as La Shopping (world
+ * lashop-v2): its mall, garage and city buildings, collision, loot and furniture, predicted by
+ * the client; 29 (2026-11-29): 72 more buildings of 18 new designs on the dead space of
+ * Millhaven, Riverwood and Northfield (world more-v2), furnished, with their loot, predicted by
+ * the client.
  */
-export const BR_RULESET_VERSION = 26;
+export const BR_RULESET_VERSION = 29;

@@ -9,7 +9,11 @@ export const BR_ACTIONS = {
   left: { label: "Move left", group: "Movement", key: "KeyA" },
   right: { label: "Move right", group: "Movement", key: "KeyD" },
   jump: { label: "Jump / leave the plane", group: "Movement", key: "Space" },
-  crouch: { label: "Crouch", group: "Movement", key: "KeyC" },
+  // Pressed, not held (stance-keys.ts; owner, 2026-11-29): a press crouches, another gets up.
+  crouch: { label: "Crouch (press to crouch / get up)", group: "Movement", key: "KeyC" },
+  // Prone (prone.ts) on its own key: a press lies down, another gets up; Crouch gets up to a
+  // crouch, Space onto the feet.
+  prone: { label: "Prone (press to lie down / get up)", group: "Movement", key: "KeyZ" },
   sprint: { label: "Sprint", group: "Movement", key: "ShiftLeft" },
   walk: { label: "Walk (quiet)", group: "Movement", key: "AltLeft" },
   // Q, not Ctrl (owner, 2026-11-10: a friend's browser window closed mid-dive). Ctrl with the
@@ -27,7 +31,12 @@ export const BR_ACTIONS = {
   grenade: { label: "Grenade", group: "Actions", key: "Digit5" },
   medkit: { label: "Medkit", group: "Actions", key: "Digit6" },
   bandage: { label: "Bandage", group: "Actions", key: "Digit7" },
+  // Painkillers (2026-11-29): the next number key after the bandage.
+  painkillers: { label: "Painkillers", group: "Actions", key: "Digit8" },
   inspect: { label: "Inspect knife / aircraft engine", group: "Actions", key: "KeyF" },
+  // The Laser Sight's switch (2026-11-29): L was free, and is one of the spare keys a saved set
+  // without it takes first when L is bound to something else.
+  laser: { label: "Laser sight on / off", group: "Actions", key: "KeyL" },
   // The aircraft (aircraft-client.ts): W / S throttle, A / D roll, Q / R rudder, Space brakes,
   // C camera and Alt free look share the movement keys; the flap lever has its own.
   flaps: { label: "Aircraft flaps", group: "Actions", key: "KeyG" },

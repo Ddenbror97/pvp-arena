@@ -1,4 +1,5 @@
 import type { Armour, Worn } from "./armor";
+import { regenActive, regenOf, startRegen, type Regen } from "./regen";
 import { newTablet, PERK_EFFECT, perkOn, type TabletState } from "./perks";
 import {
   fitsGun,
@@ -24,6 +25,8 @@ export type Gun = {
   muzzle: ItemId | null;
   /** The Extended Magazine, when fitted (magSize). */
   extMag?: ItemId | null;
+  /** The Laser Sight, when fitted (items.ts laserHipScale). */
+  laser?: ItemId | null;
 };
 /** One inventory slot: a stack (ammo, healing), or one spare armour item with its durability. */
 export type Stack = { item: ItemId; qty: number; durability?: number; tablet?: TabletState };
@@ -41,6 +44,13 @@ export type Loadout = {
    * without a tablet, and a new tablet starts from them.
    */
   perks?: TabletState;
+  /**
+   * The Laser Sight switched off (L): no beam and no hip-fire bonus. One switch for every laser
+   * carried, as one finger works them; on by default.
+   */
+  laserOff?: boolean;
+  /** A dose of Painkillers working (regen.ts): when taken and the ticks given so far. */
+  regen?: Regen | null;
 };
 /** An item lying in the world, or about to (a drop). */
 export type Loose = {
@@ -51,6 +61,7 @@ export type Loose = {
   optic?: ItemId | null;
   muzzle?: ItemId | null;
   extMag?: ItemId | null;
+  laser?: ItemId | null;
   /** A tablet carries its own progress (perks.ts). */
   tablet?: TabletState;
   /** Dropped by a player (not rolled loot): the Scavenger bonus does not apply again. */
@@ -93,6 +104,7 @@ const looseFromGun = (g: Gun): Loose => ({
   optic: g.optic,
   muzzle: g.muzzle,
   ...(g.extMag ? { extMag: g.extMag } : {}),
+  ...(g.laser ? { laser: g.laser } : {}),
 });
 
 /** The carried tablet's state (its slots, while the perks are being chosen). */
@@ -170,6 +182,7 @@ export function pickUp(l: Loadout, w: Loose): Outcome {
         optic: w.optic && fitsGun(id, w.optic) ? w.optic : null,
         muzzle: w.muzzle && fitsGun(id, w.muzzle) ? w.muzzle : null,
         ...(w.extMag && fitsGun(id, w.extMag) ? { extMag: w.extMag } : {}),
+        ...(w.laser && fitsGun(id, w.laser) ? { laser: w.laser } : {}),
       };
       gun.mag = Math.min(w.mag ?? 0, magSize(gun));
       if (isPistol(id)) {
@@ -246,7 +259,8 @@ export function pickUp(l: Loadout, w: Loose): Outcome {
     }
     case "optic":
     case "muzzle":
-    case "magazine": {
+    case "magazine":
+    case "laser": {
       const key = attachmentKey(d.category);
       // The drawn gun first, then the main guns, then the pistol; only where it fits.
       const order = [...new Set([l.active, 0, 1, 2].filter((i) => i >= 0))];
@@ -282,7 +296,10 @@ export type EquipSlot =
   | "muzzle1"
   | "mag0"
   | "mag1"
-  | "mag2";
+  | "mag2"
+  | "laser0"
+  | "laser1"
+  | "laser2";
 export const EQUIP_SLOTS: readonly EquipSlot[] = [
   "gun0",
   "gun1",
@@ -301,17 +318,22 @@ export const EQUIP_SLOTS: readonly EquipSlot[] = [
   "mag0",
   "mag1",
   "mag2",
+  "laser0",
+  "laser1",
+  "laser2",
 ];
 /** The gun field an attachment category sits in. */
-const attachmentKey = (c: "optic" | "muzzle" | "magazine") =>
+const attachmentKey = (c: "optic" | "muzzle" | "magazine" | "laser") =>
   c === "magazine" ? ("extMag" as const) : c;
-/** An attachment slot's gun field ("optic1" → optic, "mag2" → extMag). */
+/** An attachment slot's gun field ("optic1" → optic, "mag2" → extMag, "laser0" → laser). */
 const slotKey = (slot: EquipSlot) =>
   slot.startsWith("optic")
     ? ("optic" as const)
     : slot.startsWith("mag")
       ? ("extMag" as const)
-      : ("muzzle" as const);
+      : slot.startsWith("laser")
+        ? ("laser" as const)
+        : ("muzzle" as const);
 /**
  * Taking the Extended Magazine off: rounds beyond the gun's own magazine go back into the bag
  * (what does not fit there drops beside the player). Returns the ammunition that drops.
@@ -428,7 +450,12 @@ export function dropFromBag(l: Loadout, index: number, qty?: number): Outcome {
  */
 export function pickUpOnto(l: Loadout, w: Loose, gun: GunSlot): Outcome {
   const d = def(w.item);
-  if (d.category !== "optic" && d.category !== "muzzle" && d.category !== "magazine")
+  if (
+    d.category !== "optic" &&
+    d.category !== "muzzle" &&
+    d.category !== "magazine" &&
+    d.category !== "laser"
+  )
     return pickUp(l, w);
   if (l.hp <= 0) return fail("You are down");
   const g = l.guns[gun];
@@ -476,7 +503,8 @@ export function equipFromBag(l: Loadout, index: number, target = 0): Outcome {
     }
     case "optic":
     case "muzzle":
-    case "magazine": {
+    case "magazine":
+    case "laser": {
       const g = l.guns[target === 1 || target === 2 ? target : 0];
       if (!g) return fail("No gun in that slot");
       if (!fitsGun(g.item, s.item)) return fail(`${d.name} does not fit the ${ITEMS[g.item].name}`);
@@ -521,7 +549,9 @@ export function moveEquipped(l: Loadout, from: EquipSlot, to: EquipSlot): Outcom
         ? "muzzle"
         : s.startsWith("mag")
           ? "mag"
-          : null;
+          : s.startsWith("laser")
+            ? "laser"
+            : null;
   const k = kind(from);
   if (!k || kind(to) !== k) return fail("Cannot go there");
   const key = slotKey(from);
@@ -575,6 +605,8 @@ export function canHeal(l: Loadout, id: ItemId): string | null {
   if (d.category !== "heal") return "Not a healing item";
   if (l.hp <= 0) return "You are down";
   if (countOf(l, id) <= 0) return `No ${d.name.toLowerCase()}`;
+  // One dose of Painkillers at a time (they do not stack).
+  if (regenOf(id) && regenActive(l.regen)) return `${d.name} already working`;
   const upTo = healUpTo(l, id);
   if (l.hp >= upTo)
     return upTo < INVENTORY.maxHealth ? `Bandages heal up to ${upTo}` : "Health full";
@@ -590,10 +622,16 @@ function healUpTo(l: Loadout, id: ItemId) {
 }
 
 /** Complete a heal: consume one item, restore health (never beyond its limit or the max). */
-export function finishHeal(l: Loadout, id: ItemId): boolean {
+export function finishHeal(l: Loadout, id: ItemId, now = 0): boolean {
   if (canHeal(l, id)) return false;
   const d = def(id) as { heal: number; upTo: number };
   if (takeStack(l, id, 1) !== 1) return false;
+  // Painkillers: nothing at once; the dose starts working now (regen.ts), and the item is gone
+  // only here, as the use completes (a cancelled use keeps it).
+  if (regenOf(id)) {
+    startRegen(l, id, now);
+    return true;
+  }
   // Fast Recovery: a bandage gives a fifth more and reaches a little higher (never a medkit's
   // full heal, never over the maximum).
   const more = id === "bandage" && perkOn(perksOf(l), "fast-recovery");
@@ -607,7 +645,13 @@ export function dropAll(l: Loadout): Loose[] {
   const out: Loose[] = [];
   for (const slot of EQUIP_SLOTS) {
     // Attachments stay on the gun.
-    if (slot.startsWith("optic") || slot.startsWith("muzzle") || slot.startsWith("mag")) continue;
+    if (
+      slot.startsWith("optic") ||
+      slot.startsWith("muzzle") ||
+      slot.startsWith("mag") ||
+      slot.startsWith("laser")
+    )
+      continue;
     const item = detach(l, slot);
     if (item) out.push(item);
   }

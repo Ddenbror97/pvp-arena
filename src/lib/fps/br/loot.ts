@@ -404,7 +404,11 @@ export const LOOT = {
     "forgotten-ruins": 1,
     "redstone-quarry": 1.05,
   } as Record<string, number>,
-  /** Category weights per location class (LOOT-SPEC §5). */
+  /**
+   * Category weights per location class (LOOT-SPEC §5). The Laser Sight (2026-11-29, owner:
+   * "rare but not super rare") is its own category, weighted for about as many on the island as
+   * 4× scopes (≈ 280 a match), most of them in military sites and the cities.
+   */
   categories: {
     residential: {
       weapon: 14,
@@ -417,6 +421,7 @@ export const LOOT = {
       optic: 8,
       muzzle: 5,
       magazine: 5,
+      laser: 1.1,
       grenade: 10,
       tablet: 0,
     },
@@ -431,6 +436,7 @@ export const LOOT = {
       optic: 10,
       muzzle: 6,
       magazine: 6,
+      laser: 1.4,
       grenade: 11,
       tablet: 0.02,
     },
@@ -445,6 +451,7 @@ export const LOOT = {
       optic: 8,
       muzzle: 5,
       magazine: 5,
+      laser: 1.3,
       grenade: 10,
       tablet: 0.05,
     },
@@ -459,6 +466,7 @@ export const LOOT = {
       optic: 9,
       muzzle: 6,
       magazine: 6,
+      laser: 2,
       grenade: 14,
       tablet: 0.25,
     },
@@ -473,6 +481,7 @@ export const LOOT = {
       optic: 3,
       muzzle: 1,
       magazine: 1,
+      laser: 0.4,
       grenade: 6,
       tablet: 0,
     },
@@ -525,15 +534,26 @@ export const LOOT = {
    * awps in any normal house, increase that a bit"): houses' one-in-a-hundred epic tier made an
    * AWP in a house a rare find (about ten a match on the whole island); three times that.
    */
-  classItem: { residential: { awp: 3, hunting: 1.4 } } as Partial<
-    Record<LootClass, Partial<Record<ItemId, number>>>
-  >,
+  classItem: {
+    residential: { awp: 3, hunting: 1.4, "sight-red": 1.898 },
+    // The red dot takes the holographic and reflex sights' loot (owner, 2026-11-29): its weight
+    // (common × 0.7) times this is the three sights' old total (common × 0.7 + 2 × uncommon)
+    // in each place, so as many sights lie on the island as before, all of them red dots
+    // (tests/br-sights.test.ts).
+    city: { "sight-red": 2.2857 },
+    warehouse: { "sight-red": 2.2857 },
+    military: { "sight-red": 3.605 },
+    vehicle: { "sight-red": 1.873 },
+  } as Partial<Record<LootClass, Partial<Record<ItemId, number>>>>,
   /**
    * Big buildings (this many loot spots or more: the superstore, the hospital, the school, the
    * big town houses and flats) roll guns, optics and muzzle devices more often, so a large
    * building is worth the search.
    */
-  big: { spots: 10, categories: { weapon: 1.3, optic: 1.6, muzzle: 1.6, magazine: 1.6 } } as {
+  big: {
+    spots: 10,
+    categories: { weapon: 1.3, optic: 1.6, muzzle: 1.6, magazine: 1.6, laser: 1.6 },
+  } as {
     spots: number;
     categories: Partial<Record<Category, number>>;
   },
@@ -546,6 +566,8 @@ export const LOOT = {
     "vest-3": 12,
     "backpack-3": 12,
     "scope-6x": 45,
+    // The airdrop's alone (airdrops.ts): never rolled on the island.
+    "scope-15x": 0,
     // Rare in the open world (owner, 2026-11-04); every airdrop carries one besides.
     tablet: 2,
     silencer: 90,
