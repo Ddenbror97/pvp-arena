@@ -193,6 +193,17 @@ export class BrFrameView {
         preview.x = body.x + (next.x - body.x) * part;
         preview.y = body.y + (next.y - body.y) * part;
         preview.z = body.z + (next.z - body.z) * part;
+        // Lying down and getting up: the way down or up as far as it has gone, not as the last
+        // whole step left it. Held there, the gun's dip and the eyes moved in steps 33 ms apart
+        // while the rest of the picture moved every frame (owner, 2026-11-29: "arms/weapon lagg
+        // when laying down or getting in crouch").
+        const was = body.proneT ?? 0,
+          to = next.proneT ?? 0;
+        if (was !== to) {
+          const t = was + (to - was) * part;
+          if (t > 0) preview.proneT = t;
+          else delete preview.proneT;
+        }
         this.speed = Math.hypot(next.x - body.x, next.z - body.z) / TICK_MS;
         walked = true;
       }
