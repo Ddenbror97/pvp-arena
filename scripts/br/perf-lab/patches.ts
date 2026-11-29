@@ -14,6 +14,7 @@
 import duelCss from "@/components/fps/duel.css";
 import brCss from "@/components/fps/br.css";
 import { BrRenderBudget } from "@/lib/fps/br/render-budget";
+import { FramePacer } from "@/lib/fps/br/frame-pacer";
 
 type Frame = { t: number; cb: number; calls: number; tick: number; width: number };
 type G = typeof globalThis & {
@@ -100,7 +101,9 @@ class Recorder {
   }
   stop() {
     this.on = false;
-    const f = this.frames.slice(1);
+    // Frames drawn: with frame pacing (frame-pacer.ts) the client leaves animation frames
+    // out, and those are not frames a player sees.
+    const f = this.frames.slice(1).filter((x) => x.calls > 0);
     const iv: number[] = [];
     for (let i = 1; i < f.length; i++) iv.push(f[i]!.t - f[i - 1]!.t);
     const sorted = (a: number[]) => [...a].sort((x, y) => x - y);
@@ -178,6 +181,9 @@ L.__labRec = rec;
  */
 type Clock = "display" | "fence";
 const clock: Clock = (globalThis as { __labClock?: Clock }).__labClock ?? "display";
+// The "fence" clock runs frames back to back, not on the screen's refreshes: there is no beat
+// to keep, and the frame pacer (frame-pacer.ts) only watches.
+if (clock === "fence") FramePacer.prototype.due = () => true;
 const browserRaf = window.requestAnimationFrame.bind(window);
 let queued = new Map<number, FrameRequestCallback>();
 let nextId = 1;
