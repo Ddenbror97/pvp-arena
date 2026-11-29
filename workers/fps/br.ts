@@ -1,3 +1,4 @@
+import { decodeServerWorld, type ServerWorldManifest } from "../../src/lib/fps/br/server-world";
 import { LiveCalibration, type CalibrationRow } from "./calibration";
 import { isolateOnce } from "./isolate-once";
 import { OCCUPIED_CLOSE, pageName, seatClaim } from "./seat-claim";
@@ -152,6 +153,17 @@ export async function loadIsland(env: Env): Promise<Loaded> {
       if (!r.ok) throw new Error(`${path}: ${r.status}`);
       return r;
     };
+    const manifest = await get("/fps/br/server/world-v1.json").then(
+      (r) => r.json() as Promise<ServerWorldManifest>,
+    );
+    if (manifest.revision !== WORLD_ASSETS.revision)
+      throw new Error("Server collision revision mismatch");
+    const tableChunks: ArrayBuffer[] = [];
+    for (const path of manifest.chunks) {
+      tableChunks.push(await get(path).then((r) => r.arrayBuffer()));
+      beat();
+    }
+    const tables = decodeServerWorld(manifest, tableChunks, WORLD_ASSETS.revision);
     const [hfBuf, lcBuf, meta, collision] = await Promise.all([
       get(WORLD_ASSETS.height).then((r) => r.arrayBuffer()),
       get(WORLD_ASSETS.landcover).then((r) => r.arrayBuffer()),
@@ -164,7 +176,7 @@ export async function loadIsland(env: Env): Promise<Loaded> {
     beat();
     // Built in steps with pauses (foundation audit 2026-11-10): about three seconds of work
     // that used to run in one piece and stall every other room in this isolate.
-    const built = await paced(buildIslandSteps(hf, cover, meta, collision), beat);
+    const built = await paced(buildIslandSteps(hf, cover, meta, collision, tables), beat);
     // Rendering placements have already become collision, doors and panes. Retain only
     // placements used by per-match loot rolls and driveway vehicle spawning.
     built.layout = built.layout.filter((p) => hasLoot(p.model) || DWELLINGS.has(p.model));
