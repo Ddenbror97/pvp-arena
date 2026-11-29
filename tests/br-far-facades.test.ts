@@ -32,7 +32,7 @@ const manifest = JSON.parse(fs.readFileSync(pub(WORLD_ASSETS.models), "utf8")) a
   models: Record<string, Entry>;
 };
 const layout = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v3.json"), "utf8"),
+  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v6.json"), "utf8"),
 ) as {
   width: number;
   height: number;
@@ -72,6 +72,9 @@ function webpSize(file: string): [number, number] {
   const bits = b.readUInt32LE(21);
   return [1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)];
 }
+
+/** The rebuilt towns' houses built again in polish-v1 (townkit.py: wings' roofs, windows). */
+const REBUILT = new Set(["ns-victorian", "ns-saltbox", "ns-cottage-tower", "rw-lookout-house"]);
 
 describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
   it("keeps the world: the same placements and collision, only how far LODs look", () => {
@@ -132,12 +135,18 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       ),
     ) as Record<string, { models: Record<string, Entry> }>;
     // (And the rebuilt towns' 48 houses, towns-v2, 2026-11-27: far-facades-v3 laid the atlas out
-    // again with them on it.)
+    // again with them on it. And the fifty infill buildings' 30 designs, infill-v1, 2026-11-29:
+    // far-facades-v4. And La Shopping's garage and eight city buildings, lashop-v1, 2026-11-29:
+    // far-facades-v5, the mall kept off it. And the towns' 18 new designs, more-v1, 2026-11-29:
+    // far-facades-v6.)
     const before = {
       models: {
         ...kept["garrison-v2"]!.models,
         ...kept["vehicles-v1"]!.models,
         ...kept["towns-v2"]!.models,
+        ...kept["infill-v1"]!.models,
+        ...kept["lashop-v1"]!.models,
+        ...kept["more-v1"]!.models,
       },
     };
     for (const [id, m] of far) {
@@ -152,8 +161,9 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       for (const a of ["POSITION", "TEXCOORD_0", "COLOR_0"]) expect(attributes, id).toContain(a);
       expect(lod.textureMB, id).toBe(0);
       // (courtyard-v1, 2026-11-28: the keep's far LOD with the courtyard's 14 walls, 28
-      // triangles more: without them the moat's water showed in the courtyard from the air.)
-      if (/\.courtyard-v1\.lod\d\.glb$/.test(lod.file))
+      // triangles more: without them the moat's water showed in the courtyard from the air;
+      // laid out again on far-facades-v4 and v5, 2026-11-29.)
+      if (/\.courtyard-v1\.lod\d\.glb$/.test(lod.file) || id === "bw-keep")
         expect(lod.tris, id).toBe(before.models[id]!.lods.at(-1)!.tris + 28);
       else expect(lod.tris, id).toBeLessThanOrEqual(before.models[id]!.lods.at(-1)!.tris);
       // The LODs before it are the ones the game drew before, or those with their last
@@ -164,6 +174,10 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       // houses' walls carried into the ground (footing-v1, more triangles; footing-v2,
       // 2026-11-28, is its mid LOD with the atlas's texture coordinates kept). And (2026-11-27)
       // faces added where buildings were left open (gaps-v1).
+      // (polish-v1, 2026-11-29: four of the rebuilt towns' houses built again by the town kit's
+      // fix (no eave of a lower wing inside a taller block, no window onto its roof); their far
+      // LODs kept.)
+      if (REBUILT.has(id)) continue;
       for (const [i, l] of m.lods.slice(0, -1).entries()) {
         const was = before.models[id]!.lods[i]!;
         if (/\.(zfix-v21|plinth-v2|reveal-v1|groundlift-v1)\.lod\d\.glb$/.test(l.file))
@@ -171,8 +185,9 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         else if (/\.(footing-v[12]|well-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThan(was.tris);
         // (gaps-v1: faces added where a building was left open, or its floors moved to their
-        // finishes: as many triangles or more.)
-        else if (/\.gaps-v1\.lod\d\.glb$/.test(l.file))
+        // finishes: as many triangles or more. dress-v1: the older procedural buildings' near
+        // LOD textured and its panes framed, 2026-11-29: the same faces, the frames' added.)
+        else if (/\.(gaps-v1|polish-v1|dress-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // The lift shaft cut out of the lobbies' floors and the pool decks (shaft-v1): the
         // floors split round it, a few more triangles.

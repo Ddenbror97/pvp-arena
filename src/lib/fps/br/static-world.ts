@@ -38,6 +38,13 @@ export type CollisionData = {
   worldRevision?: string;
   voxel: number;
   models: Record<string, number[][]>;
+  /**
+   * Models whose boxes stop bodies but not shots or sight: see-through fences (bars, rails,
+   * chain link, broken pickets). A player is fenced out as by any wall and jumps a low one; a
+   * bullet, a look, a grenade's blast and the room's line of sight to another player pass
+   * through, as they do through what is drawn there (world polish, 2026-11-29).
+   */
+  seeThrough?: string[];
   /** Authored, rendered entrances override inference from porch/window gaps. */
   entrances?: Record<
     string,
@@ -149,6 +156,8 @@ export class StaticWorld {
    * door, ladder or loot spot changes. A cell's shot boxes are `shotItems[shotStart[slot] …]`.
    */
   readonly solidCount: number;
+  /** 1 for the solid boxes of see-through models (CollisionData.seeThrough): rays pass them. */
+  private readonly seeThrough: Uint8Array;
   private readonly shotStart: Uint32Array;
   private readonly shotItems: Uint32Array;
   /**
@@ -368,6 +377,19 @@ export class StaticWorld {
         for (let o = 0; o < f.prisms.length; o += SLANT, w++)
           placePrism(f.prisms, o, p.turn, p.x, p.y, p.z, slants, w * SLANT);
         base += collision.models[p.model]!.length;
+      }
+    }
+    // The see-through models' boxes, in placement order as they are written below.
+    const seeThrough = (this.seeThrough = new Uint8Array(
+      collision.seeThrough?.length ? solidCount : 0,
+    ));
+    if (collision.seeThrough?.length) {
+      const through = new Set(collision.seeThrough);
+      let base = 0;
+      for (const p of placements) {
+        const n = collision.models[p.model]!.length;
+        if (through.has(p.model)) seeThrough.fill(1, base, base + n);
+        base += n;
       }
     }
     const place = (p: Placement, list: number[][]) => {
@@ -762,6 +784,8 @@ export class StaticWorld {
             if (seen[i] === stamp) continue;
             seen[i] = stamp;
             if (k < e0 && this.slantBox[i]) continue;
+            // A see-through fence: bodies only.
+            if (k < e0 && this.seeThrough.length && this.seeThrough[i]) continue;
             const o = i * 6;
             // A shot-only box the ray starts in doesn't stop it: a body (or a grenade) that
             // stands in one, which it can, still sees, shoots and blasts out of it.

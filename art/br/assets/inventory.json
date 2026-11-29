@@ -1,6 +1,6 @@
 {
  "tool_version": 3,
- "generated": "2026-11-27T18:01:01-03:00",
+ "generated": "2026-11-29T05:25:11-03:00",
  "command": "python3 -I art/br/assets/inventory.py --out art/br/assets",
  "inputs": [
   "/mnt/user-data/attachments/6a16bbd3-946b-525c-a56d-aa69438e92da/*.zip",
@@ -15349,6 +15349,133 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:a5863714fcbe4343842d76c2bba21f62",
+   "title": "Bar Fence",
+   "author": "paethon",
+   "author_url": "https://sketchfab.com/paethon",
+   "source": "https://sketchfab.com/3d-models/bar-fence-a5863714fcbe4343842d76c2bba21f62",
+   "uid": "a5863714fcbe4343842d76c2bba21f62",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/49acbd10-bar_fence.zip",
+     "sha256": "f39c0fd009d7d82bb0757e8103dadbaf595c1d0448510849ce143d67d8a7bf60",
+     "size": 5978963,
+     "mtime": "2026-11-29T01:15:10-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 640,
+    "verts": 548,
+    "draws": 2,
+    "unique_tris": 640,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 6,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     2.0,
+     1.651,
+     0.097
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Collada visual scene group"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 464,
+    "top_pieces": [
+     {
+      "name": "post_lo",
+      "tris": 464,
+      "draws": 1,
+      "size_m": [
+       2.0,
+       1.651,
+       0.097
+      ]
+     },
+     {
+      "name": "bar_lo",
+      "tris": 176,
+      "draws": 1,
+      "size_m": [
+       1.91,
+       1.482,
+       0.029
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/DefaultMaterial_baseColor.jpeg",
+      "name": "textures/DefaultMaterial_baseColor.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/DefaultMaterial_metallicRoughness.png",
+      "name": "textures/DefaultMaterial_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/DefaultMaterial_normal.jpeg",
+      "name": "textures/DefaultMaterial_normal.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 63.8,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEXMB 64"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:518fe01989904bf48a4a04980bc578af",
    "title": "Bar Stool",
    "author": "CommonSpence",
@@ -15867,6 +15994,162 @@
     "needs-conversion (blend to glTF in Blender)"
    ],
    "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:44ca683ca25d46bb8a17584d1528101a",
+   "title": "Barrier",
+   "author": "Maxim Mavrichev",
+   "author_url": "https://sketchfab.com/mvrc.art",
+   "source": "https://sketchfab.com/3d-models/barrier-44ca683ca25d46bb8a17584d1528101a",
+   "uid": "44ca683ca25d46bb8a17584d1528101a",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/barrier.zip",
+     "sha256": "6fbab6c2a8c61fedefe91e85a353511de5bf0beb75c73e2a95fcb6e08bff53d6",
+     "size": 50557264,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 2000,
+    "verts": 2106,
+    "draws": 4,
+    "unique_tris": 2000,
+    "meshes": 4,
+    "primitives": 4,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 11,
+    "mesh_nodes": 4,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     2.911,
+     0.861,
+     0.537
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "5fe29eb104c246c29ed528bce620fe61.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 4,
+    "max_piece_tris": 864,
+    "top_pieces": [
+     {
+      "name": "barrier_LP.001_Plane.007",
+      "tris": 864,
+      "draws": 1,
+      "size_m": [
+       1.544,
+       0.814,
+       0.537
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.002",
+      "tris": 864,
+      "draws": 1,
+      "size_m": [
+       1.544,
+       0.814,
+       0.537
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.001",
+      "tris": 136,
+      "draws": 1,
+      "size_m": [
+       0.135,
+       0.822,
+       0.135
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.003",
+      "tris": 136,
+      "draws": 1,
+      "size_m": [
+       0.135,
+       0.822,
+       0.135
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Barrier_red_baseColor.png",
+      "name": "textures/Barrier_red_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_red_metallicRoughness.png",
+      "name": "textures/Barrier_red_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_red_normal.png",
+      "name": "textures/Barrier_red_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_white_baseColor.png",
+      "name": "textures/Barrier_white_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 340.5,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEX 4096px",
+    "TEXMB 340"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
    "budget_ratio": 0.0
   },
   {
@@ -22075,6 +22358,129 @@
     "use as-is"
    ],
    "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:524e1d746f7842fd8ef10fd2eac4ff08",
+   "title": "Broken Wall – Game Asset",
+   "author": "AspectStudios",
+   "author_url": "https://sketchfab.com/AspectStudio",
+   "source": "https://sketchfab.com/3d-models/broken-wall-game-asset-524e1d746f7842fd8ef10fd2eac4ff08",
+   "uid": "524e1d746f7842fd8ef10fd2eac4ff08",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/744a038e-broken_wall__game_asset.zip",
+     "sha256": "7b199d29aaddece7cec4cb6bdc3af0cf12bc799dc78ccf73b6913d80d1f589e9",
+     "size": 17213546,
+     "mtime": "2026-11-29T01:15:10-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 358,
+    "verts": 231,
+    "draws": 2,
+    "unique_tris": 358,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 6,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.595,
+     8.0,
+     8.0
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "BrokenWall.fbx",
+     "RootNode",
+     "Wall_A"
+    ],
+    "root_scale": 0.015874,
+    "pieces_count": 2,
+    "max_piece_tris": 324,
+    "top_pieces": [
+     {
+      "name": "Wall_A_Material.001_0",
+      "tris": 324,
+      "draws": 1,
+      "size_m": [
+       0.595,
+       7.22,
+       8.0
+      ]
+     },
+     {
+      "name": "Wall_A_Material.002_0",
+      "tris": 34,
+      "draws": 1,
+      "size_m": [
+       0.595,
+       8.0,
+       8.0
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 2,
+    "images": [
+     {
+      "member": "textures/Material.002_baseColor.jpeg",
+      "name": "textures/Material.002_baseColor.jpeg",
+      "w": 4096,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.001_baseColor.jpeg",
+      "name": "textures/Material.001_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 127.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEX 4096px",
+    "TEXMB 128"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
    "budget_ratio": 0.0
   },
   {
@@ -32863,25 +33269,25 @@
    "list_match": null,
    "zips": [
     {
-     "path": "/mnt/user-data/uploads/concrete_barrier__drum_barrel__fences.zip",
-     "sha256": "983218e6df6ad3c96ac96f91180a31c81356fdbfcff2cb5343b8d97219b0ca06",
-     "size": 45561295,
-     "mtime": "2026-11-03T12:32:29-03:00",
-     "batch": "2026-11-03",
-     "present": false
-    },
-    {
      "path": "/mnt/user-data/uploads/concrete_barrier__drum_barrel__fences_1.zip",
      "sha256": "983218e6df6ad3c96ac96f91180a31c81356fdbfcff2cb5343b8d97219b0ca06",
      "size": 45561295,
      "mtime": "2026-11-08T18:45:04-03:00",
      "batch": "2026-11-08",
      "present": false
+    },
+    {
+     "path": "/mnt/user-data/uploads/concrete_barrier__drum_barrel__fences.zip",
+     "sha256": "983218e6df6ad3c96ac96f91180a31c81356fdbfcff2cb5343b8d97219b0ca06",
+     "size": 45561295,
+     "mtime": "2026-11-29T01:15:11-03:00",
+     "batch": "2026-11-29",
+     "present": true
     }
    ],
    "duplicate": true,
    "duplicate_kind": "identical files",
-   "batch": "2026-11-03",
+   "batch": "2026-11-08",
    "formats": [
     "gltf+bin"
    ],
@@ -38154,6 +38560,127 @@
    ],
    "actions": [
     "material/texture set: use the maps only (ignore the preview mesh)"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:5391bf6c9f714a8f922cb81c77aed9fb",
+   "title": "Damaged Concrete Wall Element",
+   "author": "cruftcam",
+   "author_url": "https://sketchfab.com/cruftcam",
+   "source": "https://sketchfab.com/3d-models/damaged-concrete-wall-element-5391bf6c9f714a8f922cb81c77aed9fb",
+   "uid": "5391bf6c9f714a8f922cb81c77aed9fb",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/6b9593f7-damaged_concrete_wall_element.zip",
+     "sha256": "3717d6ffc890ed4efbff6cc9d99d0a10d616cbcad52c23cc691da39a181dba09",
+     "size": 1061046,
+     "mtime": "2026-11-29T01:15:09-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 8,
+    "verts": 16,
+    "draws": 1,
+    "unique_tris": 8,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     5.0,
+     3.0,
+     0.4
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "DamagedWallTest.fbx",
+     "RootNode",
+     "WallSingleSegment.006"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 8,
+    "top_pieces": [
+     {
+      "name": "WallSingleSegment.006_mat_damaged_surface.001_0",
+      "tris": 8,
+      "draws": 1,
+      "size_m": [
+       5.0,
+       3.0,
+       0.4
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness"
+    ]
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/mat_damaged_surface.001_diffuse.png",
+      "name": "textures/mat_damaged_surface.001_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/mat_damaged_surface.001_specularGlossiness.png",
+      "name": "textures/mat_damaged_surface.001_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/mat_damaged_surface.001_normal.png",
+      "name": "textures/mat_damaged_surface.001_normal.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 16.0,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "SPEC-GLOSS"
+   ],
+   "actions": [
+    "convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension)"
    ],
    "over_budget": false,
    "budget_ratio": 0.0
@@ -44316,10 +44843,18 @@
      "mtime": "2026-11-02T22:34:27-03:00",
      "batch": "2026-11-02",
      "present": false
+    },
+    {
+     "path": "/mnt/user-data/uploads/35ae0184-electrical_box_-_free.zip",
+     "sha256": "bb836bfd42757138b4a35a39e45c026f4189b92c16cb5289f227feb6ef7cf0f9",
+     "size": 19311110,
+     "mtime": "2026-11-29T01:15:11-03:00",
+     "batch": "2026-11-29",
+     "present": true
     }
    ],
-   "duplicate": false,
-   "duplicate_kind": null,
+   "duplicate": true,
+   "duplicate_kind": "identical files",
    "batch": "2026-11-02",
    "formats": [
     "gltf+bin"
@@ -47267,6 +47802,103 @@
    "flags": [],
    "actions": [
     "use as-is"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:0a1335a9e9fe400bbcc1c7e4fb2a1ce6",
+   "title": "Fence Broken [Low-Poly]",
+   "author": "HanSoloSnipe",
+   "author_url": "https://sketchfab.com/HanSoloSnipe",
+   "source": "https://sketchfab.com/3d-models/fence-broken-low-poly-0a1335a9e9fe400bbcc1c7e4fb2a1ce6",
+   "uid": "0a1335a9e9fe400bbcc1c7e4fb2a1ce6",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/e65f883f-fence_broken_low-poly.zip",
+     "sha256": "fb026f19e0d9fa8151a77db528ea61cc9691dd3aa2e919f1bbef885a8f73b167",
+     "size": 17199,
+     "mtime": "2026-11-29T01:15:09-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 540,
+    "verts": 1324,
+    "draws": 1,
+    "unique_tris": 540,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     299.737,
+     183.818,
+     14.378
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "cd710668a5f147e78b8910d205968f8e.fbx",
+     "RootNode",
+     "Fence"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 540,
+    "top_pieces": [
+     {
+      "name": "Fence_1_0",
+      "tris": 540,
+      "draws": 1,
+      "size_m": [
+       299.737,
+       183.818,
+       14.378
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 0,
+    "images": [],
+    "max_px": 0,
+    "rgba_mb": 0,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "SCALE? 300 m"
+   ],
+   "actions": [
+    "check scale (largest side 300 m; x0.01 would give 3 m)"
    ],
    "over_budget": false,
    "budget_ratio": 0.0
@@ -50400,6 +51032,200 @@
     "use as-is"
    ],
    "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:3fc12b9392af4cffb9faf2546b73c369",
+   "title": "Food Truck Textured",
+   "author": "Arrangemonk",
+   "author_url": "https://sketchfab.com/Arrangemonk9000",
+   "source": "https://sketchfab.com/3d-models/food-truck-textured-3fc12b9392af4cffb9faf2546b73c369",
+   "uid": "3fc12b9392af4cffb9faf2546b73c369",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/5b39bdd9-food_truck_textured.zip",
+     "sha256": "fa51b381105a136a650bf640d21f08ac6923ccf0987abc1fe1318d23a1498055",
+     "size": 6551018,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 2814,
+    "verts": 4506,
+    "draws": 14,
+    "unique_tris": 2814,
+    "meshes": 14,
+    "primitives": 14,
+    "materials": 5,
+    "materials_used": 5,
+    "nodes": 29,
+    "mesh_nodes": 14,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     3.078,
+     2.803,
+     5.48
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 12,
+    "max_piece_tris": 829,
+    "top_pieces": [
+     {
+      "name": "INTERIEUR_6",
+      "tris": 829,
+      "draws": 2,
+      "size_m": [
+       2.219,
+       2.292,
+       3.652
+      ]
+     },
+     {
+      "name": "COCKPIT_2",
+      "tris": 725,
+      "draws": 2,
+      "size_m": [
+       1.893,
+       1.865,
+       1.211
+      ]
+     },
+     {
+      "name": "foodtruck exterieur_0",
+      "tris": 340,
+      "draws": 1,
+      "size_m": [
+       2.285,
+       2.323,
+       5.48
+      ]
+     },
+     {
+      "name": "assets_5",
+      "tris": 186,
+      "draws": 1,
+      "size_m": [
+       2.846,
+       1.607,
+       2.145
+      ]
+     },
+     {
+      "name": "tires.001_8",
+      "tris": 140,
+      "draws": 1,
+      "size_m": [
+       0.494,
+       0.655,
+       0.655
+      ]
+     },
+     {
+      "name": "tires.002_9",
+      "tris": 140,
+      "draws": 1,
+      "size_m": [
+       0.262,
+       0.655,
+       0.655
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness",
+     "KHR_materials_emissive_strength"
+    ]
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/Material.001_diffuse.png",
+      "name": "textures/Material.001_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.001_specularGlossiness.png",
+      "name": "textures/Material.001_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.004_diffuse.png",
+      "name": "textures/Material.004_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.002_diffuse.png",
+      "name": "textures/Material.002_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.002_emissive.png",
+      "name": "textures/Material.002_emissive.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.005_emissive.png",
+      "name": "textures/Material.005_emissive.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 31.9,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "vehicle",
+   "flags": [
+    "DRAWS 14",
+    "SPEC-GLOSS"
+   ],
+   "actions": [
+    "atlas materials (14 draws to ≤12)",
+    "convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension)"
+   ],
+   "over_budget": true,
    "budget_ratio": 0.0
   },
   {
@@ -56881,6 +57707,143 @@
     "downscale textures to 1K"
    ],
    "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:ec3cd22566ef4970aa25766501198e7d",
+   "title": "Game-Ready Old Wood Window",
+   "author": "jellystuff",
+   "author_url": "https://sketchfab.com/jellystuff",
+   "source": "https://sketchfab.com/3d-models/game-ready-old-wood-window-ec3cd22566ef4970aa25766501198e7d",
+   "uid": "ec3cd22566ef4970aa25766501198e7d",
+   "licence": {
+    "string": "CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)",
+    "label": "CC BY SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "license.txt",
+    "verdict": "REVIEW",
+    "reason": "ShareAlike: modified models must also be released CC BY-SA"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/12bb57d3-game-ready_old_wood_window.zip",
+     "sha256": "3fbdb0c1fbad865b977b3c59f1de3c520c678b9ea090d2d2235874869d6afcd8",
+     "size": 15098888,
+     "mtime": "2026-11-29T01:15:10-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 776,
+    "verts": 937,
+    "draws": 2,
+    "unique_tris": 776,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 6,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.0,
+     1.578,
+     0.228
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "c7ddcdb0e1074182ae59257cf7c1f3eb.fbx",
+     "RootNode",
+     "Window_1-bo"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 768,
+    "top_pieces": [
+     {
+      "name": "Window_1-bo_Window_1_0",
+      "tris": 768,
+      "draws": 1,
+      "size_m": [
+       1.0,
+       1.578,
+       0.228
+      ]
+     },
+     {
+      "name": "Window_1-bo_Glass_0",
+      "tris": 8,
+      "draws": 1,
+      "size_m": [
+       0.834,
+       1.396,
+       0.034
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Window_1_baseColor.png",
+      "name": "textures/Window_1_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Window_1_metallicRoughness.png",
+      "name": "textures/Window_1_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Window_1_normal.png",
+      "name": "textures/Window_1_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Glass_baseColor.png",
+      "name": "textures/Glass_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 85.1,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "LIC-REVIEW",
+    "TEXMB 85"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": false,
    "budget_ratio": 0.0
   },
   {
@@ -86135,10 +87098,18 @@
      "mtime": "2026-11-04T08:10:48-03:00",
      "batch": "2026-11-04",
      "present": false
+    },
+    {
+     "path": "/mnt/user-data/uploads/4b6ffe98-low_poly_billboard_sign_-_standard.zip",
+     "sha256": "27dd68f9ebeb604c178d5fc72f1d3d65ab3dd8f5852092abb9a4b8b89c618045",
+     "size": 874094,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
     }
    ],
-   "duplicate": false,
-   "duplicate_kind": null,
+   "duplicate": true,
+   "duplicate_kind": "identical files",
    "batch": "2026-11-04",
    "formats": [
     "gltf+bin"
@@ -89295,6 +90266,127 @@
    "flags": [],
    "actions": [
     "use as-is"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:3d5b26f0f6b8498c92ebde021b0c117e",
+   "title": "Low Poly Metal Shelf - Game Ready",
+   "author": "Rashad Ibrahimli",
+   "author_url": "https://sketchfab.com/rashad-ibrahimli",
+   "source": "https://sketchfab.com/3d-models/low-poly-metal-shelf-game-ready-3d5b26f0f6b8498c92ebde021b0c117e",
+   "uid": "3d5b26f0f6b8498c92ebde021b0c117e",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/b45cf383-low_poly_metal_shelf_-_game_ready.zip",
+     "sha256": "9a74f2d731980e045f8277285b9af890750ea1aa6e134c15c1a9abe3b50dabcc",
+     "size": 9178742,
+     "mtime": "2026-11-29T01:15:13-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 174,
+    "verts": 308,
+    "draws": 1,
+    "unique_tris": 174,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     5.465,
+     20.678,
+     20.348
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode",
+     "Cube_0"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 174,
+    "top_pieces": [
+     {
+      "name": "Object_4",
+      "tris": 174,
+      "draws": 1,
+      "size_m": [
+       5.465,
+       20.678,
+       20.348
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Material_baseColor.png",
+      "name": "textures/Material_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_metallicRoughness.png",
+      "name": "textures/Material_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_normal.png",
+      "name": "textures/Material_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 63.8,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEXMB 64"
+   ],
+   "actions": [
+    "downscale textures to 1K"
    ],
    "over_budget": false,
    "budget_ratio": 0.0
@@ -93609,10 +94701,18 @@
      "mtime": "2026-11-23T20:34:22-03:00",
      "batch": "2026-11-23",
      "present": false
+    },
+    {
+     "path": "/mnt/user-data/uploads/d61c32c9-lowpoly_concrete_barrier.zip",
+     "sha256": "378df4f6363812089b0bac80031030ed785321d32a7155d3c765723a61d6a479",
+     "size": 901022,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
     }
    ],
-   "duplicate": false,
-   "duplicate_kind": null,
+   "duplicate": true,
+   "duplicate_kind": "identical files",
    "batch": "2026-11-23",
    "formats": [
     "gltf+bin"
@@ -115380,6 +116480,126 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:3a9c99f799bb49dc826b1c5fd5d73a05",
+   "title": "Modular Stone Wall",
+   "author": "Teradox",
+   "author_url": "https://sketchfab.com/teradox",
+   "source": "https://sketchfab.com/3d-models/modular-stone-wall-3a9c99f799bb49dc826b1c5fd5d73a05",
+   "uid": "3a9c99f799bb49dc826b1c5fd5d73a05",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/modular_stone_wall.zip",
+     "sha256": "93564ba0a987b1f6fdd2042d4fcf2c401d94b18171720b9ab07e6ee13e75e1cf",
+     "size": 39832841,
+     "mtime": "2026-11-29T01:15:11-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 32,
+    "verts": 42,
+    "draws": 1,
+    "unique_tris": 32,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     9.641,
+     9.641,
+     1.321
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode",
+     "Wall_LP_0"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 32,
+    "top_pieces": [
+     {
+      "name": "Object_4",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       9.641,
+       9.641,
+       1.321
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Wall_baseColor.png",
+      "name": "textures/Wall_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Wall_metallicRoughness.png",
+      "name": "textures/Wall_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Wall_normal.png",
+      "name": "textures/Wall_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 255.4,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEX 4096px",
+    "TEXMB 255"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:1cf3690327bd449881ba6857d8fe7caf",
    "title": "Modular Urban Fence Pack (w/ graffiti textures)",
    "author": "TampaJoey",
@@ -120366,6 +121586,125 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:53880a84c7214c3486125b10803aa664",
+   "title": "Old Fence - Low Poly",
+   "author": "Badders",
+   "author_url": "https://sketchfab.com/Badders",
+   "source": "https://sketchfab.com/3d-models/old-fence-low-poly-53880a84c7214c3486125b10803aa664",
+   "uid": "53880a84c7214c3486125b10803aa664",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/8cb02a6d-old_fence_-_low_poly.zip",
+     "sha256": "f4cd617474134ca97f3db4b55750150f7baf3471a5b1a08d69a4dc0a1cfee148",
+     "size": 8142602,
+     "mtime": "2026-11-29T01:15:09-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 156,
+    "verts": 216,
+    "draws": 1,
+    "unique_tris": 156,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.245,
+     0.243,
+     0.037
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Fence_01.fbx",
+     "RootNode",
+     "Fence2"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 156,
+    "top_pieces": [
+     {
+      "name": "Fence2_Fence_Mat_0",
+      "tris": 156,
+      "draws": 1,
+      "size_m": [
+       0.245,
+       0.243,
+       0.037
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Fence_Mat_baseColor.png",
+      "name": "textures/Fence_Mat_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Fence_Mat_metallicRoughness.png",
+      "name": "textures/Fence_Mat_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Fence_Mat_normal.png",
+      "name": "textures/Fence_Mat_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 63.8,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEXMB 64"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:d665126c67ff4a8badec7864e2479d9f",
    "title": "Old garage",
    "author": "Yury Misiyuk",
@@ -121349,6 +122688,125 @@
    "budget_ratio": 1.31
   },
   {
+   "key": "sf:3bf8e7f262784b08a5362e93481be487",
+   "title": "Old lockers (lowpoly)",
+   "author": "Zuckergelee",
+   "author_url": "https://sketchfab.com/knorke",
+   "source": "https://sketchfab.com/3d-models/old-lockers-lowpoly-3bf8e7f262784b08a5362e93481be487",
+   "uid": "3bf8e7f262784b08a5362e93481be487",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/2bc2c64d-old_lockers_lowpoly.zip",
+     "sha256": "e2bb6c60096f2948b2191232a2e31b1e207a5b825023407b365507bb8f1a5a1f",
+     "size": 15726117,
+     "mtime": "2026-11-29T01:15:12-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 802,
+    "verts": 1020,
+    "draws": 1,
+    "unique_tris": 802,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.596,
+     2.086,
+     0.846
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "OldLockers.fbx",
+     "RootNode",
+     "PersBoard"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 802,
+    "top_pieces": [
+     {
+      "name": "PersBoard__0",
+      "tris": 802,
+      "draws": 1,
+      "size_m": [
+       1.596,
+       2.086,
+       0.846
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Scene_-_Root_baseColor.png",
+      "name": "textures/Scene_-_Root_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Scene_-_Root_metallicRoughness.png",
+      "name": "textures/Scene_-_Root_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Scene_-_Root_normal.png",
+      "name": "textures/Scene_-_Root_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 63.8,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEXMB 64"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:2cd85a013c69451781fb207b5c2f3e22",
    "title": "Old Machine",
    "author": "re1monsen",
@@ -121662,6 +123120,156 @@
     "check scale (largest side 0.437 m; x100 would give 43.7 m)"
    ],
    "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:d195240ca8b14809b0e0f67ca79f01a1",
+   "title": "Old Metal Fence [4K PBR&Low-Poly]",
+   "author": "MrUnity",
+   "author_url": "https://sketchfab.com/MrUnityCreations",
+   "source": "https://sketchfab.com/3d-models/old-metal-fence-4k-pbrlow-poly-d195240ca8b14809b0e0f67ca79f01a1",
+   "uid": "d195240ca8b14809b0e0f67ca79f01a1",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/old_metal_fence_4k_pbrlow-poly.zip",
+     "sha256": "f571836957a50c896ce9f079846e760cc0bf96d0bb3c3809075edf2305b84e39",
+     "size": 87290776,
+     "mtime": "2026-11-29T01:15:12-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 1436,
+    "verts": 1444,
+    "draws": 2,
+    "unique_tris": 1436,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.642,
+     1.339,
+     0.159
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "48b42f209c214cb9a321084d19e763ca.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.00276,
+    "pieces_count": 2,
+    "max_piece_tris": 1036,
+    "top_pieces": [
+     {
+      "name": "Construction",
+      "tris": 1036,
+      "draws": 1,
+      "size_m": [
+       1.642,
+       1.339,
+       0.125
+      ]
+     },
+     {
+      "name": "Metal_sheet",
+      "tris": 400,
+      "draws": 1,
+      "size_m": [
+       1.306,
+       1.294,
+       0.092
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/Metal_sheet_mat_baseColor.png",
+      "name": "textures/Metal_sheet_mat_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Metal_sheet_mat_metallicRoughness.png",
+      "name": "textures/Metal_sheet_mat_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Metal_sheet_mat_normal.jpeg",
+      "name": "textures/Metal_sheet_mat_normal.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Fence_construction_mat_baseColor.jpeg",
+      "name": "textures/Fence_construction_mat_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Fence_construction_mat_metallicRoughness.png",
+      "name": "textures/Fence_construction_mat_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Fence_construction_mat_normal.png",
+      "name": "textures/Fence_construction_mat_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 510.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEX 4096px",
+    "TEXMB 511"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
    "budget_ratio": 0.0
   },
   {
@@ -124105,6 +125713,126 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:64ace35bea7a4a879bbf377f6b2e8eb0",
+   "title": "Old wood window",
+   "author": "Dernstnw_Veklns",
+   "author_url": "https://sketchfab.com/Dernstnw_Veklns",
+   "source": "https://sketchfab.com/3d-models/old-wood-window-64ace35bea7a4a879bbf377f6b2e8eb0",
+   "uid": "64ace35bea7a4a879bbf377f6b2e8eb0",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/5b681153-old_wood_window.zip",
+     "sha256": "e43b490ffb54f5b0d3ebf20866e5d97c8bcb5b8203c2391436ac55b7d3cf1a82",
+     "size": 2179179,
+     "mtime": "2026-11-29T01:15:09-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 232,
+    "verts": 331,
+    "draws": 1,
+    "unique_tris": 232,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 6,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     511.932,
+     1252.298,
+     1248.486
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "93de4538b30d411faed56fb728412062.fbx",
+     "RootNode",
+     "Kalantin old basement window 1",
+     "Object_4"
+    ],
+    "root_scale": 1.070561,
+    "pieces_count": 1,
+    "max_piece_tris": 232,
+    "top_pieces": [
+     {
+      "name": "Kalantin old basement window 1_Kalantin old basement window ",
+      "tris": 232,
+      "draws": 1,
+      "size_m": [
+       511.932,
+       1252.298,
+       1248.486
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Kalantin_old_basement_window_1_baseColor.png",
+      "name": "textures/Kalantin_old_basement_window_1_baseColor.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Kalantin_old_basement_window_1_metallicRoughness.png",
+      "name": "textures/Kalantin_old_basement_window_1_metallicRoughness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Kalantin_old_basement_window_1_normal.png",
+      "name": "textures/Kalantin_old_basement_window_1_normal.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 16.0,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "SCALE? 1.25e+03 m"
+   ],
+   "actions": [
+    "check scale (largest side 1.25e+03 m; x0.01 would give 12.5 m)"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:61fb887cf1e94c7d8b55332a5b6d48f6",
    "title": "Old wooden cart (revamp)",
    "author": "NoodlePoodle",
@@ -124721,6 +126449,166 @@
     "downscale textures to 1K"
    ],
    "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:da18a40480ec42d6920a2a828d10018c",
+   "title": "Old wooden table and chair",
+   "author": "MaX3Dd",
+   "author_url": "https://sketchfab.com/MaX3Dd",
+   "source": "https://sketchfab.com/3d-models/old-wooden-table-and-chair-da18a40480ec42d6920a2a828d10018c",
+   "uid": "da18a40480ec42d6920a2a828d10018c",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/old_wooden_table_and_chair.zip",
+     "sha256": "1311a97b0651e505ce7b094f51e7d87de000db23ced6534ec285407fb8c2cf58",
+     "size": 73258734,
+     "mtime": "2026-11-29T01:15:12-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 4152,
+    "verts": 3502,
+    "draws": 3,
+    "unique_tris": 4152,
+    "meshes": 3,
+    "primitives": 3,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 12,
+    "mesh_nodes": 3,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.202,
+     0.777,
+     1.646
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Old_wooden_table_and_chair.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 3,
+    "max_piece_tris": 1438,
+    "top_pieces": [
+     {
+      "name": "chair",
+      "tris": 1438,
+      "draws": 1,
+      "size_m": [
+       0.347,
+       0.777,
+       0.398
+      ]
+     },
+     {
+      "name": "chair001",
+      "tris": 1438,
+      "draws": 1,
+      "size_m": [
+       0.439,
+       0.777,
+       0.475
+      ]
+     },
+     {
+      "name": "old_table",
+      "tris": 1276,
+      "draws": 1,
+      "size_m": [
+       1.202,
+       0.543,
+       0.707
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/old_table_baseColor.png",
+      "name": "textures/old_table_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/old_table_metallicRoughness.png",
+      "name": "textures/old_table_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/old_table_normal.png",
+      "name": "textures/old_table_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chair_baseColor.png",
+      "name": "textures/chair_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chair_metallicRoughness.png",
+      "name": "textures/chair_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chair_normal.png",
+      "name": "textures/chair_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 510.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEX 4096px",
+    "TEXMB 511"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
    "budget_ratio": 0.0
   },
   {
@@ -135054,6 +136942,233 @@
    "actions": [
     "convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension)",
     "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+   "title": "Post-soviet furniture set with dithering",
+   "author": "mariakrasinska",
+   "author_url": "https://sketchfab.com/mariakrasinska",
+   "source": "https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7",
+   "uid": "e179fb17eb884ad2b0a2ade519ea42a7",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/bf7a8c08-post-soviet_furniture_set_with_dithering.zip",
+     "sha256": "50a022d81209cf27d0bdfa31eb841e520e64df5d641a33b0ccb0071de89e6eff",
+     "size": 701408,
+     "mtime": "2026-11-29T01:15:09-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 9052,
+    "verts": 10462,
+    "draws": 53,
+    "unique_tris": 9052,
+    "meshes": 53,
+    "primitives": 53,
+    "materials": 12,
+    "materials_used": 12,
+    "nodes": 103,
+    "mesh_nodes": 53,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     18.049,
+     5.043,
+     4.389
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "64a014b858154598848d640b94dede1a.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 47,
+    "max_piece_tris": 1442,
+    "top_pieces": [
+     {
+      "name": "sink",
+      "tris": 1442,
+      "draws": 1,
+      "size_m": [
+       1.036,
+       1.15,
+       0.947
+      ]
+     },
+     {
+      "name": "radio",
+      "tris": 360,
+      "draws": 1,
+      "size_m": [
+       0.463,
+       0.295,
+       0.118
+      ]
+     },
+     {
+      "name": "fridge boxes",
+      "tris": 356,
+      "draws": 1,
+      "size_m": [
+       0.512,
+       0.4,
+       0.702
+      ]
+     },
+     {
+      "name": "fridge boxes.001",
+      "tris": 356,
+      "draws": 1,
+      "size_m": [
+       0.512,
+       0.4,
+       0.702
+      ]
+     },
+     {
+      "name": "toilet",
+      "tris": 350,
+      "draws": 1,
+      "size_m": [
+       0.794,
+       1.498,
+       1.114
+      ]
+     },
+     {
+      "name": "cup",
+      "tris": 328,
+      "draws": 1,
+      "size_m": [
+       0.178,
+       0.168,
+       0.161
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness",
+     "KHR_texture_transform"
+    ]
+   },
+   "textures": {
+    "count": 11,
+    "images": [
+     {
+      "member": "textures/doorshelfwindowotherstuff_diffuse.png",
+      "name": "textures/doorshelfwindowotherstuff_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/jars_diffuse.png",
+      "name": "textures/jars_diffuse.png",
+      "w": 256,
+      "h": 256,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/sofasideboardtable_diffuse.png",
+      "name": "textures/sofasideboardtable_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/material_diffuse.png",
+      "name": "textures/material_diffuse.png",
+      "w": 128,
+      "h": 128,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/freezertoiletsink_diffuse.png",
+      "name": "textures/freezertoiletsink_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/kittle_diffuse.png",
+      "name": "textures/kittle_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/oven_diffuse.png",
+      "name": "textures/oven_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/radio_diffuse.png",
+      "name": "textures/radio_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/floor_diffuse.png",
+      "name": "textures/floor_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/walls_diffuse.png",
+      "name": "textures/walls_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/material_11_diffuse.png",
+      "name": "textures/material_11_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 512,
+    "rgba_mb": 12.4,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "kit",
+   "flags": [
+    "SPEC-GLOSS"
+   ],
+   "actions": [
+    "convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension)"
    ],
    "over_budget": false,
    "budget_ratio": 0.0
@@ -147004,6 +149119,186 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:ea06568a9e304ecc806cb7cb0552e269",
+   "title": "Rusted corrugated panels",
+   "author": "Sousinho",
+   "author_url": "https://sketchfab.com/sousinho",
+   "source": "https://sketchfab.com/3d-models/rusted-corrugated-panels-ea06568a9e304ecc806cb7cb0552e269",
+   "uid": "ea06568a9e304ecc806cb7cb0552e269",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/85baa1ad-rusted_corrugated_panels.zip",
+     "sha256": "897ea5603697cecd1c3517f7d04af21b71add372b9a4b67573865713d7669e9e",
+     "size": 25971056,
+     "mtime": "2026-11-29T01:15:13-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 6732,
+    "verts": 4758,
+    "draws": 3,
+    "unique_tris": 6732,
+    "meshes": 3,
+    "primitives": 3,
+    "materials": 3,
+    "materials_used": 3,
+    "nodes": 9,
+    "mesh_nodes": 3,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.527,
+     6.673,
+     15.116
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 3,
+    "max_piece_tris": 3132,
+    "top_pieces": [
+     {
+      "name": "corrugated_sheet.006_0",
+      "tris": 3132,
+      "draws": 1,
+      "size_m": [
+       0.509,
+       6.659,
+       5.161
+      ]
+     },
+     {
+      "name": "corrugated_sheet.005_1",
+      "tris": 2796,
+      "draws": 1,
+      "size_m": [
+       0.527,
+       6.633,
+       2.631
+      ]
+     },
+     {
+      "name": "corrugated_sheet_2",
+      "tris": 804,
+      "draws": 1,
+      "size_m": [
+       0.115,
+       6.655,
+       6.446
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 9,
+    "images": [
+     {
+      "member": "textures/corrugated_sheet_1_baseColor.png",
+      "name": "textures/corrugated_sheet_1_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_1_metallicRoughness.png",
+      "name": "textures/corrugated_sheet_1_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_1_normal.png",
+      "name": "textures/corrugated_sheet_1_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_7_baseColor.png",
+      "name": "textures/corrugated_sheet_7_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_7_metallicRoughness.png",
+      "name": "textures/corrugated_sheet_7_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_7_normal.png",
+      "name": "textures/corrugated_sheet_7_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_2_baseColor.png",
+      "name": "textures/corrugated_sheet_2_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_2_metallicRoughness.png",
+      "name": "textures/corrugated_sheet_2_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_2_normal.png",
+      "name": "textures/corrugated_sheet_2_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 191.5,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEXMB 192"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:b234926bc6c54347ad7f44f03e820d86",
    "title": "Rusted Farm Tools",
    "author": "FrodoUndead",
@@ -152892,6 +155187,113 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:53655d3373494537b518c1eb884176a7",
+   "title": "Shack style Restaurant, Shop or Booth",
+   "author": "JeffK",
+   "author_url": "https://sketchfab.com/jeffkolada",
+   "source": "https://sketchfab.com/3d-models/shack-style-restaurant-shop-or-booth-53655d3373494537b518c1eb884176a7",
+   "uid": "53655d3373494537b518c1eb884176a7",
+   "licence": {
+    "string": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+    "label": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+    "link": null,
+    "file": "license.txt",
+    "verdict": "REJECT",
+    "reason": "Standard/paid licence"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/5cea183e-shack_style_restaurant_shop_or_booth.zip",
+     "sha256": "d300f0411562771a932f922e92f1491f97d5512f035ac56028c32a5fa6e48139",
+     "size": 7293202,
+     "mtime": "2026-11-29T03:15:49-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 166,
+    "verts": 257,
+    "draws": 1,
+    "unique_tris": 166,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     10.599,
+     9.281,
+     14.4
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode",
+     "Shack-1.001_Baked_0"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 166,
+    "top_pieces": [
+     {
+      "name": "Object_4",
+      "tris": 166,
+      "draws": 1,
+      "size_m": [
+       10.599,
+       9.281,
+       14.4
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 1,
+    "images": [
+     {
+      "member": "textures/Shack-1.001_Baked_baseColor.jpeg",
+      "name": "textures/Shack-1.001_Baked_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 85.1,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "building",
+   "flags": [
+    "LIC-REJECT",
+    "TEX 4096px"
+   ],
+   "actions": [
+    "reject (licence: Standard/paid licence)",
+    "downscale textures to 2K"
+   ],
+   "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:401069fccf814da7a4f9ce5a51487548",
    "title": "Ship To Shore Crane",
    "author": "JakeBradley",
@@ -157895,6 +160297,235 @@
    "actions": [
     "atlas materials (13 draws to ≤12)",
     "check scale (largest side 812 m; x0.01 would give 8.12 m)",
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:6888ffe47ea4447ebffc6745a2a8296f",
+   "title": "Soviet Furniture Pack (LowPoly)",
+   "author": "damir CGI",
+   "author_url": "https://sketchfab.com/damir_cgi",
+   "source": "https://sketchfab.com/3d-models/soviet-furniture-pack-lowpoly-6888ffe47ea4447ebffc6745a2a8296f",
+   "uid": "6888ffe47ea4447ebffc6745a2a8296f",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/88e249cc-soviet_furniture_pack_lowpoly.zip",
+     "sha256": "ef5f5f8e04857efe6b9ac9b0c9199a8bf14e3df16882fbed82b278ba673b413c",
+     "size": 23226350,
+     "mtime": "2026-11-29T01:15:13-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 6625,
+    "verts": 9710,
+    "draws": 13,
+    "unique_tris": 6625,
+    "meshes": 13,
+    "primitives": 13,
+    "materials": 13,
+    "materials_used": 13,
+    "nodes": 23,
+    "mesh_nodes": 13,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     6.107,
+     2.001,
+     6.107
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 7,
+    "max_piece_tris": 2752,
+    "top_pieces": [
+     {
+      "name": "Cube.003_0",
+      "tris": 2752,
+      "draws": 2,
+      "size_m": [
+       0.868,
+       1.287,
+       0.903
+      ]
+     },
+     {
+      "name": "Cube.007_6",
+      "tris": 2451,
+      "draws": 2,
+      "size_m": [
+       0.823,
+       1.444,
+       1.7
+      ]
+     },
+     {
+      "name": "Cube_4",
+      "tris": 748,
+      "draws": 2,
+      "size_m": [
+       0.466,
+       0.777,
+       1.292
+      ]
+     },
+     {
+      "name": "Cube.005_5",
+      "tris": 332,
+      "draws": 1,
+      "size_m": [
+       1.609,
+       1.559,
+       0.598
+      ]
+     },
+     {
+      "name": "Cube.002_3",
+      "tris": 236,
+      "draws": 2,
+      "size_m": [
+       0.415,
+       0.611,
+       0.842
+      ]
+     },
+     {
+      "name": "Cube.001_2",
+      "tris": 94,
+      "draws": 3,
+      "size_m": [
+       0.443,
+       0.68,
+       0.797
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 11,
+    "images": [
+     {
+      "member": "textures/Material.007_baseColor.jpeg",
+      "name": "textures/Material.007_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.012_baseColor.jpeg",
+      "name": "textures/Material.012_baseColor.jpeg",
+      "w": 1024,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/DefaultMaterial.002_baseColor.png",
+      "name": "textures/DefaultMaterial.002_baseColor.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.015_baseColor.jpeg",
+      "name": "textures/Material.015_baseColor.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.014_baseColor.jpeg",
+      "name": "textures/Material.014_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.018_baseColor.jpeg",
+      "name": "textures/Material.018_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.017_baseColor.jpeg",
+      "name": "textures/Material.017_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.023_baseColor.jpeg",
+      "name": "textures/Material.023_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.016_baseColor.jpeg",
+      "name": "textures/Material.016_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.022_baseColor.jpeg",
+      "name": "textures/Material.022_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_0.008_baseColor.png",
+      "name": "textures/Material_0.008_baseColor.png",
+      "w": 8192,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 8192,
+    "rgba_mb": 123.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "kit",
+   "flags": [
+    "MATS 13",
+    "TEX 8192px",
+    "TEXMB 124"
+   ],
+   "actions": [
+    "atlas materials across kit (13 materials)",
     "downscale textures to 1K"
    ],
    "over_budget": true,
@@ -163830,6 +166461,121 @@
    "budget_ratio": 1.81
   },
   {
+   "key": "sf:f13e37e2120e40e59a0e18583ec1068a",
+   "title": "Street Electrical Box (chrome) Low-Poly",
+   "author": "theWerskyScenario",
+   "author_url": "https://sketchfab.com/derfmode",
+   "source": "https://sketchfab.com/3d-models/street-electrical-box-chrome-low-poly-f13e37e2120e40e59a0e18583ec1068a",
+   "uid": "f13e37e2120e40e59a0e18583ec1068a",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/5d8dc496-street_electrical_box_chrome_low-poly.zip",
+     "sha256": "00dff1c602d3a7e1df5ebc1b279d3770e081dea6ed0a6c8a0847a4dbb20f3ca3",
+     "size": 2976467,
+     "mtime": "2026-11-29T01:15:09-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 176,
+    "verts": 200,
+    "draws": 1,
+    "unique_tris": 176,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.008,
+     1.829,
+     1.444
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "2141ab516d44452db7899cdfc543ca1f.fbx",
+     "RootNode",
+     "trashcans_electrical_boxes_vis.003"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 176,
+    "top_pieces": [
+     {
+      "name": "trashcans_electrical_boxes_vis.003_electrical_box_chrome_0",
+      "tris": 176,
+      "draws": 1,
+      "size_m": [
+       1.008,
+       1.829,
+       1.444
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 2,
+    "images": [
+     {
+      "member": "textures/electrical_box_chrome_baseColor.jpeg",
+      "name": "textures/electrical_box_chrome_baseColor.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/electrical_box_chrome_metallicRoughness.png",
+      "name": "textures/electrical_box_chrome_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 42.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "tree",
+   "flags": [
+    "TEXMB 43"
+   ],
+   "actions": [
+    "instance (InstancedMesh)",
+    "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:6881aa1e84b047d79860fa9297e05e22",
    "title": "Street Lamp",
    "author": "bez_glaza",
@@ -164525,6 +167271,159 @@
    ],
    "over_budget": true,
    "budget_ratio": 1.42
+  },
+  {
+   "key": "sf:4896f731506e402c81408c4658f30e06",
+   "title": "Street Shop",
+   "author": "Mr A McBride",
+   "author_url": "https://sketchfab.com/lobsterfuric",
+   "source": "https://sketchfab.com/3d-models/street-shop-4896f731506e402c81408c4658f30e06",
+   "uid": "4896f731506e402c81408c4658f30e06",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/caa83260-street_shop.zip",
+     "sha256": "c0298258f24e2a7e33eb1af8066fa81737e90faa9f57619437327169043aee98",
+     "size": 23232883,
+     "mtime": "2026-11-29T03:15:51-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 6516,
+    "verts": 6275,
+    "draws": 4,
+    "unique_tris": 6516,
+    "meshes": 4,
+    "primitives": 4,
+    "materials": 4,
+    "materials_used": 4,
+    "nodes": 8,
+    "mesh_nodes": 4,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.031,
+     0.053,
+     0.03
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "9827b47bf5ee40f881bf029014654dce.fbx",
+     "RootNode",
+     "pCylinder9"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 4,
+    "max_piece_tris": 4888,
+    "top_pieces": [
+     {
+      "name": "pCylinder9_wheels_0",
+      "tris": 4888,
+      "draws": 1,
+      "size_m": [
+       0.031,
+       0.053,
+       0.022
+      ]
+     },
+     {
+      "name": "pCylinder9_wood_0",
+      "tris": 1564,
+      "draws": 1,
+      "size_m": [
+       0.031,
+       0.05,
+       0.03
+      ]
+     },
+     {
+      "name": "pCylinder9_white_0",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       0.027,
+       0.015,
+       0.03
+      ]
+     },
+     {
+      "name": "pCylinder9_red_0",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       0.027,
+       0.015,
+       0.03
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/wheels_baseColor.jpeg",
+      "name": "textures/wheels_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/wood_baseColor.jpeg",
+      "name": "textures/wood_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/white_metallicRoughness.png",
+      "name": "textures/white_metallicRoughness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 175.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "tree",
+   "flags": [
+    "SCALE? 0.053 m",
+    "TEX 4096px",
+    "TEXMB 176"
+   ],
+   "actions": [
+    "check scale (largest side 0.053 m; x100 would give 5.3 m)",
+    "instance (InstancedMesh)",
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
+   "budget_ratio": 0.0
   },
   {
    "key": "sf:bd69f5a963714cb2b2c08ee098a03aab",
@@ -166336,6 +169235,136 @@
    "actions": [
     "check scale (largest side 115 m; x0.01 would give 1.15 m)",
     "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:e7e5f9b0c9c046869e81dd2fecd9dbc1",
+   "title": "T - Bollard",
+   "author": "Sebastian Webster",
+   "author_url": "https://sketchfab.com/Sebastian.Hamish.Webster",
+   "source": "https://sketchfab.com/3d-models/t-bollard-e7e5f9b0c9c046869e81dd2fecd9dbc1",
+   "uid": "e7e5f9b0c9c046869e81dd2fecd9dbc1",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/ffa44edc-t_-_bollard.zip",
+     "sha256": "6d79c958e458b35299b89a8f2280fc32a6d0ef41d53be142227bdfd032c3a9f0",
+     "size": 2431656,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 412,
+    "verts": 350,
+    "draws": 1,
+    "unique_tris": 412,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     50.0,
+     153.228,
+     50.0
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Bollard.fbx",
+     "RootNode",
+     "Bollard_LOD0"
+    ],
+    "root_scale": 100.0,
+    "pieces_count": 1,
+    "max_piece_tris": 412,
+    "top_pieces": [
+     {
+      "name": "Bollard_LOD0_Material_0",
+      "tris": 412,
+      "draws": 1,
+      "size_m": [
+       50.0,
+       153.228,
+       50.0
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness"
+    ]
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Material_diffuse.jpeg",
+      "name": "textures/Material_diffuse.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_specularGlossiness.png",
+      "name": "textures/Material_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_emissive.jpeg",
+      "name": "textures/Material_emissive.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_normal.png",
+      "name": "textures/Material_normal.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 21.3,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "SCALE? 153 m",
+    "SPEC-GLOSS"
+   ],
+   "actions": [
+    "check scale (largest side 153 m; x0.01 would give 1.53 m)",
+    "convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension)"
    ],
    "over_budget": false,
    "budget_ratio": 0.0
@@ -181745,6 +184774,130 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:13bdd917f7f34901a3d5aca0b2ead8c3",
+   "title": "Wood and Concrete Booth Stall Kiosk baked shadow",
+   "author": "JeffK",
+   "author_url": "https://sketchfab.com/jeffkolada",
+   "source": "https://sketchfab.com/3d-models/wood-and-concrete-booth-stall-kiosk-baked-shadow-13bdd917f7f34901a3d5aca0b2ead8c3",
+   "uid": "13bdd917f7f34901a3d5aca0b2ead8c3",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/7f260872-wood_and_concrete_booth_stall_kiosk_baked_shadow.zip",
+     "sha256": "0b3a3cff859ef718ef32e741b9abbd6985c32474194d0fd59d5b7b9493db2b53",
+     "size": 4030917,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 147,
+    "verts": 233,
+    "draws": 2,
+    "unique_tris": 147,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     29.737,
+     8.692,
+     29.737
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 145,
+    "top_pieces": [
+     {
+      "name": "shack-2-with-stairs-wood-light_1",
+      "tris": 145,
+      "draws": 1,
+      "size_m": [
+       16.997,
+       8.674,
+       18.498
+      ]
+     },
+     {
+      "name": "shack-2-with-stairs_shadow_0",
+      "tris": 2,
+      "draws": 1,
+      "size_m": [
+       29.737,
+       0.0,
+       29.737
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_unlit"
+    ]
+   },
+   "textures": {
+    "count": 2,
+    "images": [
+     {
+      "member": "textures/shack2-shadow_Baked.003_baseColor.png",
+      "name": "textures/shack2-shadow_Baked.003_baseColor.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/shack-2-with-stairs-wood_Baked_baseColor.jpeg",
+      "name": "textures/shack-2-with-stairs-wood_Baked_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 90.4,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEX 4096px",
+    "TEXMB 90"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:16f7515eb2c3413b83222df00066c76a",
    "title": "Wood Door Old 3D Scan",
    "author": "grafi",
@@ -182951,6 +186104,142 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:572f866f92664f6cb9ba8ebffa4ca803",
+   "title": "Wooden double hung window",
+   "author": "Marsy",
+   "author_url": "https://sketchfab.com/Olexandr.Dotsenko",
+   "source": "https://sketchfab.com/3d-models/wooden-double-hung-window-572f866f92664f6cb9ba8ebffa4ca803",
+   "uid": "572f866f92664f6cb9ba8ebffa4ca803",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/a33355d8-wooden_double_hung_window.zip",
+     "sha256": "699bb383ef5a1e3eeb692f0b68f791cb4892b29ffbaeaada655bea46cbad92ba",
+     "size": 14944487,
+     "mtime": "2026-11-29T01:15:12-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 1002,
+    "verts": 1732,
+    "draws": 2,
+    "unique_tris": 1002,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 4,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     6.13,
+     6.933,
+     1.268
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Window_LP_Final.obj.cleaner.materialmerger.gles"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 970,
+    "top_pieces": [
+     {
+      "name": "Object_2",
+      "tris": 970,
+      "draws": 1,
+      "size_m": [
+       6.13,
+       6.933,
+       1.268
+      ]
+     },
+     {
+      "name": "Object_3",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       4.491,
+       4.01,
+       0.21
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_transmission"
+    ]
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Window_LP_01initialShadingGroup_baseColor.jpeg",
+      "name": "textures/Window_LP_01initialShadingGroup_baseColor.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Window_LP_01initialShadingGroup_metallicRoughness.png",
+      "name": "textures/Window_LP_01initialShadingGroup_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Window_LP_01initialShadingGroup_normal.jpeg",
+      "name": "textures/Window_LP_01initialShadingGroup_normal.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/aiStandardSurface8SG_metallicRoughness.png",
+      "name": "textures/aiStandardSurface8SG_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 85.1,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEXMB 85"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:6e46d5e6787243518eb14d5c9db4fa82",
    "title": "Wooden House Building",
    "author": "Rescue3D Assets",
@@ -183697,6 +186986,197 @@
    ],
    "over_budget": true,
    "budget_ratio": 1.67
+  },
+  {
+   "key": "sf:35bccb49e5c748008749c6c4300959b0",
+   "title": "Woodfence",
+   "author": "pasquill",
+   "author_url": "https://sketchfab.com/pasquill",
+   "source": "https://sketchfab.com/3d-models/woodfence-35bccb49e5c748008749c6c4300959b0",
+   "uid": "35bccb49e5c748008749c6c4300959b0",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/a0516213-woodfence.zip",
+     "sha256": "5675a6aba0b4ef7199e3c41ee63331f8c8b9e89dfd5c140f965abd1a976f809a",
+     "size": 29897278,
+     "mtime": "2026-11-29T01:15:14-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 586,
+    "verts": 638,
+    "draws": 8,
+    "unique_tris": 586,
+    "meshes": 8,
+    "primitives": 8,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 19,
+    "mesh_nodes": 8,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     3469.917,
+     487.728,
+     2163.39
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "c80f3ed0d1144ffc9b9835780528ee4b.fbx",
+     "RootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 8,
+    "max_piece_tris": 250,
+    "top_pieces": [
+     {
+      "name": "gate",
+      "tris": 250,
+      "draws": 1,
+      "size_m": [
+       1014.309,
+       454.891,
+       523.316
+      ]
+     },
+     {
+      "name": "gatepost",
+      "tris": 132,
+      "draws": 1,
+      "size_m": [
+       1246.67,
+       479.884,
+       62.391
+      ]
+     },
+     {
+      "name": "fence1",
+      "tris": 40,
+      "draws": 1,
+      "size_m": [
+       52.639,
+       487.728,
+       731.078
+      ]
+     },
+     {
+      "name": "fence4",
+      "tris": 36,
+      "draws": 1,
+      "size_m": [
+       83.672,
+       487.728,
+       725.253
+      ]
+     },
+     {
+      "name": "fence5",
+      "tris": 36,
+      "draws": 1,
+      "size_m": [
+       725.253,
+       487.728,
+       52.639
+      ]
+     },
+     {
+      "name": "fence6",
+      "tris": 36,
+      "draws": 1,
+      "size_m": [
+       725.253,
+       487.728,
+       52.639
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/Material_baseColor.png",
+      "name": "textures/Material_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_metallicRoughness.png",
+      "name": "textures/Material_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_normal.png",
+      "name": "textures/Material_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material1_baseColor.png",
+      "name": "textures/Material1_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material1_metallicRoughness.png",
+      "name": "textures/Material1_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material1_normal.png",
+      "name": "textures/Material1_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 127.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "SCALE? 3.47e+03 m",
+    "TEXMB 128"
+   ],
+   "actions": [
+    "check scale (largest side 3.47e+03 m; x0.01 would give 34.7 m)",
+    "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
   },
   {
    "key": "sf:be6edd62e55a4f9a99da940fc164a5b9",
@@ -184613,6 +188093,134 @@
     "atlas materials (25 draws to ≤12)"
    ],
    "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:34bc86a456034037ac6415208c7b8fb0",
+   "title": "Yellow Jersey Barrier with Fence",
+   "author": "JeffK",
+   "author_url": "https://sketchfab.com/jeffkolada",
+   "source": "https://sketchfab.com/3d-models/yellow-jersey-barrier-with-fence-34bc86a456034037ac6415208c7b8fb0",
+   "uid": "34bc86a456034037ac6415208c7b8fb0",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/df2b73ec-yellow_jersey_barrier_with_fence.zip",
+     "sha256": "8123b0f9e9d0b7a8bdeee4e46a2054764c9c289b0c3fcc7ae62b577bff60b2fa",
+     "size": 1039710,
+     "mtime": "2026-11-29T03:15:49-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 248,
+    "verts": 425,
+    "draws": 2,
+    "unique_tris": 248,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     7.314,
+     3.846,
+     0.98
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 144,
+    "top_pieces": [
+     {
+      "name": "jersey-barrier-orange.001_1",
+      "tris": 144,
+      "draws": 1,
+      "size_m": [
+       7.314,
+       1.249,
+       0.98
+      ]
+     },
+     {
+      "name": "jersey-barrier-fence_0",
+      "tris": 104,
+      "draws": 1,
+      "size_m": [
+       7.211,
+       2.646,
+       0.098
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/chain-link_baseColor.png",
+      "name": "textures/chain-link_baseColor.png",
+      "w": 1024,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chain-link_specularf0.png",
+      "name": "textures/chain-link_specularf0.png",
+      "w": 1024,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/jersey-barrier-orange_Baked_baseColor.jpeg",
+      "name": "textures/jersey-barrier-orange_Baked_baseColor.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 10.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [],
+   "actions": [
+    "use as-is"
+   ],
+   "over_budget": false,
    "budget_ratio": 0.0
   },
   {
@@ -186119,10 +189727,10 @@
   "/mnt/user-data/uploads/concrete_barrier__drum_barrel__fences.zip": {
    "sha256": "983218e6df6ad3c96ac96f91180a31c81356fdbfcff2cb5343b8d97219b0ca06",
    "size": 45561295,
-   "mtime_ns": 1793719949625657758,
-   "mtime": "2026-11-03T12:32:29-03:00",
-   "batch": "2026-11-03",
-   "present": false
+   "mtime_ns": 1795925711256534503,
+   "mtime": "2026-11-29T01:15:11-03:00",
+   "batch": "2026-11-29",
+   "present": true
   },
   "/mnt/user-data/uploads/concrete_barriers.zip": {
    "sha256": "47adbd147e717ba9569915ca3064e94d90874f11f17cffbd034a57fec1af4bee",
@@ -194250,6 +197858,230 @@
    "mtime_ns": 1795810690490947505,
    "mtime": "2026-11-27T17:18:10-03:00",
    "batch": "2026-11-27",
+   "present": true
+  },
+  "/mnt/user-data/uploads/12bb57d3-game-ready_old_wood_window.zip": {
+   "sha256": "3fbdb0c1fbad865b977b3c59f1de3c520c678b9ea090d2d2235874869d6afcd8",
+   "size": 15098888,
+   "mtime_ns": 1795925710295200146,
+   "mtime": "2026-11-29T01:15:10-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/2bc2c64d-old_lockers_lowpoly.zip": {
+   "sha256": "e2bb6c60096f2948b2191232a2e31b1e207a5b825023407b365507bb8f1a5a1f",
+   "size": 15726117,
+   "mtime_ns": 1795925712079200252,
+   "mtime": "2026-11-29T01:15:12-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/35ae0184-electrical_box_-_free.zip": {
+   "sha256": "bb836bfd42757138b4a35a39e45c026f4189b92c16cb5289f227feb6ef7cf0f9",
+   "size": 19311110,
+   "mtime_ns": 1795925711575200222,
+   "mtime": "2026-11-29T01:15:11-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/49acbd10-bar_fence.zip": {
+   "sha256": "f39c0fd009d7d82bb0757e8103dadbaf595c1d0448510849ce143d67d8a7bf60",
+   "size": 5978963,
+   "mtime_ns": 1795925710487200158,
+   "mtime": "2026-11-29T01:15:10-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/5b681153-old_wood_window.zip": {
+   "sha256": "e43b490ffb54f5b0d3ebf20866e5d97c8bcb5b8203c2391436ac55b7d3cf1a82",
+   "size": 2179179,
+   "mtime_ns": 1795925709728975285,
+   "mtime": "2026-11-29T01:15:09-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/5d8dc496-street_electrical_box_chrome_low-poly.zip": {
+   "sha256": "00dff1c602d3a7e1df5ebc1b279d3770e081dea6ed0a6c8a0847a4dbb20f3ca3",
+   "size": 2976467,
+   "mtime_ns": 1795925709895364646,
+   "mtime": "2026-11-29T01:15:09-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/6b9593f7-damaged_concrete_wall_element.zip": {
+   "sha256": "3717d6ffc890ed4efbff6cc9d99d0a10d616cbcad52c23cc691da39a181dba09",
+   "size": 1061046,
+   "mtime_ns": 1795925709347200090,
+   "mtime": "2026-11-29T01:15:09-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/744a038e-broken_wall__game_asset.zip": {
+   "sha256": "7b199d29aaddece7cec4cb6bdc3af0cf12bc799dc78ccf73b6913d80d1f589e9",
+   "size": 17213546,
+   "mtime_ns": 1795925710947200185,
+   "mtime": "2026-11-29T01:15:10-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/85baa1ad-rusted_corrugated_panels.zip": {
+   "sha256": "897ea5603697cecd1c3517f7d04af21b71add372b9a4b67573865713d7669e9e",
+   "size": 25971056,
+   "mtime_ns": 1795925713183200318,
+   "mtime": "2026-11-29T01:15:13-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/88e249cc-soviet_furniture_pack_lowpoly.zip": {
+   "sha256": "ef5f5f8e04857efe6b9ac9b0c9199a8bf14e3df16882fbed82b278ba673b413c",
+   "size": 23226350,
+   "mtime_ns": 1795925713735200351,
+   "mtime": "2026-11-29T01:15:13-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/8cb02a6d-old_fence_-_low_poly.zip": {
+   "sha256": "f4cd617474134ca97f3db4b55750150f7baf3471a5b1a08d69a4dc0a1cfee148",
+   "size": 8142602,
+   "mtime_ns": 1795925709655200108,
+   "mtime": "2026-11-29T01:15:09-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/a0516213-woodfence.zip": {
+   "sha256": "5675a6aba0b4ef7199e3c41ee63331f8c8b9e89dfd5c140f965abd1a976f809a",
+   "size": 29897278,
+   "mtime_ns": 1795925714695200408,
+   "mtime": "2026-11-29T01:15:14-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/a33355d8-wooden_double_hung_window.zip": {
+   "sha256": "699bb383ef5a1e3eeb692f0b68f791cb4892b29ffbaeaada655bea46cbad92ba",
+   "size": 14944487,
+   "mtime_ns": 1795925712547200280,
+   "mtime": "2026-11-29T01:15:12-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/b45cf383-low_poly_metal_shelf_-_game_ready.zip": {
+   "sha256": "9a74f2d731980e045f8277285b9af890750ea1aa6e134c15c1a9abe3b50dabcc",
+   "size": 9178742,
+   "mtime_ns": 1795925713967200365,
+   "mtime": "2026-11-29T01:15:13-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/bf7a8c08-post-soviet_furniture_set_with_dithering.zip": {
+   "sha256": "50a022d81209cf27d0bdfa31eb841e520e64df5d641a33b0ccb0071de89e6eff",
+   "size": 701408,
+   "mtime_ns": 1795925709765800249,
+   "mtime": "2026-11-29T01:15:09-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/e65f883f-fence_broken_low-poly.zip": {
+   "sha256": "fb026f19e0d9fa8151a77db528ea61cc9691dd3aa2e919f1bbef885a8f73b167",
+   "size": 17199,
+   "mtime_ns": 1795925709403228259,
+   "mtime": "2026-11-29T01:15:09-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/modular_stone_wall.zip": {
+   "sha256": "93564ba0a987b1f6fdd2042d4fcf2c401d94b18171720b9ab07e6ee13e75e1cf",
+   "size": 39832841,
+   "mtime_ns": 1795925711251200203,
+   "mtime": "2026-11-29T01:15:11-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/old_metal_fence_4k_pbrlow-poly.zip": {
+   "sha256": "f571836957a50c896ce9f079846e760cc0bf96d0bb3c3809075edf2305b84e39",
+   "size": 87290776,
+   "mtime_ns": 1795925712931200303,
+   "mtime": "2026-11-29T01:15:12-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/old_wooden_table_and_chair.zip": {
+   "sha256": "1311a97b0651e505ce7b094f51e7d87de000db23ced6534ec285407fb8c2cf58",
+   "size": 73258734,
+   "mtime_ns": 1795925712267200264,
+   "mtime": "2026-11-29T01:15:12-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/4b6ffe98-low_poly_billboard_sign_-_standard.zip": {
+   "sha256": "27dd68f9ebeb604c178d5fc72f1d3d65ab3dd8f5852092abb9a4b8b89c618045",
+   "size": 874094,
+   "mtime_ns": 1795932950247630511,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/5b39bdd9-food_truck_textured.zip": {
+   "sha256": "fa51b381105a136a650bf640d21f08ac6923ccf0987abc1fe1318d23a1498055",
+   "size": 6551018,
+   "mtime_ns": 1795932950751630540,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/5cea183e-shack_style_restaurant_shop_or_booth.zip": {
+   "sha256": "d300f0411562771a932f922e92f1491f97d5512f035ac56028c32a5fa6e48139",
+   "size": 7293202,
+   "mtime_ns": 1795932949931630492,
+   "mtime": "2026-11-29T03:15:49-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/7f260872-wood_and_concrete_booth_stall_kiosk_baked_shadow.zip": {
+   "sha256": "0b3a3cff859ef718ef32e741b9abbd6985c32474194d0fd59d5b7b9493db2b53",
+   "size": 4030917,
+   "mtime_ns": 1795932950123630503,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/barrier.zip": {
+   "sha256": "6fbab6c2a8c61fedefe91e85a353511de5bf0beb75c73e2a95fcb6e08bff53d6",
+   "size": 50557264,
+   "mtime_ns": 1795932950487630525,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/caa83260-street_shop.zip": {
+   "sha256": "c0298258f24e2a7e33eb1af8066fa81737e90faa9f57619437327169043aee98",
+   "size": 23232883,
+   "mtime_ns": 1795932951479630584,
+   "mtime": "2026-11-29T03:15:51-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/d61c32c9-lowpoly_concrete_barrier.zip": {
+   "sha256": "378df4f6363812089b0bac80031030ed785321d32a7155d3c765723a61d6a479",
+   "size": 901022,
+   "mtime_ns": 1795932950479051814,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/df2b73ec-yellow_jersey_barrier_with_fence.zip": {
+   "sha256": "8123b0f9e9d0b7a8bdeee4e46a2054764c9c289b0c3fcc7ae62b577bff60b2fa",
+   "size": 1039710,
+   "mtime_ns": 1795932949300817937,
+   "mtime": "2026-11-29T03:15:49-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/ffa44edc-t_-_bollard.zip": {
+   "sha256": "6d79c958e458b35299b89a8f2280fc32a6d0ef41d53be142227bdfd032c3a9f0",
+   "size": 2431656,
+   "mtime_ns": 1795932950404270397,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
    "present": true
   }
  },
@@ -351672,6 +355504,2969 @@
    "sha256": "4d3838d2f76cba9f6f448db5aeee9a399bf0c28ed32a64698c856e8b81602c73",
    "size": 54941772,
    "parsed_at": "2026-11-27T18:01:01-03:00"
+  },
+  "3fbdb0c1fbad865b977b3c59f1de3c520c678b9ea090d2d2235874869d6afcd8": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 8,
+   "uncompressed_bytes": 15137491,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.66.0",
+   "licence": {
+    "title": "Game-Ready Old Wood Window",
+    "source": "https://sketchfab.com/3d-models/game-ready-old-wood-window-ec3cd22566ef4970aa25766501198e7d",
+    "author": "jellystuff (https://sketchfab.com/jellystuff)",
+    "licence": "CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 776,
+    "verts": 937,
+    "draws": 2,
+    "unique_tris": 776,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 6,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.0,
+     1.578,
+     0.228
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "c7ddcdb0e1074182ae59257cf7c1f3eb.fbx",
+     "RootNode",
+     "Window_1-bo"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 768,
+    "top_pieces": [
+     {
+      "name": "Window_1-bo_Window_1_0",
+      "tris": 768,
+      "draws": 1,
+      "size_m": [
+       1.0,
+       1.578,
+       0.228
+      ]
+     },
+     {
+      "name": "Window_1-bo_Glass_0",
+      "tris": 8,
+      "draws": 1,
+      "size_m": [
+       0.834,
+       1.396,
+       0.034
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Window_1_baseColor.png",
+      "name": "textures/Window_1_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Window_1_metallicRoughness.png",
+      "name": "textures/Window_1_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Window_1_normal.png",
+      "name": "textures/Window_1_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Glass_baseColor.png",
+      "name": "textures/Glass_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 85.1,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "3fbdb0c1fbad865b977b3c59f1de3c520c678b9ea090d2d2235874869d6afcd8",
+   "size": 15098888,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "e2bb6c60096f2948b2191232a2e31b1e207a5b825023407b365507bb8f1a5a1f": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 15759054,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-16.53.0",
+   "licence": {
+    "title": "Old lockers (lowpoly)",
+    "source": "https://sketchfab.com/3d-models/old-lockers-lowpoly-3bf8e7f262784b08a5362e93481be487",
+    "author": "Zuckergelee (https://sketchfab.com/knorke)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 802,
+    "verts": 1020,
+    "draws": 1,
+    "unique_tris": 802,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.596,
+     2.086,
+     0.846
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "OldLockers.fbx",
+     "RootNode",
+     "PersBoard"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 802,
+    "top_pieces": [
+     {
+      "name": "PersBoard__0",
+      "tris": 802,
+      "draws": 1,
+      "size_m": [
+       1.596,
+       2.086,
+       0.846
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Scene_-_Root_baseColor.png",
+      "name": "textures/Scene_-_Root_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Scene_-_Root_metallicRoughness.png",
+      "name": "textures/Scene_-_Root_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Scene_-_Root_normal.png",
+      "name": "textures/Scene_-_Root_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 63.8,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "e2bb6c60096f2948b2191232a2e31b1e207a5b825023407b365507bb8f1a5a1f",
+   "size": 15726117,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "f39c0fd009d7d82bb0757e8103dadbaf595c1d0448510849ce143d67d8a7bf60": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 6023483,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.66.0",
+   "licence": {
+    "title": "Bar Fence",
+    "source": "https://sketchfab.com/3d-models/bar-fence-a5863714fcbe4343842d76c2bba21f62",
+    "author": "paethon (https://sketchfab.com/paethon)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 640,
+    "verts": 548,
+    "draws": 2,
+    "unique_tris": 640,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 6,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     2.0,
+     1.651,
+     0.097
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Collada visual scene group"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 464,
+    "top_pieces": [
+     {
+      "name": "post_lo",
+      "tris": 464,
+      "draws": 1,
+      "size_m": [
+       2.0,
+       1.651,
+       0.097
+      ]
+     },
+     {
+      "name": "bar_lo",
+      "tris": 176,
+      "draws": 1,
+      "size_m": [
+       1.91,
+       1.482,
+       0.029
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/DefaultMaterial_baseColor.jpeg",
+      "name": "textures/DefaultMaterial_baseColor.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/DefaultMaterial_metallicRoughness.png",
+      "name": "textures/DefaultMaterial_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/DefaultMaterial_normal.jpeg",
+      "name": "textures/DefaultMaterial_normal.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 63.8,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "f39c0fd009d7d82bb0757e8103dadbaf595c1d0448510849ce143d67d8a7bf60",
+   "size": 5978963,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "e43b490ffb54f5b0d3ebf20866e5d97c8bcb5b8203c2391436ac55b7d3cf1a82": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 2192407,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.68.0",
+   "licence": {
+    "title": "Old wood window",
+    "source": "https://sketchfab.com/3d-models/old-wood-window-64ace35bea7a4a879bbf377f6b2e8eb0",
+    "author": "Dernstnw_Veklns (https://sketchfab.com/Dernstnw_Veklns)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 232,
+    "verts": 331,
+    "draws": 1,
+    "unique_tris": 232,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 6,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     511.932,
+     1252.298,
+     1248.486
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "93de4538b30d411faed56fb728412062.fbx",
+     "RootNode",
+     "Kalantin old basement window 1",
+     "Object_4"
+    ],
+    "root_scale": 1.070561,
+    "pieces_count": 1,
+    "max_piece_tris": 232,
+    "top_pieces": [
+     {
+      "name": "Kalantin old basement window 1_Kalantin old basement window ",
+      "tris": 232,
+      "draws": 1,
+      "size_m": [
+       511.932,
+       1252.298,
+       1248.486
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Kalantin_old_basement_window_1_baseColor.png",
+      "name": "textures/Kalantin_old_basement_window_1_baseColor.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Kalantin_old_basement_window_1_metallicRoughness.png",
+      "name": "textures/Kalantin_old_basement_window_1_metallicRoughness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Kalantin_old_basement_window_1_normal.png",
+      "name": "textures/Kalantin_old_basement_window_1_normal.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 16.0,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "e43b490ffb54f5b0d3ebf20866e5d97c8bcb5b8203c2391436ac55b7d3cf1a82",
+   "size": 2179179,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "00dff1c602d3a7e1df5ebc1b279d3770e081dea6ed0a6c8a0847a4dbb20f3ca3": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 6,
+   "uncompressed_bytes": 3009194,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-15.25.0",
+   "licence": {
+    "title": "Street Electrical Box (chrome) Low-Poly",
+    "source": "https://sketchfab.com/3d-models/street-electrical-box-chrome-low-poly-f13e37e2120e40e59a0e18583ec1068a",
+    "author": "theWerskyScenario (https://sketchfab.com/derfmode)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 176,
+    "verts": 200,
+    "draws": 1,
+    "unique_tris": 176,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.008,
+     1.829,
+     1.444
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "2141ab516d44452db7899cdfc543ca1f.fbx",
+     "RootNode",
+     "trashcans_electrical_boxes_vis.003"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 176,
+    "top_pieces": [
+     {
+      "name": "trashcans_electrical_boxes_vis.003_electrical_box_chrome_0",
+      "tris": 176,
+      "draws": 1,
+      "size_m": [
+       1.008,
+       1.829,
+       1.444
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 2,
+    "images": [
+     {
+      "member": "textures/electrical_box_chrome_baseColor.jpeg",
+      "name": "textures/electrical_box_chrome_baseColor.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/electrical_box_chrome_metallicRoughness.png",
+      "name": "textures/electrical_box_chrome_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 42.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "00dff1c602d3a7e1df5ebc1b279d3770e081dea6ed0a6c8a0847a4dbb20f3ca3",
+   "size": 2976467,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "3717d6ffc890ed4efbff6cc9d99d0a10d616cbcad52c23cc691da39a181dba09": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 1078643,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.66.0",
+   "licence": {
+    "title": "Damaged Concrete Wall Element",
+    "source": "https://sketchfab.com/3d-models/damaged-concrete-wall-element-5391bf6c9f714a8f922cb81c77aed9fb",
+    "author": "cruftcam (https://sketchfab.com/cruftcam)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 8,
+    "verts": 16,
+    "draws": 1,
+    "unique_tris": 8,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     5.0,
+     3.0,
+     0.4
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "DamagedWallTest.fbx",
+     "RootNode",
+     "WallSingleSegment.006"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 8,
+    "top_pieces": [
+     {
+      "name": "WallSingleSegment.006_mat_damaged_surface.001_0",
+      "tris": 8,
+      "draws": 1,
+      "size_m": [
+       5.0,
+       3.0,
+       0.4
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness"
+    ]
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/mat_damaged_surface.001_diffuse.png",
+      "name": "textures/mat_damaged_surface.001_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/mat_damaged_surface.001_specularGlossiness.png",
+      "name": "textures/mat_damaged_surface.001_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/mat_damaged_surface.001_normal.png",
+      "name": "textures/mat_damaged_surface.001_normal.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 16.0,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "3717d6ffc890ed4efbff6cc9d99d0a10d616cbcad52c23cc691da39a181dba09",
+   "size": 1061046,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "7b199d29aaddece7cec4cb6bdc3af0cf12bc799dc78ccf73b6913d80d1f589e9": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 6,
+   "uncompressed_bytes": 17225491,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-16.72.0",
+   "licence": {
+    "title": "Broken Wall – Game Asset",
+    "source": "https://sketchfab.com/3d-models/broken-wall-game-asset-524e1d746f7842fd8ef10fd2eac4ff08",
+    "author": "AspectStudios (https://sketchfab.com/AspectStudio)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 358,
+    "verts": 231,
+    "draws": 2,
+    "unique_tris": 358,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 6,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.595,
+     8.0,
+     8.0
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "BrokenWall.fbx",
+     "RootNode",
+     "Wall_A"
+    ],
+    "root_scale": 0.015874,
+    "pieces_count": 2,
+    "max_piece_tris": 324,
+    "top_pieces": [
+     {
+      "name": "Wall_A_Material.001_0",
+      "tris": 324,
+      "draws": 1,
+      "size_m": [
+       0.595,
+       7.22,
+       8.0
+      ]
+     },
+     {
+      "name": "Wall_A_Material.002_0",
+      "tris": 34,
+      "draws": 1,
+      "size_m": [
+       0.595,
+       8.0,
+       8.0
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 2,
+    "images": [
+     {
+      "member": "textures/Material.002_baseColor.jpeg",
+      "name": "textures/Material.002_baseColor.jpeg",
+      "w": 4096,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.001_baseColor.jpeg",
+      "name": "textures/Material.001_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 127.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "7b199d29aaddece7cec4cb6bdc3af0cf12bc799dc78ccf73b6913d80d1f589e9",
+   "size": 17213546,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "897ea5603697cecd1c3517f7d04af21b71add372b9a4b67573865713d7669e9e": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 13,
+   "uncompressed_bytes": 26250497,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.68.0",
+   "licence": {
+    "title": "Rusted corrugated panels",
+    "source": "https://sketchfab.com/3d-models/rusted-corrugated-panels-ea06568a9e304ecc806cb7cb0552e269",
+    "author": "Sousinho (https://sketchfab.com/sousinho)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 6732,
+    "verts": 4758,
+    "draws": 3,
+    "unique_tris": 6732,
+    "meshes": 3,
+    "primitives": 3,
+    "materials": 3,
+    "materials_used": 3,
+    "nodes": 9,
+    "mesh_nodes": 3,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.527,
+     6.673,
+     15.116
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 3,
+    "max_piece_tris": 3132,
+    "top_pieces": [
+     {
+      "name": "corrugated_sheet.006_0",
+      "tris": 3132,
+      "draws": 1,
+      "size_m": [
+       0.509,
+       6.659,
+       5.161
+      ]
+     },
+     {
+      "name": "corrugated_sheet.005_1",
+      "tris": 2796,
+      "draws": 1,
+      "size_m": [
+       0.527,
+       6.633,
+       2.631
+      ]
+     },
+     {
+      "name": "corrugated_sheet_2",
+      "tris": 804,
+      "draws": 1,
+      "size_m": [
+       0.115,
+       6.655,
+       6.446
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 9,
+    "images": [
+     {
+      "member": "textures/corrugated_sheet_1_baseColor.png",
+      "name": "textures/corrugated_sheet_1_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_1_metallicRoughness.png",
+      "name": "textures/corrugated_sheet_1_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_1_normal.png",
+      "name": "textures/corrugated_sheet_1_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_7_baseColor.png",
+      "name": "textures/corrugated_sheet_7_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_7_metallicRoughness.png",
+      "name": "textures/corrugated_sheet_7_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_7_normal.png",
+      "name": "textures/corrugated_sheet_7_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_2_baseColor.png",
+      "name": "textures/corrugated_sheet_2_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_2_metallicRoughness.png",
+      "name": "textures/corrugated_sheet_2_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/corrugated_sheet_2_normal.png",
+      "name": "textures/corrugated_sheet_2_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 191.5,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "897ea5603697cecd1c3517f7d04af21b71add372b9a4b67573865713d7669e9e",
+   "size": 25971056,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "ef5f5f8e04857efe6b9ac9b0c9199a8bf14e3df16882fbed82b278ba673b413c": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 15,
+   "uncompressed_bytes": 23501521,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-15.47.0",
+   "licence": {
+    "title": "Soviet Furniture Pack (LowPoly)",
+    "source": "https://sketchfab.com/3d-models/soviet-furniture-pack-lowpoly-6888ffe47ea4447ebffc6745a2a8296f",
+    "author": "damir CGI (https://sketchfab.com/damir_cgi)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 6625,
+    "verts": 9710,
+    "draws": 13,
+    "unique_tris": 6625,
+    "meshes": 13,
+    "primitives": 13,
+    "materials": 13,
+    "materials_used": 13,
+    "nodes": 23,
+    "mesh_nodes": 13,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     6.107,
+     2.001,
+     6.107
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 7,
+    "max_piece_tris": 2752,
+    "top_pieces": [
+     {
+      "name": "Cube.003_0",
+      "tris": 2752,
+      "draws": 2,
+      "size_m": [
+       0.868,
+       1.287,
+       0.903
+      ]
+     },
+     {
+      "name": "Cube.007_6",
+      "tris": 2451,
+      "draws": 2,
+      "size_m": [
+       0.823,
+       1.444,
+       1.7
+      ]
+     },
+     {
+      "name": "Cube_4",
+      "tris": 748,
+      "draws": 2,
+      "size_m": [
+       0.466,
+       0.777,
+       1.292
+      ]
+     },
+     {
+      "name": "Cube.005_5",
+      "tris": 332,
+      "draws": 1,
+      "size_m": [
+       1.609,
+       1.559,
+       0.598
+      ]
+     },
+     {
+      "name": "Cube.002_3",
+      "tris": 236,
+      "draws": 2,
+      "size_m": [
+       0.415,
+       0.611,
+       0.842
+      ]
+     },
+     {
+      "name": "Cube.001_2",
+      "tris": 94,
+      "draws": 3,
+      "size_m": [
+       0.443,
+       0.68,
+       0.797
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 11,
+    "images": [
+     {
+      "member": "textures/Material.007_baseColor.jpeg",
+      "name": "textures/Material.007_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.012_baseColor.jpeg",
+      "name": "textures/Material.012_baseColor.jpeg",
+      "w": 1024,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/DefaultMaterial.002_baseColor.png",
+      "name": "textures/DefaultMaterial.002_baseColor.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.015_baseColor.jpeg",
+      "name": "textures/Material.015_baseColor.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.014_baseColor.jpeg",
+      "name": "textures/Material.014_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.018_baseColor.jpeg",
+      "name": "textures/Material.018_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.017_baseColor.jpeg",
+      "name": "textures/Material.017_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.023_baseColor.jpeg",
+      "name": "textures/Material.023_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.016_baseColor.jpeg",
+      "name": "textures/Material.016_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material.022_baseColor.jpeg",
+      "name": "textures/Material.022_baseColor.jpeg",
+      "w": 512,
+      "h": 512,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_0.008_baseColor.png",
+      "name": "textures/Material_0.008_baseColor.png",
+      "w": 8192,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 8192,
+    "rgba_mb": 123.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "ef5f5f8e04857efe6b9ac9b0c9199a8bf14e3df16882fbed82b278ba673b413c",
+   "size": 23226350,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "f4cd617474134ca97f3db4b55750150f7baf3471a5b1a08d69a4dc0a1cfee148": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 8151067,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.63.0",
+   "licence": {
+    "title": "Old Fence - Low Poly",
+    "source": "https://sketchfab.com/3d-models/old-fence-low-poly-53880a84c7214c3486125b10803aa664",
+    "author": "Badders (https://sketchfab.com/Badders)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 156,
+    "verts": 216,
+    "draws": 1,
+    "unique_tris": 156,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.245,
+     0.243,
+     0.037
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Fence_01.fbx",
+     "RootNode",
+     "Fence2"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 156,
+    "top_pieces": [
+     {
+      "name": "Fence2_Fence_Mat_0",
+      "tris": 156,
+      "draws": 1,
+      "size_m": [
+       0.245,
+       0.243,
+       0.037
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Fence_Mat_baseColor.png",
+      "name": "textures/Fence_Mat_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Fence_Mat_metallicRoughness.png",
+      "name": "textures/Fence_Mat_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Fence_Mat_normal.png",
+      "name": "textures/Fence_Mat_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 63.8,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "f4cd617474134ca97f3db4b55750150f7baf3471a5b1a08d69a4dc0a1cfee148",
+   "size": 8142602,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "5675a6aba0b4ef7199e3c41ee63331f8c8b9e89dfd5c140f965abd1a976f809a": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 10,
+   "uncompressed_bytes": 29953834,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.67.0",
+   "licence": {
+    "title": "Woodfence",
+    "source": "https://sketchfab.com/3d-models/woodfence-35bccb49e5c748008749c6c4300959b0",
+    "author": "pasquill (https://sketchfab.com/pasquill)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 586,
+    "verts": 638,
+    "draws": 8,
+    "unique_tris": 586,
+    "meshes": 8,
+    "primitives": 8,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 19,
+    "mesh_nodes": 8,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     3469.917,
+     487.728,
+     2163.39
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "c80f3ed0d1144ffc9b9835780528ee4b.fbx",
+     "RootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 8,
+    "max_piece_tris": 250,
+    "top_pieces": [
+     {
+      "name": "gate",
+      "tris": 250,
+      "draws": 1,
+      "size_m": [
+       1014.309,
+       454.891,
+       523.316
+      ]
+     },
+     {
+      "name": "gatepost",
+      "tris": 132,
+      "draws": 1,
+      "size_m": [
+       1246.67,
+       479.884,
+       62.391
+      ]
+     },
+     {
+      "name": "fence1",
+      "tris": 40,
+      "draws": 1,
+      "size_m": [
+       52.639,
+       487.728,
+       731.078
+      ]
+     },
+     {
+      "name": "fence4",
+      "tris": 36,
+      "draws": 1,
+      "size_m": [
+       83.672,
+       487.728,
+       725.253
+      ]
+     },
+     {
+      "name": "fence5",
+      "tris": 36,
+      "draws": 1,
+      "size_m": [
+       725.253,
+       487.728,
+       52.639
+      ]
+     },
+     {
+      "name": "fence6",
+      "tris": 36,
+      "draws": 1,
+      "size_m": [
+       725.253,
+       487.728,
+       52.639
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/Material_baseColor.png",
+      "name": "textures/Material_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_metallicRoughness.png",
+      "name": "textures/Material_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_normal.png",
+      "name": "textures/Material_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material1_baseColor.png",
+      "name": "textures/Material1_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material1_metallicRoughness.png",
+      "name": "textures/Material1_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material1_normal.png",
+      "name": "textures/Material1_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 127.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "5675a6aba0b4ef7199e3c41ee63331f8c8b9e89dfd5c140f965abd1a976f809a",
+   "size": 29897278,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "699bb383ef5a1e3eeb692f0b68f791cb4892b29ffbaeaada655bea46cbad92ba": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 8,
+   "uncompressed_bytes": 15153927,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.67.0",
+   "licence": {
+    "title": "Wooden double hung window",
+    "source": "https://sketchfab.com/3d-models/wooden-double-hung-window-572f866f92664f6cb9ba8ebffa4ca803",
+    "author": "Marsy (https://sketchfab.com/Olexandr.Dotsenko)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 1002,
+    "verts": 1732,
+    "draws": 2,
+    "unique_tris": 1002,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 4,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     6.13,
+     6.933,
+     1.268
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Window_LP_Final.obj.cleaner.materialmerger.gles"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 970,
+    "top_pieces": [
+     {
+      "name": "Object_2",
+      "tris": 970,
+      "draws": 1,
+      "size_m": [
+       6.13,
+       6.933,
+       1.268
+      ]
+     },
+     {
+      "name": "Object_3",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       4.491,
+       4.01,
+       0.21
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_transmission"
+    ]
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Window_LP_01initialShadingGroup_baseColor.jpeg",
+      "name": "textures/Window_LP_01initialShadingGroup_baseColor.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Window_LP_01initialShadingGroup_metallicRoughness.png",
+      "name": "textures/Window_LP_01initialShadingGroup_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Window_LP_01initialShadingGroup_normal.jpeg",
+      "name": "textures/Window_LP_01initialShadingGroup_normal.jpeg",
+      "w": 2048,
+      "h": 2048,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/aiStandardSurface8SG_metallicRoughness.png",
+      "name": "textures/aiStandardSurface8SG_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 85.1,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "699bb383ef5a1e3eeb692f0b68f791cb4892b29ffbaeaada655bea46cbad92ba",
+   "size": 14944487,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "9a74f2d731980e045f8277285b9af890750ea1aa6e134c15c1a9abe3b50dabcc": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 9202661,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-16.56.0",
+   "licence": {
+    "title": "Low Poly Metal Shelf - Game Ready",
+    "source": "https://sketchfab.com/3d-models/low-poly-metal-shelf-game-ready-3d5b26f0f6b8498c92ebde021b0c117e",
+    "author": "Rashad Ibrahimli (https://sketchfab.com/rashad-ibrahimli)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 174,
+    "verts": 308,
+    "draws": 1,
+    "unique_tris": 174,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     5.465,
+     20.678,
+     20.348
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode",
+     "Cube_0"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 174,
+    "top_pieces": [
+     {
+      "name": "Object_4",
+      "tris": 174,
+      "draws": 1,
+      "size_m": [
+       5.465,
+       20.678,
+       20.348
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Material_baseColor.png",
+      "name": "textures/Material_baseColor.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_metallicRoughness.png",
+      "name": "textures/Material_metallicRoughness.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_normal.png",
+      "name": "textures/Material_normal.png",
+      "w": 2048,
+      "h": 2048,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 2048,
+    "rgba_mb": 63.8,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "9a74f2d731980e045f8277285b9af890750ea1aa6e134c15c1a9abe3b50dabcc",
+   "size": 9178742,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "50a022d81209cf27d0bdfa31eb841e520e64df5d641a33b0ccb0071de89e6eff": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 15,
+   "uncompressed_bytes": 1085022,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-16.65.0",
+   "licence": {
+    "title": "Post-soviet furniture set with dithering",
+    "source": "https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7",
+    "author": "mariakrasinska (https://sketchfab.com/mariakrasinska)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 9052,
+    "verts": 10462,
+    "draws": 53,
+    "unique_tris": 9052,
+    "meshes": 53,
+    "primitives": 53,
+    "materials": 12,
+    "materials_used": 12,
+    "nodes": 103,
+    "mesh_nodes": 53,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     18.049,
+     5.043,
+     4.389
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "64a014b858154598848d640b94dede1a.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 47,
+    "max_piece_tris": 1442,
+    "top_pieces": [
+     {
+      "name": "sink",
+      "tris": 1442,
+      "draws": 1,
+      "size_m": [
+       1.036,
+       1.15,
+       0.947
+      ]
+     },
+     {
+      "name": "radio",
+      "tris": 360,
+      "draws": 1,
+      "size_m": [
+       0.463,
+       0.295,
+       0.118
+      ]
+     },
+     {
+      "name": "fridge boxes",
+      "tris": 356,
+      "draws": 1,
+      "size_m": [
+       0.512,
+       0.4,
+       0.702
+      ]
+     },
+     {
+      "name": "fridge boxes.001",
+      "tris": 356,
+      "draws": 1,
+      "size_m": [
+       0.512,
+       0.4,
+       0.702
+      ]
+     },
+     {
+      "name": "toilet",
+      "tris": 350,
+      "draws": 1,
+      "size_m": [
+       0.794,
+       1.498,
+       1.114
+      ]
+     },
+     {
+      "name": "cup",
+      "tris": 328,
+      "draws": 1,
+      "size_m": [
+       0.178,
+       0.168,
+       0.161
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness",
+     "KHR_texture_transform"
+    ]
+   },
+   "textures": {
+    "count": 11,
+    "images": [
+     {
+      "member": "textures/doorshelfwindowotherstuff_diffuse.png",
+      "name": "textures/doorshelfwindowotherstuff_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/jars_diffuse.png",
+      "name": "textures/jars_diffuse.png",
+      "w": 256,
+      "h": 256,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/sofasideboardtable_diffuse.png",
+      "name": "textures/sofasideboardtable_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/material_diffuse.png",
+      "name": "textures/material_diffuse.png",
+      "w": 128,
+      "h": 128,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/freezertoiletsink_diffuse.png",
+      "name": "textures/freezertoiletsink_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/kittle_diffuse.png",
+      "name": "textures/kittle_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/oven_diffuse.png",
+      "name": "textures/oven_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/radio_diffuse.png",
+      "name": "textures/radio_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/floor_diffuse.png",
+      "name": "textures/floor_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/walls_diffuse.png",
+      "name": "textures/walls_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/material_11_diffuse.png",
+      "name": "textures/material_11_diffuse.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 512,
+    "rgba_mb": 12.4,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "50a022d81209cf27d0bdfa31eb841e520e64df5d641a33b0ccb0071de89e6eff",
+   "size": 701408,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "fb026f19e0d9fa8151a77db528ea61cc9691dd3aa2e919f1bbef885a8f73b167": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 3,
+   "uncompressed_bytes": 53483,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.68.0",
+   "licence": {
+    "title": "Fence Broken [Low-Poly]",
+    "source": "https://sketchfab.com/3d-models/fence-broken-low-poly-0a1335a9e9fe400bbcc1c7e4fb2a1ce6",
+    "author": "HanSoloSnipe (https://sketchfab.com/HanSoloSnipe)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 540,
+    "verts": 1324,
+    "draws": 1,
+    "unique_tris": 540,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     299.737,
+     183.818,
+     14.378
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "cd710668a5f147e78b8910d205968f8e.fbx",
+     "RootNode",
+     "Fence"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 540,
+    "top_pieces": [
+     {
+      "name": "Fence_1_0",
+      "tris": 540,
+      "draws": 1,
+      "size_m": [
+       299.737,
+       183.818,
+       14.378
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 0,
+    "images": [],
+    "max_px": 0,
+    "rgba_mb": 0,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "fb026f19e0d9fa8151a77db528ea61cc9691dd3aa2e919f1bbef885a8f73b167",
+   "size": 17199,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "93564ba0a987b1f6fdd2042d4fcf2c401d94b18171720b9ab07e6ee13e75e1cf": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 40052514,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-16.16.0",
+   "licence": {
+    "title": "Modular Stone Wall",
+    "source": "https://sketchfab.com/3d-models/modular-stone-wall-3a9c99f799bb49dc826b1c5fd5d73a05",
+    "author": "Teradox (https://sketchfab.com/teradox)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 32,
+    "verts": 42,
+    "draws": 1,
+    "unique_tris": 32,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     9.641,
+     9.641,
+     1.321
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode",
+     "Wall_LP_0"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 32,
+    "top_pieces": [
+     {
+      "name": "Object_4",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       9.641,
+       9.641,
+       1.321
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/Wall_baseColor.png",
+      "name": "textures/Wall_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Wall_metallicRoughness.png",
+      "name": "textures/Wall_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Wall_normal.png",
+      "name": "textures/Wall_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 255.4,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "93564ba0a987b1f6fdd2042d4fcf2c401d94b18171720b9ab07e6ee13e75e1cf",
+   "size": 39832841,
+   "parsed_at": "2026-11-29T01:17:12-03:00"
+  },
+  "f571836957a50c896ce9f079846e760cc0bf96d0bb3c3809075edf2305b84e39": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 10,
+   "uncompressed_bytes": 87541055,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.66.0",
+   "licence": {
+    "title": "Old Metal Fence [4K PBR&Low-Poly]",
+    "source": "https://sketchfab.com/3d-models/old-metal-fence-4k-pbrlow-poly-d195240ca8b14809b0e0f67ca79f01a1",
+    "author": "MrUnity (https://sketchfab.com/MrUnityCreations)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 1436,
+    "verts": 1444,
+    "draws": 2,
+    "unique_tris": 1436,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.642,
+     1.339,
+     0.159
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "48b42f209c214cb9a321084d19e763ca.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.00276,
+    "pieces_count": 2,
+    "max_piece_tris": 1036,
+    "top_pieces": [
+     {
+      "name": "Construction",
+      "tris": 1036,
+      "draws": 1,
+      "size_m": [
+       1.642,
+       1.339,
+       0.125
+      ]
+     },
+     {
+      "name": "Metal_sheet",
+      "tris": 400,
+      "draws": 1,
+      "size_m": [
+       1.306,
+       1.294,
+       0.092
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/Metal_sheet_mat_baseColor.png",
+      "name": "textures/Metal_sheet_mat_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Metal_sheet_mat_metallicRoughness.png",
+      "name": "textures/Metal_sheet_mat_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Metal_sheet_mat_normal.jpeg",
+      "name": "textures/Metal_sheet_mat_normal.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Fence_construction_mat_baseColor.jpeg",
+      "name": "textures/Fence_construction_mat_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Fence_construction_mat_metallicRoughness.png",
+      "name": "textures/Fence_construction_mat_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Fence_construction_mat_normal.png",
+      "name": "textures/Fence_construction_mat_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 510.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "f571836957a50c896ce9f079846e760cc0bf96d0bb3c3809075edf2305b84e39",
+   "size": 87290776,
+   "parsed_at": "2026-11-29T01:17:13-03:00"
+  },
+  "1311a97b0651e505ce7b094f51e7d87de000db23ced6534ec285407fb8c2cf58": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 10,
+   "uncompressed_bytes": 73466230,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-16.33.0",
+   "licence": {
+    "title": "Old wooden table and chair",
+    "source": "https://sketchfab.com/3d-models/old-wooden-table-and-chair-da18a40480ec42d6920a2a828d10018c",
+    "author": "MaX3Dd (https://sketchfab.com/MaX3Dd)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 4152,
+    "verts": 3502,
+    "draws": 3,
+    "unique_tris": 4152,
+    "meshes": 3,
+    "primitives": 3,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 12,
+    "mesh_nodes": 3,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     1.202,
+     0.777,
+     1.646
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Old_wooden_table_and_chair.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 3,
+    "max_piece_tris": 1438,
+    "top_pieces": [
+     {
+      "name": "chair",
+      "tris": 1438,
+      "draws": 1,
+      "size_m": [
+       0.347,
+       0.777,
+       0.398
+      ]
+     },
+     {
+      "name": "chair001",
+      "tris": 1438,
+      "draws": 1,
+      "size_m": [
+       0.439,
+       0.777,
+       0.475
+      ]
+     },
+     {
+      "name": "old_table",
+      "tris": 1276,
+      "draws": 1,
+      "size_m": [
+       1.202,
+       0.543,
+       0.707
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/old_table_baseColor.png",
+      "name": "textures/old_table_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/old_table_metallicRoughness.png",
+      "name": "textures/old_table_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/old_table_normal.png",
+      "name": "textures/old_table_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chair_baseColor.png",
+      "name": "textures/chair_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chair_metallicRoughness.png",
+      "name": "textures/chair_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chair_normal.png",
+      "name": "textures/chair_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 510.7,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "1311a97b0651e505ce7b094f51e7d87de000db23ced6534ec285407fb8c2cf58",
+   "size": 73258734,
+   "parsed_at": "2026-11-29T01:17:13-03:00"
+  },
+  "fa51b381105a136a650bf640d21f08ac6923ccf0987abc1fe1318d23a1498055": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 10,
+   "uncompressed_bytes": 6761817,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-16.93.0",
+   "licence": {
+    "title": "Food Truck Textured",
+    "source": "https://sketchfab.com/3d-models/food-truck-textured-3fc12b9392af4cffb9faf2546b73c369",
+    "author": "Arrangemonk (https://sketchfab.com/Arrangemonk9000)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 2814,
+    "verts": 4506,
+    "draws": 14,
+    "unique_tris": 2814,
+    "meshes": 14,
+    "primitives": 14,
+    "materials": 5,
+    "materials_used": 5,
+    "nodes": 29,
+    "mesh_nodes": 14,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     3.078,
+     2.803,
+     5.48
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 12,
+    "max_piece_tris": 829,
+    "top_pieces": [
+     {
+      "name": "INTERIEUR_6",
+      "tris": 829,
+      "draws": 2,
+      "size_m": [
+       2.219,
+       2.292,
+       3.652
+      ]
+     },
+     {
+      "name": "COCKPIT_2",
+      "tris": 725,
+      "draws": 2,
+      "size_m": [
+       1.893,
+       1.865,
+       1.211
+      ]
+     },
+     {
+      "name": "foodtruck exterieur_0",
+      "tris": 340,
+      "draws": 1,
+      "size_m": [
+       2.285,
+       2.323,
+       5.48
+      ]
+     },
+     {
+      "name": "assets_5",
+      "tris": 186,
+      "draws": 1,
+      "size_m": [
+       2.846,
+       1.607,
+       2.145
+      ]
+     },
+     {
+      "name": "tires.001_8",
+      "tris": 140,
+      "draws": 1,
+      "size_m": [
+       0.494,
+       0.655,
+       0.655
+      ]
+     },
+     {
+      "name": "tires.002_9",
+      "tris": 140,
+      "draws": 1,
+      "size_m": [
+       0.262,
+       0.655,
+       0.655
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness",
+     "KHR_materials_emissive_strength"
+    ]
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/Material.001_diffuse.png",
+      "name": "textures/Material.001_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.001_specularGlossiness.png",
+      "name": "textures/Material.001_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.004_diffuse.png",
+      "name": "textures/Material.004_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.002_diffuse.png",
+      "name": "textures/Material.002_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.002_emissive.png",
+      "name": "textures/Material.002_emissive.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.005_emissive.png",
+      "name": "textures/Material.005_emissive.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 31.9,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "fa51b381105a136a650bf640d21f08ac6923ccf0987abc1fe1318d23a1498055",
+   "size": 6551018,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "d300f0411562771a932f922e92f1491f97d5512f035ac56028c32a5fa6e48139": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 5,
+   "uncompressed_bytes": 7363866,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-15.62.0",
+   "licence": {
+    "title": "Shack style Restaurant, Shop or Booth",
+    "source": "https://sketchfab.com/3d-models/shack-style-restaurant-shop-or-booth-53655d3373494537b518c1eb884176a7",
+    "author": "JeffK (https://sketchfab.com/jeffkolada)",
+    "licence": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 166,
+    "verts": 257,
+    "draws": 1,
+    "unique_tris": 166,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     10.599,
+     9.281,
+     14.4
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode",
+     "Shack-1.001_Baked_0"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 166,
+    "top_pieces": [
+     {
+      "name": "Object_4",
+      "tris": 166,
+      "draws": 1,
+      "size_m": [
+       10.599,
+       9.281,
+       14.4
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 1,
+    "images": [
+     {
+      "member": "textures/Shack-1.001_Baked_baseColor.jpeg",
+      "name": "textures/Shack-1.001_Baked_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 85.1,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "d300f0411562771a932f922e92f1491f97d5512f035ac56028c32a5fa6e48139",
+   "size": 7293202,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "0b3a3cff859ef718ef32e741b9abbd6985c32474194d0fd59d5b7b9493db2b53": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 6,
+   "uncompressed_bytes": 4129740,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-15.49.0",
+   "licence": {
+    "title": "Wood and Concrete Booth Stall Kiosk baked shadow",
+    "source": "https://sketchfab.com/3d-models/wood-and-concrete-booth-stall-kiosk-baked-shadow-13bdd917f7f34901a3d5aca0b2ead8c3",
+    "author": "JeffK (https://sketchfab.com/jeffkolada)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 147,
+    "verts": 233,
+    "draws": 2,
+    "unique_tris": 147,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     29.737,
+     8.692,
+     29.737
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 145,
+    "top_pieces": [
+     {
+      "name": "shack-2-with-stairs-wood-light_1",
+      "tris": 145,
+      "draws": 1,
+      "size_m": [
+       16.997,
+       8.674,
+       18.498
+      ]
+     },
+     {
+      "name": "shack-2-with-stairs_shadow_0",
+      "tris": 2,
+      "draws": 1,
+      "size_m": [
+       29.737,
+       0.0,
+       29.737
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_unlit"
+    ]
+   },
+   "textures": {
+    "count": 2,
+    "images": [
+     {
+      "member": "textures/shack2-shadow_Baked.003_baseColor.png",
+      "name": "textures/shack2-shadow_Baked.003_baseColor.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/shack-2-with-stairs-wood_Baked_baseColor.jpeg",
+      "name": "textures/shack-2-with-stairs-wood_Baked_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 90.4,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "0b3a3cff859ef718ef32e741b9abbd6985c32474194d0fd59d5b7b9493db2b53",
+   "size": 4030917,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "6fbab6c2a8c61fedefe91e85a353511de5bf0beb75c73e2a95fcb6e08bff53d6": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 8,
+   "uncompressed_bytes": 50695198,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-13.74.0",
+   "licence": {
+    "title": "Barrier",
+    "source": "https://sketchfab.com/3d-models/barrier-44ca683ca25d46bb8a17584d1528101a",
+    "author": "Maxim Mavrichev (https://sketchfab.com/mvrc.art)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 2000,
+    "verts": 2106,
+    "draws": 4,
+    "unique_tris": 2000,
+    "meshes": 4,
+    "primitives": 4,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 11,
+    "mesh_nodes": 4,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     2.911,
+     0.861,
+     0.537
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "5fe29eb104c246c29ed528bce620fe61.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 4,
+    "max_piece_tris": 864,
+    "top_pieces": [
+     {
+      "name": "barrier_LP.001_Plane.007",
+      "tris": 864,
+      "draws": 1,
+      "size_m": [
+       1.544,
+       0.814,
+       0.537
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.002",
+      "tris": 864,
+      "draws": 1,
+      "size_m": [
+       1.544,
+       0.814,
+       0.537
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.001",
+      "tris": 136,
+      "draws": 1,
+      "size_m": [
+       0.135,
+       0.822,
+       0.135
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.003",
+      "tris": 136,
+      "draws": 1,
+      "size_m": [
+       0.135,
+       0.822,
+       0.135
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Barrier_red_baseColor.png",
+      "name": "textures/Barrier_red_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_red_metallicRoughness.png",
+      "name": "textures/Barrier_red_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_red_normal.png",
+      "name": "textures/Barrier_red_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_white_baseColor.png",
+      "name": "textures/Barrier_white_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 340.5,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "6fbab6c2a8c61fedefe91e85a353511de5bf0beb75c73e2a95fcb6e08bff53d6",
+   "size": 50557264,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "c0298258f24e2a7e33eb1af8066fa81737e90faa9f57619437327169043aee98": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 23443839,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-15.76.0",
+   "licence": {
+    "title": "Street Shop",
+    "source": "https://sketchfab.com/3d-models/street-shop-4896f731506e402c81408c4658f30e06",
+    "author": "Mr A McBride (https://sketchfab.com/lobsterfuric)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 6516,
+    "verts": 6275,
+    "draws": 4,
+    "unique_tris": 6516,
+    "meshes": 4,
+    "primitives": 4,
+    "materials": 4,
+    "materials_used": 4,
+    "nodes": 8,
+    "mesh_nodes": 4,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.031,
+     0.053,
+     0.03
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "9827b47bf5ee40f881bf029014654dce.fbx",
+     "RootNode",
+     "pCylinder9"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 4,
+    "max_piece_tris": 4888,
+    "top_pieces": [
+     {
+      "name": "pCylinder9_wheels_0",
+      "tris": 4888,
+      "draws": 1,
+      "size_m": [
+       0.031,
+       0.053,
+       0.022
+      ]
+     },
+     {
+      "name": "pCylinder9_wood_0",
+      "tris": 1564,
+      "draws": 1,
+      "size_m": [
+       0.031,
+       0.05,
+       0.03
+      ]
+     },
+     {
+      "name": "pCylinder9_white_0",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       0.027,
+       0.015,
+       0.03
+      ]
+     },
+     {
+      "name": "pCylinder9_red_0",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       0.027,
+       0.015,
+       0.03
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/wheels_baseColor.jpeg",
+      "name": "textures/wheels_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/wood_baseColor.jpeg",
+      "name": "textures/wood_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/white_metallicRoughness.png",
+      "name": "textures/white_metallicRoughness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 175.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "c0298258f24e2a7e33eb1af8066fa81737e90faa9f57619437327169043aee98",
+   "size": 23232883,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "8123b0f9e9d0b7a8bdeee4e46a2054764c9c289b0c3fcc7ae62b577bff60b2fa": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 1115837,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-14.64.0",
+   "licence": {
+    "title": "Yellow Jersey Barrier with Fence",
+    "source": "https://sketchfab.com/3d-models/yellow-jersey-barrier-with-fence-34bc86a456034037ac6415208c7b8fb0",
+    "author": "JeffK (https://sketchfab.com/jeffkolada)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 248,
+    "verts": 425,
+    "draws": 2,
+    "unique_tris": 248,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     7.314,
+     3.846,
+     0.98
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 144,
+    "top_pieces": [
+     {
+      "name": "jersey-barrier-orange.001_1",
+      "tris": 144,
+      "draws": 1,
+      "size_m": [
+       7.314,
+       1.249,
+       0.98
+      ]
+     },
+     {
+      "name": "jersey-barrier-fence_0",
+      "tris": 104,
+      "draws": 1,
+      "size_m": [
+       7.211,
+       2.646,
+       0.098
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/chain-link_baseColor.png",
+      "name": "textures/chain-link_baseColor.png",
+      "w": 1024,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chain-link_specularf0.png",
+      "name": "textures/chain-link_specularf0.png",
+      "w": 1024,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/jersey-barrier-orange_Baked_baseColor.jpeg",
+      "name": "textures/jersey-barrier-orange_Baked_baseColor.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 10.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "8123b0f9e9d0b7a8bdeee4e46a2054764c9c289b0c3fcc7ae62b577bff60b2fa",
+   "size": 1039710,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "6d79c958e458b35299b89a8f2280fc32a6d0ef41d53be142227bdfd032c3a9f0": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 8,
+   "uncompressed_bytes": 2471854,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.66.0",
+   "licence": {
+    "title": "T - Bollard",
+    "source": "https://sketchfab.com/3d-models/t-bollard-e7e5f9b0c9c046869e81dd2fecd9dbc1",
+    "author": "Sebastian Webster (https://sketchfab.com/Sebastian.Hamish.Webster)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 412,
+    "verts": 350,
+    "draws": 1,
+    "unique_tris": 412,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     50.0,
+     153.228,
+     50.0
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Bollard.fbx",
+     "RootNode",
+     "Bollard_LOD0"
+    ],
+    "root_scale": 100.0,
+    "pieces_count": 1,
+    "max_piece_tris": 412,
+    "top_pieces": [
+     {
+      "name": "Bollard_LOD0_Material_0",
+      "tris": 412,
+      "draws": 1,
+      "size_m": [
+       50.0,
+       153.228,
+       50.0
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness"
+    ]
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Material_diffuse.jpeg",
+      "name": "textures/Material_diffuse.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_specularGlossiness.png",
+      "name": "textures/Material_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_emissive.jpeg",
+      "name": "textures/Material_emissive.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_normal.png",
+      "name": "textures/Material_normal.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 21.3,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "6d79c958e458b35299b89a8f2280fc32a6d0ef41d53be142227bdfd032c3a9f0",
+   "size": 2431656,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
   }
  }
 }

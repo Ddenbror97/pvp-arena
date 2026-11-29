@@ -82,6 +82,7 @@ const FILES: Record<
   | "rappelZips"
   | "door"
   | "glass"
+  | "fence"
   | "pickup"
   | "pk-rattle"
   | "pk-shake"
@@ -147,6 +148,8 @@ const FILES: Record<
   door: "br-door-v1.wav",
   // A pane shot out (Skyline Residences' windows, panes.ts): the owner's recording.
   glass: "br-glass-v2.wav",
+  // A rail fence section broken (fences.ts): synthesised, scripts/fps/build-br-fence-audio.mjs.
+  fence: "br-fence-break-v1.wav",
   pickup: "br-pickup-v1.wav",
   // The Painkillers' capsules in their bottle: the owner's recording (2026-11-29, "Pills shake
   // in a bottle sound effect.mp3", ATTRIBUTION.md), cut to the shakes that tip them out and to
@@ -924,6 +927,10 @@ export function createBrAudio(base: string) {
     /** A window pane breaking, in 3D at the pane (heard across the block). */
     glass(at: [number, number, number]) {
       play("glass", at, 80, 0.8);
+    },
+    /** A rail fence section breaking, in 3D at the section (heard across the field). */
+    fence(at: [number, number, number]) {
+      play("fence", at, 70, 0.75);
     },
     denied() {
       beep(220, 120, 0.1, "square");

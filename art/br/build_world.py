@@ -115,7 +115,7 @@ POIS = [
     # the flat ground south of the core (TOWNS "southgate", its streets on Downtown's lines); East
     # Yards, the light industry on the east road (TOWNS "east-yards"); Riverside Park between the
     # core and the river (layout.ts riversidePark, on the terrain). See METRO below.
-    dict(id="southgate", name="Southgate", px=(760.5, 715.3), radius=40, pad=560, kind="town"),
+    dict(id="southgate", name="La Shopping", px=(760.5, 715.3), radius=40, pad=560, kind="town"),
     dict(id="east-yards", name="East Yards", px=(818.7, 654.7), radius=25, pad=300, kind="industrial"),
     dict(id="riverside-park", name="Riverside Park", px=(750.5, 596.3), radius=20, pad=0, kind="park"),
     # The Arena District (D8, owner 2026-11-14: "re build it to a big arena with floors/levels

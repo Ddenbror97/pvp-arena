@@ -93,6 +93,13 @@ const farDensity = (m) =>
  */
 const FAR_SKIP = /crane|pylon|mast$|radio-tower|windmill|fire-lookout|pitch-lines|boulder|crag/;
 /**
+ * Far-atlas texel density for models too big for the usual (px/m). La Shopping's mall
+ * (2026-11-29): 116 × 75 × 14 m, its far LOD first seen 800 m off (a pixel ≈ 1.1 m there, so
+ * 1.4 px/m is half again what a pixel needs); at the town kit's 2.4 its five views were
+ * 0.12 M texels, past the atlas's 40 MB.
+ */
+const FAR_DENSITY_OF = { "la-shopping-mall": 1.4 };
+/**
  * LOD1 distances by class (props-renderer.ts RINGS[class][0]): texel density follows the
  * distance the LOD first shows at (1 px ≈ distance / 700 m at 1080p), with headroom.
  */
@@ -245,8 +252,11 @@ for (const [id, m] of chosen) {
   // The silhouette may poke a little outside the near model: bounds of both.
   const b = bounds([...lod0.prims, ...lod1.prims]);
   loaded.set(id, { lod1, b });
+  // (The town kit's houses, build_towns.mjs, keep --density when laid out again: 78 of them
+  // since the 2026-11-29 infill, the atlas under its 40 MB.)
+  const capped = !m.lods.at(-1).farFacade || m.source === "art/blender/br/build_towns.mjs";
   const d = FAR
-    ? Math.min(m.lods.at(-1).farFacade ? Infinity : DENSITY, farDensity(m))
+    ? Math.min(capped ? DENSITY : Infinity, farDensity(m), FAR_DENSITY_OF[id] ?? Infinity)
     : density(m.ring ?? m.class);
   const size = [0, 1, 2].map((a) => Math.max(0.05, b.max[a] - b.min[a]));
   const longest = Math.max(...size);
@@ -261,23 +271,51 @@ for (const [id, m] of chosen) {
     rects.push({ id, vi, w, h });
   });
 }
-// Shelf packing, tallest first.
+// Skyline packing, tallest first (2026-11-29: the shelves left a tenth of the far atlas empty,
+// and the fifty infill buildings' views took it past its 40 MB): each view at the lowest place
+// along the skyline it fits, the leftmost of those.
 rects.sort((a, b) => b.h - a.h || b.w - a.w);
-let x = 0,
-  y = 0,
-  shelf = 0;
+/** The skyline: segments [x, width, top], left to right, covering the atlas width. */
+let sky = [[0, ATLAS_W, 0]];
 for (const r of rects) {
-  if (x + r.w > ATLAS_W) {
-    x = 0;
-    y += shelf;
-    shelf = 0;
+  let best = null;
+  for (let i = 0; i < sky.length; i++) {
+    const x0 = sky[i][0];
+    if (x0 + r.w > ATLAS_W) break;
+    // The top under the view's width, from segment i on.
+    let top = 0,
+      reach = 0;
+    for (let j = i; j < sky.length && reach < r.w; j++) {
+      top = Math.max(top, sky[j][2]);
+      reach = sky[j][0] + sky[j][1] - x0;
+    }
+    if (!best || top < best.top) best = { x: x0, top };
   }
-  r.x = x;
-  r.y = y;
-  x += r.w;
-  shelf = Math.max(shelf, r.h);
+  r.x = best.x;
+  r.y = best.top;
+  // The skyline under the view raised to its top.
+  const x1 = r.x + r.w,
+    next = [];
+  for (const seg of sky) {
+    const [sx, sw, st] = seg,
+      sx1 = sx + sw;
+    if (sx1 <= r.x || sx >= x1) next.push(seg);
+    else {
+      if (sx < r.x) next.push([sx, r.x - sx, st]);
+      if (sx1 > x1) next.push([x1, sx1 - x1, st]);
+    }
+  }
+  next.push([r.x, r.w, r.y + r.h]);
+  next.sort((a, b) => a[0] - b[0]);
+  // Neighbours at one height joined.
+  sky = [];
+  for (const seg of next) {
+    const last = sky.at(-1);
+    if (last && last[2] === seg[2] && last[0] + last[1] === seg[0]) last[1] += seg[1];
+    else sky.push([...seg]);
+  }
 }
-const used = y + shelf;
+const used = Math.max(...rects.map((r) => r.y + r.h));
 // WebGL2 needs no power of two: the height actually used, to a multiple of 16.
 const ATLAS_H = Math.ceil(used / 16) * 16;
 for (const r of rects) layout.models[r.id].rects[r.vi] = [r.x, r.y, r.w, r.h];

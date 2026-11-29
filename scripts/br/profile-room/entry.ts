@@ -30,7 +30,7 @@ const buffer = (path: string) => {
 const pct = (a: number[], p: number) => a[Math.min(a.length - 1, Math.floor(a.length * p))]!;
 
 export async function profile(minutes: number, seed = 11, viewers = 100) {
-  const meta = JSON.parse(readFileSync("public/fps/br/world.v5.json", "utf8")) as WorldMeta;
+  const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
   const collision = JSON.parse(
     readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"),
   ) as CollisionData;

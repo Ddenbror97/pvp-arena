@@ -601,6 +601,18 @@ for (const item of work) {
     // texture's paintwork (its saturated pixels) in this colour, shading kept: colour variants
     // of one car (owner, 2026-11-23: "we have to few diffrenceies on the cars").
     if (item.paint) await paint(doc, new RegExp(item.paintMaterial ?? "."), item.paint);
+    // `gain`: the base colour textures brightened (× gain): a metal download whose look came
+    // from its metalness (dropped here: no reflections in the rooms) left a near-black grey.
+    if (item.gain) {
+      const done = new Set();
+      for (const m of doc.getRoot().listMaterials()) {
+        const tex = m.getBaseColorTexture();
+        if (!tex || done.has(tex)) continue;
+        done.add(tex);
+        const png = await sharp(Buffer.from(tex.getImage())).linear(item.gain, 0).png().toBuffer();
+        tex.setImage(new Uint8Array(png)).setMimeType("image/png");
+      }
+    }
     if (item.colour)
       for (const m of doc.getRoot().listMaterials())
         if (!m.getBaseColorTexture() || item.recolour) {

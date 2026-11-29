@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "towns-v4",
+  revision: "more-v2",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -40,7 +40,8 @@ export const WORLD_ASSETS = {
   // ends 50 m out on the flight line instead of crossing the runway to the coast road; the
   // ground surface re-baked from it (surface-v5).
   landcover: "/fps/br/landcover.v5.lc",
-  meta: "/fps/br/world.v5.json",
+  // world.v6 (2026-11-29): world.v5 with Southgate named La Shopping (its mall, layout.ts).
+  meta: "/fps/br/world.v6.json",
   // sites-v1 (the facades-v1 manifest, its mid-distance LODs of 54 models on the facade atlas,
   // with the 2026-11-11 location models added by add_models.mjs; "sites" because a
   // locations-v1 revision already existed) with the works halls' fit-outs measured again and
@@ -277,8 +278,59 @@ export const WORLD_ASSETS = {
   // bands, not per window).
   // towns-v4 (2026-11-27): gaps-v1 and towns-v3 together (no building changed by both; the
   // manifests merged model by model).
-  models: "/fps/br/models/models.towns-v4.json",
-  collision: "/fps/br/models/collision.towns-v4.json",
+  // polish-v1 (2026-11-29, world polish; owner: "repetitive walls, fences and neighbourhood
+  // boundaries", the old white fence "players can walk over it like its nothing", "empty and
+  // unrealistic interiors"): towns-v4 (add_models.mjs) without the yard fence and pickets, with
+  // eleven lot boundaries that all collide, none over 1.05 m (jumped): plank fences whole and
+  // broken, stone, rendered and concrete garden walls, a broken wall; rails, iron bars and broken
+  // pickets as see-through collision (bodies only: shots and sight pass, static-world.ts);
+  // fourteen pieces of room furniture (furnish.ts); and the owner's Riverwood finds and the five
+  // towns' sweep fixed: the barn's shop floor carried to its walls, its stair and landing walked
+  // and its loft door opened (fix_barn.mjs); the church's, fire station's, mobile home's and wood
+  // house's floors carried to theirs (floor_gaps.mjs); four of the rebuilt houses built again
+  // with the town kit's roof and window fix (the lookout house, the Victorian, the saltbox and
+  // the cottage with its tower).
+  // infill-v1/v2 (2026-11-29, from polish-v1; owner: "build around 50 new houses to the
+  // nighberhoods they have alot of open/deadspace … do not build similar buildings that we have.
+  // new design, new looks. can be apartments/houses multible floors and rooftops", "diffrent
+  // color/interiors on those new 50 buildings"): thirty new designs from the town kit
+  // (art/blender/br/towns/designs_infill.py: two to five storeys, a stair to every floor and a
+  // roof top on each), fifty of them in the five towns' empty lots (layout.ts infill: Northstar
+  // 7, Millhaven 14, Crossroads 7, Riverwood 10, Northfield 12), their rooms in four finishes no
+  // older house has (interior-style.ts loft, modern, heritage, rustic). infill-v1: the models
+  // (add_models.mjs), their coplanar faces lifted (zfix-v24), their windows breakable panes
+  // (glass_panes.mjs) and their bullet fill (fill_collision.mjs); infill-v2: the far atlas laid
+  // out again with them on it (build_facades.mjs --far, far-facades-v4: 274 buildings on 4096 ×
+  // 1904 by a skyline packer, the town kit's houses at 2.75 px/m).
+  // lashop-v1/v2 (2026-11-29, from infill-v2; owner: "remove big white emty building and the
+  // sketch 3D houses and build a big shopping center instead with multible floors and roof-top,
+  // garage and some other buildings outside and rename south-gate to La shopping"): Southgate
+  // rebuilt as La Shopping (layout.ts southgate): the mall (art/blender/br/towns/mall.py: 116 ×
+  // 70 m, three floors and a roof deck round a mall street under a glass lantern, 52 shops and
+  // two department stores), its garage (three decks, ramps a car drives), eight city buildings
+  // round them (designs_lashopping.py) in place of the sketch houses, strip malls and the school,
+  // and the owner's downloads on the plaza (a food truck, a market cart, a billboard, bollards,
+  // concrete blocks, jersey barriers, crowd barriers). lashop-v1: the models (add_models.mjs),
+  // their coplanar faces lifted (zfix-v26), their glass breakable panes (glass_panes.mjs) and
+  // their bullet fill (fill_collision.mjs); lashop-v2: the far atlas laid out again with them on
+  // it (build_facades.mjs --far, far-facades-v5: 285 buildings on 4096 × 1904, the town kit's at
+  // 2.3 px/m, the mall at 1.4: its far LOD first shows 800 m off).
+  // more-v1/v2 (2026-11-29, from lashop-v2; owner: "Yes build more buildings, unqiue designs to
+  // what we already have", "ensure no gaps/wrongly built buildings"): the towns' dead space
+  // built on, 72 buildings of 18 designs none of the towns had (designs_more.py; layout.ts
+  // gridTown `more`): Millhaven's bare east half and sparse blocks (44: a court tenement, a
+  // clock hall, an owner's villa, a print works, chapel lofts, dock flats), Riverwood's middle
+  // (16: a porch farmhouse, a ranger station, a sunroom cottage, timber rows, a tannery loft,
+  // boat builders) and Northfield's ring past its outer streets (12: a Cape Cod, a Tudor house,
+  // a prairie house, court condos, a mid-century house, a corner pharmacy); their empty lots
+  // (scripts/br/map-audit/deadspace.ts) 39 → 1 %, 22 → 2 %, 28 → 5 %. more-v1: the models
+  // (add_models.mjs), their coplanar faces lifted (zfix-v27), their windows breakable panes
+  // (glass_panes.mjs) and their bullet fill (fill_collision.mjs); more-v2: the far atlas laid
+  // out again with them on it
+  // (build_facades.mjs --far, far-facades-v6: 303 buildings on 4096 × 1888, the town kit's at
+  // 1.9 px/m, still 1.6 × what a pixel covers where their far LOD first shows, 600 m off).
+  models: "/fps/br/models/models.more-v2.json",
+  collision: "/fps/br/models/collision.more-v2.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
@@ -288,8 +340,12 @@ export const DOOR_ASSETS = {
   // v27 (2026-11-23): v26 with the Southern Military Base's 14 new doors (build_garrison.mjs).
   // v28 (2026-11-27): v27 with the rebuilt towns' 196 doors (build_towns.mjs), drawn in four
   // styles and sharing four tiles (256 rows more).
-  meta: "/fps/br/models/doors.v28.json",
-  atlas: "/fps/br/models/doors.v28.webp",
+  // v29 (2026-11-29): v28 with the fifty infill buildings' doors (build_towns.mjs).
+  // v30 (2026-11-29): v29 with La Shopping's buildings' doors (build_towns.mjs).
+  // v31 (2026-11-29): v30 with the 18 more-v1 designs' 57 doors (build_towns.mjs), on the
+  // house tile the infill's doors use (the bake drew the same door again; the atlas unchanged).
+  meta: "/fps/br/models/doors.v31.json",
+  atlas: "/fps/br/models/doors.v31.webp",
 } as const;
 
 /** Refuse a partially deployed/cached pair instead of drawing a different world than physics. */

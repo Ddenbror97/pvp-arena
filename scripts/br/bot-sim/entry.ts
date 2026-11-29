@@ -22,7 +22,7 @@ const buffer = (path: string) => {
 const tier = (k: number) => (k < 0.42 ? "easy" : k < 0.72 ? "medium" : "strong");
 
 export async function simulate(seeds: number[], maxMin = 40) {
-  const meta = JSON.parse(readFileSync("public/fps/br/world.v5.json", "utf8")) as WorldMeta;
+  const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
   const collision = JSON.parse(
     readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"),
   ) as CollisionData;

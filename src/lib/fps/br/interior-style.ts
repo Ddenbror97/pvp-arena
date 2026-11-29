@@ -1,4 +1,4 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 
 /**
  * Interiors that differ from house to house (owner, 2026-11-15: "audit all buildings that dont
@@ -14,7 +14,21 @@ import type * as THREE from "three";
 export const INTERIOR_WALLS = "Interior walls and ceiling";
 export const INTERIOR_FLOORS = "Access floor and steps";
 
-export type InteriorKind = "home" | "shop" | "office" | "works" | "hall";
+export type InteriorKind =
+  "home" | "shop" | "office" | "works" | "hall" | "loft" | "modern" | "heritage" | "rustic";
+
+/**
+ * The fifty new town buildings' rooms (2026-11-29, owner: "diffrent color/interiors on those
+ * new 50 buildings"): four finishes no older house has. Lofts: bare or painted brick, wide
+ * reclaimed planks or polished concrete, a grey ceiling. Modern: white and grey walls with an
+ * accent wall in some rooms, long light-oak boards, large tiles or polished concrete, a shadow
+ * gap for a skirting. Heritage: deep colours, a small lattice paper above a panelled wainscot,
+ * chevron parquet, patterned cement tiles or a deep carpet. Rustic: board walls (bare or
+ * painted) or limewash in earth colours, wide planks, terracotta squares or stone flags, a
+ * boarded ceiling. Each kind is one more program for the walls and one for the floors,
+ * compiled at load with the rest.
+ */
+const NEW_KINDS = new Set<InteriorKind>(["loft", "modern", "heritage", "rustic"]);
 
 /** The buildings whose rooms are painted, and how. */
 export const INTERIOR_STYLE: Record<string, InteriorKind> = {
@@ -77,6 +91,69 @@ export const INTERIOR_STYLE: Record<string, InteriorKind> = {
   "rw-split-modern": "home",
   "rw-stone-cottage": "home",
   "rw-timber-lodge": "home",
+  // The fifty infill buildings (2026-11-29, designs_infill.py), each town's new ones in more
+  // than one of the four new finishes.
+  "mh-brewery": "loft",
+  "mh-pumphouse-flats": "loft",
+  "mh-steel-lofts": "loft",
+  "mh-union-hall": "loft",
+  "ns-firehouse-lofts": "loft",
+  "rw-sawyer-flats": "loft",
+  "nf-garage-duplex": "modern",
+  "nf-gallery-flats": "modern",
+  "nf-modern-box": "modern",
+  "nf-split-level": "modern",
+  "ns-glass-townhouses": "modern",
+  "rw-black-barnhouse": "modern",
+  "rw-glass-cabin": "modern",
+  "cr-diner-flats": "heritage",
+  "cr-spanish-revival": "heritage",
+  "mh-bakery-row": "heritage",
+  "mh-boarding-house": "heritage",
+  "nf-colonial-revival": "heritage",
+  "nf-corner-cafe": "heritage",
+  "ns-bank-flats": "heritage",
+  "ns-deco-hotel": "heritage",
+  "ns-federal-house": "heritage",
+  "ns-shingle-cottage": "heritage",
+  "cr-casita-mirador": "rustic",
+  "cr-courtyard-flats": "rustic",
+  "cr-stone-ranch": "rustic",
+  "cr-territorial": "rustic",
+  "rw-a-frame": "rustic",
+  "rw-fisher-house": "rustic",
+  "rw-river-inn": "rustic",
+  // La Shopping (2026-11-29, designs_lashopping.py): the mall's shops and stores; round it, its
+  // city buildings in the finishes the infill's have.
+  "la-shopping-mall": "shop",
+  "ls-boutique-hotel": "heritage",
+  "ls-clinic": "office",
+  "ls-corner-cafe": "rustic",
+  "ls-office": "office",
+  "ls-residences": "modern",
+  "ls-shops-red": "loft",
+  "ls-shops-teal": "heritage",
+  "ls-townhouses": "modern",
+  // The towns' dead space built on (2026-11-29, designs_more.py): eighteen designs in the same
+  // finishes, a few of them halls, works or offices by what they are.
+  "mh-court-tenement": "heritage",
+  "mh-clock-hall": "office",
+  "mh-owners-villa": "heritage",
+  "mh-print-works": "works",
+  "mh-chapel-lofts": "loft",
+  "mh-dock-flats": "loft",
+  "rw-porch-farmhouse": "rustic",
+  "rw-ranger-station": "office",
+  "rw-sunroom-cottage": "heritage",
+  "rw-timber-rows": "rustic",
+  "rw-tannery-loft": "loft",
+  "rw-boat-builders": "works",
+  "nf-cape-cod": "heritage",
+  "nf-tudor-house": "heritage",
+  "nf-prairie-house": "modern",
+  "nf-court-condos": "modern",
+  "nf-mid-century": "modern",
+  "nf-corner-pharmacy": "shop",
   "brick-shop": "shop",
   "rural-store-1": "shop",
   "rural-store-3": "shop",
@@ -156,7 +233,77 @@ const WALLS: Record<InteriorKind, number[][]> = {
     [0.84, 0.86, 0.88],
     [0.92, 0.88, 0.8],
   ],
+  // Painted brick (the bare brick: BRICK).
+  loft: [
+    [0.94, 0.93, 0.9], // white
+    [0.78, 0.77, 0.74], // warm grey
+    [0.36, 0.46, 0.4], // bottle green
+    [0.32, 0.36, 0.42], // charcoal blue
+    [0.86, 0.8, 0.7], // stone
+  ],
+  // Whites and greys (the accent walls: ACCENT).
+  modern: [
+    [0.96, 0.96, 0.95],
+    [0.93, 0.92, 0.89],
+    [0.85, 0.86, 0.86],
+    [0.88, 0.85, 0.8], // greige
+  ],
+  // Deep heritage colours (the paper's lattice lighter, the wainscot below).
+  heritage: [
+    [0.5, 0.18, 0.18], // oxblood
+    [0.2, 0.36, 0.28], // forest green
+    [0.2, 0.26, 0.42], // navy
+    [0.82, 0.64, 0.26], // mustard
+    [0.42, 0.26, 0.4], // plum
+    [0.22, 0.44, 0.46], // teal
+    [0.62, 0.42, 0.34], // terracotta
+  ],
+  // Limewash in earth colours, and the painted boards.
+  rustic: [
+    [0.9, 0.78, 0.62], // adobe
+    [0.86, 0.62, 0.5], // terracotta pink
+    [0.92, 0.82, 0.56], // ochre
+    [0.94, 0.9, 0.82], // lime white
+    [0.66, 0.74, 0.7], // sage
+    [0.62, 0.72, 0.82], // pale blue
+  ],
 };
+/** Loft brick, modern accent walls, heritage cement tiles (sRGB). */
+const BRICK = [
+  [0.62, 0.3, 0.22], // red
+  [0.5, 0.3, 0.24], // brown
+  [0.7, 0.42, 0.3], // orange
+  [0.44, 0.26, 0.26], // purple brown
+];
+const ACCENT = [
+  [0.24, 0.25, 0.27], // charcoal
+  [0.26, 0.38, 0.32], // deep green
+  [0.7, 0.42, 0.32], // terracotta
+  [0.2, 0.28, 0.42], // navy
+  [0.8, 0.62, 0.3], // ochre
+];
+const CEMENT = [
+  [0.9, 0.86, 0.76], // cream
+  [0.66, 0.34, 0.26], // terracotta
+  [0.2, 0.28, 0.42], // navy
+  [0.16, 0.16, 0.16], // black
+  [0.3, 0.46, 0.38], // green
+];
+/** Modern large tiles; rustic terracotta squares (sRGB). */
+const SLABS = [
+  [0.78, 0.78, 0.76], // light grey
+  [0.82, 0.76, 0.66], // limestone
+  [0.34, 0.35, 0.36], // anthracite
+];
+const TERRACOTTA = [
+  [0.74, 0.44, 0.3],
+  [0.66, 0.38, 0.26],
+  [0.8, 0.54, 0.36],
+];
+/** The terracotta squares' mean colour (linear), what a floor of them averages to from afar. */
+const TERRA_MEAN = `vec3(${[0, 1, 2]
+  .map((k) => (TERRACOTTA.reduce((t, c) => t + c[k]! ** 2.2, 0) / TERRACOTTA.length).toFixed(4))
+  .join(", ")})`;
 /** Works floors: concrete and painted epoxy; hall floors: stone flags. */
 const CONCRETE = [
   [0.58, 0.58, 0.56],
@@ -200,6 +347,11 @@ const FLOOR_MIX: Record<InteriorKind, [number, number]> = {
   office: [0.2, 0.5],
   works: [0, 0],
   hall: [0, 0],
+  // (The new kinds pick their own floors: NEW_FLOORS.)
+  loft: [0, 0],
+  modern: [0, 0],
+  heritage: [0, 0],
+  rustic: [0, 0],
 };
 
 const glslList = (name: string, list: number[][]) =>
@@ -212,10 +364,290 @@ const glslList = (name: string, list: number[][]) =>
     .join("\n") +
   "\n}\n";
 
+/** The new kinds' helpers and colour lists (fragment shader, after brHash). */
+const NEW_COMMON = `
+        ${glslList("brBrick", BRICK)}
+        ${glslList("brAccent", ACCENT)}
+        ${glslList("brCement", CEMENT)}
+        ${glslList("brSlab", SLABS)}
+        ${glslList("brTerra", TERRACOTTA)}
+        // 1 on the joint lines (half-width w, in cells) of t, antialiased; lines finer than a
+        // pixel fade to nothing, so a pattern seen from afar does not shimmer.
+        float brInLine(float t, float w) {
+          float f = abs(fract(t + 0.5) - 0.5);
+          float aa = max(fwidth(t), 1.0e-4);
+          return (1.0 - smoothstep(w, w + aa, f)) * clamp(1.0 - aa * 2.0, 0.0, 1.0);
+        }
+        // A cell's random shade h, evened out to the mean where the cells (c: the coordinate in
+        // cells across their narrow side) are under a pixel or two: a random shade per sub-pixel
+        // cell is noise that changes with every step.
+        float brTone(float h, float c) { return mix(0.5, h, clamp(1.5 - fwidth(c) * 3.0, 0.0, 1.0)); }
+        // A grain's sine (phase p, radians) likewise, gone where its period is under a few pixels.
+        float brGrain(float p) { return sin(p) * clamp(1.5 - fwidth(p) * 0.48, 0.0, 1.0); }
+        float brInNoise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(brHash(i), brHash(i + vec2(1.0, 0.0)), f.x), mix(brHash(i + vec2(0.0, 1.0)), brHash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }`;
+
+/** The new kinds' floors (`uv` along the room, `s` the placement's picks). */
+const NEW_FLOORS: Partial<Record<InteriorKind, string>> = {
+  loft: `if (true) {
+              if (s.x < 0.55) {
+                // Wide reclaimed planks, 0.24 m, in long lengths, dark and uneven.
+                float row = floor(uv.y / 0.24);
+                float u = uv.x + brHash(vec2(row, 5.3)) * 6.0;
+                float seg = floor(u / 2.4);
+                vec3 wood = brWood(floor(fract(s.z * 3.7) * ${WOODS.length}.0)) * 0.78;
+                float shade = 0.76 + 0.36 * brTone(brHash(vec2(row, seg)), uv.y / 0.24);
+                float grain = 0.93 + 0.07 * brGrain(u * 23.0 + brHash(vec2(row, seg + 3.0)) * 6.0);
+                float seam = max(brInLine(uv.y / 0.24, 0.02), brInLine(u / 2.4, 0.004));
+                diffuseColor.rgb = wood * shade * grain * mix(1.0, 0.4, seam);
+              } else {
+                // Polished concrete: soft clouds, a saw cut every 4 m.
+                vec3 c = brConcrete(floor(s.z * 2.0)) * 1.1;
+                float cloud = 0.88 + 0.16 * brInNoise(uv * 0.8) + 0.06 * (brTone(brInNoise(uv * 5.0), uv.y * 5.0) - 0.5);
+                float cut = max(brInLine(uv.x / 4.0, 0.0015), brInLine(uv.y / 4.0, 0.0015));
+                diffuseColor.rgb = c * cloud * mix(1.0, 0.6, cut);
+              }
+            }`,
+  modern: `if (true) {
+              if (s.x < 0.4) {
+                // Long light-oak boards, 0.2 m by 2.2 m, staggered by thirds.
+                float row = floor(uv.y / 0.2);
+                float u = uv.x + mod(row, 3.0) * 0.73;
+                float seg = floor(u / 2.2);
+                vec3 wood = brWood(s.z < 0.5 ? 5.0 : 2.0) * 1.05;
+                float shade = 0.9 + 0.16 * brTone(brHash(vec2(row, seg)), uv.y / 0.2);
+                float grain = 0.95 + 0.05 * brGrain(u * 31.0 + brHash(vec2(row, seg + 5.0)) * 6.0);
+                float seam = max(brInLine(uv.y / 0.2, 0.012), brInLine(u / 2.2, 0.002));
+                diffuseColor.rgb = wood * shade * grain * mix(1.0, 0.55, seam);
+              } else if (s.x < 0.78) {
+                // Large tiles 1.2 m by 0.6 m, half-bond, a fine joint.
+                vec2 t = vec2(uv.x / 1.2 + 0.5 * mod(floor(uv.y / 0.6), 2.0), uv.y / 0.6);
+                float j = max(brInLine(t.x, 0.003), brInLine(t.y, 0.006));
+                vec3 a = brSlab(floor(s.z * ${SLABS.length}.0));
+                vec3 tile = a * (0.95 + 0.06 * brTone(brHash(floor(t)), t.y)) * (0.96 + 0.05 * brInNoise(uv * 3.0));
+                diffuseColor.rgb = mix(tile, a * 0.55, j);
+              } else {
+                // Pale polished concrete, seamless.
+                vec3 c = pow(vec3(0.7, 0.69, 0.66), vec3(2.2));
+                diffuseColor.rgb = c * (0.9 + 0.12 * brInNoise(uv * 0.7) + 0.05 * (brTone(brInNoise(uv * 4.0), uv.y * 4.0) - 0.5));
+              }
+            }`,
+  heritage: `if (true) {
+              if (s.x < 0.5) {
+                // Chevron parquet: columns 0.42 m wide, blocks 9 cm laid at 45 degrees, each
+                // column the other way.
+                float cw = 0.42;
+                float c = floor(uv.x / cw);
+                float a = fract(uv.x / cw) * cw;
+                float v = uv.y + (mod(c, 2.0) < 1.0 ? a : -a);
+                float row = floor(v / 0.09);
+                vec3 wood = brWood(floor(s.z * ${WOODS.length}.0));
+                float shade = 0.8 + 0.3 * brTone(brHash(vec2(row, c)), v / 0.09);
+                float seam = max(brInLine(v / 0.09, 0.03), brInLine(uv.x / cw, 0.008));
+                diffuseColor.rgb = wood * shade * mix(1.0, 0.45, seam);
+              } else if (s.x < 0.82) {
+                // Cement tiles, 0.2 m: a diamond in a ring, a third colour in the corners.
+                vec2 t = uv / 0.2;
+                vec2 f = fract(t) - 0.5;
+                float d = abs(f.x) + abs(f.y);
+                float aa = max(fwidth(d), 1.0e-4);
+                float k = floor(s.z * 4.0);
+                vec3 ground = brCement(0.0);
+                vec3 a = brCement(mod(k, 4.0) + 1.0);
+                vec3 b = brCement(mod(k + 2.0, 4.0) + 1.0);
+                vec3 tile = mix(a, ground, smoothstep(0.2 - aa, 0.2 + aa, d));
+                tile = mix(tile, b, smoothstep(0.3 - aa, 0.3 + aa, d) - smoothstep(0.36 - aa, 0.36 + aa, d));
+                tile = mix(tile, a, smoothstep(0.78 - aa, 0.78 + aa, d));
+                // Seen from afar: the tile's average.
+                float fine = clamp(1.6 - fwidth(t.x) * 3.0, 0.0, 1.0);
+                tile = mix((a * 0.3 + ground * 0.55 + b * 0.15), tile, fine);
+                float g = max(brInLine(t.x, 0.02), brInLine(t.y, 0.02));
+                diffuseColor.rgb = mix(tile * (0.94 + 0.08 * brTone(brHash(floor(t)), t.y)), pow(vec3(0.55), vec3(2.2)), g);
+              } else {
+                // A deep carpet.
+                vec3 c = brCarpet(floor(fract(s.z * 3.1) * 2.0)) * 0.9;
+                diffuseColor.rgb = c * (0.92 + 0.08 * brTone(brInNoise(vBrInWorld.xz * 9.0), vBrInWorld.z * 9.0));
+              }
+            }`,
+  rustic: `if (true) {
+              if (s.x < 0.5) {
+                // Wide pine or oak planks, 0.25 m, long, dark gaps between.
+                float row = floor(uv.y / 0.25);
+                float u = uv.x + brHash(vec2(row, 1.7)) * 5.0;
+                float seg = floor(u / 3.0);
+                vec3 wood = brWood(s.z < 0.5 ? 2.0 : 0.0);
+                float shade = 0.8 + 0.3 * brTone(brHash(vec2(row, seg)), uv.y / 0.25);
+                float grain = 0.92 + 0.08 * brGrain(u * 19.0 + brHash(vec2(row, seg + 2.0)) * 6.0);
+                float seam = max(brInLine(uv.y / 0.25, 0.02), brInLine(u / 3.0, 0.003));
+                diffuseColor.rgb = wood * shade * grain * mix(1.0, 0.35, seam);
+              } else if (s.x < 0.8) {
+                // Terracotta squares, 0.3 m, wide grout, each its own shade.
+                vec2 t = uv / 0.3;
+                float g = max(brInLine(t.x, 0.04), brInLine(t.y, 0.04));
+                vec3 a = mix(${TERRA_MEAN}, brTerra(floor(brHash(floor(t)) * ${TERRACOTTA.length}.0)),
+                  clamp(1.5 - fwidth(t.y) * 3.0, 0.0, 1.0));
+                diffuseColor.rgb = mix(a * (0.9 + 0.12 * brInNoise(uv * 6.0)), pow(vec3(0.62, 0.58, 0.52), vec3(2.2)), g);
+              } else {
+                // Stone flags, 0.6 m by 0.9 m, in courses.
+                float row = floor(uv.y / 0.6);
+                float u = uv.x + 0.45 * mod(row, 2.0);
+                vec2 cell = vec2(floor(u / 0.9), row);
+                float joint = max(brInLine(u / 0.9, 0.012), brInLine(uv.y / 0.6, 0.02));
+                vec3 st = brStone(floor(s.z * ${STONE.length}.0));
+                diffuseColor.rgb = st * (0.84 + 0.22 * brTone(brHash(cell), uv.y / 0.6)) * mix(1.0, 0.55, joint);
+              }
+            }`,
+};
+
+/** The new kinds' ceilings (null: the light one every room has). */
+const NEW_CEILINGS: Partial<Record<InteriorKind, string>> = {
+  loft: `pow(vec3(0.6, 0.6, 0.6), vec3(2.2)) * (0.92 + 0.08 * brInNoise(vBrInWorld.xz * 1.5))`,
+  modern: `pow(vec3(0.95, 0.95, 0.94), vec3(2.2))`,
+  heritage: `pow(vec3(0.93, 0.9, 0.82), vec3(2.2))`,
+  // Boarded: pine boards 0.16 m.
+  rustic: `brWood(2.0) * (0.86 + 0.2 * brTone(brHash(vec2(floor(vBrInWorld.x / 0.16), 0.0)), vBrInWorld.x / 0.16)) * (1.0 - 0.5 * brInLine(vBrInWorld.x / 0.16, 0.04))`,
+};
+
+/** The new kinds' walls, after the wall's paint is picked; `paintK` how much of it is paint. */
+const NEW_WALLS: Partial<Record<InteriorKind, string>> = {
+  loft: `{
+              float along = abs(n.x) > abs(n.z) ? vBrInWorld.z : vBrInWorld.x;
+              float cy = vBrInWorld.y / 0.075;
+              float course = floor(cy);
+              float bu = along / 0.225 + 0.5 * mod(course, 2.0);
+              vec2 cell = vec2(floor(bu), course);
+              float joint = max(brInLine(cy, 0.07), brInLine(bu, 0.025));
+              // Each brick's shade, evened out where a brick is under a pixel or two (a random
+              // shade per sub-pixel cell is noise that changes with every step).
+              float tone = brTone(brHash(cell), cy);
+              // Bare brick on the walls facing one way in most lofts, on every wall in some;
+              // the rest painted brick.
+              if (s.y < 0.3 || (s.y < 0.8 && (abs(n.x) > abs(n.z)) == (s.w < 0.5))) {
+                vec3 brick = brBrick(floor(s.z * ${BRICK.length}.0)) * (0.76 + 0.36 * tone);
+                wall = mix(brick, pow(vec3(0.66, 0.63, 0.58), vec3(2.2)), joint);
+                paintK = 0.0;
+              } else {
+                wall *= (0.94 + 0.06 * tone) * (1.0 - 0.18 * joint);
+              }
+            }`,
+  modern: `{
+              // An accent wall: the walls facing one way on every other storey, in most houses.
+              float storey = floor((vBrInWorld.y - vBrInBase) / 3.0);
+              if (s.y < 0.75 && (abs(n.x) > abs(n.z)) == (mod(storey + floor(s.z * 5.0), 2.0) < 1.0))
+                wall = brAccent(floor(fract(s.w * 5.7) * ${ACCENT.length}.0));
+              paintK = 0.6;
+            }`,
+  heritage: `{
+              // A small lattice paper on most walls: diamonds 0.16 m, a dot in each, lighter
+              // than the ground; plain deep paint on the rest.
+              if (s.y < 0.75) {
+                float along = abs(n.x) > abs(n.z) ? vBrInWorld.z : vBrInWorld.x;
+                vec2 p = vec2(along, vBrInWorld.y) / 0.16;
+                vec2 q = vec2(p.x + p.y, p.x - p.y);
+                float lat = max(brInLine(q.x, 0.035), brInLine(q.y, 0.035));
+                vec2 c = fract(q) - 0.5;
+                float r = length(c);
+                float aa = max(fwidth(r), 1.0e-4);
+                float dotm = (1.0 - smoothstep(0.1 - aa, 0.1 + aa, r)) * clamp(1.5 - fwidth(q.x) * 3.0, 0.0, 1.0);
+                vec3 motif = mix(wall, pow(vec3(0.9, 0.82, 0.62), vec3(2.2)), 0.4);
+                wall = mix(wall, motif, max(lat, dotm));
+              }
+              paintK = 0.8;
+            }`,
+  rustic: `{
+              float along = abs(n.x) > abs(n.z) ? vBrInWorld.z : vBrInWorld.x;
+              if (s.y < 0.55) {
+                // Board walls, 0.15 m, bare or painted, a dark gap between.
+                float b = along / 0.15;
+                float gap = brInLine(b, 0.05);
+                float shade = 0.84 + 0.24 * brTone(brHash(vec2(floor(b), floor(s.z * 9.0))), b);
+                vec3 board = s.w < 0.5 ? brWood(s.z < 0.5 ? 2.0 : 5.0) : wall;
+                wall = board * shade * (1.0 - 0.6 * gap);
+                paintK = s.w < 0.5 ? 0.0 : 0.6;
+              } else {
+                // Limewash: cloudy, trowelled.
+                vec2 lw = vec2(along, vBrInWorld.y);
+                wall *= 0.9 + 0.1 * brInNoise(lw * 2.2)
+                  + 0.05 * (brTone(brInNoise(lw * 9.0), lw.x * 9.0) - 0.5);
+              }
+            }`,
+};
+
 const patched = new WeakSet<THREE.Material>();
 
+/**
+ * What the rooms' paint needs beyond the placement (owner, 2026-11-28: "two-tone painted walls,
+ * green lower walls with aged cream upper walls, blue lower walls in institutional buildings,
+ * damaged plaster, baseboards, dirt and wear around corners"): the model's floor levels (m above
+ * its origin, lowest first), so a wall knows how high above its floor a point is, and the wear
+ * mask the outside walls use (building-weather.ts), with the attribute that carries the
+ * placement's origin.
+ */
+export type InteriorWear = {
+  floors: number[];
+  mask: { value: THREE.Texture };
+  origin: string;
+};
+/** Floor levels a model's walls are told of (taller buildings: the lowest ones). */
+export const INTERIOR_FLOOR_LEVELS = 8;
+/** The lower wall's height (m), its capping line's, the skirting board's. */
+export const DADO = { top: 1.05, line: 0.035, skirting: 0.09 } as const;
+/** Bare plaster where the paint is gone (sRGB). */
+const PLASTER = [0.78, 0.74, 0.66];
+
+/**
+ * A model's floor levels (m above its origin, lowest first): where its floor materials have at
+ * least `least` m² facing up at one height.
+ */
+export function floorLevels(model: THREE.Object3D, least = 4): number[] {
+  const area = new Map<number, number>();
+  const a = new THREE.Vector3(),
+    b = new THREE.Vector3(),
+    c = new THREE.Vector3(),
+    n = new THREE.Vector3();
+  model.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+    const name = mesh.material.name;
+    if (name !== INTERIOR_FLOORS && !name.startsWith(FLOOR_FINISH)) return;
+    const position = mesh.geometry.getAttribute("position");
+    const index = mesh.geometry.getIndex();
+    const count = index ? index.count : position.count;
+    for (let i = 0; i + 2 < count; i += 3) {
+      const at = (k: number, v: THREE.Vector3) =>
+        v
+          .fromBufferAttribute(position, index ? index.getX(i + k) : i + k)
+          .applyMatrix4(mesh.matrixWorld);
+      at(0, a);
+      at(1, b);
+      at(2, c);
+      n.crossVectors(b.sub(a), c.sub(a));
+      const twice = n.length();
+      if (twice < 1e-6 || Math.abs(n.y) / twice < 0.95) continue;
+      const level = Math.round(a.y * 10);
+      area.set(level, (area.get(level) ?? 0) + twice / 2);
+    }
+  });
+  const levels: number[] = [];
+  for (const level of [...area.keys()].sort((x, y) => x - y)) {
+    // (With its neighbours a tenth either side: a floor that falls between two.)
+    const sum = (area.get(level) ?? 0) + (area.get(level - 1) ?? 0) + (area.get(level + 1) ?? 0);
+    if (sum < least) continue;
+    if (levels.length && level / 10 - levels.at(-1)! < 0.5) continue;
+    levels.push(level / 10);
+  }
+  return levels;
+}
+
 /** Patch an interior material of a near LOD (once, before its first use). */
-export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: InteriorKind) {
+export function applyInteriorStyle(
+  material: THREE.MeshStandardMaterial,
+  kind: InteriorKind,
+  wear: InteriorWear | null = null,
+) {
   if (patched.has(material)) return;
   const floors = material.name === INTERIOR_FLOORS;
   if (!floors && material.name !== INTERIOR_WALLS) return;
@@ -225,10 +657,16 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previous?.call(material, shader, renderer);
+    if (wear) {
+      const levels = wear.floors.slice(0, INTERIOR_FLOOR_LEVELS);
+      while (levels.length < INTERIOR_FLOOR_LEVELS) levels.push(1e6);
+      shader.uniforms["uBrInFloors"] = { value: levels };
+      shader.uniforms["uBrInMask"] = wear.mask;
+    }
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
-        "#include <common>\nvarying vec3 vBrInWorld;\nvarying vec4 vBrInSeed;\nvarying float vBrInBase;",
+        `#include <common>\nvarying vec3 vBrInWorld;\nvarying vec4 vBrInSeed;\nvarying float vBrInBase;${wear ? `\nattribute vec3 ${wear.origin};\nvarying float vBrInGround;` : ""}`,
       )
       .replace(
         "#include <project_vertex>",
@@ -243,6 +681,16 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
           vBrInWorld = (modelMatrix * brW).xyz;
           vec3 o = (modelMatrix * brO).xyz;
           vBrInBase = o.y;
+          ${
+            wear
+              ? `// The placement's own origin (the mesh's is anywhere in the model).
+          vec4 brP = vec4(${wear.origin}, 1.0);
+          #ifdef USE_INSTANCING
+            brP = instanceMatrix * brP;
+          #endif
+          vBrInGround = (modelMatrix * brP).y;`
+              : ""
+          }
           // Four independent picks from where the building stands.
           vBrInSeed = fract(sin(vec4(dot(floor(o.xz), vec2(12.9898, 78.233)), dot(floor(o.xz), vec2(39.346, 11.135)), dot(floor(o.xz), vec2(73.156, 52.235)), dot(floor(o.xz), vec2(27.42, 91.71)))) * 43758.5453);
         }`,
@@ -254,13 +702,26 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
         varying vec3 vBrInWorld;
         varying vec4 vBrInSeed;
         varying float vBrInBase;
+        ${
+          wear
+            ? `varying float vBrInGround;
+        uniform float uBrInFloors[${INTERIOR_FLOOR_LEVELS}];
+        uniform sampler2D uBrInMask;
+        // Height above the floor under a point (m); 99 where the model has none below it.
+        float brAboveFloor(float y) {
+          float under = -1.0e6;
+          for (int i = 0; i < ${INTERIOR_FLOOR_LEVELS}; i++) if (uBrInFloors[i] <= y + 0.06) under = max(under, uBrInFloors[i]);
+          return under < -1.0e5 ? 99.0 : y - under;
+        }`
+            : ""
+        }
         ${glslList("brWall", walls)}
         ${glslList("brWood", WOODS)}
         ${glslList("brTile", TILES)}
         ${glslList("brCarpet", CARPETS)}
         ${glslList("brConcrete", CONCRETE)}
         ${glslList("brStone", STONE)}
-        float brHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`,
+        float brHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }${NEW_KINDS.has(kind) ? NEW_COMMON : ""}`,
       )
       .replace(
         "#include <color_fragment>",
@@ -302,9 +763,9 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
               vec3 st = brStone(floor(s.z * ${STONE.length}.0));
               diffuseColor.rgb = st * (0.84 + 0.22 * brHash(cell)) * mix(0.55, 1.0, joint);
             }`
-                  : `if (s.x < ${planks.toFixed(2)}) {`
+                  : (NEW_FLOORS[kind] ?? `if (s.x < ${planks.toFixed(2)}) {`)
             }
-            ${kind === "works" || kind === "hall" ? "else if (false) {" : ""}
+            ${kind === "works" || kind === "hall" || NEW_FLOORS[kind] ? "else if (false) {" : ""}
               float row = floor(uv.y / 0.17);
               float u = uv.x + brHash(vec2(row, 3.1)) * 4.0;
               float seg = floor(u / 1.35);
@@ -329,16 +790,33 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
               diffuseColor.rgb = c * (0.9 + 0.1 * brHash(floor(vBrInWorld.xz * 40.0)));
             }
           } else if (isFlat) {
-            diffuseColor.rgb = pow(vec3(0.92, 0.91, 0.88), vec3(2.2));
+            diffuseColor.rgb = ${NEW_CEILINGS[kind] ?? "pow(vec3(0.92, 0.91, 0.88), vec3(2.2))"};
           } else {
             // Stair risers and slab edges: dark wood.
             diffuseColor.rgb = brWood(floor(s.z * ${WOODS.length}.0)) * 0.6;
+          }
+          ${
+            wear
+              ? `if (isFlat && below) {
+            // Walked on: worn paler along some paths, grimy in drifts.
+            vec4 wm = texture2D(uBrInMask, vBrInWorld.xz / 4.3 + s.xy * 5.0);
+            float used = 0.35 + 0.65 * s.w;
+            diffuseColor.rgb *= 1.0 - used * 0.38 * smoothstep(0.45, 0.8, wm.a);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.01, used * 0.3 * smoothstep(0.55, 0.85, wm.r));
+          }`
+              : ""
           }`
               : `
           if (isFlat && !below) {
-            diffuseColor.rgb = pow(vec3(0.93, 0.92, 0.9), vec3(2.2));
+            diffuseColor.rgb = ${NEW_CEILINGS[kind] ?? "pow(vec3(0.93, 0.92, 0.9), vec3(2.2))"};
           } else if (!isFlat) {
-            vec3 wall = brWall(floor(s.w * ${walls.length}.0));
+            vec3 wall = brWall(floor(s.w * ${walls.length}.0));${
+              NEW_WALLS[kind]
+                ? `
+            float paintK = 1.0;
+            ${NEW_WALLS[kind]}`
+                : ""
+            }
             // Some homes papered: soft vertical stripes along the wall.
             ${
               kind === "home"
@@ -356,6 +834,59 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
             wall *= hk < 1.2 ? 0.62 : hk < 1.27 ? 0.4 : 1.0;`
                 : ""
             }
+            ${
+              wear
+                ? `{
+              float hh = brAboveFloor(vBrInWorld.y - vBrInGround);
+              float along = abs(n.x) > abs(n.z) ? vBrInWorld.z : vBrInWorld.x;
+              vec4 wm = texture2D(uBrInMask, vec2(along, vBrInWorld.y) / 3.7 + s.xy * 7.0);
+              // How kept the place is: some homes fresh, most lived in, some long empty.
+              float worn = ${kind === "modern" ? "0.1 + 0.35 * s.x" : "0.25 + 0.75 * s.x"};
+              ${
+                kind === "heritage"
+                  ? `// A panelled wainscot to 0.95 m: stiles every 0.6 m, a rail on top; stained
+              // dark or painted cream. (No paint to lose.)
+              if (hh < 0.98) {
+                vec3 panel = s.w < 0.5 ? brWood(floor(s.z * ${WOODS.length}.0)) * 0.7 : pow(vec3(0.9, 0.86, 0.76), vec3(2.2));
+                float stile = brInLine(along / 0.6, 0.05);
+                float inset = brInLine(along / 0.6, 0.11) * (1.0 - stile);
+                wall = hh > 0.9 ? panel * 0.72 : panel * (1.0 - 0.22 * stile - 0.12 * inset);
+                paintK = 0.0;
+              }`
+                  : ""
+              }
+              ${
+                kind === "works" || NEW_KINDS.has(kind)
+                  ? ""
+                  : `// Two-tone: a deeper colour to the dado, the wall's own above it lightened toward
+              // cream, a line between. Every office and hall; ${kind === "home" ? "two homes in three" : "most shops"}.
+              if (hh < 90.0 && ${kind === "home" ? "s.y < 0.66" : kind === "shop" ? "s.y < 0.8" : "true"}) {
+                vec3 lower = brWall(floor(fract(s.w * 7.31) * ${walls.length}.0)) * ${kind === "office" || kind === "hall" ? "vec3(0.42, 0.56, 0.74)" : "vec3(0.5, 0.62, 0.52)"};
+                vec3 upper = mix(wall, pow(vec3(0.93, 0.89, 0.78), vec3(2.2)), 0.5);
+                float top = ${DADO.top.toFixed(2)};
+                wall = hh < top ? lower : hh < top + ${DADO.line.toFixed(3)} ? lower * 0.55 : upper;
+              }`
+              }
+              // The paint gone in patches to the plaster, more of it low on the wall where the
+              // damp gets in; a shadow line round each patch.
+              float pm = (wm.r * 0.8 + wm.b * 0.2 + 0.07 * (1.0 - smoothstep(0.0, 1.4, hh)))${NEW_KINDS.has(kind) ? " * paintK" : ""};
+              float edge = 0.92 - 0.2 * worn;
+              float gone = smoothstep(edge, edge + 0.03, pm);
+              float rim = smoothstep(edge - 0.04, edge, pm) - gone;
+              wall = mix(wall * (1.0 - 0.22 * rim), pow(vec3(${PLASTER.join(", ")}), vec3(2.2)) * (0.9 + 0.2 * wm.b), gone);
+              // Grime: in drifts, and up from the floor.
+              wall *= 1.0 - worn * 0.3 * smoothstep(0.5, 0.85, wm.a);
+              wall *= mix(1.0 - 0.35 * worn, 1.0, smoothstep(0.0, 0.55, hh));
+              // The skirting board.
+              ${
+                kind === "modern"
+                  ? `// A shadow gap for a skirting.
+              if (hh < 0.03) wall = pow(vec3(0.12), vec3(2.2));`
+                  : `if (hh < ${DADO.skirting.toFixed(2)}) wall = brWood(floor(s.z * ${WOODS.length}.0)) * 0.45;`
+              }
+            }`
+                : ""
+            }
             diffuseColor.rgb = wall;
           }`
           }
@@ -365,7 +896,7 @@ export function applyInteriorStyle(material: THREE.MeshStandardMaterial, kind: I
   };
   const key = material.customProgramCacheKey;
   material.customProgramCacheKey = () =>
-    `${key.call(material)}|br-interior-v2-${floors ? "f" : "w"}-${kind}`;
+    `${key.call(material)}|br-interior-v3-${floors ? "f" : "w"}-${kind}-${wear ? "w" : "p"}`;
   material.needsUpdate = true;
 }
 

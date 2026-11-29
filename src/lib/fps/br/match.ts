@@ -25,6 +25,7 @@ import {
   startRappel,
 } from "./rappel";
 import { liftCall, lifts, startRide } from "./lifts";
+import { fencesOf, fencesUnder, withFences } from "./fences";
 import { panesOf, shatterAlong, shatterAround, withPanes } from "./panes";
 import {
   COMBAT,
@@ -302,6 +303,9 @@ export type BrMatchState = {
   /** Panes broken this match (panes.ts: a byte per pane), and the order they broke in. */
   paneBroken: Uint8Array | null;
   paneLog: number[];
+  /** Rail fence sections broken this match (fences.ts: a byte each), and the order they went. */
+  fenceBroken?: Uint8Array | null;
+  fenceLog?: number[];
   /** From a checkpoint: the open door ids to apply on the first tick. */
   restoredDoors?: number[];
   /** When the last rider took the zip-line's handle (server ms): the next waits (zipFree). */
@@ -467,6 +471,8 @@ export function createBrMatch(
     doorLog: [],
     paneBroken: null,
     paneLog: [],
+    fenceBroken: null,
+    fenceLog: [],
   };
 }
 
@@ -801,10 +807,18 @@ export function stepBrMatch(
   }
   const panes = panesOf(island);
   if (panes && !state.paneBroken) state.paneBroken = new Uint8Array(panes.count);
-  const glazed =
+  const paned =
     panes && state.paneBroken
       ? withPanes(island, panes, state.paneBroken, (id) => state.paneLog.push(id))
       : island;
+  // The rail fences break where the glass does (shots, thrown grenades, blasts, knives).
+  const fences = fencesOf(island);
+  if (fences && !state.fenceBroken) state.fenceBroken = new Uint8Array(fences.count);
+  const fenceLog = (state.fenceLog ??= []);
+  const glazed =
+    fences && state.fenceBroken
+      ? withFences(paned, fences, state.fenceBroken, (id) => fenceLog.push(id))
+      : paned;
   if (state.aircraft === undefined) state.aircraft = aircraftSpawn(meta, glazed);
   world = state.solid ??= withAircraft(
     withVehicles(
@@ -1726,6 +1740,9 @@ function hurtVehicle(
 
 const heldInputs = new Map<number, { input: BrInput; at: number }>();
 /** Drive every vehicle one step; crashes cost health; running into players hurts them. */
+/** A vehicle breaks the rail fence sections it runs into above this speed (m/s). */
+const FENCE_BREAK_SPEED = 1.5;
+
 function stepVehicles(
   state: BrMatchState,
   island: StaticWorld,
@@ -1767,8 +1784,27 @@ function stepVehicles(
         driver.pitch = input.pitch ?? 0;
       }
     }
-    // Running into someone on foot.
+    // Driving into a rail fence (fences.ts): the sections in the way go, the car drives on
+    // (they never stopped it).
     const speed = Math.abs(v.speed);
+    const fences = state.fenceBroken ? fencesOf(island) : undefined;
+    if (fences && speed > FENCE_BREAK_SPEED) {
+      const s = spec(v.kind);
+      for (const id of fencesUnder(
+        fences,
+        state.fenceBroken!,
+        v.x,
+        v.y,
+        v.z,
+        v.yaw,
+        s.width,
+        s.length,
+      )) {
+        state.fenceBroken![id] = 1;
+        (state.fenceLog ??= []).push(id);
+      }
+    }
+    // Running into someone on foot.
     if (speed > VEHICLES.crash.playerThreshold) {
       const s = spec(v.kind);
       for (const p of state.seats) {
@@ -2744,6 +2780,8 @@ export class BrSeatSync {
   doorsSent = -1;
   /** Panes: how much of the match's broken-pane log this connection has (−1: nothing yet). */
   panesSent = -1;
+  /** Fences: how much of the match's broken-fence log this connection has (−1: nothing yet). */
+  fencesSent = -1;
   /**
    * Half rate for far players (off unless the room turns it on): a player beyond the
    * always-send range goes out in every other view, the views in between name them in `held`
@@ -3140,6 +3178,7 @@ export function brViewFor(
   let aircraft: number[] | undefined;
   let doors: { open?: number[]; changes?: number[] } | undefined;
   let panes: { broken: number[]; fresh?: boolean } | undefined;
+  let fences: { broken: number[]; fresh?: boolean } | undefined;
   let kit: BrKitView | undefined;
   let tracks: number[] | undefined;
   if (sync) {
@@ -3202,6 +3241,14 @@ export function brViewFor(
       } else if (state.paneLog.length > sync.panesSent)
         panes = { broken: state.paneLog.slice(sync.panesSent), fresh: true };
       sync.panesSent = state.paneLog.length;
+    }
+    // Fences: as the panes.
+    if (state.fenceBroken && state.fenceLog) {
+      if (sync.fencesSent < 0) {
+        if (state.fenceLog.length) fences = { broken: [...state.fenceLog] };
+      } else if (state.fenceLog.length > sync.fencesSent)
+        fences = { broken: state.fenceLog.slice(sync.fencesSent), fresh: true };
+      sync.fencesSent = state.fenceLog.length;
     }
     if (sync.kitVersion !== me.kitVersion) {
       sync.kitVersion = me.kitVersion;
@@ -3293,6 +3340,7 @@ export function brViewFor(
     ...(me.cockpit !== undefined ? { flying: me.cockpit } : {}),
     ...(doors ? { doors } : {}),
     ...(panes ? { panes } : {}),
+    ...(fences ? { fences } : {}),
     ...(me.vehicle !== undefined ? { driving: me.vehicle } : {}),
     ...(state.zoneNow && now - state.planeAt >= routeMs(state.route)
       ? {

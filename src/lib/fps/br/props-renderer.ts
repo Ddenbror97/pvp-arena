@@ -3,9 +3,12 @@ import { dropDuplicateFaces } from "./duplicate-faces";
 import { buildBatches } from "./props-batch";
 import { sharpenMaterials, worldAnisotropy, worldTextureScale } from "./texture-quality";
 import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
+import { ORIGIN, repaints, weathers, type BuildingWeather } from "./building-weather";
+import { applyWindowFrames, isWindowFrames } from "./window-frames";
 import {
   applyFloorFinish,
   applyInteriorStyle,
+  floorLevels,
   floorFinishOf,
   INTERIOR_STYLE,
 } from "./interior-style";
@@ -338,6 +341,12 @@ export type PropsControls = {
   /** Whether placement `index`'s far proxy is showing (null: it has none, or not built yet). */
   proxyShown: (index: number) => boolean | null;
   /**
+   * Placement `index` is gone for the rest of the match (a rail fence section broken:
+   * fences.ts): never drawn again, from the next selection of its model (at once, once a pass
+   * has run).
+   */
+  setGone: (index: number) => void;
+  /**
    * Upload the textures of the LODs about to come into use, a few a frame within `budgetMs`
    * (see WARM_AHEAD). Call once a frame before rendering.
    */
@@ -425,11 +434,14 @@ export function createProps(
     facades = null,
     farFacades = null,
     detail = worldTextureScale() >= 1,
+    weather = null,
     ground = null,
   }: {
     preload?: boolean;
     /** Close-up surface grain on the buildings' near LOD (building-detail.ts; off: low tier). */
     detail?: boolean;
+    /** Each building aged and painted its own way, every LOD alike (building-weather.ts). */
+    weather?: BuildingWeather | null;
     /** The facade atlas (manifest.facades), lent to every LOD whose material is "facade". */
     facades?: THREE.Texture | null;
     /** The far atlas (manifest.farFacades), lent to every LOD whose material is "facade-far". */
@@ -580,6 +592,11 @@ export function createProps(
     const meshes: THREE.InstancedMesh[] = [];
     const local: THREE.Matrix4[] = [];
     const capacity = byModel.get(state.id)!.length;
+    // The rooms' paint knows how high above its floor a wall is (interior-style.ts).
+    const wear =
+      weather && level === 0 && INTERIOR_STYLE[state.id]
+        ? { floors: floorLevels(gltf.scene), mask: weather.mask, origin: ORIGIN }
+        : null;
     let reach = 0;
     gltf.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -622,8 +639,10 @@ export function createProps(
         level === 0 &&
         !Array.isArray(mesh.material) &&
         (mesh.material as THREE.MeshStandardMaterial).isMeshStandardMaterial
-      )
-        applyInteriorStyle(mesh.material as THREE.MeshStandardMaterial, style);
+      ) {
+        if (wear) weather!.place(mesh.geometry, mesh.matrixWorld);
+        applyInteriorStyle(mesh.material as THREE.MeshStandardMaterial, style, wear);
+      }
       // Floors with a finish (tiles, planks, marble…: floor_finish.mjs), any building.
       if (
         level === 0 &&
@@ -632,6 +651,9 @@ export function createProps(
         floorFinishOf(mesh.material)
       )
         applyFloorFinish(mesh.material as THREE.MeshStandardMaterial);
+      // Window frames that fade out with distance (window-frames.ts: dress_generic.mjs's bars).
+      if (level === 0 && !Array.isArray(mesh.material) && isWindowFrames(mesh.material))
+        applyWindowFrames(mesh.material);
       // Mid-distance LODs mapped onto the shared facade atlas (build_facades.mjs).
       const facade = mesh.material as THREE.MeshStandardMaterial;
       if (!Array.isArray(mesh.material) && facade.name === "facade") {
@@ -644,6 +666,23 @@ export function createProps(
       // each wall's mean, the look they fade to anyway.)
       if (!Array.isArray(mesh.material) && facade.name === "facade-far" && farFacades)
         farFacadeMaterial(facade, farFacades, manifest.farFacades);
+      // Aged and painted per placement, the same at every LOD (building-weather.ts). After
+      // the patches above: it works on the colour they leave.
+      if (
+        weather &&
+        weathers(state.id, state.cls) &&
+        !Array.isArray(mesh.material) &&
+        weather.suits(mesh.material)
+      ) {
+        weather.place(mesh.geometry, mesh.matrixWorld);
+        // (The far LOD the paint alone: its wear would be under a pixel.)
+        // (A garden wall's sections are a dozen triangles: worn at every LOD, so no step
+        // where the wear would end.)
+        weather.apply(mesh.material as THREE.MeshStandardMaterial, {
+          wear: level < state.lods.length - 1 || !repaints(state.id),
+          own: repaints(state.id),
+        });
+      }
       mesh.geometry.computeBoundingBox();
       extent
         .copy(mesh.geometry.boundingBox!)
@@ -780,7 +819,12 @@ export function createProps(
   let cursor = -1,
     passInstances = 0;
   const pass = new THREE.Vector3();
+  /** Placements gone for the match (setGone), and whether there are any. */
+  const gone = new Uint8Array(placements.length);
+  let anyGone = false;
+  let passed = false;
   const startPass = () => {
+    passed = true;
     pass.copy(cam);
     last.copy(cam);
     const up = ground ? cam.y - ground(cam.x, cam.z) : 0;
@@ -851,8 +895,15 @@ export function createProps(
     const chosen = state.level;
     const w0 = (state.ring[0] * WARM_AHEAD) ** 2,
       w1 = (mid * WARM_AHEAD) ** 2;
+    const numbers = anyGone ? indexOf.get(id)! : null;
     for (let i = 0; i < list.length; i++) {
       const p = list[i]!;
+      if (numbers && gone[numbers[i]!]) {
+        chosen[i] = -1;
+        hideBatched(i);
+        if (proxied) farBuildings!.setDrawn(proxied[i]!, false);
+        continue;
+      }
       const dx = p.x - pass.x,
         dy = p.y - pass.y,
         dz = p.z - pass.z;
@@ -976,6 +1027,14 @@ export function createProps(
     },
     proxyShown(index) {
       return farBuildings ? farBuildings.shown(index) : null;
+    },
+    setGone(index) {
+      const p = placements[index];
+      if (!p || gone[index]) return;
+      gone[index] = 1;
+      anyGone = true;
+      if (passed) selectModel(p.model);
+      else dirty = true;
     },
     nearDrawn(index) {
       const p = placements[index];

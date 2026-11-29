@@ -1,5 +1,11 @@
 import * as THREE from "three";
-import { shrinkImageTexture, shrinkModelTextures, worldTextureScale } from "./texture-quality";
+import {
+  shrinkImageTexture,
+  shrinkModelTextures,
+  worldAnisotropy,
+  worldTextureScale,
+} from "./texture-quality";
+import { createBuildingWeather } from "./building-weather";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import {
@@ -82,6 +88,8 @@ export type IslandScene = {
   nearDrawn(index: number): boolean;
   /** Whether it is drawn at its near or its middle LOD: not its far one, and not hidden. */
   closeDrawn(index: number): boolean;
+  /** Layout placement `index` is gone for the match (a broken fence section: fences.ts). */
+  setGone(index: number): void;
   /** Settles once the ground textures are in (or failed: the flat colours stay). */
   groundReady: Promise<void>;
   footstepSurface(x: number, y: number, z: number): FootstepSurface;
@@ -290,10 +298,16 @@ export async function loadIslandScene(
     atlas(manifest.facades?.atlas),
     atlas(manifest.farFacades?.atlas),
   ]);
+  // Every building aged and painted its own way (building-weather.ts); the low tier's lighter.
+  const weather = createBuildingWeather(meta, {
+    lite: worldTextureScale() < 1,
+    anisotropy: Math.min(8, worldAnisotropy()),
+  });
   const props = createProps(island.layout, fixed, loader, {
     preload: true,
     facades,
     farFacades,
+    weather,
     ground: (x, z) => hf.heightAt(x, z),
   });
   root.add(props.root);
@@ -353,6 +367,7 @@ export async function loadIslandScene(
     },
     groundReady,
     nearDrawn: (index) => props.nearDrawn(index),
+    setGone: (index) => props.setGone(index),
     closeDrawn: (index) => {
       const level = props.levelOf(index);
       return level === 0 || level === 1;
@@ -411,6 +426,7 @@ export async function loadIslandScene(
       treeCover?.dispose();
       grass?.dispose();
       props.dispose();
+      weather.dispose();
       structures.dispose();
       lines.dispose();
       // The door atlas (8 MB) is loaded here and lent to the door renderer, which disposes its

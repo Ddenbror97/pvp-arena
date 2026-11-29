@@ -253,6 +253,12 @@ trimmed to the sound (the files began with 0.9 s and 1.3 s of silence), mixed to
 3D panner, faded in and out and peak-normalised (ffmpeg). The pickup recording replaces the
 synthesised two-tone pickup beep.
 
+### A rail fence breaking (2026-11-29)
+
+`br-fence-break-v1.wav` (a countryside rail fence section shot, blown up or driven through, in
+3D at the section) is synthesised, original work (`scripts/fps/build-br-fence-audio.mjs`: three
+cracks of splitting wood over the rails' knock, then the planks landing), mono, 24 kHz.
+
 ### Breaking glass (2026-11-13)
 
 `br-glass-v2.wav` (a window pane shot out at Skyline Residences, in 3D at the pane) is the

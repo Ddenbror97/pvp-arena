@@ -301,6 +301,24 @@ Third-party models used in the Battle Royale map, all under CC BY 4.0 (https://c
 - `cove-victorian-rowboat`: "Victorian Row Boat" by Ashley Aslett (https://sketchfab.com/3d-models/victorian-row-boat-3e9093b6f0ce474da4d8cfea7e01f420), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `cove-walkway`: "Wooden Walkway LowPoly" by 5CNG5 (https://sketchfab.com/3d-models/wooden-walkway-lowpoly-02c44b1c549d46d995174fc5e3f66e78), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `cove-yacht`: "Yacht" by Sergei (https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `cr-adobe-courtyard`: "Adobe with portal" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-barn-lofts`: "Barn lofts" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-casita-mirador`: "Casita with mirador" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-courtyard-flats`: "Courtyard flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-desert-modern`: "Desert modern house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-diner-flats`: "Roadside diner with flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-feed-store`: "False-front feed store" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-foursquare`: "Prairie foursquare" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-hacienda`: "Monterey hacienda" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-mission-house`: "Mission house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-motor-court`: "Motor court flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-pueblo-terraces`: "Pueblo terraces" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-ranch-two`: "Two-storey ranch" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-spanish-revival`: "Spanish revival villa" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-stone-ranch`: "Stone ranch house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-stucco-duplex`: "Stucco duplex" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-territorial`: "Territorial house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `cr-trading-post`: "Trading post" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `crag`: "Stránská rock 1" by 3dhdscan (https://sketchfab.com/3d-models/stranska-rock-1-4118802ad14243d59f34c2be3fa77cd4), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `crash-station`: "Airfield fire station" by PvPSpinArena (art/blender/br/build_locations.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `crashed-car`: "Crashed Abandoned Car - Game Ready" by Rashad Ibrahimli (https://sketchfab.com/3d-models/crashed-abandoned-car-game-ready-66ef51a84c9843dda53bf0b4b9020011), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
@@ -409,6 +427,20 @@ Third-party models used in the Battle Royale map, all under CC BY 4.0 (https://c
 - `fuel-dispenser`: "Gas Station Stand – High-Quality 3D Model" by Parham Mazloumin (https://sketchfab.com/3d-models/gas-station-stand-high-quality-3d-model-53abc45c2c7b44078b8f0f03ec7bcf57), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `fuel-tank`: "Rusty airbase fuel tank" by LuddePudde (https://sketchfab.com/3d-models/rusty-airbase-fuel-tank-5ac257aee23e47e0a0f91a4e07a40692), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `fuel-truck`: "Airport Fuel Truck" by Nguyễn Tuấn Nghĩa (https://sketchfab.com/3d-models/airport-fuel-truck-15a96ac34ece464480a9b8620dc3a3d3), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-armchair`: "Soviet Furniture Pack (LowPoly)" by damir CGI (https://sketchfab.com/3d-models/soviet-furniture-pack-lowpoly-6888ffe47ea4447ebffc6745a2a8296f), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-bed`: "Old Bed" by donnichols (https://sketchfab.com/3d-models/old-bed-210be84bcb5449f5a9f66a923c8ae307), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-bookcase`: "Post-soviet furniture set with dithering" by mariakrasinska (https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-chair`: "Old wooden table and chair" by MaX3Dd (https://sketchfab.com/3d-models/old-wooden-table-and-chair-da18a40480ec42d6920a2a828d10018c), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-couch`: "Post-soviet furniture set with dithering" by mariakrasinska (https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-cupboard`: "Post-soviet furniture set with dithering" by mariakrasinska (https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-fridge`: "Post-soviet furniture set with dithering" by mariakrasinska (https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-lockers`: "Old lockers (lowpoly)" by Zuckergelee (https://sketchfab.com/3d-models/old-lockers-lowpoly-3bf8e7f262784b08a5362e93481be487), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-rack`: "Low Poly Metal Shelf - Game Ready" by Rashad Ibrahimli (https://sketchfab.com/3d-models/low-poly-metal-shelf-game-ready-3d5b26f0f6b8498c92ebde021b0c117e), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-sideboard`: "Soviet Furniture Pack (LowPoly)" by damir CGI (https://sketchfab.com/3d-models/soviet-furniture-pack-lowpoly-6888ffe47ea4447ebffc6745a2a8296f), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-sofa`: "Old Sofa Low-poly" by MaX3Dd (https://sketchfab.com/3d-models/old-sofa-low-poly-42b8abdd7711491eab79b7a468d9ff14), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-stove`: "Post-soviet furniture set with dithering" by mariakrasinska (https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-table`: "Old wooden table and chair" by MaX3Dd (https://sketchfab.com/3d-models/old-wooden-table-and-chair-da18a40480ec42d6920a2a828d10018c), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `furn-wardrobe`: "Post-soviet furniture set with dithering" by mariakrasinska (https://sketchfab.com/3d-models/post-soviet-furniture-set-with-dithering-e179fb17eb884ad2b0a2ade519ea42a7), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `gantry-crane`: "Gantry crane" by Randonavt (https://sketchfab.com/3d-models/gantry-crane-de8c4164d41742b395f78c20231d18b8), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `garage`: "Old garage" by Yury Misiyuk (https://sketchfab.com/3d-models/old-garage-d665126c67ff4a8badec7864e2479d9f), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `gargoyle`: "Gargoyle" by joshuakanegreer (https://sketchfab.com/3d-models/gargoyle-2968dda3e7e740cc8d8b61400441ea8f), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
@@ -507,6 +539,8 @@ Third-party models used in the Battle Royale map, all under CC BY 4.0 (https://c
 - `kitchen-run`: "Modular kitchen cabinets" by sauti (https://sketchfab.com/3d-models/modular-kitchen-cabinets-4b765920f7c34676acda91c0bfd87abd), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `knight-statue`: "Old mossy statue of a knight" by elawadisalaheddine (https://sketchfab.com/3d-models/old-mossy-statue-of-a-knight-0fc5cab9917d490abab14c6204df963e), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `kukulcan`: "Kukulcán Pyramid" by SPLEEN VISION (https://sketchfab.com/3d-models/kukulcan-pyramid-8b372b7a807843249a69093c1fa72129), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `la-shopping-garage`: "La Shopping garage" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `la-shopping-mall`: "La Shopping mall" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `lab-cabinet`: "Laboratory Cabinet Storage | PBR Low poly | FREE" by Naked Singularity (https://sketchfab.com/3d-models/laboratory-cabinet-storage-pbr-low-poly-free-6c5d3bde09dd4f55ad973d8429441190), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `lantern-iron`: "Medieval Lantern" by GetDeadEntertainment (https://sketchfab.com/3d-models/medieval-lantern-b4153c682da44e93bff273dc47e362c9), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `laundry-basket`: "laundry basket" by chanmagomed (https://sketchfab.com/3d-models/laundry-basket-2049ca95ca424b66a8e1948660c68b7e), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
@@ -524,9 +558,35 @@ Third-party models used in the Battle Royale map, all under CC BY 4.0 (https://c
 - `log-pile-s`: "Log pile (game ready asset)" by Pixel Life (https://sketchfab.com/3d-models/log-pile-game-ready-asset-0bad9fd158ab4cc187857609f710a440), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `log-stack`: "Low Poly Log Pile Game Ready" by -Arthur- (https://sketchfab.com/3d-models/low-poly-log-pile-game-ready-e14ba140b38140acbc22093aca5ce0ff), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `lookout`: "Lookout Post/Tower" by Eliplays (https://sketchfab.com/3d-models/lookout-posttower-a8ec1858a2bd4b9ea79e41ce925302b5), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `lot-bars`: "Bar Fence" by paethon (https://sketchfab.com/3d-models/bar-fence-a5863714fcbe4343842d76c2bba21f62), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `lot-light`: "Car park light" by PvPSpinArena (art/blender/br/build_lot.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `lot-lines`: "Car park bay markings" by PvPSpinArena (art/blender/br/build_lot.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `lot-pickets-broken`: "Fence Broken [Low-Poly]" by HanSoloSnipe (https://sketchfab.com/3d-models/fence-broken-low-poly-0a1335a9e9fe400bbcc1c7e4fb2a1ce6), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `lot-planks`: "Privacy Fence Pack (with damaged sections)" by TampaJoey (https://sketchfab.com/3d-models/privacy-fence-pack-with-damaged-sections-672f1db750594c7dba905805b203fc75), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `lot-planks-broken`: "Privacy Fence Pack (with damaged sections)" by TampaJoey (https://sketchfab.com/3d-models/privacy-fence-pack-with-damaged-sections-672f1db750594c7dba905805b203fc75), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `lot-rail`: "Woodfence" by pasquill (https://sketchfab.com/3d-models/woodfence-35bccb49e5c748008749c6c4300959b0), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `lot-wall-broken`: "Broken concrete garden wall (lot)" by PvPSpinArena (art/blender/br/build_lot_walls.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `lot-wall-concrete`: "Concrete garden wall with a pillar (lot)" by PvPSpinArena (art/blender/br/build_lot_walls.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `lot-wall-sand`: "Rendered garden wall, sand (lot)" by PvPSpinArena (art/blender/br/build_lot_walls.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `lot-wall-stone`: "Stone wall" by Stefan William Rudebjer (https://sketchfab.com/3d-models/stone-wall-0788f8b362a6463fa08ad75273c530ea), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `lot-wall-terra`: "Rendered garden wall, terracotta (lot)" by PvPSpinArena (art/blender/br/build_lot_walls.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `lot-wall-white`: "Rendered garden wall, white (lot)" by PvPSpinArena (art/blender/br/build_lot_walls.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `lotus`: "Lily pad and Lotus flower" by Evie <3 (https://sketchfab.com/3d-models/lily-pad-and-lotus-flower-30ec9edca36f49ee91ce0773e545bac8), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `ls-billboard`: "Low Poly Billboard Sign - Standard" by JeffK (https://sketchfab.com/3d-models/low-poly-billboard-sign-standard-269d489f468c430da74ed4921ee6361d), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `ls-bollard`: "T - Bollard" by Sebastian Webster (https://sketchfab.com/3d-models/t-bollard-e7e5f9b0c9c046869e81dd2fecd9dbc1), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `ls-boutique-hotel`: "Hotel La Shopping" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ls-clinic`: "La Shopping clinic" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ls-concrete-block`: "Lowpoly Concrete Barrier" by l0wpoly (https://sketchfab.com/3d-models/lowpoly-concrete-barrier-e0fb4ba5ee434433bbdb4a16aaa2f8fb), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `ls-corner-cafe`: "La Shopping corner café" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ls-crowd-barrier`: "Barrier" by Maxim Mavrichev (https://sketchfab.com/3d-models/barrier-44ca683ca25d46bb8a17584d1528101a), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `ls-food-truck`: "Food Truck Textured" by Arrangemonk (https://sketchfab.com/3d-models/food-truck-textured-3fc12b9392af4cffb9faf2546b73c369), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `ls-jersey-fence`: "Yellow Jersey Barrier with Fence" by JeffK (https://sketchfab.com/3d-models/yellow-jersey-barrier-with-fence-34bc86a456034037ac6415208c7b8fb0), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `ls-office`: "La Shopping offices" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ls-residences`: "La Shopping residences" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ls-shops-red`: "Shops with flats (red brick)" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ls-shops-teal`: "Shops with flats (teal)" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ls-street-shop`: "Street Shop" by Mr A McBride (https://sketchfab.com/3d-models/street-shop-4896f731506e402c81408c4658f30e06), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `ls-townhouses`: "La Shopping townhouses" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `lux-parasol`: "White outdoor Umbrella" by Ngo.Phuoc.Truong (https://sketchfab.com/3d-models/white-outdoor-umbrella-d6c9705a4f8e421ea473196ab9910088), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `lux-tv`: "TV" by CN Entertainment (https://sketchfab.com/3d-models/tv-1b7eff20a86b4cc692bc4222ac1ac252), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `lux-yacht`: "A Speed Luxury Yacht [FULL interior]" by Mixmamo.studio: An effortless 3D collections. (https://sketchfab.com/3d-models/a-speed-luxury-yacht-full-interior-db2a164c523c4512b25063c9f9ca7b15), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
@@ -564,6 +624,24 @@ Third-party models used in the Battle Royale map, all under CC BY 4.0 (https://c
 - `mess-hall`: "Mess hall" by PvPSpinArena (art/blender/br/build_locations.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `metal-cabinet`: "Metal Cabinet (Low Poly)" by Berk Gedik (https://sketchfab.com/3d-models/metal-cabinet-low-poly-1053729ad9d24d71a578622251f76deb), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `metal-detector`: "Metal detector (entrance)" by propmaker1 (https://sketchfab.com/3d-models/metal-detector-entrance-e05f5f48b3eb4fa88fc5c7548a3a324a), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `mh-bakery-row`: "Bakery row" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-block-flats`: "Block of flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-boarding-house`: "Boarding house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-brewery`: "Brewery" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-company-house`: "Company house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-container-flats`: "Container flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-corner-tavern`: "Corner tavern" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-dutch-duplex`: "Stepped-gable duplex" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-foreman-house`: "Foreman's house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-gambrel-house`: "Gambrel house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-garage-flats`: "Garage with flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-mill-lofts`: "Mill lofts" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-pumphouse-flats`: "Pump house flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-sawtooth-works`: "Sawtooth workshop and flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-steel-lofts`: "Steel-clad lofts" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-tenement`: "Tenement" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-union-hall`: "Union hall" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `mh-worker-row`: "Worker row" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `mi24`: "Mi-24 Helicopter [Free]" by DerpDude (https://sketchfab.com/3d-models/mi-24-helicopter-free-78082af447d1477f9d0a6aab6ec7a6ba), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `microscope`: "Autopsy Lab - Assets" by SeverDoes3D (https://sketchfab.com/3d-models/autopsy-lab-assets-5ceaaa4482a84774b9922366cfb228e7), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `mil-armoured-car`: "Low-poly Military Vehicles pack" by MedSamer (https://sketchfab.com/3d-models/low-poly-military-vehicles-pack-48137988cfef4ff88f51b08b996ecc1f), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
@@ -590,6 +668,30 @@ Third-party models used in the Battle Royale map, all under CC BY 4.0 (https://c
 - `motel-sign`: "Roadside Motel" by novusod (https://sketchfab.com/3d-models/roadside-motel-f52cfdfa6711424289ecc9df463acede), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `motorboat`: "Low Poly Boat" by YeeDev (https://sketchfab.com/3d-models/low-poly-boat-78061603535c4119b1a552b35bb6373b), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `news-box`: "Rusty Old Newspaper Vending Machine" by chrisg4919 (https://sketchfab.com/3d-models/rusty-old-newspaper-vending-machine-29cca5a8e99e438c8fb644d1aea3587e), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `nf-colonial-revival`: "Colonial revival house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `nf-corner-cafe`: "Corner café" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `nf-gallery-flats`: "Gallery flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `nf-garage-duplex`: "Garage duplex" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `nf-modern-box`: "White modern house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `nf-split-level`: "Split-level house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-bank-flats`: "Savings bank with flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-brick-walkup`: "Brick walk-up" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-colonial`: "Colonial" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-corner-store`: "Corner store with flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-cottage-tower`: "Cottage with lookout tower" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-deco-hotel`: "Art Deco hotel" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-federal-house`: "Federal double house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-firehouse-lofts`: "Firehouse lofts" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-fourplex`: "Hip-roofed fourplex" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-garden-apartments`: "Garden apartments" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-glass-townhouses`: "Glass-fronted townhouses" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-main-street`: "Main street block" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-mansard-flats`: "Mansard flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-rowhouses`: "Brick row houses" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-saltbox`: "Saltbox" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-shingle-cottage`: "Shingle-style cottage" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-triple-decker`: "Triple-decker" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `ns-victorian`: "Victorian with tower" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `office-chair`: "Office Chair Modern" by thethieme (https://sketchfab.com/3d-models/office-chair-modern-675f34f7304e4d92812a41e9750539aa), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `office-floor`: "Skyline Residences: residential floor" by PvPSpinArena (art/blender/br/build_condo.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `office-lobby`: "Skyline Residences: tower lobby" by PvPSpinArena (art/blender/br/build_condo.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
@@ -776,6 +878,24 @@ Third-party models used in the Battle Royale map, all under CC BY 4.0 (https://c
 - `rusty-cart`: "Rusty medical cart" by CarlosTorresVFX (https://sketchfab.com/3d-models/rusty-medical-cart-508d17d0d77c4d10a3a9ddc043241d31), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `rusty-house`: "Rusty roof Wooden house 3d model free" by iGauravRajput (https://sketchfab.com/3d-models/rusty-roof-wooden-house-3d-model-free-76ff1916c18845d9a1c5397330d3af55), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `rusty-truck`: "Rusty Abandoned Truck with Interior - Game Ready" by Rashad Ibrahimli (https://sketchfab.com/3d-models/rusty-abandoned-truck-with-interior-game-ready-68f715c39c07464db59e099bb8dc2d4e), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
+- `rw-a-frame`: "A-frame cabin" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-black-barnhouse`: "Black barn house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-boathouse`: "Boathouse flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-cabin-duplex`: "Twin log cabins" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-chalet`: "Chalet" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-craftsman`: "Craftsman house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-fisher-house`: "Fisherman's cedar house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-glass-cabin`: "Glass cabin" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-log-house`: "Log house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-lookout-house`: "Fire lookout house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-mercantile`: "Mercantile" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-mill-row`: "Mill row" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-river-flats`: "River flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-river-inn`: "River inn" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-sawyer-flats`: "Sawyer's flats" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-split-modern`: "Split timber house" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-stone-cottage`: "Stone cottage" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
+- `rw-timber-lodge`: "Timber lodge" by PvPSpinArena (art/blender/br/build_towns.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `sailboat`: "Sailboat 1" by masterjack20 (https://sketchfab.com/3d-models/sailboat-1-048ca9ab42b0453ab344a0691fbd5058), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `sandbags`: "Sandbags" by Evan (https://sketchfab.com/3d-models/sandbags-8cda4370170746d393aa311a7c080c50), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `sat-dish`: "Satellite Comms" by Duane's Mind (https://sketchfab.com/3d-models/satellite-comms-4be56951da39429a963ee12140bbff57), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
@@ -963,7 +1083,5 @@ Third-party models used in the Battle Royale map, all under CC BY 4.0 (https://c
 - `wreck-car`: "Old car toy" by Léonard_Doye Alias Leoskateman (https://sketchfab.com/3d-models/old-car-toy-ec1fb397fc014edd8690c7da168a80d1), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `wreck-sedan`: "Destroyed Car 03 / Backrooms Car (Gameready ver)" by Renafox (https://sketchfab.com/3d-models/destroyed-car-03-backrooms-car-gameready-ver-efc4dfe2c7284a64bc9281eb4f61d402), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `xray-viewer`: "Medical X-ray Image Viewer - 200 Uploads!" by re1monsen (https://sketchfab.com/3d-models/medical-x-ray-image-viewer-200-uploads-1caaa90f0e6b48d08109e517ddd8aab0), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
-- `yard-fence`: "Weathered board fence (yard)" by PvPSpinArena (art/blender/br/build_yard_fence.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
-- `yard-picket`: "White picket fence (yard)" by PvPSpinArena (art/blender/br/build_yard_fence.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `yard-shelter`: "The Prison" by Veterock (https://sketchfab.com/3d-models/the-prison-3ff65f13f1374b4ba3c0147b09d38849), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `yc130`: "YC-130(Prototype of C-130)" by KOG_THORNS (https://sketchfab.com/3d-models/yc-130prototype-of-c-130-11d237757851434ab5cb853db80376bb), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.

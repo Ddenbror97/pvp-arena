@@ -2840,22 +2840,6 @@
       "use": "broken privacy fence section (a way through)"
     },
     {
-      "id": "yard-fence",
-      "procedural": "art/blender/br/build_yard_fence.mjs",
-      "class": "small",
-      "ring": "yard",
-      "collision": "boxes",
-      "use": "house-lot board fences in the towns (see-through, no collision, like the rail fence)"
-    },
-    {
-      "id": "yard-picket",
-      "procedural": "art/blender/br/build_yard_fence.mjs",
-      "class": "small",
-      "ring": "yard",
-      "collision": "boxes",
-      "use": "house-lot picket fences in the towns (see-through, no collision, like the rail fence)"
-    },
-    {
       "id": "gantry-crane",
       "key": "sf:de8c4164d41742b395f78c20231d18b8",
       "class": "hero",
@@ -11747,6 +11731,956 @@
       "ring": "dwelling",
       "collision": "boxes",
       "use": "Riverwood: a three-storey timber lodge, stone below and dark board-and-batten above, a steep shingle gable with a dormer, a deck on posts round the first floor, and a side wing's railed roof deck (modelled in Blender, 2026-11-27)"
+    },
+    {
+      "id": "ns-deco-hotel",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: the five-storey Hotel Northstar, pale mint render with jade bands at every floor, a sign and a canopy over the lobby, a roof terrace with planters and a pergola (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-federal-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: a three-storey Federal double house in soft red brick, white trim and a slate hip roof with dormers, a chimney at each end, the back wing's roof a railed deck off the first floor (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-shingle-cottage",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: a weathered grey shingle-style cottage, a steep slate gable, a deep porch whose flat roof is a deck off the bedroom, and a stone chimney (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-firehouse-lofts",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: an old brick firehouse turned lofts, its two engine doors on the street glazed, white trim and a painted sign, a hose tower's brick stack, a roof deck with solar panels (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-glass-townhouses",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: two new townhouses, white render and black-framed glass from floor to ceiling, a balcony off each top floor, roof decks behind glass-and-steel rails (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ns-bank-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northstar Town: the old savings bank in pale sandstone, a columned porch across its front, a heavy cornice, two floors of flats over the banking hall and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-union-hall",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the mill workers' union hall, four storeys of board-marked concrete with deep floor bands, a red banner sign, offices and flats over the meeting hall, solar panels on the roof (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-brewery",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: a brick brewery under a tin shed roof, its tall round-shouldered stack, the brewhouse wing's roof a railed deck, a painted sign over the loading door (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-bakery-row",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: two painted-brick shops in a row, a bakery and a hardware store, their glass fronts under striped awnings, flats above, roof terraces behind parapets (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-steel-lofts",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: a four-storey warehouse re-clad in corrugated steel, rust-red trim round wide factory windows, a roof deck behind a steel rail with a pergola (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-boarding-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: a tall clapboard boarding house painted faded green, its fire escape down the side, white trim, a bracketed cornice and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-pumphouse-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the old waterworks pump house, a rough stone ground floor and dark brick over it under a steel hip roof, the engine room's low wing with a railed roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-spanish-revival",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a white Spanish revival villa under red clay tiles, a wrought-iron balcony over the door, dark wood shutters, and a flat-roofed side wing whose roof is a terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-territorial",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a two-storey Territorial adobe, its flat roof's parapet capped with fired brick, white window heads, a long portal on square white posts, and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-diner-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a roadside diner in turquoise and cream, a band of glass along the street, a tall sign on the roof's edge, two flats upstairs and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-courtyard-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: ochre stucco flats round a front courtyard, two arms reaching to the street, brick-capped parapets, a roof deck over the middle block (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-stone-ranch",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a long two-storey ranch house, fieldstone below and red board above, a low steel hip roof, a porch the length of the front whose roof is a deck off the bedrooms (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "cr-casita-mirador",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Crossroads: a dusty-pink casita, its three-storey mirador tower with a roof deck over the plains, the low kitchen wing beside it under a deck of its own (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-a-frame",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: an A-frame cabin, its steep green steel roof falling almost to the ground, a glazed gable end, and a deck on posts across the front whose roof is a deck off the loft (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-black-barnhouse",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a Scandinavian barn house in black-stained battens under a tight black steel gable, big glass on the river side, and a cedar side wing with a railed roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-river-inn",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a three-storey white clapboard inn with green trim, two tiers of porches across the front, a shingle gable with dormers, a hanging sign, the top porch roof a deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-fisher-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a fisherman's house in silvered cedar under a long saltbox slope, a red door, net floats on the wall, and a back deck on posts whose roof is a lookout (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-sawyer-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: three storeys of flats over a fieldstone base, rough-sawn log siding above, timber balconies off every upper floor, and a roof deck with a pergola over the river (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-glass-cabin",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a modern cabin of board-marked concrete and cedar, glass from floor to ceiling, a single steep steel slope, and a deck on steel posts along the side whose roof is a terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-split-level",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a suburban split-level in tan siding and brick, a low hip roof, the garage wing's flat roof a railed deck off the upper floor (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-garage-duplex",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a duplex of two narrow houses in sage and mauve siding, each with its garage door and a roof deck behind a rail (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-modern-box",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a white modern house of stacked boxes, a timber-clad top floor, wide glass, a roof deck behind a glass rail with planters (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-gallery-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a three-storey block of flats in buff brick, its flats opening onto open galleries along the back, blue doors, and a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-colonial-revival",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a brick colonial revival house, a two-storey white portico on tall columns, black shutters, a slate hip roof, and the sunroom wing's roof a deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-corner-cafe",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a terracotta corner café, its glass front and side under green awnings, the owner's flat upstairs, and a roof terrace with a pergola and planters (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-court-tenement",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: a three-storey tenement in yellow brick, two low back wings round a yard, their roofs railed terraces, brown trim and a cornice, a water tank on the roof (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-clock-hall",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the town hall in dressed stone, tall windows, a slate hip roof behind a balustrade of flat roof at the front, its square clock tower over the corner (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-owners-villa",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the mill owner's grey stone villa, a slate hip roof with two chimneys, bay windows either side of the door, and a conservatory wing whose roof is a railed terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-print-works",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the Gazette's print works, a long brown-brick hall under a steel gable roof, its press floor's loading door under an awning, offices upstairs, the ink store's flat roof a railed deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-chapel-lofts",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: the old Methodist chapel in red sandstone, its steep slate roof and slender bell tower, turned into lofts; the vestry's flat roof a railed deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "mh-dock-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Millhaven: new flats by the old loading docks, fair-faced concrete with larch-clad bays, stacked balconies on the front, a roof deck with solar panels behind a steel rail (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-porch-farmhouse",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a white clapboard farmhouse under a green steel hip roof, a porch across its front whose roof is a railed deck, a red kitchen wing (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-ranger-station",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: the forest service's ranger station, dark-stained board-and-batten over a stone base, a brown hip roof, the sign on its porch, the radio room's flat roof a railed lookout deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-sunroom-cottage",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a two-storey fieldstone cottage under a cedar-shingle gable, dormers, and a sun room of big windows on its side whose flat roof is a railed terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-timber-rows",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: a pair of three-storey timber rowhouses, one stained sage, one honey, black window frames, a balcony off each top floor and roof decks behind steel rails (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-tannery-loft",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: the old tannery by the river, a rubble-stone ground floor and red board-and-batten over it under a steel shed roof, its drying loft's doors on the front, the bark store's roof a railed deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "rw-boat-builders",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Riverwood: the boat builders' tall shed in grey-stained boards, a steel gable roof, the slipway doors open on the front, the office and loft upstairs, the paint store's roof a railed deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-cape-cod",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a Cape Cod in pale blue shingles, white trim, a steep grey gable with three dormers, a red door, and the garage wing's flat roof a railed sun deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-tudor-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a Tudor revival house, cream render over a brick ground floor crossed by dark timber bands, a steep slate gable and a tall brick chimney, the porch's roof a railed balcony (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-prairie-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a Prairie house in long tan brick, a low hip roof with deep eaves, bands of windows under them, a stone band at the sills, the carport wing's flat roof a railed terrace (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-court-condos",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: three floors of condos in white render and grey cast concrete, recessed balconies with glass rails on the front, a roof garden with a pergola and solar panels (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-mid-century",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: a mid-century house, mint render over a stone base, long windows in thin frames, a flat roof with a deck, the carport's slab on steel posts beside it (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "nf-corner-pharmacy",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Northfield: the corner pharmacy in brown brick, its glass shopfront under a green awning and a lit sign, two floors of flats above, a roof terrace with planters (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "la-shopping-mall",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "hero",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "La Shopping: the mall, 116 by 70 m, three floors round a mall street under a glass lantern: 52 shops with glass fronts and coloured fascias, galleries and bridges, double flights through the void, a department store at each end, the main entrances under a glass front three storeys high, its name in gold letters, and a roof deck with planters and pergolas (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "la-shopping-garage",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: the mall's car park, 60 by 40 m, a ground level and three decks, the top one open, ramps a car can drive between them, a stair at each end, parapets, columns and marked bays (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-residences",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a six-storey tower of flats in white render with charcoal floor bands, deep balconies on its front, a lobby canopy and a roof deck with planters (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-boutique-hotel",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a five-storey boutique hotel in terracotta render, cream stone bands, a gold sign and a long canopy over its lobby, a roof terrace with a pergola (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-office",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a four-storey office block, dark grey cladding and long ribbon windows, a steel canopy over the door, roof plant and a deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-shops-red",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a three-storey red brick block, a shop on the ground floor under a striped awning and its painted sign, two floors of flats, a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-shops-teal",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a three-storey block in teal render with white trim, a café-bakery under a cream awning on the ground floor, flats above, planters on its roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-townhouses",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a row of three-storey townhouses in grey brick, each front its own colour of door under a stone porch roof, a shared roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-corner-cafe",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a two-storey corner café in cream render, big windows, a green awning round its front, and a roof terrace under a pergola (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-clinic",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a three-storey clinic in white render with a blue band at each floor, a glass porch over its door, a red cross on its sign, and roof plant (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-food-truck",
+      "key": "sf:3fc12b9392af4cffb9faf2546b73c369",
+      "class": "prop",
+      "texture": 512,
+      "fit": {
+        "max": 6.0
+      },
+      "collision": "solid",
+      "ring": "vehicle",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a food truck parked on the plaza, its hatch open"
+    },
+    {
+      "id": "ls-billboard",
+      "key": "sf:269d489f468c430da74ed4921ee6361d",
+      "class": "structure",
+      "texture": 512,
+      "fit": {
+        "max": 8.0
+      },
+      "collision": "voxel",
+      "ring": "prop",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a billboard on its post by the plaza and the garage"
+    },
+    {
+      "id": "ls-concrete-block",
+      "key": "sf:e0fb4ba5ee434433bbdb4a16aaa2f8fb",
+      "class": "small",
+      "texture": 256,
+      "fit": {
+        "max": 1.8
+      },
+      "collision": "solid",
+      "ring": "small",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a concrete traffic block keeping cars off the plaza (cover)"
+    },
+    {
+      "id": "ls-street-shop",
+      "key": "sf:4896f731506e402c81408c4658f30e06",
+      "class": "structure",
+      "texture": 512,
+      "fit": {
+        "y": 2.9
+      },
+      "collision": "voxel",
+      "ring": "outbuilding",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a market cart (the street shop download: a roofed timber cart on two wheels) on the plaza"
+    },
+    {
+      "id": "ls-bollard",
+      "key": "sf:e7e5f9b0c9c046869e81dd2fecd9dbc1",
+      "class": "small",
+      "texture": 256,
+      "fit": {
+        "y": 1.0
+      },
+      "collision": "solid",
+      "ring": "small",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a steel bollard along the plaza's edge"
+    },
+    {
+      "id": "ls-jersey-fence",
+      "key": "sf:34bc86a456034037ac6415208c7b8fb0",
+      "class": "prop",
+      "texture": 256,
+      "fit": {
+        "max": 3.6
+      },
+      "collision": "voxel",
+      "ring": "prop",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a yellow jersey barrier with a fence on it, round the garage's entry"
+    },
+    {
+      "id": "ls-crowd-barrier",
+      "key": "sf:44ca683ca25d46bb8a17584d1528101a",
+      "class": "prop",
+      "texture": 512,
+      "fit": {
+        "max": 2.4
+      },
+      "collision": "seeThrough",
+      "ring": "prop",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a steel crowd barrier at the mall's doors; see-through: it stops bodies, not shots or sight"
+    },
+    {
+      "id": "lot-wall-stone",
+      "procedural": "art/blender/br/derive_model.mjs",
+      "derive": {
+        "from": "stone-wall",
+        "scale": [
+          1.039,
+          0.818,
+          1
+        ]
+      },
+      "class": "small",
+      "collision": "solid",
+      "ring": "yard",
+      "use": "World polish (2026-11-29): a low dry stone garden wall, the field walls' stone (stone-wall) cut to a lot section: 2.4 m by 0.9 m (cover, jumped over as any low wall)"
+    },
+    {
+      "id": "lot-planks",
+      "procedural": "art/blender/br/derive_model.mjs",
+      "derive": {
+        "from": "privacy-fence",
+        "scale": [
+          0.8824,
+          0.5072,
+          1
+        ]
+      },
+      "class": "small",
+      "collision": "solid",
+      "ring": "yard",
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a house lot's board fence, close-boarded (the privacy fence's download cut to a lot section); 1.05 m: under the 1.16 m a jump reaches (movement.ts AIR_STEP), so it is jumped as any low wall; opaque, so its one box hides only what it hides"
+    },
+    {
+      "id": "lot-planks-broken",
+      "procedural": "art/blender/br/derive_model.mjs",
+      "derive": {
+        "from": "privacy-fence-broken",
+        "scale": [
+          0.8824,
+          0.5048,
+          1
+        ]
+      },
+      "class": "small",
+      "collision": "voxel",
+      "ring": "yard",
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a broken board fence section, boards gone: its hole a way through (voxel collision); 1.05 m: under the 1.16 m a jump reaches (movement.ts AIR_STEP), so it is jumped as any low wall; opaque, so its one box hides only what it hides"
+    },
+    {
+      "id": "lot-bars",
+      "key": "sf:a5863714fcbe4343842d76c2bba21f62",
+      "class": "small",
+      "texture": 256,
+      "stretch": [
+        1.2,
+        0.635,
+        1
+      ],
+      "fit": {
+        "max": 2.4
+      },
+      "collision": "seeThrough",
+      "ring": "yard",
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a house lot's fence of steel bars between posts (the suburbs, the coast); 1.05 m, under the 1.16 m a jump reaches (movement.ts AIR_STEP): jumped as any low wall. See-through: its box stops bodies, not shots or sight (static-world.ts seeThrough)"
+    },
+    {
+      "id": "lot-rail",
+      "key": "sf:35bccb49e5c748008749c6c4300959b0",
+      "piece": "fence5",
+      "class": "small",
+      "texture": 256,
+      "stretch": [
+        1,
+        0.651,
+        1
+      ],
+      "fit": {
+        "max": 2.4
+      },
+      "collision": "seeThrough",
+      "ring": "yard",
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a house lot's rail fence of rough-sawn timber (Riverwood, Crossroads); 1.05 m, under the 1.16 m a jump reaches (movement.ts AIR_STEP): jumped as any low wall. See-through: its box stops bodies, not shots or sight (static-world.ts seeThrough)"
+    },
+    {
+      "id": "lot-pickets-broken",
+      "key": "sf:0a1335a9e9fe400bbcc1c7e4fb2a1ce6",
+      "class": "small",
+      "texture": 256,
+      "stretch": [
+        1,
+        0.712,
+        1
+      ],
+      "fit": {
+        "max": 2.4
+      },
+      "collision": "seeThrough",
+      "ring": "yard",
+      "colour": [
+        0.42,
+        0.36,
+        0.29
+      ],
+      "use": "World polish (2026-11-29; owner: replace the old yard fences, \"players can walk over it like its nothing\"): a broken picket fence, boards leaning and gone (old lots); 1.05 m, under the 1.16 m a jump reaches (movement.ts AIR_STEP): jumped as any low wall. See-through: its box stops bodies, not shots or sight (static-world.ts seeThrough)"
+    },
+    {
+      "id": "lot-wall-white",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, white (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "lot-wall-sand",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, sand (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "lot-wall-terra",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, terracotta (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "lot-wall-concrete",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, grey concrete with a pillar (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "lot-wall-broken",
+      "procedural": "art/blender/br/build_lot_walls.mjs",
+      "class": "small",
+      "ring": "yard",
+      "collision": "boxes",
+      "use": "World polish (2026-11-29): a house lot's low garden wall, broken concrete (0.9 m: cover, jumped over)"
+    },
+    {
+      "id": "furn-table",
+      "key": "sf:da18a40480ec42d6920a2a828d10018c",
+      "piece": "old_table",
+      "class": "prop",
+      "fit": {
+        "y": 0.76
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a worn wooden kitchen table (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-chair",
+      "key": "sf:da18a40480ec42d6920a2a828d10018c",
+      "piece": "chair",
+      "class": "prop",
+      "fit": {
+        "y": 0.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a worn wooden chair (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-bed",
+      "key": "sf:210be84bcb5449f5a9f66a923c8ae307",
+      "class": "prop",
+      "fit": {
+        "max": 2.0
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old iron-framed bed (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-sofa",
+      "key": "sf:42b8abdd7711491eab79b7a468d9ff14",
+      "piece": "sofa_01",
+      "class": "prop",
+      "fit": {
+        "max": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old sofa (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-wardrobe",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "closet",
+      "class": "prop",
+      "fit": {
+        "y": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a sideboard and wardrobe, glass-fronted (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+      "exclude": [
+        "closet_glass_0"
+      ]
+    },
+    {
+      "id": "furn-fridge",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "fridge",
+      "class": "prop",
+      "fit": {
+        "y": 1.5
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old fridge (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-stove",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "oven",
+      "class": "prop",
+      "fit": {
+        "y": 0.88
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an old kitchen stove (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-cupboard",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "kitchen shelf",
+      "class": "prop",
+      "fit": {
+        "y": 0.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a kitchen cupboard (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-bookcase",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": "shelf",
+      "class": "prop",
+      "fit": {
+        "y": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a tall wooden shelf (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-couch",
+      "key": "sf:e179fb17eb884ad2b0a2ade519ea42a7",
+      "piece": [
+        "sofa frame",
+        "sofa pillow"
+      ],
+      "class": "prop",
+      "fit": {
+        "max": 2.0
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a box-spring couch (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-sideboard",
+      "key": "sf:6888ffe47ea4447ebffc6745a2a8296f",
+      "piece": "Cube.005_5",
+      "class": "prop",
+      "fit": {
+        "y": 1.3
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a low sideboard (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-armchair",
+      "key": "sf:6888ffe47ea4447ebffc6745a2a8296f",
+      "piece": "Cube.003_0",
+      "class": "prop",
+      "fit": {
+        "y": 0.95
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): an upholstered armchair (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-lockers",
+      "key": "sf:3bf8e7f262784b08a5362e93481be487",
+      "class": "prop",
+      "fit": {
+        "y": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): a row of old steel lockers (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)"
+    },
+    {
+      "id": "furn-rack",
+      "key": "sf:3d5b26f0f6b8498c92ebde021b0c117e",
+      "class": "prop",
+      "fit": {
+        "y": 1.9
+      },
+      "collision": "solid",
+      "ring": "furniture",
+      "texture": 256,
+      "lodTris": [
+        800,
+        300,
+        80
+      ],
+      "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): steel shelving (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
+      "gain": 2.3,
+      "yaw": -90
     }
   ],
   "skipped": [

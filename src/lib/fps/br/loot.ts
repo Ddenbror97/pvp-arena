@@ -258,6 +258,62 @@ put("residential", "indoor", 6, [
   "rw-cabin-duplex",
   "rw-mill-row",
 ]);
+// The fifty infill buildings (2026-11-29, designs_infill.py): two to five storeys, a stair to
+// every floor and a roof top on each; the shops and cafés with flats over them city loot.
+put("city", "indoor", 10, ["ns-bank-flats", "nf-corner-cafe"]);
+put("city", "indoor", 9, ["cr-diner-flats", "mh-bakery-row", "mh-brewery"]);
+put("residential", "indoor", 12, ["ns-deco-hotel"]);
+put("residential", "indoor", 11, ["mh-union-hall", "rw-river-inn"]);
+put("residential", "indoor", 10, [
+  "cr-courtyard-flats",
+  "mh-steel-lofts",
+  "nf-gallery-flats",
+  "rw-sawyer-flats",
+]);
+put("residential", "indoor", 9, ["mh-boarding-house", "ns-firehouse-lofts"]);
+put("residential", "indoor", 8, [
+  "cr-spanish-revival",
+  "cr-stone-ranch",
+  "cr-territorial",
+  "mh-pumphouse-flats",
+  "nf-colonial-revival",
+  "nf-modern-box",
+  "ns-federal-house",
+  "ns-glass-townhouses",
+]);
+put("residential", "indoor", 7, [
+  "cr-casita-mirador",
+  "nf-garage-duplex",
+  "nf-split-level",
+  "ns-shingle-cottage",
+  "rw-black-barnhouse",
+]);
+put("residential", "indoor", 6, ["rw-a-frame", "rw-fisher-house", "rw-glass-cabin"]);
+// La Shopping (2026-11-29): the mall's 52 shops and two stores on three floors and its roof (city
+// loot, the most of any one building in town), its garage's decks, the city buildings round them.
+put("city", "indoor", 40, ["la-shopping-mall"]);
+put("city", "open", 8, ["la-shopping-garage"]);
+put("city", "indoor", 10, ["ls-shops-red", "ls-shops-teal", "ls-corner-cafe"]);
+put("city", "indoor", 9, ["ls-office", "ls-clinic"]);
+put("residential", "indoor", 12, ["ls-residences", "ls-boutique-hotel"]);
+put("residential", "indoor", 8, ["ls-townhouses"]);
+// The towns' dead space built on (2026-11-29, designs_more.py): by floors and floor area, as the
+// infill's; the town hall, ranger station and pharmacy city loot, the works warehouse loot.
+put("residential", "indoor", 12, ["mh-court-tenement"]);
+put("residential", "indoor", 10, ["mh-chapel-lofts"]);
+put("residential", "indoor", 9, ["mh-dock-flats", "nf-court-condos"]);
+put("residential", "indoor", 8, [
+  "mh-owners-villa",
+  "nf-tudor-house",
+  "rw-tannery-loft",
+  "rw-timber-rows",
+]);
+put("residential", "indoor", 7, ["nf-prairie-house", "rw-porch-farmhouse"]);
+put("residential", "indoor", 6, ["nf-cape-cod", "nf-mid-century", "rw-sunroom-cottage"]);
+put("city", "indoor", 10, ["mh-clock-hall"]);
+put("city", "indoor", 9, ["nf-corner-pharmacy"]);
+put("city", "indoor", 7, ["rw-ranger-station"]);
+put("warehouse", "indoor", 8, ["mh-print-works", "rw-boat-builders"]);
 // The Quay and the harbours (2026-11-15).
 put("city", "indoor", 8, ["customs-house", "harbour-office"]);
 put("warehouse", "indoor", 10, ["fish-market"]);
@@ -597,6 +653,34 @@ function roomPoint(
   if (mode === "indoor") return indoorLootPoint(collision, model, x, y, z);
   if (mode === "walled") return walledLootPoint(collision, model, x, y, z);
   return true;
+}
+
+/**
+ * Where loot can lie in a model, model space (its rooms' and its roofs' spots, as a placement of
+ * it gets them): furnish.ts keeps furniture clear of them.
+ */
+export function modelLootSpots(collision: CollisionData, model: string) {
+  const info = MODEL_CLASS[model];
+  if (!info) return [];
+  const rooms = modelSpots(
+    collision,
+    model,
+    info.mode,
+    LOOT.spacing,
+    info.max,
+    LOOT.upperPerStorey,
+  );
+  const roofs =
+    info.mode === "indoor"
+      ? modelSpots(
+          collision,
+          model,
+          "roof",
+          LOOT.spacing,
+          LOOT.roofSpots + Math.floor(info.max / LOOT.roofPer),
+        )
+      : [];
+  return [...rooms, ...roofs];
 }
 
 function placementSpots(

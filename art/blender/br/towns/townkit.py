@@ -338,6 +338,8 @@ class Building:
         sides = W.get("sides")
         if sides and s not in sides:
             return out
+        roofed = [(w, a0, a1) for w, a0, a1 in self.neighbours(v, s)
+                  if w.floors <= L and w.top + self.roof_rise(w) > y0 + W["sill"] - 0.05]
         # Windows along the side, evenly spaced, clear of corners, openings and party walls.
         lo, hi = g["a0"] + 0.5 + self.wt, g["a1"] - 0.5 - self.wt
         length = hi - lo
@@ -352,6 +354,10 @@ class Building:
             if any(a < h[1] + 0.35 and b > h[0] - 0.35 for h in out):
                 continue
             if any(a < p1 + 0.3 and b > p0 - 0.3 for _, p0, p1 in party):
+                continue
+            # A lower neighbour's roof rising against this storey's wall (a wing's gable): no
+            # window there, it would look into the roof (2026-11-29, owner's screenshots).
+            if any(a < p1 + 0.3 and b > p0 - 0.3 for _, p0, p1 in roofed):
                 continue
             if any(sv == v.name and sd == s and a < q and b > p for sv, sd, p, q in self.win.get("skip", [])):
                 continue
@@ -706,6 +712,126 @@ class Building:
                 segs = interval_minus(segs, (a0, a1))
         return segs
 
+    def roof_against(self, v):
+        """The sides of v's roof a closed, taller volume stands against (over half the side)."""
+        out = set()
+        if v.open:
+            return out
+        for s in ("front", "back", "left", "right"):
+            g = v.side(s, self.wt)
+            cover = sum(a1 - a0 for w, a0, a1 in self.neighbours(v, s) if not w.open and w.floors > v.floors)
+            if cover >= 0.5 * (g["a1"] - g["a0"]):
+                out.add(s)
+        return out
+
+    def roof_rise(self, v):
+        """How far v's roof rises over its wall heads (0: flat, a deck or a parapet)."""
+        R = v.roof
+        t = R.get("type", "flat")
+        if t in ("gable", "hip", "pyramid"):
+            along = R.get("along") or ("x" if v.x1 - v.x0 >= v.z1 - v.z0 else "z")
+            if t == "pyramid":
+                along = "x"
+            half = ((v.z1 - v.z0) if along == "x" else (v.x1 - v.x0)) / 2
+            return half * math.tan(R.get("pitch", 0.6))
+        if t == "shed":
+            return R.get("rise", 1.4)
+        if t == "gambrel":
+            along = R.get("along") or ("x" if v.x1 - v.x0 >= v.z1 - v.z0 else "z")
+            ws = ((v.z1 - v.z0) if along == "x" else (v.x1 - v.x0)) / 2
+            kd = R.get("knee", ws * 0.4)
+            return kd * math.tan(R.get("lower", 1.1)) + (ws - kd) * math.tan(R.get("upper", 0.35))
+        if t == "mansard":
+            return R.get("h", 1.4)
+        return 0.0
+
+    def pitched(self, v, kind, along, pitch, rm, rt, lod, ov, against):
+        """A gable or hip roof over v as hip_or_gable draws it, without eaves over the sides in
+        `against` (a taller block's wall stands there), those ends gabled and their gable
+        triangles left to the block's wall (drawn there, they showed through its windows)."""
+        k, far = self.k, self.far
+        tn = math.tan(pitch)
+        top = v.top
+        o = {s: (0.0 if s in against else ov) for s in ("front", "back", "left", "right")}
+        if along == "x":
+            A0, A1, C0, C1 = v.x0, v.x1, v.z0, v.z1
+            end0, end1, side0, side1 = "left", "right", "back", "front"
+        else:
+            A0, A1, C0, C1 = v.z0, v.z1, v.x0, v.x1
+            end0, end1, side0, side1 = "back", "front", "left", "right"
+
+        def P(a, c, y):
+            return (a, y, c) if along == "x" else (c, y, a)
+
+        cc = (C0 + C1) / 2
+        ws = (C1 - C0) / 2
+        ridgeY = top + ws * tn
+        E0, E1 = A0 - o[end0], A1 + o[end1]
+        hip0 = kind == "hip" and end0 not in against
+        hip1 = kind == "hip" and end1 not in against
+        R0 = A0 + ws if hip0 else E0
+        R1 = A1 - ws if hip1 else E1
+        if R0 > R1:
+            R0 = R1 = (A0 + A1) / 2
+        eave = {side0: (C0 - o[side0], top - o[side0] * tn), side1: (C1 + o[side1], top - o[side1] * tn)}
+        under = self.S.get("soffit", (0.45, 0.38, 0.32))
+        fascia = self.trim
+        for sd, sgn in ((side0, -1), (side1, 1)):
+            ce, ye = eave[sd]
+            pts = self._facing([P(E0, ce, ye), P(E1, ce, ye), P(R1, cc, ridgeY), P(R0, cc, ridgeY)], (0, 1, 0))
+            k.poly(pts, rm, rt, lod)
+            far.poly(pts, rm, rt, "far")
+            k.poly([(p[0], p[1] - 0.12, p[2]) for p in pts][::-1], "paint", under, lod)
+            if o[sd] > 0:
+                k.box([E0, ye - 0.24, ce - 0.04, E1, ye + 0.02, ce + 0.04] if along == "x" else
+                      [ce - 0.04, ye - 0.24, E0, ce + 0.04, ye + 0.02, E1], "paint", fascia, lod, collide=False)
+        (c0e, y0e), (c1e, y1e) = eave[side0], eave[side1]
+        for hipped, e, r, ea, end in ((hip0, E0, R0, A0, end0), (hip1, E1, R1, A1, end1)):
+            if hipped:
+                pts = self._facing([P(e, c0e, y0e), P(e, c1e, y1e), P(r, cc, ridgeY)], (0, 1, 0))
+                k.poly(pts, rm, rt, lod)
+                far.poly(pts, rm, rt, "far")
+                k.poly([(p[0], p[1] - 0.12, p[2]) for p in pts][::-1], "paint", under, lod)
+                k.box([e - 0.04, min(y0e, y1e) - 0.24, c0e, e + 0.04, max(y0e, y1e) + 0.02, c1e] if along == "x" else
+                      [c0e, min(y0e, y1e) - 0.24, e - 0.04, c1e, max(y0e, y1e) + 0.02, e + 0.04], "paint", fascia, lod,
+                      collide=False)
+            elif end not in against:
+                # The gable end over the end wall, in the wall's material, and its collision.
+                sgn = -1 if end == end0 else 1
+                wm, wtint = v.wall
+                tri = [P(ea, C0, top), P(ea, C1, top), P(ea, cc, ridgeY - 0.08)]
+                out = (sgn, 0, 0) if along == "x" else (0, 0, sgn)
+                tri = self._facing(tri, out)
+                k.poly(tri, wm, wtint, lod)
+                k.poly([(p[0] - out[0] * 0.01, p[1], p[2] - out[2] * 0.01) for p in tri[::-1]], "int", INT, "near")
+                far.poly(tri, wm, wtint, "far")
+                t = self.wt
+                e0, e1 = (ea - t, ea) if sgn > 0 else (ea, ea + t)
+                for i in range(1, 5):
+                    hw = ws * (1 - (i - 1) / 4)
+                    ya = top + (ridgeY - 0.1 - top) * ((i - 1) / 4)
+                    yb = top + (ridgeY - 0.1 - top) * (i / 4)
+                    b = [e0, ya, cc - hw, e1, yb, cc + hw] if along == "x" else [cc - hw, ya, e0, cc + hw, yb, e1]
+                    k.solids.append([r3(q) for q in b])
+        # The ridge cap.
+        k.box([R0 - 0.05, ridgeY - 0.05, cc - 0.14, R1 + 0.05, ridgeY + 0.08, cc + 0.14] if along == "x" else
+              [cc - 0.14, ridgeY - 0.05, R0 - 0.05, cc + 0.14, ridgeY + 0.08, R1 + 0.05],
+              "paint", self.S.get("ridge", (0.25, 0.23, 0.22)), lod, collide=False)
+        # Collision: nested boxes stepping up under the slopes (within the walls).
+        steps = 8
+        for i in range(steps):
+            hc = ws * (1 - i / steps)
+            y1 = ridgeY - hc * tn - 0.12
+            if y1 <= top + 0.05:
+                continue
+            a0 = A0 + ((ws - hc) if hip0 else 0)
+            a1 = A1 - ((ws - hc) if hip1 else 0)
+            if a1 - a0 < 0.4:
+                continue
+            b = [a0, top, cc - hc, a1, y1, cc + hc] if along == "x" else [cc - hc, top, a0, cc + hc, y1, a1]
+            k.solids.append([r3(q) for q in b])
+        return ridgeY
+
     def roofs(self):
         for v in self.vols:
             t = v.roof.get("type", "flat")
@@ -719,8 +845,16 @@ class Building:
                 if t == "pyramid":
                     along = "x"
                 rm, rt = v.roof.get("m", "shingle"), v.roof.get("tint", (0.32, 0.3, 0.3))
-                self.hip_or_gable(v.x0 - ov, v.z0 - ov, v.x1 + ov, v.z1 + ov, v.top, v.roof.get("pitch", 0.6),
-                                  "gable" if t == "gable" else "hip", rm, rt, "shell", along=along, vol=v, over=ov)
+                against = self.roof_against(v)
+                if against:
+                    # A taller block stands against a side (2026-11-29, owner: a wing's roof seen
+                    # through the tower's rooms): no eave over that side, no gable end drawn on
+                    # its wall, the end against it gabled rather than hipped.
+                    self.pitched(v, "gable" if t == "gable" else "hip", along, v.roof.get("pitch", 0.6), rm, rt,
+                                 "shell", ov, against)
+                else:
+                    self.hip_or_gable(v.x0 - ov, v.z0 - ov, v.x1 + ov, v.z1 + ov, v.top, v.roof.get("pitch", 0.6),
+                                      "gable" if t == "gable" else "hip", rm, rt, "shell", along=along, vol=v, over=ov)
             elif t == "gambrel":
                 self.gambrel(v)
             elif t == "shed":

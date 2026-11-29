@@ -8,6 +8,7 @@ import hospitalPlan from "./hospital-plan.json";
 import blackwaterPlan from "./blackwater-plan.json";
 import locationBuildings from "./location-buildings.json";
 import { FORTRESS } from "./fortress-plan";
+import { districtOf } from "./districts";
 import { condoTower, skyline } from "./skyline";
 import { PARKED_FOOT, swapParkedCars } from "./parked-cars";
 import type { WorldMeta } from "./world";
@@ -2426,6 +2427,15 @@ const FOOT: Record<string, [number, number]> = {
   "weapon-rack": [2.0, 0.9],
   "weapon-rack-b": [1.7, 1.3],
   "wooden-cart": [1.9, 4.6],
+  // La Shopping's street furniture (the owner's downloads, 2026-11-29): without a footprint a
+  // model counts as 10 × 10 m, so a row of bollards 3.5 m apart kept every other one.
+  "ls-billboard": [8.0, 1.95],
+  "ls-bollard": [0.35, 0.35],
+  "ls-concrete-block": [1.8, 1.5],
+  "ls-crowd-barrier": [2.4, 0.45],
+  "ls-food-truck": [3.4, 6.0],
+  "ls-jersey-fence": [3.6, 0.5],
+  "ls-street-shop": [1.7, 1.65],
 };
 for (const [id, b] of Object.entries(locationBuildings)) FOOT[id] = b.foot as [number, number];
 /** A footprint turned by quarter turns: [x extent, z extent]. */
@@ -2462,6 +2472,28 @@ type TownPalettes = {
   /** Blocks from this column eastward use the industrial palette. */
   industryFrom?: number;
   industry?: string[];
+  /**
+   * A city district (La Shopping, 2026-11-29): no back-yard sheds and garages, no garden
+   * trampolines or dog houses (the downloaded sketch outbuildings).
+   */
+  city?: boolean;
+  /**
+   * The town's new buildings on its empty frontage (owner, 2026-11-29: the towns' "open/dead
+   * space … developed to a more complete nighberhood"): `count` of them, the designs in turn,
+   * on the housing blocks nearest the middle first (infill, after every block is built).
+   */
+  infill?: { designs: string[]; count: number };
+  /**
+   * The third round (owner, 2026-11-29: "build more buildings, unqiue designs"; the audit's empty
+   * ground): `courts`, a ring of buildings inside each big block, 30 m in from its streets, their
+   * fronts out to the street houses and their backs round a green; `edge`, a row along the far
+   * side of the grid's outer streets, facing in, where the town's pad runs on past them.
+   */
+  /**
+   * The third round (more()): `count` buildings in all, the first `rows` of them along the
+   * streets of the town's bare blocks.
+   */
+  more?: { designs: string[]; count: number; rows?: number };
 };
 
 /**
@@ -2639,7 +2671,7 @@ function gridTown(
     // Back yards: a shed or a garage now and then, inside the block.
     const cx = (bx0 + bx1) / 2,
       cz = (bz0 + bz1) / 2;
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < (pal.city ? 0 : 3); k++) {
       if (hash(salt + 23, i * 31 + j * 7 + k) > 0.45) continue;
       const model = industrial
         ? "ind-office-trailer"
@@ -2651,7 +2683,7 @@ function gridTown(
       put(model, cx + ox, cz + oz, (Math.floor(hash(salt + 41, n) * 4) % 4) as Placement["turn"]);
     }
     // Gardens in the housing blocks: a trampoline, a dog house, a picnic table now and then.
-    if (palette === pal.homes)
+    if (palette === pal.homes && !pal.city)
       for (const [k, model] of (["trampoline", "dog-house", "picnic-table"] as const).entries()) {
         if (hash(salt + 59 + k, i * 37 + j) > 0.45) continue;
         const ox = (hash(salt + 61 + k, n) - 0.5) * (bx1 - bx0) * 0.5,
@@ -2660,6 +2692,8 @@ function gridTown(
         n++;
       }
   }
+  if (pal.infill) infill(pal.infill, t, blockOf, used, pal, poi, put, homes);
+  if (pal.more) more(pal.more, t, poi, ctx, taken, put, blockOf, used, pal, salt);
   yards(homes, out, ctx, poi, y, taken, free, put, salt);
   // Parked cars along the streets (cover between blocks), on the kerb side.
   for (let j = 0; j < t.zs.length; j++)
@@ -2675,6 +2709,289 @@ function gridTown(
       out.push({ model, x: +x.toFixed(2), y, z: +z.toFixed(2), turn: 1, poi: poi.id });
     }
   streetFurniture(poi, out, ctx, t, put, salt);
+}
+
+/**
+ * The town's new buildings on the frontage its blocks left empty: the housing and edge blocks
+ * (not the industry, not the features), nearest the middle first, each front walked in 2 m
+ * steps; at each the designs are tried in turn from the next one due, the first that fits
+ * (flat pad, clear of everything with its margin) stands there, 2 m back from the pavement.
+ */
+function infill(
+  spec: NonNullable<TownPalettes["infill"]>,
+  t: NonNullable<Poi["town"]>,
+  blockOf: (i: number, j: number) => Block,
+  used: ReadonlySet<string>,
+  pal: TownPalettes,
+  poi: Poi,
+  put: Put,
+  homes: YardHome[],
+) {
+  const blocks = t.blocks
+    .filter(
+      ([i, j, dens]) =>
+        dens >= 0.08 &&
+        !used.has(`${i},${j}`) &&
+        !(pal.industryFrom !== undefined && i >= pal.industryFrom && !!pal.industry),
+    )
+    .map(([i, j]) => blockOf(i, j))
+    .filter((b) => b.x1 - b.x0 >= 14 && b.z1 - b.z0 >= 14)
+    .sort(
+      (a, b) => Math.hypot(a.cx - poi.x, a.cz - poi.z) - Math.hypot(b.cx - poi.x, b.cz - poi.z),
+    );
+  frontRows(
+    blocks.map((b) => ({ b, sides: blockSides(b) })),
+    spec,
+    put,
+    homes,
+  );
+}
+
+type FrontSide = { turn: Placement["turn"]; along: "x" | "z"; at: number; inward: 1 | -1 };
+
+/** A block's four street fronts, as infill walks them. */
+const blockSides = (b: Block): FrontSide[] => [
+  { turn: 2, along: "x", at: b.z0, inward: 1 },
+  { turn: 0, along: "x", at: b.z1, inward: -1 },
+  { turn: 3, along: "z", at: b.x0, inward: 1 },
+  { turn: 1, along: "z", at: b.x1, inward: -1 },
+];
+
+/**
+ * Buildings along fronts: each walked in 2 m steps; at each the designs are tried in turn from
+ * the next one due, the ones placed least first (a big one that fits few gaps is not passed over
+ * at every gap for the next small one), the first that fits (flat pad, clear of everything with
+ * its margin) standing there, 2 m back from the front's line.
+ */
+function frontRows(
+  targets: Array<{ b: Block; sides: FrontSide[] }>,
+  spec: { designs: string[]; count: number },
+  put: Put,
+  homes: YardHome[],
+) {
+  let placed = 0;
+  const times = new Map<string, number>(spec.designs.map((m) => [m, 0]));
+  const order = () =>
+    spec.designs
+      .map((m, k) => ({ m, k: (k - placed + spec.designs.length * 64) % spec.designs.length }))
+      .sort((a, b) => times.get(a.m)! - times.get(b.m)! || a.k - b.k)
+      .map(({ m }) => m);
+  for (const { b, sides } of targets) {
+    if (placed >= spec.count) break;
+    for (const side of sides) {
+      const start = side.along === "x" ? b.x0 : b.z0,
+        end = side.along === "x" ? b.x1 : b.z1;
+      for (let pos = start + 2; pos < end - 8 && placed < spec.count; pos += 2) {
+        for (const model of order()) {
+          const [w, d] = footAt(model, side.turn);
+          const front = side.along === "x" ? w : d,
+            depth = side.along === "x" ? d : w;
+          if (pos + front > end - 1) continue;
+          const across = side.at + side.inward * (2 + depth / 2);
+          const cx = side.along === "x" ? pos + front / 2 : across,
+            cz = side.along === "x" ? across : pos + front / 2;
+          if (!put(model, cx, cz, side.turn)) continue;
+          placed++;
+          times.set(model, times.get(model)! + 1);
+          if (YARD_HOUSES.has(model))
+            homes.push({
+              model,
+              cx,
+              cz,
+              turn: side.turn,
+              along: side.along,
+              inward: side.inward,
+              at: side.at,
+              front,
+              depth,
+            });
+          pos += front + 2;
+          break;
+        }
+      }
+      if (placed >= spec.count) break;
+    }
+  }
+}
+
+/**
+ * The third round's buildings (TownPalettes.more, 2026-11-29; owner: "build more buildings,
+ * unqiue designs to what we already have" for the five-town audit's dead space). First (`rows`)
+ * along the streets of the blocks the town's rows leave bare (Millhaven's east half,
+ * Riverwood's middle); then where the town is still empty as scripts/br/map-audit/deadspace.ts
+ * measures it: inside the town's pad, a 50 m lot with no building within 45 m (what is left of
+ * those blocks' insides, Northfield's ring past its outer streets). Each of those goes
+ * where it clears the most such lots (a 25 m grid of spots, the nearest the middle first on a
+ * tie), facing the nearest street and moved up to it where it still clears one from there, off
+ * the streets and the roads, on the pad; the designs taken in turn, the ones placed least first.
+ */
+function more(
+  spec: NonNullable<TownPalettes["more"]>,
+  t: NonNullable<Poi["town"]>,
+  poi: Poi,
+  ctx: Context,
+  taken: ReadonlyArray<readonly [number, number, number, number]>,
+  put: Put,
+  blockOf: (i: number, j: number) => Block,
+  used: ReadonlySet<string>,
+  pal: TownPalettes,
+  salt: number,
+) {
+  const LOT = 50,
+    REACH = 45,
+    r = poi.padRadius ?? poi.radius * 0.5;
+  const half = t.street / 2 + 3;
+  const gx0 = t.xs[0]! - half,
+    gx1 = t.xs[t.xs.length - 1]! + half,
+    gz0 = t.zs[0]! - half,
+    gz1 = t.zs[t.zs.length - 1]! + half;
+  // What counts as built (the audit's buildings and structures): anything 50 m² or more.
+  const builtNear = (x: number, z: number) =>
+    taken.some(
+      ([x0, z0, x1, z1]) =>
+        (x1 - x0) * (z1 - z0) >= 50 &&
+        Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) <= REACH,
+    );
+  const lots: Array<[number, number]> = [];
+  for (let z = poi.z - r; z <= poi.z + r; z += LOT)
+    for (let x = poi.x - r; x <= poi.x + r; x += LOT)
+      if (Math.hypot(x - poi.x, z - poi.z) <= r) lots.push([x, z]);
+  let empty = lots.filter(([x, z]) => !builtNear(x, z));
+  const spots: Array<[number, number]> = [];
+  for (let z = poi.z - r; z <= poi.z + r; z += LOT / 2)
+    for (let x = poi.x - r; x <= poi.x + r; x += LOT / 2)
+      if (Math.hypot(x - poi.x, z - poi.z) <= r - 10) spots.push([x, z]);
+  const dead = new Set<number>();
+  // Off the streets (the grid's lines and their pavements) and every other road.
+  const onStreet = (x0: number, z0: number, x1: number, z1: number) =>
+    t.xs.some((sx) => x0 < sx + half && x1 > sx - half && z1 > gz0 && z0 < gz1) ||
+    t.zs.some((sz) => z0 < sz + half && z1 > sz - half && x1 > gx0 && x0 < gx1);
+  // The nearest street: a grid line within the grid's span (or the grid's edge outside), the
+  // way to face it, and its line.
+  const nearest = (x: number, z: number) => {
+    let best = Infinity,
+      turn: Placement["turn"] = 0,
+      axis: "x" | "z" = "x",
+      at = 0;
+    for (const sx of t.xs) {
+      const d = Math.abs(sx - x) + Math.max(0, gz0 - z, z - gz1);
+      if (d < best) [best, turn, axis, at] = [d, sx > x ? 1 : 3, "x", sx];
+    }
+    for (const sz of t.zs) {
+      const d = Math.abs(sz - z) + Math.max(0, gx0 - x, x - gx1);
+      if (d < best) [best, turn, axis, at] = [d, sz > z ? 0 : 2, "z", sz];
+    }
+    return { turn, axis, at };
+  };
+  const covers = (x: number, z: number) =>
+    empty.some(([lx, lz]) => Math.hypot(lx - x, lz - z) <= REACH - 6);
+  const times = new Map<string, number>(spec.designs.map((m) => [m, 0]));
+  let placed = 0;
+  const next = () =>
+    spec.designs
+      .map((m, k) => ({ m, k: (k - placed + spec.designs.length * 64) % spec.designs.length }))
+      .sort((a, b) => times.get(a.m)! - times.get(b.m)! || a.k - b.k)[0]!.m;
+  // First the streets of the blocks the town's rows left bare (too sparse for any: density
+  // under 0.08), the blocks and their sides nearest the middle first, a house's gap apart.
+  const rows = spec.rows
+    ? t.blocks
+        .filter(
+          ([i, j, dens]) =>
+            dens < 0.08 &&
+            !used.has(`${i},${j}`) &&
+            !(pal.industryFrom !== undefined && i >= pal.industryFrom && pal.industry),
+        )
+        .map(([i, j]) => ({ i, j, b: blockOf(i, j) }))
+        .filter(({ b }) => b.x1 - b.x0 >= 40 && b.z1 - b.z0 >= 40)
+        .flatMap(({ i, j, b }) =>
+          blockSides(b).map((side, k) => {
+            const mid =
+              side.along === "x" ? [b.cx, side.at] : ([side.at, b.cz] as [number, number]);
+            return { i, j, k, b, side, d: Math.hypot(mid[0]! - poi.x, mid[1]! - poi.z) };
+          }),
+        )
+        .sort((a, c) => a.d - c.d)
+    : [];
+  for (const { i, j, k, b, side } of rows) {
+    if (placed >= spec.rows!) break;
+    const start = side.along === "x" ? b.x0 : b.z0,
+      end = side.along === "x" ? b.x1 : b.z1;
+    let pos = start + 4 + hash(salt + 71 + k, i * 97 + j) * 8;
+    while (pos < end - 6 && placed < spec.rows!) {
+      const model = next();
+      const [w, d] = footAt(model, side.turn);
+      const front = side.along === "x" ? w : d,
+        depth = side.along === "x" ? d : w;
+      if (pos + front > end - 2) break;
+      const across = side.at + side.inward * (3 + depth / 2);
+      const cx = side.along === "x" ? pos + front / 2 : across,
+        cz = side.along === "x" ? across : pos + front / 2;
+      if (put(model, cx, cz, side.turn, 1.5)) {
+        times.set(model, times.get(model)! + 1);
+        placed++;
+        pos += front + 8 + hash(salt + 73, placed + i * 31 + j) * 10;
+      } else pos += 3;
+    }
+  }
+  empty = empty.filter(([lx, lz]) => !builtNear(lx, lz));
+  while (placed < spec.count && empty.length) {
+    let pick = -1,
+      score = 0,
+      far = Infinity;
+    for (let k = 0; k < spots.length; k++) {
+      if (dead.has(k)) continue;
+      const [x, z] = spots[k]!;
+      let n = 0;
+      for (const [lx, lz] of empty) if (Math.hypot(lx - x, lz - z) <= REACH - 6) n++;
+      const d = Math.hypot(x - poi.x, z - poi.z);
+      if (n > score || (n === score && n > 0 && d < far)) [pick, score, far] = [k, n, d];
+    }
+    if (pick < 0) break;
+    dead.add(pick);
+    const [x, z] = spots[pick]!;
+    const street = nearest(x, z);
+    const turn = street.turn;
+    const order = spec.designs
+      .map((m, k) => ({ m, k: (k - placed + spec.designs.length * 64) % spec.designs.length }))
+      .sort((a, b) => times.get(a.m)! - times.get(b.m)! || a.k - b.k)
+      .map(({ m }) => m);
+    let done = false;
+    for (const model of order) {
+      const [w, d] = footAt(model, turn);
+      // Up to its street, 3 m off the pavement, where it still clears an empty lot from there
+      // (a town's houses stand along its streets); else where the spot is.
+      const back = half + 3 + (street.axis === "x" ? w : d) / 2;
+      const sx = street.axis === "x" ? street.at + (x < street.at ? -back : back) : x,
+        sz = street.axis === "z" ? street.at + (z < street.at ? -back : back) : z;
+      const tries: Array<[number, number]> = [];
+      if (covers(sx, sz))
+        for (const o of [0, 6, -6, 12, -12])
+          tries.push(street.axis === "x" ? [sx, sz + o] : [sx + o, sz]);
+      for (const [ox, oz] of [
+        [0, 0],
+        [6, 0],
+        [-6, 0],
+        [0, 6],
+        [0, -6],
+      ] as const)
+        tries.push([x + ox, z + oz]);
+      for (const [cx, cz] of tries) {
+        const fx0 = cx - w / 2 - 3,
+          fx1 = cx + w / 2 + 3,
+          fz0 = cz - d / 2 - 3,
+          fz1 = cz + d / 2 + 3;
+        if (onStreet(fx0, fz0, fx1, fz1)) continue;
+        if (roadDistance(ctx.meta, cx, cz, 30) < Math.max(w, d) / 2 + 5) continue;
+        if (!put(model, cx, cz, turn, 2.5)) continue;
+        times.set(model, times.get(model)! + 1);
+        placed++;
+        done = true;
+        break;
+      }
+      if (done) break;
+    }
+    if (done) empty = empty.filter(([lx, lz]) => !builtNear(lx, lz));
+  }
 }
 
 type YardHome = {
@@ -2716,6 +3033,21 @@ const HOMES_WITH_LOTS = [
   "rw-stone-cottage",
   "rw-lookout-house",
   "rw-split-modern",
+  // The five towns' new houses (2026-11-29; the flats, shops, hotel and halls stand on the
+  // street without a fenced lot).
+  "ns-federal-house",
+  "ns-shingle-cottage",
+  "mh-pumphouse-flats",
+  "cr-spanish-revival",
+  "cr-stone-ranch",
+  "cr-casita-mirador",
+  "rw-a-frame",
+  "rw-black-barnhouse",
+  "rw-fisher-house",
+  "rw-glass-cabin",
+  "nf-split-level",
+  "nf-modern-box",
+  "nf-colonial-revival",
 ];
 /** Houses that get a fenced lot (not shops, garages or barns). */
 const YARD_HOUSES = new Set([
@@ -2729,8 +3061,84 @@ const YARD_HOUSES = new Set([
   ...HOMES_WITH_LOTS,
 ]);
 
-/** Yard fence section length (m), build_yard_fence.mjs. */
+/** Yard fence section length (m): every lot piece is one section (build_lot_walls.mjs). */
 const YARD_FENCE = 2.4;
+
+/**
+ * A lot's boundary by district (world polish, 2026-11-29; owner: the old white and board yard
+ * fences were "generic and players can walk over it like its nothing"): [front, the other three
+ * sides, weight]. Every piece collides and stands at most 1.05 m, so a player jumps it as any
+ * low wall (movement.ts AIR_STEP: 1.16 m); bars, rails and broken pickets stop bodies only, not
+ * shots or sight (static-world.ts seeThrough). Each district its own: Northstar's clapboard
+ * streets white walls, bars and board fences; Millhaven concrete and boards; Crossroads stucco
+ * in sand and terracotta and stone; Riverwood rails and stone; the coast white walls.
+ */
+const LOT_STYLES: Record<string, Array<[string, string, number]>> = {
+  residential: [
+    ["lot-wall-white", "lot-planks", 3],
+    ["lot-bars", "lot-planks", 3],
+    ["lot-planks", "lot-planks", 3],
+    ["lot-pickets-broken", "lot-pickets-broken", 1],
+    ["lot-wall-white", "lot-wall-white", 1],
+    ["lot-wall-concrete", "lot-planks", 1],
+  ],
+  industrial: [
+    ["lot-wall-concrete", "lot-planks", 3],
+    ["lot-wall-concrete", "lot-wall-concrete", 2],
+    ["lot-planks", "lot-planks", 3],
+    ["lot-wall-broken", "lot-planks-broken", 1],
+    ["lot-bars", "lot-planks", 1],
+  ],
+  adobe: [
+    ["lot-wall-sand", "lot-wall-sand", 3],
+    ["lot-wall-terra", "lot-wall-terra", 2],
+    ["lot-wall-sand", "lot-wall-stone", 2],
+    ["lot-wall-stone", "lot-wall-stone", 2],
+    ["lot-rail", "lot-rail", 1],
+    ["lot-wall-white", "lot-wall-sand", 1],
+  ],
+  forest: [
+    ["lot-rail", "lot-rail", 3],
+    ["lot-wall-stone", "lot-rail", 2],
+    ["lot-planks", "lot-planks", 2],
+    ["lot-pickets-broken", "lot-rail", 1],
+    ["lot-wall-stone", "lot-wall-stone", 1],
+  ],
+  urban: [
+    ["lot-bars", "lot-planks", 3],
+    ["lot-wall-white", "lot-planks", 2],
+    ["lot-wall-concrete", "lot-wall-concrete", 2],
+    ["lot-bars", "lot-bars", 1],
+    ["lot-planks", "lot-planks", 2],
+  ],
+  coastal: [
+    ["lot-wall-white", "lot-wall-white", 3],
+    ["lot-bars", "lot-wall-white", 2],
+    ["lot-wall-white", "lot-planks", 2],
+    ["lot-pickets-broken", "lot-planks", 1],
+    ["lot-wall-sand", "lot-wall-sand", 1],
+  ],
+  rural: [
+    ["lot-rail", "lot-rail", 2],
+    ["lot-planks", "lot-planks", 2],
+    ["lot-pickets-broken", "lot-pickets-broken", 1],
+  ],
+};
+/** A section of these is now and then broken (`[piece, broken piece, share]`). */
+const LOT_DAMAGE: Record<string, [string, number]> = {
+  "lot-planks": ["lot-planks-broken", 0.1],
+  "lot-wall-concrete": ["lot-wall-broken", 0.12],
+  "lot-rail": ["lot-pickets-broken", 0],
+};
+/** Every lot boundary piece (lot-clear.ts clears them off the buildings' doorways). */
+export const LOT_BOUNDARIES: ReadonlySet<string> = new Set([
+  ...Object.values(LOT_STYLES).flatMap((list) => list.flatMap(([front, sides]) => [front, sides])),
+  ...Object.values(LOT_DAMAGE).map(([broken]) => broken),
+]);
+/** Of the sides and the back, this share of the sections are gone (a way through). */
+const LOT_GONE = 0.04;
+/** The front's gap: a gate and a drive, centred on the door (m). */
+const LOT_GATE = 4.8;
 
 /**
  * Fenced house lots (owner, 2026-11-05: neighbourhoods like H1Z1's): after a town's blocks are
@@ -2845,17 +3253,28 @@ function yards(
       put("bush-small", ...at(pa, pc), 0, 0);
     }
     taken.push([x0, z0, x1, z1]);
-    // The fence: three sides and the front, with a gate in front of the door. Picket fences in
-    // front of the nicer houses now and then, board fences otherwise.
-    const model = r(21) < 0.3 ? "yard-picket" : "yard-fence";
-    const gate0 = houseA - 1.8,
-      gate1 = houseA + 1.8;
+    // The boundary: the front with a gate and drive in front of the door, then the sides and
+    // the back, each lot its district's way (LOT_STYLES), a section broken or gone here and
+    // there; one gap at the back on most lots, so nobody is shut in a back yard but by a jump.
+    const styles = LOT_STYLES[districtOf(poi)] ?? LOT_STYLES["rural"]!;
+    let pickW = r(21) * styles.reduce((sum, st) => sum + st[2], 0);
+    const style = styles.find((st) => (pickW -= st[2]) < 0) ?? styles[0]!;
+    const gate0 = houseA - LOT_GATE / 2,
+      gate1 = houseA + LOT_GATE / 2;
+    let section = 0;
+    const backGap = r(36) < 0.75 ? Math.floor(r(37) * 1000) : -1;
     const run = (p0: number, p1: number, fixed: number, alongA: boolean, gate: boolean) => {
       const len = Math.abs(p1 - p0);
       const count = Math.max(1, Math.round(len / YARD_FENCE));
+      const back = !gate && fixed === rear;
       for (let k = 0; k < count; k++) {
         const p = p0 + ((p1 - p0) * (k + 0.5)) / count;
         if (gate && p > gate0 && p < gate1) continue;
+        const roll = hash(salt + 109, n * 64 + section++);
+        if (!gate && (roll < LOT_GONE || (back && k === backGap % count))) continue;
+        const piece = gate ? style[0] : style[1];
+        const damage = LOT_DAMAGE[piece];
+        const model = damage && hash(salt + 113, n * 64 + section) < damage[1] ? damage[0] : piece;
         const [x, z] = alongA ? at(p, fixed) : at(fixed, p);
         // A section along world x is turn 0, along world z turn 1.
         const alongWorldX = (h.along === "x") === alongA;
@@ -3583,7 +4002,22 @@ function northstar(poi: Poi, out: Placement[], ctx: Context) {
     poi,
     out,
     ctx,
-    { core: [...T.core], homes: [...T.homes], edge: [...T.edge] },
+    {
+      core: [...T.core],
+      homes: [...T.homes],
+      edge: [...T.edge],
+      infill: {
+        designs: [
+          "ns-deco-hotel",
+          "ns-federal-house",
+          "ns-shingle-cottage",
+          "ns-firehouse-lofts",
+          "ns-glass-townhouses",
+          "ns-bank-flats",
+        ],
+        count: 7,
+      },
+    },
     601,
     [],
     [
@@ -3611,6 +4045,29 @@ function millhaven(poi: Poi, out: Placement[], ctx: Context) {
       homes: [...T.homes],
       edge: [...T.edge],
       industryFrom: 6,
+      infill: {
+        designs: [
+          "mh-union-hall",
+          "mh-brewery",
+          "mh-bakery-row",
+          "mh-steel-lofts",
+          "mh-boarding-house",
+          "mh-pumphouse-flats",
+        ],
+        count: 14,
+      },
+      more: {
+        designs: [
+          "mh-court-tenement",
+          "mh-clock-hall",
+          "mh-owners-villa",
+          "mh-print-works",
+          "mh-chapel-lofts",
+          "mh-dock-flats",
+        ],
+        count: 44,
+        rows: 32,
+      },
       // (Location audit 2026-11-09: two warehouse models were all of Millhaven's industry.)
       industry: [
         "ind-warehouse-1",
@@ -3651,7 +4108,22 @@ function crossroads(poi: Poi, out: Placement[], ctx: Context) {
     poi,
     out,
     ctx,
-    { core: [...T.core], homes: [...T.homes], edge: [...T.edge] },
+    {
+      core: [...T.core],
+      homes: [...T.homes],
+      edge: [...T.edge],
+      infill: {
+        designs: [
+          "cr-spanish-revival",
+          "cr-territorial",
+          "cr-diner-flats",
+          "cr-courtyard-flats",
+          "cr-stone-ranch",
+          "cr-casita-mirador",
+        ],
+        count: 7,
+      },
+    },
     603,
     [],
     [
@@ -4184,7 +4656,34 @@ function riverwood(poi: Poi, out: Placement[], ctx: Context) {
     poi,
     out,
     ctx,
-    { core: [...T.core], homes: [...T.homes], edge: [...T.edge] },
+    {
+      core: [...T.core],
+      homes: [...T.homes],
+      edge: [...T.edge],
+      infill: {
+        designs: [
+          "rw-a-frame",
+          "rw-black-barnhouse",
+          "rw-river-inn",
+          "rw-fisher-house",
+          "rw-sawyer-flats",
+          "rw-glass-cabin",
+        ],
+        count: 10,
+      },
+      more: {
+        designs: [
+          "rw-porch-farmhouse",
+          "rw-ranger-station",
+          "rw-sunroom-cottage",
+          "rw-timber-rows",
+          "rw-tannery-loft",
+          "rw-boat-builders",
+        ],
+        count: 20,
+        rows: 12,
+      },
+    },
     607,
     [],
     [
@@ -5918,6 +6417,28 @@ function northfield(poi: Poi, out: Placement[], ctx: Context) {
       core: ["townhouse", "townhouse", "apartment", "strip-mall", "townhouse", "bauhaus-block"],
       homes: ["house", "bungalow", "bungalow", "rural-house", "garage", "house", "rural-wood-1"],
       edge: ["bungalow", "barn", "rural-house", "shed"],
+      infill: {
+        designs: [
+          "nf-split-level",
+          "nf-garage-duplex",
+          "nf-modern-box",
+          "nf-gallery-flats",
+          "nf-colonial-revival",
+          "nf-corner-cafe",
+        ],
+        count: 12,
+      },
+      more: {
+        designs: [
+          "nf-cape-cod",
+          "nf-tudor-house",
+          "nf-prairie-house",
+          "nf-court-condos",
+          "nf-mid-century",
+          "nf-corner-pharmacy",
+        ],
+        count: 14,
+      },
     },
     612,
     [],
@@ -6344,9 +6865,15 @@ function westGateway(out: Placement[], ctx: Context) {
 }
 
 /**
- * Southgate (G7, 2026-11-14): Downtown's suburb on the flat ground south of the core. Its
- * streets continue Downtown's, across the green belt; houses on lawns thinning to the south
- * into the fields; the school, the church and its park, a playing field, shops on the avenue.
+ * La Shopping (G7; Southgate, 2026-11-14, rebuilt 2026-11-29; owner: "remove big white emty
+ * building and the sketch 3D houses and build a big shopping center instead with multible floors
+ * and roof-top, garage and some other buildings outside and rename south-gate to La shopping"):
+ * Downtown's shopping district on the flat ground south of the core, its streets continuing
+ * Downtown's across the green belt. The mall on the middle block, its main front to the plaza on
+ * the block toward Downtown; its garage on the block west of it, where the school stood; city
+ * buildings round them (art/blender/br/towns/designs_lashopping.py) in place of the sketch
+ * houses, strip malls and sheds; the park, the playing field, the courts, the gas station and the
+ * car wash as they were.
  */
 function southgate(poi: Poi, out: Placement[], ctx: Context) {
   gridTown(
@@ -6354,23 +6881,206 @@ function southgate(poi: Poi, out: Placement[], ctx: Context) {
     out,
     ctx,
     {
-      core: ["townhouse", "strip-mall", "townhouse", "modern-house", "house", "rural-diner"],
-      homes: ["house", "bungalow", "modern-house", "house", "rural-house", "garage", "house"],
-      edge: ["bungalow", "house", "shed", "garage", "rural-house"],
+      core: [
+        "ls-shops-red",
+        "ls-office",
+        "ls-shops-teal",
+        "ls-boutique-hotel",
+        "ls-corner-cafe",
+        "ls-residences",
+      ],
+      homes: [
+        "ls-townhouses",
+        "ls-residences",
+        "ls-clinic",
+        "ls-shops-teal",
+        "ls-townhouses",
+        "ls-shops-red",
+      ],
+      edge: ["ls-townhouses", "ls-corner-cafe", "ls-clinic"],
+      city: true,
     },
     877,
     [],
     [
-      { near: [-140, -4], build: schoolBlock },
-      { near: [140, -4], build: park },
+      { near: [0, -4], build: laShoppingMall },
+      { near: [-140, -4], build: laShoppingGarage },
+      { near: [0, -92], build: laShoppingPlaza },
+      { near: [140, -4], build: laShoppingPark },
       { near: [0, 86], build: playingField },
-      { near: [-280, -94], build: gasStation },
+      { near: [-280, -94], build: laShoppingGas },
       { near: [140, 86], build: courtsAndSkatepark },
       { near: [-281, 0], build: carWashLot },
-      { near: [0, -92], build: burgerLot },
     ],
   );
 }
+
+/**
+ * The park east of the mall: the town park's playground, picnic tables and trees, benches and
+ * lamps, without its downloaded western church (owner, 2026-11-29: the sketch buildings round
+ * the shopping centre replaced).
+ */
+const laShoppingPark: Feature["build"] = (b, put) => {
+  put("playground", b.cx + 14, b.cz - 4, 0, 1);
+  put("gazebo", b.cx - 14, b.cz + 14, 0, 1);
+  for (const [dx, dz] of [
+    [6, 16],
+    [12, 20],
+    [-4, 24],
+    [22, 12],
+  ] as const)
+    put("picnic-table", b.cx + dx, b.cz + dz, 0, 0.6);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    put("orchard-tree", b.cx + Math.cos(a) * 30, b.cz + Math.sin(a) * 24, 0, 0.5);
+  }
+  for (const [dx, dz, t] of [
+    [-18, -14, 0],
+    [-8, -14, 0],
+    [2, -20, 0],
+  ] as const)
+    put("bench-modern", b.cx + dx, b.cz + dz, t, 0.4);
+  for (const [dx, dz] of [
+    [-22, -20],
+    [24, -20],
+  ] as const)
+    put("city-lamp", b.cx + dx, b.cz + dz, 0, 0.3);
+  put("trash-can", b.cx + 2, b.cz + 10, 0, 0.3);
+  put("trash-can", b.cx - 24, b.cz + 6, 0, 0.3);
+};
+
+/** La Shopping's filling station: the forecourt, and a corner café as its shop (in place of the
+ * downloaded rural store). */
+const laShoppingGas: Feature["build"] = (b, put) => {
+  put("gas-forecourt", b.x0 + 16, b.z0 + 14, 0, 1);
+  put("ls-corner-cafe", b.x0 + 16, b.z0 + 36, 2, 1);
+  put("car-pickup", b.x0 + 10, b.z0 + 12, 1, 0.3);
+  put("car-sedan", b.x0 + 22, b.z0 + 16, 1, 0.3);
+  put("transformer-kiosk", b.x0 + 34, b.z0 + 40, 0, 0.5);
+};
+
+/** La Shopping's mall (art/blender/br/towns/mall.py), its main front (−z) to the plaza. */
+const laShoppingMall: Feature["build"] = (b, put) => {
+  put("la-shopping-mall", b.cx, b.cz, 2, 0);
+  // A lamp at each corner of the block (the mall fills the rest of it).
+  for (const [x, z] of [
+    [b.x0 + 1.5, b.z0 + 1.5],
+    [b.x1 - 1.5, b.z0 + 1.5],
+    [b.x0 + 1.5, b.z1 - 1.5],
+    [b.x1 - 1.5, b.z1 - 1.5],
+  ] as const)
+    put("city-lamp", x, z, 0, 0.1);
+};
+
+/** La Shopping's garage on the block west of the mall, city buildings on the rest of it. */
+const laShoppingGarage: Feature["build"] = (b, put) => {
+  const gx = b.x1 - 32;
+  if (!put("la-shopping-garage", gx, b.cz, 2, 1)) return;
+  // Cars in about three bays in five on every level: the row of 3 m bays along the garage's
+  // −z wall (its x −22 … 22, z −19.35 … −14.35, mall.py; turned half round with it), nose in
+  // or tail in, on the ground (0.3 m) and the three decks (3.2 m apart).
+  const cars = [
+    "pc-sedan-white",
+    "pc-hatchback-red",
+    "pc-suv",
+    "pc-wagon-silver",
+    "pc-compact-beige",
+    "pc-sedan-navy",
+    "pc-minivan",
+    "pc-coupe-black",
+    "pc-hatchback-grey",
+    "pc-sedan-maroon",
+    "pc-pickup-white",
+  ];
+  let car = 0;
+  for (let level = 0; level < 4; level++)
+    for (let i = 0; i < 15; i++) {
+      if ((i * 7 + level * 3) % 5 < 2) continue;
+      const lx = -20.5 + 3 * i;
+      put(cars[car++ % cars.length]!, gx - lx, b.cz + 16.85, car % 2 ? 1 : 3, 0, 0.3 + 3.2 * level);
+    }
+  // Jersey barriers with their fences either side of the ramps' foot (the garage's west end).
+  for (const dz of [-14, -10, 10, 14]) put("ls-jersey-fence", gx - 33.5, b.cz + dz, 1, 0.2);
+  put("ls-billboard", gx - 36, b.z0 + 4, 0, 0.5);
+  // The rest of the block: offices, flats and a café facing the streets.
+  const west: Array<[string, number, number, Placement["turn"]]> = [
+    ["ls-office", b.x0 + 10, b.z0 + 9, 2],
+    ["ls-residences", b.x0 + 10, b.z1 - 9, 0],
+    ["ls-corner-cafe", b.x0 + 28, b.z0 + 8, 2],
+    ["ls-shops-teal", b.x0 + 29, b.z1 - 8, 0],
+    ["ls-clinic", b.x0 + 9, b.cz, 3],
+  ];
+  for (const [m, x, z, t] of west) put(m, x, z, t, 1);
+};
+
+/**
+ * La Shopping's plaza across the street from the mall's main doors (the burger joint's block):
+ * a palm court round a bandstand in the middle with benches, planters and a drinking fountain;
+ * food trucks along the far street with crowd barriers for their queues, market carts and
+ * stalls along the west, café tables under parasols on the east, lamps and oaks, billboards on
+ * two corners, concrete blocks and bollards keeping cars off it (the owner's downloads: the food
+ * truck, the street shop's cart, the billboard, the concrete block, the bollard, the crowd
+ * barrier). The spots are laid out by hand, clear of each other (block 125 × 76 m): the models
+ * this block shares with other towns are set down as placed (a lift of a millimetre, past the
+ * clear-space test, which counts a model it has no footprint for as 10 × 10 m).
+ */
+const laShoppingPlaza: Feature["build"] = (b, put) => {
+  const { cx, cz } = b;
+  const at = (model: string, x: number, z: number, turn: Placement["turn"] = 0) =>
+    put(model, cx + x, cz + z, turn, 0, 0.001);
+  // The palm court: a bandstand, four palms, four benches facing in, planters, a fountain.
+  at("gazebo", 0, 0);
+  for (const [x, z] of [
+    [-7, -7],
+    [7, -7],
+    [-7, 7],
+    [7, 7],
+  ] as const)
+    at("bay-palm-2", x, z);
+  for (const [x, z, t] of [
+    [-12, 0, 1],
+    [12, 0, 3],
+    [0, -12, 2],
+    [0, 12, 0],
+  ] as const) {
+    at("bench-modern", x, z, t);
+    at("bay-planter", x * 1.5, z * 1.5);
+  }
+  at("fountain", -4, 16);
+  at("city-bin", -5, 9);
+  at("city-bin", 5, -9);
+  // Food trucks along the far street, facing in, a pair of crowd barriers before each.
+  for (const x of [-30, -12, 12, 30]) {
+    put("ls-food-truck", cx + x, b.z0 + 6, 0, 1);
+    put("ls-crowd-barrier", cx + x - 2.6, b.z0 + 12.5, 0, 0.1);
+    put("ls-crowd-barrier", cx + x + 2.6, b.z0 + 12.5, 0, 0.1);
+  }
+  // Market carts and stalls along the west.
+  for (const z of [-18, -6, 6, 18]) put("ls-street-shop", b.x0 + 8, cz + z, 1, 0.8);
+  for (const z of [-12, 0, 12]) at(z ? "market-stall" : "market-stall-b", b.x0 + 16 - cx, z, 1);
+  // Café tables under parasols on the east side.
+  for (const x of [0, 6, 12])
+    for (const z of [-12, -4, 4, 12]) {
+      at("bistro-table", b.x1 - 30 + x - cx, z);
+      at("parasol", b.x1 - 30 + x - cx, z);
+    }
+  for (const [x, z] of [
+    [-20, -14],
+    [20, -14],
+    [-20, 14],
+    [20, 14],
+  ] as const) {
+    at("city-lamp", x, z);
+    at("tree-oak", x * 1.4, z * 1.3);
+  }
+  // Billboards on the plaza's street corners, concrete blocks and bollards along its streets.
+  put("ls-billboard", b.x0 + 4, b.z0 + 4, 0, 0.5);
+  put("ls-billboard", b.x1 - 4, b.z1 - 4, 2, 0.5);
+  for (let x = b.x0 + 12; x < b.x1 - 10; x += 3.5) put("ls-bollard", x, b.z1 - 0.8, 0, 0.1);
+  for (const x of [b.x0 + 2, b.x0 + 4.2, b.x1 - 2, b.x1 - 4.2])
+    put("ls-concrete-block", x, b.z0 + 1.2, 0, 0.1);
+  put("bay-bike-stand", cx - 8, b.z1 - 3, 0, 0.3);
+};
 
 /** A car wash and its cafe on a suburban corner, cars queueing at its gate (the lot's +z side). */
 const carWashLot: Feature["build"] = (b, put) => {
@@ -6378,15 +7088,6 @@ const carWashLot: Feature["build"] = (b, put) => {
   put("car-sedan", b.cx + 0.5, b.cz + 22, 0, 0.3);
   put("car-pickup", b.cx + 0.5, b.cz + 29, 0, 0.3);
   put("lot-light", b.cx - 6, b.cz + 22, 0, 0.3);
-};
-
-/** A burger joint facing the avenue from Downtown, its car park beside it. */
-const burgerLot: Feature["build"] = (b, put) => {
-  if (!put("burger-joint", b.cx - 16, b.cz, 0, 1)) return;
-  for (let i = 0; i < 6; i++)
-    put(i % 2 ? "car-sedan" : "car-pickup", b.cx + 6 + i * 3.4, b.cz - 8, 0, 0.3);
-  put("lot-light", b.cx + 4, b.cz - 14, 0, 0.3);
-  put("trash-can", b.cx - 4, b.z0 + 3, 0, 0.3);
 };
 
 /** A suburb's sports block: a skatepark (ramps, wedges, rails) and two tennis courts. */

@@ -35,7 +35,7 @@ const buffer = (path: string) => {
   const f = readFileSync(path);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
-const meta = JSON.parse(readFileSync("public/fps/br/world.v5.json", "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
 const collision = JSON.parse(
   readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"),
 ) as CollisionData;
@@ -188,8 +188,10 @@ describe("loot placement", () => {
     expect(roof.length).toBeGreaterThan(400);
   });
 
-  it("gives the old roadside buildings loot (motels, diner, showroom, gas, car wash)", () => {
-    const ids = ["roadside-motel", "burger-joint", "car-showroom", "roadside-gas", "car-wash"];
+  it("gives the old roadside buildings loot (motels, showroom, gas, car wash)", () => {
+    // (The burger joint stood only on La Shopping's plaza block, which took its place,
+    // 2026-11-29.)
+    const ids = ["roadside-motel", "car-showroom", "roadside-gas", "car-wash"];
     for (const id of ids) {
       expect(lootClassOf(id), id).not.toBeNull();
       const p = layout.find((q) => q.model === id)!;

@@ -12,6 +12,9 @@
  *  - "solid": one box around the whole model (crates, containers, barriers: hard cover);
  *  - "none": no collision (trolleys, parachutes);
  *  - "boxes": authored boxes from art/br/procedural/<id>.boxes.json (procedural models).
+ *  - "seeThrough": one box round the whole model, as "solid", that stops bodies but not shots
+ *    or sight (bars, rails, chain link: StaticWorld skips it in its rays); listed in the file's
+ *    `seeThrough`.
  *  - "core": one box round the part above `coreAbove` m (default 0.15): a stump's moss patch or
  *    a rock's gravel skirt lies flat on the ground and is walked over, not a 0.4 m kerb round it;
  *  - "mound": a low rock in tiers of at most 0.3 m (each inset a little), so it is stepped over
@@ -168,7 +171,14 @@ export async function buildCollision(only = process.env.ONLY?.split(",").filter(
     if (only?.length && !only.includes(a.id)) continue;
     const m = manifest.models[a.id];
     if (!m) throw new Error(`${a.id} not processed`);
-    const mode = a.collision ?? DEFAULT_MODE[a.class];
+    const given = a.collision ?? DEFAULT_MODE[a.class];
+    // A see-through model collides as a solid one; the file lists it apart (StaticWorld).
+    const through = new Set(out.seeThrough ?? []);
+    through.delete(a.id);
+    if (given === "seeThrough") through.add(a.id);
+    if (through.size) out.seeThrough = [...through].sort();
+    else delete out.seeThrough;
+    const mode = given === "seeThrough" ? "solid" : given;
     if (mode === "none") {
       out.models[a.id] = [];
       continue;

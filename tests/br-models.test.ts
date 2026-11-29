@@ -31,8 +31,13 @@ describe("Project Island models", () => {
   it("builds every kit asset, with a CC BY credit (or our own procedural work)", () => {
     expect(Object.keys(manifest.models).sort()).toEqual(kit.assets.map((a) => a.id).sort());
     for (const [id, m] of Object.entries(manifest.models)) {
-      // Procedural buildings are our own work, built by their script in art/blender/br.
-      if (kit.assets.find((a) => a.id === id)?.procedural) {
+      // Procedural buildings are our own work, built by their script in art/blender/br. (A
+      // model derived from a download, derive_model.mjs, keeps its download's credit.)
+      const asset = kit.assets.find((a) => a.id === id) as {
+        procedural?: string;
+        derive?: unknown;
+      };
+      if (asset?.procedural && !asset.derive) {
         expect(m.licence, id).toBe("Original work (procedural)");
         expect(m.source, id).toMatch(/^art\/blender\/br\/build_\w+\.mjs$/);
         continue;
@@ -139,7 +144,18 @@ describe("Project Island models", () => {
     // the far atlas again, 2026-11-23; Northstar Town, Millhaven, Crossroads and Riverwood
     // rebuilt: 48 houses modelled in Blender, two to four storeys with stairs and roof tops, in
     // place of the downloaded one-storey houses on their streets, ~6.7 MB, and the far atlas laid
-    // out again with them, ~0.1 MB, 2026-11-27).
-    expect(total / 1024).toBeLessThan(104.5);
+    // out again with them, ~0.1 MB, 2026-11-27; the world polish's eleven lot boundaries and
+    // fourteen pieces of room furniture, from the owner's downloads, ~0.65 MB, 2026-11-29; the
+    // fifty infill buildings in the five towns, 30 designs modelled in Blender, two to five
+    // storeys with stairs and roof tops, ~4.1 MB, and the far atlas laid out again with them,
+    // 2026-11-29); La Shopping in Southgate's place: the mall, its garage and eight city
+    // buildings modelled in Blender, and seven of the owner's downloads for the plaza and the
+    // streets (food truck, billboard, street shop, concrete block, bollard, jersey fence, crowd
+    // barrier), ~2.4 MB, 2026-11-29; the older procedural buildings' near LODs textured, their
+    // panes framed (dress_generic.mjs: apartment, townhouse, bungalow, police station, strip
+    // mall, modern house), ~1.1 MB, 2026-11-29; the towns' dead space built on, 18 designs
+    // modelled in Blender (72 buildings in Millhaven, Riverwood and Northfield), and the far
+    // atlas laid out again with them, ~2.1 MB, 2026-11-29.
+    expect(total / 1024).toBeLessThan(114.9);
   });
 });

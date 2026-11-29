@@ -1,4 +1,6 @@
 import { groundRocks, visibleFloor } from "./rock-ground";
+import { furnish } from "./furnish";
+import { clearLotDoorways } from "./lot-clear";
 import { zipClearings, zipStationBoxes } from "./zipline";
 import { bridgeBoxes, bridgeDecks } from "./bridges";
 import { islandDoors, modelDoors, primeModelDoors, type DoorSet, type ModelDoor } from "./doors";
@@ -9,6 +11,7 @@ import { collisionFill } from "./collision-fill";
 import { pavedSurface } from "./paved";
 import { registerLadders } from "./ladders";
 import { registerLifts } from "./lifts";
+import { islandFences, type FenceSet } from "./fences";
 import { islandPanes, type PaneSet } from "./panes";
 import { ropeClearings } from "./rope";
 import { StaticWorld, turnBox, type CollisionData } from "./static-world";
@@ -32,6 +35,8 @@ export type Island = {
   doors: DoorSet;
   /** Breakable window panes (panes.ts); whole or broken is per match. */
   panes: PaneSet;
+  /** The countryside's breakable rail fences (fences.ts); whole or broken is per match. */
+  fences: FenceSet;
 };
 
 export function buildIsland(
@@ -80,17 +85,26 @@ export function* buildIslandSteps(
   baked?: IslandBake,
   capture?: (bake: IslandBake) => void,
 ): Generator<void, Island, void> {
-  const placed =
-    baked?.placed ??
-    groundRocks(
-      yield* islandLayoutSteps(
-        meta,
-        (x, z) => hf.heightAt(x, z),
-        (x, z) => cover.classIdAt(x, z),
+  // The lots' fences and garden walls off the buildings' doorways (lot-clear.ts), and the
+  // houses' rooms furnished (furnish.ts: slots found offline, clear of doors, stairs and loot):
+  // a few pieces a storey, colliding like any prop. (A baked island has them in `placed`.)
+  let placed: Placement[];
+  if (baked) placed = baked.placed;
+  else {
+    const laid = clearLotDoorways(
+      groundRocks(
+        yield* islandLayoutSteps(
+          meta,
+          (x, z) => hf.heightAt(x, z),
+          (x, z) => cover.classIdAt(x, z),
+        ),
+        collision,
+        visibleFloor(meta, (x, z) => hf.heightAt(x, z)),
       ),
       collision,
-      visibleFloor(meta, (x, z) => hf.heightAt(x, z)),
     );
+    placed = [...laid, ...furnish(laid)];
+  }
   // Trees the layout planted (town yards) belong to the vegetation, not the props.
   const layout = placed.filter((p) => !PLANTED[p.model]);
   // The ladders drawn on placed models (the strait's watchtowers) climb like the Iron Peaks one.
@@ -146,15 +160,18 @@ export function* buildIslandSteps(
   const doors = islandDoors(layout, collision);
   // The breakable panorama glass (panes.ts: Skyline Residences).
   const panes = islandPanes(layout);
-  // The shared world carries the (static) door and pane lists, so per-match views find them.
-  Object.assign(solid, { doors, panes });
+  // The countryside's rail fences (fences.ts).
+  const fences = islandFences(layout);
+  // The shared world carries the (static) door, pane and fence lists, so per-match views find
+  // them.
+  Object.assign(solid, { doors, panes, fences });
   capture?.({
     tables: solid.bakedTables(),
     placed,
     clearings,
     modelDoors: Object.fromEntries([...models].map((m) => [m, modelDoors(collision, m)])),
   });
-  return { layout, vegetation, solid, doors, panes };
+  return { layout, vegetation, solid, doors, panes, fences };
 }
 
 /** Layout placements that are trees (planted by layout.ts), by species. */

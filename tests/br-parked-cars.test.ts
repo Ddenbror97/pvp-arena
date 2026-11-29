@@ -87,6 +87,8 @@ describe("on the island", async () => {
       for (let j = i + 1; j < cars.length; j++) {
         if (Math.abs(cars[i]!.x - cars[j]!.x) > 12 || Math.abs(cars[i]!.z - cars[j]!.z) > 12)
           continue;
+        // (A deck apart: La Shopping's garage parks a bay's cars one over another, 2026-11-29.)
+        if (Math.abs(cars[i]!.y - cars[j]!.y) > 2.5) continue;
         const a = box(cars[i]!),
           b = box(cars[j]!);
         if (

@@ -1,0 +1,141 @@
+{
+ "tag": "polish-v1",
+ "models": {
+  "barn": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Access floor and steps",
+     "poly": [
+      [
+       0.426,
+       -3.5
+      ],
+      [
+       5.735,
+       -3.5
+      ],
+      [
+       5.735,
+       -3.05
+      ],
+      [
+       0.426,
+       -3.05
+      ]
+     ],
+     "y": 0.855,
+     "why": "barn: the shop's floor carried to its walls (the grass showed between)"
+    },
+    {
+     "prim": "Access floor and steps",
+     "poly": [
+      [
+       0.18,
+       -3.5
+      ],
+      [
+       0.426,
+       -3.5
+      ],
+      [
+       0.426,
+       -3.314
+      ],
+      [
+       0.18,
+       -3.314
+      ]
+     ],
+     "y": 0.855,
+     "why": "barn: the shop's floor carried to its walls (the grass showed between)"
+    },
+    {
+     "prim": "Access floor and steps",
+     "poly": [
+      [
+       0.426,
+       -3.05
+      ],
+      [
+       0.6,
+       -3.05
+      ],
+      [
+       0.6,
+       -0.999
+      ],
+      [
+       0.426,
+       -0.999
+      ]
+     ],
+     "y": 0.855,
+     "why": "barn: the shop's floor carried to its walls (the grass showed between)"
+    },
+    {
+     "prim": "Access floor and steps",
+     "poly": [
+      [
+       0.18,
+       -0.999
+      ],
+      [
+       0.6,
+       -0.999
+      ],
+      [
+       0.6,
+       5.1
+      ],
+      [
+       0.18,
+       5.1
+      ]
+     ],
+     "y": 0.855,
+     "why": "barn: the shop's floor carried to its walls (the grass showed between)"
+    },
+    {
+     "prim": "Access floor and steps",
+     "poly": [
+      [
+       5.3,
+       -3.05
+      ],
+      [
+       5.735,
+       -3.05
+      ],
+      [
+       5.735,
+       5.1
+      ],
+      [
+       5.3,
+       5.1
+      ]
+     ],
+     "y": 0.855,
+     "why": "barn: the shop's floor carried to its walls (the grass showed between)"
+    }
+   ],
+   "cuts": [
+    {
+     "prim": "barn",
+     "box": [
+      -4.19,
+      4.5,
+      -3.06,
+      -4.15,
+      6.45,
+      -2.26
+     ],
+     "why": "barn: the loft's door panel, opened (its stair leads in)"
+    }
+   ]
+  }
+ }
+}
