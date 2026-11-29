@@ -41,6 +41,7 @@ import { createBrViewmodel } from "./br-viewmodel";
 import type { ShotEvent } from "./combat";
 import { watchContextLoss } from "./context-loss";
 import { DevOverlay, GpuTimer } from "./dev-overlay";
+import { FramePacer, paceWanted } from "./frame-pacer";
 import {
   DROP,
   newDropBody,
@@ -543,6 +544,8 @@ export type BrArenaControls = {
     /** Hardware tier this arena was created with, why, and the GPU's name (quality-tier.ts). */
     tier: string;
     tierReason: string;
+    /** Frame pacing (frame-pacer.ts): refreshes a frame, the refresh interval (ms), and why. */
+    pace: { n: number; refresh: number; reason: string; enabled: boolean };
     gpu: string;
     visibleRemotes: number;
     fullActors: number;
@@ -574,6 +577,8 @@ export type BrArenaControls = {
   };
   /** Point the camera (headless checks). */
   look(yaw: number, pitch: number): void;
+  /** Frame pacing on or off (frame-pacer.ts; tools: the perf lab's before and after). */
+  pace(on: boolean): void;
   /** Tears everything down; returns the renderer's geometry/texture counts left after it. */
   dispose(): { geometries: number; textures: number };
 };
@@ -803,6 +808,8 @@ export function createBrArena(
   const damageFx = createDamageFeedback(host, {
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   });
+  // A steady beat where the machine cannot draw every refresh (frame-pacer.ts).
+  const pacer = new FramePacer(paceWanted());
   // The adaptive resolution (render-budget.ts): lowered only where the GPU is the bottleneck.
   // The low tier keeps its 720p unless the game would fall under 30 fps (LOW_TIER_SLOW_MS).
   const budget = new BrRenderBudget({
@@ -3058,6 +3065,10 @@ export function createBrArena(
   function frame(now: number) {
     if (disposed) return;
     requestAnimationFrame(frame);
+    // Not every refresh where the machine cannot keep that up: every `n`th, evenly
+    // (frame-pacer.ts). The beat is learnt only in play, as the adaptive resolution is.
+    if (!pacer.due(now, playingSince !== null && now - playingSince > 2500)) return;
+    const frameBegan = performance.now();
     const dtMs = Math.min(100, now - last);
     last = now;
     applyLook(now);
@@ -5357,6 +5368,7 @@ export function createBrArena(
         document.visibilityState === "visible",
     );
     gpu.end();
+    pacer.drawn(now, performance.now() - frameBegan, gpu.supported ? gpu.last : null);
     overlay.frame({
       frameMs: dtMs,
       simMs: selectMs,
@@ -5365,7 +5377,7 @@ export function createBrArena(
       triangles: sceneTriangles,
       entities: visible,
       pixelRatio: renderer.getPixelRatio(),
-      note: `${tierNote}\nbudget ${budget.scale.toFixed(1)}${budget.reason ? ` (${budget.reason})` : ""}, ground ${groundLite ? "lite" : "full"}\nmouse ${looker.rate ? `${Math.round(looker.rate)} Hz, drawn ${looker.lag.toFixed(1)} ms behind` : "not moved yet"}`,
+      note: `${tierNote}\nbudget ${budget.scale.toFixed(1)}${budget.reason ? ` (${budget.reason})` : ""}, ground ${groundLite ? "lite" : "full"}\nmouse ${looker.rate ? `${Math.round(looker.rate)} Hz, drawn ${looker.lag.toFixed(1)} ms behind` : "not moved yet"}\npace ${pacer.enabled ? pacer.reason || "every refresh" : "off"}`,
     });
     if (now - lastHud > 66 && hudListener) {
       lastHud = now;
@@ -5657,6 +5669,7 @@ export function createBrArena(
         programs: renderer.info.programs?.length ?? 0,
         tier: tier.tier,
         tierReason: tier.reason,
+        pace: { n: pacer.n, refresh: pacer.refresh, reason: pacer.reason, enabled: pacer.enabled },
         /** The adaptive resolution (render-budget.ts): its scale, why, and what it learnt. */
         budget: {
           scale: budget.scale,
@@ -5708,6 +5721,9 @@ export function createBrArena(
       pitch = p;
       syncCanopyLook();
       if (canopyLook.active) canopyLook.point(y, p);
+    },
+    pace(on) {
+      pacer.set(on);
     },
     dispose() {
       downloads.abort();
