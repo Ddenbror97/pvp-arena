@@ -46,7 +46,7 @@ That player-versus-player design is why jackpot survived long after most skin si
 
 Many sites describe stakes as tickets. If one ticket equals one cent, a $5.00 stake is 500 tickets. The draw picks one ticket number out of all tickets in the pot, and whoever owns that ticket wins. This makes it easy to see that the chance to win is exactly proportional to the stake.
 
-You can watch a live round, including the countdown and wheel, on the [Jackpot page](/).`,
+You can watch a live round, including the countdown and wheel, on the [Jackpot page](/jackpot).`,
     },
     {
       id: "odds",

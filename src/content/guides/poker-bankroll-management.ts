@@ -113,7 +113,7 @@ Video poker and Three Card Poker are house edges. There is no “move up when yo
 
 ### This site
 
-A hashed PvP pot on [Jackpot](/) is one ticket. Size it like a single entertainment bet. There is no 100bb stack to reload. [Crypto poker](/guides/crypto-poker) rooms that actually deal Hold'em are where the 30-buy-in rule lives — if you sit there at all.`,
+A hashed PvP pot on [Jackpot](/jackpot) is one ticket. Size it like a single entertainment bet. There is no 100bb stack to reload. [Crypto poker](/guides/crypto-poker) rooms that actually deal Hold'em are where the 30-buy-in rule lives — if you sit there at all.`,
     },
     {
       id: "breaks",

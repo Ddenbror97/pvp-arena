@@ -105,7 +105,7 @@ A live baccarat table and an instant baccarat table can share the 1.06% banker e
       title: "What PVPspinArena actually offers",
       body: `There is no house-banked slots grid, no baccarat pit and no money wheel on this site. The live games are Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker.
 
-- [Jackpot](/) — your chance equals your share of a visible pot. With a 5% fee, expected return between players is 95%.
+- [Jackpot](/jackpot) — your chance equals your share of a visible pot. With a 5% fee, expected return between players is 95%.
 - [Coinflip](/coinflip) — two equal stakes, one 50/50 result. The pot fee is 5%.
 - [Roulette](/roulette) — 33 slots. Purple and Silver return about 92% after the win fee; Green returns about 40%.
 - [P2P Slott](/slott) — a 1v1 duel. The winner receives 90% of the players' pot.
@@ -120,7 +120,7 @@ This site is 18+ only. We will not list “best casinos,” “best slots” or 
     {
       id: "checklist",
       title: "A five-minute lobby checklist",
-      body: `Before you click a tile that is not [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott):
+      body: `Before you click a tile that is not [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott):
 
 1. **Who banks?** House paytable, live studio, or other players?
 2. **What is the sample space?** Cards, 36 dice pairs, 80 keno balls, 54 wheel pegs, or a 0–100 slider?
@@ -187,7 +187,7 @@ A few felt games are easy to misread from the name. Pai gow poker, casino war, s
     },
     {
       q: "Does PVPspinArena offer a full casino lobby?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This pillar explains how to read other casino games you will see elsewhere.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This pillar explains how to read other casino games you will see elsewhere.",
     },
     {
       q: "Why do side bets matter?",

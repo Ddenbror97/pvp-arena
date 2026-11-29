@@ -124,7 +124,7 @@ A 5% fee [Coinflip](/coinflip) is about −5% EV. Fibonacci then manufactures a 
 
 ### Jackpot
 
-A [Jackpot](/) ticket’s p is stake/pot, not 1/2. Mapping Fibonacci onto pot entries is a way to buy a larger share after you already lost, which is a mood decision, not a sequence identity. Skip it.
+A [Jackpot](/jackpot) ticket’s p is stake/pot, not 1/2. Mapping Fibonacci onto pot entries is a way to buy a larger share after you already lost, which is a mood decision, not a sequence identity. Skip it.
 
 Honest results are still checkable on [fairness](/fairness). A verified L is still an L. The next term is still minus-EV on a house colour.`,
     },

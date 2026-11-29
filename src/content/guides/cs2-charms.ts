@@ -29,7 +29,7 @@ export const guide: Guide = {
       title: "What CS2 charms are",
       body: `CS2 charms, also called weapon charms, are three-dimensional trinkets. They hang or sit on a fixed point on the gun — a rail, a grip, a loop — instead of sitting as a decal on the receiver. That is the whole product: a look. They do not change spray, damage or inspect stats.
 
-This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster and is written for adults aged 18 or over. PVPspinArena is not a charm shop. It is crypto player-versus-player gaming ([Jackpot](/), Coinflip, Roulette) with USDC and ETH on Base. A charm is a Steam cosmetic. A USDC stake is a dollar amount.
+This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster and is written for adults aged 18 or over. PVPspinArena is not a charm shop. It is crypto player-versus-player gaming ([Jackpot](/jackpot), Coinflip, Roulette) with USDC and ETH on Base. A charm is a Steam cosmetic. A USDC stake is a dollar amount.
 
 People coming from stickers expect four corners and a scrape bar. Charms are a later system. They have their own drop path, their own rarity feel, and their own market. If you want the sticker-overpay story, that is the [CS2 sticker crafts](/guides/cs2-sticker-crafts) guide.
 

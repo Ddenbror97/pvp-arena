@@ -107,7 +107,7 @@ Price the item on [rust skin prices](/guides/rust-skin-prices) before you even o
       title: "A clearer alternative: cash-settled PvP crypto",
       body: `If the itch is the format — a pot, a flip, a short round — you do not need a Rust item to scratch it. You need a stake unit that does not change because Facepunch shipped a rust update.
 
-PVPspinArena runs the CS:GO-era formats in dollars. [Jackpot](/) is a shared pot where your chance equals your share. [Coinflip](/coinflip) is two matching stakes and one result. [Roulette](/roulette) is a 33-slot wheel with published payouts. Deposits are USDC or ETH on Base. Results are committed before entries and can be checked on the [fairness page](/fairness).
+PVPspinArena runs the CS:GO-era formats in dollars. [Jackpot](/jackpot) is a shared pot where your chance equals your share. [Coinflip](/coinflip) is two matching stakes and one result. [Roulette](/roulette) is a 33-slot wheel with published payouts. Deposits are on-chain Bitcoin, or USDC or ETH on Base. Results are committed before entries and can be checked on the [fairness page](/fairness).
 
 That is still gambling. You can lose the balance. The house does not need to underprice your hoodie to get paid: Jackpot and Coinflip take a visible fee, which is 5% of the pot, and Roulette has a stated edge. Our [PvP gambling guide](/guides/pvp-gambling) explains the incentive difference. The site does not win when you lose a flip; another player does.
 
@@ -153,7 +153,7 @@ Help options, blocking tools and the adult-only rule are on the [responsible gam
     },
     {
       q: "Does PVPspinArena take Rust skins?",
-      a: "No. PVPspinArena is a crypto PvP site. You deposit USDC or ETH on Base. Roulette, P2P Slott, six-max poker, Jackpot, and Coinflip settle in dollars, not items.",
+      a: "No. PVPspinArena is a crypto PvP site. You deposit on-chain Bitcoin, or USDC or ETH on Base. Roulette, P2P Slott, six-max poker, Jackpot, and Coinflip settle in dollars, not items.",
     },
     {
       q: "What is a safer alternative to rust skin betting?",

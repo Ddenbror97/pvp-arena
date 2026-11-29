@@ -155,7 +155,7 @@ Topic cross-link: [provably fair guides](/guides/topics/provably-fair) for hash-
       title: "PVPspinArena: neither original, counted alternatives",
       body: `This site does not run crash or plinko. Live products:
 
-- [Jackpot](/) — pot share, not a house 1/m curve.
+- [Jackpot](/jackpot) — pot share, not a house 1/m curve.
 - [Coinflip](/coinflip) — one 50/50 transfer between players.
 - [Roulette](/roulette) — 33-slot wheel with 7.88% Purple or Silver edge and a 59.70% Green edge after the win fee.
 

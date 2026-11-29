@@ -110,7 +110,7 @@ If you cannot describe that gap without saying “I’m just better,” you do n
 
 Team or doubles play adds a partner who can miss and a captain who might hold the payout. Prefer a cashier that pays your seat. If only one person can withdraw, that person is the escrow, and [the friend betting guide](/guides/bet-with-friends-online) is the warning label.
 
-Do not move a down session onto a casino coin to “reset.” Different game, same chase. The [home page](/) jackpot and the coinflip room are chance pots with fees. They do not reward cueing. They will not repair a pool loss.
+Do not move a down session onto a casino coin to “reset.” Different game, same chase. [Jackpot](/jackpot) and the coinflip room are chance pots with fees. They do not reward cueing. They will not repair a pool loss.
 
 Stop when the match is no longer a game you like with a stake attached. If you are only racking because the prize has to come back, the rake has already done the interesting part of the work.`,
     },

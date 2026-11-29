@@ -144,7 +144,7 @@ Many crypto boards let you drop balls in a burst. That is convenience, not an ed
     {
       id: "not-here",
       title: "Why PVPspinArena does not run plinko",
-      body: `PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. There is no plinko, and there are no house-banked slots, dice, mines or limbo boards either.
+      body: `PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. There is no plinko, and there are no house-banked slots, dice, mines or limbo boards either.
 
 ### What we run instead
 
@@ -199,7 +199,7 @@ The board price and a betting system on top of it are different pages. [Plinko s
     },
     {
       q: "Does PVPspinArena have plinko?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide explains plinko so you can price a board you see elsewhere, then compare it with published PvP odds.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide explains plinko so you can price a board you see elsewhere, then compare it with published PvP odds.",
     },
     {
       q: "How do I calculate plinko house edge?",

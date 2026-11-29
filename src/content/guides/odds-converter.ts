@@ -182,7 +182,7 @@ Watch the wheel on [Roulette](/roulette) or a matched pair on [Coinflip](/coinfl
 
 ### Jackpot is not a fixed decimal
 
-A [Jackpot](/) ticket does not convert like a colour. If you put $8 into a $40 pot with a 5% fee, your true p is 20% and the winner receives $38, so decimal is 4.75. The posted “payout” is the pot, not a 2.00 sticker. Trying to run that through an American converter as +100 is a category error. Convert only when a multiplier is actually posted.
+A [Jackpot](/jackpot) ticket does not convert like a colour. If you put $8 into a $40 pot with a 5% fee, your true p is 20% and the winner receives $38, so decimal is 4.75. The posted “payout” is the pot, not a 2.00 sticker. Trying to run that through an American converter as +100 is a category error. Convert only when a multiplier is actually posted.
 
 Keep a four-column note: posted format, decimal, implied chance, true chance. After a few rows the converter becomes boring, which is the point. The only interesting column is the last one, and it does not come from the converter. It comes from counting slots on the wheel or shares of a pot. Boring conversion plus an honest count is how you stop paying a 2.00 sticker as if it were a fair coin.`,
     },

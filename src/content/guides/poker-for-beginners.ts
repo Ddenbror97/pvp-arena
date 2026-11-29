@@ -135,7 +135,7 @@ If every seat is a regular with a HUD and you are on night three, you are homewo
       title: "What beginners should not mix up",
       body: `Video poker and Three Card Poker look like “poker” on a casino menu. They are house games with a [house edge](/guides/house-edge). They will not teach you button play. Hold'em will not teach you a Jacks-or-Better paytable.
 
-PVPspinArena will not deal you AJ. If you want a simple, verifiable pot after you close the poker client, [Jackpot](/) publishes share-of-pot odds. That is not practice for the flop. It is a different game. Keep the labels honest.
+PVPspinArena will not deal you AJ. If you want a simple, verifiable pot after you close the poker client, [Jackpot](/jackpot) publishes share-of-pot odds. That is not practice for the flop. It is a different game. Keep the labels honest.
 
 ### After the session
 

@@ -83,7 +83,7 @@ Then set a budget. [Gambling budget](/guides/gambling-budget) stays relevant eve
     {
       id: "pvp-chance",
       title: "PvP chance games on this site",
-      body: `Jackpot: tickets proportional to stake. No play choice after you join except stake size. Live on the [home page](/).
+      body: `Jackpot: tickets proportional to stake. No play choice after you join except stake size. Live on the [Jackpot page](/jackpot).
 
 Coinflip: 50/50 before fee. Live on [Coinflip](/coinflip). Heritage context in [CS:GO coinflip](/guides/csgo-coinflip).
 

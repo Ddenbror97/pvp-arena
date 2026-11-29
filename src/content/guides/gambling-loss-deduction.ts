@@ -57,7 +57,7 @@ export const guide: Guide = {
     {
       id: "next",
       title: "What to do next",
-      body: "Export ledgers. Value tokens when they move. Separate deposits from results. Take the folder to a qualified tax professional with the current IRS publications open.\n\nPlay on [Jackpot](/) or [Coinflip](/coinflip) only inside a budget you can afford to lose and document. If records already show harm, stop before you optimize Schedule A — use [gambling self-exclusion](/guides/gambling-self-exclusion).\n\nPrimary sources beat blogs: Topic 419, Publication 529, Publication 505.\n\nA worksheet that is not this deduction is the [gambling tax calculator](/guides/gambling-tax-calculator).",
+      body: "Export ledgers. Value tokens when they move. Separate deposits from results. Take the folder to a qualified tax professional with the current IRS publications open.\n\nPlay on [Jackpot](/jackpot) or [Coinflip](/coinflip) only inside a budget you can afford to lose and document. If records already show harm, stop before you optimize Schedule A — use [gambling self-exclusion](/guides/gambling-self-exclusion).\n\nPrimary sources beat blogs: Topic 419, Publication 529, Publication 505.\n\nA worksheet that is not this deduction is the [gambling tax calculator](/guides/gambling-tax-calculator).",
     },
   ],
   faqs: [

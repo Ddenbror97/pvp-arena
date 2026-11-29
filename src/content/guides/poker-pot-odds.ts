@@ -36,7 +36,7 @@ If you must call $20 into a $80 pot, you are calling $20 to win $100. 20/100 = 2
 
 This [poker](/guides/topics/poker) page is for adults 18+. [Expected value](/guides/expected-value-gambling) is the same idea with a dollar sign: EV ≈ (equity × new pot) − call. Pot odds are the break-even version of that line.
 
-PVPspinArena pots on [Jackpot](/) use share-of-pot, not a drawing hand. Do not import a flush-draw fraction onto a ticket.
+PVPspinArena pots on [Jackpot](/jackpot) use share-of-pot, not a drawing hand. Do not import a flush-draw fraction onto a ticket.
 
 ### Odds versus probability
 

@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Third-party CS2 books quote cash or crypto and publish their own fee and hold rules.",
     "A listing title is not the item; float, pattern and stickers live on the inspect.",
     "Valve’s Subscriber Agreement restricts using Steam trades as a gambling cashier.",
-    "PVPspinArena does not sell, buy or accept CS2 skins. Deposits are USDC or ETH on Base.",
+    "PVPspinArena does not sell, buy or accept CS2 skins. Deposits are on-chain Bitcoin, or USDC or ETH on Base.",
   ],
   sections: [
     {
@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 If you have not chosen an item yet, compare [AWP finishes](/guides/awp-skins), [AK-47 finishes](/guides/ak-47-skins) or a [fixed-budget CS2 loadout](/guides/cheap-cs2-skins) first. Those guides help choose the cosmetic; this page checks the purchase channel and delivery process.
 
-This guide sits in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena is cash player-versus-player gaming — [Jackpot](/), Coinflip, Roulette — with USDC and ETH on Base. It is not a skin storefront and it will not take a Steam trade.
+This guide sits in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena is cash player-versus-player gaming — [Jackpot](/jackpot), Coinflip, Roulette — with USDC and ETH on Base. It is not a skin storefront and it will not take a Steam trade.
 
 Two honest rails exist for most buyers:
 
@@ -161,7 +161,7 @@ Buy the inspect you planned. Close the tab. Play the game, or do not. Do not ope
     },
     {
       q: "Can I buy skins on PVPspinArena?",
-      a: "No. The site does not trade Steam items. Deposits are USDC or ETH on Base.",
+      a: "No. The site does not trade Steam items. Deposits are on-chain Bitcoin, or USDC or ETH on Base.",
     },
     {
       q: "What should I check on the inspect before I pay?",

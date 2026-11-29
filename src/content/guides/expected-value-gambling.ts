@@ -96,7 +96,7 @@ Try the live rooms on [Coinflip](/coinflip) as a rules demo, not as a plus-EV hu
 
 ### Jackpot
 
-Your ticket is your share of the pot. The live fee is 5%, so you pay $s for an s/P chance at 0.95P, and EV is about −5% of your stake. A small ticket in a large pot is still minus that fee; it is not a cheap lottery ticket with a hidden plus. Watch a pot on [Jackpot](/).
+Your ticket is your share of the pot. The live fee is 5%, so you pay $s for an s/P chance at 0.95P, and EV is about −5% of your stake. A small ticket in a large pot is still minus that fee; it is not a cheap lottery ticket with a hidden plus. Watch a pot on [Jackpot](/jackpot).
 
 ### Roulette
 

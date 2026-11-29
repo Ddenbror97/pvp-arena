@@ -42,7 +42,7 @@ export const guide: Guide = {
     {
       id: "vs-casino",
       title: "How a crypto casino differs from a GameFi loop",
-      body: 'A casino takes a balance you already own and exposes it to a stated chance. It should not need a new user to buy your quest rewards for the product to make sense.\n\n| | GameFi title | Crypto casino |\n| --- | --- | --- |\n| Primary loop | Play, mint, sell | Deposit, stake, settle |\n| Asset you hope stays bid | Reward token and NFT floor | Usually none if you use a stablecoin |\n| Who pays you if you "win"? | A market, maybe | The pot or the house table |\n| Proof | Sometimes a block explorer | Provably fair or a lab RNG |\n\nPVPspinArena is the second column. [Jackpot](/) and [Coinflip](/coinflip) are player versus player with a 5% pot fee. [Roulette](/roulette) is a published wheel. There is no guild, no scholarship and no "gamefi crypto" to farm. Our [PvP gambling guide](/guides/pvp-gambling) is the mechanics page.\n\nIf you want yield, a casino is the wrong building. If you want a short, checkable bet in dollars, a GameFi map is the wrong building. Using one product to cosplay the other is how people end up with an empty wallet and a character they cannot sell.',
+      body: 'A casino takes a balance you already own and exposes it to a stated chance. It should not need a new user to buy your quest rewards for the product to make sense.\n\n| | GameFi title | Crypto casino |\n| --- | --- | --- |\n| Primary loop | Play, mint, sell | Deposit, stake, settle |\n| Asset you hope stays bid | Reward token and NFT floor | Usually none if you use a stablecoin |\n| Who pays you if you "win"? | A market, maybe | The pot or the house table |\n| Proof | Sometimes a block explorer | Provably fair or a lab RNG |\n\nPVPspinArena is the second column. [Jackpot](/jackpot) and [Coinflip](/coinflip) are player versus player with a 5% pot fee. [Roulette](/roulette) is a published wheel. There is no guild, no scholarship and no "gamefi crypto" to farm. Our [PvP gambling guide](/guides/pvp-gambling) is the mechanics page.\n\nIf you want yield, a casino is the wrong building. If you want a short, checkable bet in dollars, a GameFi map is the wrong building. Using one product to cosplay the other is how people end up with an empty wallet and a character they cannot sell.',
     },
     {
       id: "risks",
@@ -83,7 +83,7 @@ export const guide: Guide = {
     },
     {
       q: "Does PVPspinArena have a token?",
-      a: "No. You deposit USDC or ETH on Base. There is no play-to-earn coin, land NFT or guild program.",
+      a: "No. You deposit on-chain Bitcoin, or USDC or ETH on Base. There is no play-to-earn coin, land NFT or guild program.",
     },
   ],
   sources: [

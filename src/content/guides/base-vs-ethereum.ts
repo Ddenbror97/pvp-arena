@@ -124,7 +124,7 @@ Recovery is not a product feature. Do not send again to "unstick" a wrong-chain 
 2. Profile verification signature.
 3. Copy the Base address from the real site.
 4. Send. Wait for the credit notice.
-5. Play [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), or [Coinflip](/coinflip) only after dollars appear.
+5. Play [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), or [Coinflip](/coinflip) only after dollars appear.
 6. Withdraw under the published limits: $250/day, review over $25.
 
 Base vs Ethereum is not a loyalty test. Use mainnet when a contract or a casino actually lives there. Use Base here. The cheap, fast network is the correct one only because the site said so.`,

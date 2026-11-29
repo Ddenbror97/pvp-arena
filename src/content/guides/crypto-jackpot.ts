@@ -41,7 +41,7 @@ Because it is a [peer to peer game](/guides/pvp-gambling), the site does not pay
 5. **Draw.** The server draws a winning ticket using HMAC-SHA256 with rejection sampling. The wheel spins to that ticket's position, and every viewer's wheel stops on the same spot at the same time.
 6. **Settle and reveal.** The pot, minus any fee, is paid to the winner in one ledger transaction, and the seed is revealed so the draw can be checked.
 
-You can watch this live on the [Jackpot page](/), even without signing in.`,
+You can watch this live on the [Jackpot page](/jackpot), even without signing in.`,
     },
     {
       id: "odds",
@@ -130,7 +130,7 @@ After settlement, anyone can open the audit page, confirm the seed matches the c
       title: "Summary",
       body: `A crypto jackpot is one shared pot, many players and one winner. Your chance equals your share, the pot is funded by players rather than the house, and the operator earns a fee that should be shown before you enter. Every draw on PVPspinArena can be checked against a seed committed before the round. Enjoy the tension of the wheel, but decide your budget first.
 
-Watch a live round on the [Jackpot page](/), or compare it with the one-on-one format in the [coin flip odds guide](/guides/coin-flip-odds).
+Watch a live round on the [Jackpot page](/jackpot), or compare it with the one-on-one format in the [coin flip odds guide](/guides/coin-flip-odds).
 
 More games & odds reading lives in our [Games & odds guides](/guides/topics/games-and-odds).`,
     },

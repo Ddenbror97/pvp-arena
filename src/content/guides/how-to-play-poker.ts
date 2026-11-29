@@ -163,7 +163,7 @@ Write those two numbers on a note. When either hits, you leave. That is part of 
 
 Skill, if it exists at your table, is which hands you play, from which seat, for how much. Rake still comes out. Variance still swings the week. There is no hidden street that pays you for enthusiasm.
 
-PVPspinArena will not deal you a flop. Use this cluster to learn the real game, or use [Jackpot](/) and [Coinflip](/coinflip) if you wanted a one-shot pot instead. If poker or any other game is taking money or time you cannot spare, stop. Read [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). This site is 18+.
+PVPspinArena will not deal you a flop. Use this cluster to learn the real game, or use [Jackpot](/jackpot) and [Coinflip](/coinflip) if you wanted a one-shot pot instead. If poker or any other game is taking money or time you cannot spare, stop. Read [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). This site is 18+.
 
 Table talk is collected in [poker slang](/guides/poker-slang).
 

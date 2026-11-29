@@ -182,7 +182,7 @@ Some live rooms take a rake from the pot instead of posting spread pays. Your hi
 
 - [Coinflip](/coinflip) — two-player 50/50, not a house spread game.
 - [Roulette](/roulette) — fixed multipliers on a 33-slot wheel.
-- [Jackpot](/) — pot share odds you can see before you join.
+- [Jackpot](/jackpot) — pot share odds you can see before you join.
 - [Responsible gambling](/responsible-gambling) — limits and help links.
 
 Use this hi lo strategy page when a crypto casino adds a “simple” card mini-game beside slots. Use [variance in gambling](/guides/variance-in-gambling) when you need language for why passing boring spreads beats chasing 8:1 tickets on a 12% win chance.

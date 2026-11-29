@@ -165,7 +165,7 @@ If a clip always cashes at rung 8, ask whether they reset after bust on sponsor 
 
 - [Coinflip](/coinflip) — 50/50 PvP, no house survival curve.
 - [Roulette](/roulette) — fixed colour pays on a counted wheel.
-- [Jackpot](/) — pot odds match visible shares.
+- [Jackpot](/jackpot) — pot odds match visible shares.
 - [Fairness](/fairness) — verify committed results.
 
 Use this tower game strategy page on brands that bundle a “climb” beside slots. Use [how it works](/how-it-works) here to see how PvP differs from house-banked ladders.

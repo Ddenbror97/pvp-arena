@@ -159,7 +159,7 @@ That path has costs this adder will not show:
 - **Bot risk.** You are sending items to someone else’s account. If the site dies, the “value” is gone.
 - **Valve rules.** Using Steam to gamble has been against the Subscriber Agreement for years.
 
-A dollar stablecoin does not fix the urge to chase. It does remove the fake precision of a marked-up skin ticker. If you play on PVPspinArena, the number on [Jackpot](/) or a Coinflip room is the number you staked, in USD.
+A dollar stablecoin does not fix the urge to chase. It does remove the fake precision of a marked-up skin ticker. If you play on PVPspinArena, the number on [Jackpot](/jackpot) or a Coinflip room is the number you staked, in USD.
 
 If adding your inventory is a step toward depositing it on a random skin lobby, stop and read the comparison on [skin gambling vs crypto](/guides/skin-gambling-vs-crypto) first. This site is 18+.`,
     },

@@ -28,7 +28,7 @@ The rest of the game is mapping. A 32-bit or 256-bit value is turned into “hea
 
 ### Where the RNG sits
 
-On a licensed slot site the RNG lives in certified server software. On a crypto PvP site it usually lives in the step that creates a server seed, then in the hash that turns seeds into a winner. PVPspinArena uses the second model for [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). Your browser never picks the result.
+On a licensed slot site the RNG lives in certified server software. On a crypto PvP site it usually lives in the step that creates a server seed, then in the hash that turns seeds into a winner. PVPspinArena uses the second model for [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). Your browser never picks the result.
 
 ### What “random” has to mean here
 

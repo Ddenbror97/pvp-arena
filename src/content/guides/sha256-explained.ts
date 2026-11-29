@@ -141,7 +141,7 @@ Players may add a client seed before bets lock. Outcomes then use HMAC with both
 
 ### Round flow on PVPspinArena
 
-[Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), and [Coinflip](/coinflip) show the commitment during open betting, then reveal after settlement on the [Fairness](/fairness) page following the [commit-reveal scheme](/guides/commit-reveal-scheme).
+[Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), and [Coinflip](/coinflip) show the commitment during open betting, then reveal after settlement on the [Fairness](/fairness) page following the [commit-reveal scheme](/guides/commit-reveal-scheme).
 
 ### Timing attacks players fear
 

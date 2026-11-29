@@ -110,7 +110,7 @@ A 5% fee [Coinflip](/coinflip) is about −5% EV. The strategy then “fails” 
 
 ### Jackpot
 
-Do not run d’Alembert on [Jackpot](/) tickets. Hit rate is your share of the pot, not ~50%. Adding a unit after a miss is just buying a bigger long shot while tilted.`,
+Do not run d’Alembert on [Jackpot](/jackpot) tickets. Hit rate is your share of the pot, not ~50%. Adding a unit after a miss is just buying a bigger long shot while tilted.`,
     },
     {
       id: "compare",

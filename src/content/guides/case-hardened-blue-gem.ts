@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "What a Case Hardened blue gem is",
       body: `Case Hardened is a finish that looks like heat-treated steel: blue, gold, purple, and stains. Each copy rolls a case hardened pattern — a seed that decides where those colours land. A case hardened blue gem is a seed where blue dominates the screenshot faces. Valve does not stamp “Blue Gem” in the inventory. Traders do.
 
-This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena does not appraise gems and does not sell them. It is cash PvP ([Jackpot](/), Coinflip, Roulette) with USDC and ETH on Base.
+This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena does not appraise gems and does not sell them. It is cash PvP ([Jackpot](/jackpot), Coinflip, Roulette) with USDC and ETH on Base.
 
 AK blue gem is the search that pays for this article. Knives have blue gems too. The rule is the same: seed first, item name second. For record sale context, see [most expensive CS2 skins](/guides/most-expensive-cs2-skins). For playskin pricing of ordinary Case Hardened copies, use [CS2 skin prices](/guides/cs2-skin-prices).
 

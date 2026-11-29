@@ -52,7 +52,7 @@ export const guide: Guide = {
     {
       id: "session",
       title: "Safer mobile session habits",
-      body: "1. Set a deposit ceiling before unlocking biometrics for betting.\n2. Disable non-essential push notifications from gambling apps.\n3. Use a play-only wallet with limited funds.\n4. Run a tiny withdrawal test from mobile data and from Wi-Fi once.\n5. Step away if you are betting to change a mood.\n\nTry [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), or [Roulette](/roulette) only inside a budget. If mobile play is already compulsive, use [gambling self-exclusion](/guides/gambling-self-exclusion) and [responsible gambling](/responsible-gambling).",
+      body: "1. Set a deposit ceiling before unlocking biometrics for betting.\n2. Disable non-essential push notifications from gambling apps.\n3. Use a play-only wallet with limited funds.\n4. Run a tiny withdrawal test from mobile data and from Wi-Fi once.\n5. Step away if you are betting to change a mood.\n\nTry [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), or [Roulette](/roulette) only inside a budget. If mobile play is already compulsive, use [gambling self-exclusion](/guides/gambling-self-exclusion) and [responsible gambling](/responsible-gambling).",
     },
     {
       id: "bottom",

@@ -54,7 +54,7 @@ Warning signs: one friend always owes, stakes rise to “make it fair,” or som
 
 Read [PvP gambling](/guides/pvp-gambling) and [coin flip odds](/guides/coin-flip-odds) so everyone understands the cut. Open [Coinflip](/coinflip) only after both friends agree the fee is acceptable entertainment cost.
 
-Jackpot on the [home page](/) is a multi-player pot, not a two-friend match, unless your whole group joins knowingly.`,
+[Jackpot](/jackpot) is a multi-player pot, not a two-friend match, unless your whole group joins knowingly.`,
     },
     {
       id: "fairness",
@@ -128,5 +128,5 @@ Obvious is good. If the dollar cost feels too high for a friendship activity, sh
     },
   ],
   related: ["pvp-gambling", "coin-flip-odds", "gambling-budget", "csgo-coinflip"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

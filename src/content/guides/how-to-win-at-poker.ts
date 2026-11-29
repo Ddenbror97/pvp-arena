@@ -32,7 +32,7 @@ export const guide: Guide = {
 
 This [poker](/guides/topics/poker) guide is for adults 18+. It will not tell you that you will make money. It will tell you what would have to be true for money to show up in the mean, and why the mean is not tonight.
 
-PVPspinArena cannot host that experiment. It runs [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). Those have posted prices, not a win rate versus other Hold'em seats.
+PVPspinArena cannot host that experiment. It runs [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). Those have posted prices, not a win rate versus other Hold'em seats.
 
 ### Two clocks people confuse
 

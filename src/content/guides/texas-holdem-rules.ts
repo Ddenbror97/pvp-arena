@@ -33,7 +33,7 @@ export const guide: Guide = {
 
 This [poker](/guides/topics/poker) page is the rules, not a solver. It is for adults 18 or over. Read [how to play poker](/guides/how-to-play-poker) if you still need the cluster overview. Then come back here for Hold'em-specific order and legal bets.
 
-PVPspinArena will not give you a dealer button. If you wanted a single hashed pot, open [Coinflip](/coinflip) or [Jackpot](/). Those are different products. Do not map flop texture onto a coin.
+PVPspinArena will not give you a dealer button. If you wanted a single hashed pot, open [Coinflip](/coinflip) or [Jackpot](/jackpot). Those are different products. Do not map flop texture onto a coin.
 
 ### What “Hold'em” does not include
 

@@ -143,7 +143,7 @@ If you play on a phone, the same rules apply with worse ergonomics: one-thumb tu
       title: "The slot game here is P2P Slott",
       body: `[P2P Slott](/slott) is the five-reel game, a 1v1 duel on a 5 by 4 grid. The winner receives 90% of the players' pot. The live set is Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker.
 
-- [Jackpot](/) — join a pot, chance = share.
+- [Jackpot](/jackpot) — join a pot, chance = share.
 - [Coinflip](/coinflip) — pick a side, 50/50 plus a published fee.
 - [Roulette](/roulette) — pick a colour, count 33 pockets.
 - [Fairness](/fairness) — verify the committed hash.

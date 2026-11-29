@@ -90,7 +90,7 @@ In a fair coinflip between two humans with no rake, each side is 50% to win the 
 
 PVPspinArena’s live surface:
 
-- [Jackpot](/) — win probability equals your ticket share; the house fee is 5% of the pot.
+- [Jackpot](/jackpot) — win probability equals your ticket share; the house fee is 5% of the pot.
 - [Coinflip](/coinflip) — symmetric 50/50 PvP, with the same 5% pot fee.
 - [Roulette](/roulette) — house-banked colours, about 7.88% on Purple or Silver after the win fee on 2x/14x pays you can derive from the 33-slot table.
 

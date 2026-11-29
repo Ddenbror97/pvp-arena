@@ -82,7 +82,7 @@ If the UI says “dice war” and hides the tie line in a footnote, assume the e
       title: "PVPspinArena does not offer a dice duel",
       body: `There is no two-cube showdown here. The live games are Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker.
 
-- [Jackpot](/) — pot share is chance.
+- [Jackpot](/jackpot) — pot share is chance.
 - [Coinflip](/coinflip) — a single 50/50 bit, a 5% pot fee, no tie-eat.
 - [Roulette](/roulette) — 33 slots, about 7.88% on Purple or Silver and about 59.70% on Green after the 5% win fee.
 - [online casino games](/guides/online-casino-games) — where a duel tile usually sits: instant original.
@@ -164,7 +164,7 @@ Cap rematches. One hundred $6 ties-lose 2d6 duels is $600 through 11.27%, about 
     },
     {
       q: "Does PVPspinArena have a dice duel?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide prices duel buttons you will see elsewhere.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide prices duel buttons you will see elsewhere.",
     },
     {
       q: "What should I read first on the help screen?",

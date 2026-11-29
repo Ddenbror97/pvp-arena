@@ -130,7 +130,7 @@ The theorem has conditions. Real gambling sometimes breaks them.
 
 - **[Roulette](/roulette)** is the table above. Purple and Silver return 32/33 and Green returns 14/33 before the 5% win fee. Picking Green changes both the cost and how fast that cost shows up.
 - **[Coinflip](/coinflip)** is two players on a 50/50. Over many flips your win rate converges to 50%, and your average result converges to minus whatever fee was shown before entry. Your total can still sit well above or below that line for a long time.
-- **[Jackpot](/)** gives each player a win chance equal to their share of the pot. Over many rounds your share of wins converges to your average share of pots, so your average return converges to what you put in minus any fee shown before entry.
+- **[Jackpot](/jackpot)** gives each player a win chance equal to their share of the pot. Over many rounds your share of wins converges to your average share of pots, so your average return converges to what you put in minus any fee shown before entry.
 
 Every round comes from committed seeds, and any settled round can be checked on [fairness](/fairness). Verification tells you each draw was honest. It is the honesty of each draw that makes the law of large numbers a reliable forecast rather than a hope.
 

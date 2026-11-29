@@ -87,7 +87,7 @@ This section is for guardians and adults. It is not instructions for minors to f
       title: "Safer competitive options",
       body: `Want competition without a pot? Use ranked modes, official competitive paths, and creator maps that do not require side stakes. Want adult wagering with transparent rails? Use age-gated products that state their edge and accept funds you already control—such as crypto casinos you vetted—rather than Fortnite side pots.
 
-PVPspinArena runs [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), and [Roulette](/roulette) with USDC or ETH on Base. It is not a Fortnite site. Keep products separate in your head so ban risk and bankroll risk stay intelligible.
+PVPspinArena runs [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), and [Roulette](/roulette) with USDC or ETH on Base. It is not a Fortnite site. Keep products separate in your head so ban risk and bankroll risk stay intelligible.
 
 Fortnite has no CS-style open cashout market for cosmetics. Side pots and off-platform brands are account and age-risk products.
 

@@ -60,7 +60,7 @@ None of those reasons make the next flip profitable. They explain the product pr
       title: "Common P2P formats",
       body: `### Jackpot
 
-Many players, one pot, tickets proportional to stake. One ticket wins. See the live [Jackpot](/) for how PVPspinArena shows share and fee.
+Many players, one pot, tickets proportional to stake. One ticket wins. See the live [Jackpot](/jackpot) for how PVPspinArena shows share and fee.
 
 ### Coinflip
 
@@ -118,7 +118,7 @@ If you still hold skins you want to sell, that is a marketplace problem, not a c
 
 Warning signs: staking rent money, chasing after a lost coinflip, or raising stake because a jackpot “looks due.” Those are the same harms as any casino product. [Gambling addiction signs](/guides/gambling-addiction-signs) and [responsible gambling](/responsible-gambling) are the exit ramps.
 
-How the five games on this site differ is summarised on [how it works](/how-it-works). Use P2P rooms for entertainment you can price. Do not use them as income.
+How the games on this site differ is summarised on [how it works](/how-it-works). Use P2P rooms for entertainment you can price. Do not use them as income.
 
 Friends and small games use the same pot. [Betting with friends online](/guides/bet-with-friends-online), a [duel arena](/guides/duel-arena-gambling) and [rock paper scissors for money](/guides/rock-paper-scissors-for-money) are that pot with a different reveal.`,
     },
@@ -142,7 +142,7 @@ Friends and small games use the same pot. [Betting with friends online](/guides/
     },
     {
       q: "What does PVPspinArena offer that is P2P?",
-      a: "Jackpot and Coinflip. Roulette is house-banked. Deposits are USDC or ETH on Base. Results are documented on the fairness page.",
+      a: "Jackpot and Coinflip. Roulette is house-banked. Deposits are on-chain Bitcoin, or USDC or ETH on Base. Results are documented on the fairness page.",
     },
   ],
   sources: [

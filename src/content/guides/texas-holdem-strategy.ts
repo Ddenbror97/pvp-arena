@@ -131,7 +131,7 @@ Three-way, your bluffs work less and your value can be thinner. Tighten continua
 - cancel rake;
 - make a short sample look like a win rate;
 - turn a house game into Hold'em;
-- apply to a hashed [Jackpot](/) ticket.
+- apply to a hashed [Jackpot](/jackpot) ticket.
 
 It can cut some of the extra calls that feel like “unlucky rivers”. [Expected value](/guides/expected-value-gambling) is the scoring rule behind every size. If you will not do a scrap of EV, you do not have a strategy. You have a vibe.
 

@@ -208,7 +208,7 @@ See also: [Stake Originals Games](/guides/stake-originals-games).`,
     },
     {
       q: "Does PVPspinArena have a dice game?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide explains dice so you can check a roll-under game elsewhere.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide explains dice so you can check a roll-under game elsewhere.",
     },
     {
       q: "Is crypto dice the same as craps?",

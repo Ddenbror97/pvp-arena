@@ -134,7 +134,7 @@ A title pays the progressive only on 20 lines at $0.10 coin — a $2 spin. You h
       title: "PVPspinArena does not use paylines",
       body: `No grid, no ways, no clusters. The live evaluations are fractions.
 
-- [Jackpot](/) — one ticket, chance = share of pot.
+- [Jackpot](/jackpot) — one ticket, chance = share of pot.
 - [Coinflip](/coinflip) — one of two sides.
 - [Roulette](/roulette) — one of 33 pockets, colours grouped.
 - [Fairness](/fairness) — replay the mapping you *can* see.

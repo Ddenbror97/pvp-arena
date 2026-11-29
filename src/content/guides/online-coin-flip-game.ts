@@ -94,7 +94,7 @@ Cash versions kept the show structure and replaced the chip. That is clearer for
 3. Open [Coinflip](/coinflip), take one small duel, verify if you want the habit.
 4. Stop at your limit. Withdraw what you are not using.
 
-Jackpot on the [home page](/) is a different PvP format. Roulette is house-banked. Keep the products separate in your head. If play stops being fun, use [responsible gambling](/responsible-gambling) and [gambling addiction signs](/guides/gambling-addiction-signs).`,
+[Jackpot](/jackpot) is a different PvP format. Roulette is house-banked. Keep the products separate in your head. If play stops being fun, use [responsible gambling](/responsible-gambling) and [gambling addiction signs](/guides/gambling-addiction-signs).`,
     },
   ],
   faqs: [

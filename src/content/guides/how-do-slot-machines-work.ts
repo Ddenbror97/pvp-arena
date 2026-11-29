@@ -130,7 +130,7 @@ A [bonus buy](/guides/bonus-buy-slots) does not publish the feature’s inner we
       title: "What you can actually inspect on PVPspinArena",
       body: `There are no virtual reel strips here. The live games expose the sample space.
 
-- [Jackpot](/) — chance = stake / pot.
+- [Jackpot](/jackpot) — chance = stake / pot.
 - [Coinflip](/coinflip) — 1/2, fee published.
 - [Roulette](/roulette) — 16/33, 16/33, 1/33.
 - [Fairness](/fairness) — replay the committed result.

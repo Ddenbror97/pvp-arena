@@ -495,6 +495,9 @@ for (const g of GUIDES) {
   for (const l of topicLinks)
     if (!publishedTopicsSet.has(l.slice("/guides/topics/".length))) err(`unknown topic link ${l}`);
   for (const l of siteLinks) if (!STATIC.has(l)) err(`unknown site link ${l}`);
+  // "/" is the PvPStrike lobby since Jackpot moved to /jackpot.
+  for (const m of body.matchAll(/\[([^\]\n]*(?:jackpot|home pot)[^\]\n]*)\]\(\/\)/gi))
+    err(`"${m[1]}" links to the home page; Jackpot is at /jackpot`);
   // The rendered breadcrumb, topic hub and related panel provide family navigation.
   // Prose links are checked above, without quotas that encourage unrelated promotions.
   for (const r of g.related) if (!getGuide(r)) err(`unknown related ${r}`);

@@ -38,7 +38,7 @@ Formats you will meet:
 
 This [Foundations](/guides/topics/foundations) page is for adults 18+. It will not list “best tournament casinos.” If you want cash-game cost, stay with [online casino real money](/guides/online-casino-real-money) and [house edge](/guides/house-edge).
 
-PVPspinArena’s Jackpot is a single pot with tickets equal to cents staked — see [crypto jackpot](/guides/crypto-jackpot). That is PvP, not a multi-round casino tournament. You can watch a live [Jackpot](/) round to see the difference.
+PVPspinArena’s Jackpot is a single pot with tickets equal to cents staked — see [crypto jackpot](/guides/crypto-jackpot). That is PvP, not a multi-round casino tournament. You can watch a live [Jackpot](/jackpot) round to see the difference.
 
 A race that uses your cash-game turnover as points is a leaderboard promo. You are still paying edge on every spin that earned a point. The prize is a rebate on volume you already gave them — unless overlay is real and paid in cash. Read it as [casino bonuses](/guides/casino-bonuses-explained) with a scoreboard.
 

@@ -124,7 +124,7 @@ Our [gambling budget](/guides/gambling-budget) guide is the practical document. 
       title: "Kelly on PvP Jackpot and Coinflip",
       body: `With a 5% pot fee, a [Coinflip](/coinflip) has p = 0.50 and the winner receives 95% of the pot, so net odds b are 0.90 and f* is negative. Kelly says there is nothing to grow. You can still flip for fun; you cannot expect the bankroll’s log to climb.
 
-A [Jackpot](/) ticket’s chance equals your share of the pot. The winner receives 95%, so expected value is about −5% and Kelly is negative.
+A [Jackpot](/jackpot) ticket’s chance equals your share of the pot. The winner receives 95%, so expected value is about −5% and Kelly is negative.
 
 ### What people get wrong
 

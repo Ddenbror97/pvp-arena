@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "What the CS2 Armory Pass is",
       body: `Armory Pass CS2 players bought is a season-style key to a shop that uses stars instead of a checkout cart. You pay real money on Steam. You play matches. You receive Armory stars. You spend stars on tiles in the Armory: weapon finishes, charms, and other redeemables Valve put in that rotation.
 
-This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is written for adults aged 18 or over. PVPspinArena does not sell passes and does not redeem stars. It is crypto player-versus-player gaming — [Jackpot](/), Coinflip, Roulette — with USDC and ETH on Base.
+This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is written for adults aged 18 or over. PVPspinArena does not sell passes and does not redeem stars. It is crypto player-versus-player gaming — [Jackpot](/jackpot), Coinflip, Roulette — with USDC and ETH on Base.
 
 The Armory is not the same product as a classic operation, even though both use stars. Operations mixed missions, story, and exclusive collections. The Armory is a live shop you keep feeding. For the operation model, use the [CS2 operation](/guides/cs2-operation) guide.
 

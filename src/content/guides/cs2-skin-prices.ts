@@ -157,7 +157,7 @@ A gambling overlay that "instantly values your inventory" is applying a spreadsh
 
 If you gamble, use a unit you can count. If you collect, use markets you can exit. Doing both through the same trade bot is how people lose a knife and then decide the "price" was whatever the overlay said at midnight.
 
-PVPspinArena will not help you liquidate an inventory into a pot. [Jackpot](/) and [Coinflip](/coinflip) take cash stakes. Bring dollars, not a stickered rifle. If the inventory is the fun, keep it in Steam and stay out of the casino column entirely.
+PVPspinArena will not help you liquidate an inventory into a pot. [Jackpot](/jackpot) and [Coinflip](/coinflip) take cash stakes. Bring dollars, not a stickered rifle. If the inventory is the fun, keep it in Steam and stay out of the casino column entirely.
 
 Re-check bid, ask and last fills whenever an overlay shows one “value.” If you would not sell at that number today, do not bet as if you already did.`,
     },

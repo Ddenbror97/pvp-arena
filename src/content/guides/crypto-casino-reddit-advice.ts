@@ -52,7 +52,7 @@ export const guide: Guide = {
     {
       id: "social",
       title: "Streamers, raids and social proof",
-      body: "Twitch and Kick clips get mirrored into Reddit as proof a site pays. Streamers are often paid. Rain events are marketing. Watch the incentive, then ignore the vibes.\n\nCompare social proof to a boring cashier test. The [Jackpot](/) pot and [Coinflip](/coinflip) on this site do not become trustworthy because a clip went viral; they become checkable because the method is published.",
+      body: "Twitch and Kick clips get mirrored into Reddit as proof a site pays. Streamers are often paid. Rain events are marketing. Watch the incentive, then ignore the vibes.\n\nCompare social proof to a boring cashier test. The [Jackpot](/jackpot) pot and [Coinflip](/coinflip) on this site do not become trustworthy because a clip went viral; they become checkable because the method is published.",
     },
     {
       id: "use",

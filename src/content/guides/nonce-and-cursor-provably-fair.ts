@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Some operators call the same idea a cursor, round index or bet index; the job is identical.",
     "Without a changing counter, two bets with the same seeds would always produce the same result.",
     "Verification needs the revealed server seed, the client seed if used, and the exact nonce from that bet.",
-    "PVPspinArena commits a fresh server seed per [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), or [Coinflip](/coinflip) round rather than a long-lived seed plus nonce stream.",
+    "PVPspinArena commits a fresh server seed per [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), or [Coinflip](/coinflip) round rather than a long-lived seed plus nonce stream.",
   ],
   sections: [
     {
@@ -34,7 +34,7 @@ The important order does not change. The operator publishes a hash of the server
 
 ### Round-based alternatives
 
-Not every game uses a long-lived seed plus nonce. Player-vs-player rounds often commit one seed for that round alone, then reveal it when the pot settles. PVPspinArena follows that pattern on [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), and [Jackpot](/). The idea is the same: the inputs that decide the result are fixed before the outcome is shown, and you can recompute them later on the [Fairness](/fairness) page.`,
+Not every game uses a long-lived seed plus nonce. Player-vs-player rounds often commit one seed for that round alone, then reveal it when the pot settles. PVPspinArena follows that pattern on [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), and [Jackpot](/jackpot). The idea is the same: the inputs that decide the result are fixed before the outcome is shown, and you can recompute them later on the [Fairness](/fairness) page.`,
     },
     {
       id: "definitions",

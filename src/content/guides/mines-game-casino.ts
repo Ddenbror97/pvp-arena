@@ -150,7 +150,7 @@ Mines is a house-banked survival ladder. Our games split a player pot, spin a co
 
 ### Live substitutes with published prices
 
-- [Jackpot](/) — your chance is your stake over the pot. No hidden mines.
+- [Jackpot](/jackpot) — your chance is your stake over the pot. No hidden mines.
 - [Coinflip](/coinflip) — one bit, two stakes, fee on the page.
 - [Roulette](/roulette) — 16 / 16 / 1 slots, 2x / 2x / 14x.
 - [Fairness](/fairness) — recompute a finished result from the seeds.
@@ -181,7 +181,7 @@ If you change mine count mid-session, recompute before the next grid. Players tr
       title: "Summary",
       body: `A mines game casino round hides a chosen number of mines on a grid, usually 5×5. Survival probabilities are a falling product of remaining safe tiles over remaining tiles. Cashouts pay less than the reciprocal of that product, and that gap is the house edge. The last tiles are not a bonus level; they are extra negative-EV steps sold with a large number on the screen.
 
-PVPspinArena does not offer mines. Use [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott) when you want a chance you can write down, and use this guide to refuse a grid that will not show its survival math.
+PVPspinArena does not offer mines. Use [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott) when you want a chance you can write down, and use this guide to refuse a grid that will not show its survival math.
 
 Choosing the next tile feels like a system. [Mines strategy](/guides/mines-game-strategy) is the set of those systems. The mine count was already in the round.
 
@@ -207,7 +207,7 @@ If a site sells a “mines predictor,” read [mines predictor](/guides/mines-pr
     },
     {
       q: "Does PVPspinArena have mines?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide explains mines so you can price a grid on another site.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide explains mines so you can price a grid on another site.",
     },
     {
       q: "Are mines provably fair?",

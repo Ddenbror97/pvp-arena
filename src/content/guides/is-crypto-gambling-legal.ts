@@ -42,7 +42,7 @@ export const guide: Guide = {
     {
       id: "product",
       title: "Product differences change the answer",
-      body: "PVPspinArena offers [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), and [P2P Slott](/slott) with fairness docs on [Fairness](/fairness). That is product transparency, not a statement that every reader may lawfully use it.",
+      body: "PVPspinArena offers [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), and [P2P Slott](/slott) with fairness docs on [Fairness](/fairness). That is product transparency, not a statement that every reader may lawfully use it.",
     },
     {
       id: "offshore",

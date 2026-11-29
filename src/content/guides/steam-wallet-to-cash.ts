@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Community Market proceeds arrive as Wallet credit after fees.",
     "Grey-market workarounds risk scams, chargebacks and account loss.",
     "Selling tradable items on cash-paying markets is the legitimate external exit.",
-    "PVPspinArena cannot convert Steam balance; it only accepts Base USDC or ETH.",
+    "PVPspinArena cannot convert Steam balance; it only accepts on-chain Bitcoin, or USDC or ETH on Base.",
   ],
   sections: [
     {

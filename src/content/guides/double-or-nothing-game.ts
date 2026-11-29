@@ -86,7 +86,7 @@ Do not confuse this with a 5% fee [Coinflip](/coinflip). One flip is one step. R
       title: "PVPspinArena does not offer a double-or-nothing original",
       body: `There is no 2x-or-bust ladder here. The live games are Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker.
 
-- [Jackpot](/) — pot share, not a parlay button.
+- [Jackpot](/jackpot) — pot share, not a parlay button.
 - [Coinflip](/coinflip) — one 50/50 at a time, a 5% pot fee.
 - [Roulette](/roulette) — 33 slots; Purple is 48.48%, not 50%. Parlaying Purple is the 0.970 row, not a fair coin.
 - [online casino games](/guides/online-casino-games) — where streak originals sit.

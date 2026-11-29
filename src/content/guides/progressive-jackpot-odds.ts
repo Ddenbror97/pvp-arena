@@ -91,7 +91,7 @@ Mega Moolah's studio pages name a 2021 record and leave today's meter unpublishe
 - The house take is a 5% fee on the pot.
 - You can write the probability before the draw.
 
-That PvP product is [crypto jackpot](/guides/crypto-jackpot). You can watch it on [Jackpot](/). A $20 ticket in a $200 pot is 10%, not 1 in 10 million. Different sport.
+That PvP product is [crypto jackpot](/guides/crypto-jackpot). You can watch it on [Jackpot](/jackpot). A $20 ticket in a $200 pot is 10%, not 1 in 10 million. Different sport.
 
 ### Why the confusion is profitable
 
@@ -125,7 +125,7 @@ If those answers are missing, you cannot complete an expected-value sentence. Sk
 
 If the chase is the point, that is a [responsible gambling](/responsible-gambling) conversation, not an odds conversation. Long-shot meters are built to be chased.
 
-Write a spin cap that assumes the jackpot will not hit, because that is the default outcome even on a “hot” week for the network. If the only reason the stake is at max is the qualifier, you are paying extra base-game edge for a ticket whose probability you still cannot write. Compare that, once, with putting the same $20 into a [Jackpot](/) round you can price as 20 / pot. The comparison is the lesson. You do not need to take either bet to learn it.`,
+Write a spin cap that assumes the jackpot will not hit, because that is the default outcome even on a “hot” week for the network. If the only reason the stake is at max is the qualifier, you are paying extra base-game edge for a ticket whose probability you still cannot write. Compare that, once, with putting the same $20 into a [Jackpot](/jackpot) round you can price as 20 / pot. The comparison is the lesson. You do not need to take either bet to learn it.`,
     },
     {
       id: "not-here",

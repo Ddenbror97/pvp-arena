@@ -166,7 +166,7 @@ In a PvP game, each doubled stake needs an opponent willing to match it. On [Coi
 
 ### Jackpot
 
-In a [Jackpot](/) pot, your chance equals your share of the pot, so doubling your entry also doubles your chance but not your odds of profit. Our [coin flip odds guide](/guides/coin-flip-odds) and [PvP gambling guide](/guides/pvp-gambling) explain why fair PvP games are zero-sum between players.`,
+In a [Jackpot](/jackpot) pot, your chance equals your share of the pot, so doubling your entry also doubles your chance but not your odds of profit. Our [coin flip odds guide](/guides/coin-flip-odds) and [PvP gambling guide](/guides/pvp-gambling) explain why fair PvP games are zero-sum between players.`,
     },
     {
       id: "variants",

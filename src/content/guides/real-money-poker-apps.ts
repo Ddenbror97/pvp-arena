@@ -109,7 +109,7 @@ Try to answer this without depositing: if I stop tonight, what exact button pays
 
 Bonuses that require volume push you through extra fees. On a player table, extra hands mean extra rake. On a house game, extra spins mean extra edge. Either way, "free" chips with a playthrough are a bill. Write the requirement in hands or in dollars before you opt in.
 
-The [home page](/) and the [poker lobby](/poker) list what is offered here: Jackpot, Coinflip, Roulette, P2P Slott, and six-max No-Limit Hold'em, in a USD balance. It will not cash a club chip. Use the poker lobby if you wanted a six-max table, a fee card, and a cashier you have read.`,
+[How it works](/how-it-works) and the [poker lobby](/poker) list what is offered here: Jackpot, Coinflip, Roulette, P2P Slott, six-max No-Limit Hold'em, 8-ball pool and the PvPStrike shooter, on one USD balance. It will not cash a club chip. Use the poker lobby if you wanted a six-max table, a fee card, and a cashier you have read.`,
     },
     {
       id: "checklist",
@@ -168,5 +168,5 @@ See also: [Stake poker](/guides/stake-poker).`,
     },
   ],
   related: ["acr-poker-review", "crypto-poker", "stake-poker"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

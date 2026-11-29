@@ -160,7 +160,7 @@ Revealing a server seed means every past result with it can be checked, but it a
 
 ### Per-round reveal
 
-In shared PvP games, each round's seed is revealed when the round settles. You can verify a [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), or [Jackpot](/) result on PVPspinArena as soon as the round ends. Completed Jackpot rounds also have public audit pages.
+In shared PvP games, each round's seed is revealed when the round settles. You can verify a [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), or [Jackpot](/jackpot) result on PVPspinArena as soon as the round ends. Completed Jackpot rounds also have public audit pages.
 
 ### Draw versions
 

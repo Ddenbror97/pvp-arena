@@ -154,7 +154,7 @@ Doubling systems such as the [Martingale strategy](/guides/martingale-strategy) 
 
 - **[Roulette](/roulette):** Purple and Silver are the 16/33 bet used in the tables above. Green pays 14x on 1 slot in 15, with different edges: about 7.88% on Purple or Silver and about 59.70% on Green after the 5% win fee but far higher variance, so a bankroll of Green bets reaches ruin with bigger swings along the way.
 - **[Coinflip](/coinflip):** two players on a 50/50. With no fee it is the fair-coin column, where risk of ruin is 1 − i/N. Any fee shown before entry pulls the numbers towards the negative-edge column.
-- **[Jackpot](/):** your win chance equals your share of the pot. Small shares are long shots, which behave like high-variance bets: long losing runs are normal.
+- **[Jackpot](/jackpot):** your win chance equals your share of the pot. Small shares are long shots, which behave like high-variance bets: long losing runs are normal.
 
 Every result comes from committed seeds and can be checked on [fairness](/fairness). Fair draws are what make the formulas on this page reliable.
 

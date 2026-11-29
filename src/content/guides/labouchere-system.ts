@@ -134,7 +134,7 @@ European red (2.70% edge) and American double-zero (5.26%) inherit the same canc
 
 ### Coinflip and Jackpot
 
-A two-player coin is close to even money, so the one-third story completes more often than on Purple. Completing more often is not an edge. Average profit still tracks whatever price you actually paid, and a PvP match is a market: the other player can decline the next number on your line. A [Jackpot](/) share is not an even-money step, so do not invent a cancellation line on pot tickets.
+A two-player coin is close to even money, so the one-third story completes more often than on Purple. Completing more often is not an edge. Average profit still tracks whatever price you actually paid, and a PvP match is a market: the other player can decline the next number on your line. A [Jackpot](/jackpot) share is not an even-money step, so do not invent a cancellation line on pot tickets.
 
 If you care whether the W/L tape was honest, settle the round and check it on [fairness](/fairness). Honesty does not turn a cancellation plus. If the line is already dictating stakes you did not write before you sat down, that is chase. Stop, and use the tools on the [responsible gambling](/responsible-gambling) page. Gambling is 18+ and optional.
 

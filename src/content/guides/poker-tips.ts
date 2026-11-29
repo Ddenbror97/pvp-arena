@@ -32,7 +32,7 @@ export const guide: Guide = {
 
 If a tip promises you will win, throw it out. [How to win at poker](/guides/how-to-win-at-poker) already refused that promise. Tips reduce unforced errors. They do not delete [variance](/guides/variance-in-gambling) or rake.
 
-PVPspinArena runs [Jackpot](/) and [Roulette](/roulette), not a button. Do not import these tips into a colour bet.
+PVPspinArena runs [Jackpot](/jackpot) and [Roulette](/roulette), not a button. Do not import these tips into a colour bet.
 
 ### Tips versus content
 

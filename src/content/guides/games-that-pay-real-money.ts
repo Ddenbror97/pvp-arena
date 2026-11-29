@@ -90,7 +90,7 @@ Also separate “credit on the app” from “money in your wallet.” The eveni
 
 Example. You win 40 of profit and the minimum withdrawal is 100. You are not paid. You are invited to play more until you cross 100, which is how minimums keep action in the building. That can be a disclosed rule and still be a reason to pick a different stake or a different app. Knowing it first is the whole trick.
 
-Jackpot on the [home page](/) settles a round when the draw finishes, and your chance was your share of the pot. Withdrawal to your own wallet is a later step with its own checks. Do not describe an in-game credit as cash in hand when you explain the night to yourself. That little upgrade is how people raise stakes.`,
+[Jackpot](/jackpot) settles a round when the draw finishes, and your chance was your share of the pot. Withdrawal to your own wallet is a later step with its own checks. Do not describe an in-game credit as cash in hand when you explain the night to yourself. That little upgrade is how people raise stakes.`,
     },
     {
       id: "what-is-worth-time",

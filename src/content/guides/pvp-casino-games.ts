@@ -47,7 +47,7 @@ That maths is why jackpot feels different from a slot. You can see the pool. You
 
 Timing matters. A late deposit into a filling pot buys the same tickets per dollar as an early deposit. It does not buy a better draw. Watching the percentage climb is entertainment. It is not a signal that the next ticket is “hot.”
 
-On PVPspinArena the live Jackpot is on the [home page](/). Deposits are USDC or ETH on Base after wallet verification. The site does not take a Steam trade. Skins are not stakes. If you still think in inventory value, read the [CS:GO gambling history](/guides/csgo-gambling-history) page for why item cashiers were a worse unit of account.
+On PVPspinArena the live pot is on the [Jackpot page](/jackpot). Deposits are USDC or ETH on Base after wallet verification. The site does not take a Steam trade. Skins are not stakes. If you still think in inventory value, read the [CS:GO gambling history](/guides/csgo-gambling-history) page for why item cashiers were a worse unit of account.
 
 PVPspinArena runs Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker, settled in US dollars, separate from pvp casino. Jackpot and Coinflip take 5% of the pot. P2P Slott takes 10%. Roulette is house-banked. Poker takes 5% of a pot only after a flop. Prefer a small test withdrawal on a quiet day over a large first deposit during a hype spike. Prefer a domain you typed yourself over a DM link.`,
     },

@@ -129,7 +129,7 @@ Password resets, new payment methods and a newly enabled Guard on an account tha
 
 If the plan was “use inventory as chips,” read [skin gambling vs crypto](/guides/skin-gambling-vs-crypto). A dollar on Base does not get a seven-day Steam hold. It can still be money you should not lose.
 
-PVPspinArena does not take skins and is not a case site. Jackpot and Coinflip on the [home pot](/) use a USD balance. That is the honest contrast, not a claim that crypto is “safe.”`,
+PVPspinArena does not take skins and is not a case site. [Jackpot](/jackpot) and [Coinflip](/coinflip) use a USD balance. That is the honest contrast, not a claim that crypto is “safe.”`,
     },
     {
       id: "vs-crypto",
@@ -186,7 +186,7 @@ If you play elsewhere with a token, there is still a delay: chain confirmation. 
     },
     {
       q: "Does PVPspinArena cause Steam trade holds?",
-      a: "No. This site does not use Steam trade bots. Holds are Steam account rules. Games here use USDC or ETH on Base.",
+      a: "No. This site does not use Steam trade bots. Holds are Steam account rules. Games here use a US-dollar balance funded with Bitcoin, or USDC or ETH on Base.",
     },
   ],
   sources: [

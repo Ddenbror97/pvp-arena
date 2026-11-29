@@ -128,7 +128,7 @@ Save the confirm screen under the app’s name. “Papaya” alone is too broad 
       title: "Jackpot’s live block is settled rounds, not a Papaya prize",
       body: `Stay with a Papaya contest when you have read the entry and you want that game. Move to a player pot only when you want a draw, a 5% fee, and a result you can recompute. Do not move because the last contest felt personal.
 
-The [home page](/) Jackpot takes 5% of the pot. Your chance equals your share of the stakes. [Coinflip](/coinflip) is the two-player form of that fee. Neither one inherits your solitaire place or your bingo card. Practice in those apps will not discount the pot. A win on the pot will not rebate the contest you already bought.
+[Jackpot](/jackpot) takes 5% of the pot. Your chance equals your share of the stakes. [Coinflip](/coinflip) is the two-player form of that fee. Neither one inherits your solitaire place or your bingo card. Practice in those apps will not discount the pot. A win on the pot will not rebate the contest you already bought.
 
 When this page shows a live block, that block is loaded from settled rounds rather than written into the article. The figures are rounds that have already settled. The $10 entries in the examples were suppose dollars for a fee shape. They are not a feed from Papaya, and they are not typed into the block by this review.
 

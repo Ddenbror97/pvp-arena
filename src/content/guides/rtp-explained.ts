@@ -110,14 +110,14 @@ Sample size does not create an edge. Playing longer does not “unlock” the 96
 
 Purple: 16/33 × 2 = 0.9697, so RTP = 96.97% before the 5% win fee. Green: 1/33 × 14 = 0.4242. The hit rates differ, and Green costs much more. You can count the 33 slots on the live [Roulette](/roulette) wheel and repeat the multiplication yourself.
 
-On a 5% fee PvP [Coinflip](/coinflip) or [Jackpot](/), players fund the pot and the site does not take the other side, so RTP between players is 95%. Individual players still finish up or down; the group as a whole is charged that keep-rate.`,
+On a 5% fee PvP [Coinflip](/coinflip) or [Jackpot](/jackpot), players fund the pot and the site does not take the other side, so RTP between players is 95%. Individual players still finish up or down; the group as a whole is charged that keep-rate.`,
     },
     {
       id: "pvp-and-slots",
       title: "RTP on PVPspinArena and on slots",
       body: `Slots hide the paytable behind thousands of symbol combinations and bonus states. You cannot usually derive RTP with a napkin. You rely on the published figure, and you still need a huge sample before your personal return resembles it. Slot volatility also means a 96% game can return 30% or 250% in a short sitting. That is the point of [variance in gambling](/guides/variance-in-gambling).
 
-PVPspinArena’s five games are simple enough to price without a lab report.
+PVPspinArena’s chance games are simple enough to price without a lab report.
 
 ### Roulette
 
@@ -198,5 +198,5 @@ If you want the dollar formula for one bet, continue with expected value. If you
     "best-payout-online-casinos",
     "law-of-large-numbers-gambling",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
 };

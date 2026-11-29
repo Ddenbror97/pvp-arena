@@ -167,7 +167,7 @@ Fast reveals train repetition. Treat sound effects as a pace setter, not informa
       title: "PVPspinArena does not offer mines",
       body: `There is no mines grid on this site. Live products are player-versus-player and table games with published structures:
 
-- [Jackpot](/) — your win chance equals your share of the pot.
+- [Jackpot](/jackpot) — your win chance equals your share of the pot.
 - [Coinflip](/coinflip) — a fair 50/50 between two players, not a house survival ladder.
 - [Roulette](/roulette) — fixed colour multipliers on a 33-slot wheel.
 - [Fairness](/fairness) and [how it works](/how-it-works) — replay committed outcomes.
@@ -209,7 +209,7 @@ Apps that claim to read the next mine are [mines predictors](/guides/mines-predi
     },
     {
       q: "Does PVPspinArena have mines?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide explains mines strategy so you can price grids on other sites without myth.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide explains mines strategy so you can price grids on other sites without myth.",
     },
   ],
   sources: [

@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "What a CS2 sticker craft is",
       body: `A CS2 sticker craft (or CS2 sticker crafts when people mean the hobby) is a gun someone decorated on purpose. Four corners, a theme, a matching holo craft, a joke, a player signature — it is still one tradable weapon with extra pixels glued on.
 
-This sits in the [CS:GO heritage](/guides/topics/csgo-heritage) guides. It is for adults aged 18 or over. PVPspinArena does not buy crafts and does not value your corners. It is cash PvP — [Jackpot](/), Coinflip, Roulette — with USDC and ETH on Base.
+This sits in the [CS:GO heritage](/guides/topics/csgo-heritage) guides. It is for adults aged 18 or over. PVPspinArena does not buy crafts and does not value your corners. It is cash PvP — [Jackpot](/jackpot), Coinflip, Roulette — with USDC and ETH on Base.
 
 A clean skin is the finish and the float. A craft is that plus stickers that cannot be taken off intact. Charms are a different attach system; they can come off. If you are mixing the two, read [CS2 charms](/guides/cs2-charms) first.
 

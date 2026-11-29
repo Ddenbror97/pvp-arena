@@ -145,7 +145,7 @@ PVPspinArena will not ingest a float. Balances are USDC or ETH on Base. You can 
 
 If someone offers a “float unlock” browser extension that wants your Steam login, close it. You only need a number and this box.
 
-18+ only. A cleaner float is not an edge on [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), or [Roulette](/roulette).`,
+18+ only. A cleaner float is not an edge on [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), or [Roulette](/roulette).`,
     },
     {
       id: "finish-range",
@@ -206,7 +206,7 @@ If two sites disagree on the fourth decimal, believe the inspect payload over a 
     },
     {
       q: "Does PVPspinArena use float in its games?",
-      a: "No. Games here use USDC or ETH on Base. Float is a Counter-Strike item property only.",
+      a: "No. Games here use a US-dollar balance funded with Bitcoin, or USDC or ETH on Base. Float is a Counter-Strike item property only.",
     },
   ],
   sources: [

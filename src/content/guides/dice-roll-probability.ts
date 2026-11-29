@@ -191,7 +191,7 @@ Write p × r for every bet. If the product is less than 1, you have found the ho
     },
     {
       q: "Does PVPspinArena have a dice game?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide is the combination-count reference for dice you meet elsewhere.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide is the combination-count reference for dice you meet elsewhere.",
     },
     {
       q: "What are the odds of rolling double sixes?",
@@ -204,5 +204,5 @@ Write p × r for every bet. If the product is less than 1, you have found the ho
     { label: "Wizard of Odds: craps", url: "https://wizardofodds.com/games/craps/" },
   ],
   related: ["crypto-jackpot", "mines-game-casino", "limbo-game-strategy", "crash-gambling"],
-  updated: "2026-10-20",
+  updated: "2026-11-29",
 };
