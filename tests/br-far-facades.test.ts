@@ -180,7 +180,9 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       if (REBUILT.has(id)) continue;
       for (const [i, l] of m.lods.slice(0, -1).entries()) {
         const was = before.models[id]!.lods[i]!;
-        if (/\.(zfix-v21|plinth-v2|reveal-v1|groundlift-v1)\.lod\d\.glb$/.test(l.file))
+        // (fix-v1, 2026-11-29: parts moved, move_parts.mjs: the Pueblo terraces' two ladders
+        // set against walls: the same triangles.)
+        if (/\.(zfix-v21|plinth-v2|reveal-v1|groundlift-v1|fix-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBe(was.tris);
         else if (/\.(footing-v[12]|well-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThan(was.tris);

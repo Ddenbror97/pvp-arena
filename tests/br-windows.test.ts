@@ -90,9 +90,10 @@ describe("the buildings' windows are breakable glass", () => {
     // base's, garrison-v2, 2026-11-23).
     const cuts = (windowPanes as { cuts?: Record<string, string> }).cuts ?? {};
     // (Or that file with its window reveals lit as the wall, reveal-v1, 2026-11-24: the same
-    // triangles in the same places, new normals.)
+    // triangles in the same places, new normals. Or fix-v1, 2026-11-29: a part moved, the
+    // windows where they were.)
     const asCut = (l: { file: string; kB?: number }, was: { file: string; kB?: number }) =>
-      /\.reveal-v1\.lod0\.glb$/.test(l.file) ? { ...l, file: was.file, kB: was.kB } : l;
+      /\.(reveal-v1|fix-v1)\.lod0\.glb$/.test(l.file) ? { ...l, file: was.file, kB: was.kB } : l;
     for (const rev of new Set(Object.values(cuts))) {
       const then = manifestOf(rev);
       for (const [id, r] of Object.entries(cuts))
@@ -111,8 +112,10 @@ describe("the buildings' windows are breakable glass", () => {
         // (Or one with its last overlapping faces lifted apart, 2026-11-24: the same triangles,
         // a few moved 1.5 cm along their normal. Or one with its window reveals lit as the wall,
         // reveal-v1, 2026-11-24: the same triangles in the same places, new normals.)
+        // (Or, fix-v1, 2026-11-29: parts moved, move_parts.mjs: the Pueblo terraces' ladders
+        // set against walls: the same triangles.)
         const lifted = (l: unknown) =>
-          /\.(zfix-v21|reveal-v1)\.lod\d\.glb$/.test((l as { file: string }).file);
+          /\.(zfix-v21|reveal-v1|fix-v1)\.lod\d\.glb$/.test((l as { file: string }).file);
         // (Or one with faces added where it was left open, gaps-v1, 2026-11-27: the townhouse's
         // window its stair crossed walled up, panes and all; the apartments' slit by the
         // stairwell door: more triangles, the other windows where they were. Or its floors moved

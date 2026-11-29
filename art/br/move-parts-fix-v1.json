@@ -1,0 +1,20 @@
+{
+  "cr-pueblo-terraces": [
+    {
+      "box": [6.6, 3.0, -3.0, 7.6, 6.8, -2.2],
+      "foot": [7.085, 3.15, -2.48],
+      "turns": 1,
+      "stretch": 1.35,
+      "to": [4.83, 3.15, -0.9],
+      "why": "stood on the low roof's back parapet with nothing to lean on, sticking up into the air: now from the low roof against the middle block's side wall, over its parapet"
+    },
+    {
+      "box": [1.0, 0.0, 3.6, 2.0, 4.1, 4.8],
+      "foot": [1.485, 0.16, 4.12],
+      "turns": 0,
+      "stretch": 1.177,
+      "to": [8.6, 0.0, 4.66],
+      "why": "stood inside the middle block's front wall, through its first floor: now outside, against the low block's front, up over its parapet"
+    }
+  ]
+}
