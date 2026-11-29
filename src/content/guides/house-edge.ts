@@ -253,5 +253,5 @@ For example, 30 minutes of $1 roulette bets at one bet every 30 seconds is 60 be
     "french-roulette",
     "rtp-explained",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-15",
 };

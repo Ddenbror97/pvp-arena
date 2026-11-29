@@ -190,5 +190,5 @@ If play stops being a bounded spend, call 1-800-GAMBLER and open [responsible ga
     },
   ],
   related: ["acr-poker-review", "cash-game-poker", "icm-poker", "bad-beat-jackpot"],
-  updated: "2026-10-20",
+  updated: "2026-11-15",
 };

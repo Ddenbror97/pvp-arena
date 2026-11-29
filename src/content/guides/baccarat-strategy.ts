@@ -220,5 +220,5 @@ In the same cluster, see also [teen patti](/guides/teen-patti) and [pai gow tile
     "teen-patti",
     "pai-gow-tiles",
   ],
-  updated: "2026-09-27",
+  updated: "2026-10-29",
 };

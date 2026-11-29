@@ -161,5 +161,5 @@ PVPspinArena has no pit and no supervisor handling chips. [Poker](/poker) shows 
     "casino-cage",
     "casino-marker",
   ],
-  updated: "2026-09-27",
+  updated: "2026-11-18",
 };

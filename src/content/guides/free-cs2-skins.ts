@@ -204,5 +204,5 @@ Play the week. Take the drop. Close the ads. There is no secret free knife behin
     "skin-gambling-vs-crypto",
     "steam-trade-ban",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-26",
 };

@@ -195,5 +195,5 @@ In the same cluster, see also [mines predictor](/guides/mines-predictor).`,
     "crash-cashout-calculator",
     "mines-predictor",
   ],
-  updated: "2026-09-27",
+  updated: "2026-11-18",
 };

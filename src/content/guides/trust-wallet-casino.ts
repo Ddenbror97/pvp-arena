@@ -207,6 +207,6 @@ If you remember only one Trust Wallet habit, make it this: read the network subt
     "cold-wallet-vs-hot-wallet",
     "ledger-vs-trezor",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-18",
   howTo: true,
 };

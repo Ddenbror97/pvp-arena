@@ -37,7 +37,7 @@ function article(draft: Draft): Guide {
   return {
     ...draft,
     cluster: "FPS & aim",
-    updated: draft.updated ?? "2026-11-11",
+    updated: draft.updated ?? "2026-11-27",
     sections: draft.sections.map(([title, body], i) => ({ id: `section-${i + 1}`, title, body })),
     cta: {
       title: "Try Browser Royale without a cash entry",
@@ -316,7 +316,6 @@ Do not treat a search-volume list as an ordered list of quality. A large brand m
   }),
   article({
     slug: "browser-battle-royale",
-    updated: "2026-11-15",
     keyword: "browser battle royale",
     secondary: ["battle royale games online", "battle royale io", "no download battle royale"],
     title: "Browser Battle Royale: Free Games Without a Client",

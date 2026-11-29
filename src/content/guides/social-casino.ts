@@ -167,5 +167,5 @@ PVPspinArena will not sell you a chip subscription. A pot is a pot. If you are h
     "what-is-a-crypto-casino",
     "house-edge",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-15",
 };

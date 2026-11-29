@@ -173,5 +173,5 @@ Also read [are sweepstakes casinos legal](/guides/sweepstakes-casino-legal-state
     "new-sweepstakes-casinos",
     "how-do-sweepstakes-casinos-make-money",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-15",
 };

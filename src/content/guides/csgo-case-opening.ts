@@ -235,5 +235,5 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
     "cs2-case-battle",
     "loot-boxes-and-gambling",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-15",
 };

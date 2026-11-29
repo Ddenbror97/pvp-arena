@@ -168,5 +168,5 @@ More games & odds reading lives in our [Games & odds guides](/guides/topics/game
     "roulette-colors",
     "how-to-win-at-roulette",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-18",
 };

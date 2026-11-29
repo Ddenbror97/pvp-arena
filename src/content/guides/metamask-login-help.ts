@@ -78,5 +78,5 @@ export const guide: Guide = {
     },
   ],
   related: ["walletconnect-casino", "is-metamask-safe"],
-  updated: "2026-10-21",
+  updated: "2026-10-29",
 };

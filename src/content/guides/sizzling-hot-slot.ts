@@ -206,5 +206,5 @@ This game is not offered here. [Help with gambling](/responsible-gambling) is av
     "starburst-slot",
     "house-edge",
   ],
-  updated: "2026-10-20",
+  updated: "2026-11-26",
 };

@@ -29,12 +29,16 @@ const telemetrySource = {
   label: "Steam Support: Source 2 telemetry HUD",
   url: "https://help.steampowered.com/en/faqs/view/5E6F-5B36-5485-F6B9",
 };
-type Draft = Omit<Guide, "cluster" | "updated" | "sections"> & { sections: [string, string][] };
+type Draft = Omit<Guide, "cluster" | "updated" | "sections"> & {
+  sections: [string, string][];
+  /** The day this guide's own text last changed, when later than the set's. */
+  updated?: string;
+};
 function article(draft: Draft): Guide {
   return {
     ...draft,
     cluster: "FPS & aim",
-    updated: "2026-10-31",
+    updated: draft.updated ?? "2026-10-31",
     sections: draft.sections.map(([title, body], i) => ({ id: `section-${i + 1}`, title, body })),
   };
 }
@@ -1047,6 +1051,7 @@ PvPStrike's local bot practice is first to seven; cash series are best of thirte
   }),
   article({
     slug: "cs2-on-mac",
+    updated: "2026-11-26",
     keyword: "cs2 on mac",
     secondary: ["cs2 on steam deck", "cs2 system requirements", "can my pc run cs2"],
     title: "CS2 on Mac and Steam Deck: Requirements and Options",

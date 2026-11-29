@@ -201,5 +201,5 @@ PVPspinArena does not offer blackjack. For a chance you can write as a fraction 
     { label: "Wikipedia: Return to player", url: "https://en.wikipedia.org/wiki/Return_to_player" },
   ],
   related: ["crypto-jackpot", "crypto-poker", "crypto-lottery", "bitcoin-lottery", "crypto-bingo"],
-  updated: "2026-10-21",
+  updated: "2026-11-18",
 };

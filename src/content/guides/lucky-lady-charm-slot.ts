@@ -217,5 +217,5 @@ An alien grid from another studio is a separate sheet. Read [the alien grid note
     "starburst-slot",
     "mega-moolah-slot",
   ],
-  updated: "2026-10-20",
+  updated: "2026-11-26",
 };

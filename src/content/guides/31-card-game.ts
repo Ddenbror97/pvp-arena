@@ -217,5 +217,5 @@ See also [tonk](/guides/tonk-card-game) and [scopa](/guides/scopa-rules).`,
     "tonk-card-game",
     "palace-card-game",
   ],
-  updated: "2026-09-27",
+  updated: "2026-11-18",
 };

@@ -56,9 +56,12 @@ function section(title: string, body: string) {
     body,
   };
 }
-type BrowserDraft = Omit<Guide, "cluster" | "updated">;
+type BrowserDraft = Omit<Guide, "cluster" | "updated"> & {
+  /** The day this guide's own text last changed, when later than the set's. */
+  updated?: string;
+};
 function guide(draft: BrowserDraft): Guide {
-  return { ...draft, cluster: "FPS & aim", updated: "2026-10-31" };
+  return { ...draft, cluster: "FPS & aim", updated: draft.updated ?? "2026-10-31" };
 }
 
 export const WAVE2_BROWSER_GUIDES: Guide[] = [
@@ -360,6 +363,7 @@ Server validation of inputs, hits and results does not promise cheating immunity
   }),
   guide({
     slug: "deadshot-io",
+    updated: "2026-11-26",
     keyword: "deadshot io",
     secondary: ["deadshot io unblocked"],
     title: "Deadshot io: Access, Aim Practice and Alternatives",

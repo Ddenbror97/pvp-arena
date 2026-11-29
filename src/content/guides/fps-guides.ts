@@ -48,12 +48,14 @@ const news = {
 
 type Draft = Omit<Guide, "cluster" | "updated" | "cta" | "sections"> & {
   sections: [string, string][];
+  /** The day this guide's own text last changed, when later than the set's. */
+  updated?: string;
 };
 function article(g: Draft): Guide {
   return {
     ...g,
     cluster: "FPS & aim",
-    updated: "2026-10-31",
+    updated: g.updated ?? "2026-10-31",
     sections: g.sections.map(([title, body], i) => ({
       id: `section-${i + 1}`,
       title,
@@ -71,6 +73,7 @@ function article(g: Draft): Guide {
 export const FPS_GUIDES: Guide[] = [
   article({
     slug: "fps-for-money-hub",
+    updated: "2026-11-15",
     pillar: true,
     keyword: "fps games for money",
     secondary: ["shooting games for money", "get paid to play fps", "aim duel for money"],
@@ -207,6 +210,7 @@ The [FPS money hub](/guides/fps-for-money-hub) explains pot versus profit. Compa
   }),
   article({
     slug: "crypto-fps-game",
+    updated: "2026-11-27",
     keyword: "crypto shooter game",
     secondary: ["crypto fps game", "1v1 shooter crypto", "web3 shooter"],
     title: "Crypto Shooter Game: Payments, Stakes and Risks",

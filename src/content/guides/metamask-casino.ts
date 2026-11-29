@@ -243,5 +243,5 @@ More crypto payments reading lives in our [Crypto payments guides](/guides/topic
     "does-metamask-support-xrp",
     "how-to-add-litecoin-to-metamask",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-18",
 };

@@ -209,5 +209,5 @@ This game is not offered here. [Help with gambling](/responsible-gambling) is av
     "bonus-buy-slots",
     "starburst-slot",
   ],
-  updated: "2026-10-20",
+  updated: "2026-11-26",
 };
