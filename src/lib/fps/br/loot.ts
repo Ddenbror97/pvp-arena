@@ -469,9 +469,17 @@ export const LOOT = {
    * awps in any normal house, increase that a bit"): houses' one-in-a-hundred epic tier made an
    * AWP in a house a rare find (about ten a match on the whole island); three times that.
    */
-  classItem: { residential: { awp: 3, hunting: 1.4 } } as Partial<
-    Record<LootClass, Partial<Record<ItemId, number>>>
-  >,
+  classItem: {
+    residential: { awp: 3, hunting: 1.4, "sight-red": 1.898 },
+    // The red dot takes the holographic and reflex sights' loot (owner, 2026-11-29): its weight
+    // (common × 0.7) times this is the three sights' old total (common × 0.7 + 2 × uncommon)
+    // in each place, so as many sights lie on the island as before, all of them red dots
+    // (tests/br-sights.test.ts).
+    city: { "sight-red": 2.2857 },
+    warehouse: { "sight-red": 2.2857 },
+    military: { "sight-red": 3.605 },
+    vehicle: { "sight-red": 1.873 },
+  } as Partial<Record<LootClass, Partial<Record<ItemId, number>>>>,
   /**
    * Big buildings (this many loot spots or more: the superstore, the hospital, the school, the
    * big town houses and flats) roll guns, optics and muzzle devices more often, so a large
@@ -490,6 +498,8 @@ export const LOOT = {
     "vest-3": 12,
     "backpack-3": 12,
     "scope-6x": 45,
+    // The airdrop's alone (airdrops.ts): never rolled on the island.
+    "scope-15x": 0,
     // Rare in the open world (owner, 2026-11-04); every airdrop carries one besides.
     tablet: 2,
     silencer: 90,

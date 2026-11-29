@@ -23,6 +23,8 @@
  * water and gets out onto steps (drop.ts); 21: the four first towns rebuilt with 48
  * multi-storey houses (world towns-v4), predicted by the client; 22 (2026-11-28): the longer
  * match (nine zone phases, a 30 % wider first circle, 35 min from take-off), 12 % more ground
- * loot (upper floors, roof tops, the roadside buildings) and no parked vehicle under a roof.
+ * loot (upper floors, roof tops, the roadside buildings) and no parked vehicle under a roof;
+ * 23 (2026-11-29): one red-dot sight (the holographic and reflex sights gone, their loot the red
+ * dot's, so item codes after them moved) and the 15× scope, found only in airdrop crates.
  */
-export const BR_RULESET_VERSION = 22;
+export const BR_RULESET_VERSION = 23;

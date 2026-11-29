@@ -4,12 +4,12 @@ import type { OpticDef } from "./items";
 /**
  * Reflex-sight reticles drawn on the optic's own reticle quad (owner, 2026-11-04: "a more
  * realistic red dot"): light from an LED, so a near-white core with a coloured glow falling
- * off around it, not a flat red mark. The red dot is a single dot; the holographic sight a
- * three-prong mark round a centre dot; the reflex sight a green chevron with its tip on the
- * aim point. Seen only from behind (the shooter's side), like the real emitters, and drawn on
- * top of the faintly tinted lens.
+ * off around it, not a flat red mark: a single dot. Seen only from behind (the shooter's side),
+ * like the real emitter, and drawn on top of the faintly tinted lens. (The holographic sight's
+ * three prongs and the reflex sight's chevron went with those sights, 2026-11-29: the red dot
+ * is the battle royale's one reflex sight.)
  */
-type Kind = Extract<OpticDef["reticle"], "dot" | "holo" | "chevron">;
+type Kind = Extract<OpticDef["reticle"], "dot">;
 /**
  * Texture size. The reticle covers a few dozen screen pixels when aimed: drawn large and
  * mipmapped (with anisotropy) it stays a sharp mark instead of a soft blob.
@@ -17,8 +17,6 @@ type Kind = Extract<OpticDef["reticle"], "dot" | "holo" | "chevron">;
 const SIZE = 512;
 const COLOURS: Record<Kind, [number, number, number]> = {
   dot: [255, 30, 24],
-  holo: [255, 36, 30],
-  chevron: [70, 255, 110],
 };
 
 /**
@@ -27,35 +25,6 @@ const COLOURS: Record<Kind, [number, number, number]> = {
  * saturated, hard-edged mark with only a tight bloom (an LED seen through coated glass, not a
  * glowing smudge), behind glass that is clear in the middle and tinted towards its frame.
  */
-function glowStroke(
-  g: CanvasRenderingContext2D,
-  draw: () => void,
-  rgb: readonly [number, number, number],
-  w: number,
-) {
-  // A tight bloom, the line with a hard edge, then a lighter centre line.
-  const [r, gg, b] = rgb;
-  g.lineCap = "round";
-  g.lineJoin = "round";
-  for (const [width, alpha] of [
-    [w * 3.2, 0.06],
-    [w * 1.9, 0.16],
-  ] as const) {
-    g.strokeStyle = `rgba(${r},${gg},${b},${alpha})`;
-    g.lineWidth = width;
-    draw();
-    g.stroke();
-  }
-  g.strokeStyle = `rgba(${r},${gg},${b},1)`;
-  g.lineWidth = w;
-  draw();
-  g.stroke();
-  g.strokeStyle = `rgba(255,${Math.min(255, gg + 110)},${Math.min(255, b + 100)},0.9)`;
-  g.lineWidth = w * 0.35;
-  draw();
-  g.stroke();
-}
-
 function glowDot(
   g: CanvasRenderingContext2D,
   x: number,
@@ -94,62 +63,7 @@ function reticleTexture(kind: Kind) {
   const c = SIZE / 2,
     k = SIZE / 256,
     rgb = COLOURS[kind];
-  if (kind === "dot") glowDot(g, c, c, 15 * k, rgb);
-  else if (kind === "holo") {
-    // Owner, 2026-11-11 ("more like this instead of a big circle"): the three-prong holographic
-    // mark of modern shooters, three short tapered bars pointing at a small centre dot, one from
-    // above and two from below left and right, the gap between them framing the target.
-    const [r, gg, b] = rgb;
-    const prong = (a: number) => {
-      const inner = 15 * k,
-        outer = 52 * k,
-        tip = 2.2 * k,
-        base = 6.5 * k;
-      const ux = Math.cos(a),
-        uy = Math.sin(a),
-        px = -uy,
-        py = ux;
-      g.beginPath();
-      g.moveTo(c + ux * inner + px * tip, c + uy * inner + py * tip);
-      g.lineTo(c + ux * outer + px * base, c + uy * outer + py * base);
-      g.lineTo(c + ux * outer - px * base, c + uy * outer - py * base);
-      g.lineTo(c + ux * inner - px * tip, c + uy * inner - py * tip);
-      g.closePath();
-    };
-    // (Canvas y runs down: −90° is up.)
-    const angles = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
-    g.lineJoin = "round";
-    for (const [width, alpha] of [
-      [9 * k, 0.07],
-      [4.5 * k, 0.16],
-    ] as const) {
-      g.strokeStyle = `rgba(${r},${gg},${b},${alpha})`;
-      g.lineWidth = width;
-      for (const a of angles) {
-        prong(a);
-        g.stroke();
-      }
-    }
-    g.fillStyle = `rgba(${r},${gg},${b},1)`;
-    for (const a of angles) {
-      prong(a);
-      g.fill();
-    }
-    glowDot(g, c, c, 5 * k, rgb);
-  } else {
-    // Chevron: tip on the aim point, arms down and out.
-    glowStroke(
-      g,
-      () => {
-        g.beginPath();
-        g.moveTo(c - 58 * k, c + 50 * k);
-        g.lineTo(c, c);
-        g.lineTo(c + 58 * k, c + 50 * k);
-      },
-      rgb,
-      7 * k,
-    );
-  }
+  glowDot(g, c, c, 15 * k, rgb);
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -225,13 +139,10 @@ export function releaseSightLook() {
 const WINDOWS: Record<Kind, [number, number, number, number, number, number]> = {
   // The open reflex sight: an arch over the base.
   dot: [2.84, 2.32, 0.03, 0.46, 0.04, 1],
-  // The holographic and reflex hoods widen towards the base (last: bottom width / top width).
-  holo: [2.98, 2.28, -0.04, 0.08, 0.05, 1.2],
-  chevron: [3.3, 2.0, 0.0, 0.14, 0.14, 1.12],
 };
 
 /** Reticle size against the quad. */
-const RETICLE_SCALE: Record<Kind, number> = { dot: 1, holo: 1.5, chevron: 1.35 };
+const RETICLE_SCALE: Record<Kind, number> = { dot: 1 };
 
 /** The glass outline: `wb` wide at the bottom, `w` at the top (the frames flare outwards). */
 function roundedRect(w: number, h: number, top: number, bottom: number, wb = w) {

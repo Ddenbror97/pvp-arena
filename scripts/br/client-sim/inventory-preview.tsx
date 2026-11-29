@@ -17,7 +17,7 @@ const kit = {
   guns: full
     ? [
         { item: "ak47", mag: 30, optic: "sight-red", muzzle: null },
-        { item: "mp5", mag: 30, optic: "sight-holo", muzzle: "silencer" },
+        { item: "mp5", mag: 30, optic: "sight-red", muzzle: "silencer" },
         { item: "deagle", mag: 7, optic: "sight-red", muzzle: null },
       ]
     : [null, null, null],

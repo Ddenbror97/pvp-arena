@@ -88,12 +88,12 @@ describe("SPAS-12", () => {
     expect(SPAS.semiAuto).toBe(false);
     expect(SPAS.magazine).toBe(8);
     expect(magSize({ item: "spas12", extMag: "mag-ext" })).toBe(10);
-    // Appended: every earlier item keeps its wire code.
-    expect(ITEM_IDS.slice(-2)).toEqual(["spas12", "ammo-12g"]);
-    expect(ITEM_IDS.indexOf("mag-ext")).toBe(ITEM_IDS.length - 3);
-    for (const sight of ["sight-red", "sight-holo", "sight-reflex", "silencer", "mag-ext"] as const)
+    // Appended: every earlier item keeps its wire code (the 15× scope after it, 2026-11-29).
+    expect(ITEM_IDS.slice(-3)).toEqual(["spas12", "ammo-12g", "scope-15x"]);
+    expect(ITEM_IDS.indexOf("mag-ext")).toBe(ITEM_IDS.length - 4);
+    for (const sight of ["sight-red", "silencer", "mag-ext"] as const)
       expect(fitsGun("spas12", sight), sight).toBe(true);
-    for (const scope of ["scope-4x", "scope-6x"] as const)
+    for (const scope of ["scope-4x", "scope-6x", "scope-15x"] as const)
       expect(fitsGun("spas12", scope), scope).toBe(false);
     expect(LOOT.companionAmmo["ammo-12g"]).toBe(16);
     expect(LOOT.itemWeight.spas12).toBeGreaterThan(0);

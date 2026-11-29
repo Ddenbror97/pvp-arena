@@ -36,7 +36,7 @@ export type Category =
 
 export type WeaponId = "ak47" | "m4" | "awp" | "hunting" | "mp5" | "deagle" | "spas12";
 export type AmmoId = "ammo-rifle" | "ammo-sniper" | "ammo-9mm" | "ammo-50ae" | "ammo-12g";
-export type OpticId = "sight-red" | "sight-holo" | "sight-reflex" | "scope-4x" | "scope-6x";
+export type OpticId = "sight-red" | "scope-4x" | "scope-6x" | "scope-15x";
 
 type Base = { name: string; category: Category; rarity: Rarity; short: string };
 export type WeaponDef = Base & {
@@ -123,7 +123,7 @@ export type OpticDef = Base & {
   zoom: number;
   /** Sight mesh in the accessories pack and its reticle. */
   mesh: string;
-  reticle: "dot" | "holo" | "chevron" | "duplex" | "mil-dot";
+  reticle: "dot" | "duplex" | "mil-dot" | "precision";
 };
 export type MuzzleDef = Base & {
   category: "muzzle";
@@ -323,7 +323,8 @@ export const ITEMS = {
     rarity: "common",
     model: "mp5",
     slot: "primary",
-    fits: { optics: "all", muzzle: true },
+    // Not the airdrop's 15×: a long-range scope on a submachine gun.
+    fits: { optics: ["sight-red", "scope-4x", "scope-6x"], muzzle: true },
     recoil: "mp5",
     semiAuto: false,
     burstSpread: 0.06,
@@ -520,6 +521,9 @@ export const ITEMS = {
     level: 3,
     slots: 18,
   },
+  // The one red dot (owner, 2026-11-29: "this should be the only red-dot sight in battle
+  // royale, remove the other models and this model take their loot"): the holographic and
+  // reflex sights are gone; their share of the loot is this one's (loot.ts classItem).
   "sight-red": {
     name: "Red dot sight",
     short: "Optic 1.25×",
@@ -528,24 +532,6 @@ export const ITEMS = {
     zoom: 1.25,
     mesh: "Sight 1",
     reticle: "dot",
-  },
-  "sight-holo": {
-    name: "Holographic sight",
-    short: "Optic 1.25×",
-    category: "optic",
-    rarity: "uncommon",
-    zoom: 1.25,
-    mesh: "Sight 2",
-    reticle: "holo",
-  },
-  "sight-reflex": {
-    name: "Reflex sight",
-    short: "Optic 1.5×",
-    category: "optic",
-    rarity: "uncommon",
-    zoom: 1.5,
-    mesh: "Sight 3",
-    reticle: "chevron",
   },
   "scope-4x": {
     name: "4× scope",
@@ -659,7 +645,7 @@ export const ITEMS = {
     model: "spas12",
     slot: "primary",
     // The receiver rail takes the unmagnified sights (owner: "silencer/red dot sights").
-    fits: { optics: ["sight-red", "sight-holo", "sight-reflex"], muzzle: true },
+    fits: { optics: ["sight-red"], muzzle: true },
     recoil: "spas12",
     semiAuto: false,
     burstSpread: 0.2,
@@ -692,6 +678,19 @@ export const ITEMS = {
     rarity: "common",
     stack: 40,
     pickup: 16,
+  },
+  // (Appended: the items before it keep their wire codes, but for the two removed sights'.)
+  // The airdrop's scope (owner, 2026-11-29: "a 15x sniper scope that only can be found in the
+  // airdrop box, that will take the 6x scope spot"): never rolled on the island (loot.ts caps);
+  // "Sniper Scope Rework" by Lyndschoko, CC BY 4.0 (art/blender/br/build_scope15.mjs).
+  "scope-15x": {
+    name: "15× scope",
+    short: "Optic 15×",
+    category: "optic",
+    rarity: "epic",
+    zoom: 15,
+    mesh: "Scope 15x",
+    reticle: "precision",
   },
 } as const satisfies Record<string, ItemDef>;
 

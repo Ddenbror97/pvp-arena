@@ -41,7 +41,10 @@ describe("supply drops (owner, 2026-11-13)", () => {
         const items = airdropContents(seed, id).map((l) => l.item);
         expect(items).toContain("awp");
         expect(airdropContents(seed, id).find((l) => l.item === "ammo-sniper")?.qty).toBe(30);
-        expect(items).toContain("scope-6x");
+        // The 15× (owner, 2026-11-29: "only can be found in the airdrop box, that will take the
+        // 6x scope spot").
+        expect(items).toContain("scope-15x");
+        expect(items).not.toContain("scope-6x");
         expect(items).toContain("silencer");
         expect(items.filter((i) => i === "plate").length).toBeGreaterThanOrEqual(2);
         expect(items.filter((i) => i === "tablet")).toHaveLength(1);
