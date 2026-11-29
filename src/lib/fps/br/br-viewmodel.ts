@@ -49,6 +49,7 @@ import {
 import type { Gun } from "./inventory";
 import { ITEMS, type ItemId, type OpticDef, type WeaponDef } from "./items";
 import { reloadClip } from "./reload-progress";
+import { createPainkillerView } from "./painkiller-view";
 
 /**
  * First-person guns for the battle royale: the 1v1/5v5 authored AK-47, M4 and AWP and the
@@ -136,6 +137,10 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
   // the player's own character), driven by the same local handling (LocalGrenadeHands).
   const nadeHands = createGrenadeViewmodel(viewCamera, M4_VIEWMODEL);
   let handsUp = false;
+  // Taking the Painkillers (painkiller-view.ts): the two hands, the bottle and its capsules from
+  // the baked clip; the gun (or the knife) goes down for them and comes back by itself.
+  const pills = createPainkillerView(viewCamera, loader, url);
+  let pillsAt: number | null = null;
   // The Karambit (always carried; in the hand whenever no gun is drawn): the 1v1/5v5 two-hand
   // first-person knife and its Blender clips, on the same police sleeves as the grenades.
   const knifeGroup = new THREE.Group();
@@ -151,6 +156,7 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       };
   });
   const ready = Promise.all([
+    pills.ready,
     ...Object.values(views).map((v) => v.ready),
     attachmentsReady,
     nadeHands.ready,
@@ -387,6 +393,26 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         rest.y + sway.y * swayScale,
         rest.z + sway.z * swayScale,
       );
+      // The Painkillers' hands, with the walk's sway (a little of it: they are busy), on the
+      // sleeves of the gun that went down for them; the gun dips out of the picture meanwhile.
+      pills.update(
+        dt,
+        pillsAt,
+        current === "ak47" ? "jacket" : "police",
+        sway.x * 0.5,
+        sway.y * 0.5,
+        sway.z * 0.5,
+        sway.pitch * 0.5,
+        sway.yaw * 0.5,
+        sway.roll * 0.5,
+      );
+      const down = pills.gunDown;
+      if (down > 0) {
+        group.position.y -= 0.36 * down;
+        group.position.x += 0.05 * down;
+        group.rotation.x -= 0.55 * down;
+        group.rotation.z -= 0.25 * down;
+      }
       if (o.prone) {
         const t = Math.min(1, o.prone.t);
         // Lying behind the gun: a little lower and canted on the elbows (gone in the sights).
@@ -482,7 +508,7 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         flash.root.position.copy(v.muzzle());
         flash.root.scale.multiplyScalar(o.silenced ? 0.42 : 1);
       }
-      group.visible = !!o.gun;
+      group.visible = !!o.gun && down < 0.98;
       for (const pool of Object.values(casings)) pool.update(dt, now);
       // Karambit: the animator's state machine (idle, walk/run, air, swings, inspects), then
       // its controls pose the two hands; framed like the arena renderer (rest at zero).
@@ -501,16 +527,28 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         });
         if (knifeUp) {
           knife.pose(pose);
-          knife.root.visible = true;
+          knife.root.visible = down < 0.98;
           const vp = pose.viewPosition;
-          knifeGroup.position.set(sway.x + vp.x, sway.y + vp.y, sway.z + vp.z);
-          knifeGroup.rotation.set(sway.pitch, sway.yaw, sway.roll);
+          knifeGroup.position.set(sway.x + vp.x, sway.y + vp.y - 0.36 * down, sway.z + vp.z);
+          knifeGroup.rotation.set(sway.pitch - 0.55 * down, sway.yaw, sway.roll);
         }
       }
       // Sights stay in view when aimed: their frames are open and the lit reticle sits on
       // their own glass (sight-reticle.ts). Magnified scopes switch to the full-screen view.
       if (opticMesh)
         opticMesh.visible = !(gunOptic && gunOptic.zoom >= SCOPE_VIEW_ZOOM && aimT >= 0.95);
+    },
+    /**
+     * Taking Painkillers this frame: seconds into the clip (painkiller-anim.ts; a shortened use
+     * plays it faster), or null when none are being taken (finished, or stopped: the hands then
+     * drop out by themselves). Call before `update`.
+     */
+    painkillers(seconds: number | null) {
+      pillsAt = seconds;
+    },
+    /** The Painkillers' clip is loaded (until then a use shows as before: the gun stays up). */
+    get painkillersReady() {
+      return pills.loaded && !!pills.clip;
     },
     /** The grenade hands this frame (hidden unless a grenade is drawn). */
     grenade(dt: number, view: GrenadeView) {
@@ -525,7 +563,7 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
      * the frame about to be drawn.
      */
     laserEmitter(out: THREE.Vector3) {
-      if (!laserEmitter || !current || knifeUp || handsUp) return false;
+      if (!laserEmitter || !current || knifeUp || handsUp || pills.gunDown > 0.02) return false;
       out.set(0, 0, 0);
       for (let o: THREE.Object3D | null = laserEmitter; o && o !== viewCamera; o = o.parent) {
         if (!o.visible) return false;
@@ -539,7 +577,7 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       return viewCamera.fov;
     },
     render(camera: THREE.PerspectiveCamera, hidden: boolean) {
-      if (hidden || (!current && !handsUp && !knifeUp)) return false;
+      if (hidden || (!current && !handsUp && !knifeUp && !pills.shown)) return false;
       if (viewCamera.aspect !== camera.aspect) {
         viewCamera.aspect = camera.aspect;
         viewCamera.updateProjectionMatrix();
@@ -557,6 +595,7 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       removeAttachments(fittedParts);
       for (const v of Object.values(views)) v.dispose();
       nadeHands.dispose();
+      pills.dispose();
       knife.dispose();
       flash.dispose();
       for (const pool of Object.values(casings)) pool.dispose();

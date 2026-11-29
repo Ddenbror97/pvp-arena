@@ -83,6 +83,8 @@ const FILES: Record<
   | "door"
   | "glass"
   | "pickup"
+  | "pk-rattle"
+  | "pk-shake"
   | "tabletLoot"
   | "hitMarker"
   | "shotAt"
@@ -146,6 +148,12 @@ const FILES: Record<
   // A pane shot out (Skyline Residences' windows, panes.ts): the owner's recording.
   glass: "br-glass-v2.wav",
   pickup: "br-pickup-v1.wav",
+  // The Painkillers' capsules in their bottle: the owner's recording (2026-11-29, "Pills shake
+  // in a bottle sound effect.mp3", ATTRIBUTION.md), cut to the shakes that tip them out and to
+  // one knock for the bottle coming up. (The other painkiller sounds are made in
+  // painkiller-audio.ts; its own rattle plays until this one has loaded.)
+  "pk-rattle": "br-pills-rattle-v1.mp3",
+  "pk-shake": "br-pills-shake-v1.mp3",
   // The owner's recording (2026-11-14, "Tactical_ipad_sound.mp3", ATTRIBUTION.md): looting the
   // rare Tactical Tablet.
   tabletLoot: "br-tablet-loot-v1.mp3",

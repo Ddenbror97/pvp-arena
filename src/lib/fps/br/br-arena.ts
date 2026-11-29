@@ -198,7 +198,7 @@ import { createLaserBeams, laserBodyHit, lookDirection, type LaserBody } from ".
 import { characterLaserEmitter } from "./attachment-fit";
 import { laserPitch } from "./match";
 import { regenOf } from "./regen";
-import { PAINKILLER_CUES } from "./painkiller-anim";
+import { PAINKILLER_CUES, PAINKILLER_SECONDS, painkillerProp } from "./painkiller-anim";
 import { PAINKILLER_RANGE_M } from "./painkiller-audio";
 import { EYE_HEIGHT, CROUCH_EYE_HEIGHT } from "../map";
 import { pullDepth } from "./depth-bias";
@@ -1802,6 +1802,26 @@ export function createBrArena(
       island.loader,
       new URL("fps/br/models/attachments.glb", base).href,
     ).then((p) => (attachmentParts = p));
+    // The Painkillers' bottle in every character's hand set (setProp): a clone each, shown only
+    // while a player is seen taking them.
+    void island.loader
+      .loadAsync(new URL("fps/br/models/painkillers.glb", base).href)
+      .then((g) => {
+        if (disposed) return;
+        const kit = () => {
+          const made = painkillerProp(g.scene)!;
+          // (Held at its middle: the fist round the label.)
+          made.body.position.set(0, -0.045, 0);
+          made.body.traverse((m) => {
+            if (m instanceof THREE.Mesh) m.castShadow = true;
+          });
+          return made;
+        };
+        if (!painkillerProp(g.scene)) return;
+        for (const slot of actors) slot.actor.setProp(kit());
+        me.setProp(kit());
+      })
+      .catch(() => {});
     // Worn helmets, vests and packs (CC BY models; the procedural pieces stand in until then).
     const gearLoaded = loadGearModels(island.loader, new URL("fps/br/models/gear.glb", base).href);
     const model = async (id: string) => {
@@ -4125,6 +4145,11 @@ export function createBrArena(
               : "none",
           // No gun drawn on foot: the Karambit in the hand (swings from "melee" events).
           weapon: !gun && o.phase === "ground" ? "knife" : "rifle",
+          // Taking Painkillers: the bottle in the hands, at the same moments as their own view
+          // (painkiller-anim.ts), from when their row first showed it.
+          ...(o.pills > 0 && o.phase === "ground" && !dead
+            ? { pills: pillsShare(o.seat, true, now) ?? 0 }
+            : {}),
           // Dead: the guns went to the loot.
           back: dead ? undefined : back,
           pack,
@@ -5294,6 +5319,14 @@ export function createBrArena(
             )
           : { kind: "hidden" },
       );
+      // Taking Painkillers (painkiller-anim.ts): your own use from the kit's, a watched player's
+      // from when their row first showed it; on foot only (the use stops anywhere else).
+      const pillsU = pov
+        ? pillsShare(pov.seat, pov.pills > 0 && pov.phase === "ground", now)
+        : body.phase === "ground" && flight.seat === null && !seatedMe()
+          ? ownPillsShare(server)
+          : null;
+      viewmodel.painkillers(pillsU === null ? null : pillsU * PAINKILLER_SECONDS);
       viewmodel.setGun(gun);
       viewmodel.update(
         dtMs,
