@@ -117,7 +117,10 @@ describe("the buildings' windows are breakable glass", () => {
         // window its stair crossed walled up, panes and all; the apartments' slit by the
         // stairwell door: more triangles, the other windows where they were. Or its floors moved
         // to their finishes, floor_finish.mjs: the same triangles.)
-        const patched = (l: unknown) => /\.gaps-v1\.lod\d\.glb$/.test((l as { file: string }).file);
+        // (Or, polish-v1, 2026-11-29: a floor carried to its walls, the barn's loft door opened:
+        // the same, a few faces added or cut.)
+        const patched = (l: unknown) =>
+          /\.(gaps-v1|polish-v1)\.lod\d\.glb$/.test((l as { file: string }).file);
         for (const [i, l] of now.lods.entries())
           if (lifted(l))
             expect((l as { tris: number }).tris, id).toBe((was.lods[i] as { tris: number }).tris);
@@ -162,9 +165,10 @@ describe("the buildings' windows are breakable glass", () => {
       expect(ids).toContain(id);
     for (const id of ids) {
       // (Or that file with its last overlapping faces lifted apart, zfix-v21, or with its window
-      // reveals lit as the wall, reveal-v1, or with faces added where it was left open, gaps-v1.)
+      // reveals lit as the wall, reveal-v1, or with faces added where it was left open, gaps-v1,
+      // or a floor carried to its walls, polish-v1.)
       expect(manifest.models[id]!.lods[0]!.file).toMatch(
-        new RegExp(`\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1)\\.lod0\\.`),
+        new RegExp(`\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1)\\.lod0\\.`),
       );
       for (const [x0, x1, z0, z1, y0, y1] of models[id]!) {
         // Upright slabs, thin one way.

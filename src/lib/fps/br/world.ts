@@ -282,8 +282,13 @@ export const WORLD_ASSETS = {
   // unrealistic interiors"): towns-v4 (add_models.mjs) without the yard fence and pickets, with
   // eleven lot boundaries that all collide, none over 1.05 m (jumped): plank fences whole and
   // broken, stone, rendered and concrete garden walls, a broken wall; rails, iron bars and broken
-  // pickets as see-through collision (bodies only: shots and sight pass, static-world.ts); and
-  // fourteen pieces of room furniture (furnish.ts).
+  // pickets as see-through collision (bodies only: shots and sight pass, static-world.ts);
+  // fourteen pieces of room furniture (furnish.ts); and the owner's Riverwood finds and the five
+  // towns' sweep fixed: the barn's shop floor carried to its walls, its stair and landing walked
+  // and its loft door opened (fix_barn.mjs); the church's, fire station's, mobile home's and wood
+  // house's floors carried to theirs (floor_gaps.mjs); four of the rebuilt houses built again
+  // with the town kit's roof and window fix (the lookout house, the Victorian, the saltbox and
+  // the cottage with its tower).
   models: "/fps/br/models/models.polish-v1.json",
   collision: "/fps/br/models/collision.polish-v1.json",
 } as const;

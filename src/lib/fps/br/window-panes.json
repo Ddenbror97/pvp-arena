@@ -7,15 +7,15 @@
   "ns-brick-walkup": "towns-v2",
   "ns-corner-store": "towns-v2",
   "ns-triple-decker": "towns-v2",
-  "ns-victorian": "towns-v2",
+  "ns-victorian": "polish-v1",
   "ns-colonial": "towns-v2",
   "ns-mansard-flats": "towns-v2",
   "ns-rowhouses": "towns-v2",
   "ns-garden-apartments": "towns-v2",
-  "ns-saltbox": "towns-v2",
+  "ns-saltbox": "polish-v1",
   "ns-fourplex": "towns-v2",
   "ns-main-street": "towns-v2",
-  "ns-cottage-tower": "towns-v2",
+  "ns-cottage-tower": "polish-v1",
   "mh-mill-lofts": "towns-v2",
   "mh-worker-row": "towns-v2",
   "mh-company-house": "towns-v2",
@@ -44,7 +44,7 @@
   "rw-boathouse": "towns-v2",
   "rw-log-house": "towns-v2",
   "rw-mill-row": "towns-v2",
-  "rw-lookout-house": "towns-v2",
+  "rw-lookout-house": "polish-v1",
   "rw-craftsman": "towns-v2",
   "rw-chalet": "towns-v2",
   "rw-split-modern": "towns-v2",
@@ -17532,30 +17532,6 @@
     8.501
    ],
    [
-    3.335,
-    3.415,
-    -2.135,
-    -1.185,
-    7.05,
-    8.501
-   ],
-   [
-    3.335,
-    3.415,
-    -0.035,
-    0.915,
-    7.05,
-    8.501
-   ],
-   [
-    3.335,
-    3.415,
-    2.065,
-    3.015,
-    7.05,
-    8.501
-   ],
-   [
     7.685,
     7.765,
     -2.135,
@@ -19206,38 +19182,6 @@
     5.35
    ],
    [
-    -5.565,
-    -4.615,
-    -2.755,
-    -2.675,
-    4.05,
-    5.35
-   ],
-   [
-    -3.365,
-    -2.415,
-    -2.755,
-    -2.675,
-    4.05,
-    5.35
-   ],
-   [
-    -1.165,
-    -0.215,
-    -2.755,
-    -2.675,
-    4.05,
-    5.35
-   ],
-   [
-    1.035,
-    1.985,
-    -2.755,
-    -2.675,
-    4.05,
-    5.35
-   ],
-   [
     -6.705,
     -6.625,
     -1.015,
@@ -20590,30 +20534,6 @@
    [
     -7.295,
     -7.215,
-    0.625,
-    1.575,
-    7.05,
-    8.35
-   ],
-   [
-    -3.145,
-    -3.065,
-    -3.575,
-    -2.625,
-    7.05,
-    8.35
-   ],
-   [
-    -3.145,
-    -3.065,
-    -1.475,
-    -0.525,
-    7.05,
-    8.35
-   ],
-   [
-    -3.145,
-    -3.065,
     0.625,
     1.575,
     7.05,
@@ -29392,30 +29312,6 @@
    [
     -6.195,
     -6.115,
-    1.65,
-    2.75,
-    4.05,
-    5.35
-   ],
-   [
-    1.155,
-    1.235,
-    -2.75,
-    -1.65,
-    4.05,
-    5.35
-   ],
-   [
-    1.155,
-    1.235,
-    -0.55,
-    0.55,
-    4.05,
-    5.35
-   ],
-   [
-    1.155,
-    1.235,
     1.65,
     2.75,
     4.05,

@@ -73,6 +73,9 @@ function webpSize(file: string): [number, number] {
   return [1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)];
 }
 
+/** The rebuilt towns' houses built again in polish-v1 (townkit.py: wings' roofs, windows). */
+const REBUILT = new Set(["ns-victorian", "ns-saltbox", "ns-cottage-tower", "rw-lookout-house"]);
+
 describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
   it("keeps the world: the same placements and collision, only how far LODs look", () => {
     expect(manifest.worldRevision).toBe(WORLD_ASSETS.revision);
@@ -164,6 +167,10 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       // houses' walls carried into the ground (footing-v1, more triangles; footing-v2,
       // 2026-11-28, is its mid LOD with the atlas's texture coordinates kept). And (2026-11-27)
       // faces added where buildings were left open (gaps-v1).
+      // (polish-v1, 2026-11-29: four of the rebuilt towns' houses built again by the town kit's
+      // fix (no eave of a lower wing inside a taller block, no window onto its roof); their far
+      // LODs kept.)
+      if (REBUILT.has(id)) continue;
       for (const [i, l] of m.lods.slice(0, -1).entries()) {
         const was = before.models[id]!.lods[i]!;
         if (/\.(zfix-v21|plinth-v2|reveal-v1|groundlift-v1)\.lod\d\.glb$/.test(l.file))
@@ -172,7 +179,7 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
           expect(l.tris, id).toBeGreaterThan(was.tris);
         // (gaps-v1: faces added where a building was left open, or its floors moved to their
         // finishes: as many triangles or more.)
-        else if (/\.gaps-v1\.lod\d\.glb$/.test(l.file))
+        else if (/\.(gaps-v1|polish-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // The lift shaft cut out of the lobbies' floors and the pool decks (shaft-v1): the
         // floors split round it, a few more triangles.

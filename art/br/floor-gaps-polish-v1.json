@@ -1,0 +1,262 @@
+{
+ "parts": {
+  "tag": "polish-v1",
+  "models": {
+   "church": {
+    "lods": [
+     0
+    ],
+    "parts": [
+     {
+      "prim": "Access floor and steps",
+      "poly": [
+       [
+        -3.85,
+        -4.7
+       ],
+       [
+        -3.85,
+        2.2
+       ],
+       [
+        -4.02,
+        2.2
+       ],
+       [
+        -4.02,
+        -4.7
+       ]
+      ],
+      "y": 0.78,
+      "why": "church: the floor carried to its wall (0.17 m short)"
+     },
+     {
+      "prim": "Access floor and steps",
+      "poly": [
+       [
+        3.85,
+        -4.7
+       ],
+       [
+        -3.85,
+        -4.7
+       ],
+       [
+        -3.85,
+        -4.92
+       ],
+       [
+        3.85,
+        -4.92
+       ]
+      ],
+      "y": 0.78,
+      "why": "church: the floor carried to its wall (0.22 m short)"
+     }
+    ]
+   },
+   "rural-mobile-home": {
+    "lods": [
+     0
+    ],
+    "parts": [
+     {
+      "prim": "Access floor and steps",
+      "poly": [
+       [
+        2,
+        -2.8
+       ],
+       [
+        2,
+        -1.763
+       ],
+       [
+        1.73,
+        -1.763
+       ],
+       [
+        1.73,
+        -2.8
+       ]
+      ],
+      "y": 0.74,
+      "why": "rural-mobile-home: the floor carried to its wall (0.27 m short)"
+     }
+    ]
+   },
+   "fire-station": {
+    "lods": [
+     0
+    ],
+    "parts": [
+     {
+      "prim": "Access floor and steps",
+      "poly": [
+       [
+        -6.8,
+        -11.2
+       ],
+       [
+        -12.801,
+        -11.2
+       ],
+       [
+        -12.801,
+        -11.57
+       ],
+       [
+        -6.8,
+        -11.57
+       ]
+      ],
+      "y": 2.599,
+      "why": "fire-station: the floor carried to its wall (0.37 m short)"
+     },
+     {
+      "prim": "Access floor and steps",
+      "poly": [
+       [
+        -12.801,
+        -7.299
+       ],
+       [
+        -12.801,
+        -5.051
+       ],
+       [
+        -12.971,
+        -5.051
+       ],
+       [
+        -12.971,
+        -7.299
+       ]
+      ],
+      "y": 2.599,
+      "why": "fire-station: the floor carried to its wall (0.17 m short)"
+     }
+    ]
+   },
+   "rural-wood-1": {
+    "lods": [
+     0
+    ],
+    "parts": [
+     {
+      "prim": "Access floor and steps",
+      "poly": [
+       [
+        -9.9,
+        5.35
+       ],
+       [
+        -9.148,
+        5.35
+       ],
+       [
+        -9.148,
+        5.52
+       ],
+       [
+        -9.9,
+        5.52
+       ]
+      ],
+      "y": 2.447,
+      "why": "rural-wood-1: the floor carried to its wall (0.17 m short)"
+     },
+     {
+      "prim": "Access floor and steps",
+      "poly": [
+       [
+        -0.877,
+        5.35
+       ],
+       [
+        9.899,
+        5.35
+       ],
+       [
+        9.899,
+        5.52
+       ],
+       [
+        -0.877,
+        5.52
+       ]
+      ],
+      "y": 2.447,
+      "why": "rural-wood-1: the floor carried to its wall (0.17 m short)"
+     }
+    ]
+   }
+  }
+ },
+ "boxes": {
+  "church": [
+   [
+    -4.02,
+    0.68,
+    -4.7,
+    -3.85,
+    0.78,
+    2.2
+   ],
+   [
+    -3.85,
+    0.68,
+    -4.92,
+    3.85,
+    0.78,
+    -4.7
+   ]
+  ],
+  "rural-mobile-home": [
+   [
+    1.73,
+    0.64,
+    -2.8,
+    2,
+    0.74,
+    -1.763
+   ]
+  ],
+  "fire-station": [
+   [
+    -12.801,
+    2.499,
+    -11.57,
+    -6.8,
+    2.599,
+    -11.2
+   ],
+   [
+    -12.971,
+    2.499,
+    -7.299,
+    -12.801,
+    2.599,
+    -5.051
+   ]
+  ],
+  "rural-wood-1": [
+   [
+    -9.9,
+    2.347,
+    5.35,
+    -9.148,
+    2.447,
+    5.52
+   ],
+   [
+    -0.877,
+    2.347,
+    5.35,
+    9.899,
+    2.447,
+    5.52
+   ]
+  ]
+ }
+}
