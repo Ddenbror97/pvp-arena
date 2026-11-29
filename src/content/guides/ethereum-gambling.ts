@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Base, Arbitrum, Optimism and other layer 2s also use ETH for gas, usually at a much lower dollar price.",
     "A 0x address looks the same on mainnet and on Base; the chain you select in the wallet is what matters.",
     "PVPspinArena accepts ETH and USDC on Base, not Ethereum mainnet ETH. On-chain Bitcoin is a separate deposit.",
-    "PVPspinArena has no daily withdrawal limit; once a day\'s withdrawals pass $250, the payout is reviewed before it is sent.",
+    "PVPspinArena has no daily withdrawal limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   howTo: true,
   sections: [
@@ -84,7 +84,7 @@ export const guide: Guide = {
     },
     {
       q: "Is there a withdrawal limit?",
-      a: "There is no daily limit. The minimum is $20, and once a day\'s withdrawals pass $250 the payout is reviewed before it is sent. USDC and ETH payouts go out on Base, not mainnet, to the wallet you linked.",
+      a: "There is no daily limit. The minimum is $20, and once a day's withdrawals pass $250 the payout is reviewed before it is sent. USDC and ETH payouts go out on Base, not mainnet, to the wallet you linked.",
     },
   ],
   sources: [

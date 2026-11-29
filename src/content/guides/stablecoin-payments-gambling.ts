@@ -16,7 +16,7 @@ export const guide: Guide = {
     "USDC is issued by Circle; USDT is issued by Tether. Both exist on multiple networks.",
     "Sending USDC on the wrong network is as final as sending the wrong coin.",
     "PVPspinArena accepts on-chain Bitcoin, and USDC and ETH on Base — not USDT, SOL, LTC or DOGE. On-chain Bitcoin is accepted.",
-    "PVPspinArena has no daily withdrawal limit; once a day\'s withdrawals pass $250, the payout is reviewed before it is sent.",
+    "PVPspinArena has no daily withdrawal limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   sections: [
     {

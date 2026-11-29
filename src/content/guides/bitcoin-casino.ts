@@ -21,7 +21,7 @@ export const guide: Guide = {
     "Miner fees are set by you and the mempool. A busy day can make a small deposit uneconomical.",
     "A BTC balance moves with the dollar price of Bitcoin even when you are not playing.",
     "PVPspinArena accepts on-chain Bitcoin and pays Bitcoin cashouts to a bc1 address. Play stays in US dollars. USDC and ETH on Base are also accepted.",
-    "PVPspinArena has no daily withdrawal limit; once a day\'s withdrawals pass $250, the payout is reviewed before it is sent.",
+    "PVPspinArena has no daily withdrawal limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   sections: [
     {
@@ -75,7 +75,7 @@ export const guide: Guide = {
     },
     {
       q: "Can I withdraw BTC from PVPspinArena?",
-      a: "Yes. Cash out to a Bitcoin address that starts with bc1. The amount comes from your US-dollar balance. There is no daily limit; once a day\'s withdrawals pass $250, the payout is reviewed first. USDC and ETH on Base are the other cash-out option.",
+      a: "Yes. Cash out to a Bitcoin address that starts with bc1. The amount comes from your US-dollar balance. There is no daily limit; once a day's withdrawals pass $250, the payout is reviewed first. USDC and ETH on Base are the other cash-out option.",
     },
     {
       q: "Is a bitcoin casino safer than a dollar-stablecoin casino?",
