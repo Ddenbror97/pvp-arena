@@ -333,6 +333,12 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         strafe: number;
         /** Steady Aim: the sway's scale while aiming (1 without the perk). */
         aimSway?: number;
+        /**
+         * Prone (prone.ts): how far down (0 … 1), the crawl's cycle (cycles; prone-clip.ts
+         * CrawlCycle) and how much it is moving (0 … 1). The gun is held low and canted, lowered
+         * out of the way on the way down and up, and goes with each reach and pull of a crawl.
+         */
+        prone?: { t: number; phase: number; moving: number };
       },
     ) {
       aimT = THREE.MathUtils.clamp(aimT + (o.aiming ? dt : -dt) / AIM_MS, 0, 1);
@@ -360,8 +366,9 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         lookX: o.lookX,
         lookY: o.lookY,
         // The Karambit's walk/run clips carry their own stride; keep look sway and breathing.
-        moving: o.moving && !o.knife,
-        sprinting: o.sprinting && !o.knife,
+        // (Flat on the ground the gun goes with the crawl's cycle, below: no walking bob.)
+        moving: o.moving && !o.knife && !((o.prone?.t ?? 0) >= 1),
+        sprinting: o.sprinting && !o.knife && !o.prone,
         airborne: o.airborne,
         reloading: o.reload > 0,
         kick,
@@ -380,6 +387,25 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         rest.y + sway.y * swayScale,
         rest.z + sway.z * swayScale,
       );
+      if (o.prone) {
+        const t = Math.min(1, o.prone.t);
+        // Lying behind the gun: a little lower and canted on the elbows (gone in the sights).
+        const flat = t * t * (3 - 2 * t) * (1 - aimT);
+        // On the way down or up the hands are busy with the ground: the gun dips out of the view.
+        const busy = Math.sin(Math.PI * t) * (1 - 0.6 * aimT);
+        // The crawl: the gun goes forward and down with the reach, and comes back and rolls
+        // with the pull (forward clip: the reach to 0.45 of the cycle, the pull from there).
+        const u = o.prone.phase - Math.floor(o.prone.phase);
+        const go = o.prone.moving * (t >= 1 ? 1 : 0) * (1 - 0.7 * aimT);
+        const reach = Math.sin(Math.PI * Math.min(1, u / 0.45)),
+          pull = u > 0.45 ? Math.sin((Math.PI * (u - 0.45)) / 0.55) : 0;
+        group.position.x += -0.012 * flat + 0.006 * go * (pull - reach);
+        group.position.y += -0.014 * flat - 0.07 * busy - 0.016 * go * reach + 0.008 * go * pull;
+        group.position.z += 0.01 * flat - 0.02 * go * reach + 0.014 * go * pull;
+        group.rotation.x += -0.5 * busy - 0.05 * go * reach;
+        group.rotation.y += 0.05 * busy;
+        group.rotation.z += -0.1 * flat - 0.25 * busy + 0.07 * go * (pull - reach);
+      }
       if (current === "spas12") {
         if (equipPending) {
           equipPending = false;

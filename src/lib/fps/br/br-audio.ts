@@ -29,6 +29,7 @@ import {
   SHOT_CLASS,
   SHOT_FALLOFF,
   STEP_PACE,
+  CRAWL_SOUND,
   type Falloff,
   type Pace,
 } from "./spatial-audio";
@@ -76,6 +77,7 @@ const FILES: Record<
   | "zipEnter"
   | "zipGlide"
   | "ladderSteps"
+  | "crawl"
   | "ropeGrabs"
   | "rappelZips"
   | "door"
@@ -168,6 +170,9 @@ const FILES: Record<
   // The owner's ladder recording (2026-11-11, ATTRIBUTION.md): ten of its hand and boot contacts
   // on the rungs, each levelled, in 0.35 s slots after a 0.1 s lead-in (LADDER_STEPS).
   ladderSteps: "br-ladder-steps-v1.mp3",
+  // The owner's recording (2026-11-29, "crawling on ground sound effect.mp3", ATTRIBUTION.md):
+  // a body pulled over the ground, one pull as each pull of the crawl begins.
+  crawl: "br-crawl-v1.mp3",
   // The owner's rope-climbing recording (2026-11-12, ATTRIBUTION.md): seven of its grabs (a
   // hand closing on the rope and the rope's creak under the pull), each levelled, in 0.45 s
   // slots after a 0.1 s lead-in (ROPE_GRABS).
@@ -182,6 +187,8 @@ const FILES: Record<
 const ROPE_GRABS = { pad: 0.1, slot: 0.45, count: 7 } as const;
 /** The rappel's runs of rope: their slots in their file (s). */
 const RAPPEL_ZIPS = { pad: 0.1, slot: 0.9, count: 5, length: 0.8 } as const;
+/** The crawl's pulls: their slots in their file (s), and how much of one is played. */
+const CRAWL_PULLS = { pad: 0.1, slot: 0.6, count: 7, length: 0.52 } as const;
 /** The ladder contacts' slots in their file (s). */
 const LADDER_STEPS = { pad: 0.1, slot: 0.35, count: 10 } as const;
 
@@ -240,6 +247,7 @@ export function createBrAudio(base: string) {
   let volume = 1;
   let stepVariant = 0;
   let ladderVariant = 0;
+  let crawlVariant = 0;
   let ropeVariant = 0;
   let zipVariant = 0;
   let shellVariant = 0;
@@ -584,6 +592,29 @@ export function createBrAudio(base: string) {
       const key = "step" + (stepVariant++ % 4) + (surface === "concrete" ? "" : "-" + surface);
       const P = STEP_PACE[pace];
       play(key, at, P.range * reach, at ? P.gain : P.own, false, undefined, 0, P, true);
+    },
+    /**
+     * A pull of a crawl (own: centred; others': at them), a different one each time. Played as
+     * the pull begins in the crawl's cycle (prone-clip.ts: the body goes forward over the
+     * hands), so the sound keeps the crawl's own pace in every direction and stops when the
+     * body does. Quieter and nearer than a crouched step (spatial-audio.ts CRAWL_SOUND).
+     * `pace` 0 … 1 of the full crawl: a slow one is quieter.
+     */
+    crawl(at: [number, number, number] | null, pace = 1) {
+      const i = crawlVariant++;
+      const slot = (i * 3) % CRAWL_PULLS.count;
+      const level = 0.6 + 0.4 * Math.max(0, Math.min(1, pace));
+      play(
+        "crawl",
+        at,
+        CRAWL_SOUND.range,
+        (at ? CRAWL_SOUND.gain : CRAWL_SOUND.own) * level * (i % 2 ? 0.85 : 1),
+        false,
+        { offset: CRAWL_PULLS.pad + slot * CRAWL_PULLS.slot, duration: CRAWL_PULLS.length },
+        0,
+        CRAWL_SOUND,
+        true,
+      );
     },
     /**
      * A hand or boot on a ladder's rung (own: centred; others': at them), a different contact

@@ -34,7 +34,7 @@ import { createSharpen, SHARPEN, sharpenWanted } from "./sharpen";
 import { createBrAudio, SPAS12_CUE_LEAD_MS } from "./br-audio";
 import { CanopyLook } from "./canopy-look";
 import { BrStrides } from "./footsteps";
-import { STEP_RANGE_MAX, stepPace } from "./spatial-audio";
+import { CRAWL_SOUND, STEP_RANGE_MAX, stepPace } from "./spatial-audio";
 import type { EngineSource } from "./vehicle-audio";
 import { brVisibleRows, brActorPriority, brRowRenderable, HeldRows } from "./remote-visibility";
 import { createBrViewmodel } from "./br-viewmodel";
@@ -124,6 +124,12 @@ import {
 import { createRappelRopes } from "./rappel-rope";
 import { poseRappelFigure, rappelFigure } from "./rappel-view";
 import { loadRappelClip } from "../rappel-clip";
+import { CrawlCycle, loadProneClip, proneDeathMs } from "../prone-clip";
+import { crouchPressed, newStanceKeys, pronePressed, stanceCleared } from "./stance-keys";
+import { PRONE, lying } from "./prone";
+import { proneFits } from "./movement";
+import { BR_PRONE } from "./remote-visibility";
+import { eyeHeight as eyeOver } from "../map";
 import { ROPE, ropeS, ropeTangent } from "./rope";
 import { ROPE_CLIMB } from "../rope-climb";
 import {
@@ -238,6 +244,9 @@ export type BrView = {
     grounded: boolean;
     airCrouchOffset?: number;
     crouched: boolean;
+    /** Lying prone or on the way down, and how far down (prone.ts; absent on the feet). */
+    prone?: boolean;
+    proneT?: number;
     phase: DropPhase;
     /** On the zip-line: the ride's elapsed time (ms; zipline.ts). */
     zip?: number;
@@ -1150,6 +1159,39 @@ export function createBrArena(
     lookY = 0;
   const keys = new Set<string>();
   const edges = new Set<string>();
+  /**
+   * Prone (prone.ts): what the prone key last asked for (a press lies down, a second gets up;
+   * Space and Crouch get up). Sent with every input while it stands; the room decides. `denied`:
+   * steps the room's rules have not let the body down for (a steep bank, deep water, the air):
+   * the wish is dropped, not kept until it happens somewhere else. `known`: taken from the
+   * room's own state once (a reconnect finds you as you were).
+   */
+  /** What the stance keys ask for (stance-keys.ts): Crouch and Prone are pressed, not held. */
+  const stance = newStanceKeys();
+  const proneKey = { denied: 0, known: false };
+  /** Crouch as the room is asked for it: pressed on the feet (stance-keys.ts), held anywhere
+   * else (the water, a seat), where the key means what it did. */
+  const crouchAsked = () =>
+    body.phase === "ground" && !seatedMe() ? stance.crouch : keys.has(binds.crouch);
+  /** Your own crawl's cycle (first person: the gun moves with it, and its sound). */
+  const myCrawl = new CrawlCycle();
+  let myCrawlPulls = 0;
+  /** How far down each other player is drawn (0 … 1), eased from their row's bit at the room's pace. */
+  const proneShown = new Map<number, number>();
+  /** Each drawn character's lean with the ground it lies on, and where that was worked out. */
+  const proneLean = new Map<
+    number,
+    {
+      pitch: number;
+      roll: number;
+      x: number;
+      z: number;
+      yaw: number;
+      toPitch: number;
+      toRoll: number;
+      pulls: number;
+    }
+  >();
   let binds: BrBinds = defaultBinds();
   /**
    * The view distance's ground-texture range, shortened on slow frames but never off (owner,
@@ -1683,6 +1725,7 @@ export function createBrArena(
   const downloads = new AbortController();
   // The rappel's animation (rappel-clip.ts): in before the first rope is thrown.
   void loadRappelClip();
+  void loadProneClip();
   const ready = (async () => {
     const loaded = await loadIslandScene(base, progress, downloads.signal);
     if (disposed) {
@@ -1905,6 +1948,17 @@ export function createBrArena(
       e.preventDefault();
     if (down && !keys.has(e.code)) {
       edges.add(e.code);
+      // Crouch and Prone are pressed, not held (stance-keys.ts): a press of Crouch crouches or
+      // gets up; a press of Prone lies down (where the room will let it) or gets up; Space gets
+      // up (there is no jump from the ground).
+      if (!inventoryOpen && onFoot() && body.phase === "ground" && !seatedMe() && !kit?.dead) {
+        if (e.code === binds.prone) pronePressed(stance, proneFits(solid(), body));
+        else if (e.code === binds.crouch) crouchPressed(stance);
+        else if (e.code === binds.jump) stanceCleared(stance);
+        // (A sprint is on the feet: it gets up from a crouch, not from the ground.)
+        else if (e.code === binds.sprint) stance.crouch = false;
+        proneKey.denied = 0;
+      }
       // The hand changes at once (a click right after 4 throws, it never fires the gun).
       if (e.code === binds.camera && !inventoryOpen) chuteFirstPerson = !chuteFirstPerson;
       if (!inventoryOpen) {
@@ -2578,8 +2632,10 @@ export function createBrArena(
       strafe: s,
       yaw,
       pitch,
-      jump: body.phase === "ground" && keys.has(binds.jump),
-      crouch: keys.has(binds.crouch),
+      // (Getting up from prone is not a jump: Space held through it jumps only once up.)
+      jump: body.phase === "ground" && keys.has(binds.jump) && !lying(body),
+      crouch: crouchAsked(),
+      ...(stance.prone && body.phase === "ground" ? { prone: true } : {}),
       sprint: keys.has(binds.sprint) && !aimHeld,
       walk: keys.has(binds.walk),
       // Space: leave the plane (the canopy opens at once); the dive key (Q) under it: dive.
@@ -3039,6 +3095,16 @@ export function createBrArena(
       airCrouchOffset: y.airCrouchOffset ?? 0,
       crouched: y.crouched,
     });
+    if (y.prone) body.prone = true;
+    else delete body.prone;
+    if (y.proneT) body.proneT = y.proneT;
+    else delete body.proneT;
+    if (!proneKey.known) {
+      proneKey.known = true;
+      // (A reconnect: as the room has the body, not standing up out of it.)
+      stance.prone = !!y.prone;
+      stance.crouch = !y.prone && !!y.crouched && y.phase === "ground";
+    }
     if (y.zip !== undefined) body.zip = { ms: y.zip, ...(y.zipLine ? { id: y.zipLine } : {}) };
     else delete body.zip;
     if (y.ladder)
@@ -3114,7 +3180,7 @@ export function createBrArena(
   function nearbyLoot(): BrNearby[] {
     if (!loot) return [];
     const ex = body.x,
-      ey = body.y + (body.crouched ? 0.95 : 1.6),
+      ey = body.y + eyeOver(body),
       ez = body.z;
     const out: BrNearby[] = [];
     for (const i of loot.items.values()) {
@@ -3165,6 +3231,8 @@ export function createBrArena(
     /** Silent Steps: their run carries less far. */
     soft?: boolean;
     stance: number;
+    /** Lying prone: how far down they are drawn (0 on the feet … 1 flat; prone.ts). */
+    prone: number;
     optic: number;
     muzzle: number;
     gear: number;
@@ -3188,6 +3256,8 @@ export function createBrArena(
   const presentedRows = new Map<number, number[]>();
   const actorForward = new THREE.Vector3();
   const horizontalAxis = new THREE.Vector3(1, 0, 0);
+  const standEuler = new THREE.Euler(),
+    standAt = new THREE.Vector3();
   /**
    * The chase camera above and behind a vehicle as it is drawn this frame (owner, 2026-11-08:
    * "not FPS while driving", "camera angle above the car and bike"): `viewYaw` swings it round
@@ -3353,6 +3423,12 @@ export function createBrArena(
         } else stepOwn(healingInput(input), planeMs);
       }
     }
+    // A wish to lie down that the room's rules do not grant (a steep bank, deep water, the
+    // air) is dropped after a moment; off the ground it ends with the prone itself.
+    if (body.phase !== "ground" || seatedMe() || kit?.dead) stanceCleared(stance);
+    else if (stance.prone && !body.prone) {
+      if (++proneKey.denied > 20) stance.prone = false;
+    } else proneKey.denied = 0;
     // Observe the final predicted body once per frame. Reconciliation replays never emit audio.
     if (body.phase === "parachute" && !kit?.dead) parachuteLandingArmed = true;
     else if (body.phase === "ground" && body.grounded && parachuteLandingArmed) {
@@ -3482,8 +3558,9 @@ export function createBrArena(
     heldInput.forward = Number(keys.has(binds.forward)) - Number(keys.has(binds.back));
     heldInput.strafe = Number(keys.has(binds.right)) - Number(keys.has(binds.left));
     heldInput.yaw = yaw;
-    heldInput.jump = body.phase === "ground" && keys.has(binds.jump);
-    heldInput.crouch = keys.has(binds.crouch);
+    heldInput.jump = body.phase === "ground" && keys.has(binds.jump) && !lying(body);
+    heldInput.crouch = crouchAsked();
+    heldInput.prone = stance.prone && body.phase === "ground";
     heldInput.sprint = keys.has(binds.sprint) && !aimHeld && !kit?.heal;
     heldInput.walk = keys.has(binds.walk) || !!kit?.heal; // healing walks you (healingInput)
     heldInput.dive = body.phase === "parachute" && keys.has(binds.dive);
@@ -3540,6 +3617,8 @@ export function createBrArena(
           ? a.watchPitch + (b.watchPitch - a.watchPitch) * k
           : b.watchPitch;
       brVisibleRows(a, b, t, presentedRows);
+      if (proneShown.size)
+        for (const seat of proneShown.keys()) if (!presentedRows.has(seat)) proneShown.delete(seat);
       for (const [seat, rb] of presentedRows) {
         const ra = a.rows.get(seat) ?? rb;
         const index = others.length;
@@ -3554,6 +3633,7 @@ export function createBrArena(
             crouched: false,
             occluded: false,
             stance: 0,
+            prone: 0,
             optic: -1,
             muzzle: -1,
             gear: 0,
@@ -3589,6 +3669,26 @@ export function createBrArena(
         pose.crouched = ((state[7] ?? 0) & 1) === 1;
         pose.soft = ((state[7] ?? 0) & 2) !== 0;
         pose.stance = ((ra[7] ?? 0) & 1) + (((rb[7] ?? 0) & 1) - ((ra[7] ?? 0) & 1)) * k;
+        {
+          // Prone (prone.ts): the row says down or up; the way there is drawn at the room's own
+          // pace from when the bit changes (a body first seen is as its row says).
+          const down = ((state[7] ?? 0) & BR_PRONE) !== 0;
+          const was = proneShown.get(seat);
+          const ms = down
+            ? pose.crouched
+              ? PRONE.crouchDownMs
+              : PRONE.downMs
+            : pose.crouched
+              ? PRONE.crouchUpMs
+              : PRONE.upMs;
+          let shown = was ?? (down ? 1 : 0);
+          // (Dead where they lay: left as they were.)
+          if (pose.phase !== "dead")
+            shown = Math.max(0, Math.min(1, shown + ((down ? 1 : -1) * dtMs) / ms));
+          // (Kept while it is shown, on its feet too: only a body first seen starts as its row.)
+          if (shown !== was) proneShown.set(seat, shown);
+          pose.prone = shown;
+        }
         pose.optic = state[9] ?? -1;
         pose.muzzle = state[10] ?? -1;
         // Worn gear in the low six bits; the laser above them (match.ts laserRow), and the
@@ -3921,8 +4021,10 @@ export function createBrArena(
         // Falling when killed, as in 1v1/5v5 (owner, 2026-11-09): the shared collapse (an
         // accelerating fall backwards that settles, a little roll) onto the floor under him.
         // Cosmetic only; the eliminated player's position is the server's.
+        // (Killed lying prone: it lies where it lay, gone limp; nothing to fall from.)
+        const flatDead = dead && o.prone > 0.5;
         const collapse =
-          dead && !hanging
+          dead && !hanging && !flatDead
             ? deathPose(
                 now - deathAt.get(o.seat)!,
                 o.pos.y,
@@ -3937,8 +4039,56 @@ export function createBrArena(
           root.position.z += Math.cos(o.yaw) * collapse.backward;
         }
         const agl = hanging ? o.pos.y - solid().hf.heightAt(o.pos.x, o.pos.z) : 99;
+        // Lying prone (prone.ts): leant with the ground it lies on, about the body's point: its
+        // length from the ground under the shoulders to the ground under the knees, its width
+        // across the hips. Worked out again only when it has moved or turned.
+        if (o.prone > 0 && o.phase !== "swim") {
+          let lean = proneLean.get(o.seat);
+          if (!lean)
+            proneLean.set(
+              o.seat,
+              (lean = { pitch: 0, roll: 0, x: 1e9, z: 0, yaw: 0, toPitch: 0, toRoll: 0, pulls: 0 }),
+            );
+          if (
+            Math.abs(lean.x - o.pos.x) + Math.abs(lean.z - o.pos.z) > 0.12 ||
+            Math.abs(lean.yaw - o.yaw) > 0.08
+          ) {
+            const world = solid();
+            const fx = -Math.sin(o.yaw),
+              fz = -Math.cos(o.yaw);
+            const top = o.pos.y + 0.5;
+            const at = (along: number, across: number) =>
+              world.supportAt(
+                o.pos.x + fx * along - fz * across,
+                o.pos.z + fz * along + fx * across,
+                0.1,
+                top,
+              );
+            const back = at(-1.2, 0);
+            // (Over an edge behind it, a roof's or a kerb's: level, not hanging down it.)
+            lean.toPitch =
+              o.pos.y - back > 0.9
+                ? 0
+                : Math.max(-0.7, Math.min(0.7, Math.atan2(o.pos.y - back, 1.2)));
+            const right = at(-0.6, 0.3),
+              left = at(-0.6, -0.3);
+            lean.toRoll =
+              Math.abs(right - left) > 0.5
+                ? 0
+                : Math.max(-0.5, Math.min(0.5, Math.atan2(right - left, 0.6)));
+            lean.x = o.pos.x;
+            lean.z = o.pos.z;
+            lean.yaw = o.yaw;
+          }
+          const ease = 1 - Math.exp(-dtMs / 110);
+          lean.pitch += (lean.toPitch - lean.pitch) * ease;
+          lean.roll += (lean.toRoll - lean.roll) * ease;
+          const flat = Math.min(1, o.prone);
+          root.rotation.set(lean.pitch * flat, o.yaw, lean.roll * flat);
+        } else if (proneLean.size) proneLean.delete(o.seat);
         slot.actor.update(dtMs, now, o.seat === povSeat ? povPitch : 0, !dead, o.crouched, {
           stance: o.stance,
+          ...(o.prone > 0 && (o.phase === "ground" || dead) ? { prone: { t: o.prone } } : {}),
           airborne: o.phase === "freefall" || o.phase === "parachute",
           // In the water: the swimming stroke instead of the run.
           // How deep it is there: upright where the feet reach the bottom, the crawl beyond.
@@ -3981,7 +4131,13 @@ export function createBrArena(
           vest,
           silenced: o.muzzle >= 0 && itemFromCode(o.muzzle) === "silencer",
           // Collapse progress 0–1 (the limbs relax with it), not the time of death.
-          ...(collapse ? { death: collapse.progress } : {}),
+          ...(collapse
+            ? { death: collapse.progress }
+            : flatDead
+              ? {
+                  death: Math.max(1e-3, Math.min(1, (now - deathAt.get(o.seat)!) / proneDeathMs())),
+                }
+              : {}),
         });
         // (Through a swimmer's eyes only the arms are drawn: nothing to fit.)
         if (o.seat !== povSeat) {
@@ -3994,13 +4150,34 @@ export function createBrArena(
           );
           fitCharacterGear(slot.actor, o.gear);
         }
+        // A crawl's pulls, as its cycle begins them (the owner's recording): heard close by.
+        if (o.prone >= 1 && !dead) {
+          const lean = proneLean.get(o.seat);
+          const pulls = slot.actor.crawlPulls;
+          if (lean && pulls !== lean.pulls) {
+            if (lean.pulls && o.d < CRAWL_SOUND.range * CRAWL_SOUND.range)
+              audio.crawl([o.pos.x, o.pos.y + 0.15, o.pos.z], 1);
+            lean.pulls = pulls;
+          }
+        }
         continue;
       }
       // Far away in a vehicle: inside it, nothing to draw.
       if (ground < MAX_PLAYERS && o.vehicle === -1) {
-        const lying = o.phase === "freefall" || o.phase === "dead";
-        q.setFromAxisAngle(horizontalAxis, lying ? -Math.PI / 2 : 0);
-        m4.compose(o.pos, q, one);
+        if (o.prone > 0.5 && o.phase !== "dead") {
+          // Lying prone (prone.ts): along the ground behind its point, the way it faces.
+          q.setFromEuler(standEuler.set(Math.PI / 2, o.yaw, 0, "YXZ"));
+          standAt.set(
+            o.pos.x - Math.sin(o.yaw) * 0.25,
+            o.pos.y + 0.3,
+            o.pos.z - Math.cos(o.yaw) * 0.25,
+          );
+          m4.compose(standAt, q, one);
+        } else {
+          const lying = o.phase === "freefall" || o.phase === "dead";
+          q.setFromAxisAngle(horizontalAxis, lying ? -Math.PI / 2 : 0);
+          m4.compose(o.pos, q, one);
+        }
         stand.setMatrixAt(ground++, m4);
       }
     }
@@ -4212,6 +4389,22 @@ export function createBrArena(
         : Math.max(0, zipBlend - dtMs / (riding ? ZIP_VIEW_BACK_MS : 450));
     const zipShow = riding && zipBlend > 0.3;
     audio.zipRide(riding && myZipMs >= myLine.T.ride ? zipPoseMe.speed / myLine.cruise : null);
+    // Your own crawl's cycle, from the way you go over the ground (prone-clip.ts): the gun in
+    // your hands moves with it, and each pull is heard as it begins.
+    if ((viewPose.body.proneT ?? 0) >= 1 && body.phase === "ground" && !kit?.dead && !seatedMe()) {
+      const dx = px - shown.x,
+        dz = pz - shown.z;
+      if (dx * dx + dz * dz < 1)
+        myCrawl.step(
+          -Math.sin(yaw) * dx - Math.cos(yaw) * dz,
+          Math.cos(yaw) * dx - Math.sin(yaw) * dz,
+          dtMs / 1000,
+        );
+      if (myCrawl.pulls !== myCrawlPulls) {
+        myCrawlPulls = myCrawl.pulls;
+        audio.crawl(null, myCrawl.moving);
+      }
+    } else if (myCrawl.moving) myCrawl.reset();
     shown.set(px, py, pz);
     // On the climbing rope: third person while you hold it (eased in on taking hold, out once
     // you have stepped off or let go; never first person on the rope).
@@ -4499,7 +4692,15 @@ export function createBrArena(
     } else {
       myChase.set = false;
       const seen = viewPose.body;
-      const eyeTarget = seen.phase === "swim" ? SWIM_EYE : seen.crouched ? 0.95 : 1.6;
+      // (Prone, prone.ts: down with the body, eased at both ends of the way.)
+      const lie = seen.proneT ?? 0;
+      const eyeUp = seen.crouched ? 0.95 : 1.6;
+      const eyeTarget =
+        seen.phase === "swim"
+          ? SWIM_EYE
+          : lie
+            ? eyeUp + (PRONE.eye - eyeUp) * (lie * lie * (3 - 2 * lie))
+            : eyeUp;
       // Into and out of the water the server moves the body between the bottom and the surface
       // in one step (drop.ts). The eyes do not jump with it: they keep their height in the world
       // at that moment and ease to the new stance from there.
@@ -4859,7 +5060,9 @@ export function createBrArena(
       watchCam.mode = mode;
       watchCam.set = true;
       if (pov) {
-        const eyeH = pov.phase === "swim" ? SWIM_EYE : 1.6 - (1.6 - 0.95) * pov.stance;
+        const povUp = 1.6 - (1.6 - 0.95) * pov.stance,
+          povLie = pov.prone * pov.prone * (3 - 2 * pov.prone);
+        const eyeH = pov.phase === "swim" ? SWIM_EYE : povUp + (PRONE.eye - povUp) * povLie;
         const bob =
           pov.phase === "swim" ? (actors.find((s) => s.seat === pov.seat)?.actor.swimBob ?? 0) : 0;
         camera.position.set(pov.pos.x, pov.pos.y + eyeH + bob, pov.pos.z);
@@ -5113,6 +5316,15 @@ export function createBrArena(
               walking: pov.crouched,
               backward: false,
               strafe: 0,
+              ...(pov.prone > 0
+                ? {
+                    prone: {
+                      t: pov.prone,
+                      phase: now / 560,
+                      moving: Math.min(1, povMoved.speed / 0.5),
+                    },
+                  }
+                : {}),
             }
           : {
               gun,
@@ -5131,6 +5343,15 @@ export function createBrArena(
               walking: keys.has(binds.walk) || body.crouched,
               backward: keys.has(binds.back) && !keys.has(binds.forward),
               strafe: moveAxes(keys, binds).strafe,
+              ...(viewPose.body.proneT
+                ? {
+                    prone: {
+                      t: viewPose.body.proneT,
+                      phase: myCrawl.phase,
+                      moving: myCrawl.moving,
+                    },
+                  }
+                : {}),
             },
       );
       lookX = lookY = 0;
