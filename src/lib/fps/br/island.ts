@@ -1,7 +1,7 @@
 import { groundRocks, visibleFloor } from "./rock-ground";
 import { zipClearings, zipStationBoxes } from "./zipline";
 import { bridgeBoxes, bridgeDecks } from "./bridges";
-import { islandDoors, modelDoors, type DoorSet } from "./doors";
+import { islandDoors, modelDoors, primeModelDoors, type DoorSet, type ModelDoor } from "./doors";
 import type { Heightfield } from "./heightfield";
 import type { LandCoverMap } from "./landcover";
 import { islandLayoutSteps, pavedLots, type Placement } from "./layout";
@@ -48,25 +48,49 @@ export function buildIsland(
 }
 
 /**
+ * What a build works out before anything is assembled: found once at deployment for the server
+ * (server-island.ts), so a cold room assembles the island without computing it. The same
+ * values a build from the world's files arrives at.
+ */
+export type IslandBake = {
+  /** The collision world's tables (StaticWorld.bakedTables). */
+  tables: Record<string, unknown>;
+  /** Everything the layout placed, in its order (the trees it planted included). */
+  placed: Placement[];
+  /** The tree-free circles (x, z, radius): buildings, zip-line stations, rope lines. */
+  clearings: Array<[number, number, number]>;
+  /** Every placed model's doorways (doors.ts), also for the models without one. */
+  modelDoors: Record<string, ModelDoor[]>;
+};
+
+/**
  * The island as steps: the same work as buildIsland (which runs these to the end), pausing
  * between the layout's phases, the collision world and each model's door analysis. A server
  * room awaits between steps so a cold start does not stall the other rooms in its isolate.
+ *
+ * With `baked`, nothing is worked out: the layout, the clearings, the doorways and the
+ * collision tables are taken as given, and `collision` only names the doorways' cache (its
+ * models are not read). `capture` receives what a build without `baked` worked out.
  */
 export function* buildIslandSteps(
   hf: Heightfield,
   cover: LandCoverMap,
   meta: WorldMeta,
   collision: CollisionData,
+  baked?: IslandBake,
+  capture?: (bake: IslandBake) => void,
 ): Generator<void, Island, void> {
-  const placed = groundRocks(
-    yield* islandLayoutSteps(
-      meta,
-      (x, z) => hf.heightAt(x, z),
-      (x, z) => cover.classIdAt(x, z),
-    ),
-    collision,
-    visibleFloor(meta, (x, z) => hf.heightAt(x, z)),
-  );
+  const placed =
+    baked?.placed ??
+    groundRocks(
+      yield* islandLayoutSteps(
+        meta,
+        (x, z) => hf.heightAt(x, z),
+        (x, z) => cover.classIdAt(x, z),
+      ),
+      collision,
+      visibleFloor(meta, (x, z) => hf.heightAt(x, z)),
+    );
   // Trees the layout planted (town yards) belong to the vegetation, not the props.
   const layout = placed.filter((p) => !PLANTED[p.model]);
   // The ladders drawn on placed models (the strait's watchtowers) climb like the Iron Peaks one.
@@ -76,30 +100,31 @@ export function* buildIslandSteps(
   const planted = placed
     .filter((p) => PLANTED[p.model])
     .map((p) => ({ x: p.x, z: p.z, species: PLANTED[p.model]! }));
-  const vegetation = vegetationWorld(
-    hf,
-    cover,
-    meta,
-    [...buildingClearings(layout, collision), ...zipClearings(), ...ropeClearings()],
-    planted,
-  );
+  const clearings = baked?.clearings ?? [
+    ...buildingClearings(layout, collision),
+    ...zipClearings(),
+    ...ropeClearings(),
+  ];
+  const vegetation = vegetationWorld(hf, cover, meta, clearings, planted);
   yield;
   // What is drawn solid but had no box (collision-fill.ts): shots and sight stop at it, and
   // bodies at the trunks and logs.
-  const fill = collisionFill(collision);
-  const solid = new StaticWorld(
-    hf,
-    layout,
-    collision,
-    vegetation,
-    [
-      ...bridgeBoxes(meta, hf),
-      ...wallBoxes(islandWalls(meta)),
-      ...zipStationBoxes((x, z) => hf.heightAt(x, z)),
-    ],
-    fill.shot,
-    fill.body,
-  );
+  const fill = baked ? null : collisionFill(collision);
+  const solid = baked
+    ? StaticWorld.fromBaked(hf, vegetation, baked.tables)
+    : new StaticWorld(
+        hf,
+        layout,
+        collision,
+        vegetation,
+        [
+          ...bridgeBoxes(meta, hf),
+          ...wallBoxes(islandWalls(meta)),
+          ...zipStationBoxes((x, z) => hf.heightAt(x, z)),
+        ],
+        fill!.shot,
+        fill!.body,
+      );
   solid.decks = bridgeDecks(meta, hf);
   // Players, vehicles and drops stand on the asphalt, not under it: the roads' carriageway,
   // the runways and the roadside lots, at the heights the renderer lays them (paved.ts).
@@ -107,9 +132,14 @@ export function* buildIslandSteps(
   yield;
   // Each model's doorways are found once (doors.ts caches them): one model per step.
   const models = new Set<string>();
+  if (baked) primeModelDoors(collision, baked.modelDoors);
   for (const p of layout) {
     if (models.has(p.model)) continue;
     models.add(p.model);
+    if (baked) {
+      if (!baked.modelDoors[p.model]) throw new Error(`No baked doorways for ${p.model}`);
+      continue;
+    }
     modelDoors(collision, p.model);
     yield;
   }
@@ -118,6 +148,12 @@ export function* buildIslandSteps(
   const panes = islandPanes(layout);
   // The shared world carries the (static) door and pane lists, so per-match views find them.
   Object.assign(solid, { doors, panes });
+  capture?.({
+    tables: solid.bakedTables(),
+    placed,
+    clearings,
+    modelDoors: Object.fromEntries([...models].map((m) => [m, modelDoors(collision, m)])),
+  });
   return { layout, vegetation, solid, doors, panes };
 }
 

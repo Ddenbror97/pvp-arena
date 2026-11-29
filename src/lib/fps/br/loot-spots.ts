@@ -39,6 +39,8 @@ export function indoorLootPoint(
   y: number,
   z: number,
 ) {
+  const flat = collision.packed?.[model];
+  if (flat) return insideRoomFlat(flat, x, y, z);
   return insideRoom(collision.models[model] ?? [], x, y, z);
 }
 
@@ -50,6 +52,8 @@ export function walledLootPoint(
   y: number,
   z: number,
 ) {
+  const flat = collision.packed?.[model];
+  if (flat) return insideRoomFlat(flat, x, y, z, false);
   return insideRoom(collision.models[model] ?? [], x, y, z, false);
 }
 
@@ -107,6 +111,63 @@ function insideRoom(boxes: number[][], x: number, y: number, z: number, roof = t
     if (hit) enclosed++;
   }
   // Leave room for doorways and shopfronts, but reject open-sided verandas and carports.
+  return enclosed >= 12;
+}
+/** Wall indices of the flat test's current point (grown as needed, reused). */
+let wallScratch = new Int32Array(1024);
+
+/**
+ * insideRoom on a model's boxes as one flat array (six per box): the same tests in the same
+ * order, without a row array per box. A match's loot roll runs this for every weapon found.
+ */
+export function insideRoomFlat(flat: Float64Array, x: number, y: number, z: number, roof = true) {
+  const count = flat.length / 6;
+  if (roof) {
+    let covered = false;
+    for (let o = 0; o < flat.length && !covered; o += 6)
+      covered =
+        x >= flat[o]! &&
+        x <= flat[o + 3]! &&
+        z >= flat[o + 2]! &&
+        z <= flat[o + 5]! &&
+        flat[o + 1]! >= y + CLEAR - 0.01 &&
+        flat[o + 1]! < y + ROOF_MAX;
+    if (!covered) return false;
+  }
+  if (wallScratch.length < count) wallScratch = new Int32Array(count * 2);
+  const walls = wallScratch;
+  let n = 0;
+  for (let o = 0; o < flat.length; o += 6)
+    if (flat[o + 1]! <= y + 1.2 && flat[o + 4]! >= y + 1.2) walls[n++] = o;
+  let enclosed = 0;
+  for (const [dx, dz] of ROOM_RAYS) {
+    let hit = false;
+    for (let i = 0; i < n && !hit; i++) {
+      const o = walls[i]!;
+      let near = 0,
+        far = 80;
+      if (Math.abs(dx) < 1e-8) {
+        if (x < flat[o]! || x > flat[o + 3]!) continue;
+      } else {
+        const a = (flat[o]! - x) / dx,
+          c = (flat[o + 3]! - x) / dx;
+        near = Math.max(near, Math.min(a, c));
+        far = Math.min(far, Math.max(a, c));
+        if (far < near) continue;
+      }
+      if (Math.abs(dz) < 1e-8) {
+        if (z < flat[o + 2]! || z > flat[o + 5]!) continue;
+      } else {
+        const a = (flat[o + 2]! - z) / dz,
+          c = (flat[o + 5]! - z) / dz;
+        near = Math.max(near, Math.min(a, c));
+        far = Math.min(far, Math.max(a, c));
+        if (far < near) continue;
+      }
+      hit = far >= near;
+    }
+    if (hit) enclosed++;
+  }
   return enclosed >= 12;
 }
 const CELL = 0.5;

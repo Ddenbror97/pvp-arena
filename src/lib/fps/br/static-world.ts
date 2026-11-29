@@ -43,6 +43,11 @@ export type CollisionData = {
     string,
     Array<{ x: number; z: number; y0: number; y1: number; along: "x" | "z"; width: number }>
   >;
+  /**
+   * The same boxes flat, six per box, for the models given (the match server's bake): the
+   * readers with a flat path (loot-spots.ts) read these and make no row arrays.
+   */
+  packed?: Record<string, Float64Array>;
 };
 
 const CELL = 4;
@@ -197,11 +202,56 @@ export class StaticWorld {
   private cellCacheBudget = StaticWorld.HOT_BYTES;
   private static readonly NONE = new Float32Array(0);
 
+  /** Static tables for the deployment bake. Runtime query scratch is allocated per isolate. */
+  bakedTables() {
+    const tables: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(this))
+      if (
+        ![
+          "hf",
+          "vegetation",
+          "roadTop",
+          "hot",
+          "scratch",
+          "doors",
+          "panes",
+          "cellCacheBudget",
+        ].includes(key)
+      )
+        tables[key] = value;
+    return tables;
+  }
+
+  static fromBaked(hf: Heightfield, vegetation: VegetationWorld, tables: Record<string, unknown>) {
+    const world: StaticWorld = Object.assign(Object.create(StaticWorld.prototype), tables, {
+      hf,
+      vegetation,
+      roadTop: null,
+      hot: {
+        slot: new Int32Array(64).fill(-1),
+        boxes: [],
+        young: new Map(),
+        old: new Map(),
+        bytes: 0,
+      },
+    });
+    Object.assign(world, {
+      scratch: {
+        seen: new Uint16Array(world.boxCount),
+        stamp: 0,
+        slants: new Uint16Array(world.slantCount),
+      },
+    });
+    world.setCellCacheBudget(512 * 1024);
+    return world;
+  }
+
   /** Bound decoded collision memory in a server isolate shared by multiple rooms. */
-  setCellCacheBudget(bytes: number) {
+  setCellCacheBudget(bytes: number, slots = 64) {
     if (!Number.isFinite(bytes) || bytes < 1024) throw new Error("Invalid collision cache budget");
+    if (!Number.isInteger(Math.log2(slots))) throw new Error("Cache slots must be a power of two");
     this.cellCacheBudget = Math.floor(bytes);
-    this.hot.slot = new Int32Array(64).fill(-1);
+    this.hot.slot = new Int32Array(slots).fill(-1);
     this.hot.boxes.length = 0;
     this.hot.young.clear();
     this.hot.old.clear();
