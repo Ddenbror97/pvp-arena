@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 // @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
 // or the app will break with duplicate plugins:
 //   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
@@ -68,6 +69,10 @@ export default defineConfig({
         // server removes a leftover list.
         name: "br-asset-hashes",
         config(_config, { command }) {
+          if (command === "build")
+            execFileSync(process.execPath, ["scripts/br/bake-server-world.mjs"], {
+              stdio: "inherit",
+            });
           emitBrAssetHashes(command === "build");
           // And the other modes' files (src/lib/fps/asset-cache.ts), the same way.
           emitFpsAssetHashes(command === "build");

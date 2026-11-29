@@ -57,6 +57,7 @@ export function* buildIslandSteps(
   cover: LandCoverMap,
   meta: WorldMeta,
   collision: CollisionData,
+  bakedTables?: Record<string, unknown>,
 ): Generator<void, Island, void> {
   const placed = groundRocks(
     yield* islandLayoutSteps(
@@ -86,20 +87,22 @@ export function* buildIslandSteps(
   yield;
   // What is drawn solid but had no box (collision-fill.ts): shots and sight stop at it, and
   // bodies at the trunks and logs.
-  const fill = collisionFill(collision);
-  const solid = new StaticWorld(
-    hf,
-    layout,
-    collision,
-    vegetation,
-    [
-      ...bridgeBoxes(meta, hf),
-      ...wallBoxes(islandWalls(meta)),
-      ...zipStationBoxes((x, z) => hf.heightAt(x, z)),
-    ],
-    fill.shot,
-    fill.body,
-  );
+  const fill = bakedTables ? null : collisionFill(collision);
+  const solid = bakedTables
+    ? StaticWorld.fromBaked(hf, vegetation, bakedTables)
+    : new StaticWorld(
+        hf,
+        layout,
+        collision,
+        vegetation,
+        [
+          ...bridgeBoxes(meta, hf),
+          ...wallBoxes(islandWalls(meta)),
+          ...zipStationBoxes((x, z) => hf.heightAt(x, z)),
+        ],
+        fill!.shot,
+        fill!.body,
+      );
   solid.decks = bridgeDecks(meta, hf);
   // Players, vehicles and drops stand on the asphalt, not under it: the roads' carriageway,
   // the runways and the roadside lots, at the heights the renderer lays them (paved.ts).

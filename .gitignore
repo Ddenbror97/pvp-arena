@@ -68,3 +68,6 @@ art/br/build/
 # Download them again from mixamo.com (see art/mixamo/README.md) to re-run the bake.
 art/mixamo/*.fbx
 public/build.json
+
+# Deployment-generated server collision tables
+public/fps/br/server/

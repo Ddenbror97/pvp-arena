@@ -52,7 +52,7 @@ import "./duel.css";
 import "./br.css";
 
 /** How long the first frame may take after the island is ready, per window (s × 1000). */
-const STARTUP_WINDOW_MS = 30_000;
+const STARTUP_WINDOW_MS = 120_000;
 /**
  * Windows without a first frame before the page stops waiting: 4 × 30 s. A room's cold start
  * (the island built on the server, workers/fps/br.ts) takes seconds to tens of seconds.
