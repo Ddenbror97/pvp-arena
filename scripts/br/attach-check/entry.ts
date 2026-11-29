@@ -14,7 +14,6 @@ import { createWeaponKit } from "@/lib/fps/weapon";
 import { ITEMS, type OpticDef } from "@/lib/fps/br/items";
 import { normPart } from "@/lib/fps/br/attachment-fit";
 import { createLaserBeams } from "@/lib/fps/br/laser-beam";
-import { painkillerProp } from "@/lib/fps/br/painkiller-anim";
 
 /** Viewmodel + attachment check: renders one gun/attachment combination per call. */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -63,17 +62,6 @@ w.show = (gun: Gun, aiming: boolean, side = false) => {
     const c = w.closeup as [number, number, number] | undefined;
     if (c) vm.group.position.set(c[0], c[1], c[2]);
   }
-  renderer.render(scene, camera);
-  vm.render(camera, false);
-  return true;
-};
-
-/** Taking Painkillers at share `u` of the use (painkiller-anim.ts), in first person. */
-w.pills = (u: number) => {
-  vm.setGun(null);
-  for (let i = 0; i < 6; i++) vm.painkillers(16, u, 5000);
-  camera.position.set(0, 1.6, 0);
-  camera.rotation.set(0, 0, 0);
   renderer.render(scene, camera);
   vm.render(camera, false);
   return true;
@@ -195,35 +183,6 @@ w.third = (
   else cam.lookAt(0.05, 1.27, view === "close" ? -0.3 : -0.35);
   renderer.render(third, cam);
   return true;
-};
-
-/** Another player taking Painkillers at share `u` (painkiller-anim.ts), seen from `view`. */
-let tpPills: THREE.Object3D | null = null;
-w.thirdPillsReady = loader
-  .loadAsync(location.origin + "/fps/br/models/painkillers.glb")
-  .then((g) => {
-    tpPills = g.scene;
-    for (const c of chars) {
-      const made = painkillerProp(g.scene)!;
-      made.body.position.set(0, -0.045, 0);
-      c.setProp(made);
-    }
-    return true;
-  });
-w.thirdPills = (seat: 0 | 1, u: number, view: "front" | "left" | "close" = "front") => {
-  const c = chars[seat]!;
-  for (const o of chars) o.root.visible = o === c;
-  c.root.position.set(0, 0, 0);
-  c.root.rotation.set(0, 0, 0);
-  for (let i = 0; i < 30; i++)
-    c.update(16, 10_000 + i * 16, 0, true, false, { primary: "ak47", pills: u });
-  const cam = new THREE.PerspectiveCamera(30, 960 / 540, 0.05, 50);
-  if (view === "front") cam.position.set(0.5, 1.55, -2.0);
-  else if (view === "left") cam.position.set(-1.3, 1.5, -0.9);
-  else cam.position.set(0.9, 1.45, -0.9);
-  cam.lookAt(0.05, 1.3, -0.15);
-  renderer.render(third, cam);
-  return !!tpPills;
 };
 
 /** The e2e fps-world-rifle check: largest hand-to-grip gap over pitch, crouch and reload. */

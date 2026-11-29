@@ -20,7 +20,7 @@ import {
   type BrMatchState,
 } from "@/lib/fps/br/match";
 import { keepsOnHit, regenActive, regenLeftMs, startRegen, stepRegen } from "@/lib/fps/br/regen";
-import { PAINKILLER_CUES, painkillerHold, painkillerView } from "@/lib/fps/br/painkiller-anim";
+import { PAINKILLER_CUES } from "@/lib/fps/br/painkiller-anim";
 import { painkillerSamples } from "@/lib/fps/br/painkiller-audio";
 import type { CollisionData, StaticWorld } from "@/lib/fps/br/static-world";
 import type { WorldMeta } from "@/lib/fps/br/world";
@@ -157,27 +157,7 @@ describe("Painkillers in the inventory rules", () => {
   });
 });
 
-describe("the use's timeline (painkiller-anim.ts)", () => {
-  it("draws, opens, lifts to the mouth, tips, lowers, closes and puts away, in order", () => {
-    const at = (u: number) => painkillerView(u, 5000, 0.8);
-    expect(at(0.05).view.kind).toBe("equip");
-    expect(at(0.2).view.kind).toBe("hold");
-    expect(at(0.5).mouth).toBe(1);
-    expect(at(0.5).tip).toBeGreaterThan(0.9);
-    expect(at(0.66).mouth).toBeLessThan(1);
-    expect(at(0.8).view.kind).toBe("hold");
-    expect(at(0.95).view.kind).toBe("equip");
-    // The cap's pull never reaches the throw's wind-up.
-    for (let u = 0; u < 1; u += 0.01) {
-      const v = at(u).view;
-      if (v.kind === "hold") expect(v.t).toBeLessThan(0.8);
-    }
-    // Others' bottle: at the mouth mid-use, the cap off then, home before and after.
-    expect(painkillerHold(0.5).hand[1]).toBeGreaterThan(1.4);
-    expect(painkillerHold(0.5).capOff).toBe(true);
-    expect(painkillerHold(0.05).capOff).toBe(false);
-    expect(painkillerHold(0.95).capOff).toBe(false);
-  });
+describe("the use's sounds (painkiller-anim.ts)", () => {
   it("has its sounds in order, inside the use", () => {
     const times = PAINKILLER_CUES.map(([t]) => t);
     expect([...times].sort((a, b) => a - b)).toEqual(times);

@@ -123,7 +123,7 @@ export type HealDef = Base & {
   regen?: { perTick: number; ticks: number; everyMs: number };
   /** Kept while hurt (Painkillers): damage does not stop the use, only the player can. */
   keepOnHit?: boolean;
-  /** Its model (painkillers.glb): the floor pickup, the hands, the icon. */
+  /** Its model (painkillers.glb): the floor pickup and the icon. */
   mesh?: string;
 };
 export type BackpackDef = Base & { category: "backpack"; level: 1 | 2 | 3; slots: number };
@@ -737,8 +737,8 @@ export const ITEMS = {
   },
   // (Appended.) Owner, 2026-11-29: Painkillers, "inspired by PUBG's health-over-time
   // consumables … 5 seconds to take, 2 HP a second for 30 seconds, up to 60"; rare ("rare but
-  // not super rare"). Taken walking (no sprint, jump, shot, reload or aim while the bottle is
-  // out); a hit does not stop it. "Pill Bottle_Morphine medicine bottle_3_MB" by Mehdi
+  // not super rare"). Taken walking, with no sprint, jump, shot, reload or aim meanwhile; a
+  // hit does not stop it; no animation (the gun stays in the hands, as with a bandage). "Pill Bottle_Morphine medicine bottle_3_MB" by Mehdi
   // Shahsavan, CC BY 4.0, with our own label (art/blender/br/build_painkillers.mjs).
   painkillers: {
     name: "Painkillers",

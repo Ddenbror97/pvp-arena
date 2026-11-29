@@ -10,9 +10,10 @@
  * medical, a green first-aid cross, an invented code), the capsules plain. Two top nodes, in
  * metres:
  *   "Painkillers"     the bottle upright, its base centred on the origin, 9.5 cm tall with the
- *                     cap; "Bottle" and "Cap" apart (the cap's origin at its own base centre, so
- *                     it lifts and turns off the neck in the hands: painkiller-viewmodel.ts);
+ *                     cap ("Bottle" and "Cap" apart);
  *   "Painkiller Pill" one capsule, centred, along X.
+ * Used for the floor pickup (build_ground_loot.mjs) and the inventory icon; nothing in the
+ * game loads it directly (no hands animation: owner, 2026-11-29).
  * The 6.2k-triangle bottle is simplified to about 1.5k, the 2K texture goes to 512 px WebP.
  */
 import { NodeIO, getBounds } from "@gltf-transform/core";

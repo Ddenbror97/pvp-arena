@@ -2917,7 +2917,7 @@ function playerRow(s: BrSeat) {
     gun?.muzzle ? itemCode(gun.muzzle) : -1,
     // Worn gear shown on the character: helmet + 4 × vest + 16 × backpack level (0 = none),
     // 64 × the laser on the gun in hand (laserRow, 0–128), and 16384 while taking Painkillers
-    // (others see the bottle and hear it: the client plays the use from when the bit appears).
+    // (nearby players hear it: the client plays its sounds from when the bit appears).
     wornLevel(s.kit.armour.helmet?.item) +
       4 * wornLevel(s.kit.armour.vest?.item) +
       16 * wornLevel(s.kit.backpack) +

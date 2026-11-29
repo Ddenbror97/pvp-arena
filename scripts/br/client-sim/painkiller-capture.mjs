@@ -1,8 +1,7 @@
 /**
  * Painkillers in the battle royale (headless, real client and HUD against the in-page match):
- * land with an AK-47 and Painkillers at 40 health; take them (8) and catch the first-person use
- * at its steps, the HUD's progress and the dose working by the health bar; then the other
- * player taking them in front of you (third person). Screenshots and checks.
+ * land with an AK-47 and Painkillers at 40 health; take them (8): the HUD's progress, no health
+ * before the use completes, then the dose working by the health bar. Screenshots and checks.
  *
  *   node scripts/br/client-sim/painkiller-capture.mjs [outDir] [--chromium=/path] [--size=1280x720]
  */
@@ -144,16 +143,8 @@ const untilClock = async (ms) => {
 await page.keyboard.press("Digit8");
 await until((s) => s.myHeal === "painkillers", "the use", 30000).catch(() => null);
 const c0 = await clock();
-for (const [ms, name] of [
-  [450, "p1-draw"],
-  [1300, "p2-cap-off"],
-  [2000, "p3-mouth"],
-  [2600, "p4-swallow"],
-  [3900, "p5-cap-on"],
-]) {
-  await untilClock(c0 + ms);
-  await shot(name);
-}
+await untilClock(c0 + 2500);
+await shot("p1-taking");
 const during = await page.evaluate(() => {
   const h = window.ui.hud();
   return { heal: h?.heal?.item ?? null, hp: h?.kit?.hp };
@@ -171,23 +162,10 @@ check(
   !!after.regen && after.regen.left > 20,
   after,
 );
-await shot("p6-dose");
+await shot("p2-dose");
 const drawnRegen = await page.evaluate(() => !!document.querySelector(".br-regen"));
 check("the dose indicator is drawn", drawnRegen);
 check("health rising 2 a second (server)", after.hp > 40 && after.hp <= 48, after.hp);
-// The other player takes theirs: their bottle in the hands, in front of you.
-await page.evaluate(() => window.sim.face?.(0.45, -0.02));
-await page.evaluate(() => window.sim.otherAct?.({ act: "heal", item: "painkillers" }));
-const o0 = await clock();
-for (const [ms, name] of [
-  [900, "p7-other-draw"],
-  [2000, "p8-other-mouth"],
-  [2700, "p9-other-swallow"],
-  [4000, "p10-other-cap-on"],
-]) {
-  await untilClock(o0 + ms + 300);
-  await shot(name);
-}
 check("no page errors", errors.filter((e) => !/tactical-map/.test(e)).length === 0, errors);
 fs.writeFileSync(
   path.join(outDir, "report.json"),

@@ -48,7 +48,6 @@ import {
 } from "./attachment-fit";
 import type { Gun } from "./inventory";
 import { ITEMS, type ItemId, type OpticDef, type WeaponDef } from "./items";
-import { painkillerProp, painkillerView } from "./painkiller-anim";
 import { reloadClip } from "./reload-progress";
 
 /**
@@ -151,31 +150,7 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         if (!isKarambitInspect(clip)) knifeCue?.(cue);
       };
   });
-  // The Painkillers' bottle and cap for the hands (painkillers.glb): cloned once, shared.
-  let pills: { body: THREE.Object3D; cap: THREE.Object3D } | null = null;
-  let pillsOn = false;
-  const pillsReady = loader
-    .loadAsync(url("/fps/br/models/painkillers.glb"))
-    .then((g) => {
-      const made = painkillerProp(g.scene);
-      if (made) pills = made;
-    })
-    .catch(() => {});
-  /** Where the hands hold the bottle (view space, m), and where it is taken to at the mouth. */
-  const PILLS_PIVOT = new THREE.Vector3(0.04, -0.2, -0.45),
-    PILLS_MOUTH = new THREE.Vector3(-0.05, -0.16, -0.27);
-  const pillsTurn = new THREE.Quaternion(),
-    pillsEuler = new THREE.Euler(),
-    pillsAt = new THREE.Vector3(),
-    pillsTmp = new THREE.Vector3();
-  function endPills() {
-    pillsOn = false;
-    nadeHands.setProp(null);
-    nadeHands.root.position.set(0, 0, 0);
-    nadeHands.root.rotation.set(0, 0, 0);
-  }
   const ready = Promise.all([
-    pillsReady,
     ...Object.values(views).map((v) => v.ready),
     attachmentsReady,
     nadeHands.ready,
@@ -513,36 +488,8 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
     },
     /** The grenade hands this frame (hidden unless a grenade is drawn). */
     grenade(dt: number, view: GrenadeView) {
-      if (pillsOn) endPills();
       nadeHands.update(dt / 1000, view);
       handsUp = view.kind !== "hidden";
-    },
-    /**
-     * Taking Painkillers (painkiller-anim.ts): share `u` (0–1) of a use lasting `ms`, on the
-     * grenade arms with the bottle in the smoke grenade's grip; the gun is down meanwhile.
-     * Lifted towards the mouth and tipped there by moving the arms' root. Returns false until
-     * the bottle and the arms are loaded (the caller keeps the gun lowered either way).
-     */
-    painkillers(dt: number, u: number, ms: number) {
-      if (!pills || !nadeHands.loaded) return false;
-      if (!pillsOn) {
-        if (!nadeHands.setProp(pills)) return false;
-        pillsOn = true;
-      }
-      const p = painkillerView(u, ms, nadeHands.pinSeconds);
-      nadeHands.update(dt / 1000, p.view);
-      handsUp = true;
-      // Up and in to the mouth (below the eye, close to the camera), the bottle's top tipped
-      // back to the face, turned about the bottle itself (PILLS_PIVOT: where the hands hold it
-      // in view space) so the arms follow it rather than swing about the camera; down out of
-      // view at the start and the end.
-      const r = nadeHands.root;
-      pillsTurn.setFromEuler(pillsEuler.set(-1.05 * p.tip, -0.18 * p.mouth, -0.2 * p.tip));
-      pillsAt.copy(PILLS_PIVOT).lerp(PILLS_MOUTH, p.mouth);
-      pillsAt.y -= 0.2 * p.lowered;
-      r.quaternion.copy(pillsTurn);
-      r.position.copy(pillsAt).sub(pillsTmp.copy(PILLS_PIVOT).applyQuaternion(pillsTurn));
-      return true;
     },
     /** Draw the gun over the scene; true when it was drawn (its pass clears the depth). */
     /**
