@@ -23,7 +23,9 @@ const MAX_NADES = 24,
   MAX_CLOUDS = 12,
   SMOKE_SPRITES = 2 * GRENADES.smoke.maxPuffs * MAX_CLOUDS + MAX_CLOUDS,
   FLAMES = 14,
-  MAX_FIRES = 10;
+  MAX_FIRES = 10,
+  /** Within this far of a puff's edge the eye counts as near the cloud (smokeNear). */
+  SMOKE_NEAR_M = 6;
 
 export function createNadeRenderer(
   scene: THREE.Scene,
@@ -97,6 +99,8 @@ export function createNadeRenderer(
   );
   root.add(flashBall);
   let flashAt = -1e9;
+  /** The eye within SMOKE_NEAR_M of a smoke cloud this frame (the steadying pass stands down). */
+  let smokeNear = false;
 
   const flying = new Map<
     number,
@@ -188,8 +192,16 @@ export function createNadeRenderer(
       soft.begin();
       smokeUniforms.uTime.value = now / 1000;
       const eye = smokeUniforms.uCamera.value;
-      if (camera) eye.setFromMatrixPosition(camera.matrixWorld);
+      // The camera as placed for this frame: its matrix is otherwise last frame's (it is made
+      // at render), and the veil set 0.2 m before the old eye fell behind the near plane, or a
+      // step ahead of it, as you walked through the cloud: the smoke blinked away and back
+      // (owner, 2026-11-29: "standing in the smoke renders incorrectly").
+      if (camera) {
+        camera.updateMatrixWorld();
+        eye.setFromMatrixPosition(camera.matrixWorld);
+      }
       let veilAlpha = 0;
+      smokeNear = false;
       let clouds = 0;
       for (const [id, a] of areas) {
         if (server > a.until) {
@@ -237,7 +249,13 @@ export function createNadeRenderer(
             const dx = eye.x - x,
               dy = eye.y - y,
               dz = eye.z - z;
-            if (camera && dx * dx + dy * dy + dz * dz < r * r) veilAlpha += 0.5 * phase.density;
+            const d2 = dx * dx + dy * dy + dz * dz;
+            // The veil thickens over the outer third of each puff instead of all at once at its
+            // edge (a step of half the cloud's density as you crossed it, and a flicker where a
+            // swelling puff's edge passed back and forth over the eye).
+            if (camera && d2 < r * r)
+              veilAlpha += 0.5 * phase.density * Math.min(1, (1 - Math.sqrt(d2) / r) / 0.35);
+            if (d2 < (r + SMOKE_NEAR_M) ** 2) smokeNear = true;
           }
           if (phase.fade < 0.5)
             soft.push(p[0]!, ground + 0.15, p[2]!, 0.6, 0.5, id, 0, 0.86, 0.86, 0.88);
@@ -260,14 +278,25 @@ export function createNadeRenderer(
       veilMaterial.opacity = Math.min(1, veilAlpha);
       veil.visible = !!camera && veilMaterial.opacity > 0.01;
       if (veil.visible && camera) {
+        // Twice the near plane out, sized to the view (with a margin) whatever the field of
+        // view and the window's shape: a scope's or a wide screen's view never shows its edge.
+        const pc = camera as THREE.PerspectiveCamera;
+        const dist = Math.max(0.2, (pc.near ?? 0.1) * 2);
+        const h = 2 * dist * Math.tan(((pc.fov ?? 90) * Math.PI) / 360) * 1.3;
         camera.getWorldDirection(forward);
-        veil.position.copy(eye).addScaledVector(forward, 0.2);
+        veil.position.copy(eye).addScaledVector(forward, dist);
         camera.getWorldQuaternion(veil.quaternion);
-        veil.scale.setScalar(2);
+        veil.scale.set(h * Math.max(1, pc.aspect ?? 1), h, 1);
         veil.updateMatrix();
         veil.updateMatrixWorld();
       }
     },
+    /**
+     * The eye is in or beside a smoke cloud: the steadying pass (scene-target.ts) must not blend
+     * it. The cloud draws no depth, so the pass took its pixels for the far ground behind and
+     * carried the old frame's smoke on screen as you moved through it.
+     */
+    smokeNear: () => smokeNear,
     dispose() {
       for (const o of [balls, flames]) o.dispose();
       soft.dispose();

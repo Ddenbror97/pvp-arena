@@ -827,7 +827,8 @@ export function createBrArena(
   let steadyNow = 0;
   const steadyArgs = (aloft: boolean, dtMs: number): SteadyArgs | null => {
     if (!steadyOn) return null;
-    const to = STEADY.strength;
+    // Not in or beside a smoke cloud (nade-renderer.ts smokeNear): eased out before you reach it.
+    const to = nadeFx.smokeNear() ? 0 : STEADY.strength;
     steadyNow += (to - steadyNow) * Math.min(1, dtMs / 250);
     if (Math.abs(to - steadyNow) < 0.01) steadyNow = to;
     if (steadyNow <= 0) return null;
