@@ -40,6 +40,8 @@ export function createPainkillerView(
   camera: THREE.PerspectiveCamera,
   loader: GLTFLoader,
   url: (path: string) => string,
+  /** `web: false` leaves the right glove's web to be made by hand (`web()`: the lab, after its bake). */
+  options: { web?: boolean } = {},
 ) {
   const root = new THREE.Group();
   root.name = "painkillers-first-person";
@@ -95,7 +97,7 @@ export function createPainkillerView(
   ])
     .then(() => {
       loaded = !stopped;
-      if (loaded) webs();
+      if (loaded && options.web !== false) webs();
     })
     .catch((e) => console.warn("Painkillers first person unavailable.", e));
 
@@ -107,18 +109,45 @@ export function createPainkillerView(
     gun = 0,
     dress: PainkillerDress = "police";
 
-  /** The right glove's web at the thumb, from its grip on the bottle (the same on every frame). */
+  /**
+   * The right glove's web at the thumb (painkiller-hands.ts addWeb), from its grip on the bottle
+   * (the same on every frame), kept out of the bottle's own glass.
+   */
+  const BOTTLE_RADIUS = 0.0247,
+    BOTTLE_BODY = 0.068;
+  const bottleInverse = new THREE.Matrix4(),
+    bottleMatrix = new THREE.Matrix4(),
+    ONE = new THREE.Vector3(1, 1, 1);
   function webs() {
-    if (!clip) return;
+    if (!clip) return 0;
     sampleClip(clip, 1, frame);
+    const b = OFF.bottle;
+    bottleMatrix.compose(
+      e.set(frame[b]!, frame[b + 1]!, frame[b + 2]!).clone(),
+      q.set(frame[b + 3]!, frame[b + 4]!, frame[b + 5]!, frame[b + 6]!).clone(),
+      ONE,
+    );
+    bottleInverse.copy(bottleMatrix).invert();
+    const outOfGlass = (p: THREE.Vector3) => {
+      p.applyMatrix4(bottleInverse);
+      const r = Math.hypot(p.x, p.z),
+        wall = BOTTLE_RADIUS + 0.0003;
+      if (p.y > -0.002 && p.y < BOTTLE_BODY && r < wall && r > 1e-6) {
+        p.x *= wall / r;
+        p.z *= wall / r;
+      }
+      p.applyMatrix4(bottleMatrix);
+    };
+    let drawn = 0;
     for (const rig of [rigs.police, rigs.jacket]) {
       if (!rig.loaded) continue;
       const o = OFF.R;
       q.set(frame[o + 3]!, frame[o + 4]!, frame[o + 5]!, frame[o + 6]!);
       e.set(frame[o + 7]!, frame[o + 8]!, frame[o + 9]!);
       rig.setHand("R", frame[o]!, frame[o + 1]!, frame[o + 2]!, q, e, frame, o + 10);
-      rig.addWeb("R");
+      drawn += rig.addWeb("R", outOfGlass);
     }
+    return drawn;
   }
   function pose(dressNow: PainkillerDress) {
     if (!clip || !bottle) return;
@@ -220,7 +249,11 @@ export function createPainkillerView(
     },
     setClip(next: PainkillerClip) {
       clip = next;
-      webs();
+      if (options.web !== false) webs();
+    },
+    /** Make the right glove's web now (once): how many of its vertices were drawn out. */
+    web() {
+      return webs();
     },
     dispose() {
       stopped = true;

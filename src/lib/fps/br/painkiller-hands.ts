@@ -284,103 +284,171 @@ export function createPainkillerHands(
     },
     /**
      * The glove's web between the thumb and the palm (owner, 2026-11-29: "re-design the glove so
-     * this angle is connected"). The authored glove is two lobes there, the thumb's root and the
-     * heel of the palm, with a cleft between them; with the thumb brought round a bottle the
-     * cleft opens and what is held shows through it, so the thumb reads as stuck on. This closes
-     * it as a glove's own gusset does: a skin stretched over the thumb's root, the start of its
-     * next joint and the palm beside it (their convex hull, taking each point's own place in the
-     * glove's texture), made once from the hand as it is posed now and fixed to the hand. For a
-     * grip that does not change (the right hand on the bottle).
+     * this angle is connected"; then, of a patch laid over it: "glued on the glove and not part
+     * of the glove"). The authored glove is two lobes there, the thumb's root and the heel of
+     * the palm, with a cleft between them; with the thumb brought round a bottle the cleft opens
+     * and what is held shows through it.
+     *
+     * So the glove itself is re-shaped there, for the hand as it is posed now: its own vertices
+     * in the cleft are drawn out to the skin a glove would stretch across it (the convex hull of
+     * the thumb's root and the palm beside it), each along the line from the middle of that
+     * region, which unfolds the cleft without one side crossing the other. Nothing is added: it
+     * is the same mesh, texture and seams, and the change is written back through each vertex's
+     * own skinning, so it holds as the hand moves. For a grip whose fingers do not change (the
+     * right hand on the bottle). `keepOut` moves a point (the glove's own space, metres) out
+     * of what the hand holds. Returns how many vertices were drawn out.
      */
-    addWeb(side: Side, reach = 0.03) {
+    addWeb(side: Side, keepOut?: (point: THREE.Vector3) => void, reach = 0.03) {
       const hand = hands[side],
         mesh = hand.gloves;
-      if (!mesh) return;
+      if (!mesh || mesh.userData["webbed"]) return 0;
+      mesh.userData["webbed"] = true;
       root.updateWorldMatrix(true, true);
+      mesh.updateMatrixWorld(true);
       mesh.skeleton.update();
-      const position = mesh.geometry.getAttribute("position"),
-        uv = mesh.geometry.getAttribute("uv"),
-        si = mesh.geometry.getAttribute("skinIndex"),
-        sw = mesh.geometry.getAttribute("skinWeight");
+      const geometry = mesh.geometry,
+        position = geometry.getAttribute("position"),
+        normal = geometry.getAttribute("normal"),
+        si = geometry.getAttribute("skinIndex"),
+        sw = geometry.getAttribute("skinWeight");
       const boneOf = mesh.skeleton.bones.map((b) => hand.bones.indexOf(b));
-      const toHand = hand.wrist.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
-      const base = hand.wrist.worldToLocal(hand.bones[12]!.getWorldPosition(new THREE.Vector3())),
-        next = hand.wrist.worldToLocal(hand.bones[13]!.getWorldPosition(new THREE.Vector3()));
-      const points: THREE.Vector3[] = [],
-        uvs: number[] = [],
-        palm: boolean[] = [];
-      const p = new THREE.Vector3();
-      const r = reach / S;
-      for (let i = 0; i < position.count; i++) {
+      const matrices = mesh.skeleton.boneMatrices!;
+      // Each vertex's own skinning as one matrix (posed = M · bind), and the posed glove.
+      const count = position.count;
+      const skin: THREE.Matrix4[] = [],
+        posed: THREE.Vector3[] = [];
+      const bone = new THREE.Matrix4(),
+        sum = new Float32Array(16);
+      for (let i = 0; i < count; i++) {
+        sum.fill(0);
+        for (let k = 0; k < 4; k++) {
+          const w = sw.getComponent(i, k);
+          if (!w) continue;
+          const o = si.getComponent(i, k) * 16;
+          for (let j = 0; j < 16; j++) sum[j] = sum[j]! + matrices[o + j]! * w;
+        }
+        const m = bone
+          .fromArray(sum)
+          .clone()
+          .premultiply(mesh.bindMatrixInverse)
+          .multiply(mesh.bindMatrix);
+        skin.push(m);
+        posed.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(m));
+      }
+      // The region: the thumb's root, the start of its next joint, the hand's skin beside them.
+      const local = (o: THREE.Object3D) =>
+        mesh.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+      const base = local(hand.bones[12]!),
+        next = local(hand.bones[13]!);
+      const chosen: number[] = [];
+      for (let i = 0; i < count; i++) {
         let heavy = 0;
         for (let k = 1; k < 4; k++)
           if (sw.getComponent(i, k) > sw.getComponent(i, heavy)) heavy = k;
         const joint = boneOf[si.getComponent(i, heavy)]!;
-        // The thumb's root, the first third of its next joint, and the hand's own skin near them.
         if (joint >= 0 && joint !== 12 && joint !== 13) continue;
-        mesh.applyBoneTransform(i, p.fromBufferAttribute(position, i)).applyMatrix4(toHand);
-        if (joint === 13 && p.distanceTo(next) > r * 0.55) continue;
-        if (joint < 0 && p.distanceTo(base) > r && p.distanceTo(next) > r * 0.8) continue;
-        points.push(p.clone());
-        uvs.push(uv.getX(i), uv.getY(i));
-        palm.push(joint < 0);
+        const p = posed[i]!;
+        if (joint === 13 && p.distanceTo(next) > reach * 0.55) continue;
+        if (joint < 0 && p.distanceTo(base) > reach && p.distanceTo(next) > reach * 0.8) continue;
+        chosen.push(i);
       }
-      if (points.length < 8) return;
-      // Drawn a hair inside the hull (3% towards its middle, under a millimetre): where the
-      // web lies on the glove's own surface the glove is the one seen, with no flicker between.
-      const middle = new THREE.Vector3();
-      for (const v of points) middle.add(v);
-      middle.multiplyScalar(1 / points.length);
-      for (const v of points) v.lerp(middle, 0.03);
-      // Its place in the glove's texture: the palm panel beside the thumb carried on across it
-      // (the palm's own position-to-texture mapping there, fitted and continued), so its ribs
-      // and stitching run over the web instead of two far-apart pieces of the texture being
-      // smeared into each other.
-      const fit = panelMapping(points, uvs, palm);
-      const hull = new ConvexGeometry(points);
-      // Welded, so it shades as one smooth skin.
+      if (chosen.length < 8) return 0;
+      const hull = new ConvexGeometry(chosen.map((i) => posed[i]!));
       const hp = hull.getAttribute("position");
-      const key = (v: THREE.Vector3) => `${v.x.toFixed(5)},${v.y.toFixed(5)},${v.z.toFixed(5)}`;
-      const source = new Map<string, number>();
-      points.forEach((v, i) => source.set(key(v), i));
-      const index: number[] = [],
-        pos: number[] = [],
-        tex: number[] = [];
-      const seen = new Map<string, number>();
-      for (let i = 0; i < hp.count; i++) {
-        p.fromBufferAttribute(hp, i);
-        const k = key(p);
-        let id = seen.get(k);
-        if (id === undefined) {
-          id = pos.length / 3;
-          seen.set(k, id);
-          pos.push(p.x, p.y, p.z);
-          const from = source.get(k) ?? 0;
-          if (fit) tex.push(fit(p, 0), fit(p, 1));
-          else tex.push(uvs[from * 2]!, uvs[from * 2 + 1]!);
-        }
-        index.push(id);
+      const middle = new THREE.Vector3();
+      for (const i of chosen) middle.add(posed[i]!);
+      middle.multiplyScalar(1 / chosen.length);
+      // The hull's faces as planes (outward normal, a point on each).
+      const faces: { n: THREE.Vector3; d: number }[] = [];
+      const a = new THREE.Vector3(),
+        b = new THREE.Vector3(),
+        c = new THREE.Vector3();
+      for (let f = 0; f < hp.count; f += 3) {
+        a.fromBufferAttribute(hp, f);
+        b.fromBufferAttribute(hp, f + 1);
+        c.fromBufferAttribute(hp, f + 2);
+        const n = b.clone().sub(a).cross(c.clone().sub(a));
+        if (n.lengthSq() < 1e-16) continue;
+        n.normalize();
+        if (n.dot(a.clone().sub(middle)) < 0) n.negate();
+        faces.push({ n, d: n.dot(a.clone().sub(middle)) });
       }
       hull.dispose();
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(tex, 2));
-      geometry.setIndex(index);
-      geometry.computeVertexNormals();
-      owned.geometry.push(geometry);
-      // In the glove's own cloth: each corner keeps its place in the glove's texture, so the
-      // weave and stitching carry across it (owner, 2026-11-29: "the texture should be there").
-      geometry.setAttribute(
-        "digit",
-        new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3), 1),
-      );
-      const material = Array.isArray(mesh.material) ? mesh.material[0]! : mesh.material;
-      const web = new THREE.Mesh(geometry, material);
-      web.name = `painkiller-web-${side}`;
-      web.layers.set(1);
-      web.frustumCulled = false;
-      hand.wrist.getObjectByName(web.name)?.removeFromParent();
-      hand.wrist.add(web);
+      const dir = new THREE.Vector3(),
+        moved: number[] = [];
+      for (const i of chosen) {
+        dir.copy(posed[i]!).sub(middle);
+        // How far along this line the hull is (1 = the vertex is on it already).
+        let t = Infinity;
+        for (const face of faces) {
+          const along = face.n.dot(dir);
+          if (along > 1e-9) t = Math.min(t, face.d / along);
+        }
+        if (!(t > 1.001) || t > 6) continue;
+        posed[i]!.copy(middle).addScaledVector(dir, t);
+        // (Onto what the hand holds, never into it: the web lies on the glass.)
+        keepOut?.(posed[i]!);
+        moved.push(i);
+      }
+      if (!moved.length) return 0;
+      // Back through each vertex's skinning into the mesh as it is stored.
+      const inverse = new THREE.Matrix4();
+      for (const i of moved) {
+        a.copy(posed[i]!).applyMatrix4(inverse.copy(skin[i]!).invert());
+        position.setXYZ(i, a.x, a.y, a.z);
+      }
+      position.needsUpdate = true;
+      // Its shading from the new shape: smooth normals of the posed glove, taken back likewise
+      // (for every vertex of the region, so there is no edge where the old ones meet the new).
+      const sums = posed.map(() => new THREE.Vector3());
+      const index = geometry.index!;
+      for (let f = 0; f < index.count; f += 3) {
+        const i0 = index.getX(f),
+          i1 = index.getX(f + 1),
+          i2 = index.getX(f + 2);
+        a.copy(posed[i1]!).sub(posed[i0]!);
+        b.copy(posed[i2]!).sub(posed[i0]!);
+        c.crossVectors(a, b);
+        sums[i0]!.add(c);
+        sums[i1]!.add(c);
+        sums[i2]!.add(c);
+      }
+      // (Vertices doubled along the texture's seams share one normal: by place.)
+      const byPlace = new Map<string, THREE.Vector3>();
+      const key = (v: THREE.Vector3) => `${v.x.toFixed(5)},${v.y.toFixed(5)},${v.z.toFixed(5)}`;
+      for (const i of chosen) {
+        const k = key(posed[i]!);
+        const at = byPlace.get(k);
+        if (at) at.add(sums[i]!);
+        else byPlace.set(k, sums[i]!.clone());
+      }
+      const facing = new THREE.Vector3(),
+        m3 = new THREE.Matrix3();
+      // (The stored normals may point the other way round on a mirrored hand: keep their side.)
+      for (const i of chosen) {
+        c.copy(byPlace.get(key(posed[i]!))!).normalize();
+        facing.fromBufferAttribute(normal, i).transformDirection(skin[i]!);
+        if (facing.dot(sums[i]!) < 0 && !moved.includes(i)) continue;
+        if (facing.dot(c) < 0 && !moved.includes(i)) c.negate();
+        // n(bind) = Mᵀ · n(posed).
+        c.applyMatrix3(m3.setFromMatrix4(skin[i]!).transpose()).normalize();
+        normal.setXYZ(i, c.x, c.y, c.z);
+      }
+      normal.needsUpdate = true;
+      const tangent = geometry.getAttribute("tangent");
+      if (tangent) {
+        // Tangents square to the new normals (Gram-Schmidt), their handedness kept.
+        for (const i of chosen) {
+          a.fromBufferAttribute(normal, i);
+          b.set(tangent.getX(i), tangent.getY(i), tangent.getZ(i));
+          b.addScaledVector(a, -a.dot(b));
+          if (b.lengthSq() < 1e-10) continue;
+          b.normalize();
+          tangent.setXYZ(i, b.x, b.y, b.z);
+        }
+        tangent.needsUpdate = true;
+      }
+      return moved.length;
     },
     dispose() {
       stopped = true;
@@ -403,55 +471,6 @@ const THUMB_SIZE = [
   { length: 0.86, girth: 0.9 },
   { length: 0.82, girth: 0.88 },
 ] as const;
-
-/**
- * A position's place in the texture, as the marked points have it: u and v each fitted as a
- * plane over position (least squares, lightly damped). Null with too few points to fit.
- */
-function panelMapping(points: THREE.Vector3[], uvs: number[], use: boolean[]) {
-  const middle = new THREE.Vector3();
-  let n = 0;
-  points.forEach((p, i) => {
-    if (!use[i]) return;
-    middle.add(p);
-    n++;
-  });
-  if (n < 12) return null;
-  middle.multiplyScalar(1 / n);
-  // Normal equations for [x, y, z, 1] against u and v.
-  const A = Array.from({ length: 4 }, () => new Array<number>(4).fill(0));
-  const b = [new Array<number>(4).fill(0), new Array<number>(4).fill(0)];
-  points.forEach((p, i) => {
-    if (!use[i]) return;
-    const row = [p.x - middle.x, p.y - middle.y, p.z - middle.z, 1];
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) A[r]![c] = A[r]![c]! + row[r]! * row[c]!;
-      b[0]![r] = b[0]![r]! + row[r]! * uvs[i * 2]!;
-      b[1]![r] = b[1]![r]! + row[r]! * uvs[i * 2 + 1]!;
-    }
-  });
-  for (let r = 0; r < 3; r++) A[r]![r] = A[r]![r]! + 1e-7 * n;
-  const solve = (rhs: number[]) => {
-    const M = A.map((row, i) => [...row, rhs[i]!]);
-    for (let c = 0; c < 4; c++) {
-      let pivot = c;
-      for (let r = c + 1; r < 4; r++) if (Math.abs(M[r]![c]!) > Math.abs(M[pivot]![c]!)) pivot = r;
-      [M[c], M[pivot]] = [M[pivot]!, M[c]!];
-      const d = M[c]![c]! || 1e-12;
-      for (let r = 0; r < 4; r++) {
-        if (r === c) continue;
-        const k = M[r]![c]! / d;
-        for (let j = c; j <= 4; j++) M[r]![j] = M[r]![j]! - k * M[c]![j]!;
-      }
-    }
-    return M.map((row, i) => row[4]! / (row[i]! || 1e-12));
-  };
-  const k = [solve(b[0]!), solve(b[1]!)];
-  return (p: THREE.Vector3, channel: 0 | 1) => {
-    const c = k[channel]!;
-    return c[0]! * (p.x - middle.x) + c[1]! * (p.y - middle.y) + c[2]! * (p.z - middle.z) + c[3]!;
-  };
-}
 
 /** One hand of the authored glove mesh as its own skinned mesh on the same skeleton. */
 function skinnedGlove(

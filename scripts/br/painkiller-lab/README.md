@@ -57,7 +57,10 @@ closes round it with the fingertips a finger's width short of the thumb.
   three slimmed (92%, 90%, 88%), in the skinned glove itself (`painkiller-hands.ts` THUMB_SIZE).
 - The web (owner, 2026-11-29): the authored glove has a cleft between the thumb's root and the
   heel of the palm that opens when the thumb comes round a bottle, and what is held shows
-  through. A gusset is stretched over it (`addWeb`), carrying the palm panel's own texture.
+  through. The glove's own mesh is re-shaped there for the grip (`addWeb`): its vertices in the
+  cleft are drawn out to the skin a glove would stretch across it and kept out of the bottle's
+  glass, written back through each vertex's skinning. No patch is added, so the glove's own
+  texture and seams run across it. Made after the bake, from the grip the bake solved.
 - Left hand on the lid: the index fingertip behind the lid (above the hinge), the thumb at the
   tab; as the lid goes over, both contacts slide (thumb in along the underside, fingertip up onto
   the top) and the fingers are solved on every frame so the nearest skin of each fingertip just

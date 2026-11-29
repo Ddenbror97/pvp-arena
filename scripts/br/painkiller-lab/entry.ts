@@ -43,7 +43,9 @@ inspect.layers.enable(1);
 scene.add(inspect);
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
-const view = createPainkillerView(eye, loader, (p) => p);
+// (The glove's web is made after the bake, from the grip the bake solves: never before it, so
+// the grip is solved and checked on the glove as authored.)
+const view = createPainkillerView(eye, loader, (p) => p, { web: false });
 // The solved upper arms, shoulders and the head's place (inspection only).
 const body = new THREE.Group();
 scene.add(body);
@@ -161,6 +163,7 @@ w.bake = () => {
   };
   const buffer = encodeClip(header, data!);
   view.setClip(decodeClip(buffer));
+  const webbed = view.web();
   let s = "";
   const bytes = new Uint8Array(buffer);
   for (let i = 0; i < bytes.length; i += 0x8000)
@@ -168,6 +171,7 @@ w.bake = () => {
   return {
     reports,
     described,
+    webVertices: webbed,
     tolerance: TOLERANCE,
     ms: Math.round(performance.now() - started),
     bytes: bytes.length,
@@ -220,6 +224,7 @@ w.load = (b64: string) => {
   const bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   view.setClip(decodeClip(bytes.buffer));
+  view.web();
   return true;
 };
 
