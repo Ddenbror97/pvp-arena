@@ -287,7 +287,10 @@ for (const id of ONLY) {
     // Behind the boards, inside them, a panel the colour of the boards' darkest wood: where two
     // boards' edges meet a hair apart once quantized, a pixel shows that, not the grass behind.
     // One a board, so a broken fence's holes stay open.
-    const host = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+    // (Not on the far LOD: past 140 m a crack is under a tenth of a pixel, and the panel's
+    // triangles would be a third more for the fence's thousand placements in a town.)
+    const far = level === model.lods.length - 1 && level > 0;
+    const host = far ? undefined : [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
     let panels = 0;
     if (host) {
       const ht = tris.find((t) => t.p === host);
@@ -330,7 +333,17 @@ for (const id of ONLY) {
     );
     const file = `/fps/br/models/${id}.${TAG}.lod${level}.glb`;
     await io.write("public" + file, doc);
-    model.lods[level] = { ...lod, file, kB: Math.round(fs.statSync("public" + file).size / 1024) };
+    // (Triangles as written: the panels added.)
+    let triCount = 0;
+    for (const mesh of doc.getRoot().listMeshes())
+      for (const p of mesh.listPrimitives())
+        triCount += (p.getIndices()?.getCount() ?? p.getAttribute("POSITION").getCount()) / 3;
+    model.lods[level] = {
+      ...lod,
+      file,
+      tris: triCount,
+      kB: Math.round(fs.statSync("public" + file).size / 1024),
+    };
   }
 }
 if (!dry) fs.writeFileSync(manifestFile, JSON.stringify(manifest));
