@@ -77,6 +77,11 @@ export const STEP_PACE: Record<Pace, { range: number; gain: number; own: number 
   run: { range: 32, gain: 0.52, own: 0.26, ref: 3, power: 0.95, air: 45 },
   sprint: { range: 42, gain: 0.66, own: 0.3, ref: 3.5, power: 0.9, air: 50 },
 };
+/**
+ * A crawl's pulls (prone.ts; the owner's recording): below a crouched step in level and in how
+ * far they carry. Lying down is the quietest way to move, not a silent one.
+ */
+export const CRAWL_SOUND = { range: 7, gain: 0.2, own: 0.085, ref: 1.2, power: 1.25, air: 26 };
 /** The farthest any step carries (the near ring the server always sends is 45 m). */
 export const STEP_RANGE_MAX = STEP_PACE.sprint.range;
 

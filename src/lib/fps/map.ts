@@ -11,6 +11,8 @@ export const ARENA = DEFAULT_MAP.arena;
 export const PLAYER_RADIUS = 0.35;
 export const EYE_HEIGHT = 1.6;
 export const CROUCH_EYE_HEIGHT = 0.95;
+/** Lying prone (battle royale only: br/prone.ts). */
+export const PRONE_EYE_HEIGHT = 0.34;
 export type Surface = "concrete" | "metal" | "wood";
 export type Solid = {
   id: string;
@@ -37,9 +39,12 @@ export const stanceAmount = (player: { crouched?: boolean; stance?: number }) =>
     : player.crouched
       ? 1
       : 0;
-export const eyeHeight = (player: { crouched?: boolean; stance?: number }) => {
+export const eyeHeight = (player: { crouched?: boolean; stance?: number; proneT?: number }) => {
   const stance = stanceAmount(player);
-  return EYE_HEIGHT * (1 - stance) + CROUCH_EYE_HEIGHT * stance;
+  const up = EYE_HEIGHT * (1 - stance) + CROUCH_EYE_HEIGHT * stance;
+  // Going prone (br/prone.ts; never set in 1v1 or 5v5): down to the ground with the body.
+  const t = player.proneT;
+  return t ? up + (PRONE_EYE_HEIGHT - up) * Math.min(1, t) : up;
 };
 /** Dustfront spawns on the west (A) and east (B) ends, facing the courtyard. */
 export const SPAWNS = DEFAULT_MAP.spawns;
