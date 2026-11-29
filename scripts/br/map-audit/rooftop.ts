@@ -13,7 +13,7 @@ const buf = (p: string) => {
   const f = readFileSync(p);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
-const meta = JSON.parse(readFileSync("public/fps/br/world.v5.json", "utf8"));
+const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8"));
 const collision = JSON.parse(readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"));
 const hf = await decodeHeightfield(buf("public/fps/br/height.v6.hf"));
 const cover = await decodeLandCover(buf("public/fps/br/landcover.v5.lc"));

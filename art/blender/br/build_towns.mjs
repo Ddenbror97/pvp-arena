@@ -51,6 +51,23 @@
  *   BASE=doors.v28 ONLY=<ids> node scripts/br/doors/bake.mjs   (doors.v29)
  *   node art/blender/br/model-files.mjs; the zfix-v24 near LODs the panes replaced deleted
  *     (scripts/br/published-assets.mjs --check)
+ *
+ * La Shopping (2026-11-29, designs_lashopping.py with mall.py's builders: the mall, the garage
+ * and eight city buildings; seven of the owner's downloads for the plaza and the streets, kit.json)
+ * went the same way from infill-v2 (B: the ten buildings, P: the seven downloads):
+ *   TAG=shop-v1 BUILT=2026-11-29 node art/blender/br/build_towns.mjs <B>
+ *   ONLY=<B>,<P> node art/blender/br/build_collision.mjs
+ *   node art/blender/br/add_models.mjs models.infill-v2.json collision.infill-v2.json lashop-a <B>,<P>
+ *   node art/blender/br/offset_coplanar.mjs models.lashop-a.json --tag=zfix-v26 --only=<B>,<P>
+ *   node art/blender/br/glass_panes.mjs lashop-a lashop-v1 --only=<B>   (merged, as above)
+ *   node art/blender/br/fill_collision.mjs --public=public --ids=<B> \
+ *     --models=public/fps/br/models/models.lashop-v1.json --collision=public/fps/br/models/collision.lashop-v1.json
+ *   node art/blender/br/build_facades.mjs models.lashop-v1.json far-facades-v5 4096 --far --density=2.3
+ *     (models.far-facades-v5.json kept as models.lashop-v2.json, with collision.lashop-v1.json's copy;
+ *     the mall at 1.4 px/m, build_facades.mjs FAR_DENSITY_OF)
+ *   node scripts/br/facades/bake.mjs far-facades-v5
+ *   BASE=doors.v29 ONLY=<B> node scripts/br/doors/bake.mjs   (doors.v30)
+ *   node art/blender/br/model-files.mjs
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -144,6 +161,9 @@ const ids = fs
   .map((f) => f.slice(0, -5))
   .filter((id) => (only.length ? only.includes(id) : !id.startsWith("test-")))
   .sort();
+const KIT = new Map(
+  JSON.parse(fs.readFileSync("art/br/assets/kit.json", "utf8")).assets.map((a) => [a.id, a]),
+);
 const PLAN = "src/lib/fps/br/location-buildings.json";
 const plan = JSON.parse(fs.readFileSync(PLAN, "utf8"));
 for (const id of ids) {
@@ -172,8 +192,9 @@ for (const id of ids) {
     textures:
       "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
     use: `${meta.use} (modelled in Blender, ${BUILT})`,
-    class: "building",
-    ring: "dwelling",
+    // (The kit's entry may name another class and ring: La Shopping's mall is a hero.)
+    class: KIT.get(id)?.class ?? "building",
+    ring: KIT.get(id)?.ring ?? "dwelling",
     texture: 256,
     size: [+(2 * x).toFixed(2), +y.toFixed(2), +(2 * z).toFixed(2)],
   });

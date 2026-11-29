@@ -11,7 +11,7 @@ const buffer = (path: string) => {
   const f = readFileSync(path);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
-const meta = JSON.parse(readFileSync("public/fps/br/world.v5.json", "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
 const collision = JSON.parse(
   readFileSync("public/fps/br/models/collision.json", "utf8"),
 ) as CollisionData;

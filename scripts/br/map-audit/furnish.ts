@@ -5,7 +5,7 @@
  *   node scripts/br/map-audit/run.mjs furnish [model …]
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { FURNISHED_KINDS, furnishModel } from "@/lib/fps/br/furnish";
+import { FURNISH_AS, FURNISHED_KINDS, furnishModel } from "@/lib/fps/br/furnish";
 import { INTERIOR_STYLE } from "@/lib/fps/br/interior-style";
 import { modelLootSpots } from "@/lib/fps/br/loot";
 import type { CollisionData } from "@/lib/fps/br/static-world";
@@ -27,7 +27,8 @@ const out = JSON.parse(readFileSync(file, "utf8")) as {
   models: Record<string, unknown>;
 };
 let total = 0;
-for (const [model, kind] of Object.entries(INTERIOR_STYLE)) {
+for (const [model, painted] of Object.entries(INTERIOR_STYLE)) {
+  const kind = FURNISH_AS[model] ?? painted;
   if (only.length && !only.includes(model)) continue;
   if (!FURNISHED_KINDS.includes(kind) || !collision.models[model]?.length) continue;
   const t0 = performance.now();

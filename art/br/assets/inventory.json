@@ -1,8 +1,9 @@
 {
  "tool_version": 3,
- "generated": "2026-11-29T01:17:13-03:00",
+ "generated": "2026-11-29T05:25:11-03:00",
  "command": "python3 -I art/br/assets/inventory.py --out art/br/assets",
  "inputs": [
+  "/mnt/user-data/attachments/6a16bbd3-946b-525c-a56d-aa69438e92da/*.zip",
   "/mnt/user-data/uploads/*.zip"
  ],
  "asset_list": "/home/claude/br-assets/index.html",
@@ -15993,6 +15994,162 @@
     "needs-conversion (blend to glTF in Blender)"
    ],
    "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:44ca683ca25d46bb8a17584d1528101a",
+   "title": "Barrier",
+   "author": "Maxim Mavrichev",
+   "author_url": "https://sketchfab.com/mvrc.art",
+   "source": "https://sketchfab.com/3d-models/barrier-44ca683ca25d46bb8a17584d1528101a",
+   "uid": "44ca683ca25d46bb8a17584d1528101a",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/barrier.zip",
+     "sha256": "6fbab6c2a8c61fedefe91e85a353511de5bf0beb75c73e2a95fcb6e08bff53d6",
+     "size": 50557264,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 2000,
+    "verts": 2106,
+    "draws": 4,
+    "unique_tris": 2000,
+    "meshes": 4,
+    "primitives": 4,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 11,
+    "mesh_nodes": 4,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     2.911,
+     0.861,
+     0.537
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "5fe29eb104c246c29ed528bce620fe61.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 4,
+    "max_piece_tris": 864,
+    "top_pieces": [
+     {
+      "name": "barrier_LP.001_Plane.007",
+      "tris": 864,
+      "draws": 1,
+      "size_m": [
+       1.544,
+       0.814,
+       0.537
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.002",
+      "tris": 864,
+      "draws": 1,
+      "size_m": [
+       1.544,
+       0.814,
+       0.537
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.001",
+      "tris": 136,
+      "draws": 1,
+      "size_m": [
+       0.135,
+       0.822,
+       0.135
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.003",
+      "tris": 136,
+      "draws": 1,
+      "size_m": [
+       0.135,
+       0.822,
+       0.135
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Barrier_red_baseColor.png",
+      "name": "textures/Barrier_red_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_red_metallicRoughness.png",
+      "name": "textures/Barrier_red_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_red_normal.png",
+      "name": "textures/Barrier_red_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_white_baseColor.png",
+      "name": "textures/Barrier_white_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 340.5,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEX 4096px",
+    "TEXMB 340"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
    "budget_ratio": 0.0
   },
   {
@@ -50875,6 +51032,200 @@
     "use as-is"
    ],
    "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:3fc12b9392af4cffb9faf2546b73c369",
+   "title": "Food Truck Textured",
+   "author": "Arrangemonk",
+   "author_url": "https://sketchfab.com/Arrangemonk9000",
+   "source": "https://sketchfab.com/3d-models/food-truck-textured-3fc12b9392af4cffb9faf2546b73c369",
+   "uid": "3fc12b9392af4cffb9faf2546b73c369",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/5b39bdd9-food_truck_textured.zip",
+     "sha256": "fa51b381105a136a650bf640d21f08ac6923ccf0987abc1fe1318d23a1498055",
+     "size": 6551018,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 2814,
+    "verts": 4506,
+    "draws": 14,
+    "unique_tris": 2814,
+    "meshes": 14,
+    "primitives": 14,
+    "materials": 5,
+    "materials_used": 5,
+    "nodes": 29,
+    "mesh_nodes": 14,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     3.078,
+     2.803,
+     5.48
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 12,
+    "max_piece_tris": 829,
+    "top_pieces": [
+     {
+      "name": "INTERIEUR_6",
+      "tris": 829,
+      "draws": 2,
+      "size_m": [
+       2.219,
+       2.292,
+       3.652
+      ]
+     },
+     {
+      "name": "COCKPIT_2",
+      "tris": 725,
+      "draws": 2,
+      "size_m": [
+       1.893,
+       1.865,
+       1.211
+      ]
+     },
+     {
+      "name": "foodtruck exterieur_0",
+      "tris": 340,
+      "draws": 1,
+      "size_m": [
+       2.285,
+       2.323,
+       5.48
+      ]
+     },
+     {
+      "name": "assets_5",
+      "tris": 186,
+      "draws": 1,
+      "size_m": [
+       2.846,
+       1.607,
+       2.145
+      ]
+     },
+     {
+      "name": "tires.001_8",
+      "tris": 140,
+      "draws": 1,
+      "size_m": [
+       0.494,
+       0.655,
+       0.655
+      ]
+     },
+     {
+      "name": "tires.002_9",
+      "tris": 140,
+      "draws": 1,
+      "size_m": [
+       0.262,
+       0.655,
+       0.655
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness",
+     "KHR_materials_emissive_strength"
+    ]
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/Material.001_diffuse.png",
+      "name": "textures/Material.001_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.001_specularGlossiness.png",
+      "name": "textures/Material.001_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.004_diffuse.png",
+      "name": "textures/Material.004_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.002_diffuse.png",
+      "name": "textures/Material.002_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.002_emissive.png",
+      "name": "textures/Material.002_emissive.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.005_emissive.png",
+      "name": "textures/Material.005_emissive.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 31.9,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "vehicle",
+   "flags": [
+    "DRAWS 14",
+    "SPEC-GLOSS"
+   ],
+   "actions": [
+    "atlas materials (14 draws to ≤12)",
+    "convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension)"
+   ],
+   "over_budget": true,
    "budget_ratio": 0.0
   },
   {
@@ -86747,10 +87098,18 @@
      "mtime": "2026-11-04T08:10:48-03:00",
      "batch": "2026-11-04",
      "present": false
+    },
+    {
+     "path": "/mnt/user-data/uploads/4b6ffe98-low_poly_billboard_sign_-_standard.zip",
+     "sha256": "27dd68f9ebeb604c178d5fc72f1d3d65ab3dd8f5852092abb9a4b8b89c618045",
+     "size": 874094,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
     }
    ],
-   "duplicate": false,
-   "duplicate_kind": null,
+   "duplicate": true,
+   "duplicate_kind": "identical files",
    "batch": "2026-11-04",
    "formats": [
     "gltf+bin"
@@ -94342,10 +94701,18 @@
      "mtime": "2026-11-23T20:34:22-03:00",
      "batch": "2026-11-23",
      "present": false
+    },
+    {
+     "path": "/mnt/user-data/uploads/d61c32c9-lowpoly_concrete_barrier.zip",
+     "sha256": "378df4f6363812089b0bac80031030ed785321d32a7155d3c765723a61d6a479",
+     "size": 901022,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
     }
    ],
-   "duplicate": false,
-   "duplicate_kind": null,
+   "duplicate": true,
+   "duplicate_kind": "identical files",
    "batch": "2026-11-23",
    "formats": [
     "gltf+bin"
@@ -154820,6 +155187,113 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:53655d3373494537b518c1eb884176a7",
+   "title": "Shack style Restaurant, Shop or Booth",
+   "author": "JeffK",
+   "author_url": "https://sketchfab.com/jeffkolada",
+   "source": "https://sketchfab.com/3d-models/shack-style-restaurant-shop-or-booth-53655d3373494537b518c1eb884176a7",
+   "uid": "53655d3373494537b518c1eb884176a7",
+   "licence": {
+    "string": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+    "label": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+    "link": null,
+    "file": "license.txt",
+    "verdict": "REJECT",
+    "reason": "Standard/paid licence"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/5cea183e-shack_style_restaurant_shop_or_booth.zip",
+     "sha256": "d300f0411562771a932f922e92f1491f97d5512f035ac56028c32a5fa6e48139",
+     "size": 7293202,
+     "mtime": "2026-11-29T03:15:49-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 166,
+    "verts": 257,
+    "draws": 1,
+    "unique_tris": 166,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     10.599,
+     9.281,
+     14.4
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode",
+     "Shack-1.001_Baked_0"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 166,
+    "top_pieces": [
+     {
+      "name": "Object_4",
+      "tris": 166,
+      "draws": 1,
+      "size_m": [
+       10.599,
+       9.281,
+       14.4
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 1,
+    "images": [
+     {
+      "member": "textures/Shack-1.001_Baked_baseColor.jpeg",
+      "name": "textures/Shack-1.001_Baked_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 85.1,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "building",
+   "flags": [
+    "LIC-REJECT",
+    "TEX 4096px"
+   ],
+   "actions": [
+    "reject (licence: Standard/paid licence)",
+    "downscale textures to 2K"
+   ],
+   "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:401069fccf814da7a4f9ce5a51487548",
    "title": "Ship To Shore Crane",
    "author": "JakeBradley",
@@ -166799,6 +167273,159 @@
    "budget_ratio": 1.42
   },
   {
+   "key": "sf:4896f731506e402c81408c4658f30e06",
+   "title": "Street Shop",
+   "author": "Mr A McBride",
+   "author_url": "https://sketchfab.com/lobsterfuric",
+   "source": "https://sketchfab.com/3d-models/street-shop-4896f731506e402c81408c4658f30e06",
+   "uid": "4896f731506e402c81408c4658f30e06",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/caa83260-street_shop.zip",
+     "sha256": "c0298258f24e2a7e33eb1af8066fa81737e90faa9f57619437327169043aee98",
+     "size": 23232883,
+     "mtime": "2026-11-29T03:15:51-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 6516,
+    "verts": 6275,
+    "draws": 4,
+    "unique_tris": 6516,
+    "meshes": 4,
+    "primitives": 4,
+    "materials": 4,
+    "materials_used": 4,
+    "nodes": 8,
+    "mesh_nodes": 4,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.031,
+     0.053,
+     0.03
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "9827b47bf5ee40f881bf029014654dce.fbx",
+     "RootNode",
+     "pCylinder9"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 4,
+    "max_piece_tris": 4888,
+    "top_pieces": [
+     {
+      "name": "pCylinder9_wheels_0",
+      "tris": 4888,
+      "draws": 1,
+      "size_m": [
+       0.031,
+       0.053,
+       0.022
+      ]
+     },
+     {
+      "name": "pCylinder9_wood_0",
+      "tris": 1564,
+      "draws": 1,
+      "size_m": [
+       0.031,
+       0.05,
+       0.03
+      ]
+     },
+     {
+      "name": "pCylinder9_white_0",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       0.027,
+       0.015,
+       0.03
+      ]
+     },
+     {
+      "name": "pCylinder9_red_0",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       0.027,
+       0.015,
+       0.03
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/wheels_baseColor.jpeg",
+      "name": "textures/wheels_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/wood_baseColor.jpeg",
+      "name": "textures/wood_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/white_metallicRoughness.png",
+      "name": "textures/white_metallicRoughness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 175.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "tree",
+   "flags": [
+    "SCALE? 0.053 m",
+    "TEX 4096px",
+    "TEXMB 176"
+   ],
+   "actions": [
+    "check scale (largest side 0.053 m; x100 would give 5.3 m)",
+    "instance (InstancedMesh)",
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:bd69f5a963714cb2b2c08ee098a03aab",
    "title": "Stretcher",
    "author": "Odlab",
@@ -168608,6 +169235,136 @@
    "actions": [
     "check scale (largest side 115 m; x0.01 would give 1.15 m)",
     "downscale textures to 1K"
+   ],
+   "over_budget": false,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:e7e5f9b0c9c046869e81dd2fecd9dbc1",
+   "title": "T - Bollard",
+   "author": "Sebastian Webster",
+   "author_url": "https://sketchfab.com/Sebastian.Hamish.Webster",
+   "source": "https://sketchfab.com/3d-models/t-bollard-e7e5f9b0c9c046869e81dd2fecd9dbc1",
+   "uid": "e7e5f9b0c9c046869e81dd2fecd9dbc1",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/ffa44edc-t_-_bollard.zip",
+     "sha256": "6d79c958e458b35299b89a8f2280fc32a6d0ef41d53be142227bdfd032c3a9f0",
+     "size": 2431656,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 412,
+    "verts": 350,
+    "draws": 1,
+    "unique_tris": 412,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     50.0,
+     153.228,
+     50.0
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Bollard.fbx",
+     "RootNode",
+     "Bollard_LOD0"
+    ],
+    "root_scale": 100.0,
+    "pieces_count": 1,
+    "max_piece_tris": 412,
+    "top_pieces": [
+     {
+      "name": "Bollard_LOD0_Material_0",
+      "tris": 412,
+      "draws": 1,
+      "size_m": [
+       50.0,
+       153.228,
+       50.0
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness"
+    ]
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Material_diffuse.jpeg",
+      "name": "textures/Material_diffuse.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_specularGlossiness.png",
+      "name": "textures/Material_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_emissive.jpeg",
+      "name": "textures/Material_emissive.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_normal.png",
+      "name": "textures/Material_normal.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 21.3,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "SCALE? 153 m",
+    "SPEC-GLOSS"
+   ],
+   "actions": [
+    "check scale (largest side 153 m; x0.01 would give 1.53 m)",
+    "convert spec/gloss materials to metal/rough (three.js r147+ dropped the extension)"
    ],
    "over_budget": false,
    "budget_ratio": 0.0
@@ -184017,6 +184774,130 @@
    "budget_ratio": 0.0
   },
   {
+   "key": "sf:13bdd917f7f34901a3d5aca0b2ead8c3",
+   "title": "Wood and Concrete Booth Stall Kiosk baked shadow",
+   "author": "JeffK",
+   "author_url": "https://sketchfab.com/jeffkolada",
+   "source": "https://sketchfab.com/3d-models/wood-and-concrete-booth-stall-kiosk-baked-shadow-13bdd917f7f34901a3d5aca0b2ead8c3",
+   "uid": "13bdd917f7f34901a3d5aca0b2ead8c3",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/7f260872-wood_and_concrete_booth_stall_kiosk_baked_shadow.zip",
+     "sha256": "0b3a3cff859ef718ef32e741b9abbd6985c32474194d0fd59d5b7b9493db2b53",
+     "size": 4030917,
+     "mtime": "2026-11-29T03:15:50-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 147,
+    "verts": 233,
+    "draws": 2,
+    "unique_tris": 147,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     29.737,
+     8.692,
+     29.737
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 145,
+    "top_pieces": [
+     {
+      "name": "shack-2-with-stairs-wood-light_1",
+      "tris": 145,
+      "draws": 1,
+      "size_m": [
+       16.997,
+       8.674,
+       18.498
+      ]
+     },
+     {
+      "name": "shack-2-with-stairs_shadow_0",
+      "tris": 2,
+      "draws": 1,
+      "size_m": [
+       29.737,
+       0.0,
+       29.737
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_unlit"
+    ]
+   },
+   "textures": {
+    "count": 2,
+    "images": [
+     {
+      "member": "textures/shack2-shadow_Baked.003_baseColor.png",
+      "name": "textures/shack2-shadow_Baked.003_baseColor.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/shack-2-with-stairs-wood_Baked_baseColor.jpeg",
+      "name": "textures/shack-2-with-stairs-wood_Baked_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 90.4,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [
+    "TEX 4096px",
+    "TEXMB 90"
+   ],
+   "actions": [
+    "downscale textures to 1K"
+   ],
+   "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
    "key": "sf:16f7515eb2c3413b83222df00066c76a",
    "title": "Wood Door Old 3D Scan",
    "author": "grafi",
@@ -187212,6 +188093,134 @@
     "atlas materials (25 draws to ≤12)"
    ],
    "over_budget": true,
+   "budget_ratio": 0.0
+  },
+  {
+   "key": "sf:34bc86a456034037ac6415208c7b8fb0",
+   "title": "Yellow Jersey Barrier with Fence",
+   "author": "JeffK",
+   "author_url": "https://sketchfab.com/jeffkolada",
+   "source": "https://sketchfab.com/3d-models/yellow-jersey-barrier-with-fence-34bc86a456034037ac6415208c7b8fb0",
+   "uid": "34bc86a456034037ac6415208c7b8fb0",
+   "licence": {
+    "string": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "license.txt",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "list_match": null,
+   "zips": [
+    {
+     "path": "/mnt/user-data/uploads/df2b73ec-yellow_jersey_barrier_with_fence.zip",
+     "sha256": "8123b0f9e9d0b7a8bdeee4e46a2054764c9c289b0c3fcc7ae62b577bff60b2fa",
+     "size": 1039710,
+     "mtime": "2026-11-29T03:15:49-03:00",
+     "batch": "2026-11-29",
+     "present": true
+    }
+   ],
+   "duplicate": false,
+   "duplicate_kind": null,
+   "batch": "2026-11-29",
+   "formats": [
+    "gltf+bin"
+   ],
+   "gltf_member": "scene.gltf",
+   "model": {
+    "tris": 248,
+    "verts": 425,
+    "draws": 2,
+    "unique_tris": 248,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     7.314,
+     3.846,
+     0.98
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 144,
+    "top_pieces": [
+     {
+      "name": "jersey-barrier-orange.001_1",
+      "tris": 144,
+      "draws": 1,
+      "size_m": [
+       7.314,
+       1.249,
+       0.98
+      ]
+     },
+     {
+      "name": "jersey-barrier-fence_0",
+      "tris": 104,
+      "draws": 1,
+      "size_m": [
+       7.211,
+       2.646,
+       0.098
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/chain-link_baseColor.png",
+      "name": "textures/chain-link_baseColor.png",
+      "w": 1024,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chain-link_specularf0.png",
+      "name": "textures/chain-link_specularf0.png",
+      "w": 1024,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/jersey-barrier-orange_Baked_baseColor.jpeg",
+      "name": "textures/jersey-barrier-orange_Baked_baseColor.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 10.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "skipped_members": [],
+   "errors": [],
+   "polyhaven_like": false,
+   "category": "prop",
+   "flags": [],
+   "actions": [
+    "use as-is"
+   ],
+   "over_budget": false,
    "budget_ratio": 0.0
   },
   {
@@ -197000,6 +198009,78 @@
    "size": 73258734,
    "mtime_ns": 1795925712267200264,
    "mtime": "2026-11-29T01:15:12-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/4b6ffe98-low_poly_billboard_sign_-_standard.zip": {
+   "sha256": "27dd68f9ebeb604c178d5fc72f1d3d65ab3dd8f5852092abb9a4b8b89c618045",
+   "size": 874094,
+   "mtime_ns": 1795932950247630511,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/5b39bdd9-food_truck_textured.zip": {
+   "sha256": "fa51b381105a136a650bf640d21f08ac6923ccf0987abc1fe1318d23a1498055",
+   "size": 6551018,
+   "mtime_ns": 1795932950751630540,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/5cea183e-shack_style_restaurant_shop_or_booth.zip": {
+   "sha256": "d300f0411562771a932f922e92f1491f97d5512f035ac56028c32a5fa6e48139",
+   "size": 7293202,
+   "mtime_ns": 1795932949931630492,
+   "mtime": "2026-11-29T03:15:49-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/7f260872-wood_and_concrete_booth_stall_kiosk_baked_shadow.zip": {
+   "sha256": "0b3a3cff859ef718ef32e741b9abbd6985c32474194d0fd59d5b7b9493db2b53",
+   "size": 4030917,
+   "mtime_ns": 1795932950123630503,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/barrier.zip": {
+   "sha256": "6fbab6c2a8c61fedefe91e85a353511de5bf0beb75c73e2a95fcb6e08bff53d6",
+   "size": 50557264,
+   "mtime_ns": 1795932950487630525,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/caa83260-street_shop.zip": {
+   "sha256": "c0298258f24e2a7e33eb1af8066fa81737e90faa9f57619437327169043aee98",
+   "size": 23232883,
+   "mtime_ns": 1795932951479630584,
+   "mtime": "2026-11-29T03:15:51-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/d61c32c9-lowpoly_concrete_barrier.zip": {
+   "sha256": "378df4f6363812089b0bac80031030ed785321d32a7155d3c765723a61d6a479",
+   "size": 901022,
+   "mtime_ns": 1795932950479051814,
+   "mtime": "2026-11-29T03:15:50-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/df2b73ec-yellow_jersey_barrier_with_fence.zip": {
+   "sha256": "8123b0f9e9d0b7a8bdeee4e46a2054764c9c289b0c3fcc7ae62b577bff60b2fa",
+   "size": 1039710,
+   "mtime_ns": 1795932949300817937,
+   "mtime": "2026-11-29T03:15:49-03:00",
+   "batch": "2026-11-29",
+   "present": true
+  },
+  "/mnt/user-data/uploads/ffa44edc-t_-_bollard.zip": {
+   "sha256": "6d79c958e458b35299b89a8f2280fc32a6d0ef41d53be142227bdfd032c3a9f0",
+   "size": 2431656,
+   "mtime_ns": 1795932950404270397,
+   "mtime": "2026-11-29T03:15:50-03:00",
    "batch": "2026-11-29",
    "present": true
   }
@@ -356572,6 +357653,820 @@
    "sha256": "1311a97b0651e505ce7b094f51e7d87de000db23ced6534ec285407fb8c2cf58",
    "size": 73258734,
    "parsed_at": "2026-11-29T01:17:13-03:00"
+  },
+  "fa51b381105a136a650bf640d21f08ac6923ccf0987abc1fe1318d23a1498055": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 10,
+   "uncompressed_bytes": 6761817,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-16.93.0",
+   "licence": {
+    "title": "Food Truck Textured",
+    "source": "https://sketchfab.com/3d-models/food-truck-textured-3fc12b9392af4cffb9faf2546b73c369",
+    "author": "Arrangemonk (https://sketchfab.com/Arrangemonk9000)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 2814,
+    "verts": 4506,
+    "draws": 14,
+    "unique_tris": 2814,
+    "meshes": 14,
+    "primitives": 14,
+    "materials": 5,
+    "materials_used": 5,
+    "nodes": 29,
+    "mesh_nodes": 14,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     3.078,
+     2.803,
+     5.48
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 12,
+    "max_piece_tris": 829,
+    "top_pieces": [
+     {
+      "name": "INTERIEUR_6",
+      "tris": 829,
+      "draws": 2,
+      "size_m": [
+       2.219,
+       2.292,
+       3.652
+      ]
+     },
+     {
+      "name": "COCKPIT_2",
+      "tris": 725,
+      "draws": 2,
+      "size_m": [
+       1.893,
+       1.865,
+       1.211
+      ]
+     },
+     {
+      "name": "foodtruck exterieur_0",
+      "tris": 340,
+      "draws": 1,
+      "size_m": [
+       2.285,
+       2.323,
+       5.48
+      ]
+     },
+     {
+      "name": "assets_5",
+      "tris": 186,
+      "draws": 1,
+      "size_m": [
+       2.846,
+       1.607,
+       2.145
+      ]
+     },
+     {
+      "name": "tires.001_8",
+      "tris": 140,
+      "draws": 1,
+      "size_m": [
+       0.494,
+       0.655,
+       0.655
+      ]
+     },
+     {
+      "name": "tires.002_9",
+      "tris": 140,
+      "draws": 1,
+      "size_m": [
+       0.262,
+       0.655,
+       0.655
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness",
+     "KHR_materials_emissive_strength"
+    ]
+   },
+   "textures": {
+    "count": 6,
+    "images": [
+     {
+      "member": "textures/Material.001_diffuse.png",
+      "name": "textures/Material.001_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.001_specularGlossiness.png",
+      "name": "textures/Material.001_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.004_diffuse.png",
+      "name": "textures/Material.004_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.002_diffuse.png",
+      "name": "textures/Material.002_diffuse.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.002_emissive.png",
+      "name": "textures/Material.002_emissive.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material.005_emissive.png",
+      "name": "textures/Material.005_emissive.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 31.9,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "fa51b381105a136a650bf640d21f08ac6923ccf0987abc1fe1318d23a1498055",
+   "size": 6551018,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "d300f0411562771a932f922e92f1491f97d5512f035ac56028c32a5fa6e48139": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 5,
+   "uncompressed_bytes": 7363866,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-15.62.0",
+   "licence": {
+    "title": "Shack style Restaurant, Shop or Booth",
+    "source": "https://sketchfab.com/3d-models/shack-style-restaurant-shop-or-booth-53655d3373494537b518c1eb884176a7",
+    "author": "JeffK (https://sketchfab.com/jeffkolada)",
+    "licence": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 166,
+    "verts": 257,
+    "draws": 1,
+    "unique_tris": 166,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     10.599,
+     9.281,
+     14.4
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode",
+     "Shack-1.001_Baked_0"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 1,
+    "max_piece_tris": 166,
+    "top_pieces": [
+     {
+      "name": "Object_4",
+      "tris": 166,
+      "draws": 1,
+      "size_m": [
+       10.599,
+       9.281,
+       14.4
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 1,
+    "images": [
+     {
+      "member": "textures/Shack-1.001_Baked_baseColor.jpeg",
+      "name": "textures/Shack-1.001_Baked_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 85.1,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "d300f0411562771a932f922e92f1491f97d5512f035ac56028c32a5fa6e48139",
+   "size": 7293202,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "0b3a3cff859ef718ef32e741b9abbd6985c32474194d0fd59d5b7b9493db2b53": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 6,
+   "uncompressed_bytes": 4129740,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-15.49.0",
+   "licence": {
+    "title": "Wood and Concrete Booth Stall Kiosk baked shadow",
+    "source": "https://sketchfab.com/3d-models/wood-and-concrete-booth-stall-kiosk-baked-shadow-13bdd917f7f34901a3d5aca0b2ead8c3",
+    "author": "JeffK (https://sketchfab.com/jeffkolada)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 147,
+    "verts": 233,
+    "draws": 2,
+    "unique_tris": 147,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     29.737,
+     8.692,
+     29.737
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 145,
+    "top_pieces": [
+     {
+      "name": "shack-2-with-stairs-wood-light_1",
+      "tris": 145,
+      "draws": 1,
+      "size_m": [
+       16.997,
+       8.674,
+       18.498
+      ]
+     },
+     {
+      "name": "shack-2-with-stairs_shadow_0",
+      "tris": 2,
+      "draws": 1,
+      "size_m": [
+       29.737,
+       0.0,
+       29.737
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_unlit"
+    ]
+   },
+   "textures": {
+    "count": 2,
+    "images": [
+     {
+      "member": "textures/shack2-shadow_Baked.003_baseColor.png",
+      "name": "textures/shack2-shadow_Baked.003_baseColor.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/shack-2-with-stairs-wood_Baked_baseColor.jpeg",
+      "name": "textures/shack-2-with-stairs-wood_Baked_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 90.4,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "0b3a3cff859ef718ef32e741b9abbd6985c32474194d0fd59d5b7b9493db2b53",
+   "size": 4030917,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "6fbab6c2a8c61fedefe91e85a353511de5bf0beb75c73e2a95fcb6e08bff53d6": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 8,
+   "uncompressed_bytes": 50695198,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-13.74.0",
+   "licence": {
+    "title": "Barrier",
+    "source": "https://sketchfab.com/3d-models/barrier-44ca683ca25d46bb8a17584d1528101a",
+    "author": "Maxim Mavrichev (https://sketchfab.com/mvrc.art)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 2000,
+    "verts": 2106,
+    "draws": 4,
+    "unique_tris": 2000,
+    "meshes": 4,
+    "primitives": 4,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 11,
+    "mesh_nodes": 4,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     2.911,
+     0.861,
+     0.537
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "5fe29eb104c246c29ed528bce620fe61.fbx",
+     "RootNode"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 4,
+    "max_piece_tris": 864,
+    "top_pieces": [
+     {
+      "name": "barrier_LP.001_Plane.007",
+      "tris": 864,
+      "draws": 1,
+      "size_m": [
+       1.544,
+       0.814,
+       0.537
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.002",
+      "tris": 864,
+      "draws": 1,
+      "size_m": [
+       1.544,
+       0.814,
+       0.537
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.001",
+      "tris": 136,
+      "draws": 1,
+      "size_m": [
+       0.135,
+       0.822,
+       0.135
+      ]
+     },
+     {
+      "name": "barrier_LP.001_Plane.003",
+      "tris": 136,
+      "draws": 1,
+      "size_m": [
+       0.135,
+       0.822,
+       0.135
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Barrier_red_baseColor.png",
+      "name": "textures/Barrier_red_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_red_metallicRoughness.png",
+      "name": "textures/Barrier_red_metallicRoughness.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_red_normal.png",
+      "name": "textures/Barrier_red_normal.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Barrier_white_baseColor.png",
+      "name": "textures/Barrier_white_baseColor.png",
+      "w": 4096,
+      "h": 4096,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 340.5,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "6fbab6c2a8c61fedefe91e85a353511de5bf0beb75c73e2a95fcb6e08bff53d6",
+   "size": 50557264,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "c0298258f24e2a7e33eb1af8066fa81737e90faa9f57619437327169043aee98": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 23443839,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-15.76.0",
+   "licence": {
+    "title": "Street Shop",
+    "source": "https://sketchfab.com/3d-models/street-shop-4896f731506e402c81408c4658f30e06",
+    "author": "Mr A McBride (https://sketchfab.com/lobsterfuric)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 6516,
+    "verts": 6275,
+    "draws": 4,
+    "unique_tris": 6516,
+    "meshes": 4,
+    "primitives": 4,
+    "materials": 4,
+    "materials_used": 4,
+    "nodes": 8,
+    "mesh_nodes": 4,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     0.031,
+     0.053,
+     0.03
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "9827b47bf5ee40f881bf029014654dce.fbx",
+     "RootNode",
+     "pCylinder9"
+    ],
+    "root_scale": 0.01,
+    "pieces_count": 4,
+    "max_piece_tris": 4888,
+    "top_pieces": [
+     {
+      "name": "pCylinder9_wheels_0",
+      "tris": 4888,
+      "draws": 1,
+      "size_m": [
+       0.031,
+       0.053,
+       0.022
+      ]
+     },
+     {
+      "name": "pCylinder9_wood_0",
+      "tris": 1564,
+      "draws": 1,
+      "size_m": [
+       0.031,
+       0.05,
+       0.03
+      ]
+     },
+     {
+      "name": "pCylinder9_white_0",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       0.027,
+       0.015,
+       0.03
+      ]
+     },
+     {
+      "name": "pCylinder9_red_0",
+      "tris": 32,
+      "draws": 1,
+      "size_m": [
+       0.027,
+       0.015,
+       0.03
+      ]
+     }
+    ],
+    "extensions_used": []
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/wheels_baseColor.jpeg",
+      "name": "textures/wheels_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/wood_baseColor.jpeg",
+      "name": "textures/wood_baseColor.jpeg",
+      "w": 4096,
+      "h": 4096,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/white_metallicRoughness.png",
+      "name": "textures/white_metallicRoughness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 4096,
+    "rgba_mb": 175.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "c0298258f24e2a7e33eb1af8066fa81737e90faa9f57619437327169043aee98",
+   "size": 23232883,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "8123b0f9e9d0b7a8bdeee4e46a2054764c9c289b0c3fcc7ae62b577bff60b2fa": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 7,
+   "uncompressed_bytes": 1115837,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-14.64.0",
+   "licence": {
+    "title": "Yellow Jersey Barrier with Fence",
+    "source": "https://sketchfab.com/3d-models/yellow-jersey-barrier-with-fence-34bc86a456034037ac6415208c7b8fb0",
+    "author": "JeffK (https://sketchfab.com/jeffkolada)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 248,
+    "verts": 425,
+    "draws": 2,
+    "unique_tris": 248,
+    "meshes": 2,
+    "primitives": 2,
+    "materials": 2,
+    "materials_used": 2,
+    "nodes": 7,
+    "mesh_nodes": 2,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     7.314,
+     3.846,
+     0.98
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "root",
+     "GLTF_SceneRootNode"
+    ],
+    "root_scale": 1.0,
+    "pieces_count": 2,
+    "max_piece_tris": 144,
+    "top_pieces": [
+     {
+      "name": "jersey-barrier-orange.001_1",
+      "tris": 144,
+      "draws": 1,
+      "size_m": [
+       7.314,
+       1.249,
+       0.98
+      ]
+     },
+     {
+      "name": "jersey-barrier-fence_0",
+      "tris": 104,
+      "draws": 1,
+      "size_m": [
+       7.211,
+       2.646,
+       0.098
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_specular"
+    ]
+   },
+   "textures": {
+    "count": 3,
+    "images": [
+     {
+      "member": "textures/chain-link_baseColor.png",
+      "name": "textures/chain-link_baseColor.png",
+      "w": 1024,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/chain-link_specularf0.png",
+      "name": "textures/chain-link_specularf0.png",
+      "w": 1024,
+      "h": 512,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/jersey-barrier-orange_Baked_baseColor.jpeg",
+      "name": "textures/jersey-barrier-orange_Baked_baseColor.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 10.6,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "8123b0f9e9d0b7a8bdeee4e46a2054764c9c289b0c3fcc7ae62b577bff60b2fa",
+   "size": 1039710,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
+  },
+  "6d79c958e458b35299b89a8f2280fc32a6d0ef41d53be142227bdfd032c3a9f0": {
+   "errors": [],
+   "skipped_members": [],
+   "formats": [
+    "gltf+bin"
+   ],
+   "member_count": 8,
+   "uncompressed_bytes": 2471854,
+   "gltf_member": "scene.gltf",
+   "gltf_generator": "Sketchfab-12.66.0",
+   "licence": {
+    "title": "T - Bollard",
+    "source": "https://sketchfab.com/3d-models/t-bollard-e7e5f9b0c9c046869e81dd2fecd9dbc1",
+    "author": "Sebastian Webster (https://sketchfab.com/Sebastian.Hamish.Webster)",
+    "licence": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "file": "license.txt"
+   },
+   "model": {
+    "tris": 412,
+    "verts": 350,
+    "draws": 1,
+    "unique_tris": 412,
+    "meshes": 1,
+    "primitives": 1,
+    "materials": 1,
+    "materials_used": 1,
+    "nodes": 5,
+    "mesh_nodes": 1,
+    "skins": 0,
+    "animations": 0,
+    "morph_targets": false,
+    "non_triangle_primitives": 0,
+    "size_m": [
+     50.0,
+     153.228,
+     50.0
+    ],
+    "root_wrappers": [
+     "Sketchfab_model",
+     "Bollard.fbx",
+     "RootNode",
+     "Bollard_LOD0"
+    ],
+    "root_scale": 100.0,
+    "pieces_count": 1,
+    "max_piece_tris": 412,
+    "top_pieces": [
+     {
+      "name": "Bollard_LOD0_Material_0",
+      "tris": 412,
+      "draws": 1,
+      "size_m": [
+       50.0,
+       153.228,
+       50.0
+      ]
+     }
+    ],
+    "extensions_used": [
+     "KHR_materials_pbrSpecularGlossiness"
+    ]
+   },
+   "textures": {
+    "count": 4,
+    "images": [
+     {
+      "member": "textures/Material_diffuse.jpeg",
+      "name": "textures/Material_diffuse.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_specularGlossiness.png",
+      "name": "textures/Material_specularGlossiness.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     },
+     {
+      "member": "textures/Material_emissive.jpeg",
+      "name": "textures/Material_emissive.jpeg",
+      "w": 1024,
+      "h": 1024,
+      "format": "JPEG"
+     },
+     {
+      "member": "textures/Material_normal.png",
+      "name": "textures/Material_normal.png",
+      "w": 1024,
+      "h": 1024,
+      "format": "PNG"
+     }
+    ],
+    "max_px": 1024,
+    "rgba_mb": 21.3,
+    "unreadable": 0,
+    "unreferenced_image_files": 0
+   },
+   "polyhaven_like": false,
+   "sha256": "6d79c958e458b35299b89a8f2280fc32a6d0ef41d53be142227bdfd032c3a9f0",
+   "size": 2431656,
+   "parsed_at": "2026-11-29T05:25:11-03:00"
   }
  }
 }

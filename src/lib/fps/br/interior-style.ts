@@ -123,6 +123,17 @@ export const INTERIOR_STYLE: Record<string, InteriorKind> = {
   "rw-a-frame": "rustic",
   "rw-fisher-house": "rustic",
   "rw-river-inn": "rustic",
+  // La Shopping (2026-11-29, designs_lashopping.py): the mall's shops and stores; round it, its
+  // city buildings in the finishes the infill's have.
+  "la-shopping-mall": "shop",
+  "ls-boutique-hotel": "heritage",
+  "ls-clinic": "office",
+  "ls-corner-cafe": "rustic",
+  "ls-office": "office",
+  "ls-residences": "modern",
+  "ls-shops-red": "loft",
+  "ls-shops-teal": "heritage",
+  "ls-townhouses": "modern",
   "brick-shop": "shop",
   "rural-store-1": "shop",
   "rural-store-3": "shop",

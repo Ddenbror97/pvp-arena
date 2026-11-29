@@ -28,6 +28,7 @@
  * collide, rails, bars and broken pickets stop bodies but not shots or sight, and the houses'
  * rooms are furnished, all predicted by the client; 24 (2026-11-29): fifty new multi-storey
  * buildings in the five towns' empty lots (world infill-v2), furnished, with their loot,
- * predicted by the client.
+ * predicted by the client; 25 (2026-11-29): Southgate rebuilt as La Shopping (world lashop-v2):
+ * its mall, garage and city buildings, collision, loot and furniture, predicted by the client.
  */
-export const BR_RULESET_VERSION = 24;
+export const BR_RULESET_VERSION = 25;

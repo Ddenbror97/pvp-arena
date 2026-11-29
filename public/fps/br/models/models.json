@@ -29083,6 +29083,116 @@
     }
    ]
   },
+  "la-shopping-garage": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "La Shopping garage",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: the mall's car park, 60 by 40 m, a ground level and three decks, the top one open, ramps a car can drive between them, a stair at each end, parapets, columns and marked bays (modelled in Blender, 2026-11-29)",
+   "size": [
+    60.6,
+    12.5,
+    40.6
+   ],
+   "sourceTris": 5442,
+   "lods": [
+    {
+     "file": "/fps/br/models/la-shopping-garage.shop-v1.lod0.glb",
+     "tris": 5442,
+     "draws": 2,
+     "textureMB": 0.25,
+     "kB": 115,
+     "size": [
+      60.6,
+      12.5,
+      40.6
+     ]
+    },
+    {
+     "file": "/fps/br/models/la-shopping-garage.shop-v1.lod1.glb",
+     "tris": 2706,
+     "draws": 2,
+     "textureMB": 0.06,
+     "kB": 51,
+     "size": [
+      60.6,
+      12.5,
+      40.6
+     ]
+    },
+    {
+     "file": "/fps/br/models/la-shopping-garage.shop-v1.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      60.6,
+      12.5,
+      40.6
+     ]
+    }
+   ]
+  },
+  "la-shopping-mall": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "hero",
+   "ring": "building",
+   "scale": 1,
+   "title": "La Shopping mall",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: the mall, 116 by 70 m, three floors round a mall street under a glass lantern: 52 shops with glass fronts and coloured fascias, galleries and bridges, double flights through the void, a department store at each end, the main entrances under a glass front three storeys high, its name in gold letters, and a roof deck with planters and pergolas (modelled in Blender, 2026-11-29)",
+   "size": [
+    116.8,
+    17.75,
+    75.2
+   ],
+   "sourceTris": 29742,
+   "lods": [
+    {
+     "file": "/fps/br/models/la-shopping-mall.shop-v1.lod0.glb",
+     "tris": 29742,
+     "draws": 9,
+     "textureMB": 1.25,
+     "kB": 456,
+     "size": [
+      116.8,
+      17.75,
+      75.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/la-shopping-mall.shop-v1.lod1.glb",
+     "tris": 5820,
+     "draws": 6,
+     "textureMB": 0.25,
+     "kB": 97,
+     "size": [
+      116.8,
+      17.75,
+      75.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/la-shopping-mall.shop-v1.lod2.glb",
+     "tris": 24,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      116.8,
+      17.75,
+      75.2
+     ]
+    }
+   ]
+  },
   "lab-cabinet": {
    "title": "Laboratory Cabinet Storage | PBR Low poly | FREE",
    "author": "Naked Singularity",
@@ -30756,6 +30866,824 @@
       0.95,
       0.9,
       1
+     ]
+    }
+   ]
+  },
+  "ls-billboard": {
+   "title": "Low Poly Billboard Sign - Standard",
+   "author": "JeffK",
+   "source": "https://sketchfab.com/3d-models/low-poly-billboard-sign-standard-269d489f468c430da74ed4921ee6361d",
+   "licence": "CC BY 4.0",
+   "class": "structure",
+   "ring": "prop",
+   "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a billboard on its post by the plaza and the garage",
+   "scale": 0.428251,
+   "sourceTris": 340,
+   "size": [
+    8,
+    7.56,
+    1.93
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-billboard.lod0.glb",
+     "tris": 340,
+     "draws": 2,
+     "textureMB": 2,
+     "kB": 47,
+     "size": [
+      8,
+      7.56,
+      1.93
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-billboard.lod1.glb",
+     "tris": 340,
+     "draws": 2,
+     "textureMB": 0.5,
+     "kB": 22,
+     "size": [
+      8,
+      7.56,
+      1.93
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-billboard.lod2.glb",
+     "tris": 340,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      8,
+      7.56,
+      1.93
+     ]
+    }
+   ]
+  },
+  "ls-bollard": {
+   "title": "T - Bollard",
+   "author": "Sebastian Webster",
+   "source": "https://sketchfab.com/3d-models/t-bollard-e7e5f9b0c9c046869e81dd2fecd9dbc1",
+   "licence": "CC BY 4.0",
+   "class": "small",
+   "ring": "small",
+   "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a steel bollard along the plaza's edge",
+   "scale": 0.006526,
+   "sourceTris": 412,
+   "size": [
+    0.33,
+    1,
+    0.33
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-bollard.lod0.glb",
+     "tris": 412,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 16,
+     "size": [
+      0.33,
+      1,
+      0.33
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-bollard.lod1.glb",
+     "tris": 228,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 8,
+     "size": [
+      0.33,
+      1,
+      0.33
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-bollard.lod2.glb",
+     "tris": 60,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      0.33,
+      1,
+      0.33
+     ]
+    }
+   ]
+  },
+  "ls-boutique-hotel": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Hotel La Shopping",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: a five-storey boutique hotel in terracotta render, cream stone bands, a gold sign and a long canopy over its lobby, a roof terrace with a pergola (modelled in Blender, 2026-11-29)",
+   "size": [
+    16.76,
+    17.95,
+    14.58
+   ],
+   "sourceTris": 12602,
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-boutique-hotel.shop-v1.lod0.glb",
+     "tris": 12602,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 201,
+     "size": [
+      16.76,
+      17.95,
+      14.58
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-boutique-hotel.shop-v1.lod1.glb",
+     "tris": 796,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 25,
+     "size": [
+      16.76,
+      17.95,
+      14.58
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-boutique-hotel.shop-v1.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      16.76,
+      17.95,
+      14.58
+     ]
+    }
+   ]
+  },
+  "ls-clinic": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "La Shopping clinic",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: a three-storey clinic in white render with a blue band at each floor, a glass porch over its door, a red cross on its sign, and roof plant (modelled in Blender, 2026-11-29)",
+   "size": [
+    14.18,
+    11.95,
+    12.7
+   ],
+   "sourceTris": 6266,
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-clinic.shop-v1.lod0.glb",
+     "tris": 6266,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 134,
+     "size": [
+      14.18,
+      11.95,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-clinic.shop-v1.lod1.glb",
+     "tris": 460,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 24,
+     "size": [
+      14.18,
+      11.95,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-clinic.shop-v1.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      14.18,
+      11.95,
+      12.7
+     ]
+    }
+   ]
+  },
+  "ls-concrete-block": {
+   "title": "Lowpoly Concrete Barrier",
+   "author": "l0wpoly",
+   "source": "https://sketchfab.com/3d-models/lowpoly-concrete-barrier-e0fb4ba5ee434433bbdb4a16aaa2f8fb",
+   "licence": "CC BY 4.0",
+   "class": "small",
+   "ring": "small",
+   "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a concrete traffic block keeping cars off the plaza (cover)",
+   "scale": 0.009915,
+   "sourceTris": 82,
+   "size": [
+    1.8,
+    0.85,
+    1.49
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-concrete-block.lod0.glb",
+     "tris": 82,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.8,
+      0.85,
+      1.49
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-concrete-block.lod1.glb",
+     "tris": 82,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.8,
+      0.85,
+      1.49
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-concrete-block.lod2.glb",
+     "tris": 64,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      1.8,
+      0.85,
+      1.49
+     ]
+    }
+   ]
+  },
+  "ls-corner-cafe": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "La Shopping corner café",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: a two-storey corner café in cream render, big windows, a green awning round its front, and a roof terrace under a pergola (modelled in Blender, 2026-11-29)",
+   "size": [
+    11.18,
+    8.95,
+    12.12
+   ],
+   "sourceTris": 3626,
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-corner-cafe.shop-v1.lod0.glb",
+     "tris": 3626,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 101,
+     "size": [
+      11.18,
+      8.95,
+      12.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-corner-cafe.shop-v1.lod1.glb",
+     "tris": 444,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 24,
+     "size": [
+      11.18,
+      8.95,
+      12.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-corner-cafe.shop-v1.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      11.18,
+      8.95,
+      12.12
+     ]
+    }
+   ]
+  },
+  "ls-crowd-barrier": {
+   "title": "Barrier",
+   "author": "Maxim Mavrichev",
+   "source": "https://sketchfab.com/3d-models/barrier-44ca683ca25d46bb8a17584d1528101a",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "prop",
+   "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a steel crowd barrier at the mall's doors; see-through: it stops bodies, not shots or sight",
+   "scale": 0.824413,
+   "sourceTris": 2000,
+   "size": [
+    2.4,
+    0.71,
+    0.44
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-crowd-barrier.lod0.glb",
+     "tris": 1500,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 38,
+     "size": [
+      2.4,
+      0.71,
+      0.44
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-crowd-barrier.lod1.glb",
+     "tris": 566,
+     "draws": 2,
+     "textureMB": 0.17,
+     "kB": 20,
+     "size": [
+      2.4,
+      0.71,
+      0.44
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-crowd-barrier.lod2.glb",
+     "tris": 150,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.4,
+      0.71,
+      0.44
+     ]
+    }
+   ]
+  },
+  "ls-food-truck": {
+   "title": "Food Truck Textured",
+   "author": "Arrangemonk",
+   "source": "https://sketchfab.com/3d-models/food-truck-textured-3fc12b9392af4cffb9faf2546b73c369",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "vehicle",
+   "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a food truck parked on the plaza, its hatch open",
+   "scale": 1.094859,
+   "sourceTris": 2814,
+   "size": [
+    3.37,
+    3.07,
+    6
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-food-truck.lod0.glb",
+     "tris": 2221,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 83,
+     "size": [
+      3.37,
+      3.07,
+      6
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-food-truck.lod1.glb",
+     "tris": 545,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      3.37,
+      3.07,
+      6
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-food-truck.lod2.glb",
+     "tris": 150,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      3.37,
+      3.07,
+      6
+     ]
+    }
+   ]
+  },
+  "ls-jersey-fence": {
+   "title": "Yellow Jersey Barrier with Fence",
+   "author": "JeffK",
+   "source": "https://sketchfab.com/3d-models/yellow-jersey-barrier-with-fence-34bc86a456034037ac6415208c7b8fb0",
+   "licence": "CC BY 4.0",
+   "class": "prop",
+   "ring": "prop",
+   "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a yellow jersey barrier with a fence on it, round the garage's entry",
+   "scale": 0.492198,
+   "sourceTris": 248,
+   "size": [
+    3.6,
+    1.89,
+    0.48
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-jersey-fence.lod0.glb",
+     "tris": 248,
+     "draws": 2,
+     "textureMB": 0.5,
+     "kB": 44,
+     "size": [
+      3.6,
+      1.89,
+      0.48
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-jersey-fence.lod1.glb",
+     "tris": 248,
+     "draws": 2,
+     "textureMB": 0.12,
+     "kB": 16,
+     "size": [
+      3.6,
+      1.89,
+      0.48
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-jersey-fence.lod2.glb",
+     "tris": 150,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      3.6,
+      1.89,
+      0.48
+     ]
+    }
+   ]
+  },
+  "ls-office": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "La Shopping offices",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: a four-storey office block, dark grey cladding and long ribbon windows, a steel canopy over the door, roof plant and a deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    16.18,
+    14.95,
+    13.9
+   ],
+   "sourceTris": 5978,
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-office.shop-v1.lod0.glb",
+     "tris": 5978,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 119,
+     "size": [
+      16.18,
+      14.95,
+      13.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-office.shop-v1.lod1.glb",
+     "tris": 464,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 22,
+     "size": [
+      16.18,
+      14.95,
+      13.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-office.shop-v1.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      16.18,
+      14.95,
+      13.9
+     ]
+    }
+   ]
+  },
+  "ls-residences": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "La Shopping residences",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: a six-storey tower of flats in white render with charcoal floor bands, deep balconies on its front, a lobby canopy and a roof deck with planters (modelled in Blender, 2026-11-29)",
+   "size": [
+    14.18,
+    20.95,
+    13.7
+   ],
+   "sourceTris": 12338,
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-residences.shop-v1.lod0.glb",
+     "tris": 12338,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 210,
+     "size": [
+      14.18,
+      20.95,
+      13.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-residences.shop-v1.lod1.glb",
+     "tris": 688,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 27,
+     "size": [
+      14.18,
+      20.95,
+      13.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-residences.shop-v1.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      14.18,
+      20.95,
+      13.7
+     ]
+    }
+   ]
+  },
+  "ls-shops-red": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Shops with flats (red brick)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: a three-storey red brick block, a shop on the ground floor under a striped awning and its painted sign, two floors of flats, a roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    12.6,
+    11.95,
+    11.92
+   ],
+   "sourceTris": 6002,
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-shops-red.shop-v1.lod0.glb",
+     "tris": 6002,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 131,
+     "size": [
+      12.6,
+      11.95,
+      11.92
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-shops-red.shop-v1.lod1.glb",
+     "tris": 520,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 25,
+     "size": [
+      12.6,
+      11.95,
+      11.92
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-shops-red.shop-v1.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      12.6,
+      11.95,
+      11.92
+     ]
+    }
+   ]
+  },
+  "ls-shops-teal": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Shops with flats (teal)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: a three-storey block in teal render with white trim, a café-bakery under a cream awning on the ground floor, flats above, planters on its roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    13.18,
+    11.95,
+    11.92
+   ],
+   "sourceTris": 5354,
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-shops-teal.shop-v1.lod0.glb",
+     "tris": 5354,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 110,
+     "size": [
+      13.18,
+      11.95,
+      11.92
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-shops-teal.shop-v1.lod1.glb",
+     "tris": 460,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 21,
+     "size": [
+      13.18,
+      11.95,
+      11.92
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-shops-teal.shop-v1.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      13.18,
+      11.95,
+      11.92
+     ]
+    }
+   ]
+  },
+  "ls-street-shop": {
+   "title": "Street Shop",
+   "author": "Mr A McBride",
+   "source": "https://sketchfab.com/3d-models/street-shop-4896f731506e402c81408c4658f30e06",
+   "licence": "CC BY 4.0",
+   "class": "structure",
+   "ring": "outbuilding",
+   "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a market cart (the street shop download: a roofed timber cart on two wheels) on the plaza",
+   "scale": 54.598874,
+   "sourceTris": 6516,
+   "size": [
+    1.7,
+    2.9,
+    1.62
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-street-shop.lod0.glb",
+     "tris": 3998,
+     "draws": 3,
+     "textureMB": 2.67,
+     "kB": 119,
+     "size": [
+      1.7,
+      2.9,
+      1.62
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-street-shop.lod1.glb",
+     "tris": 1422,
+     "draws": 3,
+     "textureMB": 0.67,
+     "kB": 50,
+     "size": [
+      1.7,
+      2.9,
+      1.62
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-street-shop.lod2.glb",
+     "tris": 396,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      1.7,
+      2.9,
+      1.62
+     ]
+    }
+   ]
+  },
+  "ls-townhouses": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "La Shopping townhouses",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "La Shopping: a row of three-storey townhouses in grey brick, each front its own colour of door under a stone porch roof, a shared roof deck (modelled in Blender, 2026-11-29)",
+   "size": [
+    15.18,
+    11.95,
+    10.52
+   ],
+   "sourceTris": 6308,
+   "lods": [
+    {
+     "file": "/fps/br/models/ls-townhouses.shop-v1.lod0.glb",
+     "tris": 6308,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 153,
+     "size": [
+      15.18,
+      11.95,
+      10.52
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-townhouses.shop-v1.lod1.glb",
+     "tris": 754,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 34,
+     "size": [
+      15.18,
+      11.95,
+      10.52
+     ]
+    },
+    {
+     "file": "/fps/br/models/ls-townhouses.shop-v1.lod2.glb",
+     "tris": 32,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      15.18,
+      11.95,
+      10.52
      ]
     }
    ]

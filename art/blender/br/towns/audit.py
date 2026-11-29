@@ -187,6 +187,27 @@ def gaps(B, bvh):
     return found
 
 
+def built_gaps(B, bvh):
+    """A building made by its own builder (mall.py): from its audit points, rays in every
+    direction; one that gets out must leave by a way out the builder lists (a doorway, a stair's
+    well to the roof), else it went through a gap."""
+    found = []
+    for x, y, z in B.audit_points():
+        if inside(B.k.solids, x, y, z, 0.12):
+            continue
+        o = Vector(blend.g2b((x, y, z)))
+        for d in DIRS:
+            if cast(bvh, o, d, far=400.0) is not None:
+                continue
+            dg = (d.x, d.z, -d.y)
+            ok, pt = B.way_out((x, y, z), dg)
+            if ok:
+                continue
+            why = f"from {x:.1f},{y:.1f},{z:.1f} dir {tuple(round(c, 2) for c in dg)}" if WHY else ""
+            found.append(("gap", tuple(round(c, 2) for c in pt), why))
+    return found
+
+
 def desc(P):
     if P is None:
         return "?"
@@ -370,7 +391,7 @@ def main():
     for did in ids:
         spec = DESIGNS[did]()
         spec["id"] = did
-        B = Building(spec).build()
+        B = spec["builder"]() if "builder" in spec else Building(spec).build()
         # (--drop=i: the audit's own test, part i left out: it must find that gap.)
         drop = next((int(a[7:]) for a in sys.argv if a.startswith("--drop=")), None)
         if drop is not None:
@@ -383,7 +404,11 @@ def main():
             d = Vector(blend.g2b((dx, dy, dz))).normalized()
             trace(bvh, Vector(blend.g2b((x, y, z))), d)
             continue
-        g = gaps(B, bvh) + outside(B, bvh)
+        if "builder" in spec:
+            # (La Shopping's mall and garage: mall.py says where to look and which ways out it has.)
+            g = built_gaps(B, bvh) if hasattr(B, "audit_points") else []
+        else:
+            g = gaps(B, bvh) + outside(B, bvh)
         f = floating(B)
         # One line per slit place (rounded to 10 cm), not per ray.
         first = {}

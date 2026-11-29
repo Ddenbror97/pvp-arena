@@ -93,6 +93,13 @@ const farDensity = (m) =>
  */
 const FAR_SKIP = /crane|pylon|mast$|radio-tower|windmill|fire-lookout|pitch-lines|boulder|crag/;
 /**
+ * Far-atlas texel density for models too big for the usual (px/m). La Shopping's mall
+ * (2026-11-29): 116 × 75 × 14 m, its far LOD first seen 800 m off (a pixel ≈ 1.1 m there, so
+ * 1.4 px/m is half again what a pixel needs); at the town kit's 2.4 its five views were
+ * 0.12 M texels, past the atlas's 40 MB.
+ */
+const FAR_DENSITY_OF = { "la-shopping-mall": 1.4 };
+/**
  * LOD1 distances by class (props-renderer.ts RINGS[class][0]): texel density follows the
  * distance the LOD first shows at (1 px ≈ distance / 700 m at 1080p), with headroom.
  */
@@ -248,7 +255,9 @@ for (const [id, m] of chosen) {
   // (The town kit's houses, build_towns.mjs, keep --density when laid out again: 78 of them
   // since the 2026-11-29 infill, the atlas under its 40 MB.)
   const capped = !m.lods.at(-1).farFacade || m.source === "art/blender/br/build_towns.mjs";
-  const d = FAR ? Math.min(capped ? DENSITY : Infinity, farDensity(m)) : density(m.ring ?? m.class);
+  const d = FAR
+    ? Math.min(capped ? DENSITY : Infinity, farDensity(m), FAR_DENSITY_OF[id] ?? Infinity)
+    : density(m.ring ?? m.class);
   const size = [0, 1, 2].map((a) => Math.max(0.05, b.max[a] - b.min[a]));
   const longest = Math.max(...size);
   const k = Math.min(1, (MAX_SIDE - 2 * GUTTER) / (longest * d));

@@ -2427,6 +2427,15 @@ const FOOT: Record<string, [number, number]> = {
   "weapon-rack": [2.0, 0.9],
   "weapon-rack-b": [1.7, 1.3],
   "wooden-cart": [1.9, 4.6],
+  // La Shopping's street furniture (the owner's downloads, 2026-11-29): without a footprint a
+  // model counts as 10 × 10 m, so a row of bollards 3.5 m apart kept every other one.
+  "ls-billboard": [8.0, 1.95],
+  "ls-bollard": [0.35, 0.35],
+  "ls-concrete-block": [1.8, 1.5],
+  "ls-crowd-barrier": [2.4, 0.45],
+  "ls-food-truck": [3.4, 6.0],
+  "ls-jersey-fence": [3.6, 0.5],
+  "ls-street-shop": [1.7, 1.65],
 };
 for (const [id, b] of Object.entries(locationBuildings)) FOOT[id] = b.foot as [number, number];
 /** A footprint turned by quarter turns: [x extent, z extent]. */
@@ -2463,6 +2472,11 @@ type TownPalettes = {
   /** Blocks from this column eastward use the industrial palette. */
   industryFrom?: number;
   industry?: string[];
+  /**
+   * A city district (La Shopping, 2026-11-29): no back-yard sheds and garages, no garden
+   * trampolines or dog houses (the downloaded sketch outbuildings).
+   */
+  city?: boolean;
   /**
    * The town's new buildings on its empty frontage (owner, 2026-11-29: the towns' "open/dead
    * space … developed to a more complete nighberhood"): `count` of them, the designs in turn,
@@ -2646,7 +2660,7 @@ function gridTown(
     // Back yards: a shed or a garage now and then, inside the block.
     const cx = (bx0 + bx1) / 2,
       cz = (bz0 + bz1) / 2;
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < (pal.city ? 0 : 3); k++) {
       if (hash(salt + 23, i * 31 + j * 7 + k) > 0.45) continue;
       const model = industrial
         ? "ind-office-trailer"
@@ -2658,7 +2672,7 @@ function gridTown(
       put(model, cx + ox, cz + oz, (Math.floor(hash(salt + 41, n) * 4) % 4) as Placement["turn"]);
     }
     // Gardens in the housing blocks: a trampoline, a dog house, a picnic table now and then.
-    if (palette === pal.homes)
+    if (palette === pal.homes && !pal.city)
       for (const [k, model] of (["trampoline", "dog-house", "picnic-table"] as const).entries()) {
         if (hash(salt + 59 + k, i * 37 + j) > 0.45) continue;
         const ox = (hash(salt + 61 + k, n) - 0.5) * (bx1 - bx0) * 0.5,
@@ -6603,9 +6617,15 @@ function westGateway(out: Placement[], ctx: Context) {
 }
 
 /**
- * Southgate (G7, 2026-11-14): Downtown's suburb on the flat ground south of the core. Its
- * streets continue Downtown's, across the green belt; houses on lawns thinning to the south
- * into the fields; the school, the church and its park, a playing field, shops on the avenue.
+ * La Shopping (G7; Southgate, 2026-11-14, rebuilt 2026-11-29; owner: "remove big white emty
+ * building and the sketch 3D houses and build a big shopping center instead with multible floors
+ * and roof-top, garage and some other buildings outside and rename south-gate to La shopping"):
+ * Downtown's shopping district on the flat ground south of the core, its streets continuing
+ * Downtown's across the green belt. The mall on the middle block, its main front to the plaza on
+ * the block toward Downtown; its garage on the block west of it, where the school stood; city
+ * buildings round them (art/blender/br/towns/designs_lashopping.py) in place of the sketch
+ * houses, strip malls and sheds; the park, the playing field, the courts, the gas station and the
+ * car wash as they were.
  */
 function southgate(poi: Poi, out: Placement[], ctx: Context) {
   gridTown(
@@ -6613,23 +6633,206 @@ function southgate(poi: Poi, out: Placement[], ctx: Context) {
     out,
     ctx,
     {
-      core: ["townhouse", "strip-mall", "townhouse", "modern-house", "house", "rural-diner"],
-      homes: ["house", "bungalow", "modern-house", "house", "rural-house", "garage", "house"],
-      edge: ["bungalow", "house", "shed", "garage", "rural-house"],
+      core: [
+        "ls-shops-red",
+        "ls-office",
+        "ls-shops-teal",
+        "ls-boutique-hotel",
+        "ls-corner-cafe",
+        "ls-residences",
+      ],
+      homes: [
+        "ls-townhouses",
+        "ls-residences",
+        "ls-clinic",
+        "ls-shops-teal",
+        "ls-townhouses",
+        "ls-shops-red",
+      ],
+      edge: ["ls-townhouses", "ls-corner-cafe", "ls-clinic"],
+      city: true,
     },
     877,
     [],
     [
-      { near: [-140, -4], build: schoolBlock },
-      { near: [140, -4], build: park },
+      { near: [0, -4], build: laShoppingMall },
+      { near: [-140, -4], build: laShoppingGarage },
+      { near: [0, -92], build: laShoppingPlaza },
+      { near: [140, -4], build: laShoppingPark },
       { near: [0, 86], build: playingField },
-      { near: [-280, -94], build: gasStation },
+      { near: [-280, -94], build: laShoppingGas },
       { near: [140, 86], build: courtsAndSkatepark },
       { near: [-281, 0], build: carWashLot },
-      { near: [0, -92], build: burgerLot },
     ],
   );
 }
+
+/**
+ * The park east of the mall: the town park's playground, picnic tables and trees, benches and
+ * lamps, without its downloaded western church (owner, 2026-11-29: the sketch buildings round
+ * the shopping centre replaced).
+ */
+const laShoppingPark: Feature["build"] = (b, put) => {
+  put("playground", b.cx + 14, b.cz - 4, 0, 1);
+  put("gazebo", b.cx - 14, b.cz + 14, 0, 1);
+  for (const [dx, dz] of [
+    [6, 16],
+    [12, 20],
+    [-4, 24],
+    [22, 12],
+  ] as const)
+    put("picnic-table", b.cx + dx, b.cz + dz, 0, 0.6);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    put("orchard-tree", b.cx + Math.cos(a) * 30, b.cz + Math.sin(a) * 24, 0, 0.5);
+  }
+  for (const [dx, dz, t] of [
+    [-18, -14, 0],
+    [-8, -14, 0],
+    [2, -20, 0],
+  ] as const)
+    put("bench-modern", b.cx + dx, b.cz + dz, t, 0.4);
+  for (const [dx, dz] of [
+    [-22, -20],
+    [24, -20],
+  ] as const)
+    put("city-lamp", b.cx + dx, b.cz + dz, 0, 0.3);
+  put("trash-can", b.cx + 2, b.cz + 10, 0, 0.3);
+  put("trash-can", b.cx - 24, b.cz + 6, 0, 0.3);
+};
+
+/** La Shopping's filling station: the forecourt, and a corner café as its shop (in place of the
+ * downloaded rural store). */
+const laShoppingGas: Feature["build"] = (b, put) => {
+  put("gas-forecourt", b.x0 + 16, b.z0 + 14, 0, 1);
+  put("ls-corner-cafe", b.x0 + 16, b.z0 + 36, 2, 1);
+  put("car-pickup", b.x0 + 10, b.z0 + 12, 1, 0.3);
+  put("car-sedan", b.x0 + 22, b.z0 + 16, 1, 0.3);
+  put("transformer-kiosk", b.x0 + 34, b.z0 + 40, 0, 0.5);
+};
+
+/** La Shopping's mall (art/blender/br/towns/mall.py), its main front (−z) to the plaza. */
+const laShoppingMall: Feature["build"] = (b, put) => {
+  put("la-shopping-mall", b.cx, b.cz, 2, 0);
+  // A lamp at each corner of the block (the mall fills the rest of it).
+  for (const [x, z] of [
+    [b.x0 + 1.5, b.z0 + 1.5],
+    [b.x1 - 1.5, b.z0 + 1.5],
+    [b.x0 + 1.5, b.z1 - 1.5],
+    [b.x1 - 1.5, b.z1 - 1.5],
+  ] as const)
+    put("city-lamp", x, z, 0, 0.1);
+};
+
+/** La Shopping's garage on the block west of the mall, city buildings on the rest of it. */
+const laShoppingGarage: Feature["build"] = (b, put) => {
+  const gx = b.x1 - 32;
+  if (!put("la-shopping-garage", gx, b.cz, 2, 1)) return;
+  // Cars in about three bays in five on every level: the row of 3 m bays along the garage's
+  // −z wall (its x −22 … 22, z −19.35 … −14.35, mall.py; turned half round with it), nose in
+  // or tail in, on the ground (0.3 m) and the three decks (3.2 m apart).
+  const cars = [
+    "pc-sedan-white",
+    "pc-hatchback-red",
+    "pc-suv",
+    "pc-wagon-silver",
+    "pc-compact-beige",
+    "pc-sedan-navy",
+    "pc-minivan",
+    "pc-coupe-black",
+    "pc-hatchback-grey",
+    "pc-sedan-maroon",
+    "pc-pickup-white",
+  ];
+  let car = 0;
+  for (let level = 0; level < 4; level++)
+    for (let i = 0; i < 15; i++) {
+      if ((i * 7 + level * 3) % 5 < 2) continue;
+      const lx = -20.5 + 3 * i;
+      put(cars[car++ % cars.length]!, gx - lx, b.cz + 16.85, car % 2 ? 1 : 3, 0, 0.3 + 3.2 * level);
+    }
+  // Jersey barriers with their fences either side of the ramps' foot (the garage's west end).
+  for (const dz of [-14, -10, 10, 14]) put("ls-jersey-fence", gx - 33.5, b.cz + dz, 1, 0.2);
+  put("ls-billboard", gx - 36, b.z0 + 4, 0, 0.5);
+  // The rest of the block: offices, flats and a café facing the streets.
+  const west: Array<[string, number, number, Placement["turn"]]> = [
+    ["ls-office", b.x0 + 10, b.z0 + 9, 2],
+    ["ls-residences", b.x0 + 10, b.z1 - 9, 0],
+    ["ls-corner-cafe", b.x0 + 28, b.z0 + 8, 2],
+    ["ls-shops-teal", b.x0 + 29, b.z1 - 8, 0],
+    ["ls-clinic", b.x0 + 9, b.cz, 3],
+  ];
+  for (const [m, x, z, t] of west) put(m, x, z, t, 1);
+};
+
+/**
+ * La Shopping's plaza across the street from the mall's main doors (the burger joint's block):
+ * a palm court round a bandstand in the middle with benches, planters and a drinking fountain;
+ * food trucks along the far street with crowd barriers for their queues, market carts and
+ * stalls along the west, café tables under parasols on the east, lamps and oaks, billboards on
+ * two corners, concrete blocks and bollards keeping cars off it (the owner's downloads: the food
+ * truck, the street shop's cart, the billboard, the concrete block, the bollard, the crowd
+ * barrier). The spots are laid out by hand, clear of each other (block 125 × 76 m): the models
+ * this block shares with other towns are set down as placed (a lift of a millimetre, past the
+ * clear-space test, which counts a model it has no footprint for as 10 × 10 m).
+ */
+const laShoppingPlaza: Feature["build"] = (b, put) => {
+  const { cx, cz } = b;
+  const at = (model: string, x: number, z: number, turn: Placement["turn"] = 0) =>
+    put(model, cx + x, cz + z, turn, 0, 0.001);
+  // The palm court: a bandstand, four palms, four benches facing in, planters, a fountain.
+  at("gazebo", 0, 0);
+  for (const [x, z] of [
+    [-7, -7],
+    [7, -7],
+    [-7, 7],
+    [7, 7],
+  ] as const)
+    at("bay-palm-2", x, z);
+  for (const [x, z, t] of [
+    [-12, 0, 1],
+    [12, 0, 3],
+    [0, -12, 2],
+    [0, 12, 0],
+  ] as const) {
+    at("bench-modern", x, z, t);
+    at("bay-planter", x * 1.5, z * 1.5);
+  }
+  at("fountain", -4, 16);
+  at("city-bin", -5, 9);
+  at("city-bin", 5, -9);
+  // Food trucks along the far street, facing in, a pair of crowd barriers before each.
+  for (const x of [-30, -12, 12, 30]) {
+    put("ls-food-truck", cx + x, b.z0 + 6, 0, 1);
+    put("ls-crowd-barrier", cx + x - 2.6, b.z0 + 12.5, 0, 0.1);
+    put("ls-crowd-barrier", cx + x + 2.6, b.z0 + 12.5, 0, 0.1);
+  }
+  // Market carts and stalls along the west.
+  for (const z of [-18, -6, 6, 18]) put("ls-street-shop", b.x0 + 8, cz + z, 1, 0.8);
+  for (const z of [-12, 0, 12]) at(z ? "market-stall" : "market-stall-b", b.x0 + 16 - cx, z, 1);
+  // Café tables under parasols on the east side.
+  for (const x of [0, 6, 12])
+    for (const z of [-12, -4, 4, 12]) {
+      at("bistro-table", b.x1 - 30 + x - cx, z);
+      at("parasol", b.x1 - 30 + x - cx, z);
+    }
+  for (const [x, z] of [
+    [-20, -14],
+    [20, -14],
+    [-20, 14],
+    [20, 14],
+  ] as const) {
+    at("city-lamp", x, z);
+    at("tree-oak", x * 1.4, z * 1.3);
+  }
+  // Billboards on the plaza's street corners, concrete blocks and bollards along its streets.
+  put("ls-billboard", b.x0 + 4, b.z0 + 4, 0, 0.5);
+  put("ls-billboard", b.x1 - 4, b.z1 - 4, 2, 0.5);
+  for (let x = b.x0 + 12; x < b.x1 - 10; x += 3.5) put("ls-bollard", x, b.z1 - 0.8, 0, 0.1);
+  for (const x of [b.x0 + 2, b.x0 + 4.2, b.x1 - 2, b.x1 - 4.2])
+    put("ls-concrete-block", x, b.z0 + 1.2, 0, 0.1);
+  put("bay-bike-stand", cx - 8, b.z1 - 3, 0, 0.3);
+};
 
 /** A car wash and its cafe on a suburban corner, cars queueing at its gate (the lot's +z side). */
 const carWashLot: Feature["build"] = (b, put) => {
@@ -6637,15 +6840,6 @@ const carWashLot: Feature["build"] = (b, put) => {
   put("car-sedan", b.cx + 0.5, b.cz + 22, 0, 0.3);
   put("car-pickup", b.cx + 0.5, b.cz + 29, 0, 0.3);
   put("lot-light", b.cx - 6, b.cz + 22, 0, 0.3);
-};
-
-/** A burger joint facing the avenue from Downtown, its car park beside it. */
-const burgerLot: Feature["build"] = (b, put) => {
-  if (!put("burger-joint", b.cx - 16, b.cz, 0, 1)) return;
-  for (let i = 0; i < 6; i++)
-    put(i % 2 ? "car-sedan" : "car-pickup", b.cx + 6 + i * 3.4, b.cz - 8, 0, 0.3);
-  put("lot-light", b.cx + 4, b.cz - 14, 0, 0.3);
-  put("trash-can", b.cx - 4, b.z0 + 3, 0, 0.3);
 };
 
 /** A suburb's sports block: a skatepark (ramps, wedges, rails) and two tennis courts. */

@@ -289,6 +289,14 @@ put("residential", "indoor", 7, [
   "rw-black-barnhouse",
 ]);
 put("residential", "indoor", 6, ["rw-a-frame", "rw-fisher-house", "rw-glass-cabin"]);
+// La Shopping (2026-11-29): the mall's 52 shops and two stores on three floors and its roof (city
+// loot, the most of any one building in town), its garage's decks, the city buildings round them.
+put("city", "indoor", 40, ["la-shopping-mall"]);
+put("city", "open", 8, ["la-shopping-garage"]);
+put("city", "indoor", 10, ["ls-shops-red", "ls-shops-teal", "ls-corner-cafe"]);
+put("city", "indoor", 9, ["ls-office", "ls-clinic"]);
+put("residential", "indoor", 12, ["ls-residences", "ls-boutique-hotel"]);
+put("residential", "indoor", 8, ["ls-townhouses"]);
 // The Quay and the harbours (2026-11-15).
 put("city", "indoor", 8, ["customs-house", "harbour-office"]);
 put("warehouse", "indoor", 10, ["fish-market"]);

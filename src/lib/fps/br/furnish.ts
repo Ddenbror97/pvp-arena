@@ -87,6 +87,13 @@ const FILL: Record<string, Partial<Record<SlotKind, string[]>>> = {
     cabinet: ["furn-wardrobe", "furn-sideboard"],
     small: ["furn-bookcase", "furn-armchair", "furn-cupboard", "furn-stove"],
   },
+  // A store (La Shopping's mall, 2026-11-29): racks, shelves and counters on every floor.
+  store: {
+    wide: ["table"],
+    cabinet: ["furn-lockers", "furn-sideboard"],
+    shelving: ["furn-rack"],
+    small: ["furn-cupboard", "furn-fridge", "furn-bookcase"],
+  },
   // Rustic: a farmhouse table, a cupboard and a stove.
   rustic: {
     wide: ["table", "furn-sofa", "table"],
@@ -96,7 +103,7 @@ const FILL: Record<string, Partial<Record<SlotKind, string[]>>> = {
   },
 };
 /** Each storey's wish list, by the rooms' kind: the first slots that fit, up to three. */
-const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[] }> = {
+const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[]; per?: number }> = {
   home: { ground: ["wide", "small", "cabinet", "small"], upper: ["bed", "cabinet", "small"] },
   shop: {
     ground: ["shelving", "shelving", "cabinet", "small"],
@@ -108,7 +115,21 @@ const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[] }> = {
   modern: { ground: ["wide", "small", "cabinet", "small"], upper: ["bed", "cabinet", "small"] },
   heritage: { ground: ["wide", "cabinet", "small", "small"], upper: ["bed", "cabinet", "small"] },
   rustic: { ground: ["wide", "small", "small", "cabinet"], upper: ["bed", "cabinet", "small"] },
+  // (A mall's floor is fifty shops' worth: up to 24 pieces a storey, its wish list round again.)
+  store: {
+    ground: Array.from(
+      { length: 24 },
+      (_, i) => (["shelving", "cabinet", "small"] as const)[i % 3]!,
+    ),
+    upper: Array.from(
+      { length: 24 },
+      (_, i) => (["shelving", "small", "cabinet"] as const)[i % 3]!,
+    ),
+    per: 24,
+  },
 };
+/** Models furnished as another kind than their rooms are painted (interior-style.ts). */
+export const FURNISH_AS: Record<string, string> = { "la-shopping-mall": "store" };
 export const FURNISHED_KINDS = Object.keys(PLAN);
 /** Pieces a storey at most; arrangements a model; share of storeys left empty. */
 const PER_STOREY = 3;
@@ -304,7 +325,7 @@ export function furnishModel(
       const wishes = storey === 0 ? plan.ground : plan.upper;
       let count = 0;
       for (const sk of wishes) {
-        if (count >= PER_STOREY) break;
+        if (count >= (plan.per ?? PER_STOREY)) break;
         let done = false;
         for (const f of order) {
           if (done) break;

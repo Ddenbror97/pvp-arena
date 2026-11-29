@@ -11973,6 +11973,170 @@
       "use": "Northfield: a terracotta corner café, its glass front and side under green awnings, the owner's flat upstairs, and a roof terrace with a pergola and planters (modelled in Blender, 2026-11-29)"
     },
     {
+      "id": "la-shopping-mall",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "hero",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "La Shopping: the mall, 116 by 70 m, three floors round a mall street under a glass lantern: 52 shops with glass fronts and coloured fascias, galleries and bridges, double flights through the void, a department store at each end, the main entrances under a glass front three storeys high, its name in gold letters, and a roof deck with planters and pergolas (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "la-shopping-garage",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: the mall's car park, 60 by 40 m, a ground level and three decks, the top one open, ramps a car can drive between them, a stair at each end, parapets, columns and marked bays (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-residences",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a six-storey tower of flats in white render with charcoal floor bands, deep balconies on its front, a lobby canopy and a roof deck with planters (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-boutique-hotel",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a five-storey boutique hotel in terracotta render, cream stone bands, a gold sign and a long canopy over its lobby, a roof terrace with a pergola (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-office",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a four-storey office block, dark grey cladding and long ribbon windows, a steel canopy over the door, roof plant and a deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-shops-red",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a three-storey red brick block, a shop on the ground floor under a striped awning and its painted sign, two floors of flats, a roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-shops-teal",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a three-storey block in teal render with white trim, a café-bakery under a cream awning on the ground floor, flats above, planters on its roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-townhouses",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a row of three-storey townhouses in grey brick, each front its own colour of door under a stone porch roof, a shared roof deck (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-corner-cafe",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a two-storey corner café in cream render, big windows, a green awning round its front, and a roof terrace under a pergola (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-clinic",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "La Shopping: a three-storey clinic in white render with a blue band at each floor, a glass porch over its door, a red cross on its sign, and roof plant (modelled in Blender, 2026-11-29)"
+    },
+    {
+      "id": "ls-food-truck",
+      "key": "sf:3fc12b9392af4cffb9faf2546b73c369",
+      "class": "prop",
+      "texture": 512,
+      "fit": {
+        "max": 6.0
+      },
+      "collision": "solid",
+      "ring": "vehicle",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a food truck parked on the plaza, its hatch open"
+    },
+    {
+      "id": "ls-billboard",
+      "key": "sf:269d489f468c430da74ed4921ee6361d",
+      "class": "structure",
+      "texture": 512,
+      "fit": {
+        "max": 8.0
+      },
+      "collision": "voxel",
+      "ring": "prop",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a billboard on its post by the plaza and the garage"
+    },
+    {
+      "id": "ls-concrete-block",
+      "key": "sf:e0fb4ba5ee434433bbdb4a16aaa2f8fb",
+      "class": "small",
+      "texture": 256,
+      "fit": {
+        "max": 1.8
+      },
+      "collision": "solid",
+      "ring": "small",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a concrete traffic block keeping cars off the plaza (cover)"
+    },
+    {
+      "id": "ls-street-shop",
+      "key": "sf:4896f731506e402c81408c4658f30e06",
+      "class": "structure",
+      "texture": 512,
+      "fit": {
+        "y": 2.9
+      },
+      "collision": "voxel",
+      "ring": "outbuilding",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a market cart (the street shop download: a roofed timber cart on two wheels) on the plaza"
+    },
+    {
+      "id": "ls-bollard",
+      "key": "sf:e7e5f9b0c9c046869e81dd2fecd9dbc1",
+      "class": "small",
+      "texture": 256,
+      "fit": {
+        "y": 1.0
+      },
+      "collision": "solid",
+      "ring": "small",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a steel bollard along the plaza's edge"
+    },
+    {
+      "id": "ls-jersey-fence",
+      "key": "sf:34bc86a456034037ac6415208c7b8fb0",
+      "class": "prop",
+      "texture": 256,
+      "fit": {
+        "max": 3.6
+      },
+      "collision": "voxel",
+      "ring": "prop",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a yellow jersey barrier with a fence on it, round the garage's entry"
+    },
+    {
+      "id": "ls-crowd-barrier",
+      "key": "sf:44ca683ca25d46bb8a17584d1528101a",
+      "class": "prop",
+      "texture": 512,
+      "fit": {
+        "max": 2.4
+      },
+      "collision": "seeThrough",
+      "ring": "prop",
+      "use": "La Shopping (2026-11-29, the owner's downloads for the mall's plaza; owner: \"make sure the shopping mall is a fun location\"): a steel crowd barrier at the mall's doors; see-through: it stops bodies, not shots or sight"
+    },
+    {
       "id": "lot-wall-stone",
       "procedural": "art/blender/br/derive_model.mjs",
       "derive": {

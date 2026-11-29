@@ -102,9 +102,42 @@ def routes_of(B):
     return out
 
 
+def built(did, spec):
+    """A design with its own builder (mall.py: La Shopping's mall and garage), built about its
+    footprint's middle already: its parts, collision, entrances, aprons and routes as it gives them."""
+    B = spec["builder"]()
+    xs = [p for b in B.k.solids for p in (b[0], b[3])]
+    zs = [p for b in B.k.solids for p in (b[2], b[5])]
+    for P in B.k.parts:
+        if P["t"] == "box":
+            xs += [P["b"][0], P["b"][3]]
+            zs += [P["b"][2], P["b"][5]]
+        elif P["t"] == "poly":
+            xs += [q[0] for q in P["p"]]
+            zs += [q[2] for q in P["p"]]
+    foot = [round(max(-min(xs), max(xs)) * 2, 2), round(max(-min(zs), max(zs)) * 2, 2)]
+    meta = {
+        "id": did,
+        "title": spec["title"],
+        "use": spec["use"],
+        "town": spec["town"],
+        "foot": foot,
+        "height": round(max(b[4] for b in B.k.solids), 2),
+        "aprons": B.aprons,
+        "entrances": B.entrances,
+        "routes": B.routes,
+        "boxes": B.k.solids,
+        "loot": spec.get("loot", 6),
+        "floors": B.floors,
+    }
+    return B, meta
+
+
 def build(did):
     spec = DESIGNS[did]()
     spec["id"] = did
+    if "builder" in spec:
+        return built(did, spec)
     B = Building(spec).build()
     routes = routes_of(B)
 

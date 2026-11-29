@@ -148,7 +148,10 @@ describe("Project Island models", () => {
     // fourteen pieces of room furniture, from the owner's downloads, ~0.65 MB, 2026-11-29; the
     // fifty infill buildings in the five towns, 30 designs modelled in Blender, two to five
     // storeys with stairs and roof tops, ~4.1 MB, and the far atlas laid out again with them,
-    // 2026-11-29).
-    expect(total / 1024).toBeLessThan(109.2);
+    // 2026-11-29); La Shopping in Southgate's place: the mall, its garage and eight city
+    // buildings modelled in Blender, and seven of the owner's downloads for the plaza and the
+    // streets (food truck, billboard, street shop, concrete block, bollard, jersey fence, crowd
+    // barrier), ~2.4 MB, 2026-11-29.
+    expect(total / 1024).toBeLessThan(111.6);
   });
 });

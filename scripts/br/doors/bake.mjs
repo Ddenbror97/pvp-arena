@@ -5,7 +5,7 @@
  *   1. list.ts: the doors, their openings and where each one's picture comes from;
  *   2. page.ts in Chromium: the painted door photographed off the untouched import (or a drawn
  *      door for procedural buildings), and the wall's depth either side of the opening;
- *   3. here: packed into one atlas (public/fps/br/models/doors.v29.webp) with doors.v29.json.
+ *   3. here: packed into one atlas (public/fps/br/models/doors.v30.webp) with doors.v30.json.
  *
  *   node scripts/br/doors/bake.mjs [--chromium=/path/to/chrome]
  *
@@ -190,7 +190,7 @@ for (const t of packed)
 await sharp(atlas, { raw: { width: ATLAS_W, height: H, channels: 4 } })
   .removeAlpha()
   .webp({ quality: 88, effort: 6 })
-  .toFile(path.join(OUT, "doors.v29.webp"));
+  .toFile(path.join(OUT, "doors.v30.webp"));
 const models = Object.fromEntries(Object.entries(base.models).map(([k, v]) => [k, [...v]]));
 for (const t of tiles) {
   const j = t.job;
@@ -213,9 +213,9 @@ for (const t of tiles) {
   };
 }
 fs.writeFileSync(
-  path.join(OUT, "doors.v29.json"),
+  path.join(OUT, "doors.v30.json"),
   JSON.stringify({ atlas: [ATLAS_W, H], lining: LINING, models }) + "\n",
 );
 console.log(
-  `doors.v29: ${tiles.length} doors (${packed.length} tiles), atlas ${ATLAS_W}×${H}, ${Math.round(fs.statSync(path.join(OUT, "doors.v29.webp")).size / 1024)} kB`,
+  `doors.v30: ${tiles.length} doors (${packed.length} tiles), atlas ${ATLAS_W}×${H}, ${Math.round(fs.statSync(path.join(OUT, "doors.v30.webp")).size / 1024)} kB`,
 );

@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "infill-v2",
+  revision: "lashop-v2",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -40,7 +40,8 @@ export const WORLD_ASSETS = {
   // ends 50 m out on the flight line instead of crossing the runway to the coast road; the
   // ground surface re-baked from it (surface-v5).
   landcover: "/fps/br/landcover.v5.lc",
-  meta: "/fps/br/world.v5.json",
+  // world.v6 (2026-11-29): world.v5 with Southgate named La Shopping (its mall, layout.ts).
+  meta: "/fps/br/world.v6.json",
   // sites-v1 (the facades-v1 manifest, its mid-distance LODs of 54 models on the facade atlas,
   // with the 2026-11-11 location models added by add_models.mjs; "sites" because a
   // locations-v1 revision already existed) with the works halls' fit-outs measured again and
@@ -301,8 +302,21 @@ export const WORLD_ASSETS = {
   // (glass_panes.mjs) and their bullet fill (fill_collision.mjs); infill-v2: the far atlas laid
   // out again with them on it (build_facades.mjs --far, far-facades-v4: 274 buildings on 4096 ×
   // 1904 by a skyline packer, the town kit's houses at 2.75 px/m).
-  models: "/fps/br/models/models.infill-v2.json",
-  collision: "/fps/br/models/collision.infill-v2.json",
+  // lashop-v1/v2 (2026-11-29, from infill-v2; owner: "remove big white emty building and the
+  // sketch 3D houses and build a big shopping center instead with multible floors and roof-top,
+  // garage and some other buildings outside and rename south-gate to La shopping"): Southgate
+  // rebuilt as La Shopping (layout.ts southgate): the mall (art/blender/br/towns/mall.py: 116 ×
+  // 70 m, three floors and a roof deck round a mall street under a glass lantern, 52 shops and
+  // two department stores), its garage (three decks, ramps a car drives), eight city buildings
+  // round them (designs_lashopping.py) in place of the sketch houses, strip malls and the school,
+  // and the owner's downloads on the plaza (a food truck, a market cart, a billboard, bollards,
+  // concrete blocks, jersey barriers, crowd barriers). lashop-v1: the models (add_models.mjs),
+  // their coplanar faces lifted (zfix-v26), their glass breakable panes (glass_panes.mjs) and
+  // their bullet fill (fill_collision.mjs); lashop-v2: the far atlas laid out again with them on
+  // it (build_facades.mjs --far, far-facades-v5: 285 buildings on 4096 × 1904, the town kit's at
+  // 2.3 px/m, the mall at 1.4: its far LOD first shows 800 m off).
+  models: "/fps/br/models/models.lashop-v2.json",
+  collision: "/fps/br/models/collision.lashop-v2.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
@@ -313,8 +327,9 @@ export const DOOR_ASSETS = {
   // v28 (2026-11-27): v27 with the rebuilt towns' 196 doors (build_towns.mjs), drawn in four
   // styles and sharing four tiles (256 rows more).
   // v29 (2026-11-29): v28 with the fifty infill buildings' doors (build_towns.mjs).
-  meta: "/fps/br/models/doors.v29.json",
-  atlas: "/fps/br/models/doors.v29.webp",
+  // v30 (2026-11-29): v29 with La Shopping's buildings' doors (build_towns.mjs).
+  meta: "/fps/br/models/doors.v30.json",
+  atlas: "/fps/br/models/doors.v30.webp",
 } as const;
 
 /** Refuse a partially deployed/cached pair instead of drawing a different world than physics. */

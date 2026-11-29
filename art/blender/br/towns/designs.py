@@ -1656,3 +1656,4 @@ def _rw_stone():
 
 # The five towns' new buildings (2026-11-29): registered from their own module.
 import designs_infill  # noqa: E402,F401
+import designs_lashopping  # noqa: E402,F401

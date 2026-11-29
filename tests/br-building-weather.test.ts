@@ -14,7 +14,7 @@ import {
   weathers,
 } from "@/lib/fps/br/building-weather";
 import { floorLevels, INTERIOR_FLOORS } from "@/lib/fps/br/interior-style";
-import meta from "../public/fps/br/world.v5.json";
+import meta from "../public/fps/br/world.v6.json";
 
 const world = meta as unknown as Parameters<typeof districtPixels>[0];
 
