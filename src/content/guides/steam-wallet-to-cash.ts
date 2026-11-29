@@ -110,7 +110,7 @@ Steam Wallet balance is not a cash withdrawal rail. Grey workarounds trade ban a
     },
     {
       q: "Will PVPspinArena accept Steam balance?",
-      a: "No. Deposits are USDC or ETH on Base via normal transfer after wallet verification.",
+      a: "No. Deposits are on-chain Bitcoin paid to an invoice, or USDC or ETH on Base via normal transfer after wallet verification.",
     },
   ],
   sources: [

@@ -128,7 +128,7 @@ This is not legal advice. Whether a third-party market is allowed where you live
       title: "This site will not sell you a rifle",
       body: `PVPspinArena will not list an AWP, match you with a seller or take a Steam trade. If a page that looks like us asks for a Steam Guard code, it is not us.
 
-If you came here because you want a loadout, use Steam or a cash book you vetted, then stay in the game client. If you came here because you want a session, deposit USDC or ETH on Base from a wallet you control and play in dollars. Do not convert a new inspect into a pot the same night you bought it. That stacks a market spread on a game result.
+If you came here because you want a loadout, use Steam or a cash book you vetted, then stay in the game client. If you came here because you want a session, deposit Bitcoin, or USDC or ETH on Base from a wallet you control and play in dollars. Do not convert a new inspect into a pot the same night you bought it. That stacks a market spread on a game result.
 
 A $40 playskin you like is a hobby purchase. A $40 USDC stake is a bet. Keep the jobs in different tabs. The [guides](/guides) index is for rules and rails, not for a checkout cart.
 

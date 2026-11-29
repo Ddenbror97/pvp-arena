@@ -38,7 +38,7 @@ export const guide: Guide = {
 
 This [Foundations](/guides/topics/foundations) article is for adults 18+. It will not rank “best bonuses.” Affiliate tables sort by commission. You should sort by rules you can finish without breaking a [gambling budget](/guides/gambling-budget).
 
-PVPspinArena is not a bonus warehouse. If we ever run a promotion, the terms would sit in writing — not in a countdown banner. Read [how it works](/how-it-works) for the actual product: PvP pots and a colour wheel, funded in USDC or ETH.
+PVPspinArena is not a bonus warehouse. If we ever run a promotion, the terms would sit in writing — not in a countdown banner. Read [how it works](/how-it-works) for the actual product: PvP pots and a colour wheel, funded in Bitcoin, USDC or ETH.
 
 Opt-in versus auto-opt-in matters. Some cashiers attach a match unless you untick a box. Play a week thinking you have cash, then discover you have bonus funds with a max bet. Check the box every deposit. Screenshot it. Arguments about “I never asked for a bonus” go better with evidence.
 

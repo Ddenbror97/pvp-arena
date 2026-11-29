@@ -28,7 +28,7 @@ This page sits in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. Ad
 
 Most battle inventories are not Valve Community Market listings. They are site-defined skins with site-defined prices. That means the “$200 knife” on the battle screen is a number the operator chose for scoring, not a guaranteed cash-out quote.
 
-PVPspinArena does not sell cases or battles. If you want a dollar stake after selling skins elsewhere, deposits are USDC or ETH on Base via a normal transfer and a signed message, then you can open [Coinflip](/coinflip) or Jackpot. That flow is unrelated to case battle scoring.`,
+PVPspinArena does not sell cases or battles. If you want a dollar stake after selling skins elsewhere, deposits are on-chain Bitcoin paid to an invoice, or USDC or ETH on Base from a wallet you verify with a signed message, then you can open [Coinflip](/coinflip) or Jackpot. That flow is unrelated to case battle scoring.`,
     },
     {
       id: "formats",

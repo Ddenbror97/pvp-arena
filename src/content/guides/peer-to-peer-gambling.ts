@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 People also say peer-to-peer gambling, player-versus-player gambling, or PvP casino. The labels overlap. The test is simple: who pays the winner if you win? If the answer is “the losers’ stakes,” you are in a P2P room. If the answer is “the site’s bankroll at a fixed multiplier,” you are in a house game.
 
-This guide sits with [CS:GO heritage](/guides/topics/csgo-heritage) because that is where many adults first met the format. PVPspinArena runs Jackpot and Coinflip as P2P products with USDC or ETH on Base. Roulette is listed separately because it is house-banked. Adults 18+ only.
+This guide sits with [CS:GO heritage](/guides/topics/csgo-heritage) because that is where many adults first met the format. PVPspinArena runs Jackpot, Coinflip, P2P Slott, six-max poker, 8-ball pool and PvPStrike as player-funded pots. Roulette is listed separately because it is house-banked. Adults 18+ only.
 
 For the broader vocabulary of player pots, read [PvP gambling](/guides/pvp-gambling). This page covers what the P2P label means and the checks that still apply.
 

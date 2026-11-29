@@ -107,7 +107,7 @@ On PVPspinArena the Jackpot and Coinflip fee is 5% of the pot, and the P2P Slott
 
 That era also showed the problems: underage players, undisclosed sponsorships and sites with unclear fairness. In 2016 Valve took action against third-party gambling sites using its trading system. Our [history of CS:GO gambling](/guides/csgo-gambling-history) covers the timeline in detail, and the [CS:GO coinflip](/guides/csgo-coinflip) and [CS:GO jackpot](/guides/csgo-jackpot) guides explain those formats.
 
-PVPspinArena is inspired by the speed and competitiveness of that period, but it is independent, uses US-dollar balances funded with USDC or ETH instead of skins, and is not affiliated with Valve, Counter-Strike or Steam.`,
+PVPspinArena is inspired by the speed and competitiveness of that period, but it is independent, uses US-dollar balances funded with Bitcoin, USDC or ETH instead of skins, and is not affiliated with Valve, Counter-Strike or Steam.`,
     },
     {
       id: "safety",
@@ -168,7 +168,7 @@ After settlement the seed is revealed. Anyone can open the game's audit page, co
     },
     {
       q: "Can I play PvP games with crypto?",
-      a: "Yes. On PVPspinArena you deposit USDC or ETH on Base and your balance is held in US dollars, which you then use to join Jackpot pots or Coinflip games.",
+      a: "Yes. On PVPspinArena you deposit Bitcoin, or USDC or ETH on Base and your balance is held in US dollars, which you then use to join Jackpot pots or Coinflip games.",
     },
   ],
   sources: [

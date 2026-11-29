@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Valve’s typical CS2 market stack is about 15 percent of the seller proceed, with worse percentages on tiny listings.",
     "Third-party cash-out books publish their own fees, holds and KYC; those pages change.",
     "A Steam trade hold or trade ban can block the sale even when a buyer exists.",
-    "PVPspinArena will not buy your inventory. Cash out elsewhere, then deposit USDC or ETH on Base if you still want a session.",
+    "PVPspinArena will not buy your inventory. Cash out elsewhere, then deposit Bitcoin, or USDC or ETH on Base if you still want a session.",
   ],
   howTo: true,
   sections: [
@@ -25,7 +25,7 @@ export const guide: Guide = {
       title: "Name the exit before you list",
       body: `“Real money” here usually means one of two things: **Wallet funds you can spend on Steam**, or **cash or crypto you can spend off Steam**. Those are different products. Mixing them is how people list on Steam, feel rich, and then discover they still cannot pay a bill.
 
-This how-to is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. Adults 18+ only. PVPspinArena does not operate a skin desk. [Coinflip](/coinflip) and the other PvP games take dollar stakes after a USDC or ETH deposit on Base.
+This how-to is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. Adults 18+ only. PVPspinArena does not operate a skin desk. [Coinflip](/coinflip) and the other PvP games take dollar stakes after a deposit in Bitcoin, or in USDC or ETH on Base.
 
 ### The only two rails this page teaches
 

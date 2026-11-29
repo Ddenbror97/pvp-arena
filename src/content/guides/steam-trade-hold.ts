@@ -39,7 +39,7 @@ Holds exist so that if someone else added an authenticator or emptied an account
 
 You can usually still *see* the item. Seeing it is not using it. In-game equip rules vary by title; trading and listing are what the hold is about.
 
-This is not a PVPspinArena delay. The site does not touch Steam trades. It is crypto PvP with USDC or ETH on Base. Adults 18+ only.`,
+This is not a PVPspinArena delay. The site does not touch Steam trades. It is crypto PvP with Bitcoin, or USDC or ETH on Base. Adults 18+ only.`,
     },
     {
       id: "seven-days",

@@ -121,7 +121,7 @@ Skin-era sites once accepted inventories through trade bots. That is a different
       body: `Two hobbies get bundled because they grew up in the same CS:GO years.
 
 - **Collecting agents**: you pay Steam or a marketplace, you receive a model, you keep it or resell it. The risk is overpaying and sitting on an item that does not sell.
-- **Player-versus-player games with a cash stake**: you put up a dollar amount against other players. On PVPspinArena that stake is USDC or ETH on Base, shown in dollars. The house does not take the other side of Jackpot or Coinflip. You can read how a round is checked on the [fairness](/fairness) page.
+- **Player-versus-player games with a cash stake**: you put up a dollar amount against other players. On PVPspinArena that stake is a dollar balance funded with Bitcoin, or USDC or ETH on Base. The house does not take the other side of Jackpot or Coinflip. You can read how a round is checked on the [fairness](/fairness) page.
 
 Using cosmetics as chips mixes those hobbies. You convert a model into site credit at someone else’s price list, then try to convert credit back into a different model. You pay spread on the way in and the way out. A $12 agent is not $12 in the way 12 USDC is $12.
 

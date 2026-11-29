@@ -21,7 +21,7 @@ export const guide: Guide = {
     "Many banks treat crypto card purchases as cash-like and decline or add extra fees.",
     "In-wallet buys can land on the wrong network if you do not lock the destination chain.",
     "A cheaper route is often an exchange purchase plus a Base USDC withdrawal.",
-    "PVPspinArena does not take card payments; it credits USDC or ETH sent on Base.",
+    "PVPspinArena does not take card payments; it credits on-chain Bitcoin, or USDC or ETH sent on Base.",
   ],
   sections: [
     {
@@ -163,7 +163,7 @@ A different on-ramp with its own limits is [buy crypto with PayPal](/guides/buy-
   faqs: [
     {
       q: "Can I buy crypto with a card directly on PVPspinArena?",
-      a: "No. The site credits USDC or ETH on Base from a verified wallet. Buy elsewhere, withdraw on Base, then deposit.",
+      a: "No. The site credits USDC or ETH on Base from a verified wallet, or Bitcoin paid to an invoice. Buy elsewhere, withdraw on Base, then deposit.",
     },
     {
       q: "Why is an in-wallet card buy more expensive?",

@@ -113,7 +113,7 @@ PVPspinArena is a different product: cash stakes against other players, checkabl
 
 - **Armory hobby**: you pay Valve, you receive cosmetics, you keep or sell them on a market that charges fees.
 - **Cosmetics as chips**: you hand the item to a gambling bot. The charm or skin becomes site credit. That credit is not USDC.
-- **Cash PvP**: you deposit USDC or ETH on Base and play Jackpot or Coinflip. The chip is a dollar.
+- **Cash PvP**: you deposit Bitcoin, or USDC or ETH on Base and play Jackpot or Coinflip. The chip is a dollar.
 
 If you enjoy the Armory, set a pass budget and stop when the pass is used. Do not buy a second pass to chase a tile you missed. That chase is the same loop as opening another case.
 

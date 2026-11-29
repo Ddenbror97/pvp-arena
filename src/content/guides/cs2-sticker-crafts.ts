@@ -115,7 +115,7 @@ A skin site that “prices” your holo craft is running a buy list. It will sha
 
 - **Crafting**: you spend unused stickers (or cash to buy them), you apply, you hold a look. The risk is overpay fading to zero.
 - **Gambling with the gun as a chip**: you send the inspect to a bot. You take their number. You hope to withdraw a different inspect. You pay spread and you take bot risk.
-- **Cash PvP here**: you stake dollars on [Coinflip](/coinflip) or another PvP game. The chip is USDC or ETH on Base, not a Katowice corner.
+- **Cash PvP here**: you stake dollars on [Coinflip](/coinflip) or another PvP game. The chip is Bitcoin, or USDC or ETH on Base, not a Katowice corner.
 
 If you enjoy crafts, craft on a budget. If you are applying holos because a streamer said overpay is free money, you are the exit.
 

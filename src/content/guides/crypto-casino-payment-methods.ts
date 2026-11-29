@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Card on-ramps add processor fees and sometimes extra KYC.",
     "Stablecoins reduce price swings during a session; they do not remove game edge.",
     "Deposit network and withdrawal network must both work for your account.",
-    "PVPspinArena takes USDC or ETH on Base via transfer after message verification.",
+    "PVPspinArena takes on-chain Bitcoin paid to an invoice, or USDC or ETH on Base from a wallet verified by a signed message.",
   ],
   sections: [
     {

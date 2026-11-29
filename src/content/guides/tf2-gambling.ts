@@ -80,7 +80,7 @@ Sell 10 keys on a market you accept, take about $20 each minus fees — use your
 | --- | --- | --- |
 | In | Their key price | $1.00 per USDC |
 | Game | Share of a valued pot | Share of a USD pot |
-| Out | Their item ask | USDC or ETH on Base |
+| Out | Their item ask | Bitcoin, or USDC or ETH on Base |
 | Extra | Trade holds, ToS, phishing | Network and site risk |
 
 The illustration numbers will be wrong next month. The structure will not.`,
@@ -107,7 +107,7 @@ This is not legal advice. Whether a given site is lawful where you live is a loc
       title: "Why cash-settled crypto PvP is clearer",
       body: `Clearer does not mean "you will win." It means the unit, the share and the withdraw are the same kind of number.
 
-On PVPspinArena the chip is USDC or ETH on Base, shown in USD. Jackpot chance equals your share. Coinflip is 50/50 on equal stakes. Roulette is a published 33-slot wheel. You can verify a round on the [fairness](/fairness) page. The house fee on Jackpot and Coinflip is 5% of the pot.
+On PVPspinArena the chip is Bitcoin, or USDC or ETH on Base, shown in USD. Jackpot chance equals your share. Coinflip is 50/50 on equal stakes. Roulette is a published 33-slot wheel. You can verify a round on the [fairness](/fairness) page. The house fee on Jackpot and Coinflip is 5% of the pot.
 
 You do not hand anyone a Steam session. You do not care if Unusual prices crater during the round. You do care about seed phrases, wrong-network sends and your own budget — ordinary crypto risks, not backpack risks.
 
@@ -134,7 +134,7 @@ If the site is a Telegram bot or a cloned lobby, walk away. If play is no longer
       title: "Keys are items. Pots should be cash",
       body: `TF2 gambling is skin gambling with a different backpack: keys as chips, hats as jackpot filler, bots as cashiers, and Steam's rules hanging over the trade. Site risk and ToS risk sit on top of ordinary minus-EV games.
 
-PVPspinArena will not take a Mann Co. key. Convert to USDC or ETH on Base if you want [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), or [Coinflip](/coinflip) here. Keep the Unusual on the account you actually play TF2 with.
+PVPspinArena will not take a Mann Co. key. Convert to Bitcoin, or USDC or ETH on Base if you want [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), or [Coinflip](/coinflip) here. Keep the Unusual on the account you actually play TF2 with.
 
 A cash pot will not make you a better Pyro. It will not make the Unusual rarer. It only stops the site from being an extra appraiser between you and a number you can write down. If that is not worth a sell, keep the hat and skip the queue. Write the dollar number once. Then decide.`,
     },

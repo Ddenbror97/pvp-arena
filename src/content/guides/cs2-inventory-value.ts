@@ -21,7 +21,7 @@ export const guide: Guide = {
     "A typical Steam Community Market sale pays you about 85% of the buyer’s listed price.",
     "Steam wallet funds cannot be withdrawn to a bank or card.",
     "Third-party cash buyers use their own prices, holds and account risk, not Valve’s list.",
-    "PVPspinArena is not a Steam market or case site; play uses USDC or ETH on Base.",
+    "PVPspinArena is not a Steam market or case site; play uses a dollar balance funded with Bitcoin, or USDC or ETH on Base.",
   ],
   sections: [
     {
@@ -181,7 +181,7 @@ If the honest after-fee number is small, that is the answer. Padding the total w
 
 Write two totals on paper: **keep** (items you would not sell) and **sellable** (items you would list this month). Only the sellable column is inventory value in any useful sense. A souvenir you will never list is a decoration. Counting it at a 2018 peak is how “worth $3k” posts get written.
 
-PVPspinArena will not import this worksheet. It does not list skins, open cases or sit on Kick or Twitch as a house casino. It runs player-versus-player Coinflip, Roulette, P2P Slott, six-max poker, and Jackpot with USDC or ETH on Base. Price the loadout here; play, if you play, with a balance you can count in dollars.`,
+PVPspinArena will not import this worksheet. It does not list skins, open cases or sit on Kick or Twitch as a house casino. It runs player-versus-player Coinflip, Roulette, P2P Slott, six-max poker, and Jackpot with Bitcoin, or USDC or ETH on Base. Price the loadout here; play, if you play, with a balance you can count in dollars.`,
     },
   ],
   faqs: [
@@ -203,7 +203,7 @@ PVPspinArena will not import this worksheet. It does not list skins, open cases 
     },
     {
       q: "Does PVPspinArena price or take CS2 skins?",
-      a: "No. This adder is a worksheet. The site is crypto PvP with USDC or ETH on Base, not a Steam market or case site.",
+      a: "No. This adder is a worksheet. The site is crypto PvP with Bitcoin, or USDC or ETH on Base, not a Steam market or case site.",
     },
     {
       q: "Should I include knives at the highest listing I see?",

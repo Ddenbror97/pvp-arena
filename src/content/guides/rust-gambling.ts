@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Most rust gambling sites take deposits through Steam trade bots, the same pattern CS:GO sites used.",
     "Facepunch logs Rust skin trades and has banned accounts for market abuse on premium-server eligibility.",
     "Steam's subscriber agreement prohibits using Steam trading for gambling.",
-    "PVPspinArena does not accept Rust skins; balances are USDC or ETH on Base, shown in US dollars.",
+    "PVPspinArena does not accept Rust skins; balances are funded with Bitcoin, or USDC or ETH on Base, and shown in US dollars.",
   ],
   sections: [
     {
@@ -55,7 +55,7 @@ That is the same structural mess described in [skin gambling versus crypto](/gui
 
 | Step | Rust skin site | Cash-settled PvP |
 | --- | --- | --- |
-| Deposit | Trade to a bot | Send USDC or ETH |
+| Deposit | Trade to a bot | Send Bitcoin, USDC or ETH |
 | Quoted value | The site's price list | The token amount |
 | While you play | Item prices can move | Dollar balance |
 | Withdraw | Whatever the bots hold | A token transfer |

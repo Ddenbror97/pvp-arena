@@ -39,7 +39,7 @@ You will still see the items in the inventory grid. That is how people stay conf
 
 Steam’s own pages: [Trading and Market Restrictions](https://help.steampowered.com/en/faqs/view/451E-96B3-D194-50FC), [Permanent Bans](https://help.steampowered.com/en/faqs/view/668A-E672-832D-7D04), and [community blocks](https://help.steampowered.com/en/faqs/view/271D-4C46-2915-B315).
 
-PVPspinArena does not apply Steam bans. It does not log you in with Steam. It is 18+ crypto PvP (Jackpot, Coinflip, Roulette) with USDC or ETH on Base.`,
+PVPspinArena does not apply Steam bans. It does not log you in with Steam. It is 18+ crypto PvP (Jackpot, Coinflip, Roulette) with Bitcoin, or USDC or ETH on Base.`,
     },
     {
       id: "causes",

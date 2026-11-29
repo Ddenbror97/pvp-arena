@@ -74,7 +74,7 @@ If money left a card to an off-platform casino, contact the bank about unauthori
       title: "Safer alternatives",
       body: `Play Roblox as a game: creation, social maps, official events—without side pots. For adult gambling, use age-gated products that state their rules and accept funds you already own, never a child’s Roblox login.
 
-PVPspinArena offers [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), and [Roulette](/roulette) for adults with USDC or ETH on Base. It is not a Roblox casino and will never ask for a Roblox password. Keep those worlds separate.
+PVPspinArena offers [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), and [Roulette](/roulette) for adults with Bitcoin, or USDC or ETH on Base. It is not a Roblox casino and will never ask for a Roblox password. Keep those worlds separate.
 
 Roblox rules and parent controls matter more than any wager tip. Off-platform Roblox casinos are often just phishing.`,
     },

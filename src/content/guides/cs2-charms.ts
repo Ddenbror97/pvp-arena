@@ -123,7 +123,7 @@ For the wider weapon-skin market — not charms — use [CS2 skin prices](/guide
       title: "Charms are cosmetics, not chips",
       body: `Skin-era sites valued inventories and turned them into roulette credit. A charm is a bad chip for the same reasons a mid sticker is a bad chip: the site’s price list may not match the next buyer, and you pay spread twice.
 
-Cash player-versus-player does not need that conversion. On PVPspinArena you deposit USDC or ETH on Base and play against other people. The [how it works](/how-it-works) page is the product explanation. We do not attach a charm to a jackpot pot.
+Cash player-versus-player does not need that conversion. On PVPspinArena you deposit Bitcoin, or USDC or ETH on Base and play against other people. The [how it works](/how-it-works) page is the product explanation. We do not attach a charm to a jackpot pot.
 
 If you enjoy decorating a rifle, buy the charm and stop. If you are opening stars hoping the next trinket pays the pass, you are gambling on a loot table. Set a number, spend only that number, and do not chase a model.
 

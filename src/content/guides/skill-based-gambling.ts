@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 Chance gambling is the opposite end: coinflip, jackpot tickets, roulette colours, slots. You may choose stake size. Stake size does not create an edge on a fair random source. It only scales variance and fees.
 
-This page is filed under [CS:GO heritage](/guides/topics/csgo-heritage) because skin lobbies often blurred the words “skill,” “experience,” and “luck.” Adults 18+ only. PVPspinArena’s live products are chance games with USDC or ETH on Base.
+This page is filed under [CS:GO heritage](/guides/topics/csgo-heritage) because skin lobbies often blurred the words “skill,” “experience,” and “luck.” Adults 18+ only. PVPspinArena has both kinds: Jackpot, Coinflip, Roulette and P2P Slott are chance, six-max poker mixes the two, and 8-ball pool and PvPStrike are decided by play.
 
 Related maths: [expected value gambling](/guides/expected-value-gambling), [variance in gambling](/guides/variance-in-gambling), [house edge](/guides/house-edge).
 

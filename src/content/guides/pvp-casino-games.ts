@@ -10,7 +10,7 @@ export const guide: Guide = {
     "Player-vs-player casino games put you against another user, not the house. Here is how each PvP format works, who profits, and what the real odds are.",
   h1: "PvP Casino Games: How Player-vs-Player Wagering Works",
   answer:
-    "PvP casino games are rounds where you play against other players, not against a house bankroll. Stakes go into a shared pot, one side wins, and the site earns a fee instead of a built-in payout edge. On PVPspinArena that means Jackpot and Coinflip with USDC or ETH on Base; Roulette is a separate house-banked wheel. Price the fee, verify the seed, and treat every pot as entertainment for adults 18+, not as income.",
+    "PvP casino games are rounds where you play against other players, not against a house bankroll. Stakes go into a shared pot, one side wins, and the site earns a fee instead of a built-in payout edge. On PVPspinArena that means Jackpot, Coinflip, P2P Slott, six-max poker, 8-ball pool and PvPStrike matches; Roulette is a separate house-banked wheel. Price the fee, verify the seed, and treat every pot as entertainment for adults 18+, not as income.",
   facts: [
     "In true PvP games the winners are paid from other players’ stakes, not from the operator’s float.",
     "The operator’s income is a published fee, not a hidden house edge on a multiplier table.",
@@ -47,7 +47,7 @@ That maths is why jackpot feels different from a slot. You can see the pool. You
 
 Timing matters. A late deposit into a filling pot buys the same tickets per dollar as an early deposit. It does not buy a better draw. Watching the percentage climb is entertainment. It is not a signal that the next ticket is “hot.”
 
-On PVPspinArena the live pot is on the [Jackpot page](/jackpot). Deposits are USDC or ETH on Base after wallet verification. The site does not take a Steam trade. Skins are not stakes. If you still think in inventory value, read the [CS:GO gambling history](/guides/csgo-gambling-history) page for why item cashiers were a worse unit of account.
+On PVPspinArena the live pot is on the [Jackpot page](/jackpot). Deposits are on-chain Bitcoin paid to an invoice, or USDC or ETH on Base after wallet verification. The site does not take a Steam trade. Skins are not stakes. If you still think in inventory value, read the [CS:GO gambling history](/guides/csgo-gambling-history) page for why item cashiers were a worse unit of account.
 
 PVPspinArena runs Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker, settled in US dollars, separate from pvp casino. Jackpot and Coinflip take 5% of the pot. P2P Slott takes 10%. Roulette is house-banked. Poker takes 5% of a pot only after a flop. Prefer a small test withdrawal on a quiet day over a large first deposit during a hype spike. Prefer a domain you typed yourself over a DM link.`,
     },

@@ -29,7 +29,7 @@ export const guide: Guide = {
 
 Either company can borrow features from the other. Products evolve. If a site adds a float graph tomorrow, the *model* still tells you what you are optimizing: a particular copy versus a convenient checkout.
 
-This guide is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only. It is not sponsored. [Jackpot](/jackpot) on this site takes USDC or ETH on Base, not a Steam trade.
+This guide is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only. It is not sponsored. [Jackpot](/jackpot) on this site takes Bitcoin, or USDC or ETH on Base, not a Steam trade.
 
 For how to read a quote at all, use [CS2 skin prices](/guides/cs2-skin-prices). For Steam’s own cut, use [Steam market fees](/guides/steam-market-fees).
 

@@ -109,7 +109,7 @@ This is not a promise that a future CS2 operation will reprint Shattered Web eco
 
 - **Operation hobby**: you pay Valve, you do missions, you keep or sell the extras.
 - **Cosmetics as chips**: you deposit an agent or a collection rifle and play on someone else’s valuation.
-- **Cash PvP on this site**: you deposit USDC or ETH on Base. You can read [how it works](/how-it-works). The chip is a dollar.
+- **Cash PvP on this site**: you deposit Bitcoin, or USDC or ETH on Base. You can read [how it works](/how-it-works). The chip is a dollar.
 
 Do not fund a gambling site by dumping an operation inventory at 3 a.m. If you want to play, use a cash budget. If you want the agent, keep the agent.
 

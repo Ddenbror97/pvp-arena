@@ -125,7 +125,7 @@ If you are shopping a first expensive knife, pick the model you will use, then t
 
 - **Collecting**: you buy the phase you want, you hold the inspect.
 - **Cosmetics as chips**: you deposit the knife, they give you coins, you try to withdraw a different knife. Phase mistakes on the way in are how people donate gems.
-- **Cash PvP**: you stake USDC or ETH on Base on [Coinflip](/coinflip) or Jackpot. The chip is a dollar. We do not need your Sapphire.
+- **Cash PvP**: you stake a dollar balance, funded with Bitcoin, or USDC or ETH on Base, on [Coinflip](/coinflip) or Jackpot. The chip is a dollar. We do not need your Sapphire.
 
 You must be 18 or over to gamble. Opening cases to “hit Sapphire” is case opening. The rare-special rate for knives and gloves is a case-odds fact, not a Doppler-phase fact. Do not invent a 25% Sapphire rate because a streamer opened four knives.`,
     },

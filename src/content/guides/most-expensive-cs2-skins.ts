@@ -102,7 +102,7 @@ That is not a full price-theory lesson. Three record-specific notes:
 
 If you are trying to decide whether to buy a $40 rifle, you are in the wrong article. If you are trying to understand why a streamer’s inventory screenshot is not a savings account, you are in the right one.
 
-PVPspinArena will not quote your Dragon Lore, Howl or gem. Deposit USDC or ETH if you want to play. Leave the trophy in the inventory.`,
+PVPspinArena will not quote your Dragon Lore, Howl or gem. Deposit Bitcoin, USDC or ETH if you want to play. Leave the trophy in the inventory.`,
     },
     {
       id: "safer",

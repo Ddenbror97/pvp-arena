@@ -111,7 +111,7 @@ Record context — what outlets have claimed about 661 and other trophies — li
       title: "Cash PvP versus using a gem as a chip",
       body: `Skin-era casinos wanted inventories. A blue gem is the worst chip you can hand a bot: the site will not pay trophy overpay, and if they “lose” the trade you do not get a second 661.
 
-Cash player-versus-player does not need the inspect. On PVPspinArena you deposit USDC or ETH on Base. You can read [how it works](/how-it-works). The house does not sit on the other side of Jackpot or Coinflip.
+Cash player-versus-player does not need the inspect. On PVPspinArena you deposit Bitcoin, or USDC or ETH on Base. You can read [how it works](/how-it-works). The house does not sit on the other side of Jackpot or Coinflip.
 
 - **Collecting**: you bid on a seed, you hold it, you accept illiquidity.
 - **Cosmetics as chips**: you convert a unique inspect into site coins. That conversion is where trophies go to die.

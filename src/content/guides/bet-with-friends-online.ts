@@ -30,7 +30,7 @@ A clean friendly bet needs three lines in writing before anything starts:
 2. Exact outcome that decides the winner
 3. How and when money moves
 
-This guide sits in [CS:GO heritage](/guides/topics/csgo-heritage) because friend lobbies and stream audience flips trained that social pattern. PVPspinArena offers structured PvP settlement with USDC or ETH on Base, not a group chat ledger.
+This guide sits in [CS:GO heritage](/guides/topics/csgo-heritage) because friend lobbies and stream audience flips trained that social pattern. PVPspinArena offers structured PvP settlement with Bitcoin, or USDC or ETH on Base, not a group chat ledger.
 
 Write the online betting with friends fee or edge in your notes before the first round. Write the maximum dollars you will risk. Write the time you will stop. If any of those three online betting with friends lines is missing, you are improvising under adrenaline, and improvisation is how entertainment budgets become recovery plans. Adults 18+ only.
 

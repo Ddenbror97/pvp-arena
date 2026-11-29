@@ -132,7 +132,7 @@ Align the cashout network with the spend network. Base USDC for Base play beats 
     },
     {
       q: "Does PVPspinArena buy CS2 skins?",
-      a: "No. Convert elsewhere, then deposit USDC or ETH on Base if you still want to play [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), or [Roulette](/roulette).",
+      a: "No. Convert elsewhere, then deposit Bitcoin, or USDC or ETH on Base if you still want to play [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), or [Roulette](/roulette).",
     },
   ],
   sources: [
