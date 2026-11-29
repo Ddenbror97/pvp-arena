@@ -439,3 +439,4 @@ Owner recordings updated 2026-11-28
 - br-parachute-land-v1.mp3 uses the owner's “parachute landing on ground effect.mp3”, with leading silence removed and a high-pass filter.
 - br-plane-roll-loop-v3.mp3 uses the existing owner takeoff recording, a steady 8-second region with a 0.6-second linear overlap. The padded loop region is 0.25–7.65 seconds.
 - br-airplane-loop-v2.mp3 uses the existing owner transport-plane recording with the same overlap treatment. The padded loop region is 0.25–9.65 seconds.
+- br-pills-rattle-v1.mp3 and br-pills-shake-v1.mp3 use the owner's “Pills shake in a bottle sound effect.mp3” (2026-11-29): the shakes at 0.30–0.96 s and the first knock (0–0.20 s), made mono, with short fades and a high-pass filter.

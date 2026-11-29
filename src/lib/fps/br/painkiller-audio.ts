@@ -12,7 +12,9 @@ import type { PainkillerCue } from "./painkiller-anim";
 export const PAINKILLER_RANGE_M = 14;
 
 /** Mono samples for each cue at `rate`. */
-export function painkillerSamples(rate: number): Record<PainkillerCue, Float32Array> {
+export function painkillerSamples(
+  rate: number,
+): Record<Exclude<PainkillerCue, "shake">, Float32Array> {
   let seed = 0x5eed1234;
   const rnd = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

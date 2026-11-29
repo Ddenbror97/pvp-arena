@@ -9,11 +9,12 @@
  * print on its capsules are painted over: an original label drawn here (PAINKILLERS, field
  * medical, a green first-aid cross, an invented code), the capsules plain. Two top nodes, in
  * metres:
- *   "Painkillers"     the bottle upright, its base centred on the origin, 9.5 cm tall with the
- *                     cap ("Bottle" and "Cap" apart);
+ *   "Painkillers"     the bottle upright, its base centred on the origin, 9.2 cm tall with the
+ *                     lid: "Bottle", a "Collar" with the hinge, the "Mouth", and "Lid" (the
+ *                     hinge's node: the download's cap, a thumb tab, its underside);
  *   "Painkiller Pill" one capsule, centred, along X.
- * Used for the floor pickup (build_ground_loot.mjs) and the inventory icon; nothing in the
- * game loads it directly (no hands animation: owner, 2026-11-29).
+ * Used for the floor pickup (build_ground_loot.mjs), the inventory icon and the hands that take
+ * them (painkiller-view.ts; the anchors in the node's extras).
  * The 6.2k-triangle bottle is simplified to about 1.5k, the 2K texture goes to 512 px WebP.
  */
 import { NodeIO, getBounds } from "@gltf-transform/core";
@@ -180,9 +181,197 @@ shift(
   -(pb.min[1] + pb.max[1]) / 2,
   -(pb.min[2] + pb.max[2]) / 2,
 );
+// A flip lid (owner, 2026-11-29: the cap must never float): the download's screw cap on a hinge
+// at the back of the neck (−Z, away from the label), with a collar round the neck that carries
+// the hinge, a thumb tab at the front and the bottle's open mouth under it. The hands pinch the
+// tab and swing the lid about the hinge; it is on the bottle from the first frame to the last.
+const plastic = (name, rgb, rough = 0.5) =>
+  doc
+    .createMaterial(name)
+    .setBaseColorFactor([...rgb, 1])
+    .setRoughnessFactor(rough)
+    .setMetallicFactor(0);
+const RED = plastic("PainkillerPlastic", [0.58, 0.035, 0.03]),
+  DARK = plastic("PainkillerMouth", [0.012, 0.012, 0.012], 0.8);
+const buffer = root.listBuffers()[0];
+/** A surface of revolution about +Y from [radius, y] pairs (hard edge between segments). */
+function lathe(profile, material, segments = 28) {
+  const P = [],
+    N = [],
+    I = [];
+  for (let k = 0; k + 1 < profile.length; k++) {
+    const [r0, y0] = profile[k],
+      [r1, y1] = profile[k + 1];
+    const len = Math.hypot(r1 - r0, y1 - y0) || 1;
+    // Outward for a profile drawn bottom to top on the outside, top to bottom on the inside.
+    const nr = (y1 - y0) / len,
+      ny = -(r1 - r0) / len;
+    const base = P.length / 3;
+    for (let i = 0; i <= segments; i++) {
+      const a = (i / segments) * Math.PI * 2,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      P.push(r0 * c, y0, r0 * s, r1 * c, y1, r1 * s);
+      N.push(nr * c, ny, nr * s, nr * c, ny, nr * s);
+    }
+    for (let i = 0; i < segments; i++) {
+      const q = base + i * 2;
+      I.push(q, q + 1, q + 2, q + 2, q + 1, q + 3);
+    }
+  }
+  return prim(P, N, I, material);
+}
+function box(w, h, d, material) {
+  const P = [],
+    N = [],
+    I = [];
+  const faces = [
+    [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ],
+    [
+      [-1, 0, 0],
+      [0, 0, 1],
+      [0, 1, 0],
+    ],
+    [
+      [0, 1, 0],
+      [0, 0, 1],
+      [1, 0, 0],
+    ],
+    [
+      [0, -1, 0],
+      [1, 0, 0],
+      [0, 0, 1],
+    ],
+    [
+      [0, 0, 1],
+      [1, 0, 0],
+      [0, 1, 0],
+    ],
+    [
+      [0, 0, -1],
+      [0, 1, 0],
+      [1, 0, 0],
+    ],
+  ];
+  const half = [w / 2, h / 2, d / 2];
+  for (const [n, u, v] of faces) {
+    const base = P.length / 3;
+    for (const [a, b] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ]) {
+      P.push(...[0, 1, 2].map((i) => (n[i] + u[i] * a + v[i] * b) * half[i]));
+      N.push(...n);
+    }
+    I.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  return prim(P, N, I, material);
+}
+function prim(P, N, I, material) {
+  const acc = (type, array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
+  return doc.createMesh().addPrimitive(
+    doc
+      .createPrimitive()
+      .setAttribute("POSITION", acc("VEC3", new Float32Array(P)))
+      .setAttribute("NORMAL", acc("VEC3", new Float32Array(N)))
+      .setIndices(acc("SCALAR", new Uint16Array(I)))
+      .setMaterial(material),
+  );
+}
+const capR = (cb.max[0] - cb.min[0]) / 2,
+  capH = cb.max[1] - cb.min[1],
+  neckTop = bounds(parts.Bottle).max[1];
+// The hinge: along X, just outside the cap's rim at the back, at the cap's lower edge.
+const PIVOT = [capAt[0], capAt[1] + 0.0006, capAt[2] - capR - 0.0016];
+const TAB = { width: 0.013, thick: 0.0022, out: 0.0062 };
 const bottle = doc.createNode("Painkillers");
 bottle.addChild(doc.createNode("Bottle").setMesh(parts.Bottle));
-bottle.addChild(doc.createNode("Cap").setMesh(parts.Cap).setTranslation(capAt));
+// Collar (a band under the cap) and the hinge's barrel on it.
+const collar = doc.createNode("Collar").setTranslation([capAt[0], 0, capAt[2]]);
+collar.setMesh(
+  lathe(
+    [
+      [capR - 0.002, capAt[1] - 0.0026],
+      [capR + 0.0007, capAt[1] - 0.0026],
+      [capR + 0.0007, capAt[1] + 0.0002],
+      [capR - 0.002, capAt[1] + 0.0002],
+    ],
+    RED,
+  ),
+);
+const barrel = doc
+  .createNode("HingeBarrel")
+  .setTranslation(PIVOT)
+  .setRotation([0, 0, Math.SQRT1_2, Math.SQRT1_2])
+  .setMesh(
+    lathe(
+      [
+        [0, -0.0062],
+        [0.0019, -0.0062],
+        [0.0019, 0.0062],
+        [0, 0.0062],
+      ],
+      RED,
+      12,
+    ),
+  );
+bottle.addChild(collar).addChild(barrel);
+// The open mouth (seen only with the lid up).
+bottle.addChild(
+  doc
+    .createNode("Mouth")
+    .setTranslation([capAt[0], neckTop + 0.0003, capAt[2]])
+    .setMesh(
+      lathe(
+        [
+          [0.0128, 0],
+          [0, 0],
+        ],
+        DARK,
+      ),
+    ),
+);
+// The lid: its node is the hinge (closed at identity, open by turning about −X).
+const lid = doc.createNode("Lid").setTranslation(PIVOT);
+const rel = (p) => p.map((v, i) => v - PIVOT[i]);
+lid.addChild(doc.createNode("Cap").setMesh(parts.Cap).setTranslation(rel(capAt)));
+const tabAt = [capAt[0], capAt[1] + TAB.thick / 2 + 0.0004, capAt[2] + capR + TAB.out / 2 - 0.0012];
+lid.addChild(
+  doc
+    .createNode("LidTab")
+    .setTranslation(rel(tabAt))
+    .setMesh(box(TAB.width, TAB.thick, TAB.out + 0.0024, RED)),
+);
+// The lid's underside (seen only with the lid up).
+lid.addChild(
+  doc
+    .createNode("LidLiner")
+    .setTranslation(rel([capAt[0], capAt[1] + 0.0002, capAt[2]]))
+    .setMesh(
+      lathe(
+        [
+          [0, 0],
+          [capR - 0.0012, 0],
+        ],
+        plastic("PainkillerLiner", [0.34, 0.02, 0.018], 0.7),
+      ),
+    ),
+);
+// Two lugs from the lid's rim to the barrel.
+for (const x of [-0.0044, 0.0044])
+  lid.addChild(
+    doc
+      .createNode("HingeLug")
+      .setTranslation([x, 0.0012, 0.0012])
+      .setMesh(box(0.0026, 0.0036, 0.0044, RED)),
+  );
+bottle.addChild(lid);
 const pill = doc.createNode("Painkiller Pill").setMesh(parts.Pill);
 sceneNode.addChild(bottle);
 sceneNode.addChild(pill);
@@ -199,6 +388,12 @@ bottle.setExtras({
   size: nb.max.map((v, i) => +(v - nb.min[i]).toFixed(4)),
   // Where the cap sits on the neck (metres from the base centre).
   cap: capAt.map((v) => +v.toFixed(4)),
+  // The interaction anchors the hands are fitted to (painkiller lab; metres, bottle space).
+  hinge: PIVOT.map((v) => +v.toFixed(4)),
+  capRadius: +capR.toFixed(4),
+  capHeight: +capH.toFixed(4),
+  tab: { ...TAB, at: tabAt.map((v) => +v.toFixed(4)) },
+  mouth: [capAt[0], neckTop, capAt[2]].map((v) => +v.toFixed(4)),
 });
 await doc.transform(unpartition(), prune(), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
 await io.write(out, doc);

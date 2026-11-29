@@ -44,6 +44,7 @@ import { KARAMBIT_SCALE } from "./karambit-viewmodel";
 import { quietWhileHidden } from "./quiet-hidden";
 import type { KnifeAttack } from "./protocol";
 import { GRENADE_TYPES, type GrenadeType, type ThrowKind } from "./grenades/rules";
+import { painkillerHold } from "./br/painkiller-anim";
 
 /** A gun that can be worn on the back (the Desert Eagle stays in the thigh holster). */
 export type CarryGun = "ak47" | "m4" | "awp" | "hunting" | "mp5" | "spas12";
@@ -73,6 +74,13 @@ type Motion = {
   /** With weapon "grenade": the type in the hand, and the wind-up while the button is held. */
   nade?: GrenadeType | undefined;
   nadeHold?: ThrowKind | undefined;
+  /**
+   * Taking Painkillers (battle royale): the share of the use (0–1, painkiller-anim.ts
+   * painkillerHold). The gun is down, the bottle (setProp) in the right hand; the left hand opens
+   * its lid, takes the capsules tipped into it up to the mouth, and closes the lid again: the
+   * same moments as the player's own first-person hands (the baked clip's marks).
+   */
+  pills?: number | undefined;
   /**
    * Hanging under a parachute (BR canopy.ts): the rifle slung, both hands up on the steering
    * toggles (each pulled down 0..1), legs hanging with bent knees and swinging a little, drawn
@@ -549,6 +557,8 @@ export function createCharacter(
       nade,
     ])
       quietWhileHidden(hidden);
+  /** Something held in the grenade's place (the Painkillers' bottle) and its cap. */
+  let prop: { body: THREE.Object3D; lid: THREE.Object3D | null } | null = null;
   let throwAt = -Infinity,
     throwKind: ThrowKind = "over";
   let releasedGrenade: GrenadeType | null = null;
@@ -1804,6 +1814,18 @@ export function createCharacter(
       const master = heldGun.view.root.getObjectByName("Weapon_Master");
       return master ? { id: heldGun.id, view: heldGun.view, master, pivot: weaponPivot } : null;
     },
+    /**
+     * What `pills` shows in the right hand (the Painkillers' bottle, its cap apart: the cap's
+     * `userData.capY` is its height on the bottle); clones, owned by this character.
+     */
+    setProp(next: { body: THREE.Object3D; lid: THREE.Object3D | null } | null) {
+      prop?.body.removeFromParent();
+      prop = next;
+      if (prop) {
+        prop.body.visible = false;
+        nade.add(prop.body);
+      }
+    },
     /** A grenade left this player's hand (server event): the throw plays from the wind-up. */
     throw(now: number, kind: ThrowKind, type: GrenadeType) {
       throwAt = now;
@@ -2199,7 +2221,9 @@ export function createCharacter(
       }
       const throwT = (now - throwAt) / NADE_THROW_MS;
       const throwing = throwT >= 0 && throwT < 1;
-      const holdingNade = (motion.weapon === "grenade" && !!motion.nade) || throwing;
+      const pills = motion.pills !== undefined && !!prop && alive ? motion.pills : null;
+      const pillHold = pills !== null ? painkillerHold(pills) : null;
+      const holdingNade = (motion.weapon === "grenade" && !!motion.nade) || throwing || !!pillHold;
       if (!throwing && (!holdingNade || (motion.nade && motion.nade !== releasedGrenade)))
         releasedGrenade = null;
       const holdingKnife = motion.weapon === "knife" && !holdingNade;
@@ -2251,7 +2275,18 @@ export function createCharacter(
             };
       knife.visible = holdingKnife && alive;
       // Grenade in the fist: carried, wound up while held, thrown (the hand empties at release).
-      if (holdingNade) {
+      if (pillHold && prop) {
+        // The bottle in the right fist (where a grenade would be), rolled over to pour; its lid
+        // swings on its hinge (never loose).
+        const [hx, hy, hz] = pillHold.hand;
+        nade.position.set(hx, hy - crouchOffset, hz);
+        nade.rotation.set(0.25, 0, pillHold.roll);
+        for (const model of Object.values(nadeModels)) if (model) model.visible = false;
+        prop.body.visible = pillHold.shown;
+        if (prop.lid) prop.lid.rotation.x = -pillHold.lid;
+        nade.visible = true;
+      } else if (holdingNade) {
+        if (prop) prop.body.visible = false;
         const kind = throwing ? throwKind : (motion.nadeHold ?? null);
         const start = NADE_POSE[kind ?? "carry"];
         nadeFrom.set(start[0], start[1] - crouchOffset, start[2]);
@@ -2274,7 +2309,10 @@ export function createCharacter(
             model.visible = type === (motion.nade ?? "he") && !throwing && type !== releasedGrenade;
         }
         nade.visible = alive;
-      } else nade.visible = false;
+      } else {
+        nade.visible = false;
+        if (prop) prop.body.visible = false;
+      }
       // The Karambit's hold and swings (KNIFE_HOLD, KNIFE_SWING_KEYS), as in first person.
       const swingT = (now - swingAt) / KNIFE_SWING_MS[swingKind],
         swinging = swingT >= 0 && swingT < 1;
@@ -2380,6 +2418,12 @@ export function createCharacter(
         } else if (holdingKnife)
           root.localToWorld(side === "Right" ? target.copy(knifeWristR) : target.copy(knifeWristL));
         else if (reaching && side === "Left") root.localToWorld(target.set(-0.14, 1.12, -0.24));
+        else if (pillHold)
+          root.localToWorld(
+            side === "Right"
+              ? target.copy(nade.position).add(cv.set(0.05, -0.02, 0.05))
+              : target.set(pillHold.left[0], pillHold.left[1] - crouchOffset, pillHold.left[2]),
+          );
         else if (holdingNade)
           root.localToWorld(
             side === "Right"

@@ -1,7 +1,9 @@
 /**
  * Painkillers in the battle royale (headless, real client and HUD against the in-page match):
- * land with an AK-47 and Painkillers at 40 health; take them (8): the HUD's progress, no health
- * before the use completes, then the dose working by the health bar. Screenshots and checks.
+ * land with an AK-47 and Painkillers at 40 health; start taking them (8) and stop (X): the hands
+ * drop out, the gun comes back, nothing used; then the whole use on the M4: the first-person
+ * hands at each step, the HUD's progress, no health before the use completes, then the dose
+ * working by the health bar. Screenshots and checks.
  *
  *   node scripts/br/client-sim/painkiller-capture.mjs [outDir] [--chromium=/path] [--size=1280x720]
  */
@@ -140,17 +142,34 @@ const untilClock = async (ms) => {
   // A few frames for the client to draw the new state.
   await wait(2500);
 };
+const viewmodelUp = () => page.evaluate(() => window.sim.painkillersReady?.() ?? null);
+check("the hands' clip is loaded", (await viewmodelUp()) !== false, await viewmodelUp());
+// The whole use on the Police sleeves (the M4).
+await page.evaluate(() => window.sim.giveGun?.("m4", "sight-red", null, null));
+await wait(2500);
 await page.keyboard.press("Digit8");
 await until((s) => s.myHeal === "painkillers", "the use", 30000).catch(() => null);
-const c0 = await clock();
-await untilClock(c0 + 2500);
-await shot("p1-taking");
-const during = await page.evaluate(() => {
-  const h = window.ui.hud();
-  return { heal: h?.heal?.item ?? null, hp: h?.kit?.hp };
-});
-check('the HUD shows "Taking Painkillers…"', during.heal === "Taking Painkillers…", during);
-check("no health before the use completes", during.hp === 40, during);
+let c0 = await clock();
+for (const [ms, name] of [
+  [250, "p0-gun-down"],
+  [800, "p1-bottle-up"],
+  [1300, "p2-lid"],
+  [2350, "p3-pour"],
+  [2900, "p4-to-mouth"],
+  [4000, "p5-closing"],
+  [4750, "p6-gun-up"],
+]) {
+  await untilClock(c0 + ms);
+  await shot(name);
+  if (ms === 2350) {
+    const during = await page.evaluate(() => {
+      const h = window.ui.hud();
+      return { heal: h?.heal?.item ?? null, hp: h?.kit?.hp };
+    });
+    check('the HUD shows "Taking Painkillers…"', during.heal === "Taking Painkillers…", during);
+    check("no health before the use completes", during.hp === 40, during);
+  }
+}
 await untilClock(c0 + 5000 + 2600);
 await wait(1500);
 const after = await page.evaluate(() => {
@@ -162,10 +181,32 @@ check(
   !!after.regen && after.regen.left > 20,
   after,
 );
-await shot("p2-dose");
+await shot("p7-dose");
 const drawnRegen = await page.evaluate(() => !!document.querySelector(".br-regen"));
 check("the dose indicator is drawn", drawnRegen);
 check("health rising 2 a second (server)", after.hp > 40 && after.hp <= 48, after.hp);
+// A use cut short (X) on the AK's sleeves (the Terrorist's smock): the hands drop out with the
+// bottle, the gun comes back, nothing is used.
+await page.evaluate(() => window.sim.giveGun?.("ak47", "sight-red", null, null));
+await page.evaluate(() => window.sim.givePills?.(40));
+await wait(2500);
+await page.keyboard.press("Digit8");
+await until((s) => s.myHeal === "painkillers", "the use", 30000).catch(() => null);
+c0 = await clock();
+await untilClock(c0 + 1300);
+await shot("c1-jacket-lid");
+await untilClock(c0 + 2350);
+await shot("c2-jacket-pour");
+await page.keyboard.press("KeyX");
+await untilClock(c0 + 2350 + 130);
+await shot("c3-cancel-dropping");
+await untilClock(c0 + 2350 + 900);
+await shot("c4-cancel-gun-back");
+const cancelled = await page.evaluate(() => {
+  const h = window.ui.hud();
+  return { heal: h?.heal ?? null, hp: h?.kit?.hp, regen: h?.regen ?? null };
+});
+check("stopped with nothing used", !cancelled.heal && cancelled.hp === 40, cancelled);
 check("no page errors", errors.filter((e) => !/tactical-map/.test(e)).length === 0, errors);
 fs.writeFileSync(
   path.join(outDir, "report.json"),

@@ -123,7 +123,7 @@ export type HealDef = Base & {
   regen?: { perTick: number; ticks: number; everyMs: number };
   /** Kept while hurt (Painkillers): damage does not stop the use, only the player can. */
   keepOnHit?: boolean;
-  /** Its model (painkillers.glb): the floor pickup and the icon. */
+  /** Its model (painkillers.glb): the floor pickup, the icon and the bottle in the hands. */
   mesh?: string;
 };
 export type BackpackDef = Base & { category: "backpack"; level: 1 | 2 | 3; slots: number };

@@ -67,6 +67,44 @@ w.show = (gun: Gun, aiming: boolean, side = false) => {
   return true;
 };
 
+/**
+ * Taking Painkillers on the game's own viewmodel (the gun going down, the hands on that gun's
+ * sleeves, the gun coming back): `ms` of frames ending `at` seconds into the use (null: none
+ * being taken, as after it is stopped), then the picture.
+ */
+let pillsClock = 30_000;
+w.pillsTo = (gun: Gun, at: number | null, ms: number) => {
+  const n = Math.max(1, Math.round(ms / 16));
+  for (let i = 1; i <= n; i++) {
+    pillsClock += 16;
+    vm.setGun(gun);
+    vm.painkillers(at === null ? null : Math.max(0, at - (n - i) * 0.016));
+    vm.update(16, pillsClock, {
+      gun,
+      aiming: false,
+      reload: 0,
+      empty: false,
+      moving: false,
+      sprinting: false,
+      airborne: false,
+      lookX: 0,
+      lookY: 0,
+      silenced: false,
+      flash: false,
+      knife: false,
+      walking: false,
+      backward: false,
+      strafe: 0,
+    });
+  }
+  vm.group.rotation.order = "XYZ";
+  camera.position.set(0, 1.6, 0);
+  camera.rotation.set(0, 0, 0);
+  renderer.render(scene, camera);
+  vm.render(camera, false);
+  return vm.painkillersReady;
+};
+
 /** Fire one shot and render `ms` later: the spent case in flight (casing check). */
 w.eject = (gun: Gun, ms = 90) => {
   let t = 20_000;
