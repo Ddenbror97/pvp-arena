@@ -137,4 +137,15 @@ describe("retired review articles", () => {
         t,
       ).toBeNull();
   });
+
+  it("lists only published guides and topics in llms.txt", () => {
+    const llms = readFileSync(resolve("public/llms.txt"), "utf8");
+    const topics = new Set(publishedTopics().map((t) => t.slug));
+    const published = new Set(GUIDES.map((g) => g.slug));
+    const listed = [...llms.matchAll(/pvpspinarena\.com\/guides\/(topics\/)?([a-z0-9-]+)/g)];
+    expect(listed.length).toBeGreaterThan(0);
+    for (const [, topic, slug] of listed)
+      expect((topic ? topics : published).has(slug), `${topic ?? ""}${slug}`).toBe(true);
+    for (const t of topics) expect(llms.includes(`/guides/topics/${t})`), t).toBe(true);
+  });
 });
