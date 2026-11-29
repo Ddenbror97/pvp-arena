@@ -22,6 +22,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
+          // The match server's island files (not in git) for the tests that run the Worker.
+          globalSetup: ["tests/setup/server-island-bake.ts"],
           include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
           exclude: ["tests/db/**"],
         },

@@ -21,6 +21,9 @@ export type IsolateOnce<T> = {
   readonly value: T | null;
 };
 
+/** What a build's beat throws once another caller has taken the build over. */
+export const SUPERSEDED = "Island build superseded";
+
 export function isolateOnce<T>(
   opts: { pollMs?: number; staleMs?: number; now?: () => number } = {},
 ): IsolateOnce<T> {
@@ -45,7 +48,7 @@ export function isolateOnce<T>(
         beatAt = now();
         try {
           const made = await make(() => {
-            if (build !== mine) throw new Error("Island build superseded");
+            if (build !== mine) throw new Error(SUPERSEDED);
             beatAt = now();
           });
           if (build === mine) value = made;

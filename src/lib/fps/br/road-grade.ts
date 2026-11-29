@@ -46,7 +46,22 @@ export const ROAD_GRADE = {
  */
 export const OFF_ROAD_SURFACE = new Set(["rail-track", "rail-crossing", "rail-bridge"]);
 
-type Segment = { ax: number; az: number; dx: number; dz: number; length: number; half: number };
+/** A segment in the flat list: its start, unit direction, length and half width. */
+const STRIDE = 6,
+  AX = 0,
+  AZ = 1,
+  DX = 2,
+  DZ = 3,
+  LENGTH = 4,
+  HALF = 5;
+/** Where along a segment its centreline is sampled round a point (m). */
+const PROFILE = [
+  -ROAD_GRADE.along,
+  -ROAD_GRADE.along / 2,
+  0,
+  ROAD_GRADE.along / 2,
+  ROAD_GRADE.along,
+] as const;
 
 export type RoadGrade = {
   /**
@@ -60,7 +75,10 @@ export function createRoadGrade(
   meta: WorldMeta,
   heightAt: (x: number, z: number) => number,
 ): RoadGrade {
-  const segments: Segment[] = [];
+  // Flat: six numbers per segment (SEGMENT_*) and each cell's segments as one run of a shared
+  // list. As objects and an array per cell this index was several megabytes of every match
+  // room for the whole match (the room's isolate holds the island under 128 MB).
+  const found: number[] = [];
   for (const r of [...meta.roads, ...bridgeApproaches(meta)]) {
     const half = r.width / 2;
     for (let k = 0; k + 1 < r.points.length; k++) {
@@ -68,56 +86,87 @@ export function createRoadGrade(
         [bx, bz] = r.points[k + 1]!;
       const length = Math.hypot(bx - ax, bz - az);
       if (length < 0.01) continue;
-      segments.push({ ax, az, dx: (bx - ax) / length, dz: (bz - az) / length, length, half });
+      found.push(ax, az, (bx - ax) / length, (bz - az) / length, length, half);
     }
   }
-  // Each cell lists the segments whose reach touches it.
-  const grid = new Map<number, number[]>();
+  const segments = Float64Array.from(found);
+  const count = segments.length / STRIDE;
+  // Each cell lists the segments whose reach touches it, in the segments' order.
   const key = (i: number, j: number) => (i + 4096) * 8192 + (j + 4096);
-  segments.forEach((s, n) => {
-    const r = s.half + ROAD_GRADE.reach + ROAD_GRADE.along + ROAD_GRADE.blend;
-    const xs = [s.ax, s.ax + s.dx * s.length],
-      zs = [s.az, s.az + s.dz * s.length];
-    const i0 = Math.floor((Math.min(...xs) - r) / ROAD_GRADE.cell),
-      i1 = Math.floor((Math.max(...xs) + r) / ROAD_GRADE.cell),
-      j0 = Math.floor((Math.min(...zs) - r) / ROAD_GRADE.cell),
-      j1 = Math.floor((Math.max(...zs) + r) / ROAD_GRADE.cell);
+  const span = (n: number) => {
+    const o = n * STRIDE;
+    const ax = segments[o + AX]!,
+      az = segments[o + AZ]!,
+      length = segments[o + LENGTH]!;
+    const r = segments[o + HALF]! + ROAD_GRADE.reach + ROAD_GRADE.along + ROAD_GRADE.blend;
+    const bx = ax + segments[o + DX]! * length,
+      bz = az + segments[o + DZ]! * length;
+    return [
+      Math.floor((Math.min(ax, bx) - r) / ROAD_GRADE.cell),
+      Math.floor((Math.max(ax, bx) + r) / ROAD_GRADE.cell),
+      Math.floor((Math.min(az, bz) - r) / ROAD_GRADE.cell),
+      Math.floor((Math.max(az, bz) + r) / ROAD_GRADE.cell),
+    ] as const;
+  };
+  // Counted, then filled: cell k's segments are items[start[k] … start[k + 1]).
+  const cellOf = new Map<number, number>();
+  const sizes: number[] = [];
+  for (let n = 0; n < count; n++) {
+    const [i0, i1, j0, j1] = span(n);
     for (let i = i0; i <= i1; i++)
       for (let j = j0; j <= j1; j++) {
-        const list = grid.get(key(i, j));
-        if (list) list.push(n);
-        else grid.set(key(i, j), [n]);
+        const k = cellOf.get(key(i, j));
+        if (k === undefined) {
+          cellOf.set(key(i, j), sizes.length);
+          sizes.push(1);
+        } else sizes[k]!++;
       }
-  });
-  /** A segment's centreline grade at t along it (clamped to it, then ± `along`). */
-  const profile = (s: Segment, t: number) => {
+  }
+  const start = new Uint32Array(sizes.length + 1);
+  for (let k = 0; k < sizes.length; k++) start[k + 1] = start[k]! + sizes[k]!;
+  const items = new Uint32Array(start[sizes.length]!),
+    filled = new Uint32Array(sizes.length);
+  for (let n = 0; n < count; n++) {
+    const [i0, i1, j0, j1] = span(n);
+    for (let i = i0; i <= i1; i++)
+      for (let j = j0; j <= j1; j++) {
+        const k = cellOf.get(key(i, j))!;
+        items[start[k]! + filled[k]!++] = n;
+      }
+  }
+  /** The centreline grade of the segment at offset o, t along it (clamped to it, then ± `along`). */
+  const profile = (o: number, t: number) => {
+    const ax = segments[o + AX]!,
+      az = segments[o + AZ]!,
+      dx = segments[o + DX]!,
+      dz = segments[o + DZ]!;
     let h = -Infinity;
-    for (const o of [
-      -ROAD_GRADE.along,
-      -ROAD_GRADE.along / 2,
-      0,
-      ROAD_GRADE.along / 2,
-      ROAD_GRADE.along,
-    ])
-      h = Math.max(h, heightAt(s.ax + s.dx * (t + o), s.az + s.dz * (t + o)));
+    for (const along of PROFILE)
+      h = Math.max(h, heightAt(ax + dx * (t + along), az + dz * (t + along)));
     return h;
   };
   return {
     at(x, z, lean = true, reach: number = ROAD_GRADE.reach) {
-      const list = grid.get(key(Math.floor(x / ROAD_GRADE.cell), Math.floor(z / ROAD_GRADE.cell)));
-      if (!list) return null;
+      const k = cellOf.get(key(Math.floor(x / ROAD_GRADE.cell), Math.floor(z / ROAD_GRADE.cell)));
+      if (k === undefined) return null;
       let grade = -Infinity,
         on = false;
-      for (const n of list) {
-        const s = segments[n]!;
-        const t = (x - s.ax) * s.dx + (z - s.az) * s.dz;
-        const across = Math.abs(-(x - s.ax) * s.dz + (z - s.az) * s.dx);
+      for (let q = start[k]!; q < start[k + 1]!; q++) {
+        const o = items[q]! * STRIDE;
+        const ax = segments[o + AX]!,
+          az = segments[o + AZ]!,
+          dx = segments[o + DX]!,
+          dz = segments[o + DZ]!,
+          length = segments[o + LENGTH]!,
+          half = segments[o + HALF]!;
+        const t = (x - ax) * dx + (z - az) * dz;
+        const across = Math.abs(-(x - ax) * dz + (z - az) * dx);
         // Past a segment's ends its neighbour (or the road's end, half a half-width on) carries.
         // Beyond that (and beyond its reach to the side) it only blends a road meeting it.
-        const out = Math.max(0, across - s.half - reach, -s.half - t, t - s.length - s.half);
+        const out = Math.max(0, across - half - reach, -half - t, t - length - half);
         if (out > ROAD_GRADE.blend) continue;
         if (out === 0) on = true;
-        const g = profile(s, Math.max(0, Math.min(s.length, t))) - out * ROAD_GRADE.ramp;
+        const g = profile(o, Math.max(0, Math.min(length, t))) - out * ROAD_GRADE.ramp;
         if (g > grade) grade = g;
       }
       if (!on) return null;
