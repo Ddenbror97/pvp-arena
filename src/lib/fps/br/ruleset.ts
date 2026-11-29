@@ -42,6 +42,8 @@
  * buildings, collision, loot and furniture, predicted by the client; 30 (2026-11-29): 72 more
  * buildings of 18 new designs on the dead space of Millhaven, Riverwood and Northfield (world
  * more-v2), furnished, with their loot, predicted by the client; 31 (2026-11-29): the Desert
- * Eagle can equip a silencer, changing shot audibility and the fitted muzzle on both sides.
+ * Eagle can equip a silencer, changing shot audibility and the fitted muzzle on both sides;
+ * 32 (2026-11-29): world fix-v1 (props that are groups of things collide as what is drawn,
+ * predicted by the client), every door closed at the start, softer landings for vehicles.
  */
-export const BR_RULESET_VERSION = 31;
+export const BR_RULESET_VERSION = 32;
