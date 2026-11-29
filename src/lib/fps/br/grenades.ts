@@ -7,8 +7,8 @@ import type { StaticWorld } from "./static-world";
  * The 1v1/5v5 grenades on Project Island (owner, 2026-11-03: "add our 3 granades to the loot
  * system"). Same rules as the arenas (grenades/rules.ts: CS's throw formula, the 1/128 s fixed
  * step, gravity, restitution, fuses, HE damage and falloff, smoke and fire timings), flown
- * against the island's own collision: the terrain (bouncing off its slope) and the world boxes.
- * Deterministic: the server and every client fly the same throw from the same start, so only
+ * against the island's own collision: the terrain (bouncing off its slope) and the world boxes,
+ * and with every flight twice the size (BR_THROW_RANGE below). Deterministic: the server and every client fly the same throw from the same start, so only
  * the start is sent. Shared module (no three.js).
  */
 const P = GRENADES.physics;
@@ -29,6 +29,39 @@ export type BrNadeImpact = { t: number; x: number; y: number; z: number; floor: 
 
 export const nadeSteps = (seconds: number) => Math.max(0, Math.floor(seconds / STEP + 1e-9));
 
+/**
+ * Battle royale throws carry twice as far as the arenas' (owner, 2026-11-29: "increase the
+ * granades throw range with 100% for battle royale. the throw is to short to be useful"). The
+ * whole flight is scaled: the throw leaves BR_THROW_RANGE times faster and falls under
+ * BR_THROW_RANGE times the gravity, and comes to rest below BR_THROW_RANGE times the rest speed,
+ * so every arc and every hop is the arenas' one twice as long and as high, flown in the same
+ * time. The fuses and timers (the HE's 1.5 s, an incendiary's 2 s in the air, the smoke's
+ * 0.9–4 s) therefore keep working at the new distances: an HE bursts twice as far out, an
+ * incendiary lights twice as far. On the runway an overhand lob first lands at ≈ 71 m (was 36),
+ * a medium throw 32 m (16), an underhand toss 9 m (5). 1v1/5v5 keep grenades/physics.ts.
+ */
+export const BR_THROW_RANGE = 2;
+/** The battle royale grenade's gravity (m/s²) and the speed below which it stops on a floor. */
+export const BR_NADE_GRAVITY = P.gravity * BR_THROW_RANGE;
+const REST_SPEED = P.restSpeed * BR_THROW_RANGE;
+
+/**
+ * The throw's speed (m/s) and its upward angle (rad) for a look pitch: CS's formula times the
+ * battle royale's range (above), and any perk's range on top (`range`: Explosive Expert, its
+ * speed by the square root).
+ */
+export function brThrowSpeed(pitch: number, kind: ThrowKind, range = 1) {
+  const deg = 180 / Math.PI;
+  const down = -pitch * deg;
+  const biased = down < 90 ? -10 + down * (100 / 90) : down;
+  const speed =
+    Math.min(P.maxSpeed, ((90 - biased) * 6 * P.maxSpeed) / 750) *
+    (GRENADES.strength[kind] * 0.7 + 0.3) *
+    BR_THROW_RANGE *
+    Math.sqrt(range);
+  return { speed, up: -biased / deg };
+}
+
 /** CS's throw (grenades/physics.ts throwStart), its origin traced against the island. */
 export function brThrowStart(
   eye: { x: number; y: number; z: number },
@@ -36,17 +69,10 @@ export function brThrowStart(
   pitch: number,
   kind: ThrowKind,
   world: StaticWorld,
-  /** Explosive Expert: the throw's range scale (speed by its square root). */
+  /** Explosive Expert: the throw's range scale, on top of the battle royale's. */
   range = 1,
 ) {
-  const deg = 180 / Math.PI;
-  const down = -pitch * deg;
-  const biased = down < 90 ? -10 + down * (100 / 90) : down;
-  const speed =
-    Math.min(P.maxSpeed, ((90 - biased) * 6 * P.maxSpeed) / 750) *
-    (GRENADES.strength[kind] * 0.7 + 0.3) *
-    Math.sqrt(range);
-  const up = -biased / deg;
+  const { speed, up } = brThrowSpeed(pitch, kind, range);
   const aim = {
     x: -Math.sin(yaw) * Math.cos(pitch),
     y: Math.sin(pitch),
@@ -188,7 +214,7 @@ export function brNadeAdvance(
       const l = Math.hypot(ex, ey, ez);
       if (l > 1e-6) onMove(x0, y0, z0, ex / l, ey / l, ez / l, l);
     };
-    s.vy -= P.gravity * STEP;
+    s.vy -= BR_NADE_GRAVITY * STEP;
     const dx = s.vx * STEP,
       dy = s.vy * STEP,
       dz = s.vz * STEP;
@@ -242,7 +268,7 @@ export function brNadeAdvance(
       const floor = axis === 1 && into < 0;
       moved();
       onImpact?.({ t: s.n * STEP, x: s.x, y: s.y, z: s.z, floor });
-      if (floor && Math.hypot(s.vx, s.vy, s.vz) < P.restSpeed) {
+      if (floor && Math.hypot(s.vx, s.vy, s.vz) < REST_SPEED) {
         s.vx = s.vy = s.vz = 0;
         s.rest = true;
       }
@@ -272,7 +298,7 @@ export function brNadeAdvance(
       }
       const floor = uy > 0.7;
       onImpact?.({ t: s.n * STEP, x: s.x, y: s.y, z: s.z, floor });
-      if (floor && Math.hypot(s.vx, s.vy, s.vz) < P.restSpeed) {
+      if (floor && Math.hypot(s.vx, s.vy, s.vz) < REST_SPEED) {
         s.vx = s.vy = s.vz = 0;
         s.rest = true;
       }

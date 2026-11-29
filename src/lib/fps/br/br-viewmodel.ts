@@ -55,13 +55,14 @@ import { createPainkillerView } from "./painkiller-view";
  * First-person guns for the battle royale: the 1v1/5v5 authored AK-47, M4 and AWP and the
  * battle royale MP5, Desert Eagle and SPAS-12 (arms, reload, bolt and slide clips, sway), drawn in their own pass like the arena renderer, plus the owner's
  * attachments (art/blender/br/build_attachments.mjs): any optic sits on the gun's top rail
- * (AK rail adapter; M4 carry handle removed; AWP scope removed) and any muzzle device on the
+ * (AK rail adapter; M4 carry handle removed; the snipers have no scope of their own: the AWP's
+ * and the Hunting Rifle's are never drawn) and any muzzle device on the
  * barrel, so every accessory fits every gun. The M4 is unsuppressed unless it carries the
  * Silencer, which then shows as its own suppressor.
  *
  * Aiming (right mouse): the gun slides so the optic's reticle sits on the screen centre and the
- * world camera zooms by the optic's magnification; magnified scopes (4× and above) and the AWP's
- * own scope switch to a full-screen scope view instead (the page draws the reticle).
+ * world camera zooms by the optic's magnification; magnified scopes (4× and above) switch to a
+ * full-screen scope view instead (the page draws the reticle).
  *
  * With no gun drawn the Karambit is in the hand (both hands, the 1v1/5v5 clips, F inspects).
  */
@@ -309,13 +310,10 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
     get aim() {
       return aimT;
     },
-    /** True while a magnified optic (or the AWP's own scope) fills the view. */
+    /** True while a magnified optic fills the view (no gun has a scope of its own). */
     scopeView(gun: Gun | null) {
-      if (!gun || aimT < 0.95) return false;
-      const z = gun.optic
-        ? (ITEMS[gun.optic] as OpticDef).zoom
-        : ((ITEMS[gun.item] as WeaponDef).scope?.zoom ?? 1);
-      return z >= SCOPE_VIEW_ZOOM;
+      if (!gun?.optic || aimT < 0.95) return false;
+      return (ITEMS[gun.optic] as OpticDef).zoom >= SCOPE_VIEW_ZOOM;
     },
     update(
       dt: number,
