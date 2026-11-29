@@ -1,5 +1,7 @@
 /** Audio-only row: real occluded players and canaries use the same wire representation. */
 export const BR_OCCLUDED = 4;
+/** The row's stance bit for a body lying prone or going down (prone.ts). */
+export const BR_PRONE = 8;
 export function brRowRenderable(row: readonly number[]) {
   return ((row[7] ?? 0) & BR_OCCLUDED) === 0;
 }

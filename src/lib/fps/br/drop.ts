@@ -3,6 +3,7 @@ import { stepRappel, type RappelState } from "./rappel";
 import { lifts, stepRide, type LiftState } from "./lifts";
 import { EYE_HEIGHT, PLAYER_RADIUS, STEP_HEIGHT } from "../map";
 import { stepBody, type BrBody, type BrMoveInput } from "./movement";
+import { PRONE, endProne } from "./prone";
 import { damCuts, keptBy, type HalfPlane } from "./water-cuts";
 import type { StaticWorld } from "./static-world";
 import { WORLD_HALF, type WorldMeta } from "./world";
@@ -355,6 +356,8 @@ export function stepDrop(
       -Math.cos(yaw) * f - Math.sin(yaw) * s,
     ] as const;
   };
+  // Prone is the ground's (prone.ts): any other way of moving ends it.
+  if (body.phase !== "ground" && (body.prone || body.proneT)) endProne(body);
   switch (body.phase) {
     case "plane": {
       const [x, y, z] = planeAt(route, planeMs);
@@ -533,7 +536,20 @@ export function stepDrop(
     case "ground": {
       // Walking into deep water starts swimming (not stood on a step or a deck in wading depth:
       // the moat's steps go down into water deep enough to swim).
-      stepBody(world, body, input && { ...input, forward: fwd, strafe: str, yaw }, dtMs);
+      // Prone (prone.ts) is not for water deeper than a hand: the body gets up (or is not let
+      // down) where its face would be under.
+      let lie = !!input?.prone;
+      if (lie || body.prone) {
+        const ground = world.hf.heightAt(body.x, body.z);
+        const water = waterSurface(meta, ground, body.x, body.z);
+        if (water !== null && water - body.y > PRONE.maxWater) lie = false;
+      }
+      stepBody(
+        world,
+        body,
+        input && { ...input, forward: fwd, strafe: str, yaw, prone: lie },
+        dtMs,
+      );
       const bottom = world.hf.heightAt(body.x, body.z);
       const surface = waterSurface(meta, bottom, body.x, body.z);
       if (
@@ -546,6 +562,7 @@ export function stepDrop(
         body.phase = "swim";
         body.grounded = false;
         body.airCrouchOffset = 0;
+        endProne(body);
         return "swim";
       }
       return null;

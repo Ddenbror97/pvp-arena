@@ -10,7 +10,10 @@
  * Per bone, its rest direction (to its child), so a rig whose rest pose differs (A- vs T-pose)
  * is first turned onto the clip's rest pose (death-clip.ts).
  *
- *   node scripts/fps/locomotion/bake-death.mjs
+ * With `crouch`: Mixamo's "Crouch Death" the same way (owner, 2026-11-29: "can you also fix
+ * crouching death animation?"), for a body killed crouching (death-crouch-v1.json).
+ *
+ *   node scripts/fps/locomotion/bake-death.mjs [crouch]
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -20,8 +23,10 @@ const THREE = await import("three");
 const { FBXLoader } = await import("three/examples/jsm/loaders/FBXLoader.js");
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
-const SRC = path.join(ROOT, "art/mixamo/Death_From_The_Front.fbx");
-const OUT = path.join(ROOT, "public/fps/locomotion/death-front-v1.json");
+const CROUCH = process.argv[2] === "crouch";
+const NAME = CROUCH ? "Crouch Death" : "Death From The Front";
+const SRC = path.join(ROOT, `art/mixamo/${NAME.replaceAll(" ", "_")}.fbx`);
+const OUT = path.join(ROOT, `public/fps/locomotion/death-${CROUCH ? "crouch" : "front"}-v1.json`);
 /** Bones driven, parents first, each with the child its direction points to. */
 export const DEATH_BONES = [
   ["Hips", "Spine"],
@@ -121,7 +126,7 @@ fs.writeFileSync(
   OUT,
   JSON.stringify({
     version: 1,
-    source: "Adobe Mixamo: Death From The Front, baked by scripts/fps/locomotion/bake-death.mjs",
+    source: `Adobe Mixamo: ${NAME}, baked by scripts/fps/locomotion/bake-death.mjs`,
     fps: FPS,
     bones: DEATH_BONES.map(([b]) => b),
     restDir,

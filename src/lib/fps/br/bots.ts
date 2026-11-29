@@ -404,10 +404,15 @@ export function botThink(
     bestD = 0,
     aimAt = { x: 0, y: 0, z: 0 };
   for (const c of near.slice(0, 3)) {
-    const tx = c.o.body.x,
+    // (A body lying prone, prone.ts: its chest, behind its point along the way it faces.)
+    const flat = (c.o.body.proneT ?? 0) > 0.5,
+      yaw = flat ? ((c.o as { yaw?: number }).yaw ?? 0) : 0;
+    const tx = c.o.body.x + (flat ? Math.sin(yaw) * 0.3 : 0),
       // (A swimmer lies in the water, player-volumes.ts: the head and shoulders at its surface.)
-      ty = c.o.body.y + (c.o.body.phase === "swim" ? 0.1 : c.o.body.crouched ? 0.85 : 1.15),
-      tz = c.o.body.z;
+      ty =
+        c.o.body.y +
+        (c.o.body.phase === "swim" ? 0.1 : flat ? 0.2 : c.o.body.crouched ? 0.85 : 1.15),
+      tz = c.o.body.z + (flat ? Math.cos(yaw) * 0.3 : 0);
     const dx = tx - eye.x,
       dy = ty - eye.y,
       dz = tz - eye.z;
