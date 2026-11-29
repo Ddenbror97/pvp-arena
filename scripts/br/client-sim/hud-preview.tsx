@@ -77,7 +77,7 @@ const kits: Record<string, { kit: object; mag: number | null; reload?: boolean; 
       hp: 64,
       active: 2,
       guns: [
-        { item: "mp5", mag: 30, optic: "sight-holo", muzzle: "silencer" },
+        { item: "mp5", mag: 30, optic: "sight-red", muzzle: "silencer" },
         null,
         { item: "deagle", mag: 5, optic: "sight-red" },
       ],

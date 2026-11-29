@@ -370,6 +370,18 @@ function BrScope({ zoom, reticle }: { zoom: number; reticle: OpticDef["reticle"]
             <s key={`x${k}`} style={{ "--k": k } as React.CSSProperties} />,
             <s key={`y${k}`} className="y" style={{ "--k": k } as React.CSSProperties} />,
           ])}
+        {/* The 15× (airdrop): mil-dots across, a drop ladder below, a lit centre dot. */}
+        {reticle === "precision" && (
+          <>
+            {[-4, -3, -2, -1, 1, 2, 3, 4].map((k) => (
+              <s key={`x${k}`} style={{ "--k": k } as React.CSSProperties} />
+            ))}
+            {[1, 2, 3, 4, 5, 6].map((k) => (
+              <b key={`d${k}`} style={{ "--k": k } as React.CSSProperties} />
+            ))}
+            <em />
+          </>
+        )}
       </div>
       <small>{zoom}×</small>
     </div>

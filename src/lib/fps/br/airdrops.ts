@@ -117,14 +117,16 @@ export function planAirdrops(
 
 /**
  * What a crate holds (seeded per drop). Every crate (owner, 2026-11-13): a sniper rifle (the
- * AWP), plates, a 6× scope and a silencer; then level-3 armour, a medkit and a Tactical Tablet.
+ * AWP), plates, a scope and a silencer; then level-3 armour, a medkit and a Tactical Tablet. The
+ * scope is the 15× (owner, 2026-11-29: "only can be found in the airdrop box, that will take the
+ * 6x scope spot"); the 6× is still found on the island.
  */
 export function airdropContents(seed: number, id: number): Loose[] {
   const random = rng(seed * 31 + id * 7919);
   const out: Loose[] = [];
   out.push({ item: "awp", qty: 1, mag: 5, optic: null, muzzle: null });
   out.push({ item: "ammo-sniper", qty: 30 });
-  out.push({ item: "scope-6x", qty: 1 }, { item: "silencer", qty: 1 });
+  out.push({ item: "scope-15x", qty: 1 }, { item: "silencer", qty: 1 });
   const armour: ItemId = random() < 0.5 ? "helmet-3" : "vest-3";
   out.push({ item: armour, qty: 1, durability: armour === "helmet-3" ? 230 : 200 });
   out.push(

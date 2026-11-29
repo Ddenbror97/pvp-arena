@@ -46,15 +46,11 @@ const cases = JSON.parse(process.argv[3] ?? "null") ?? [
   ["ak-red-silencer", { item: "ak47", mag: 30, optic: "sight-red", muzzle: "silencer" }, false],
   ["ak-red-aim", { item: "ak47", mag: 30, optic: "sight-red", muzzle: "silencer" }, true],
   ["m4-bare", { item: "m4", mag: 30, optic: null, muzzle: null }, false],
-  ["m4-holo-comp", { item: "m4", mag: 30, optic: "sight-holo", muzzle: "compensator" }, false],
-  ["m4-holo-aim", { item: "m4", mag: 30, optic: "sight-holo", muzzle: "compensator" }, true],
+  ["m4-red-comp", { item: "m4", mag: 30, optic: "sight-red", muzzle: "compensator" }, false],
+  ["m4-red-aim", { item: "m4", mag: 30, optic: "sight-red", muzzle: "compensator" }, true],
   ["m4-silencer", { item: "m4", mag: 30, optic: "scope-4x", muzzle: "silencer" }, false],
   ["awp-bare", { item: "awp", mag: 5, optic: null, muzzle: null }, false],
-  [
-    "awp-reflex-flash",
-    { item: "awp", mag: 5, optic: "sight-reflex", muzzle: "flash-hider" },
-    false,
-  ],
+  ["awp-red-flash", { item: "awp", mag: 5, optic: "sight-red", muzzle: "flash-hider" }, false],
   ["ak-6x", { item: "ak47", mag: 30, optic: "scope-6x", muzzle: "compensator" }, false],
   ["side-ak", { item: "ak47", mag: 30, optic: "sight-red", muzzle: "silencer" }, false, true],
   ["side-m4", { item: "m4", mag: 30, optic: "scope-4x", muzzle: "compensator" }, false, true],
@@ -80,7 +76,7 @@ const cases = JSON.parse(process.argv[3] ?? "null") ?? [
   ["mp5-iron-aim", { item: "mp5", mag: 30, optic: null, muzzle: null }, true],
   ["mp5-red-silencer", { item: "mp5", mag: 30, optic: "sight-red", muzzle: "silencer" }, false],
   ["mp5-red-aim", { item: "mp5", mag: 30, optic: "sight-red", muzzle: "silencer" }, true],
-  ["mp5-holo-aim", { item: "mp5", mag: 30, optic: "sight-holo", muzzle: "compensator" }, true],
+  ["mp5-red-comp-aim", { item: "mp5", mag: 30, optic: "sight-red", muzzle: "compensator" }, true],
   ["side-mp5", { item: "mp5", mag: 30, optic: "sight-red", muzzle: "silencer" }, false, true],
   ["side-mp5-bare", { item: "mp5", mag: 30, optic: null, muzzle: null }, false, true],
   ["deagle-bare", { item: "deagle", mag: 7, optic: null, muzzle: null }, false],
@@ -96,17 +92,71 @@ const cases = JSON.parse(process.argv[3] ?? "null") ?? [
     false,
   ],
   ["spas12-red-aim", { item: "spas12", mag: 8, optic: "sight-red", muzzle: "silencer" }, true],
-  ["spas12-holo-aim", { item: "spas12", mag: 8, optic: "sight-holo", muzzle: "compensator" }, true],
   [
-    "spas12-reflex-aim",
-    { item: "spas12", mag: 8, optic: "sight-reflex", muzzle: "flash-hider" },
+    "spas12-red-comp-aim",
+    { item: "spas12", mag: 8, optic: "sight-red", muzzle: "compensator" },
+    true,
+  ],
+  [
+    "spas12-red-flash-aim",
+    { item: "spas12", mag: 8, optic: "sight-red", muzzle: "flash-hider" },
     true,
   ],
   ["side-spas12", { item: "spas12", mag: 8, optic: "sight-red", muzzle: "silencer" }, false, true],
   ["side-spas12-bare", { item: "spas12", mag: 8, optic: null, muzzle: null }, false, true],
 ];
-for (const [name, gun, aim, side] of cases) {
-  await page.evaluate(([g, a, s]) => window.show(g, a, s), [gun, aim, side]);
+// Optic seats (`--gaps`): every optic on every gun, the gap under it in mm (entry.ts `gap`).
+if (process.argv.includes("--gaps")) {
+  const guns = { ak47: 30, m4: 30, awp: 5, hunting: 5, mp5: 30, deagle: 7, spas12: 8 };
+  const optics = JSON.parse(
+    process.argv.find((a) => a.startsWith("--optics="))?.slice(9) ??
+      '["sight-red","scope-4x","scope-6x","scope-15x"]',
+  );
+  const rows = [];
+  for (const [item, mag] of Object.entries(guns))
+    for (const optic of optics) {
+      const gun = { item, mag, optic, muzzle: null };
+      const fits = await page.evaluate(([g]) => window.show(g, false, true), [gun]);
+      if (!fits) continue;
+      const g = await page.evaluate((o) => window.gap(o), optic);
+      // Daylight as seen from the side, close up on the optic (closeup: the gun moved near).
+      await page.evaluate(
+        ([gg]) => {
+          window.closeup = [0.2, -0.05, -0.3];
+          window.show(gg, false, true);
+          return true;
+        },
+        [gun],
+      );
+      const d = await page.evaluate((o) => window.daylight(o), optic);
+      await page.evaluate(() => {
+        window.closeup = undefined;
+      });
+      // From behind, as the player sees it (entry.ts `rear`).
+      await page.evaluate(([gg]) => window.show(gg, false, false), [gun]);
+      const back = await page.evaluate((o) => (window.rear(o) ? window.daylight(o) : null), optic);
+      if (back)
+        Object.assign(d ?? {}, { rearOpen: back.open, rearCols: back.cols, rearMm: back.worstMm });
+      if (g) rows.push({ gun: item, optic, ...g, ...(d ?? {}) });
+    }
+  console.table(rows);
+  fs.writeFileSync(path.join(outDir, "gaps.json"), JSON.stringify(rows, null, 1));
+}
+for (const [name, gun, aim, side, closeup] of cases) {
+  // (A fifth entry, [x, y, zoom]: a side view's close-up on that point.)
+  await page.evaluate(
+    ([g, a, s, c]) => {
+      // (closeup "rear": the player's view of the optic's seat, entry.ts `rear`.)
+      window.closeup = c === "rear" ? undefined : (c ?? undefined);
+      window.show(g, a, s);
+      if (c === "rear") {
+        window.rear(g.optic);
+        window.redraw();
+      }
+      return true;
+    },
+    [gun, aim, side, closeup],
+  );
   await page.screenshot({ path: path.join(outDir, `${name}.png`) });
 }
 // Spent cases (`--eject`): one shot per gun, the case shortly after leaving the port.
@@ -157,9 +207,9 @@ if (process.argv.includes("--third")) {
     ["tp-police-m4-bare", 0, { item: "m4", mag: 30, optic: null, muzzle: null }],
     ["tp-police-m4-4x-sil", 0, { item: "m4", mag: 30, optic: "scope-4x", muzzle: "silencer" }],
     [
-      "tp-masked-m4-holo-comp",
+      "tp-masked-m4-red-comp",
       1,
-      { item: "m4", mag: 30, optic: "sight-holo", muzzle: "compensator" },
+      { item: "m4", mag: 30, optic: "sight-red", muzzle: "compensator" },
     ],
     ["tp-masked-ak-bare", 1, { item: "ak47", mag: 30, optic: null, muzzle: null }],
     [

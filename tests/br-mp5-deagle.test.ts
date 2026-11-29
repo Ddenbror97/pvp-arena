@@ -132,11 +132,12 @@ describe("MP5 and Desert Eagle: the pistol slot", () => {
 });
 
 describe("MP5 and Desert Eagle: attachments", () => {
-  it("fits every optic and muzzle device on the MP5, only the red dot on the Deagle", () => {
-    for (const a of ["sight-red", "sight-holo", "sight-reflex", "scope-4x", "silencer"] as const)
+  it("fits the optics but the airdrop's 15× and every muzzle device on the MP5, only the red dot on the Deagle", () => {
+    for (const a of ["sight-red", "scope-4x", "scope-6x", "silencer"] as const)
       expect(fitsGun("mp5", a)).toBe(true);
+    expect(fitsGun("mp5", "scope-15x")).toBe(false);
     expect(fitsGun("deagle", "sight-red")).toBe(true);
-    for (const a of ["sight-holo", "sight-reflex", "scope-4x", "scope-6x"] as const)
+    for (const a of ["scope-4x", "scope-6x", "scope-15x"] as const)
       expect(fitsGun("deagle", a)).toBe(false);
     for (const a of ["silencer", "compensator", "flash-hider"] as const)
       expect(fitsGun("deagle", a)).toBe(false);
@@ -148,19 +149,19 @@ describe("MP5 and Desert Eagle: attachments", () => {
     pickUp(l, { item: "silencer", qty: 1 });
     expect(l.guns[2]!.muzzle).toBeNull();
     expect(l.bag.map((s) => s.item)).toEqual(["silencer"]);
-    // A holographic sight neither.
-    pickUp(l, { item: "sight-holo", qty: 1 });
+    // A 4× scope neither.
+    pickUp(l, { item: "scope-4x", qty: 1 });
     expect(l.guns[2]!.optic).toBeNull();
     // The red dot does.
     pickUp(l, { item: "sight-red", qty: 1 });
     expect(l.guns[2]!.optic).toBe("sight-red");
-    // An MP5 picked up later takes the silencer and the holo from the bag.
+    // An MP5 picked up later takes the silencer and the 4× from the bag.
     pickUp(l, gun("mp5"));
     expect(equipFromBag(l, 0, 0).ok).toBe(true);
     expect(l.guns[0]!.muzzle).toBe("silencer");
     expect(equipFromBag(l, 0, 2)).toMatchObject({ ok: false });
     expect(equipFromBag(l, 0, 0).ok).toBe(true);
-    expect(l.guns[0]!.optic).toBe("sight-holo");
+    expect(l.guns[0]!.optic).toBe("scope-4x");
     // A Deagle lying with a silencer on it (never possible, but from a hand-edited drop) is
     // stripped of it when picked up.
     const m = newLoadout();
