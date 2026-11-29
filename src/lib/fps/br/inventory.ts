@@ -640,21 +640,34 @@ export function finishHeal(l: Loadout, id: ItemId, now = 0): boolean {
   return true;
 }
 
-/** Everything a player carries and wears, for the drop on elimination (LOOT-SPEC §18). */
+const isAttachmentSlot = (slot: EquipSlot) =>
+  slot.startsWith("optic") ||
+  slot.startsWith("muzzle") ||
+  slot.startsWith("mag") ||
+  slot.startsWith("laser");
+
+/**
+ * Everything a player carries and wears, for the drop on elimination (LOOT-SPEC §18). The guns'
+ * attachments come off first and lie as items of their own (owner, 2026-11-29: "the enemy
+ * player killed should automaticly drop his weapon attachments to the ground"): a red dot, a
+ * scope, a silencer, an Extended Magazine or a Laser Sight is picked up by itself, and goes on
+ * whichever gun the finder chooses. An Extended Magazine's rounds beyond the gun's own magazine
+ * go with the ammunition.
+ */
 export function dropAll(l: Loadout): Loose[] {
   const out: Loose[] = [];
-  for (const slot of EQUIP_SLOTS) {
-    // Attachments stay on the gun.
-    if (
-      slot.startsWith("optic") ||
-      slot.startsWith("muzzle") ||
-      slot.startsWith("mag") ||
-      slot.startsWith("laser")
-    )
-      continue;
-    const item = detach(l, slot);
-    if (item) out.push(item);
-  }
+  const spill: Loose[] = [];
+  for (const slot of EQUIP_SLOTS)
+    if (isAttachmentSlot(slot)) {
+      const item = detach(l, slot, spill);
+      if (item) out.push(item);
+    }
+  for (const slot of EQUIP_SLOTS)
+    if (!isAttachmentSlot(slot)) {
+      const item = detach(l, slot);
+      if (item) out.push(item);
+    }
+  out.push(...spill);
   for (const s of l.bag)
     out.push({
       item: s.item,

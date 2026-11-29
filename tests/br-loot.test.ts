@@ -415,15 +415,21 @@ describe("inventory", () => {
     expect(l.hp).toBe(75);
     expect(countOf(l, "bandage")).toBe(4);
   });
-  it("drops everything on elimination, attachments still on the guns", () => {
+  it("drops everything on elimination, the attachments off the guns as items of their own", () => {
     const l = newLoadout();
     pickUp(l, { item: "m4", qty: 1, mag: 30 });
     pickUp(l, { item: "scope-4x", qty: 1 });
+    pickUp(l, { item: "silencer", qty: 1 });
+    pickUp(l, { item: "laser", qty: 1 });
     pickUp(l, { item: "vest-2", qty: 1, durability: 99 });
     pickUp(l, { item: "medkit", qty: 1 });
+    expect(l.guns[0]).toMatchObject({ optic: "scope-4x", muzzle: "silencer", laser: "laser" });
     const drops = dropAll(l);
     expect(drops).toEqual([
-      { item: "m4", qty: 1, mag: 30, optic: "scope-4x", muzzle: null },
+      { item: "scope-4x", qty: 1 },
+      { item: "silencer", qty: 1 },
+      { item: "laser", qty: 1 },
+      { item: "m4", qty: 1, mag: 30, optic: null, muzzle: null },
       { item: "vest-2", qty: 1, durability: 99 },
       { item: "medkit", qty: 1 },
     ]);
