@@ -219,9 +219,19 @@ export const VEHICLES = {
     noseFollow: 1.2,
     /** Sideways slide decay in the air (1/s): almost none. */
     slideDecay: 0.4,
-    /** Landing: m/s into the ground taken without harm (a 4 m drop on the flat; a bike 3.4 m). */
-    safeLand: 10,
-    safeLandBike: 9,
+    /**
+     * Landing: m/s into the ground taken without harm (a 9 m drop on the flat; a bike 7 m), and
+     * the crash speed each m/s over it counts as (crashDamage). Owner, 2026-11-29: "fix so
+     * drivble car/bike is not that sensitive to damage while jumping, takes way much damage
+     * right now": it was 10 m/s (a 4 m drop; a bike 9, 3.4 m) at 1.3 a m/s, and three landings
+     * in four that cost anything cost a bike a quarter of its health or more
+     * (scripts/br/map-audit/vehicle-jumps.ts).
+     */
+    safeLand: 15,
+    safeLandBike: 13,
+    landDamage: 0.6,
+    /** A low obstacle (a kerb, a lip of ground) met on the way down: its crash's share. */
+    airBump: 0.5,
     /** Share of the speed a landing scrubs off at full mismatch. */
     scrub: 0.35,
   },
@@ -929,7 +939,7 @@ export function stepVehicle(
     v.yaw = nyaw;
     slip *= 0.5;
   } else if (hit) {
-    impact = Math.hypot(v.speed, slip) * (bump ? 0.55 : 1);
+    impact = Math.hypot(v.speed, slip) * (bump ? 0.55 * (air ? A.airBump : 1) : 1);
     v.speed = -v.speed * 0.15;
     slip = 0;
     v.yaw = nyaw;
@@ -1026,7 +1036,7 @@ function vertical(world: StaticWorld, v: Vehicle, input: DriveInput | null, dt: 
     const hard = Math.max(0, into - safe);
     v.speed *= 1 - A.scrub * Math.min(1, mismatch / 1.2);
     // As an impact past the crash threshold (crashDamage).
-    if (hard > 0) impact = VEHICLES.crash.threshold + hard * 1.3;
+    if (hard > 0) impact = VEHICLES.crash.threshold + hard * A.landDamage;
   }
   if (air) {
     // The nose follows the flight path, lagging it (a car lands on its wheels, not its nose).
