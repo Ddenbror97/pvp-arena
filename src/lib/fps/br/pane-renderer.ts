@@ -6,6 +6,12 @@ import type { PaneSet } from "./panes";
 const NEAR_EVERY = 4;
 /** How much of the room behind a window its glass hides, head on (the rest is its tint). */
 export const PANE_OPACITY = 0.7;
+/**
+ * The sky in a pane: its colour (linear), and how much of the pane's own light it replaces head
+ * on and, on top of that, at a full slant (by Schlick's Fresnel). The buildings' far looks
+ * draw their glass with the same numbers (facade-glass.ts).
+ */
+export const PANE_SKY = { colour: [0.52, 0.62, 0.72], head: 0.08, slant: 0.55 } as const;
 
 /**
  * The panorama glass (panes.ts): every whole pane as one instance of a tinted, see-through slab
@@ -95,8 +101,8 @@ export function createPaneRenderer(
       `{
         float paneFacing = abs(dot(normalize(vViewPosition), normal));
         float paneFresnel = 0.04 + 0.96 * pow(1.0 - paneFacing, 5.0);
-        float paneSky = 0.08 + 0.55 * paneFresnel;
-        outgoingLight = mix(outgoingLight, vec3(0.52, 0.62, 0.72), paneSky);
+        float paneSky = ${PANE_SKY.head} + ${PANE_SKY.slant} * paneFresnel;
+        outgoingLight = mix(outgoingLight, vec3(${PANE_SKY.colour.join(", ")}), paneSky);
         diffuseColor.a = min(1.0, diffuseColor.a + 0.25 * paneFresnel);
       }
       #include <opaque_fragment>`,
