@@ -2434,21 +2434,16 @@
     },
     {
       "id": "school",
-      "key": "sf:d34ac09a3ca544df999485c4b311abcc",
+      "procedural": "art/blender/br/build_towns.mjs",
       "class": "building",
       "ring": "hero",
-      "fit": {
-        "max": 62
-      },
-      "collision": "voxel",
+      "collision": "boxes",
       "lodTris": [
-        8000,
-        2600,
-        800
+        30000,
+        null,
+        null
       ],
-      "permissive": true,
-      "use": "town school (Erangel-style school)",
-      "texture": 512
+      "use": "the town school: a white four-storey classroom wing, a three-storey block behind it and the link between, real windows on every floor (modelled in Blender, 2026-11-29; it replaces the downloaded \"school building\")"
     },
     {
       "id": "basketball-hoop",

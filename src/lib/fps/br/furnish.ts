@@ -13,8 +13,8 @@ import sites from "./furniture-sites.json";
  *
  * Where (offline, scripts/br/map-audit/furnish.ts → furniture-sites.json): in each model's own
  * rooms as the loot finds them (loot-spots.ts roomGraph), each slot backed by a solid wall (a
- * tall piece's by one without a window), clear of the loot spots (1 m) and the entrances
- * (1.5 m), off the stairs, and only where every floor the walk reached before is reached with
+ * tall piece's by one without a window), clear of the loot spots (1 m), the entrances
+ * (1.5 m) and the doorways between rooms (0.9 m), off the stairs, and only where every floor the walk reached before is reached with
  * the pieces in it: no corridor, stair or doorway is shut, no loot cut off. A few arrangements
  * a model; each placement takes one by where it stands, and some storeys none.
  *
@@ -94,6 +94,13 @@ const FILL: Record<string, Partial<Record<SlotKind, string[]>>> = {
     shelving: ["furn-rack"],
     small: ["furn-cupboard", "furn-fridge", "furn-bookcase"],
   },
+  // The school (own build, 2026-11-29): tables with their chairs, lockers, bookcases.
+  school: {
+    wide: ["table"],
+    cabinet: ["furn-lockers"],
+    shelving: ["furn-bookcase"],
+    small: ["furn-bookcase", "furn-cupboard"],
+  },
   // Rustic: a farmhouse table, a cupboard and a stove.
   rustic: {
     wide: ["table", "furn-sofa", "table"],
@@ -115,6 +122,18 @@ const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[]; per?: number
   modern: { ground: ["wide", "small", "cabinet", "small"], upper: ["bed", "cabinet", "small"] },
   heritage: { ground: ["wide", "cabinet", "small", "small"], upper: ["bed", "cabinet", "small"] },
   rustic: { ground: ["wide", "small", "small", "cabinet"], upper: ["bed", "cabinet", "small"] },
+  // (A school's floor is seven classrooms: up to 10 pieces a storey.)
+  school: {
+    ground: Array.from(
+      { length: 10 },
+      (_, i) => (["wide", "cabinet", "wide", "small"] as const)[i % 4]!,
+    ),
+    upper: Array.from(
+      { length: 10 },
+      (_, i) => (["wide", "wide", "cabinet", "small"] as const)[i % 4]!,
+    ),
+    per: 10,
+  },
   // (A mall's floor is fifty shops' worth: up to 24 pieces a storey, its wish list round again.)
   store: {
     ground: Array.from(
@@ -129,7 +148,10 @@ const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[]; per?: number
   },
 };
 /** Models furnished as another kind than their rooms are painted (interior-style.ts). */
-export const FURNISH_AS: Record<string, string> = { "la-shopping-mall": "store" };
+export const FURNISH_AS: Record<string, string> = {
+  "la-shopping-mall": "store",
+  school: "school",
+};
 export const FURNISHED_KINDS = Object.keys(PLAN);
 /** Pieces a storey at most; arrangements a model; share of storeys left empty. */
 const PER_STOREY = 3;
@@ -223,6 +245,38 @@ export function furnishModel(
     pts.some((p) => Math.abs(p.y - y) < 1.5 && Math.hypot(p.x - x, p.z - z) < r);
   // Every doorway the building gets (doors.ts: its listed entrances, or the ones found for it).
   const doors = modelDoors(collision, model).map((e) => ({ x: e.x, y: e.y0, z: e.z }));
+  // And the doorways between its rooms (owner, 2026-11-29: "don't put beds close to a door
+  // entrance"; a bed stood across the way into a room): floor where full-height wall stands
+  // within 0.9 m on both sides one way and the floor runs on both ways the other, through an
+  // opening (a corridor's or a room's middle has its walls farther apart; an alcove has a back).
+  const doorways: Array<{ x: number; y: number; z: number }> = [];
+  {
+    const jamb = Math.max(1, Math.round(0.9 / cell)),
+      run = Math.max(1, Math.round(0.5 / cell));
+    const wallAt = (i: number, k: number, y: number) =>
+      i >= 0 && k >= 0 && i < nx && k < nz && wallBehind(k * nx + i, y, 1.9);
+    for (const f of floors) {
+      const i = f.c % nx,
+        k = (f.c - i) / nx;
+      for (const [ax, az] of [
+        [1, 0],
+        [0, 1],
+      ] as const) {
+        let lo = false,
+          hi = false;
+        for (let s = 1; s <= jamb; s++) {
+          lo ||= wallAt(i - ax * s, k - az * s, f.y);
+          hi ||= wallAt(i + ax * s, k + az * s, f.y);
+        }
+        if (!lo || !hi) continue;
+        let open = true;
+        for (let s = 1; s <= run && open; s++)
+          open =
+            nodeAt(i + az * s, k + ax * s, f.y) >= 0 && nodeAt(i - az * s, k - ax * s, f.y) >= 0;
+        if (open) doorways.push({ x: f.x, y: f.y, z: f.z });
+      }
+    }
+  }
   const hash = (a: number, b: number) =>
     (Math.imul((a * 73856093) ^ (b * 19349663), 2654435761) >>> 0) / 2 ** 32;
 
@@ -308,6 +362,7 @@ export function furnishModel(
     const reach = Math.hypot(w, d) / 2;
     if (near(cx, cz, f.y, reach + 0.6, loot)) return null;
     if (near(cx, cz, f.y, reach + 1.5, doors)) return null;
+    if (near(cx, cz, f.y, reach + 0.9, doorways)) return null;
     if (keep.some(([x, z]) => Math.hypot(x - cx, z - cz) < reach + 0.9)) return null;
     return { nodes, ring, x: +mx.toFixed(2), z: +mz.toFixed(2), cx, cz, reach };
   };

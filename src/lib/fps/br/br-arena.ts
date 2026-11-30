@@ -202,6 +202,7 @@ import { createDamageFeedback } from "../damage-feedback";
 import { anchorHit, createImpactEffects } from "../impacts";
 import { createLaserBeams, laserBodyHit, lookDirection, type LaserBody } from "./laser-beam";
 import { characterLaserEmitter } from "./attachment-fit";
+import { brFlierLead } from "./flier-playback";
 import { laserPitch } from "./match";
 import { regenOf } from "./regen";
 import { PAINKILLER_CUES, PAINKILLER_SECONDS, painkillerProp } from "./painkiller-anim";
@@ -1178,6 +1179,8 @@ export function createBrArena(
     watchPitch: number;
   }> = [];
   const remoteTimeline = new BrRemoteTimeline();
+  /** A flier's velocity from its last two snapshots (flier-playback.ts; no garbage a frame). */
+  const flierVelocity: [number, number, number] = [0, 0, 0];
   const heldRows = new HeldRows();
   let yaw = 0,
     pitch = 0,
@@ -2286,6 +2289,8 @@ export function createBrArena(
    * meets the world. A beam stops at the first wall, the ground, a tree or a body in its way.
    */
   const laserView = new THREE.Vector3(),
+    laserBarrel = new THREE.Vector3(),
+    laserAim = new THREE.Vector3(),
     laserFrom = new THREE.Vector3(),
     laserTo = new THREE.Vector3(),
     laserDir = new THREE.Vector3(),
@@ -2300,6 +2305,44 @@ export function createBrArena(
     const t = laserBodyHit(origin, dir, hit ? hit.distance : LASER_RANGE, laserBodies, skip);
     out.copy(origin).addScaledVector(dir, t);
     return t < LASER_RANGE - 0.01;
+  }
+  /**
+   * The crosshair goes with the gun (owner, 2026-11-29: "the cross hair should also follow the
+   * sprint (reload animations?)"): sprinting or reloading, the gun is turned aside and the
+   * crosshair moves to where its barrel points (its vanishing point on the screen), by the same
+   * blend as the laser's beam, and back to the middle as the gun comes up. No shot is fired in
+   * either, so where a bullet goes is not changed. Written to the HUD as two CSS variables on the
+   * game's element (only when they change by a quarter of a pixel).
+   */
+  const aimHost = host.parentElement ?? host;
+  const crossBarrel = new THREE.Vector3();
+  let crossX = 0,
+    crossY = 0;
+  function followCrosshair(pov: OtherPose | null) {
+    let x = 0,
+      y = 0;
+    const follow = viewmodel && !pov ? viewmodel.laserFollow : 0;
+    if (viewmodel && follow > 0.002 && viewmodel.barrel(crossBarrel)) {
+      // The view's field of view to the world camera's (as the lens point), then on to the
+      // screen: x and y over the depth, against the half-view's tangents.
+      const k =
+        Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) /
+        Math.tan(THREE.MathUtils.degToRad(viewmodel.viewFov) / 2);
+      const depth = Math.max(0.2, -crossBarrel.z);
+      const t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      const w = host.clientWidth || innerWidth,
+        h = host.clientHeight || innerHeight;
+      const nx = Math.max(-0.9, Math.min(0.9, (crossBarrel.x * k) / depth / (t * camera.aspect)));
+      const ny = Math.max(-0.9, Math.min(0.9, (crossBarrel.y * k) / depth / t));
+      x = nx * (w / 2) * follow;
+      y = -ny * (h / 2) * follow;
+    }
+    if (Math.abs(x - crossX) > 0.25 || Math.abs(y - crossY) > 0.25) {
+      crossX = x;
+      crossY = y;
+      aimHost.style.setProperty("--br-aim-x", `${x.toFixed(1)}px`);
+      aimHost.style.setProperty("--br-aim-y", `${y.toFixed(1)}px`);
+    }
   }
   function drawLasers(pov: OtherPose | null) {
     laserFx.begin();
@@ -2337,7 +2380,7 @@ export function createBrArena(
         rappelBlend < 0.05;
     if (mine && viewmodel) {
       // The lens as drawn; the last place seen while the gun is out of view (a scope's view).
-      if (viewmodel.laserEmitter(laserView)) laserViewSeen = true;
+      if (viewmodel.laserEmitter(laserView, laserBarrel)) laserViewSeen = true;
       if (laserViewSeen) {
         const k =
           Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) /
@@ -2346,7 +2389,18 @@ export function createBrArena(
           .set(laserView.x * k, laserView.y * k, laserView.z)
           .applyMatrix4(camera.matrixWorld);
         camera.getWorldDirection(laserDir);
-        const lit = laserEnd(camera.position, laserDir, pov ? pov.seat : mySeat, laserTo);
+        const seat = pov ? pov.seat : mySeat;
+        let lit = laserEnd(camera.position, laserDir, seat, laserTo);
+        // Sprinting or reloading, the gun is turned aside: the beam leaves the lens along the
+        // barrel (owner, 2026-11-29), blended in and out with the gun's move. The barrel is the
+        // view's (drawn at its own field of view): x and y scale as the lens point's.
+        const follow = viewmodel.laserFollow;
+        if (follow > 0.002) {
+          laserBarrel.set(laserBarrel.x * k, laserBarrel.y * k, laserBarrel.z).normalize();
+          laserBarrel.transformDirection(camera.matrixWorld);
+          laserAim.subVectors(laserTo, laserFrom).normalize().lerp(laserBarrel, follow).normalize();
+          lit = laserEnd(laserFrom, laserAim, seat, laserTo);
+        }
         laserFx.add(laserFrom, laserTo, 0.5, lit);
       }
     } else laserViewSeen = false;
@@ -2367,7 +2421,16 @@ export function createBrArena(
       const pitch = laserPitch(o.laser) ?? 0;
       lookDirection(o.yaw, pitch, laserDir);
       laserEye.set(o.pos.x, o.pos.y + (o.crouched ? CROUCH_EYE_HEIGHT : EYE_HEIGHT), o.pos.z);
-      const lit = laserEnd(laserEye, laserDir, o.seat, laserTo);
+      let lit = laserEnd(laserEye, laserDir, o.seat, laserTo);
+      // Their gun turned well away from where they look (a sprint's carry, a reload): the beam
+      // along its barrel, as yours (the lens looks down the device's −Z).
+      emitter.getWorldDirection(laserBarrel).negate();
+      const off = laserBarrel.dot(laserDir);
+      const follow = 1 - THREE.MathUtils.smoothstep(off, Math.cos(0.36), Math.cos(0.18));
+      if (follow > 0.002) {
+        laserAim.subVectors(laserTo, laserFrom).normalize().lerp(laserBarrel, follow).normalize();
+        lit = laserEnd(laserFrom, laserAim, o.seat, laserTo);
+      }
       // From the lens towards where they look (the beam bends nowhere: it leaves the lens for
       // that point).
       const dist = Math.sqrt(o.d);
@@ -3769,6 +3832,18 @@ export function createBrArena(
           ra[2]! + (rb[2]! - ra[2]!) * k,
           ra[3]! + (rb[3]! - ra[3]!) * k,
         );
+        // Past the newest snapshot (a late packet, a held tick) a flier carries on along its
+        // glide instead of standing still and leaping on (flier-playback.ts; owner, 2026-11-29:
+        // "the entire parachute is lagging out").
+        if (t > b.at) {
+          const lead = brFlierLead(buffer, seat, t, flierVelocity);
+          if (lead > 0)
+            pos.set(
+              pos.x + flierVelocity[0] * lead,
+              pos.y + flierVelocity[1] * lead,
+              pos.z + flierVelocity[2] * lead,
+            );
+        }
         // Shortest-way yaw interpolation.
         const ya = ra[5] ?? 0,
           yb = rb[5] ?? 0;
@@ -5887,6 +5962,7 @@ export function createBrArena(
     pillsSounds(pov, pov ? pillsShare(pov.seat, pov.pills > 0, now) : ownPillsShare(server), now);
     const laserT0 = performance.now();
     drawLasers(pov);
+    followCrosshair(pov);
     laserCost.ms += performance.now() - laserT0;
     laserCost.frames++;
     gpu.begin();

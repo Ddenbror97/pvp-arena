@@ -152,45 +152,8 @@ models["chapel"] = {
     "color": [0.85, 0.82, 0.74],
 }
 
-# School: the three-storey classroom block (inner x −29.45…29.35, z 15.69…26.19, floor 0.3 m)
-# with ground and first floors open (3.6 m storeys) and a stair at its east end; the gym annex
-# (inner x −0.35…23.05, z −24.81…5.19, an 8 m hall, floor 0.6 m) through its own east door, up
-# steps. (The covered walkway between them stays shut: its 2.4 m ceiling leaves no head room
-# over the annex's raised floor.) The main door in the south facade.
-F0, F1, F2 = 0.3, 3.9, 7.5
-bx0, bx1, bz0, bz1 = -29.45, 29.35, 15.69, 26.19
-ax0, ax1, az0, az1 = -0.35, 23.05, -24.81, 5.19
-stairs_s = {"bounds": [24.0, F0, 16.0, 28.8, F1 + 0.2, 17.8], "axis": "x", "high": "max"}
-hole_s = (24.0, 29.3, 15.8, 18.0)
-rooms = [(c, 1.4, 2.3) for c in (-24, -16, -8, 0, 13, 21)]
-models["school"] = {
-    "doors": [door(-2.3, 26.25, F0, 2.6, "x", 1.4), door(23.2, -10.0, 0.6, 2.9, "z", 1.4)],
-    "cuts": [
-        cut_x(-2.3, 25.7, 26.8, F0, 2.6, 1.6),
-        cut_z(-10.0, 22.6, 23.9, 0.0, 2.9, 1.6),
-    ],
-    "floors": slab(bx0, bx1, bz0, bz1, F0, F0)
-    + slab(ax0, ax1, az0, az1, 0.6, 0.6)
-    + liner(bx0, bx1, bz0, bz1, F0, F2, {"s": [(-2.3, 1.6, 2.3)]})
-    + slab(bx0, bx1, bz0, bz1, F1 + 0.2, 0.2, hole_s)
-    + slab(bx0, bx1, bz0, bz1, F2, 0.25)
-    # Classrooms off a corridor (the corridor along the north wall), both floors.
-    + wall_x(19.5, bx0 + T, 23.4, F0, F1, rooms)
-    + wall_x(19.5, bx0 + T, 23.4, F1 + 0.2, F2 - 0.25, rooms)
-    + [b for x in (-20, -12, -4, 9, 17) for b in wall_z(x, 19.5 + T, bz1 - T, F0, F1)]
-    + [b for x in (-20, -12, -4, 9, 17) for b in wall_z(x, 19.5 + T, bz1 - T, F1 + 0.2, F2 - 0.25)]
-    + [box(24.0, F1 + 0.2, 18.0, 27.6, F1 + 1.2, 18.15)]
-    # The gym hall.
-    # (Its ceiling under the shell's roof trusses, which hang to about 7.3 m.)
-    + liner(ax0, ax1, az0, az1, 0.6, 7.0, {"e": [(-10.0, 1.6, 2.3)]})
-    + slab(ax0, ax1, az0, az1, 7.2, 0.2),
-    "stairs": [
-        stairs_s,
-        # Steps up to the annex's floor (0.6 m) outside its east door.
-        {"bounds": [23.05, 0, -10.8, 25.0, 0.6, -9.2], "axis": "x", "high": "min"},
-    ],
-    "color": [0.86, 0.84, 0.78],
-}
+# (The school's fit-out went with the downloaded model, 2026-11-29: the school is built in the
+# town kit now, rooms, stairs and doors its own: art/blender/br/towns/designs_school.py.)
 
 path = Path("art/br/building-access-v6.json")
 spec = json.loads(path.read_text())

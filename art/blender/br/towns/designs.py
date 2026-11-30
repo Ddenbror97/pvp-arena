@@ -1658,3 +1658,4 @@ def _rw_stone():
 import designs_infill  # noqa: E402,F401
 import designs_lashopping  # noqa: E402,F401
 import designs_more  # noqa: E402,F401
+import designs_school  # noqa: E402,F401

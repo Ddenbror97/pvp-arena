@@ -68,7 +68,8 @@ export async function profile(minutes: number, seed = 11, viewers = 100) {
     views = 0;
   const windows: Array<Record<string, number | string>> = [];
   let wStep: number[] = [],
-    wView: number[] = [];
+    wView: number[] = [],
+    wTotal: number[] = [];
   for (let now = 1000; now < minutes * 60_000; now += TICK_MS) {
     const a = performance.now();
     stepBrMatch(state, island.solid, meta, new Map(), now, TICK_MS);
@@ -161,7 +162,8 @@ export async function profile(minutes: number, seed = 11, viewers = 100) {
     step.push(b - a);
     wStep.push(b - a);
     total.push(b - a + v);
-    if (state.tick % 900 === 0) {
+    wTotal.push(b - a + v);
+    if (state.tick % (Number(process.env.WINDOW_TICKS) || 900) === 0) {
       wStep.sort((x, y) => x - y);
       wView.sort((x, y) => x - y);
       windows.push({
@@ -172,7 +174,16 @@ export async function profile(minutes: number, seed = 11, viewers = 100) {
         stepP99: +pct(wStep, 0.99).toFixed(2),
         viewP50: +pct(wView, 0.5).toFixed(2),
         viewP99: +pct(wView, 0.99).toFixed(2),
+        // The window's worst tick (step + view) and the heap (the room's isolate has 128 MB).
+        stepMax: +wStep[wStep.length - 1]!.toFixed(1),
+        viewMax: +(wView.length ? wView[wView.length - 1]! : 0).toFixed(1),
+        overTick: wTotal.filter((t) => t > TICK_MS).length,
+        fliers: state.seats.filter(
+          (s) => s.body.phase === "parachute" || s.body.phase === "freefall",
+        ).length,
+        heapMB: Math.round(process.memoryUsage().heapUsed / 1048576),
       });
+      wTotal = [];
       wStep = [];
       wView = [];
     }
