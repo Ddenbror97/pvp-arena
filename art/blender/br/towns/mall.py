@@ -522,8 +522,7 @@ class Mall(Base):
                 if min(la, lb) > CX0 + 1e-3:
                     self.rail("z", s * (CX0 - 0.05), CZ0, CZ1, y)
                 # The roof landing's edge over the second lane, which no flight leaves at the roof
-                # (new-buildings collision audit 2026-11-29: a fall down the shaft; its box went
-                # into the published collision as art/br/collision-patch-guards-v1.json).
+                # (new-buildings collision audit 2026-11-29: a fall down the shaft; world rails-v1).
                 if L == 3:
                     self.rail("z", s * (la - 0.05), LANES[0][1] + 0.04, CZ1 + 0.01, y)
             # The stair house on the roof: walls round the well, a roof, a door to the deck by the
@@ -694,7 +693,7 @@ class Garage(Base):
                     k.box([x - 0.06, y + 0.004, lane0 - 5.4, x + 0.06, y + 0.012, lane0 - 0.4], "paint", LINE, "near",
                           collide=False)
         # The top deck's ramp hole at its foot end, where no ramp leaves (new-buildings collision
-        # audit 2026-11-29; collision-patch-guards-v1).
+        # audit 2026-11-29; world rails-v1).
         self.rail("z", RAMP_X[0] - 0.05, lane0, lane1, GL[3])
         # The ramps: each from GL[i] at the lane's foot to GL[i+1] at its head, a sloped slab
         # (drawn as four polygons), colliding as 5 cm slices; a kerb wall along the deck side.
@@ -751,7 +750,7 @@ class Garage(Base):
                 if i % 2 == 0:
                     self.rail("x", GW1 + 0.05, c0, c1, y)
                 # The top deck's landing edge over the second lane, which no flight leaves there
-                # (new-buildings collision audit 2026-11-29; collision-patch-guards-v1).
+                # (new-buildings collision audit 2026-11-29; world rails-v1).
                 if i == 3:
                     self.rail("x", fb - 0.05, lanes[0][1] + 0.04, c1 + 0.01 if c0 < 0 else c1, y)
         # The name on a board along the top deck's parapet over the ramps' side, and a P on a

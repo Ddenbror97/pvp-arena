@@ -29092,20 +29092,20 @@
    "scale": 1,
    "title": "La Shopping garage",
    "source": "art/blender/br/build_towns.mjs",
-   "use": "La Shopping: the mall's car park, 60 by 40 m, a ground level and three decks, the top one open, ramps a car can drive between them, a stair at each end, parapets, columns and marked bays (modelled in Blender, 2026-11-29)",
+   "use": "La Shopping: the mall's car park, 60 by 40 m, a ground level and three decks, the top one open, ramps a car can drive between them, a stair at each end, parapets, columns and marked bays (modelled in Blender, 2026-11-30)",
    "size": [
     60.6,
     12.5,
     40.6
    ],
-   "sourceTris": 5442,
+   "sourceTris": 5646,
    "lods": [
     {
-     "file": "/fps/br/models/la-shopping-garage.fix-v1.lod0.glb",
-     "tris": 5442,
+     "file": "/fps/br/models/la-shopping-garage.rails-v1.lod0.glb",
+     "tris": 5646,
      "draws": 3,
      "textureMB": 0.5,
-     "kB": 106,
+     "kB": 103,
      "size": [
       60.6,
       12.5,
@@ -29147,20 +29147,20 @@
    "scale": 1,
    "title": "La Shopping mall",
    "source": "art/blender/br/build_towns.mjs",
-   "use": "La Shopping: the mall, 116 by 70 m, three floors round a mall street under a glass lantern: 52 shops with glass fronts and coloured fascias, galleries and bridges, double flights through the void, a department store at each end, the main entrances under a glass front three storeys high, its name in gold letters, and a roof deck with planters and pergolas (modelled in Blender, 2026-11-29)",
+   "use": "La Shopping: the mall, 116 by 70 m, three floors round a mall street under a glass lantern: 52 shops with glass fronts and coloured fascias, galleries and bridges, double flights through the void, a department store at each end, the main entrances under a glass front three storeys high, its name in gold letters, and a roof deck with planters and pergolas (modelled in Blender, 2026-11-30)",
    "size": [
     116.8,
     17.75,
     75.2
    ],
-   "sourceTris": 29742,
+   "sourceTris": 29862,
    "lods": [
     {
-     "file": "/fps/br/models/la-shopping-mall.shop-v1.lod0.glb",
-     "tris": 29742,
+     "file": "/fps/br/models/la-shopping-mall.rails-b1.lod0.glb",
+     "tris": 29862,
      "draws": 9,
      "textureMB": 1.25,
-     "kB": 432,
+     "kB": 434,
      "size": [
       116.8,
       17.75,
