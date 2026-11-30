@@ -48,7 +48,9 @@ If you keep a large balance on the exchange for convenience, withdraw only the g
     {
       id: "connect",
       title: "Connecting Coinbase Wallet to a casino",
-      body: `On mobile, Coinbase Wallet has a dapp browser and WalletConnect. On desktop you may pair with a QR code. The first prompt is a connection: the site wants the public address.
+      body: `On mobile, Coinbase Wallet has a dapp browser and WalletConnect, and on desktop some sites pair it with a QR code. On PVPspinArena the Coinbase Wallet option is the browser extension on a computer. If the extension and the mobile app use the same recovery phrase, they show the same address, so you can link with the extension and still send deposits from the app.
+
+The first prompt is a connection: the site wants the public address.
 
 ### Check before you approve
 
