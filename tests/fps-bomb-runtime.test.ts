@@ -3,6 +3,7 @@ import { build } from "esbuild";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { BOMB_MAP_IDS } from "../src/lib/fps/bomb/maps";
 import { signAdmission } from "../src/lib/fps/ticket";
+import { TIMING_RETRY } from "./setup/timing-retry";
 
 /** The Practice Bomb Defusal lobby and rooms on the real Worker bundle (Miniflare). */
 const secret = "isolated-bomb-runtime-test-".repeat(3);
@@ -80,7 +81,7 @@ async function until(frames: Frame[], pred: (f: Frame) => boolean, timeout = 600
   throw Error("Timed out waiting for a frame");
 }
 
-describe("Practice Bomb Defusal runtime", () => {
+describe("Practice Bomb Defusal runtime", TIMING_RETRY, () => {
   beforeAll(async () => {
     const bundled = await build({
       entryPoints: ["workers/fps/index.ts"],

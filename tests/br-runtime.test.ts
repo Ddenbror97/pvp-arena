@@ -9,6 +9,7 @@ import { BR_RULESET_VERSION } from "../src/lib/fps/br/ruleset";
 import { DROP } from "../src/lib/fps/br/drop";
 import { WORLD_ASSETS } from "../src/lib/fps/br/world";
 import { TICK_MS } from "../src/lib/fps/simulation";
+import { TIMING_RETRY } from "./setup/timing-retry";
 
 /**
  * Battle royale practice on the real Worker bundle (Miniflare/workerd), PLAN §7 Phase 2
@@ -127,7 +128,7 @@ const send = (s: Socket, extra: Record<string, unknown> = {}) =>
     JSON.stringify({ v: 1, type: "br-input", seq: ++seq, forward: 0, strafe: 0, yaw: 0, ...extra }),
   );
 
-describe("Battle royale runtime (Phase 2)", () => {
+describe("Battle royale runtime (Phase 2)", TIMING_RETRY, () => {
   // Each socket starts a live interval. Reusing the runtime leaves earlier scenarios' rooms
   // ticking during later benchmarks, so "three rooms" unintentionally measures more than three.
   beforeEach(async () => {

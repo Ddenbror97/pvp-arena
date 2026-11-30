@@ -497,6 +497,9 @@ export function getWalletSession(kind: WalletKind = "metamask"): Promise<WalletS
     if (injected) return injectedSession(injected);
     if (kind === "coinbase") throw new WalletError("UNAVAILABLE");
     try {
+      // A wallet is only ever connected in a browser; this keeps MetaMask's library (1.4 MB)
+      // out of the site Worker's build (see BrMatch.tsx).
+      if (import.meta.env.SSR) throw new WalletError("UNAVAILABLE");
       const { createEVMClient } = await import("@metamask/connect-evm");
       const client = await createEVMClient({
         dapp: { name: WALLET_CONFIG.dappName, url: window.location.origin },

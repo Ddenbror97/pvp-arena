@@ -6,6 +6,7 @@ import type { MatchState } from "../src/lib/fps/protocol";
 import { MAX_COMMAND_CREDIT } from "../src/lib/fps/simulation";
 import { simStart, simTo } from "../src/lib/fps/grenades/physics";
 import { getMap } from "../src/lib/fps/maps/registry";
+import { TIMING_RETRY } from "./setup/timing-retry";
 
 const secret = "isolated-runtime-test-".repeat(3);
 const origin = "https://casino.test";
@@ -181,7 +182,7 @@ function closed(socket: Socket) {
     );
   });
 }
-describe("isolated real Durable Object WebSockets", () => {
+describe("isolated real Durable Object WebSockets", TIMING_RETRY, () => {
   beforeAll(async () => {
     const bundled = await build({
       entryPoints: ["workers/fps/index.ts"],

@@ -81,9 +81,14 @@ type Kill = {
   victimTeam?: string;
 };
 
+// Browser only: the server branch keeps the renderer out of the site Worker (see BrMatch.tsx).
 let rendererModule: Promise<typeof import("@/lib/fps/bomb/bomb-renderer")> | undefined;
 const loadBombRenderer = () =>
-  (rendererModule ??= import("@/lib/fps/bomb/bomb-renderer").catch((e) => {
+  (rendererModule ??= (
+    import.meta.env.SSR
+      ? Promise.reject<never>(new Error("browser only"))
+      : import("@/lib/fps/bomb/bomb-renderer")
+  ).catch((e) => {
     rendererModule = undefined;
     throw e;
   }));
