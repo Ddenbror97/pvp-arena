@@ -55,6 +55,8 @@
  * top-deck ramp hole, collision predicted by the client); 35 (2026-11-30): spreading fire: an
  * incendiary's flames run out over the floor cell by cell to a ragged edge of up to 4.6 m (the
  * 1v1/5v5 rules, fire.ts brFireCells: the cells the clients draw), and burn only who stands in
- * a cell alight; it was a 3.1 m circle alight at once, which an older client would still draw.
+ * a cell alight; it was a 3.1 m circle alight at once, which an older client would still draw;
+ * 36 (2026-11-30): a smoke cloud grows with its can's hiss (the near puffs first, full in
+ * 3.8 s; it was full in 1.6 s), on the server's sight test as on screen.
  */
-export const BR_RULESET_VERSION = 35;
+export const BR_RULESET_VERSION = 36;

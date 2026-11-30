@@ -58,8 +58,7 @@ export function createGrenadeClient(options: {
     };
   let back: "rifle" | "knife" | "sidearm" = "rifle";
   let cameraForMapping: THREE.PerspectiveCamera | null = null;
-  let bedClock = 0,
-    bedTurn = 0;
+  let bedClock = 0;
   return {
     hands,
     world,
@@ -208,15 +207,11 @@ export function createGrenadeClient(options: {
         });
       };
       for (const s of world.drainSounds()) placed(s.kind as GrenadeCue, s.at.x, s.at.y, s.at.z);
-      // Beds: the smoke's hiss and the fire's crackle while near (repeated, they overlap into one).
+      // The fire's burning while near (a new stretch each half its length: one even bed). The
+      // smoke's hiss is its pop (the can pouring out as the cloud grows), not a bed.
       bedClock += input.dt / 1000;
       if (bedClock > FIRE_BED.length / 2) {
         bedClock = 0;
-        for (const smoke of input.world?.smokes ?? []) {
-          const age = input.serverNow - smoke.at;
-          if (age < 0 || age > 15_000 || bedTurn++ % 2) continue;
-          placed("smoke-hiss", smoke.puffs[0]!, smoke.puffs[1]!, smoke.puffs[2]!);
-        }
         for (const fire of input.world?.fires ?? []) {
           const age = input.serverNow - fire.at;
           if (age < 0 || age > GRENADES.fire.durationMs - 500) continue;

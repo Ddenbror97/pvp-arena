@@ -36,6 +36,9 @@ describe("grenade sounds", () => {
     expect(grenadeVoices("he", none)).toEqual([{ sample: "heBlast", gain: GRENADE_CUES.he.gain }]);
     expect(grenadeVoices("he", all)[0]!.sample).toBe("heRecorded");
     expect(grenadeVoices("fire-crackle", none)[0]!.sample).toBe("fireCrackle");
+    // The smoke: the can hissing out (the recording) once, or the synthesized pop and hiss.
+    expect(grenadeVoices("smoke", all)).toEqual([{ sample: "smokeRecorded", gain: 0.42 }]);
+    expect(grenadeVoices("smoke", none).map((v) => v.sample)).toEqual(["smokePop", "smokeHiss"]);
     // The ignition: the whoosh and the burning at once.
     expect(grenadeVoices("fire", all).map((v) => v.sample)).toEqual(["fireBurst", "fireBed"]);
     let last = -1;

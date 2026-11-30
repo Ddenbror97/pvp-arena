@@ -153,11 +153,12 @@ export function smokePhase(smoke: Pick<Smoke, "at" | "puffs">, now: number) {
   const fadeStart = 1 - SMOKE.fadeMs / SMOKE.durationMs;
   const fade = life <= fadeStart ? 0 : Math.min(1, (life - fadeStart) / (1 - fadeStart));
   const grow = Math.min(1, Math.max(0, age / SMOKE.expandMs));
+  const out = Math.min(1, Math.max(0, age / SMOKE.releaseMs)) ** (1 / SMOKE.releaseCurve);
   return {
     age,
     total,
-    /** Puffs released so far (the cloud floods outward over expandMs). */
-    count: age < 0 ? 0 : Math.min(total, Math.ceil(total * Math.min(1, grow * 1.4))),
+    /** Puffs released so far (the cloud pours outward over releaseMs, the near ones first). */
+    count: age < 0 ? 0 : Math.min(total, Math.ceil(total * out) + 1),
     grow,
     fade,
     density: 1 - fade,
@@ -166,10 +167,13 @@ export function smokePhase(smoke: Pick<Smoke, "at" | "puffs">, now: number) {
   };
 }
 
-/** Radius of puff `index` at `age` (each puff swells for 450 ms after it is released). */
+/** When puff `index` of `total` leaves the can (ms after the pop): the near ones first. */
+export function puffReleasedAt(index: number, total: number) {
+  return SMOKE.releaseMs * (index / Math.max(1, total)) ** SMOKE.releaseCurve;
+}
+/** Radius of puff `index` at `age` (each puff swells for swellMs after it is released). */
 export function puffRadius(index: number, total: number, age: number, fade: number) {
-  const releasedAt = ((index / Math.max(1, total)) * SMOKE.expandMs) / 1.4;
-  const swell = Math.min(1, Math.max(0, (age - releasedAt) / 450));
+  const swell = Math.min(1, Math.max(0, (age - puffReleasedAt(index, total)) / SMOKE.swellMs));
   return SMOKE.puff * (0.45 + 0.55 * swell) * swell * (1 - 0.35 * fade);
 }
 

@@ -54,7 +54,7 @@ it("the shared grenade bank produces finite audible handling, blast, smoke and f
   }
 });
 
-it("smoke/fire play one pop, continuing nearby beds and stop on expiry without replaying old pops", () => {
+it("smoke/fire play one pop (the smoke's hiss is its pop), the fire a bed, and stop on expiry", () => {
   const calls: string[] = [];
   const fx = createNadeRenderer(new THREE.Scene(), (cue) => calls.push(cue));
   const world = new StaticWorld(new Heightfield(2, 2, 1000, new Float32Array(4)), [], {
@@ -66,7 +66,7 @@ it("smoke/fire play one pop, continuing nearby beds and stop on expiry without r
   fx.area(2, "fire", 10, 0, 0, 0, 7000, 4000);
   expect(calls).toEqual(["smoke"]);
   fx.update(world, 5300, 5300);
-  expect(calls).toContain("smoke-hiss");
+  expect(calls).not.toContain("smoke-hiss");
   expect(calls).toContain("fire-crackle");
   const count = calls.length;
   fx.update(world, 20000, 20000);

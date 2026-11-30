@@ -1,9 +1,10 @@
 import { distanceGain, OCCLUDED, type Falloff } from "../br/spatial-audio";
 
 /**
- * Grenade sounds, synthesized once per context, and two of the owner's recordings (2026-11-30,
- * scripts/fps/build-grenade-audio.mjs) fetched in their place for the HE blast and the fire's
- * burning: until they are decoded (or if they cannot be) the synthesized ones play.
+ * Grenade sounds, synthesized once per context, and three of the owner's recordings
+ * (2026-11-30, scripts/fps/build-grenade-audio.mjs) fetched in their place for the HE blast,
+ * the fire's burning and the smoke pouring out: until they are decoded (or if they cannot be)
+ * the synthesized ones play.
  */
 export type GrenadeSample =
   | "nadeDraw"
@@ -99,6 +100,7 @@ export type GrenadeSoundOptions = {
 export const GRENADE_RECORDINGS = {
   heRecorded: "he-blast-v1.mp3",
   fireBed: "fire-burn-v1.mp3",
+  smokeRecorded: "smoke-deploy-v1.mp3",
 } as const;
 export type GrenadeRecording = keyof typeof GRENADE_RECORDINGS;
 /**
@@ -130,6 +132,15 @@ function fireStretch(skip = 0): { offset: number; duration: number } {
 export function grenadeVoices(kind: GrenadeCue, has: (name: string) => boolean): GrenadeVoice[] {
   const cue = GRENADE_CUES[kind];
   if (kind === "he" && has("heRecorded")) return [{ sample: "heRecorded", gain: 0.9 }];
+  // The smoke: the can hissing out while the cloud grows with it (rules.ts smoke.expandMs),
+  // once; until the recording is decoded, the synthesized pop and a hiss.
+  if (kind === "smoke")
+    return has("smokeRecorded")
+      ? [{ sample: "smokeRecorded", gain: 0.42 }]
+      : [
+          { sample: cue.sample, gain: cue.gain },
+          { sample: "smokeHiss", gain: GRENADE_CUES["smoke-hiss"].gain },
+        ];
   if (kind === "fire-crackle" && has("fireBed"))
     return [{ sample: "fireBed", gain: 0.5, part: fireStretch() }];
   if (kind === "fire" && has("fireBed"))
