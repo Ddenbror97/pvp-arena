@@ -37,9 +37,11 @@ import {
 import {
   blockerDistance,
   hitNormal,
+  turnBox,
   type CollisionData,
   type StaticWorld,
 } from "@/lib/fps/br/static-world";
+import type { Placement } from "@/lib/fps/br/layout";
 import { WORLD_ASSETS, type WorldMeta } from "@/lib/fps/br/world";
 import { EYE_HEIGHT, PLAYER_RADIUS } from "@/lib/fps/map";
 import { MOVE_SPEED, TICK_MS } from "@/lib/fps/simulation";
@@ -57,6 +59,7 @@ const HULL = EYE_HEIGHT + 0.2;
 
 let solid: StaticWorld, world: StaticWorld;
 let layoutOf: (model: string) => { x: number; y: number; z: number };
+let layout: Placement[];
 /** The first doorway of every building model that has one. */
 let doors: DoorSet["doors"];
 beforeAll(async () => {
@@ -65,6 +68,7 @@ beforeAll(async () => {
   const isl = buildIsland(hf, cover, meta, collision);
   solid = isl.solid;
   layoutOf = (model) => isl.layout.find((p) => p.model === model)!;
+  layout = isl.layout;
   world = withPanes(
     withDoors(solid, isl.doors, new Uint8Array(isl.doors.doors.length).fill(1)),
     isl.panes,
@@ -654,4 +658,147 @@ describe("swimming against what stands in the water (Blackwater's moat)", () => 
       }
     expect(out).toBe(4);
   });
+});
+
+describe("every placement of every town-kit building (new-buildings collision audit 2026-11-29)", () => {
+  // The town kit's designs (art/blender/br/build_towns.mjs: the towns' houses, the school, La
+  // Shopping's mall and garage) at every place they stand, every turn and terrain: two
+  // standing points by a wall per placement (one on the ground floor, one on the highest floor
+  // a hull fits on), sixteen headings at a sprint. The full sweep (every wall-side point on a
+  // 2.5 m grid, every level, 24 headings, three paces, the view, the stances, the doorways) is
+  // scripts/br/map-audit's new-buildings.
+  it("slides: never inside a wall, never past its pace, no stick and slip on the ground, no step back", () => {
+    const kit = JSON.parse(readFileSync("art/br/assets/kit.json", "utf8")) as {
+      assets: Array<{ id: string; procedural?: string }>;
+    };
+    const isNew = new Set(
+      kit.assets.filter((a) => a.procedural === "art/blender/br/build_towns.mjs").map((a) => a.id),
+    );
+    const sites = layout.filter((p) => isNew.has(p.model));
+    const ticks = 40,
+      pace = (MOVE_SPEED * 1.5 * TICK_MS) / 1000;
+    const total = { back: 0, bounce: 0, stutter: 0, inside: 0, fast: 0, ticks: 0, spots: 0 };
+    const where: string[] = [];
+    for (const p of sites) {
+      const box = [Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+      for (const raw of collision.models[p.model] ?? []) {
+        const t = turnBox(raw, p.turn);
+        box[0] = Math.min(box[0]!, p.x + t[0]);
+        box[1] = Math.min(box[1]!, p.z + t[2]);
+        box[2] = Math.max(box[2]!, p.x + t[3]);
+        box[3] = Math.max(box[3]!, p.z + t[5]);
+        box[4] = Math.max(box[4]!, p.y + t[4]);
+      }
+      // Wall-side standing points on a 2.5 m grid, every level; the first on the ground floor
+      // and the first on the highest level.
+      let low: { x: number; y: number; z: number } | null = null,
+        high: { x: number; y: number; z: number } | null = null;
+      for (let x = box[0]! + 1.17; x < box[2]! - 0.5; x += 2.5)
+        for (let z = box[1]! + 1.23; z < box[3]! - 0.5; z += 2.5) {
+          let max = box[4]! + 2;
+          for (let level = 0; level < 12; level++) {
+            const y = world.supportAt(x, z, PLAYER_RADIUS, max);
+            max = y - 2;
+            if (!world.blocked(x, y, z, HULL, PLAYER_RADIUS)) {
+              let near = false;
+              for (let a = 0; a < 8 && !near; a++)
+                near = world.blocked(
+                  x + Math.cos((a * Math.PI) / 4) * 1.2,
+                  y + 0.5,
+                  z + Math.sin((a * Math.PI) / 4) * 1.2,
+                  1,
+                  PLAYER_RADIUS,
+                );
+              if (near) {
+                if (y < p.y + 1 && !low) low = { x, y, z };
+                if (y > p.y + 2 && (!high || y > high.y)) high = { x, y, z };
+              }
+            }
+            if (y <= world.hf.heightAt(x, z) + 1e-3 || y < p.y - 3) break;
+          }
+        }
+      for (const spot of [low, high]) {
+        if (!spot) continue;
+        total.spots++;
+        for (let h = 0; h < 16; h++) {
+          const yaw = heading(h);
+          const hx = -Math.sin(yaw),
+            hz = -Math.cos(yaw);
+          const b = { ...newDropBody(), ...spot, grounded: true, phase: "ground" as const };
+          const flips: Array<[number, number]> = [];
+          let still = 0,
+            stillAir = false,
+            moving = false;
+          for (let i = 0; i < ticks; i++) {
+            const x0 = b.x,
+              z0 = b.z,
+              was = b.grounded;
+            stepDrop(
+              world,
+              meta,
+              route,
+              b,
+              { forward: 1, strafe: 0, yaw, jump: false, sprint: true },
+              0,
+              TICK_MS,
+            );
+            const mx = b.x - x0,
+              mz = b.z - z0,
+              len = Math.hypot(mx, mz);
+            const along = mx * hx + mz * hz,
+              across = mx * hz - mz * hx;
+            // (On the ground: a body that runs off a roof and falls past a tree's trunk is the
+            // fall's case, not a wall's; see the audit's report.)
+            if (i > 2 && was && b.grounded) {
+              if (along < -0.005) total.back++;
+              if (world.blocked(b.x, b.y + 0.36, b.z, HULL - 0.36, PLAYER_RADIUS - 0.01)) {
+                total.inside++;
+                where.push(
+                  `${p.model} #${layout.indexOf(p)} inside at ${b.x.toFixed(2)},${b.y.toFixed(2)},${b.z.toFixed(2)}`,
+                );
+              }
+              if (len > pace + 1e-6) {
+                total.fast++;
+                where.push(
+                  `${p.model} #${layout.indexOf(p)} fast at ${b.x.toFixed(2)},${b.y.toFixed(2)},${b.z.toFixed(2)}`,
+                );
+              }
+            }
+            if (Math.abs(across) > 0.01) {
+              const sign = Math.sign(across);
+              if (!flips.length || flips[flips.length - 1]![1] !== sign) flips.push([i, sign]);
+              else flips[flips.length - 1]![0] = i;
+              if (flips.length >= 3 && i - flips[flips.length - 3]![0] <= 6) {
+                total.bounce++;
+                flips.length = 0;
+              }
+            }
+            if (len < 1e-4) {
+              still++;
+              if (!b.grounded) stillAir = true;
+            } else {
+              if (moving && still > 0 && still <= 3 && !stillAir) {
+                total.stutter++;
+                where.push(
+                  `${p.model} #${layout.indexOf(p)} stutter at ${b.x.toFixed(2)},${b.y.toFixed(2)},${b.z.toFixed(2)}`,
+                );
+              }
+              still = 0;
+              stillAir = false;
+              moving = true;
+            }
+            total.ticks++;
+          }
+        }
+      }
+    }
+    expect(sites.length).toBeGreaterThan(1500);
+    expect(total.spots).toBeGreaterThan(sites.length);
+    expect(where).toEqual([]);
+    expect(total.inside).toBe(0);
+    expect(total.fast).toBe(0);
+    expect(total.stutter).toBe(0);
+    expect(total.back).toBeLessThan(total.ticks / 10_000);
+    expect(total.bounce).toBeLessThan(total.ticks / 20_000);
+  }, 180_000);
 });

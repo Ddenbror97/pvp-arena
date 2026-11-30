@@ -3,7 +3,7 @@
  * frame-view.ts over them, as the client runs them at 144 frames a second), in the open and
  * sprinting into the walls of a few dense buildings; and what a reconciliation costs there
  * (twelve pending inputs replayed, as after a snapshot on a 400 ms connection).
- *   node scripts/br/map-audit/run.mjs frame-cost
+ *   node scripts/br/map-audit/run.mjs frame-cost [model,model…]
  */
 import { readFileSync } from "node:fs";
 import { decodeHeightfield } from "@/lib/fps/br/heightfield";
@@ -78,7 +78,7 @@ function run(label: string, x: number, z: number, yaw: number) {
 }
 
 run("open country", 0, -1700, 0.3);
-for (const model of [
+for (const model of process.argv[2]?.split(",") ?? [
   "condo-floor",
   "prison-block",
   "bauhaus-block",

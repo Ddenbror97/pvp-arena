@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "slits-v2",
+  revision: "rails-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -344,8 +344,15 @@ export const WORLD_ASSETS = {
   // lifted (zfix-v28), windows breakable panes (glass_panes.mjs), bullet fill rebuilt.
   // slits-v2: the far atlas laid out again with them (build_facades.mjs --far,
   // far-facades-v7: 303 buildings on 4096 × 1872 at 1.9 px/m).
-  models: "/fps/br/models/models.slits-v2.json",
-  collision: "/fps/br/models/collision.slits-v2.json",
+  // rails-v1 (2026-11-30, new-buildings collision audit): slits-v2 with La Shopping's mall and
+  // garage rebuilt from mall.py with five new rails where a floor edge was open over a drop (the
+  // mall's two store stairs at their roof landings, a fall of up to 10.5 m down the shaft; the
+  // garage's two stairs at their top-deck landings and the top deck's ramp hole at its foot end,
+  // 2.2 to 3.5 m). The rebuild differs from shop-v1 by the rails alone (their 120 and 204
+  // triangles, carried into the published near LODs by carry_rebuild.mjs; LOD1 and the far LOD
+  // unchanged) and by their five collision boxes (build_collision.mjs).
+  models: "/fps/br/models/models.rails-v1.json",
+  collision: "/fps/br/models/collision.rails-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

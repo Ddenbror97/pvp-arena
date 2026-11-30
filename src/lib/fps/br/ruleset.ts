@@ -46,6 +46,12 @@
  * 32 (2026-11-29): world fix-v1 (props that are groups of things collide as what is drawn,
  * predicted by the client), every door closed at the start, softer landings for vehicles;
  * 33 (2026-11-29): world slits-v2 (53 town-kit designs with their wall slits closed and the
- * school rebuilt, collision and loot predicted by the client).
+ * school rebuilt, collision and loot predicted by the client); 34 (2026-11-29): the island's
+ * layout (new-buildings collision audit): no power pole inside a building's footprint (one went
+ * up through Crossroads' school, five stood in Millhaven's warehouses) and no town-kit design
+ * over ground more than a step below its floor (two at Northfield's pad edge stood on nothing,
+ * their doors out of reach), placements predicted by the client; and world rails-v1 (La
+ * Shopping's mall and garage rebuilt with five rails at their open stair heads and the garage's
+ * top-deck ramp hole, collision predicted by the client).
  */
-export const BR_RULESET_VERSION = 33;
+export const BR_RULESET_VERSION = 34;

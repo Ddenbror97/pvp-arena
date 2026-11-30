@@ -85,6 +85,20 @@
  *   BASE=doors.v30 ONLY=<M> node scripts/br/doors/bake.mjs   (doors.v31: the bake drew the house
  *     door once more, so the new doors point at the infill's tile and the atlas stays v30's)
  *   node art/blender/br/model-files.mjs; the zfix-v27 near LODs the panes replaced deleted
+ *
+ * La Shopping's mall and garage with mall.py's five new rails (2026-11-30, world rails-v1, from
+ * guards-v1 = slits-v2 + the rails' collision): the rebuild differs from shop-v1 by the rails
+ * alone, so the published near LODs (glass panes; the garage's kerbs and ground parapet) keep
+ * every later pass and get the rails' triangles carried in; LOD1 and the far LODs unchanged:
+ *   /home/claude/bpyenv/bin/python art/blender/br/towns/build_towns.py la-shopping-mall la-shopping-garage
+ *   TAG=rails-b1 BUILT=2026-11-30 node art/blender/br/build_towns.mjs la-shopping-mall la-shopping-garage
+ *   ONLY=la-shopping-mall,la-shopping-garage node art/blender/br/build_collision.mjs   (the 5 boxes)
+ *   offset_coplanar.mjs --tag=zfix-v29 on a scratch manifest of shop-v1's and rails-b1's LOD0s
+ *     (shop-v1's reproduces zfix-v26 exactly; rails-b1's lifts the rails' 30 and 70 faces more)
+ *   node art/blender/br/carry_rebuild.mjs <old zfix> <new zfix> <published lod0> <id>.rails-v1.lod0.glb
+ *     (the garage with --moved=4: the flights' handrail ends the rails now meet, lifted)
+ *   models.rails-v1.json / collision.rails-v1.json: guards-v1's with the two LOD0s; the collision
+ *   identical; node art/blender/br/model-files.mjs; scripts/br/published-assets.mjs --check
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
