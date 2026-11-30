@@ -16,6 +16,7 @@ import {
   type BrMatchState,
 } from "@/lib/fps/br/match";
 import type { CollisionData, StaticWorld } from "@/lib/fps/br/static-world";
+import { forEachTrunkNear } from "@/lib/fps/br/vegetation";
 import {
   crashDamage,
   DWELLINGS,
@@ -287,9 +288,12 @@ describe("vehicles", () => {
       }
     }
     const minutes = (ticks * TICK_MS) / 60_000;
-    // A jump every few seconds to every half minute: air, not a bouncing ride.
+    // A jump every few seconds to every half minute: air, not a bouncing ride. (Under 30 a
+    // minute since 2026-11-30, 25 measured: the old 20 counted the time cars stood blocked at
+    // the ramps between level lots, over half of it; driven, those ramps now give air. Per
+    // minute actually driven it was 22.5, now 30.)
     expect(jumps / minutes).toBeGreaterThan(2);
-    expect(jumps / minutes).toBeLessThan(20);
+    expect(jumps / minutes).toBeLessThan(30);
     expect(clear).toBeGreaterThan(5);
   });
 
@@ -440,6 +444,113 @@ describe("vehicles", () => {
       flat = run(2);
     expect(flat.speed).toBeLessThan(good.speed * 0.9);
     expect(flat.side).toBeGreaterThan(good.side + 0.5);
+  });
+
+  // Owner, 2026-11-30: "Audit why drivable car/bike sometimes get stuck at a object like a
+  // tree or close to an item or each of a road bump."
+  const mk = (kind: Vehicle["kind"], x: number, z: number, yaw: number): Vehicle => ({
+    id: 0,
+    kind,
+    condition: "good",
+    x,
+    y: world.supportAt(x, z, 0.2, hf.heightAt(x, z) + 3),
+    z,
+    yaw,
+    speed: 0,
+    pitch: 0,
+    roll: 0,
+    health: 1e9,
+    maxHealth: 1e9,
+    driver: 0,
+    destroyed: false,
+  });
+  /** The body overlaps something its own collision test refuses (stepVehicle's). */
+  const inside = (v: Vehicle) => {
+    const s = spec(v.kind);
+    const clearance = Math.max(0.45, s.climb);
+    const fx = -Math.sin(v.yaw),
+      fz = -Math.cos(v.yaw);
+    const n = s.bike ? 2 : 3;
+    for (let i = 0; i < n; i++) {
+      const t = (i / (n - 1) - 0.5) * (s.length - s.width);
+      const cx = v.x + fx * t,
+        cz = v.z + fz * t;
+      const base = v.air ? v.y : Math.max(v.y, hf.heightAt(cx, cz));
+      if (world.blocked(cx, base + clearance, cz, s.height - clearance - 0.1, s.width / 2))
+        return true;
+    }
+    return false;
+  };
+
+  it("steered into a roadside tree, it backs away again: never stuck inside the trunk", () => {
+    // A turn against the trunk swung the car's end into it, and from inside every move was
+    // refused: 56 of 249 such cars never got out.
+    const roads = (meta as unknown as { roads: Array<{ points: number[][] }> }).roads;
+    const seen = new Set<string>();
+    const trees: Array<[number, number]> = [];
+    for (const r of roads)
+      for (const [x, z] of r.points)
+        forEachTrunkNear(world.vegetation!, x!, z!, 12, (tx, tz) => {
+          const key = `${Math.round(tx)},${Math.round(tz)}`;
+          if (!seen.has(key) && trees.length < 80) {
+            seen.add(key);
+            trees.push([tx, tz]);
+          }
+        });
+    let tested = 0,
+      stuck = 0;
+    for (const [i, [tx, tz]] of trees.entries()) {
+      const a = (i * 2.399) % (Math.PI * 2);
+      const sx = tx + Math.sin(a) * 9,
+        sz = tz + Math.cos(a) * 9;
+      const v = mk("sedan", sx, sz, Math.atan2(-(tx - sx), -(tz - sz)) + 0.25);
+      if (inside(v) || Math.abs(hf.heightAt(sx, sz) - hf.heightAt(tx, tz)) > 2) continue;
+      tested++;
+      for (let k = 0; k < 90; k++) stepVehicle(world, meta, v, { forward: 1, strafe: -1 }, TICK_MS);
+      for (let k = 0; k < 30; k++) stepVehicle(world, meta, v, { forward: 1, strafe: 1 }, TICK_MS);
+      expect(inside(v)).toBe(false);
+      const x0 = v.x,
+        z0 = v.z;
+      for (let k = 0; k < 90; k++) stepVehicle(world, meta, v, { forward: -1, strafe: 1 }, TICK_MS);
+      if (Math.hypot(v.x - x0, v.z - z0) < 0.5) stuck++;
+    }
+    expect(tested).toBeGreaterThan(60);
+    expect(stuck).toBeLessThanOrEqual(1);
+  });
+
+  it("a ramp in the road is not a kerb: the police car drives on, uphill and down", () => {
+    // Road 0 climbs 0.7 m between two level lots (30 % for a metre and a half): measured from
+    // the body's middle, the bumper's corner stood 0.5 m up and the car stopped dead. Road 82
+    // runs down an embankment, its asphalt over a metre above the field: the rear corner read
+    // the field under it, and every metre was a step.
+    const roads = (meta as unknown as { roads: Array<{ points: number[][] }> }).roads;
+    for (const index of [0, 82]) {
+      const r = roads[index]!;
+      const [x, z] = r.points[0]!,
+        [x1, z1] = r.points[1]!;
+      const v = mk("sedan", x!, z!, Math.atan2(-(x1! - x!), -(z1! - z!)));
+      let k = 1,
+        stops = 0;
+      for (let i = 0; i < 450 && k < r.points.length; i++) {
+        const [px, pz] = r.points[k]!;
+        if (Math.hypot(px! - v.x, pz! - v.z) < 6) {
+          k++;
+          continue;
+        }
+        const want = Math.atan2(-(px! - v.x), -(pz! - v.z));
+        const d = Math.atan2(Math.sin(want - v.yaw), Math.cos(want - v.yaw));
+        const before = { x: v.x, z: v.z, speed: v.speed };
+        stepVehicle(
+          world,
+          meta,
+          v,
+          { forward: v.speed < 16 ? 1 : 0, strafe: Math.max(-1, Math.min(1, -d * 3)) },
+          TICK_MS,
+        );
+        if (v.x === before.x && v.z === before.z && Math.abs(before.speed) > 0.3) stops++;
+      }
+      expect(stops, `road ${index}`).toBe(0);
+    }
   });
 
   it("rides over a boulder instead of crashing; one crash never wrecks a bike", () => {

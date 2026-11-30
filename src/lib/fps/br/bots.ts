@@ -89,14 +89,15 @@ export const BOT = {
   retreatMs: 2600,
   /**
    * HE grenades: from this skill, at targets this far (m), this often at most. (The battle
-   * royale's throws fly twice as far as the arenas', grenades.ts BR_THROW_RANGE: an HE bursts at
-   * its fuse up to ≈ 43 m out, was 22.)
+   * royale's throws fly twice as far as the arenas', grenades.ts BR_THROW_RANGE. Since
+   * 2026-11-30 an HE bursts just after it lands, at the fuse at the earliest and 4.5 s at the
+   * latest (grenades.ts brHeDue), so lobs land where they are aimed; 42 m stays the bots' reach.)
    */
   nadeSkill: 0.3,
   nadeM: [8, 42] as const,
   /**
    * Incendiaries light where they first land, so they go further than HE (an overhand lob: up
-   * to ≈ 56 m while it lands within its 2 s in the air, was 28).
+   * to ≈ 56 m, landing within its 4.5 s in the air, BR_NADE_TIMES.fireAirMs).
    */
   fireM: [8, 55] as const,
   /**
@@ -286,9 +287,9 @@ export function effectiveSkill(mind: BotMind, alive: number) {
 
 /**
  * Pitch for an overhand throw that reaches a target `dist` metres away and `dy` higher: the
- * grenades' own throw formula (brThrowStart), best of a scan. HE bursts at its fuse (flown
- * flat until then); an incendiary (`lands`) lights where it first touches the floor (the match
- * does not wait for it to roll to rest).
+ * grenades' own throw formula (brThrowStart), best of a scan. HE bursts just after it lands
+ * (brHeDue: the fuse at the earliest); an incendiary (`lands`) lights where it first touches
+ * the floor (the match does not wait for it to roll to rest).
  */
 export function nadePitch(dist: number, dy: number, lands = false) {
   let best = 0.3,

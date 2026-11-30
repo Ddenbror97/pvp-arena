@@ -56,6 +56,9 @@
  * trunks rebuilt (they were drawn as nothing) and their posts 0.1 → 0.3 m thick to match
  * (vegetation.ts TRUNK.jungle), predicted by the client; and no shooting on the run (the
  * trigger stops the sprint, and a tick straight after a sprinting one fires nothing: match.ts
- * fireBlocked, which an older client's shot prediction does not know).
+ * fireBlocked, which an older client's shot prediction does not know); and the vehicles' step
+ * (vehicles.ts: a turn in place only where the turned body is clear, a body already inside
+ * something moved out, a rise a step only against the ground the corner stood over), which
+ * the driver's prediction runs too.
  */
 export const BR_RULESET_VERSION = 35;

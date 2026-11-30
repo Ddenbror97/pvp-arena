@@ -80,7 +80,7 @@ function buildKinds(): Map<ItemId, Kind> {
       material: mat(LEVEL_COLOR[lv], 0.75),
     });
   }
-  // The armour plate (one type): a black plate.
+  // The armour plate (one type): a black slab until the pack's model (armor-plate.glb) is in.
   k.set("plate", {
     geometry: box(0.26, 0.025, 0.33),
     material: mat(0x1c1e20, 0.5, 0.3),
@@ -383,11 +383,13 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
         // Fallback: a dark bar stands in for the gun.
       }
     }),
-    loadAttachmentParts(loader, url("/fps/br/models/ground-loot-v1.glb")).then((parts) => {
+    // v2: with the armour plate (build_armor_plate.mjs; owner, 2026-11-30: the black slab
+    // "does not look like a plate").
+    loadAttachmentParts(loader, url("/fps/br/models/ground-loot-v2.glb")).then((parts) => {
       if (stopped) return;
       for (const id of Object.keys(ITEMS) as ItemId[]) {
         const def = ITEMS[id];
-        const gear = ["helmet", "vest", "backpack"].includes(def.category);
+        const gear = ["helmet", "vest", "backpack", "plate"].includes(def.category);
         if (!("mesh" in def) && !gear) continue;
         const source = parts.get(normPart("mesh" in def ? def.mesh : id));
         // (A pill bottle stands on its base, real size.)
@@ -397,7 +399,9 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
             : gear
               ? "face-up"
               : "side";
-        const size = def.category === "helmet" ? 0.32 : gear ? 0.5 : undefined;
+        // (The plate lies STRIKE FACE up, its real 32 cm.)
+        const size =
+          def.category === "helmet" || def.category === "plate" ? 0.32 : gear ? 0.5 : undefined;
         const height =
           def.category === "vest" ? 0.1 : def.category === "backpack" ? 0.18 : undefined;
         const kind = source ? groundAttachment(source, pose, size, height) : null;

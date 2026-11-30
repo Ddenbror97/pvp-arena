@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { validateBrAct, type BrAct } from "@/lib/fps/br/actions";
 import { nadePitch } from "@/lib/fps/br/bots";
+import { nadePath } from "@/lib/fps/br/nade-preview";
 import {
   BR_NADE_GRAVITY,
   BR_NADE_TIMES,
@@ -634,6 +635,29 @@ describe("grenades on the island", () => {
     expect((speed(b.velocity) / speed(a.velocity)) ** 2).toBeCloseTo(PERK_EFFECT.throwRange, 2);
     expect(b.origin).toEqual(a.origin);
   }, 60_000);
+
+  it("draws the held throw's arc to where the room's flight first comes down", () => {
+    // Owner, 2026-11-30: "Add a granade aim so its easier to throw granades to see where they
+    // will land" (nade-preview.ts): the same start and flight as the room's.
+    const [ax, az] = meta.runways[0]!.a;
+    const eye = { x: ax + 30, y: world.supportAt(ax + 30, az, 0.35, 1e4) + 1.6, z: az };
+    for (const [pitch, kind] of [
+      [0.3, "over"],
+      [0.1, "medium"],
+      [-0.2, "under"],
+    ] as const) {
+      const { points, landing } = nadePath(world, eye, 0.7, pitch, kind);
+      const s = brThrowStart(eye, 0.7, pitch, kind, world);
+      const sim = brNadeStart(s.origin, s.velocity);
+      let first: { x: number; y: number; z: number } | null = null;
+      brNadeAdvance(sim, world, 128 * 5, (i) => {
+        if (i.floor && !first) first = { x: i.x, y: i.y, z: i.z };
+      });
+      expect(landing).toEqual(first);
+      expect(points.slice(0, 3)).toEqual([s.origin.x, s.origin.y, s.origin.z]);
+      expect(points.slice(-3)).toEqual([landing!.x, landing!.y, landing!.z]);
+    }
+  });
 
   it("bots aim their throws where they mean: HE bursts and fire lights near the target", () => {
     const [ax, az] = meta.runways[0]!.a,

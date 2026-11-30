@@ -2,7 +2,7 @@ import { SpectatorCard } from "./SpectatorCard";
 import { memo, useEffect, useRef, useState } from "react";
 import type { BrAct } from "@/lib/fps/br/actions";
 import type { BrFeed, BrHud, BrKillWeapon, BrNearby, BrPrompt } from "@/lib/fps/br/br-arena";
-import { GunGlyph, WeaponIcon } from "./WeaponIcon";
+import { GunGlyph, KarambitGlyph, WeaponIcon } from "./WeaponIcon";
 import { StrikeCrosshair } from "./GameSettings";
 import type { StrikeSettings } from "@/lib/fps/settings";
 import type { EquipSlot } from "@/lib/fps/br/inventory";
@@ -54,31 +54,9 @@ function BrGunGlyph({ item }: { item: string }) {
   return <GunGlyph item={item} className="br-gun-glyph" />;
 }
 
-/** Fire mode of a weapon (AWP and Hunting Rifle bolt-action, the Deagle semi, the rest auto). */
-const fireMode = (w: WeaponDef) => (!w.recoil ? "BOLT" : w.semiAuto ? "SEMI" : "AUTO");
-
-/**
- * Bottom-left survival status (health bar, armour pieces), bottom-centre hotbar, bottom-right
- * weapon and ammunition (the magazine dominant, reserve and fire mode small). Owner's UI spec
- * §2, §6. (No weapon-switch card: owner, 2026-11-16, "remove the overlay window with the weapon
- * player switch to, no need looks old ux"; the hotbar and the ammo panel already show it.)
- */
-/**
- * Hotbar silhouettes (original), in hotbar order: a rifle outline for empty gun slots, a pistol
- * outline for the empty pistol slot, the Karambit (ring and hooked blade), a grenade, a medkit,
- * a bandage roll.
- */
-const SLOT_ICON = [
-  "M2 11h12l2-2h7l1 1h0v4h-8l-3 2 1 4h-3l-2-4H2z",
-  "M2 11h12l2-2h7l1 1h0v4h-8l-3 2 1 4h-3l-2-4H2z",
-  "M3 7h19v5h-9l-1 2h-2l1 6H6l1-8H3z",
-  "M6 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zm0 2a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3zM9.2 10.6C14 11 19.5 9.3 24 4.5c-.6 6.4-6.7 11.6-14.6 10.6l.4-1.9c4.3.2 7.6-1 10-3.2-3.1 1.4-6.5 1.9-10.6 1.6z",
-  "M12 3h2v3h-2zM9 7h8v2a6 6 0 0 1 2 4.5V17a6 6 0 0 1-12 0v-3.5A6 6 0 0 1 9 9z",
-  "M9 4h8v3h5v13H4V7h5zm2 2v1h4V6zm1 4v3H9v2h3v3h2v-3h3v-2h-3v-3z",
-  "M5 8h12a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8zm0 3v2h12v-2z",
-  // Painkillers: a pill bottle (cap, shoulder, label window).
-  "M9 2h8v3H9zM8 6h10v1.6c.6.4 1 1 1 1.7V20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.3c0-.7.4-1.3 1-1.7zm1 5v6h8v-6z",
-];
+/** The Painkillers' bottle (original): cap, shoulder, label window; by the health bar. */
+const PILLS_ICON =
+  "M9 2h8v3H9zM8 6h10v1.6c.6.4 1 1 1 1.7V20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.3c0-.7.4-1.3 1-1.7zm1 5v6h8v-6z";
 
 /** A Painkillers dose's length (s), for the countdown bar by the health. */
 const PK_DOSE_S = (() => {
@@ -93,87 +71,231 @@ export function tabletReady(t: BrKitView["tablet"]): boolean {
   return !!t && t.active.some((p) => !p);
 }
 
+/**
+ * HUD gear silhouettes (original, 32×32), PUBG-like (owner, 2026-11-30: "a UX to see how much
+ * space the current inventory have and plate armor health … an icon of a backpack, helm,
+ * plates"): a backpack with its front pocket, a helmet with its brim, a vest, a plate.
+ */
+const GEAR_ICON = {
+  // A rucksack from the front (owner's reference, 2026-11-30): the grab handle, the shoulder
+  // straps behind, the flap with its two buckles, the front pocket and its zip, side pockets.
+  backpack:
+    "M12.6 6.4V4.6c0-1.5 1.2-2.6 2.6-2.6h1.6c1.4 0 2.6 1.1 2.6 2.6v1.8h-1.7V4.4c0-.5-.4-.8-.8-.8h-1.8c-.4 0-.8.3-.8.8v2zM14 6.5h4a6 6 0 0 1 6 6V27a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V12.5a6 6 0 0 1 6-6zM7.2 8.2C5.4 8.8 4.4 10.6 4.4 12.6v4.6h2.3v-4.4c0-1.4.3-2.6.9-3.6zM24.8 8.2c1.8.6 2.8 2.4 2.8 4.4v4.6h-2.3v-4.4c0-1.4-.3-2.6-.9-3.6zM7.2 18.4v8.4H5.6A1.6 1.6 0 0 1 4 25.2V20a1.6 1.6 0 0 1 1.6-1.6zM24.8 18.4h1.6A1.6 1.6 0 0 1 28 20v5.2a1.6 1.6 0 0 1-1.6 1.6h-1.6zM9.4 17.6h13.2v1.2H9.4zM12 10.6h1v3.4h-1zM19 10.6h1v3.4h-1zM9.4 17.6v-4.8c0-2.4 1.6-4.2 3.8-4.6l.2 1.1c-1.7.4-2.8 1.8-2.8 3.5v4.8zM22.6 17.6v-4.8c0-2.4-1.6-4.2-3.8-4.6l-.2 1.1c1.7.4 2.8 1.8 2.8 3.5v4.8zM11.1 14h2.8v2.4h-2.8zM18.1 14h2.8v2.4h-2.8zM11.4 20.2h9.2a1.8 1.8 0 0 1 1.8 1.8v4.6a1.8 1.8 0 0 1-1.8 1.8h-9.2a1.8 1.8 0 0 1-1.8-1.8V22a1.8 1.8 0 0 1 1.8-1.8zm0 1.2a.6.6 0 0 0-.6.6v4.6a.6.6 0 0 0 .6.6h9.2a.6.6 0 0 0 .6-.6V22a.6.6 0 0 0-.6-.6zM12.2 22.6h7.6v1h-7.6zM12.6 23.6h1v2.2h-1z",
+  // A combat helmet from the side, facing left: the shell, its rail, the ear cut, the flared
+  // back rim.
+  helmet:
+    "M4.5 19.5C4.5 11 9.8 5 17 5c6.5 0 11.3 5.2 11.3 12.2V20l1.2 3.4c.2.6-.2 1.1-.8 1.1H24c-.6 0-1-.3-1.2-.8l-1.3-3.7c-.4-1.5-1.8-2.4-3.3-2.4h-3.6c-1.4 0-2.6.9-3 2.2l-.4 1.1c-.2.5-.6.8-1.1.8H5.2c-.4 0-.7-.3-.7-.7zM7.4 14.4h19.2v1.4H7.4zM9.3 9.6l2.7-1.9.9 1.2-2.7 1.9z",
+  // A plate carrier from the front: shoulder straps, the neck, the arm holes, a chest band
+  // and three pouches at the waist.
+  vest: "M8.5 3h4l.6 2.2a3 3 0 0 0 5.8 0L19.5 3h4C24 7.5 24.8 11.6 27 12v14.5a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 5 26.5V12C7.2 11.6 8 7.5 8.5 3zM6.8 15.4h18.4v1.4H6.8zM6.8 19.2h18.4v1.2H6.8zM11.9 21.6h1.3v5.6h-1.3zM18.8 21.6h1.3v5.6h-1.3z",
+  // A ballistic plate (SAPI cut, as the ground model): cut top corners, a square base.
+  plate: "M9.5 3h13L27 7.5V27a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7.5z",
+} as const;
+type GearIcon = keyof typeof GEAR_ICON;
+
+/** Three cartridges standing (original), for the ammunition tile. */
+const BULLETS_ICON =
+  "M5 9.5C5 6.5 6.2 4 7.5 3c1.3 1 2.5 3.5 2.5 6.5V27H5zM13.5 9.5c0-3 1.2-5.5 2.5-6.5 1.3 1 2.5 3.5 2.5 6.5V27h-5zM22 9.5c0-3 1.2-5.5 2.5-6.5 1.3 1 2.5 3.5 2.5 6.5V27h-5zM5 11.4h5v1.2H5zm8.5 0h5v1.2h-5zm8.5 0h5v1.2h-5z";
+
+/** A padlock (original): the perks a used-up tablet locked in. */
+const LOCK_ICON =
+  "M10 13V9.5a6 6 0 0 1 12 0V13h1.5A1.5 1.5 0 0 1 25 14.5v12a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 7 26.5v-12A1.5 1.5 0 0 1 8.5 13zm2.5 0h7V9.5a3.5 3.5 0 0 0-7 0zm2.4 6.2a1.6 1.6 0 1 1 2.2 1.5V24h-1.2v-3.3a1.6 1.6 0 0 1-1-1.5z";
+
+/** The shading of the gear icons (white to light grey, top to bottom), one definition. */
+function GearShade() {
+  return (
+    <svg width="0" height="0" aria-hidden style={{ position: "absolute" }}>
+      <defs>
+        <linearGradient id="br-gear-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.55" stopColor="#e4e7ea" />
+          <stop offset="1" stopColor="#a9afb5" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+/** A gear silhouette, shaded (GearShade); `dim` when nothing is worn there. */
+function GearGlyph({ icon, dim = false }: { icon: GearIcon; dim?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      aria-hidden
+      className={`br-gear-glyph is-${icon} ${dim ? "is-dim" : ""}`}
+    >
+      <path d={GEAR_ICON[icon]} fillRule="evenodd" />
+    </svg>
+  );
+}
+
+/** A thin meter under a gear tile: what is left of a piece, or how full the bag is. */
+function Meter({ value, warn = false }: { value: number; warn?: boolean }) {
+  return (
+    <span className={`br-meter ${warn ? "is-warn" : ""}`} aria-hidden>
+      <i style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` }} />
+    </span>
+  );
+}
+
+/**
+ * What the player wears and carries, as tiles (owner's mockup, 2026-11-30: "upgrade the design
+ * to exactly like this … more details"): the backpack with the bag's slots in use out of its
+ * capacity and a meter, the helmet and the vest each with a meter of what is left of them, and
+ * the three plates, each filled by what is left of it.
+ */
+export function BrGear({ kit }: { kit: BrKitView }) {
+  const lvl = (id: string | null | undefined) =>
+    id ? ((def(id) as { level?: number }).level ?? 0) : 0;
+  const left = (w: { item: string; durability: number } | null) => {
+    if (!w) return null;
+    const full = (def(w.item) as { durability?: number }).durability ?? 0;
+    return full > 0 ? w.durability / full : 1;
+  };
+  const used = kit.bag.length;
+  const cap = Math.max(1, kit.capacity);
+  const helmet = left(kit.helmet);
+  const vest = left(kit.vest);
+  const pct = (f: number | null) => (f === null ? "" : `, ${Math.round(f * 100)}% left`);
+  const bag = `${kit.backpack ? `Backpack level ${lvl(kit.backpack)}` : "No backpack"}: ${used} of ${cap} slots used`;
+  return (
+    <>
+      <span className="br-gtile is-bag" role="img" aria-label={bag} title={bag}>
+        <GearGlyph icon="backpack" dim={!kit.backpack} />
+        {kit.backpack ? <sup>{lvl(kit.backpack)}</sup> : null}
+        <b>
+          {used}
+          <span>/{cap}</span>
+        </b>
+        <Meter value={used / cap} warn={used >= cap} />
+      </span>
+      {(
+        [
+          ["helmet", kit.helmet, helmet],
+          ["vest", kit.vest, vest],
+        ] as const
+      ).map(([icon, worn, f]) => {
+        const label = worn
+          ? `${icon === "helmet" ? "Helmet" : "Vest"} level ${lvl(worn.item)}${pct(f)}`
+          : `No ${icon}`;
+        return (
+          <span key={icon} className="br-gtile" role="img" aria-label={label} title={label}>
+            <GearGlyph icon={icon} dim={!worn} />
+            {worn ? <sup>{lvl(worn.item)}</sup> : null}
+            <Meter value={f ?? 0} warn={f !== null && f <= 0.25} />
+          </span>
+        );
+      })}
+      <span className="br-gtile is-plates">
+        {kit.plates.map((p, i) => {
+          const f = left(p);
+          const label = p ? `Plate ${i + 1}${pct(f)}` : `Plate ${i + 1}: empty`;
+          return (
+            <span
+              key={i}
+              className={`br-plate ${p ? "" : "is-none"} ${f !== null && f <= 0.25 ? "is-warn" : ""}`}
+              style={{ "--fill": f ?? 0 } as React.CSSProperties}
+              role="img"
+              aria-label={label}
+              title={label}
+            >
+              <GearGlyph icon="plate" dim />
+              {p && (
+                <span className="br-plate-fill">
+                  <GearGlyph icon="plate" />
+                </span>
+              )}
+            </span>
+          );
+        })}
+      </span>
+    </>
+  );
+}
+
+/** Each grenade's own picture on its key: the one drawn, else the first carried. */
+const NADES = ["grenade-he", "grenade-smoke", "grenade-fire"] as const;
+
+/**
+ * The bottom HUD (owner's mockup, 2026-11-30, with our own guns and item pictures: "use our
+ * weapon and icons to match our game"): the health bottom left; in the bottom centre a row of
+ * gear tiles (backpack, helmet, vest, plates) and the ammunition, and under it the hotbar, one
+ * tile a key: the three gun slots (each gun's picture, its magazine and reserve), the Karambit,
+ * the grenades, the medkits, bandages and Painkillers with their counts, the Tactical Tablet.
+ * The drawn one is lit. No names (owner: "remove unnecessary texts … clean ux"). (No
+ * weapon-switch card: owner, 2026-11-16, "remove the overlay window with the weapon player
+ * switch to, no need looks old ux".)
+ */
 export function BrStatus({ hud, tabletKey = "T" }: { hud: BrHud; tabletKey?: string }) {
   const kit = hud.kit;
   const car = hud.vehicle;
   if (!kit || !hud.onFoot) return null;
   const hp = Math.ceil(kit.hp);
-  const hpTone = kit.hp > 60 ? "#e9eef0" : kit.hp > 30 ? "#f0c24b" : "#ff5a4e";
+  const hpTone = kit.hp > 60 ? "#eef1f3" : kit.hp > 30 ? "#f0c24b" : "#ff5a4e";
   const gun = kit.active >= 0 ? kit.guns[kit.active] : null;
   const gd = gun ? (def(gun.item) as WeaponDef) : null;
   const reserve = gd ? count(kit, gd.ammo) : 0;
   const mag = hud.mag ?? gun?.mag ?? 0;
   const low = !!gun && mag <= Math.max(1, Math.floor(magSize(gun) * 0.25));
-  const hot = [
-    {
-      key: "1",
-      label: kit.guns[0] ? def(kit.guns[0].item).name : "—",
-      sub: kit.guns[0] ? `${kit.guns[0].mag}` : "",
-      on: kit.active === 0,
-    },
-    {
-      key: "2",
-      label: kit.guns[1] ? def(kit.guns[1].item).name : "—",
-      sub: kit.guns[1] ? `${kit.guns[1].mag}` : "",
-      on: kit.active === 1,
-    },
-    // The pistol's own slot (the Desert Eagle).
-    {
-      key: "3",
-      label: kit.guns[2] ? def(kit.guns[2].item).name : "—",
-      sub: kit.guns[2] ? `${kit.guns[2].mag}` : "",
-      on: kit.active === 2,
-    },
+  const nade =
+    (hud.nade ? `grenade-${hud.nade}` : NADES.find((id) => count(kit, id) > 0)) ?? "grenade-he";
+  /** Keys 4–8: key, picture (an item's, or a drawn one), count, drawn. */
+  const keys: Array<{
+    key: string;
+    label: string;
+    img?: string;
+    n: number | null;
+    on: boolean;
+  }> = [
     // The Karambit: always carried, drawn whenever no gun (or grenade) is.
-    { key: "4", label: "Karambit", sub: "", on: kit.active === -1 && !hud.nade },
+    { key: "4", label: "Karambit", n: null, on: kit.active === -1 && !hud.nade },
     {
       key: "5",
-      label: hud.nade ? def(`grenade-${hud.nade}`).name.replace(" Grenade", "") : "Grenade",
-      sub: hud.nade
-        ? `${count(kit, `grenade-${hud.nade}`)}`
-        : `${count(kit, "grenade-he") + count(kit, "grenade-smoke") + count(kit, "grenade-fire")}`,
+      label: NADES.map((id) => `${def(id).name} ${count(kit, id)}`).join(", "),
+      img: nade,
+      n: count(kit, nade),
       on: !!hud.nade,
     },
-    { key: "6", label: "Medkit", sub: `${count(kit, "medkit")}`, on: kit.heal?.item === "medkit" },
+    {
+      key: "6",
+      label: "Medkit",
+      img: "medkit",
+      n: count(kit, "medkit"),
+      on: kit.heal?.item === "medkit",
+    },
     {
       key: "7",
       label: "Bandage",
-      sub: `${count(kit, "bandage")}`,
+      img: "bandage",
+      n: count(kit, "bandage"),
       on: kit.heal?.item === "bandage",
     },
     {
       key: "8",
-      label: "Pills",
-      sub: `${count(kit, "painkillers")}`,
+      label: "Painkillers",
+      img: "painkillers",
+      n: count(kit, "painkillers"),
       on: kit.heal?.item === "painkillers",
     },
   ];
-  // Worn armour in the HUD's small caps ("HELMET 2 · VEST 1 · PLATES 2"), as 5v5 shows KEVLAR.
-  const lvl = (w: { item: string } | null) => (w ? (def(w.item) as { level?: number }).level : 0);
-  const plates = kit.plates.filter(Boolean).length;
-  const worn = [
-    kit.helmet ? `HELMET ${lvl(kit.helmet)}` : "",
-    kit.vest ? `VEST ${lvl(kit.vest)}` : "",
-    plates ? `PLATES ${plates}` : "",
-  ].filter(Boolean);
-  /** Hotbar positions 0–2 are the gun slots (main, main, pistol); the knife follows. */
-  const GUN_SLOTS = 3;
   return (
     <>
-      {/* The 1v1 / 5v5 bottom HUD (duel.css): health left, ammo right, on one dark gradient. */}
       <footer className={`duel-hud-bottom br-bottom ${car ? "in-car" : ""}`}>
         <div
           className={`duel-health ${kit.hp <= 30 ? "br-low" : ""} ${hud.regen ? "br-regen-on" : ""} ${hud.regen?.pulse ? "br-regen-pulse" : ""}`}
-          aria-label="Health and armour"
+          aria-label="Health"
         >
-          <small>HEALTH</small>
-          <small className="br-worn">{worn.length ? worn.join(" · ") : "NO ARMOUR"}</small>
           <strong style={{ color: kit.hp <= 30 ? hpTone : undefined }}>
             {hp}
             <span>/{INVENTORY.maxHealth}</span>
           </strong>
           <div>
-            <i style={{ width: `${Math.max(0, Math.min(100, kit.hp))}%` }} />
+            <i
+              style={{
+                width: `${Math.max(0, Math.min(100, kit.hp))}%`,
+                background: kit.hp > 30 ? undefined : hpTone,
+              }}
+            />
           </div>
           {/* Painkillers working (owner's spec: an icon near the health bar and a 30-second
               countdown, shown at full health too, gone when the dose ends). */}
@@ -184,105 +306,104 @@ export function BrStatus({ hud, tabletKey = "T" }: { hud: BrHud; tabletKey?: str
               aria-label={`Painkillers working, ${Math.ceil(hud.regen.left)} seconds left`}
             >
               <svg viewBox="0 0 26 24" aria-hidden>
-                <path d={SLOT_ICON[7]!} fillRule="evenodd" />
+                <path d={PILLS_ICON} fillRule="evenodd" />
               </svg>
               <b>{Math.ceil(hud.regen.left)}s</b>
               <i style={{ width: `${(hud.regen.left / PK_DOSE_S) * 100}%` }} />
             </span>
           )}
         </div>
-        <div className="br-slots" aria-label="Hotbar">
-          {hot.map((h, i) => {
-            const gunSlot = i < GUN_SLOTS;
-            const g = gunSlot ? kit.guns[i as 0 | 1 | 2] : null;
-            const empty = gunSlot ? !g : i === GUN_SLOTS ? false : h.sub === "0";
-            return (
+        <div className="br-loadout">
+          <GearShade />
+          <div className="br-gearbar" role="group" aria-label="Backpack and armour">
+            <BrGear kit={kit} />
+            <i className="br-gsep" aria-hidden />
+            <span
+              className={`br-gtile is-ammo ${low ? "br-low" : ""}`}
+              aria-label={
+                gun && gd ? `Ammunition: ${mag} in the magazine, ${reserve} more` : "No gun drawn"
+              }
+            >
+              <svg viewBox="0 0 32 32" aria-hidden className="br-bullets">
+                <path d={BULLETS_ICON} fillRule="evenodd" />
+              </svg>
+              {gun && gd && !car ? (
+                <>
+                  <strong>{mag}</strong>
+                  <span>{reserve}</span>
+                </>
+              ) : (
+                <strong className="is-none">–</strong>
+              )}
+              {hud.reload ? <em>RELOADING</em> : null}
+            </span>
+          </div>
+          <div className="br-slots" aria-label="Hotbar">
+            {kit.guns.map((g, i) => {
+              const w = g ? (def(g.item) as WeaponDef) : null;
+              const on = !!g && kit.active === i;
+              return (
+                <span
+                  key={i}
+                  className={`br-slot-hud is-gun ${i === 2 ? "is-pistol" : ""} ${on ? "is-drawn" : ""} ${g ? "" : "is-empty"}`}
+                  aria-label={`${i + 1}: ${w ? w.name : i === 2 ? "no pistol" : "empty"}`}
+                  title={`${i + 1}: ${w ? w.name : i === 2 ? "Pistol slot" : "Empty"}`}
+                >
+                  <kbd>{i + 1}</kbd>
+                  {g ? <img src={`/fps/br/icons/${g.item}.webp`} alt="" draggable={false} /> : null}
+                  {g && w ? (
+                    <b>
+                      {on ? mag : g.mag}
+                      <span>/{count(kit, w.ammo)}</span>
+                    </b>
+                  ) : null}
+                </span>
+              );
+            })}
+            {keys.map((k) => (
               <span
-                key={h.key}
-                className={`br-slot-hud ${h.on ? "is-drawn" : ""} ${empty ? "is-empty" : ""} ${gunSlot ? "is-gun" : ""} ${i === 2 ? "is-pistol" : ""}`}
-                aria-label={`${h.key}: ${h.label}`}
+                key={k.key}
+                className={`br-slot-hud ${k.on ? "is-drawn" : ""} ${k.n === 0 ? "is-empty" : ""}`}
+                aria-label={`${k.key}: ${k.label}${k.n === null || k.key === "5" ? "" : `, ${k.n}`}`}
+                title={`${k.key}: ${k.label}`}
               >
-                <kbd>{h.key}</kbd>
-                {g ? (
-                  <BrGunGlyph item={g.item} />
+                <kbd>{k.key}</kbd>
+                {k.img ? (
+                  <img src={`/fps/br/icons/${k.img}.webp`} alt="" draggable={false} />
                 ) : (
-                  <svg viewBox="0 0 26 24" aria-hidden>
-                    <path d={SLOT_ICON[i] ?? SLOT_ICON[0]!} fillRule="evenodd" />
-                  </svg>
+                  <KarambitGlyph className="br-karambit" />
                 )}
-                <small>
-                  {gunSlot
-                    ? g
-                      ? def(g.item).name.toUpperCase()
-                      : i === 2
-                        ? "PISTOL"
-                        : "EMPTY"
-                    : h.label.toUpperCase()}
-                </small>
-                {!gunSlot && Number(h.sub) > 0 ? <b>{h.sub}</b> : null}
+                {k.n ? <b>{k.n}</b> : null}
               </span>
-            );
-          })}
-          {/* The Tactical Tablet while carried (owner, 2026-11-11: picked it up and could not
-              tell how to open it): its key, and a dot when a perk can be bought or slotted. */}
-          {kit.tablet && (
-            <span
-              className={`br-slot-hud br-tablet-key ${tabletReady(kit.tablet) ? "is-ready" : ""}`}
-              aria-label={`${tabletKey}: Tactical Tablet, perks`}
-              title={`Press ${tabletKey} to open the Tactical Tablet and choose your perks`}
-            >
-              <kbd>{tabletKey}</kbd>
-              <svg viewBox="0 0 26 24" aria-hidden>
-                <path d="M6 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 3v11h12V6zm5 13h2" />
-              </svg>
-              <small>PERKS</small>
-              <b>{kit.tablet.active.filter(Boolean).length}/3</b>
-            </span>
-          )}
-          {/* The perks a used-up tablet locked in (owner, 2026-11-14): no key, nothing to open
-              until a new tablet is found. */}
-          {!kit.tablet && kit.perks && (
-            <span
-              className="br-slot-hud br-tablet-key is-locked"
-              aria-label={`Perks locked in: ${kit.perks.active.map((id) => (id ? PERKS[id].name : "")).join(", ")}`}
-              title={`Perks locked in: ${kit.perks.active.map((id) => (id ? PERKS[id].name : "")).join(", ")}. Find a new Tactical Tablet to change them.`}
-            >
-              <svg viewBox="0 0 26 24" aria-hidden>
-                <path d="M8 11V8a5 5 0 0 1 10 0v3M6 11h14v10H6zm7 4v2" />
-              </svg>
-              <small>PERKS</small>
-              <b>{kit.perks.active.filter(Boolean).length}/3</b>
-            </span>
-          )}
-        </div>
-        <div className={`duel-ammo ${low ? "br-low" : ""}`}>
-          {gun && gd && !car ? (
-            <>
-              <small>
-                {gd.name.toUpperCase()} · {fireMode(gd)}
-                {gun.optic ? ` · ${def(gun.optic).name.toUpperCase()}` : ""}
-                {gun.muzzle ? ` · ${def(gun.muzzle).short.toUpperCase()}` : ""}
-                {gun.extMag ? " · EXT MAG" : ""}
-                {gun.laser ? (kit.laserOff ? " · LASER OFF" : " · LASER") : ""}
-              </small>
-              <strong>
-                {mag}
-                <span>/ {reserve}</span>
-              </strong>
-              {hud.reload ? (
-                <em>RELOADING</em>
-              ) : low ? (
-                <em className="br-low-ammo">LOW AMMO</em>
-              ) : null}
-            </>
-          ) : !car ? (
-            <>
-              <small>KARAMBIT · {kit.guns.some(Boolean) ? "SLASH / STAB" : "FIND A WEAPON"}</small>
-              <strong>
-                ∞<span />
-              </strong>
-            </>
-          ) : null}
+            ))}
+            {/* The Tactical Tablet while carried (owner, 2026-11-11: picked it up and could not
+                tell how to open it): its key, and a dot when a perk can be bought or slotted. */}
+            {kit.tablet && (
+              <span
+                className={`br-slot-hud br-tablet-key ${tabletReady(kit.tablet) ? "is-ready" : ""}`}
+                aria-label={`${tabletKey}: Tactical Tablet, perks`}
+                title={`Press ${tabletKey} to open the Tactical Tablet and choose your perks`}
+              >
+                <kbd>{tabletKey}</kbd>
+                <img src="/fps/br/icons/tablet.webp" alt="" draggable={false} />
+                <b>{kit.tablet.active.filter(Boolean).length}/3</b>
+              </span>
+            )}
+            {/* The perks a used-up tablet locked in (owner, 2026-11-14): no key, nothing to open
+                until a new tablet is found. */}
+            {!kit.tablet && kit.perks && (
+              <span
+                className="br-slot-hud br-tablet-key is-locked"
+                aria-label={`Perks locked in: ${kit.perks.active.map((id) => (id ? PERKS[id].name : "")).join(", ")}`}
+                title={`Perks locked in: ${kit.perks.active.map((id) => (id ? PERKS[id].name : "")).join(", ")}. Find a new Tactical Tablet to change them.`}
+              >
+                <svg viewBox="0 0 32 32" aria-hidden>
+                  <path d={LOCK_ICON} fillRule="evenodd" />
+                </svg>
+                <b>{kit.perks.active.filter(Boolean).length}/3</b>
+              </span>
+            )}
+          </div>
         </div>
       </footer>
       {car && <BrSpeedometer car={car} />}
@@ -604,13 +725,23 @@ function CounterIcon({ kind }: { kind: "kill" | "alive" }) {
 export const BrCounters = memo(function BrCounters({
   alive,
   kills,
+  watching,
 }: {
   alive: number | null;
   kills: number;
+  /**
+   * Spectating: the watched player's name; `kills` are then theirs (owner, 2026-11-30: "fix
+   * spectating to see how many kills that player have").
+   */
+  watching?: string | null;
 }) {
   return (
     <div className="br-counters" role="status" aria-live="off">
-      <div className="br-ctr kills" aria-label={`${kills} killed`}>
+      <div
+        className={`br-ctr kills ${watching ? "is-watch" : ""}`}
+        aria-label={watching ? `${watching}: ${kills} killed` : `${kills} killed`}
+        title={watching ? `${watching}'s kills` : undefined}
+      >
         <CounterIcon kind="kill" />
         <b key={kills} className={kills > 0 ? "bump" : ""}>
           {kills}

@@ -192,6 +192,7 @@ import { DOOR_REACH, hullOnDoor, rayDoor, withDoors } from "./doors";
 import type { StaticWorld } from "./static-world";
 import { perkInput, PHASE_CODES, type BrKitView, type BrPhase, type BrZoneView } from "./match";
 import { PERK_EFFECT, perkOn } from "./perks";
+import { createNadePreview } from "./nade-preview";
 import { createTrackerRenderer } from "./tracker-renderer";
 import { WORLD_HALF } from "./world";
 import { warmPrograms } from "../program-warmup";
@@ -1147,6 +1148,8 @@ export function createBrArena(
   const heldInput: DropInput = { forward: 0, strafe: 0, yaw: 0 };
   /** Eye height, eased (a crouch does not snap the camera 65 cm in one frame). */
   const swimSplash = createSwimSplash(scene);
+  // The held grenade's arc and where it comes down (nade-preview.ts).
+  const nadePreview = createNadePreview(scene);
   // Bullets' marks on the world (impacts.ts): holes, debris, sparks, rings on the water. The
   // server finds the water (combat.ts bulletMark); the holes are pulled toward the eye, which
   // works in every depth mode here (depth-bias.ts).
@@ -5556,6 +5559,22 @@ export function createBrArena(
       }
     }
     faceLiftDoor(dtMs);
+    // A grenade held to throw: its arc (yours, on foot).
+    const holding =
+      !pov && nadeHand && onFoot() && body.phase === "ground" ? nadeHands.holdKind : null;
+    nadePreview.update(
+      performance.now(),
+      solid(),
+      holding && kit && !kit.dead
+        ? {
+            eye: { x: body.x, y: body.y + eyeOver(body), z: body.z },
+            yaw,
+            pitch,
+            kind: holding,
+            range: perkOn(kit.tablet, "explosive-expert") ? PERK_EFFECT.throwRange : 1,
+          }
+        : null,
+    );
     let scopeUp = false;
     if (viewmodel) {
       viewmodel.grenade(
@@ -6479,6 +6498,7 @@ export function createBrArena(
       mapBuild?.dispose();
       impacts.dispose();
       laserFx.dispose();
+      nadePreview.dispose();
       damageFx.dispose();
       if (mapBlobUrl) URL.revokeObjectURL(mapBlobUrl);
       removeEventListener("keydown", keyDown);

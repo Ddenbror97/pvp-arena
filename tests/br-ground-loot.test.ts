@@ -87,14 +87,19 @@ test("download fallbacks are cylindrical accessories, grounded and visibly diffe
 });
 
 test("ground accessory asset keeps every item, removes powered reticles and limits mesh detail", () => {
-  const data = readFileSync("public/fps/br/models/ground-loot-v1.glb");
-  // (1.26 MB with the Laser Sight and the Painkillers' bottle, 2026-11-29.)
+  const data = readFileSync("public/fps/br/models/ground-loot-v2.glb");
+  // (1.26 MB with the Laser Sight and the Painkillers' bottle, 2026-11-29; 1.27 MB with the
+  // armour plate, 2026-11-30.)
   expect(data.byteLength).toBeLessThan(1_300_000);
   const gltf = JSON.parse(data.subarray(20, 20 + data.readUInt32LE(12)).toString());
   // (16: the holographic and reflex sights out, the 15× scope in, 2026-11-29; 17 with the Laser
   // Sight; 18 with the Painkillers' bottle.)
   expect(gltf.nodes.filter((n: { children?: number[] }) => n.children).length).toBe(18);
   expect(gltf.nodes.some((n: { name: string }) => /_Aim_/.test(n.name))).toBe(false);
+  // The armour plate (owner, 2026-11-30: the black slab "does not look like a plate"): one
+  // 200-triangle mesh, STRIKE FACE.
+  const plate = gltf.nodes.find((n: { name: string }) => n.name === "plate");
+  expect(plate?.mesh).toBeDefined();
   for (const mesh of gltf.meshes) {
     const triangles = mesh.primitives.reduce(
       (sum: number, p: { indices: number }) => sum + gltf.accessors[p.indices].count / 3,

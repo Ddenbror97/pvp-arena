@@ -41,6 +41,13 @@ const pillsScene = pillsCopied.get(pills.getRoot().listScenes()[0]);
 for (const child of pillsScene.listChildren())
   if (child.getName() === "Painkillers") doc.getRoot().listScenes()[0].addChild(child);
 pillsScene.dispose();
+// The armour plate (build_armor_plate.mjs: "Armor Plate" by Assburger3D, CC BY 4.0).
+const plate = await io.read(dir + "armor-plate.glb");
+const plateCopied = mergeDocuments(doc, plate);
+const plateScene = plateCopied.get(plate.getRoot().listScenes()[0]);
+for (const child of plateScene.listChildren())
+  if (child.getName() === "plate") doc.getRoot().listScenes()[0].addChild(child);
+plateScene.dispose();
 for (const n of [...doc.getRoot().listNodes()]) if (/_Aim_/.test(n.getName())) n.dispose();
 await doc.transform(dequantize(), weld());
 for (const mesh of doc.getRoot().listMeshes())
@@ -88,9 +95,11 @@ await doc.transform(
 doc.getRoot().getAsset().extras = {
   purpose: "Instanced floor pickups",
   source:
-    "attachments.glb, gear.glb and painkillers.glb; CC BY credits in ATTRIBUTION.md and ATTRIBUTION-gear.md",
+    "attachments.glb, gear.glb, painkillers.glb and armor-plate.glb; CC BY credits in ATTRIBUTION.md and ATTRIBUTION-gear.md",
 };
-const out = dir + "ground-loot-v1.glb";
+// v2 (2026-11-30) was made by build_armor_plate.mjs (PACK=1): v1 with the plate added. The
+// next full rebuild here (it takes the plate too) gets a name of its own.
+const out = dir + "ground-loot-v3.glb";
 await io.write(out, doc);
 console.log(
   JSON.stringify({

@@ -1,8 +1,8 @@
 /**
  * Inventory icons (scripts/br/icons/render.mjs): every battle royale item rendered once, lit like
  * a product shot on a transparent background. Guns, attachments, grenades and worn gear are the
- * game's own models; ammunition, medical items, plates and the tablet are small studio models
- * built here (the world shows simpler stand-ins for them on the floor).
+ * game's own models, as is the armour plate; ammunition, medical items and the tablet are small
+ * studio models built here (the world shows simpler stand-ins for them on the floor).
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -196,51 +196,6 @@ function bandage() {
   return g;
 }
 
-function plate() {
-  const w = 0.25,
-    h = 0.32,
-    cut = 0.06;
-  const s = new THREE.Shape();
-  s.moveTo(-w / 2, -h / 2);
-  s.lineTo(w / 2, -h / 2);
-  s.lineTo(w / 2, h / 2 - cut);
-  s.lineTo(w / 2 - cut, h / 2);
-  s.lineTo(-w / 2 + cut, h / 2);
-  s.lineTo(-w / 2, h / 2 - cut);
-  s.closePath();
-  const geo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.018,
-    bevelEnabled: true,
-    bevelThickness: 0.006,
-    bevelSize: 0.006,
-    bevelSegments: 3,
-  });
-  geo.center();
-  // A slight curve across the width, as real plates have.
-  const p = geo.attributes.position!;
-  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - p.getX(i) * p.getX(i) * 1.1);
-  geo.computeVertexNormals();
-  // One plate type: black, with a stencilled marking.
-  const face = canvasTexture(256, 328, (c) => {
-    c.fillStyle = "#1d1f22";
-    c.fillRect(0, 0, 256, 328);
-    c.fillStyle = "rgba(255,255,255,0.035)";
-    for (let y = 0; y < 328; y += 6) c.fillRect(0, y, 256, 2);
-    c.fillStyle = "rgba(220,224,228,0.55)";
-    c.textAlign = "center";
-    c.font = "800 30px system-ui, sans-serif";
-    c.fillText("ARMOUR", 128, 214);
-    c.fillText("PLATE", 128, 250);
-  });
-  face.repeat.set(1 / w, 1 / h);
-  face.offset.set(0.5, 0.5);
-  geo.translate(0, 0, 0); // UVs are shape units (metres) about the centre
-  return new THREE.Mesh(
-    geo,
-    new THREE.MeshStandardMaterial({ map: face, roughness: 0.62, metalness: 0.2 }),
-  );
-}
-
 function tablet() {
   const g = new THREE.Group();
   g.add(
@@ -360,19 +315,21 @@ const THREE_QUARTER = new THREE.Vector3(0.9, 0.75, 1.2);
 
 async function shots(): Promise<Record<string, Shot>> {
   const out: Record<string, Shot> = {};
-  const [ak, m4, awp, hunting, mp5, deagle, spas12, gear, att, nades, pills] = await Promise.all([
-    load(WORLD_RIFLES.ak),
-    load(WORLD_RIFLES.m4),
-    load(WORLD_RIFLES.awp),
-    load(WORLD_RIFLES.hunting),
-    load(WORLD_RIFLES.mp5),
-    load(WORLD_RIFLES.deagle),
-    load(WORLD_RIFLES.spas12),
-    load("/fps/br/models/gear.glb"),
-    load("/fps/br/models/attachments.glb"),
-    load("/fps/models/grenades.glb"),
-    load("/fps/br/models/painkillers.glb"),
-  ]);
+  const [ak, m4, awp, hunting, mp5, deagle, spas12, gear, att, nades, pills, plateModel] =
+    await Promise.all([
+      load(WORLD_RIFLES.ak),
+      load(WORLD_RIFLES.m4),
+      load(WORLD_RIFLES.awp),
+      load(WORLD_RIFLES.hunting),
+      load(WORLD_RIFLES.mp5),
+      load(WORLD_RIFLES.deagle),
+      load(WORLD_RIFLES.spas12),
+      load("/fps/br/models/gear.glb"),
+      load("/fps/br/models/attachments.glb"),
+      load("/fps/models/grenades.glb"),
+      load("/fps/br/models/painkillers.glb"),
+      load("/fps/br/models/armor-plate.glb"),
+    ]);
   const turns = (window as unknown as { TURNS?: Record<string, number[]> }).TURNS ?? {};
   const eul = (id: string, def: number[]) => {
     const t = turns[id] ?? def;
@@ -434,7 +391,12 @@ async function shots(): Promise<Record<string, Shot>> {
       dir: new THREE.Vector3(0.7, 0.3, 1),
     };
   }
-  out["plate"] = { object: plate(), dir: new THREE.Vector3(0.55, 0.3, 1) };
+  // The armour plate (armor-plate.glb, CC BY: build_armor_plate.mjs), its STRIKE FACE (−Z)
+  // towards the camera, the cut corners up.
+  out["plate"] = {
+    object: findNode(plateModel, "plate").clone(),
+    dir: new THREE.Vector3(-0.42, 0.18, -1),
+  };
   // The operator for the inventory's equipment panel (the officer, bare-headed as in the battle
   // royale), at the ready with the rifle, from the front: drawn until the live figure is.
   // (The masked operator's picture was rendered here too; no screen ever showed it.)

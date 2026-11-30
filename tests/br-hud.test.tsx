@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { BrCentre, BrInventory } from "../src/components/fps/BrHud";
+import { BrCentre, BrGear, BrInventory, BrStatus } from "../src/components/fps/BrHud";
 import type { BrKitView } from "../src/lib/fps/br/match";
 import type { BrHud } from "../src/lib/fps/br/br-arena";
 import { DEFAULT_STRIKE_SETTINGS } from "../src/lib/fps/settings";
@@ -100,5 +100,90 @@ describe("BR inventory: Extended Magazine slot", () => {
     // Three gun cards, each with a magazine tile (AK filled, MP5 and Deagle empty ghosts).
     expect(html.match(/icons\/mag-ext\.webp/g)?.length).toBe(4); // 3 tiles + 1 in the bag
     expect(html.match(/br-inv-icon ghost" src="\/fps\/br\/icons\/mag-ext/g)?.length).toBe(2);
+  });
+});
+
+describe("BR bottom HUD: gear and weapons in the bottom centre", () => {
+  // Owner, 2026-11-30: "a UX to see how much space the current inventory have and plate armor
+  // health … an icon of a backpack, helm, plates", the health kept bottom left, and less room
+  // for the 1–8 keys.
+  const kit = {
+    hp: 64,
+    active: 1,
+    guns: [
+      { item: "m4", mag: 24, optic: null, muzzle: null },
+      { item: "awp", mag: 4, optic: null, muzzle: null },
+      null,
+    ],
+    helmet: { item: "helmet-2", durability: 30 },
+    vest: { item: "vest-3", durability: 200 },
+    plates: [{ item: "plate", durability: 25 }, { item: "plate", durability: 5 }, null],
+    backpack: "backpack-2",
+    capacity: 14,
+    bag: [
+      { item: "ammo-rifle", qty: 60 },
+      { item: "ammo-sniper", qty: 10 },
+      { item: "medkit", qty: 2 },
+    ],
+    heal: null,
+    kills: 0,
+    dead: false,
+    tablet: null,
+    perks: null,
+    laserOff: false,
+    regen: null,
+  } as unknown as BrKitView;
+  const status = (k: BrKitView, extra: Partial<BrHud> = {}) =>
+    renderToStaticMarkup(
+      <BrStatus hud={{ ...hud, reload: null, kit: k, mag: null, nade: null, ...extra }} />,
+    );
+
+  it("shows the bag's slots in use out of the backpack's, with a meter", () => {
+    const html = renderToStaticMarkup(<BrGear kit={kit} />);
+    expect(html).toContain("Backpack level 2: 3 of 14 slots used");
+    // (The owner's mockup, 2026-11-30: the figures beside the backpack, a meter under it.)
+    expect(html).toMatch(/<b>3<span>\/14<\/span><\/b>/);
+    expect(html).toMatch(/is-bag[^>]*>.*br-meter "[^>]*><i style="width:21%"/);
+    const bare = renderToStaticMarkup(
+      <BrGear kit={{ ...kit, backpack: null, capacity: 6, bag: kit.bag.concat(kit.bag) }} />,
+    );
+    expect(bare).toContain("No backpack: 6 of 6 slots used");
+    expect(bare).toMatch(/br-meter is-warn"[^>]*><i style="width:100%"/);
+  });
+  it("meters the helmet and vest and fills each plate by what is left of them", () => {
+    const html = renderToStaticMarkup(<BrGear kit={kit} />);
+    // helmet-2: 30 of 150 left (a fifth: red), vest-3 whole, plate 1 whole, plate 2 a fifth.
+    expect(html).toContain("Helmet level 2, 20% left");
+    expect(html).toContain("Vest level 3, 100% left");
+    expect(html).toContain("Plate 1, 100% left");
+    expect(html).toContain("Plate 2, 20% left");
+    expect(html).toContain("Plate 3: empty");
+    expect(html).toMatch(/Helmet level 2, 20% left".*br-meter is-warn"[^>]*><i style="width:20%"/);
+    expect(html).toMatch(/Vest level 3, 100% left".*br-meter "[^>]*><i style="width:100%"/);
+    expect(html).toMatch(/br-plate {2}is-warn" style="--fill:0.2"/);
+    const none = renderToStaticMarkup(
+      <BrGear kit={{ ...kit, helmet: null, vest: null, plates: [null, null, null] }} />,
+    );
+    expect(none).toContain("No helmet");
+    expect(none).toContain("No vest");
+    expect(none).not.toContain("br-plate-fill");
+  });
+  it("gives every key a tile: the guns with magazine and reserve, the drawn one lit", () => {
+    const html = status(kit);
+    expect(html).toContain('aria-label="1: M4"');
+    expect(html).toMatch(/is-drawn[^"]*" aria-label="2: AWP"/);
+    // An empty pistol slot keeps its tile (the row never shifts).
+    expect(html).toContain('aria-label="3: no pistol"');
+    // The AWP's magazine of 4 and its 10 sniper rounds; our own pictures.
+    expect(html).toMatch(/<b>4<span>\/10<\/span><\/b>/);
+    expect(html).toContain('src="/fps/br/icons/awp.webp"');
+    for (const k of ["4: Karambit", "6: Medkit, 2", "7: Bandage, 0", "8: Painkillers, 0"])
+      expect(html).toContain(`aria-label="${k}"`);
+    expect(html).toContain('src="/fps/br/icons/medkit.webp"');
+    // No names under the keys, and the gear and the ammunition in the centre.
+    expect(html).not.toContain("<small>MEDKIT</small>");
+    expect(html).toContain('aria-label="Backpack and armour"');
+    expect(html).toContain("Ammunition: 4 in the magazine, 10 more");
+    expect(html).not.toContain("HELMET 2");
   });
 });

@@ -88,6 +88,12 @@ describe("BR counters", () => {
     expect(html).toMatch(/<b[^>]*>32<\/b>.*Alive/);
     expect(html).not.toContain("Aboard");
   });
+  it("shows the watched player's kills while spectating (owner, 2026-11-30)", () => {
+    const html = renderToStaticMarkup(<BrCounters alive={12} kills={7} watching="Dima_rus_23" />);
+    expect(html).toMatch(/<b[^>]*>7<\/b>.*Killed/);
+    expect(html).toContain('aria-label="Dima_rus_23: 7 killed"');
+    expect(html).toContain("is-watch");
+  });
   it("names the phase and turns the jump countdown urgent in its last seconds", () => {
     const html = renderToStaticMarkup(
       <BrPhaseBanner

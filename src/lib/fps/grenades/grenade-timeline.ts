@@ -174,6 +174,10 @@ export class LocalGrenadeHands {
     this.hold = null;
     return null;
   }
+  /** The throw being held (not yet let go): how it will be thrown, else null. */
+  get holdKind(): ThrowKind | null {
+    return this.hold ? throwKindOf(this.hold.mask) : null;
+  }
   /** The throw in progress (kind and timing), if any. */
   get throwing() {
     return this.thrown;
