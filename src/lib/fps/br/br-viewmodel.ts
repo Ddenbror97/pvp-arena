@@ -212,6 +212,15 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
     sightTurn = new THREE.Quaternion();
   const FORWARD = new THREE.Vector3(0, 0, -1);
   let aimT = 0;
+  /**
+   * How far the Laser Sight's beam follows the barrel rather than the crosshair (0 … 1): out of
+   * the ready position (sprinting, reloading) the gun turns aside and the beam goes with it
+   * (owner, 2026-11-29: "when running fast the gun is pointing slightly to the side but the
+   * laser does not follow, same when reload"). Eased as the gun moves there and back.
+   */
+  let reloadBlend = 0;
+  const LASER_FOLLOW_IN = 10,
+    LASER_FOLLOW_OUT = 9;
   let kick = 0,
     shots = 0,
     shotAt = -1e9;
@@ -346,6 +355,11 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       },
     ) {
       aimT = THREE.MathUtils.clamp(aimT + (o.aiming ? dt : -dt) / AIM_MS, 0, 1);
+      {
+        const want = o.gun && o.reload > 0 && o.reload < 1 ? 1 : 0;
+        const rate = want > reloadBlend ? LASER_FOLLOW_IN : LASER_FOLLOW_OUT;
+        reloadBlend += (want - reloadBlend) * (1 - Math.exp((-rate * dt) / 1000));
+      }
       kick = Math.max(0, kick - dt / 90);
       for (const [id, v] of Object.entries(views) as Array<[Variant, (typeof views)["ak47"]]>) {
         if (id !== current) {
@@ -560,15 +574,40 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
      * Each node's matrix is made from its pose as it stands (the animation's), so this matches
      * the frame about to be drawn.
      */
-    laserEmitter(out: THREE.Vector3) {
+    laserEmitter(out: THREE.Vector3, dir?: THREE.Vector3) {
       if (!laserEmitter || !current || knifeUp || handsUp || pills.gunDown > 0.02) return false;
       out.set(0, 0, 0);
+      // The lens looks down the device's −Z (attachment-fit.ts placeLaser): the barrel's way.
+      dir?.set(0, 0, -1);
       for (let o: THREE.Object3D | null = laserEmitter; o && o !== viewCamera; o = o.parent) {
         if (!o.visible) return false;
         o.updateMatrix();
         out.applyMatrix4(o.matrix);
+        dir?.transformDirection(o.matrix);
       }
       return true;
+    },
+    /**
+     * The bore's way in the view camera's space (rail → bare muzzle, level in the gun's own
+     * frame as placeLaser takes it), as the gun is drawn this frame; false with no gun up.
+     */
+    barrel(out: THREE.Vector3) {
+      if (!current || knifeUp || handsUp || pills.gunDown > 0.02) return false;
+      const mount = mounts.get(current);
+      if (!mount) return false;
+      out.subVectors(mount.bareMuzzle, mount.rail).setY(0);
+      if (!(out.lengthSq() > 0)) return false;
+      out.normalize();
+      for (let o: THREE.Object3D | null = mount.master; o && o !== viewCamera; o = o.parent) {
+        if (!o.visible) return false;
+        o.updateMatrix();
+        out.transformDirection(o.matrix);
+      }
+      return true;
+    },
+    /** How far the beam follows the barrel (0: to the crosshair … 1: where the gun points). */
+    get laserFollow() {
+      return Math.max(motion.sprint, reloadBlend);
     },
     /** The view camera's vertical field of view (degrees): the gun is drawn with it. */
     get viewFov() {

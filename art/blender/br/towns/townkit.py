@@ -338,6 +338,7 @@ class Building:
         sides = W.get("sides")
         if sides and s not in sides:
             return out
+        skip = self.side_state(v, s, L)[0]
         roofed = [(w, a0, a1) for w, a0, a1 in self.neighbours(v, s)
                   if w.floors <= L and w.top + self.roof_rise(w) > y0 + W["sill"] - 0.05]
         # Windows along the side, evenly spaced, clear of corners, openings and party walls.
@@ -354,6 +355,14 @@ class Building:
             if any(a < h[1] + 0.35 and b > h[0] - 0.35 for h in out):
                 continue
             if any(a < p1 + 0.3 and b > p0 - 0.3 for _, p0, p1 in party):
+                continue
+            # Nor where the next volume's wall stands in this side, or a partition meets it
+            # (2026-11-29, owner: "gap in the wall"): a window there left the junction's corner
+            # open past its glass, or a partition ending in the window's reveal, a slit to the
+            # outside or into the next room.
+            if any(a < p1 + 0.3 and b > p0 - 0.3 for p0, p1 in skip):
+                continue
+            if any(a < p1 + 0.05 and b > p0 - 0.05 for p0, p1 in self.part_ends(v, s, L)):
                 continue
             # A lower neighbour's roof rising against this storey's wall (a wing's gable): no
             # window there, it would look into the roof (2026-11-29, owner's screenshots).
@@ -383,7 +392,7 @@ class Building:
                 }
                 for s in ("front", "back", "left", "right"):
                     g = v.side(s, wt)
-                    party = self.side_state(v, s, L)[1]
+                    skip, party = self.side_state(v, s, L)
                     holes = self.wall_holes(v, s, L, party)
                     for a0, a1 in dr[s]:
                         if g["axis"] == "z":
@@ -394,10 +403,22 @@ class Building:
                                 a1 = v.z1 - wt
                         if a1 - a0 < 1e-3:
                             continue
+                        inner = {g["inner"]: ("int", INT)}
+                        # Where the run starts or ends at a taller neighbour's wall (it stands on
+                        # the neighbour's side of the line), the corner on this side was empty:
+                        # the two walls met only along an edge, a crack to the outside at the
+                        # re-entrant corner (2026-11-29, audit_slits.py). The run takes a wall's
+                        # thickness more, into the corner.
+                        lo_end, hi_end = ("x0", "x1") if g["axis"] == "x" else ("z0", "z1")
+                        if a0 > g["a0"] + 1e-6 and any(abs(p1 - a0) < 1e-6 for _, p1 in skip):
+                            a0 -= wt
+                            inner[lo_end] = ("int", INT)
+                        if a1 < g["a1"] - 1e-6 and any(abs(p0 - a1) < 1e-6 for p0, _ in skip):
+                            a1 += wt
+                            inner[hi_end] = ("int", INT)
                         ext = [(a0, a1)]
                         for _, p0, p1 in party:
                             ext = interval_minus(ext, (p0, p1))
-                        inner = {g["inner"]: ("int", INT)}
                         for e0, e1 in ext:
                             hs = [h for h in holes if h[0] < e1 and h[1] > e0]
                             self.run(g["axis"], e0, e1, g["c0"], g["c1"], y0, y1, hs, m, tint, inner)
@@ -679,19 +700,76 @@ class Building:
         self.ceiling((rx0 + t, rz0 + t, rx1 - t, rz1 - t), HY - 0.02)
 
     # ------------------------------------------------------------------ partitions
+    def part_span(self, p, L):
+        """A partition's ends on storey L, carried to the wall faces they stop short of.
+
+        Plans end their partitions a wall's thickness inside the volume's rect. Where the next
+        volume draws the wall the two share (a taller tower, or one listed first), that wall
+        stands on its side of the line, and the partition stopped 0.25 m short of it: a slit
+        from floor to ceiling between two rooms (owner, 2026-11-29, Northstar's Victorian)."""
+        v = self.by[p["vol"]]
+        at, frm, to = p["at"], min(p["frm"], p["to"]), max(p["frm"], p["to"])
+        spans = []
+        for q in self.inner_rects(v, L):
+            lo, hi, c0, c1 = (q[0], q[2], q[1], q[3]) if p["axis"] == "x" else (q[1], q[3], q[0], q[2])
+            if c0 - 1e-6 <= at <= c1 + 1e-6:
+                spans.append([lo, hi])
+        spans.sort()
+        merged = []
+        for lo, hi in spans:
+            if merged and lo <= merged[-1][1] + 1e-6:
+                merged[-1][1] = max(merged[-1][1], hi)
+            else:
+                merged.append([lo, hi])
+        for lo, hi in merged:
+            if lo - 0.05 <= (frm + to) / 2 <= hi + 0.05:
+                if 1e-6 < frm - lo < 0.4:
+                    frm = lo
+                if 1e-6 < hi - to < 0.4:
+                    to = hi
+                break
+        return frm, to
+
+    def part_ends(self, v, s, L):
+        """Where partitions meet side s of v on storey L, along the side: [(a0, a1)]."""
+        g = v.side(s, self.wt)
+        face = g["c0"] if s in ("front", "right") else g["c1"]
+        out = []
+        for p in self.S.get("parts", []):
+            if p["vol"] != v.name or L not in list(p.get("floors", range(v.floors))) or p["axis"] == g["axis"]:
+                continue
+            frm, to = self.part_span(p, L)
+            if min(abs(frm - face), abs(to - face)) < 0.05 and g["a0"] <= p["at"] <= g["a1"]:
+                out.append((p["at"] - 0.08, p["at"] + 0.08))
+        return out
+
     def partitions(self):
         for p in self.S.get("parts", []):
             v = self.by[p["vol"]]
             for L in p.get("floors", range(v.floors)):
                 y0 = self.Y(L)
                 y1 = self.Y(L + 1) - SLAB
+                frm, to = self.part_span(p, L)
+                # A partition meeting a shopfront's glass runs on to the glass (a mullion seen
+                # from the street): it stopped at the wall's inner face, a slit beside it to the
+                # next shop through the opening (ns-main-street, audit_slits.py).
+                ends = ({"front": v.z1 - self.wt, "back": v.z0 + self.wt} if p["axis"] == "z"
+                        else {"right": v.x1 - self.wt, "left": v.x0 + self.wt})
+                for sd, face in ends.items():
+                    glazed = any(h["vol"] == v.name and h["side"] == sd and h["floor"] == L and h.get("glass", True)
+                                 and h["a"] - 0.1 <= p["at"] <= h["b"] + 0.1 for h in self.holes)
+                    reach = self.wt / 2 - 0.035
+                    if glazed and sd in ("front", "right") and abs(to - face) < 1e-6:
+                        to += reach
+                    elif glazed and sd in ("back", "left") and abs(frm - face) < 1e-6:
+                        frm -= reach
                 holes = [[c - 0.5, c + 0.5, y0, y0 + 2.15, False] for c in p.get("doors", [])]
                 holes += [[a, b, y0, y1 - 0.001, False] for a, b in p.get("gaps", [])]
                 both = {"x0": ("int", INT), "x1": ("int", INT), "z0": ("int", INT), "z1": ("int", INT)}
                 if p["axis"] == "x":
-                    self.run("x", p["frm"], p["to"], p["at"] - 0.08, p["at"] + 0.08, y0, y1, holes, "int", INT, both)
+                    self.run("x", frm, to, p["at"] - 0.08, p["at"] + 0.08, y0, y1, holes, "int", INT, both)
                 else:
-                    self.run("z", p["frm"], p["to"], p["at"] - 0.08, p["at"] + 0.08, y0, y1, holes, "int", INT, both)
+                    self.run("z", frm, to, p["at"] - 0.08, p["at"] + 0.08, y0, y1, holes, "int", INT, both)
         return self
 
     # ------------------------------------------------------------------ roofs
