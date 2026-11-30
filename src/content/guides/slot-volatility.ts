@@ -9,14 +9,7 @@ export const guide: Guide = {
   description:
     "Understand slot volatility versus RTP, compare frequent small wins with rare large awards, and see why a short session cannot identify the game’s return.",
   h1: "Slot Volatility Explained: Distribution and Risk",
-  related: [
-    "free-slots",
-    "how-to-win-at-slots",
-    "rtp-explained",
-    "slot-machine-odds",
-    "variance-in-gambling",
-    "bonus-buy-slots",
-  ],
+  related: ["how-to-win-at-slots", "rtp-explained", "slot-machine-odds", "variance-in-gambling"],
   updated: "2026-11-26",
   answer:
     "Slot volatility explained means separating the distribution of awards from their average return. Frequent small awards and rare large awards can produce very different sessions at the same RTP. Volatility is also distinct from the chance of any paying spin.",

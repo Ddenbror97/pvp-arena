@@ -15,7 +15,6 @@ export const guide: Guide = {
     "Understand what a slot win means, calculate turnover and expected cost, and use practical stake and time limits without relying on streaks or betting systems.",
   h1: "How to Win Online Slots: Odds, Costs and Limits",
   related: [
-    "free-slots",
     "slot-volatility",
     "rtp-explained",
     "slot-machine-odds",

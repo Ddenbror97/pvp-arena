@@ -3,6 +3,7 @@ import type { Guide } from "./types";
 export const guide: Guide = {
   slug: "how-do-slot-machines-work",
   cluster: "Slots",
+  pillar: true,
   keyword: "how do online slots work",
   secondary: [
     "how slot machines work",
@@ -44,7 +45,7 @@ This [slots topic](/guides/topics/slots) page is for adults 18+. For the button 
 
 The same chain runs under a three-reel fruit skin, a five-reel video title and a six-reel ways engine. Artists change. Weights change. The steps do not: random index → strip position → evaluate → pay. If a lobby sells “skill bonus” as if you were aiming a reel, read the help file. Most “skill” moments are already-determined pick-me screens or timing games whose prize set was drawn before the tap. A tap that chooses among three boxes the RNG already filled is not skill in the blackjack sense. It is a delayed reveal.
 
-The reel game here is [P2P Slott](/slott), a 5 by 4 duel. The comparable chain on [Roulette](/roulette) is hash → one of 33 slots → colour paytable. You can count the pockets. You cannot count a studio’s virtual stops. Who builds the tile, and who chooses the math build, is [casino game providers](/guides/casino-game-providers).`,
+The reel game here is [P2P Slott](/slott), a 5 by 4 duel. The comparable chain on [Roulette](/roulette) is hash → one of 33 slots → colour paytable. You can count the pockets. You cannot count a studio’s virtual stops.`,
     },
     {
       id: "strips",
@@ -79,7 +80,7 @@ A feature often draws again: sticky wilds, incrementing multipliers, locked coin
 
 ### Buy features
 
-Paying to jump into the bonus is a second ticket with its own RTP sheet. [Bonus buy slots](/guides/bonus-buy-slots) covers the price. It is not a peek at the strips. It is a larger stake on the same hidden weights.
+Paying to jump into the bonus is a second ticket with its own RTP sheet. It is a larger stake on the same hidden weights.
 
 ### Ways and clusters
 
@@ -123,7 +124,7 @@ Near-miss lighting — two jackpot symbols and a third that *looks* close — is
 
 Watching 50 spins and tallying symbols is not a par sheet. High-volatility titles hide the expensive symbols on purpose. Your tally will overweight the lows you saw and underweight the jackpot you did not. That sampling error is the point of virtual strips. [How to win online slots](/guides/how-to-win-at-slots) refuses to turn a tally into a system for the same reason.
 
-A [bonus buy](/guides/bonus-buy-slots) does not publish the feature’s inner weights either. It only changes which state you pay to enter. The RNG chain is the same chain with a larger ticket on the second state.`,
+A bonus buy does not publish the feature’s inner weights either. It only changes which state you pay to enter. The RNG chain is the same chain with a larger ticket on the second state.`,
     },
     {
       id: "not-here",
@@ -163,7 +164,7 @@ Suppose a certificate says 96.12% over 100 million simulated spins. Your 150-spi
 
 ### How to play versus how it works
 
-[How to play online slots](/guides/how-to-play-slots) is the control loop. This page is why those controls cannot aim. If you want a mapping you can recompute, you want commit-reveal, not a studio cabinet. [Free slots](/guides/free-slots) demos use the same family of mapping with fake credits. The glass still is not the strip.`,
+[How to play online slots](/guides/how-to-play-slots) is the control loop. This page is why those controls cannot aim. If you want a mapping you can recompute, you want commit-reveal, not a studio cabinet. Free slots demos use the same family of mapping with fake credits. The glass still is not the strip.`,
     },
     {
       id: "when-to-stop",
@@ -215,7 +216,6 @@ A 5×5 punk title prints three RTP files and a 10,000× cap, and the same page l
     },
   ],
   related: [
-    "free-slots",
     "how-to-play-slots",
     "how-random-number-generators-work",
     "slot-machine-odds",

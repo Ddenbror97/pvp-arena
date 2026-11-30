@@ -9,7 +9,7 @@ export const guide: Guide = {
   description:
     "Understand scatter symbols, bonus triggers and scatter pays, with real provider examples showing why position, counts and wild substitution need checking.",
   h1: "Scatter Symbols: Trigger Counts and Payout Rules",
-  related: ["slot-paylines-explained", "cluster-pays-slots", "bonus-buy-slots", "rtp-explained"],
+  related: ["slot-paylines-explained", "rtp-explained"],
   updated: "2026-11-26",
   answer:
     "Scatter symbols are evaluated under special position or count rules rather than an ordinary payline. They may award money, trigger free spins or do both. The required reels, minimum count and whether wilds substitute depend on the specific game.",

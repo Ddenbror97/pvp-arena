@@ -1,6 +1,7 @@
 import removed20261115 from "../../../docs/seo/review-removals-2026-11-15.json";
 import removed20261118 from "../../../docs/seo/review-removals-2026-11-18.json";
 import removed20261129 from "../../../docs/seo/relevance-removals-2026-11-29.json";
+import removedSlots20261129 from "../../../docs/seo/slot-removals-2026-11-29.json";
 
 /**
  * Guide URLs that no longer exist, answered before the app renders.
@@ -32,7 +33,10 @@ const MOVES: Record<string, string> = {
  * index prefer that we remove them"). A move whose destination went with them is no longer a
  * move: the old URL is gone too, instead of redirecting to a 410.
  */
-const REMOVED_20261129: ReadonlySet<string> = new Set(removed20261129.removed);
+const REMOVED_20261129: ReadonlySet<string> = new Set([
+  ...removed20261129.removed,
+  ...removedSlots20261129.removed,
+]);
 export const MOVED_GUIDES: Record<string, string> = Object.fromEntries(
   Object.entries(MOVES).filter(([, to]) => !REMOVED_20261129.has(to)),
 );
@@ -51,6 +55,7 @@ export const GONE_GUIDES: ReadonlySet<string> = new Set(
     ...removed20261115.removed,
     ...removed20261118.removed,
     ...removed20261129.removed,
+    ...removedSlots20261129.removed,
     ...MOVES_WITHOUT_A_DESTINATION,
     ...LEGACY_GONE,
   ].filter((s) => !(s in MOVED_GUIDES)),
