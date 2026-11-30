@@ -28,22 +28,22 @@ const challengeId = z.string().uuid();
 const code = z.string().regex(/^\d{6}$/);
 
 export const startPasswordResetFn = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ email }).parse(d))
+  .validator((d) => z.object({ email }).parse(d))
   .handler(async ({ data }) => startPasswordReset({ email: data.email, ...clientMeta() }));
 
 export const resendPasswordResetFn = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ challengeId }).parse(d))
+  .validator((d) => z.object({ challengeId }).parse(d))
   .handler(async ({ data }) =>
     resendPasswordReset({ challengeId: data.challengeId, ...clientMeta() }),
   );
 
 export const completePasswordResetFn = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ challengeId, code, password }).parse(d))
+  .validator((d) => z.object({ challengeId, code, password }).parse(d))
   .handler(async ({ data }) => completePasswordReset(data));
 
 export const changePasswordFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ currentPassword: z.string().min(1).max(72), newPassword: password }).parse(d),
   )
   .handler(async ({ data, context }) =>
@@ -56,7 +56,7 @@ export const changePasswordFn = createServerFn({ method: "POST" })
 
 export const startEmailChangeFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ currentPassword: z.string().min(1).max(72), newEmail: email }).parse(d),
   )
   .handler(async ({ data, context }) =>
@@ -70,14 +70,14 @@ export const startEmailChangeFn = createServerFn({ method: "POST" })
 
 export const resendEmailChangeFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) => z.object({ challengeId }).parse(d))
+  .validator((d) => z.object({ challengeId }).parse(d))
   .handler(async ({ data, context }) =>
     resendEmailChange({ userId: context.userId, challengeId: data.challengeId, ...clientMeta() }),
   );
 
 export const completeEmailChangeFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) => z.object({ challengeId, code }).parse(d))
+  .validator((d) => z.object({ challengeId, code }).parse(d))
   .handler(async ({ data, context }) =>
     completeEmailChange({ userId: context.userId, challengeId: data.challengeId, code: data.code }),
   );

@@ -1013,14 +1013,7 @@ export const GUIDES: Guide[] = [
   w3OnlineGamblingLegalUtah,
   w3W2gForm,
 ];
-export {
-  CLUSTERS,
-  CLUSTER_GROUPS,
-  MIN_TOPIC_GUIDES,
-  clusterInfo,
-  familyOf,
-  groupOf,
-} from "./clusters";
+export { CLUSTERS, CLUSTER_GROUPS, clusterInfo } from "./clusters";
 
 export function guidesInCluster(name: GuideCluster): Guide[] {
   return GUIDES.filter((g) => g.cluster === name).sort(
@@ -1039,4 +1032,4 @@ export function getGuide(slug: string): Guide | undefined {
   return bySlug.get(slug);
 }
 
-export { guideText, wordCount } from "./text";
+export { wordCount } from "./text";

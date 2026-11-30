@@ -23,6 +23,10 @@
  *    art/blender/br/model-files.mjs` for models.json's; the tools read both through
  *    model-files.mjs).
  *  - "unnamed": nothing names them. Delete.
+ *  - "store": files in art/br/models-base (not published) that nothing names any more. A file
+ *    is moved there while models.json names it; when a later revision gives models.json a newer
+ *    file, the older one stays behind with no tool left to read it (cleanup 2026-11-30: 416
+ *    files, 32 MB, of 36 revisions). Delete.
  * A test that reads a superseded manifest keeps the entries it compares against in
  * tests/fixtures/br-superseded-manifests.json.
  */
@@ -116,9 +120,22 @@ for (const published of tracked) {
   else if (base.has("/" + file) || artData.has("/" + file)) kinds["base only"].push(file);
   else kinds.unnamed.push(file);
 }
+// The tools' store: a file stays while a manifest (live or base), an art record or a source
+// file names it (by its file name: the manifests name it under /fps/br/models/).
+const STORE = "art/br/models-base";
+const storeNamed = new Set();
+for (const set of [named, base, artData])
+  for (const s of set) if (s.startsWith("/fps/br/models/")) storeNamed.add(path.basename(s));
+kinds.store = execFileSync("git", ["ls-files", STORE], { cwd: REPO, maxBuffer: 1 << 28 })
+  .toString()
+  .trim()
+  .split("\n")
+  .filter((f) => f && fs.existsSync(path.join(REPO, f)))
+  .filter((f) => !storeNamed.has(path.basename(f)) && !inText(path.basename(f)));
 let total = 0;
 for (const [kind, files] of Object.entries(kinds)) {
-  const bytes = files.reduce((sum, f) => sum + fs.statSync(path.join(PUBLIC, f)).size, 0);
+  const root = kind === "store" ? REPO : PUBLIC;
+  const bytes = files.reduce((sum, f) => sum + fs.statSync(path.join(root, f)).size, 0);
   total += files.length;
   console.log(`${kind}: ${files.length} files, ${(bytes / 1e6).toFixed(1)} MB`);
   for (const f of files) console.log("  " + f);

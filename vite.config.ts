@@ -8,8 +8,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { emitGuideAssets } from "./scripts/emit-guide-assets";
-import { emitBrAssetHashes, emitFpsAssetHashes } from "./scripts/emit-br-asset-hashes";
+import { emitGuideAssets } from "./scripts/emit-guide-assets.ts";
+import { emitBrAssetHashes, emitFpsAssetHashes } from "./scripts/emit-br-asset-hashes.ts";
 
 const DEV_WASM = "\0dev-wasm-module:";
 // One id per build (src/lib/build-freshness.ts): baked into the client and published at
@@ -20,8 +20,8 @@ let serving = false;
 
 export default defineConfig({
   vite: {
-    // This repo also has historical Bun locks. Tie npm's development optimizer
-    // to the lockfile used by npm ci so stale Router exports cannot survive updates.
+    // Tie the development optimizer's cache to the lockfile npm ci installs from, so stale
+    // Router exports cannot survive an update.
     cacheDir:
       ".wrangler/vite-" +
       createHash("sha256")
@@ -29,6 +29,56 @@ export default defineConfig({
         .digest("hex")
         .slice(0, 12),
     server: { watch: { ignored: ["**/.wrangler/**", "**/test-results/**", "**/.output/**"] } },
+    // Four chunks whose names outlive a deploy. A chunk's file name is a hash of its content and
+    // of the names of the chunks it imports. Every build bakes its own id into the client
+    // (BUILD_ID above) and the entry names every lazy route, so each deploy renames the entry
+    // and, with it, every chunk that imports the entry: 81 of the 208 files, 84% of the script
+    // and style bytes, when the same tree was built twice (measured 2026-11-30). Whatever sits
+    // in a renamed chunk is downloaded again by every returning visitor, changed or not. These
+    // four import nothing of the app, so each keeps its name, and its place in the browser's
+    // cache (/assets/* is immutable), until its own content changes:
+    //   br-world-tables   the island's baked tables (src/lib/fps/br/*.json: the bullet fill, the
+    //                     window panes, the furniture sites, the places' plans). 1 MB, 345 kB
+    //                     compressed. They were inside the Battle Royale script.
+    //   three-core, three three.js, its two build files. 650 kB, 163 kB compressed. The automatic
+    //                     chunking had each inside a chunk of game code. The addons stay where
+    //                     they were: the Battle Royale's own are not for the other modes to load.
+    //   react             react, react-dom and the scheduler. 219 kB, 67 kB compressed, on every
+    //                     page. react-dom was inside the entry.
+    // No page loads more than before, or later: each is fetched beside the chunk that needs it
+    // (the page's preload links, a lazy import's preload list). After a deploy a returning
+    // visitor downloads 62 kB less on an ordinary page, and half a megabyte less on the way into
+    // a Battle Royale match (934 kB before, 436 kB now; all compressed).
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  {
+                    name: "br-world-tables",
+                    test: /[\\/]src[\\/]lib[\\/]fps[\\/]br[\\/][\w-]+\.json$/,
+                  },
+                  {
+                    name: "three-core",
+                    test: /[\\/]node_modules[\\/]three[\\/]build[\\/]three\.core\.js$/,
+                  },
+                  {
+                    name: "three",
+                    test: /[\\/]node_modules[\\/]three[\\/]build[\\/]three\.module\.js$/,
+                  },
+                  {
+                    name: "react",
+                    test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
     plugins: [
       {
         name: "require-browser-supabase-config",

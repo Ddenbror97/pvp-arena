@@ -91,7 +91,7 @@ describe("building weather", () => {
     for (const id of ["ns-colonial", "house", "factory-hall", "mb-wall", "barracks", "brick-shop"])
       expect(weathers(id, "building"), id).toBe(true);
     for (const id of [
-      "crag",
+      "quarry-face",
       "cargo-ship",
       "power-pole",
       "ew-yard-lines",

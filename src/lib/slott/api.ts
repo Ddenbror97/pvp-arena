@@ -235,7 +235,6 @@ export function useSlotRealtime(gameId?: number) {
         if (row?.id != null) noteChannelEvent(`slot:${Number(row.id)}`);
         const targets = slotFeedTargets(row ?? {});
         if (targets.open) qc.invalidateQueries({ queryKey: ["slot-open"] });
-        if (targets.live) qc.invalidateQueries({ queryKey: ["slot-live"] });
         if (row?.id != null) {
           const id = Number(row.id);
           qc.invalidateQueries({ queryKey: ["slot", id] });

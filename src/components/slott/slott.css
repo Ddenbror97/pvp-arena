@@ -115,7 +115,7 @@
    box is scaled up and clipped to the 66% ring. Otherwise the stage shows in the gap.
    Epic, legendary and WILD halos spin with `transform`; centering uses `translate` so the
    spin does not shove the ring off the symbol. */
-.slott-cell { --rim: rgb(120 128 160 / 55%); --rim2: transparent; --glow: transparent; }
+.slott-cell { --rim: rgb(120 128 160 / 55%); --glow: transparent; }
 .slott-cell[data-rarity="rare"] { --rim: #4aa8ff; --glow: rgb(60 150 255 / 45%); }
 .slott-cell[data-rarity="epic"] { --rim: #c86bff; --glow: rgb(190 80 255 / 55%); }
 .slott-cell[data-rarity="legendary"] { --rim: #ffcf4a; --glow: rgb(255 185 50 / 70%); }

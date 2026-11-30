@@ -94,7 +94,7 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       "townhouse",
       "house",
       "brick-shop",
-      "hospital",
+      "hosp-main",
       "superstore",
       "police-station",
       "mb-ops-tower",
@@ -112,15 +112,7 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
       if (m.size[1]! < 1) continue; // paint on the ground (the pitch's lines)
       expect(!!last.farFacade || !!last.facade, id).toBe(true);
     }
-    for (const id of [
-      "pylon",
-      "radio-tower",
-      "tower-crane",
-      "sts-crane",
-      "crag",
-      "windmill",
-      "mb-wall",
-    ])
+    for (const id of ["pylon", "radio-tower", "tower-crane", "sts-crane", "windmill", "mb-wall"])
       expect(manifest.models[id]?.lods.at(-1)!.farFacade, id).toBeUndefined();
   });
 
@@ -233,7 +225,7 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
   });
 
   it("writes each view's mean colour into the vertices that view textures", async () => {
-    for (const id of ["house", "bauhaus-block", "condo-floor", "hospital", "brick-shop"]) {
+    for (const id of ["house", "bauhaus-block", "condo-floor", "hosp-main", "brick-shop"]) {
       const m = layout.models[id]!;
       expect(m.means, id).toHaveLength(5);
       const mesh = await geometry(m.lod);

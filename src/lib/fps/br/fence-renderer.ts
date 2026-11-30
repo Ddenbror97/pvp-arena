@@ -48,7 +48,6 @@ export function createFenceRenderer(
       y0 = b[o + 1]!,
       z0 = b[o + 2]!,
       x1 = b[o + 3]!,
-      y1 = b[o + 4]!,
       z1 = b[o + 5]!;
     const alongX = x1 - x0 > z1 - z0;
     const len = alongX ? x1 - x0 : z1 - z0;

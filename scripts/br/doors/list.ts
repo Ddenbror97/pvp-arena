@@ -68,9 +68,7 @@ const STYLE: Record<string, string> = {
   "bauhaus-block": "shop",
   garage: "metal",
   superstore: "metal",
-  terminal: "shop",
   "ruined-cabin": "plank",
-  hospital: "shop",
   school: "shop",
   "rail-depot": "metal",
   "brick-substation": "metal",
@@ -101,7 +99,6 @@ const STYLE: Record<string, string> = {
   "command-post": "metal",
   "modern-house": "house",
   "pool-villa": "house",
-  "lux-yacht": "house",
   // The mega hospital's blocks (2026-11-13): glazed entrance doors.
   "hosp-main": "shop",
   "hosp-west": "shop",
@@ -114,7 +111,6 @@ const STYLE: Record<string, string> = {
   "condo-roof-a": "metal",
   "condo-roof-b": "metal",
   // The Downtown metro (2026-11-14): glazed shop doors, the glasshouse's plank door.
-  "burger-joint": "shop",
   "car-showroom": "shop",
   "car-wash": "shop",
   conservatory: "plank",

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { WorldMeta } from "./world";
 import { districtAt, DISTRICT_IDS, DISTRICTS } from "./districts";
 
-export { districtAt, districtOf, DISTRICT_IDS, DISTRICTS, type District } from "./districts";
+export { districtAt, districtOf, DISTRICT_IDS, DISTRICTS } from "./districts";
 
 /**
  * Buildings that look lived in and differ from one to the next (owner, 2026-11-28: "less
@@ -157,7 +157,7 @@ export function maskPixels(): Uint8Array {
  * time a frame for it on the RTX 2050 (2026-11-29). They keep their own three finishes.
  */
 const NOT_BUILT =
-  /^((condo|office|brick)-(floor|lobby|roof-[ab])|crag|boulder-field|quarry-face|.*-ship|.*yacht|.*-wreck|tugboat|trawler.*|lct-ferry|oil-tanker|ew-yard.*|ew-road|pitch-lines|tennis-court|ruin-paving|power-pole|pole-transformer|pylon|radio-mast|sniper-mast|traffic-signal|city-lamp|billboard.*|sign-gantry|rail-crossing|swimming-pool|campsite|.*tent.*|awning|a320|field-tractor|wreck-car|semi-cab|radar-truck|rope-bridge|catapult.*|trebuchet.*|siege-tower.*|strait-pylon-.*|iso-40-.*|rust-container)$/;
+  /^((condo|office|brick)-(floor|lobby|roof-[ab])|quarry-face|.*-ship|.*yacht|.*-wreck|tugboat|trawler.*|lct-ferry|oil-tanker|ew-yard.*|ew-road|pitch-lines|tennis-court|ruin-paving|power-pole|pole-transformer|pylon|radio-mast|sniper-mast|traffic-signal|city-lamp|billboard.*|sign-gantry|rail-crossing|swimming-pool|campsite|.*tent.*|awning|a320|field-tractor|wreck-car|semi-cab|radar-truck|rope-bridge|catapult.*|trebuchet.*|siege-tower.*|strait-pylon-.*|iso-40-.*|rust-container)$/;
 /** Classes whose models weather (props-renderer.ts RINGS). */
 export const WEATHER_CLASSES = new Set([
   "dwelling",

@@ -48,17 +48,15 @@ put("military", "indoor", 2, ["sniper-mast"]);
 put("city", "indoor", 8, [
   "brick-shop",
   "rural-store-1",
-  "rural-store-3",
   "rural-store-5",
   "rural-diner",
-  "abandoned-building",
   "fire-station",
 ]);
 put("city", "indoor", 40, ["superstore"]);
 // The Superstore's fit-out (sales floor, stockroom, mezzanine) and the island airfield's terminal.
 put("city", "indoor", 60, ["superstore-interior"]);
-// (The procedural terminal, both of them, since 2026-11-22; the old download is no longer placed.)
-put("city", "indoor", 14, ["terminal", "air-terminal"]);
+// (The procedural terminal, both of them, since 2026-11-22.)
+put("city", "indoor", 14, ["air-terminal"]);
 put("warehouse", "indoor", 12, [
   "warehouse",
   "ind-warehouse-1",
@@ -70,20 +68,17 @@ put("warehouse", "indoor", 12, [
   "ind-hangar",
   "ind-terminal",
   "rural-quonset",
-  "hangar",
-  // The procedural hangars (in place of "hangar" since 2026-11-22, and the flight lines').
+  // The procedural hangars (since 2026-11-22, and the flight lines').
   "air-hangar",
   "mil-hangar",
 ]);
 put("warehouse", "indoor", 3, ["container-40", "container-20", "ind-office-trailer"]);
 // The open country (wildlands, 2026-11-08): the hunters' ruined cabins are worth the detour.
 put("residential", "indoor", 4, ["ruined-cabin", "log-cabin", "old-hut"]);
-// The 2026-11-08 landmarks: the hospital's two floors, the school's classrooms and gym, the rail
-// depot, the power station's switch house and the chapel.
-// (The hospital rebuilt 2026-11-09: three floors, eight wards, five emergency bays and the roof.)
-put("city", "indoor", 30, ["hospital"]);
+// The 2026-11-08 landmarks: the school's classrooms and gym, the rail depot, the power station's
+// switch house and the chapel.
 // The mega hospital (2026-11-13): the main block, the wings and the emergency department, three
-// and two floors of rooms each (the old block above is no longer placed).
+// and two floors of rooms each.
 // Raised 2026-11-13 (owner: "bigger nighberhoods = more loot like hospital, military base,
 // superstore"): the four blocks drew 127 items a match between them, fewer than a village.
 put("city", "indoor", 90, ["hosp-main"]);
@@ -128,12 +123,9 @@ put("military", "indoor", 24, ["bw-tower"]);
 put("military", "indoor", 16, ["command-post"]);
 put("military", "indoor", 8, ["control-post"]);
 put("residential", "indoor", 3, ["camp-cabin"]);
-// The 2026-11-11 estates and the super yacht (art/br/fitout/estates.py): villas and modern
-// houses on two floors; the yacht's salon and cabins hold a raid's worth (owner: "a super big
-// yacht that the user can enter and find loot").
+// The 2026-11-11 estates (art/br/fitout/estates.py): villas and modern houses on two floors.
 put("residential", "indoor", 10, ["pool-villa"]);
 put("residential", "indoor", 8, ["modern-house"]);
-put("military", "indoor", 12, ["lux-yacht"]);
 // The coastal towns' houses (art/blender/br/build_coast.mjs, 2026-11-17): Fisher's Cove's
 // harbour houses and chandlery, Bayview's villas, town houses, flats and beach club.
 put("residential", "indoor", 6, [
@@ -326,7 +318,7 @@ put("warehouse", "indoor", 16, ["port-warehouse"]);
 put("residential", "indoor", 8, ["roadside-motel"]);
 put("residential", "indoor", 5, ["modular-motel"]);
 put("residential", "indoor", 4, ["conservatory"]);
-put("city", "indoor", 6, ["burger-joint", "car-showroom"]);
+put("city", "indoor", 6, ["car-showroom"]);
 put("city", "indoor", 4, ["roadside-gas"]);
 put("warehouse", "indoor", 6, ["car-wash"]);
 put("city", "open", 8, ["parking-deck"]);

@@ -110,7 +110,6 @@
   padding: 24px 0 12px;
 }
 .strike-matchup {
-  display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
@@ -159,11 +158,9 @@
 }
 .strike-games {
   min-width: 0;
-  background: #0d0d14;
   border: 1px solid #ffffff12;
   border-radius: 12px;
   overflow: hidden;
-  align-self: start;
 }
 .strike-tabs {
   display: flex;
@@ -173,7 +170,6 @@
 }
 .strike-tabs button {
   padding: 18px 0 14px;
-  font-size: 12px;
   font-weight: 650;
   border-bottom: 2px solid transparent;
   color: #8e869d;
@@ -183,14 +179,10 @@
   border-color: #bd78fa;
   color: #f1e5ff;
 }
-.strike-panel {
-  padding: 20px;
-}
 .strike-panel-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
 }
 .strike-panel-heading h2 {
   font-size: 15px;
@@ -241,7 +233,6 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  max-height: 380px;
   overflow: auto;
 }
 .strike-room-list li {
@@ -372,15 +363,9 @@
   flex-shrink: 0;
   margin-top: 2px;
 }
-.strike-consent {
-  margin: 18px 0;
-}
 .strike-quote {
-  margin: 18px 0;
   border-block: 1px solid #ffffff12;
-  padding: 13px 0;
   display: grid;
-  gap: 9px;
 }
 .strike-quote div {
   display: flex;
@@ -585,7 +570,6 @@
 }
 
 .strike-games {
-  height: min(760px, calc(100svh - 120px));
   min-height: 520px;
   display: flex;
   flex-direction: column;
@@ -648,7 +632,6 @@
   .strike-games {
     grid-column: 2;
     grid-row: 1/3;
-    height: 720px;
   }
   .strike-stage-body {
     min-height: 780px;
@@ -691,8 +674,6 @@
   }
   .strike-games {
     width: 100%;
-    height: 720px;
-    min-height: 720px;
   }
   .strike-details {
     padding: 20px 16px 8px;
@@ -721,7 +702,6 @@
 }
 
 .strike-entry-status {
-  min-height: 42px;
   margin-top: 0;
 }
 /* Keep the action visible at common laptop heights without shrinking text. */
@@ -738,7 +718,6 @@
   margin-bottom: 14px;
 }
 .strike-entry-status {
-  min-height: 32px;
   line-height: 1.6;
   margin-bottom: 12px;
 }
@@ -855,9 +834,6 @@
   text-decoration: underline;
 }
 /* As tall as the "no open games" card, so the skeletons do not jump when it replaces them. */
-.strike-rooms-body {
-  min-height: 276px;
-}
 .strike-room-list-v2 {
   display: grid;
   gap: 8px;
@@ -868,8 +844,6 @@
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto auto;
   gap: 9px;
-  min-height: 76px;
-  padding: 12px 9px;
   border: 1px solid #ffffff12;
   border-radius: 10px;
   background: #ffffff03;
@@ -924,8 +898,6 @@
 .strike-room-pagination button {
   display: grid;
   place-items: center;
-  min-width: 38px;
-  min-height: 38px;
   border: 1px solid #5e4279;
   border-radius: 8px;
   background: #ffffff04;
@@ -934,7 +906,6 @@
   display: grid;
   justify-items: center;
   gap: 9px;
-  padding: 22px 6px;
   text-align: center;
 }
 .strike-room-empty > svg {
@@ -945,7 +916,6 @@
 }
 .strike-room-empty h3 {
   margin: 0;
-  font-size: 17px;
   color: #f4eefb;
 }
 .strike-room-empty p {

@@ -9,7 +9,7 @@ const slugInput = (v: unknown): string => {
 };
 
 export const getGuidePage = createServerFn({ method: "GET" })
-  .inputValidator(slugInput)
+  .validator(slugInput)
   .handler(async ({ data: slug }): Promise<GuidePageData | null> => {
     const { guidePage } = await import("./pages.server");
     return guidePage(slug);
@@ -23,7 +23,7 @@ export const getGuidesHub = createServerFn({ method: "GET" }).handler(
 );
 
 export const getTopicPage = createServerFn({ method: "GET" })
-  .inputValidator(slugInput)
+  .validator(slugInput)
   .handler(async ({ data: slug }): Promise<TopicPageData | null> => {
     const { topicPage } = await import("./pages.server");
     return topicPage(slug);

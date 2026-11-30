@@ -169,7 +169,6 @@ describe("slot state reconciliation", () => {
   it("does not refresh the lobby while a match is spinning", () => {
     expect(slotFeedTargets({ id: 4, status: "ACTIVE", next_spin: 6, ends_at: null })).toEqual({
       open: false,
-      live: false,
       recent: false,
       mine: false,
     });
@@ -186,14 +185,14 @@ describe("slot state reconciliation", () => {
         next_spin: 12,
         ends_at: "2026-10-29T00:00:00.000Z",
       }),
-    ).toMatchObject({ live: true, recent: true, open: false });
+    ).toMatchObject({ mine: true, recent: true, open: false });
     expect(
       slotFeedTargets({
         id: 4,
         status: "ACTIVE",
         next_spin: 12,
         ends_at: "2026-10-29T00:00:00.000Z",
-      }).live,
+      }).mine,
     ).toBe(true);
   });
 

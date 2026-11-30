@@ -48,7 +48,7 @@ function asRecord(data: unknown): Record<string, unknown> | null {
 }
 
 export const reserveGameSignupImpressionFn = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ game: gameSchema }).parse(input))
+  .validator((input: unknown) => z.object({ game: gameSchema }).parse(input))
   .handler(async ({ data }): Promise<{ show: boolean }> => {
     try {
       const hash = await visitorHash(data.game);
@@ -66,7 +66,7 @@ export const reserveGameSignupImpressionFn = createServerFn({ method: "POST" })
   });
 
 export const recordGameSignupEventFn = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ event: eventSchema }).parse(input))
+  .validator((input: unknown) => z.object({ event: eventSchema }).parse(input))
   .handler(async ({ data }): Promise<{ ok: boolean }> => {
     try {
       const hash = await visitorHash("jackpot");

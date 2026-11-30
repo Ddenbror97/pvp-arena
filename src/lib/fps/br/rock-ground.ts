@@ -42,13 +42,9 @@ const ROCKS = new Set([
   "rock-scan-15",
   "river-rock-a",
   "big-boulder",
-  "crag",
-  "boulder-field",
   "quarry-face",
   "sea-cliff",
   "shore-slab",
-  "shore-ridge",
-  "shore-ledge",
   "shore-cliff-a",
   "shore-cliff-b",
 ]);

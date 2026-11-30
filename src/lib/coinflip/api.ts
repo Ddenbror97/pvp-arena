@@ -132,7 +132,6 @@ export function useCoinflipRealtime() {
         if (row?.id != null) qc.invalidateQueries({ queryKey: ["coinflip", row.id] });
         if (row?.status === "COMPLETED" || row?.status === "CANCELLED") {
           qc.invalidateQueries({ queryKey: ["coinflip-recent"] });
-          qc.invalidateQueries({ queryKey: ["coinflip-mine"] });
         }
       },
       (status) => {

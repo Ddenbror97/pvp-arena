@@ -35,7 +35,6 @@ const EXIT_MS = 260;
 /** The gun going down and coming up (ms each way). */
 const GUN_MS = 280;
 
-export type PainkillerView = ReturnType<typeof createPainkillerView>;
 export function createPainkillerView(
   camera: THREE.PerspectiveCamera,
   loader: GLTFLoader,

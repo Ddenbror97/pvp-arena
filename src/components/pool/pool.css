@@ -94,13 +94,9 @@
   display: flex; align-items: center; justify-content: center; gap: 0.55rem;
   width: min(100%, 40rem); padding: 0.2rem 0.2rem 0.35rem;
 }
-.pool-seat { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; }
 .pool-seat.is-end { justify-content: flex-end; text-align: right; }
 .pool-seat.is-end > div { display: flex; flex-direction: column; align-items: flex-end; }
-.pool-seat strong {
-  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  max-width: 9rem; font-size: 0.82rem; color: #fff;
-}
+.pool-seat strong { color: #fff; }
 .pool-seat > div > span:not(.pool-pips) {
   display: block; color: #f5c451; font-family: var(--font-display); font-size: 0.78rem; font-weight: 700;
   font-variant-numeric: tabular-nums;

@@ -134,7 +134,7 @@ test("stone towers sound like stone, steel ones like metal, timber like wood (20
     "ruin-tower",
   ])
     expect(modelSurface(id), id).toBe("concrete");
-  for (const id of ["prison-tower", "bw-tower", "atc-tower", "control-tower", "ew-cooling-tower"])
+  for (const id of ["bw-tower", "atc-tower", "control-tower", "ew-cooling-tower"])
     expect(modelSurface(id), id).toBe("concrete");
   for (const id of ["fort-scaffold", "siege-tower", "lifeguard-tower", "guard-tower", "barn"])
     expect(modelSurface(id), id).toBe("wood");
