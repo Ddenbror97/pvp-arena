@@ -116,8 +116,6 @@ Expected return = 13.3/33 ≈ 0.4030. Edge ≈ 59.70%.
 
 Green's sticker is large because the pocket is rare. The edge is still larger than Purple.
 
-[A draw with a posted prize list](/guides/keno-odds) can look generous for the same reason. Read the return.
-
 The minimum stake on this wheel is not published in the rules summary used here. The bet control on the table is the place that number lives. Do not treat $1 in an example as a floor.`,
     },
     {
@@ -135,7 +133,7 @@ Example C, Purple on the 33-slot wheel. Stake $33. A hit pays $66 before the fee
 
 It hits 16 times in 33 on average, so the expected credit is $30.40. Expected loss: $2.60, about 7.88%. One spin returns $62.70 or $0.
 
-None of these examples is a system. Repeating a color, waiting for Green, or raising after a loss leaves the fraction in place. [Dice on a posted layout](/guides/online-craps) is the same kind of object: a price you can write down, and a session that will not match the price on Tuesday.`,
+None of these examples is a system. Repeating a color, waiting for Green, or raising after a loss leaves the fraction in place. Dice on a posted layout is the same kind of object: a price you can write down, and a session that will not match the price on Tuesday.`,
     },
     {
       id: "compare",
@@ -166,7 +164,7 @@ The second table is the unit bet, so you can check the pencil.
 
 A matching hash shows the seed was not swapped. It leaves the 7.88% edge where it was.
 
-A reserved felt in a US pit is a different purchase from this worksheet. [How a strategy card treats the same seat](/guides/blackjack-basic-strategy) is a decision aid, not a nightly rate. The calculator does not set a room charge.
+A reserved felt in a US pit is a different purchase from this worksheet. How a strategy card treats the same seat is a decision aid, not a nightly rate. The calculator does not set a room charge.
 
 [A streak does not heat the next pocket](/guides/hot-hand-fallacy). The fraction on row one is the fraction on row fifty.`,
     },
@@ -240,13 +238,6 @@ The worksheet will still be here after you close the table. A bill will not wait
       url: "https://www.wynnlasvegas.com/casino",
     },
   ],
-  related: [
-    "house-edge",
-    "keno-odds",
-    "online-craps",
-    "hot-hand-fallacy",
-    "james-bond-roulette-strategy",
-    "gamblers-fallacy",
-  ],
+  related: ["house-edge", "hot-hand-fallacy", "james-bond-roulette-strategy", "gamblers-fallacy"],
   updated: "2026-10-20",
 };

@@ -37,7 +37,7 @@ Perks you will see advertised:
 - Faster KYC and higher withdrawal caps.
 - Bonus customisation.
 
-This [Foundations](/guides/topics/foundations) page is for adults 18+. It will not rank VIP rooms. PVPspinArena does not sell a public tier shop on [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott). You see the same [house edge](/guides/house-edge) and the same [Fairness](/fairness) method at $1 as at $20. That is the point of a published game: status does not rewrite the wheel.
+This [Foundations](/guides/topics/foundations) page is for adults 18+. It will not rank VIP rooms. PVPspinArena does not sell a public tier shop on [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott). You see the same [house edge](/guides/house-edge) and the same [Fairness](/fairness) method at $1 as at $20. That is the point of a published game: status does not rewrite the wheel.
 
 If a host is already texting you after midnight, that is pressure. Use [responsible gambling](/responsible-gambling) if the texts are working.
 
@@ -158,9 +158,7 @@ Stepping off can feel like losing a social role. That feeling fades. A Tuesday w
 
 If a host or a tier is the reason you cannot close the app, use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). Our [Foundations guides](/guides/topics/foundations) cover bonuses and cashback in more detail. Help links sit on [responsible gambling](/responsible-gambling).
 
-If you drop a tier this month, let the mail bounce. The badge was a receipt for volume you already spent. You do not owe the programme a maintenance binge. A quiet month is the point of a budget, not a failure of loyalty.
-
-The person who actually works a high-value account is the [casino host](/guides/casino-host).`,
+If you drop a tier this month, let the mail bounce. The badge was a receipt for volume you already spent. You do not owe the programme a maintenance binge. A quiet month is the point of a budget, not a failure of loyalty.`,
     },
   ],
   faqs: [
@@ -200,7 +198,6 @@ The person who actually works a high-value account is the [casino host](/guides/
     "gambling-budget",
     "what-is-a-crypto-casino",
     "house-edge",
-    "casino-host",
   ],
   updated: "2026-10-21",
 };

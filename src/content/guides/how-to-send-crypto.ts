@@ -10,7 +10,7 @@ export const guide: Guide = {
   description:
     "How to send crypto: match the asset and network, check the address on a trusted screen, and save the hash before you close the wallet.",
   answer:
-    "How to send crypto safely starts with the recipient's exact asset, network and address. In an EVM wallet such as MetaMask, select that network and token, enter the destination and amount, review the network fee, then confirm. A matching address format alone does not prove the receiving service supports the chain. Bitcoin and other non-EVM transfers need their own compatible wallet and destination.",
+    "Sending crypto safely starts with the recipient's exact asset, network and address. In an EVM wallet such as MetaMask, select that network and token, enter the destination and amount, review the network fee, then confirm. A matching address format alone does not prove the receiving service supports the chain. Bitcoin and other non-EVM transfers need their own compatible wallet and destination.",
   facts: [
     "The destination service must support the chosen asset and network.",
     "The wallet preview shows the amount and network fee before signing.",
@@ -79,6 +79,6 @@ See [crypto payments](/guides/topics/crypto-payments) for related guides. A legi
       url: "https://ethereum.org/developers/docs/transactions",
     },
   ],
-  related: ["gas-fees-explained", "stuck-crypto-transaction"],
+  related: ["gas-fees-explained", "stuck-crypto-transaction", "wallet-security-checklist"],
   updated: "2026-11-05",
 };

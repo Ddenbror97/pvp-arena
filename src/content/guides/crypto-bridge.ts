@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Bridge smart contracts have been major hack targets; size and reputation do not make a bridge risk-free.",
     "Wrapped or bridged USDC can be a different token from native USDC on the destination chain.",
     "PVPspinArena accepts native USDC and ETH on Base, not BTC, SOL, LTC, DOGE or USDT.",
-    "Withdrawals on PVPspinArena have a $250 daily limit; requests over $25 wait for review.",
+    "PVPspinArena has no daily withdrawal limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   howTo: true,
   sections: [
@@ -27,7 +27,7 @@ export const guide: Guide = {
 
 There are several designs (lock-and-mint, burn-and-mint, liquidity pools, official canonical bridges). As a player you do not need the white paper. You need to know that **two transactions, two fees and a third-party contract** now sit between you and the casino.
 
-Bridges are for adults who already understand wallet risk. They are not a gambling product. Using one before [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), or [Jackpot](/) does not change the odds. It only changes how you fund a dollar chip.
+Bridges are for adults who already understand wallet risk. They are not a gambling product. Using one before [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), or [Jackpot](/jackpot) does not change the odds. It only changes how you fund a dollar chip.
 
 PVPspinArena never asks you to bridge into a "site bridge address." You send USDC or ETH on Base to the deposit address on the [wallet](/how-it-works#wallet) page. Official-looking bridge pages in ads are a common phishing pattern. Background reading lives under [crypto payments](/guides/topics/crypto-payments).`,
     },
@@ -146,7 +146,7 @@ Support can look up hashes. It cannot invent a credit on a chain it does not wat
 
 Use an exchange withdrawal when you want the fewest new contracts and a clear Base USDC or ETH output.
 
-Then deposit on Base, wait for confirmations and two providers, and play under a dollar budget. Cashouts: $250 daily limit, review over $25, USDC or ETH on Base. Game rules are on [how it works](/how-it-works).
+Then deposit on Base, wait for confirmations and two providers, and play under a dollar budget. Cashouts: no daily limit, a review past $250 in a day, USDC or ETH on Base. Game rules are on [how it works](/how-it-works).
 
 A bridge is a tool for crossing ledgers. It is not a faster casino and it is not a place to send your seed phrase.
 
@@ -190,13 +190,6 @@ PVPspinArena will still be PvP Roulette, P2P Slott, six-max poker, Jackpot, and 
     { label: "L2BEAT — Bridges", url: "https://l2beat.com/bridges/summary" },
     { label: "Base documentation", url: "https://docs.base.org/" },
   ],
-  related: [
-    "usdc-casino",
-    "bitcoin-casino",
-    "solana-casino",
-    "litecoin-casino",
-    "dogecoin-casino",
-    "sent-crypto-to-wrong-network",
-  ],
-  updated: "2026-10-21",
+  related: ["usdc-casino", "bitcoin-casino", "sent-crypto-to-wrong-network"],
+  updated: "2026-11-29",
 };

@@ -168,7 +168,7 @@ You control your stake size, your target, how many rounds you play and when you 
 ### Who takes the other side
 
 - **Crash**: the house pays winners and keeps losing stakes, with a built-in edge.
-- **[Jackpot](/)** and **[Coinflip](/coinflip)** on PVPspinArena: players play each other. The house does not bet and only takes a fee, which is 5% of the pot.
+- **[Jackpot](/jackpot)** and **[Coinflip](/coinflip)** on PVPspinArena: players play each other. The house does not bet and only takes a fee, which is 5% of the pot.
 
 ### Pace
 
@@ -240,9 +240,7 @@ Your choice of target is really a choice of how bumpy you want the ride to be. I
 
 If any of these are missing, treat the game with extra caution, or choose a different one.
 
-More games & odds reading lives in our [Games & odds guides](/guides/topics/games-and-odds).
-
-A named crash title with its own RTP card is [JetX](/guides/jetx-game).`,
+More games & odds reading lives in our [Games & odds guides](/guides/topics/games-and-odds).`,
     },
   ],
   faqs: [
@@ -280,15 +278,11 @@ A named crash title with its own RTP card is [JetX](/guides/jetx-game).`,
   ],
   related: [
     "crypto-jackpot",
-    "crypto-blackjack",
     "crypto-poker",
-    "crypto-lottery",
-    "bitcoin-lottery",
     "crash-game-strategy",
     "crash-vs-plinko",
     "crash-cashout-calculator",
     "aviator-game-guide",
-    "jetx-game",
   ],
   updated: "2026-10-21",
 };

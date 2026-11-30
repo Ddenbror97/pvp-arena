@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is gambling legal in Hawaii? Almost none: no casinos, no state lottery and no legal sports betting. What the law covers and social gambling.",
   h1: "Is gambling legal in Hawaii? No casinos, no lottery, no sports betting",
   answer:
-    "Is gambling legal in Hawaii? Almost no form of it. Hawaii is one of two states, with Utah, that allow essentially no commercial gambling: there are no casinos, no state lottery, no legal sports betting and no licensed online gambling. Hawaii's criminal code makes promoting gambling an offence, with a narrow exception for social gambling among players where nobody takes a cut.",
+    "Almost no form of gambling is legal in Hawaii. It is one of two states, with Utah, that allow essentially no commercial gambling: there are no casinos, no state lottery, no legal sports betting and no licensed online gambling. Hawaii's criminal code makes promoting gambling an offence, with a narrow exception for social gambling among players where nobody takes a cut.",
   facts: [
     "Hawaii has no casinos, tribal or commercial.",
     "Hawaii has no state lottery.",
@@ -89,9 +89,8 @@ export const guide: Guide = {
   related: [
     "online-gambling-legal-utah",
     "is-online-casino-legal",
-    "sweepstakes-casino-legal-states",
     "is-crypto-gambling-legal",
     "online-gambling-legal-nevada",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

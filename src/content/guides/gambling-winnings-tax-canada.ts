@@ -37,7 +37,7 @@ export const guide: Guide = {
     {
       id: "crypto",
       title: "Crypto layers still exist",
-      body: "Even when a casino outcome is discussed as a windfall, converting crypto, trading tokens or disposing of digital assets can engage CRA crypto guidance. Keep txids and Canadian-dollar values when tokens move.\n\nStablecoin play on a site like ours reduces price noise while you use [Jackpot](/) or [Roulette](/roulette), but withdrawals to a wallet you later swap can still be events to discuss with a preparer.\n\nSee [how it works](/how-it-works) for how dollar balances appear on PVPspinArena — product docs, not a CRA form.",
+      body: "Even when a casino outcome is discussed as a windfall, converting crypto, trading tokens or disposing of digital assets can engage CRA crypto guidance. Keep txids and Canadian-dollar values when tokens move.\n\nStablecoin play on a site like ours reduces price noise while you use [Jackpot](/jackpot) or [Roulette](/roulette), but withdrawals to a wallet you later swap can still be events to discuss with a preparer.\n\nSee [how it works](/how-it-works) for how dollar balances appear on PVPspinArena — product docs, not a CRA form.",
     },
     {
       id: "records",

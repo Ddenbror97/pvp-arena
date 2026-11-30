@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Crypto gambling legality depends on your country, the operator's licence and the payment route. A country-by-country reference with a quick table.",
   h1: "Is Crypto Gambling Legal? A Country-by-Country View",
   answer:
-    "Is crypto gambling legal? It depends on where you live, what product you use, and whether the operator is authorized — not on whether the chips are USDC or Bitcoin. Crypto is a payment rail. Gambling law stays local.",
+    "Whether crypto gambling is legal depends on where you live, what product you use, and whether the operator is authorized — not on whether the chips are USDC or Bitcoin. Crypto is a payment rail. Gambling law stays local.",
   facts: [
     "Tokens do not create a universal gambling licence.",
     "Countries and US states authorize different products under different agencies.",
@@ -37,12 +37,12 @@ export const guide: Guide = {
     {
       id: "maps",
       title: "How public maps usually look",
-      body: "Without pretending this is a live database:\n\n- **Licensed local markets** — operators appear on a regulator register (for example UKGC businesses).\n- **US patchwork** — states and tribes authorize products differently; see [sports betting legal states](/guides/sports-betting-legal-states) for sports orientation and [sweepstakes casino legal states](/guides/sweepstakes-casino-legal-states) for sweeps orientation.\n- **Restricted interactive casino regimes** — some countries tightly limit offshore casino-style services even when sports wagering exists.\n- **Grey / enforcement-heavy spaces** — ads still appear; that is not a green light.\n\nCheck primary sources the week you play. Affiliate maps go stale.",
+      body: "Without pretending this is a live database:\n\nCheck primary sources the week you play. Affiliate maps go stale.",
     },
     {
       id: "product",
       title: "Product differences change the answer",
-      body: "A licensed sports app, a tribal casino floor, a sweeps social casino ([sweepstakes casino](/guides/sweepstakes-casino)), and a crypto PvP site are not interchangeable. Esports books inherit sports rules plus integrity issues — [esports betting](/guides/esports-betting) and [esports match fixing](/guides/esports-match-fixing).\n\nPVPspinArena offers [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), and [P2P Slott](/slott) with fairness docs on [Fairness](/fairness). That is product transparency, not a statement that every reader may lawfully use it.",
+      body: "PVPspinArena offers [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), and [P2P Slott](/slott) with fairness docs on [Fairness](/fairness). That is product transparency, not a statement that every reader may lawfully use it.",
     },
     {
       id: "offshore",
@@ -62,7 +62,7 @@ export const guide: Guide = {
     {
       id: "bottom",
       title: "Bottom line",
-      body: "Is crypto gambling legal? Jurisdiction and product first, wallet second. Tokens do not override local gambling law. Adults 18+. Not legal advice. PVPspinArena does not claim the local casino authorization discussed here.\n\nFor casino-style play inside the United States, start with [is online casino legal](/guides/is-online-casino-legal). Event contracts are a different product: [prediction market legal US](/guides/prediction-market-legal-us) and [crypto prediction markets](/guides/crypto-prediction-markets).\n\nThe country pages that sit under this question are [crypto casino New Zealand](/guides/crypto-casino-new-zealand), [crypto casino Ireland](/guides/crypto-casino-ireland), [crypto casino Netherlands](/guides/crypto-casino-netherlands), [crypto casino South Africa](/guides/crypto-casino-south-africa) and [crypto casino India](/guides/crypto-casino-india). Each one is a local rule, not a copy of this overview.",
+      body: "Is crypto gambling legal? Jurisdiction and product first, wallet second. Tokens do not override local gambling law. Adults 18+. Not legal advice. PVPspinArena does not claim the local casino authorization discussed here.\n\nFor casino-style play inside the United States, start with [is online casino legal](/guides/is-online-casino-legal).\n\nThe country pages that sit under this question are [crypto casino New Zealand](/guides/crypto-casino-new-zealand), [crypto casino Ireland](/guides/crypto-casino-ireland), [crypto casino Netherlands](/guides/crypto-casino-netherlands), [crypto casino South Africa](/guides/crypto-casino-south-africa) and [crypto casino India](/guides/crypto-casino-india). Each one is a local rule, not a copy of this overview.",
     },
   ],
   faqs: [
@@ -100,11 +100,9 @@ export const guide: Guide = {
   related: [
     "what-is-a-crypto-casino",
     "crypto-casino-license",
-    "sports-betting-legal-states",
     "gambling-age-us",
     "is-online-casino-legal",
-    "prediction-market-legal-us",
     "online-gambling-legal-colorado",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

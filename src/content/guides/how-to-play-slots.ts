@@ -11,7 +11,7 @@ export const guide: Guide = {
     "How to play online slots in order: read the paytable, set a total stake, spin, and treat RTP as a cost. P2P Slott is the 1v1 reel duel.",
   h1: "How to play online slots: stake, spin and read the paytable",
   answer:
-    "How to play online slots is a short loop: open the info panel, set a stake you can lose, press spin, and read what paid. The generator picks a grid; the paytable decides the return. You cannot steer the next stop. RTP and volatility describe the cost and the ride, not a method for winning. This is a tutorial, not a system. PVPspinArena's slot game is P2P Slott, a 1v1 duel.",
+    "Playing online slots is a short loop: open the info panel, set a stake you can lose, press spin, and read what paid. The generator picks a grid; the paytable decides the return. You cannot steer the next stop. RTP and volatility describe the cost and the ride, not a method for winning. This is a tutorial, not a system. PVPspinArena's slot game is P2P Slott, a 1v1 duel.",
   facts: [
     "A spin is one house-banked bet at the total stake you selected, not at the coin size alone.",
     "The paytable and info panel are the only public rules; artwork is not a probability table.",
@@ -143,7 +143,7 @@ If you play on a phone, the same rules apply with worse ergonomics: one-thumb tu
       title: "The slot game here is P2P Slott",
       body: `[P2P Slott](/slott) is the five-reel game, a 1v1 duel on a 5 by 4 grid. The winner receives 90% of the players' pot. The live set is Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker.
 
-- [Jackpot](/) — join a pot, chance = share.
+- [Jackpot](/jackpot) — join a pot, chance = share.
 - [Coinflip](/coinflip) — pick a side, 50/50 plus a published fee.
 - [Roulette](/roulette) — pick a colour, count 33 pockets.
 - [Fairness](/fairness) — verify the committed hash.

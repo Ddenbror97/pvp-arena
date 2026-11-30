@@ -129,9 +129,7 @@ Stake $15 on Green. Implied story: 7.14% chance to receive $210, so “fair” E
 - **“True odds”** should mean 1/p as a decimal, or (1−p):p as a fraction. Fair Purple would be decimal 15/7 ≈ 2.143, not 2.00.
 - **“The implied chance is the chance I will win.”** No. It is the chance the cashier is pricing. The wheel can disagree.
 
-[Casino terminology](/guides/casino-terminology) keeps stake, payout and edge in one place if the words start to slide.
-
-A tote board is the same conversion at the track. [Horse racing odds explained](/guides/horse-racing-odds-explained) reads it. The price a book builds into both sides is the [vig](/guides/vig-betting). An election contract priced in cents is [election betting odds](/guides/election-betting-odds).`,
+[Casino terminology](/guides/casino-terminology) keeps stake, payout and edge in one place if the words start to slide.`,
     },
     {
       id: "pvp",

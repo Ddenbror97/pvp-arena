@@ -39,7 +39,7 @@ Three inputs drive the answer.
 
 A fourth input, the **goal**, turns the question into a race: will you hit the target before you hit zero? Without a goal, the question becomes whether you ever go broke over an unlimited number of bets.
 
-This page covers the mathematics. To size a real session budget with your own numbers, use the [bankroll calculator](/guides/bankroll-calculator). For blackjack-specific ruin figures from simulations, the [blackjack simulator](/guides/blackjack-simulator) guide keeps those.
+This page covers the mathematics. To size a real session budget with your own numbers, use the [bankroll calculator](/guides/bankroll-calculator).
 
 MIT derives gambler’s ruin with fixed steps and absorbing bankroll boundaries. Changing the stake size or stopping rule changes the calculation.`,
     },
@@ -145,9 +145,7 @@ This is not a recommendation. It is a statement about a narrow problem: one fixe
 
 ### Progressions and ruin
 
-Doubling systems such as the [Martingale strategy](/guides/martingale-strategy) look like they lower risk because most sessions end with a small win. What they actually do is concentrate risk into rare, large losses that reach ruin quickly. A constant stake, covered in [flat betting](/guides/flat-betting), makes the risk easier to see and to budget.
-
-The story of [Archie Karas](/guides/archie-karas), who reportedly ran a small stake into a fortune and then lost it, is often retold as a risk-of-ruin lesson: at a negative edge, a bankroll that keeps playing keeps being exposed.`,
+Doubling systems such as the [Martingale strategy](/guides/martingale-strategy) look like they lower risk because most sessions end with a small win. What they actually do is concentrate risk into rare, large losses that reach ruin quickly. A constant stake, covered in [flat betting](/guides/flat-betting), makes the risk easier to see and to budget.`,
     },
     {
       id: "pvpspinarena",
@@ -156,7 +154,7 @@ The story of [Archie Karas](/guides/archie-karas), who reportedly ran a small st
 
 - **[Roulette](/roulette):** Purple and Silver are the 16/33 bet used in the tables above. Green pays 14x on 1 slot in 15, with different edges: about 7.88% on Purple or Silver and about 59.70% on Green after the 5% win fee but far higher variance, so a bankroll of Green bets reaches ruin with bigger swings along the way.
 - **[Coinflip](/coinflip):** two players on a 50/50. With no fee it is the fair-coin column, where risk of ruin is 1 − i/N. Any fee shown before entry pulls the numbers towards the negative-edge column.
-- **[Jackpot](/):** your win chance equals your share of the pot. Small shares are long shots, which behave like high-variance bets: long losing runs are normal.
+- **[Jackpot](/jackpot):** your win chance equals your share of the pot. Small shares are long shots, which behave like high-variance bets: long losing runs are normal.
 
 Every result comes from committed seeds and can be checked on [fairness](/fairness). Fair draws are what make the formulas on this page reliable.
 
@@ -213,5 +211,5 @@ In the same cluster, see also [labouchere system](/guides/labouchere-system).`,
     "martingale-strategy",
     "variance-in-gambling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

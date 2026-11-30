@@ -90,7 +90,7 @@ If you want the counts behind outs and blockers rather than the vocabulary, the 
 
 The **dead man's hand** is aces and eights, traditionally black. The commonly told story is that Wild Bill Hickok held it when he was shot dead while playing cards in Deadwood, in what is now South Dakota, in August 1876. The identity of his fifth card is not reliably recorded, and some historians question the details of the hand itself; the association with his death is what matters to the slang.
 
-**The Doyle Brunson** refers to Brunson winning the World Series of Poker Main Event in both 1976 and 1977 with 10-2 as his final hand. His profile, including the rest of his career, is on the [Doyle Brunson page](/guides/doyle-brunson).
+**The Doyle Brunson** refers to Brunson winning the World Series of Poker Main Event in both 1976 and 1977 with 10-2 as his final hand.
 
 Other nicknames you may hear, such as "Anna Kournikova" for A-K (a joke that it looks good but rarely wins) or "sailboats" for 4-4, vary by table and generation. Treat them as colour rather than standard terms.`,
     },
@@ -116,7 +116,7 @@ Other nicknames you may hear, such as "Anna Kournikova" for A-K (a joke that it 
 
 Tilt is also a responsible-gambling concept. Chasing losses after a bad beat is the same pattern whether the game is poker or anything else; if it describes you, the [responsible gambling](/responsible-gambling) page has limits and help links. Gambling for money is for adults (18+ or your local legal age) only.
 
-Labels are shorthand, not insults to be used at the table. Calling someone a fish out loud is a reliable way to make them leave or play better, and most card rooms treat abuse as an etiquette violation. For wider table manners, see [casino etiquette](/guides/casino-etiquette).`,
+Labels are shorthand, not insults to be used at the table. Calling someone a fish out loud is a reliable way to make them leave or play better, and most card rooms treat abuse as an etiquette violation.`,
     },
     {
       id: "results",
@@ -146,15 +146,7 @@ Labels are shorthand, not insults to be used at the table. Calling someone a fis
 
 ### Tournament terms
 
-- **Buy-in:** the entry fee, often split into prize-pool money and a rake or fee.
-- **Freezeout:** no rebuys; once you bust, you are out.
-- **Rebuy / re-entry:** pay again to get a new stack, within the rules.
-- **Satellite:** a cheaper event whose prizes are seats into a bigger event. Chris Moneymaker's route into the 2003 WSOP Main Event is the famous example; see [Chris Moneymaker](/guides/chris-moneymaker).
-- **Bubble:** the stage just before players start winning money; the player who busts last with nothing is the bubble boy or girl.
-- **ITM:** in the money.
-- **Final table:** the last table, usually nine or fewer players.
-- **Short stack / big stack / chip leader:** self-explanatory, and central to tournament ICM maths.
-- **Ante:** a small forced bet from every player, or in many modern events a single big-blind ante paid by one player.
+- **Buy-in:** the entry fee, often split into prize-pool money and a rake or fee. - **Freezeout:** no rebuys; once you bust, you are out. - **Rebuy / re-entry:** pay again to get a new stack, within the rules. - **Satellite:** a cheaper event whose prizes are seats into a bigger event. - **Bubble:** the stage just before players start winning money; the player who busts last with nothing is the bubble boy or girl. - **ITM:** in the money. - **Final table:** the last table, usually nine or fewer players. - **Short stack / big stack / chip leader:** self-explanatory, and central to tournament ICM maths. - **Ante:** a small forced bet from every player, or in many modern events a single big-blind ante paid by one player.
 
 ### Card room terms
 
@@ -171,7 +163,7 @@ More poker topics, from rules to strategy, are collected in the [poker topic hub
     {
       id: "pvp",
       title: "Slang in a hashed PvP game",
-      body: `PVPspinArena runs [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), house-banked [Roulette](/roulette), and [P2P Slott](/slott) settled in US dollars, for adults 18+ only. A lot of poker slang translates cleanly.
+      body: `PVPspinArena runs [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), house-banked [Roulette](/roulette), and [P2P Slott](/slott) settled in US dollars, for adults 18+ only. A lot of poker slang translates cleanly.
 
 - A **coin flip** in poker means a roughly even all-in. On Coinflip it means exactly 50/50 between two players, with the winner taking the pot minus any fee shown before entry.
 - **Equity** in Jackpot is literal: your win chance equals your share of the pot.

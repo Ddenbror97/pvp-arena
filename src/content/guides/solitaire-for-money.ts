@@ -22,7 +22,7 @@ export const guide: Guide = {
     {
       id: "category",
       title: "The category, and why a brand review is another page",
-      body: `Searchers type solitaire for money and land on a pile of apps that all show cards, a timer, and a cash button. The pile includes single-title games and wallets that hide solitaire in a list next to bingo. Treating the pile as one product is how people carry a fee, a bonus rule, or a rumor about bots from the wrong icon onto the one they installed.
+      body: `Look for solitaire for money and you land on a pile of apps that all show cards, a timer, and a cash button. The pile includes single-title games and wallets that hide solitaire in a list next to bingo. Treating the pile as one product is how people carry a fee, a bonus rule, or a rumor about bots from the wrong icon onto the one they installed.
 
 This guide stays on the category. You get a way to read an entry, a way to think about matchmaking, a checklist, and two dollar illustrations. “Best” in the title means a structure that survives a logo change: visible prize, visible opponent type, a sample you recorded, a stake you can lose. One brand’s cashier belongs on that brand’s review. If you wanted a single title dissected, including the brand named Solitaire Cash, you are in the wrong article on purpose.
 
@@ -35,7 +35,7 @@ Skillz describes matched score-based cash competitions and separate virtual-curr
     {
       id: "rules-pointer",
       title: "One pointer to the rules, then the stake",
-      body: `Klondike’s columns, stock, foundations, and redeals are covered in [solitaire rules](/guides/solitaire-rules). Read that when you are still losing to the tableau. Come back when you can finish deals and you want to know what a dollar does to the hobby.
+      body: `Read that when you are still losing to the tableau. Come back when you can finish deals and you want to know what a dollar does to the hobby.
 
 The stake does not change the tableau. It changes the reason a missed ace hurts. In a free game the missed ace is a story. In a cash game it is a line on a balance, and the balance already includes a fee whether you notice it or not. People who know the rules cold still misread the prize list, because the prize list is not a card-play skill. It is a receipt.
 
@@ -168,5 +168,5 @@ Keep the cards if you like the cards. Pay the gap with money that can go to zero
     },
   ],
   related: ["spades-for-money", "gin-rummy-for-money", "trivia-for-money"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

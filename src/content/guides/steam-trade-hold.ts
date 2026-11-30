@@ -39,7 +39,7 @@ Holds exist so that if someone else added an authenticator or emptied an account
 
 You can usually still *see* the item. Seeing it is not using it. In-game equip rules vary by title; trading and listing are what the hold is about.
 
-This is not a PVPspinArena delay. The site does not touch Steam trades. It is crypto PvP with USDC or ETH on Base. Adults 18+ only.`,
+This is not a PVPspinArena delay. The site does not touch Steam trades. It is crypto PvP with Bitcoin, or USDC or ETH on Base. Adults 18+ only.`,
     },
     {
       id: "seven-days",
@@ -129,7 +129,7 @@ Password resets, new payment methods and a newly enabled Guard on an account tha
 
 If the plan was “use inventory as chips,” read [skin gambling vs crypto](/guides/skin-gambling-vs-crypto). A dollar on Base does not get a seven-day Steam hold. It can still be money you should not lose.
 
-PVPspinArena does not take skins and is not a case site. Jackpot and Coinflip on the [home pot](/) use a USD balance. That is the honest contrast, not a claim that crypto is “safe.”`,
+PVPspinArena does not take skins and is not a case site. [Jackpot](/jackpot) and [Coinflip](/coinflip) use a USD balance. That is the honest contrast, not a claim that crypto is “safe.”`,
     },
     {
       id: "vs-crypto",
@@ -186,7 +186,7 @@ If you play elsewhere with a token, there is still a delay: chain confirmation. 
     },
     {
       q: "Does PVPspinArena cause Steam trade holds?",
-      a: "No. This site does not use Steam trade bots. Holds are Steam account rules. Games here use USDC or ETH on Base.",
+      a: "No. This site does not use Steam trade bots. Holds are Steam account rules. Games here use a US-dollar balance funded with Bitcoin, or USDC or ETH on Base.",
     },
   ],
   sources: [
@@ -210,5 +210,5 @@ If you play elsewhere with a token, there is still a delay: chain confirmation. 
     "cs2-operation",
     "steam-market-fees",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

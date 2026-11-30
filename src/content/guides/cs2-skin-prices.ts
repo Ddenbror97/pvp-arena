@@ -47,7 +47,7 @@ Wear bands matter almost as much as the name. Factory New and Minimal Wear copie
 - A streamer using it for one match, unless that clip actually changes demand.
 - A gambling site's internal credit value. That is their spreadsheet.
 
-Patches, operations and trade-up recipes can reprice a whole collection in a week. If you hold an item as "value", you are holding fashion inventory. Our [CS2 betting guide](/guides/cs2-betting) is about match odds. This page is about why the sticker on your rifle is not a savings account.
+Patches, operations and trade-up recipes can reprice a whole collection in a week. If you hold an item as "value", you are holding fashion inventory. Our CS2 betting guide is about match odds. This page is about why the sticker on your rifle is not a savings account.
 
 ### A supply shock you can picture
 
@@ -129,7 +129,7 @@ Repeat the exercise on a low-volume souvenir. Steam last sold at $220 three week
 
 Using skins as chips stacks three bets: the game result, the site's valuation, and the market after you win. You can "win" a pot and still be down versus the cash you could have kept. That is not a secret edge. It is extra variance you did not need.
 
-A [gambling budget](/guides/gambling-budget) is easier when the unit does not need a float check. PVPspinArena shows balances in US dollars after a USDC or ETH deposit on Base. Ten dollars is ten dollars until you bet it. That will not make you a better trader. It will stop you confusing a Doppler phase with a bankroll.
+A [gambling budget](/guides/gambling-budget) is easier when the unit does not need a float check. PVPspinArena shows balances in US dollars after a deposit in Bitcoin, or in USDC or ETH on Base. Ten dollars is ten dollars until you bet it. That will not make you a better trader. It will stop you confusing a Doppler phase with a bankroll.
 
 A skin price is not a case price and not a key. The [CS2 case price caution](/guides/cs2-case-prices) refuses a live list. The [case simulator versus a paid open](/guides/cs2-case-simulator) spends no inventory. A [TF2 key used as currency](/guides/tf2-keys) is a different game's item.`,
     },
@@ -157,7 +157,7 @@ A gambling overlay that "instantly values your inventory" is applying a spreadsh
 
 If you gamble, use a unit you can count. If you collect, use markets you can exit. Doing both through the same trade bot is how people lose a knife and then decide the "price" was whatever the overlay said at midnight.
 
-PVPspinArena will not help you liquidate an inventory into a pot. [Jackpot](/) and [Coinflip](/coinflip) take cash stakes. Bring dollars, not a stickered rifle. If the inventory is the fun, keep it in Steam and stay out of the casino column entirely.
+PVPspinArena will not help you liquidate an inventory into a pot. [Jackpot](/jackpot) and [Coinflip](/coinflip) take cash stakes. Bring dollars, not a stickered rifle. If the inventory is the fun, keep it in Steam and stay out of the casino column entirely.
 
 Re-check bid, ask and last fills whenever an overlay shows one “value.” If you would not sell at that number today, do not bet as if you already did.`,
     },
@@ -181,7 +181,7 @@ Re-check bid, ask and last fills whenever an overlay shows one “value.” If y
     },
     {
       q: "Can I deposit CS2 skins on PVPspinArena?",
-      a: "No. The site uses USDC or ETH on Base and shows balances in USD. Skins stay in Steam.",
+      a: "No. The site uses Bitcoin, or USDC or ETH on Base and shows balances in USD. Skins stay in Steam.",
     },
     {
       q: "Is a rare skin a good bankroll?",
@@ -206,5 +206,5 @@ Re-check bid, ask and last fills whenever an overlay shows one “value.” If y
     "cs2-case-prices",
     "cs2-case-simulator",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
 };

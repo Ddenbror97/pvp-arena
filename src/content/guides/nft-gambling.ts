@@ -103,7 +103,7 @@ Admin keys can pause withdraw, swap the oracle, or mint a "house card" into the 
 
 [Web3 casino](/guides/web3-casino) pages often blur "on-chain" with "you cannot be cheated." On-chain means the transfer happened. Cheating is about who writes the outcome and who can freeze the pot.
 
-If you want the simpler object, use a dollar chip. On PVPspinArena the pot is USD, the draw is hashed, and the withdraw is USDC or ETH on Base. You give up the story that your ape is "working." You keep a number you can put in [gambling budget](/guides/gambling-budget) without an OpenSea tab.`,
+If you want the simpler object, use a dollar chip. On PVPspinArena the pot is USD, the draw is hashed, and the withdraw is Bitcoin, or USDC or ETH on Base. You give up the story that your ape is "working." You keep a number you can put in [gambling budget](/guides/gambling-budget) without an OpenSea tab.`,
     },
     {
       id: "dollar-chip",

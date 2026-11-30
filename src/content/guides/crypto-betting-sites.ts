@@ -47,7 +47,7 @@ export const guide: Guide = {
     {
       id: "withdrawals",
       title: "5. Withdrawals: published, logged, finished",
-      body: "Read [crypto casino withdrawals](/guides/crypto-casino-withdrawals) and apply it to books too.\n\n- Daily or weekly caps in writing.\n- Review thresholds.\n- What “paid” means: broadcast, confirmed, or a chat promise.\n- Whether a winning ticket can be netted against a “bonus investigation” with no timeline.\n\nPVPspinArena marks a withdrawal finished only after a safe block and two providers agree, with a $250 daily limit and review over $25. Use those as examples of specificity, not as a claim that every book should copy the numbers.\n\nA book that pays winners slowly and losers never is not a sportsbook. It is a collection desk.\n\nRun a withdrawal test before you build a week’s action there. Deposit a small amount, place one small bet or none, withdraw the rest. Time it. Read the status labels. If support asks you to take a new bonus to “priority process” the payout, decline and move on. That pattern is in the red-flag section for a reason.\n\nLimits that appear only after you win are a terms problem. If the public page says $2,000 a day and the cashier says $200 after a ticket hits, you did not have a published rule. You had bait.",
+      body: "Read [crypto casino withdrawals](/guides/crypto-casino-withdrawals) and apply it to books too.\n\n- Daily or weekly caps in writing.\n- Review thresholds.\n- What “paid” means: broadcast, confirmed, or a chat promise.\n- Whether a winning ticket can be netted against a “bonus investigation” with no timeline.\n\nPVPspinArena marks a Base withdrawal finished only after a safe block and two providers agree, and reviews payouts once a day's withdrawals pass $250. Use those as examples of specificity, not as a claim that every book should copy the numbers.\n\nA book that pays winners slowly and losers never is not a sportsbook. It is a collection desk.\n\nRun a withdrawal test before you build a week’s action there. Deposit a small amount, place one small bet or none, withdraw the rest. Time it. Read the status labels. If support asks you to take a new bonus to “priority process” the payout, decline and move on. That pattern is in the red-flag section for a reason.\n\nLimits that appear only after you win are a terms problem. If the public page says $2,000 a day and the cashier says $200 after a ticket hits, you did not have a published rule. You had bait.",
     },
     {
       id: "terms-rg",
@@ -62,7 +62,7 @@ export const guide: Guide = {
     {
       id: "next",
       title: "Run the list, then run a tiny test — or stop",
-      body: "Crypto betting sites should be judged like any other cashier: price, settlement, withdrawals, terms, limits. Reuse the [best crypto gambling sites](/guides/best-crypto-gambling-sites) habit every time a logo changes.\n\nIf you test, deposit small, settle one bet or one round, withdraw small. If you cannot stop after the test, skip the second site. Use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). More foundations: [Foundations guides](/guides/topics/foundations). Sports rail context: [sports betting with crypto](/guides/sports-betting-with-crypto).\n\nIf a ranking table is still open in another tab, close it. You already have the questions. A logo order will not answer juice, voids, or a daily cap. Your notes will. If the notes are empty, you are not ready to send coins.\n\nThe same books show up as installs. A [crypto betting app](/guides/crypto-betting-app) is that cashier on a phone, with the same edge and a push notification added.",
+      body: "Crypto betting sites should be judged like any other cashier: price, settlement, withdrawals, terms, limits. Reuse the [best crypto gambling sites](/guides/best-crypto-gambling-sites) habit every time a logo changes.\n\nIf you test, deposit small, settle one bet or one round, withdraw small. If you cannot stop after the test, skip the second site. Use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). More foundations: [Foundations guides](/guides/topics/foundations).\n\nIf a ranking table is still open in another tab, close it. You already have the questions. A logo order will not answer juice, voids, or a daily cap. Your notes will. If the notes are empty, you are not ready to send coins.\n\nThe same books show up as installs. A [crypto betting app](/guides/crypto-betting-app) is that cashier on a phone, with the same edge and a push notification added.",
     },
   ],
   faqs: [
@@ -99,10 +99,9 @@ export const guide: Guide = {
   related: [
     "best-crypto-gambling-sites",
     "what-is-a-crypto-casino",
-    "sports-betting-with-crypto",
     "are-online-casinos-rigged",
     "no-kyc-casino",
     "online-gambling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

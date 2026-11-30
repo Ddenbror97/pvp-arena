@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "us-open-pool",
-  cluster: "Casino knowledge",
+  cluster: "Skill wagers",
   keyword: "us open pool",
   secondary: ["us open 9 ball", "us open billiards"],
   title: "US Open Pool: Nineball Event and Official Information",

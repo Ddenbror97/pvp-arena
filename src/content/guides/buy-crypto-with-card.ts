@@ -21,7 +21,7 @@ export const guide: Guide = {
     "Many banks treat crypto card purchases as cash-like and decline or add extra fees.",
     "In-wallet buys can land on the wrong network if you do not lock the destination chain.",
     "A cheaper route is often an exchange purchase plus a Base USDC withdrawal.",
-    "PVPspinArena does not take card payments; it credits USDC or ETH sent on Base.",
+    "PVPspinArena does not take card payments; it credits on-chain Bitcoin, or USDC or ETH sent on Base.",
   ],
   sections: [
     {
@@ -116,13 +116,13 @@ When the ramp supports Base, double-check the destination address is your wallet
 | --- | --- | --- |
 | Card issuer | Daily purchase cap, fraud holds | Buy fails even if the ramp is honest |
 | Ramp or exchange | First-week KYC limits | You cannot buy $5,000 on day one |
-| Casino | Daily withdrawal and reviews | PVPspinArena: $250 per day out; over $25 reviewed |
+| Casino | Withdrawal reviews | PVPspinArena: no daily cap; a review once a day's withdrawals pass $250 |
 
-A large card buy does not create a large instant cash-out. Plan the exit before you load in. On this site, payouts are USDC on Base after signing and confirmation checks.
+A large card buy does not create a large instant cash-out. Plan the exit before you load in. On this site, payouts are Bitcoin, or USDC or ETH on Base, after signing and confirmation checks.
 
 If a ramp offers a huge first-purchase bonus, read the token you actually receive. Promotional coins are not USDC.
 
-Casino-side limits still apply after a clean buy. A $400 card purchase does not raise the $250 daily withdrawal cap. You can be fully funded and still wait a day to cash out. That is another reason not to stack card reloads because a session is going poorly.
+Casino-side checks still apply after a clean buy. A $400 card purchase does not change the withdrawal rules: past $250 in a day, a payout waits for a review, so a large cash-out can take longer than a small one. That is another reason not to stack card reloads because a session is going poorly.
 
 This stack is part of [crypto payments](/guides/topics/crypto-payments): the card is only how fiat entered the system.`,
     },
@@ -148,7 +148,7 @@ When you are done, remove the card from wallets you do not use daily. A stolen p
 
 If the exchange offers a first-time card fee discount, still compare the USDC that arrives after withdrawal. A 1% card promo does not help if the widget dumps you on Ethereum and you pay more to reach Base. The cheapest first click is not always the cheapest credited dollar.
 
-For PvP [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), or [six-max poker](/poker), size the buy to the budget you already wrote, plus a little gas and a test deposit. Buying “extra in case I run hot” is how a card becomes a second ATM. If you already hit this week’s budget, do not open a second ramp to get around a decline. That decline was useful information.`,
+For PvP [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), or [six-max poker](/poker), size the buy to the budget you already wrote, plus a little gas and a test deposit. Buying “extra in case I run hot” is how a card becomes a second ATM. If you already hit this week’s budget, do not open a second ramp to get around a decline. That decline was useful information.`,
     },
     {
       id: "summary",
@@ -163,7 +163,7 @@ A different on-ramp with its own limits is [buy crypto with PayPal](/guides/buy-
   faqs: [
     {
       q: "Can I buy crypto with a card directly on PVPspinArena?",
-      a: "No. The site credits USDC or ETH on Base from a verified wallet. Buy elsewhere, withdraw on Base, then deposit.",
+      a: "No. The site credits USDC or ETH on Base from a verified wallet, or Bitcoin paid to an invoice. Buy elsewhere, withdraw on Base, then deposit.",
     },
     {
       q: "Why is an in-wallet card buy more expensive?",
@@ -206,6 +206,6 @@ A different on-ramp with its own limits is [buy crypto with PayPal](/guides/buy-
     "buy-crypto-with-paypal",
     "crypto-debit-card",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   howTo: true,
 };

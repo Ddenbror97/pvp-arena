@@ -33,9 +33,9 @@ export const guide: Guide = {
 
 Out of range values are clamped to 0–1 in the widget. If you pasted 15 because you copied a paint seed, you will get a nonsense Battle-Scarred read. Float is not the pattern index.
 
-This is the same job people still call a **csgo float checker**. CS2 kept the 0–1 scale and the five names. Searches for cs2 float value belong on this page, not on a second tool.
+This is the same job people still call a **csgo float checker**. CS2 kept the 0–1 scale and the five names.
 
-Adults 18+ only. PVPspinArena does not inspect Steam items. It is crypto PvP with USDC or ETH on Base.`,
+Adults 18+ only. PVPspinArena does not inspect Steam items. It is crypto PvP with Bitcoin, or USDC or ETH on Base.`,
     },
     {
       id: "wear-bands",
@@ -141,11 +141,11 @@ To value an AK, compare the exact finish, float and pattern with dated sales; fl
 
 If you are valuing a whole backpack, use the [CS2 inventory value](/guides/cs2-inventory-value) adder after you know each wear. If you are comparing skins-as-chips to a dollar token, that is [skin gambling vs crypto](/guides/skin-gambling-vs-crypto).
 
-PVPspinArena will not ingest a float. Balances are USDC or ETH on Base. You can move them from a [wallet](/how-it-works#wallet) you control. The heritage cluster for leftover CS economy pages is [CS:GO heritage](/guides/topics/csgo-heritage). Use one checker for CS2 and leftover CS:GO floats. There is not a second page.
+PVPspinArena will not ingest a float. Balances are in US dollars, funded with Bitcoin, or USDC or ETH on Base. You can move them from a [wallet](/how-it-works#wallet) you control. The heritage cluster for leftover CS economy pages is [CS:GO heritage](/guides/topics/csgo-heritage). Use one checker for CS2 and leftover CS:GO floats. There is not a second page.
 
 If someone offers a “float unlock” browser extension that wants your Steam login, close it. You only need a number and this box.
 
-18+ only. A cleaner float is not an edge on [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), or [Roulette](/roulette).`,
+18+ only. A cleaner float is not an edge on [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), or [Roulette](/roulette).`,
     },
     {
       id: "finish-range",
@@ -206,7 +206,7 @@ If two sites disagree on the fourth decimal, believe the inspect payload over a 
     },
     {
       q: "Does PVPspinArena use float in its games?",
-      a: "No. Games here use USDC or ETH on Base. Float is a Counter-Strike item property only.",
+      a: "No. Games here use a US-dollar balance funded with Bitcoin, or USDC or ETH on Base. Float is a Counter-Strike item property only.",
     },
   ],
   sources: [
@@ -230,7 +230,7 @@ If two sites disagree on the fourth decimal, believe the inspect payload over a 
     "most-expensive-cs2-skins",
     "cs2-knife-prices",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   howTo: true,
   widget: "cs2-float",
 };

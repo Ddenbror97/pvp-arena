@@ -96,7 +96,6 @@ export const guide: Guide = {
     "proof-of-reserves",
     "fake-casino-sites",
     "no-kyc-casino",
-    "how-to-start-an-online-casino",
     "anjouan-gaming-license",
     "kahnawake-gaming-license",
   ],

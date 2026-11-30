@@ -144,7 +144,7 @@ Many crypto boards let you drop balls in a burst. That is convenience, not an ed
     {
       id: "not-here",
       title: "Why PVPspinArena does not run plinko",
-      body: `PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. There is no plinko, and there are no house-banked slots, dice, mines or limbo boards either.
+      body: `PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. There is no plinko, and there are no house-banked slots, dice, mines or limbo boards either.
 
 ### What we run instead
 
@@ -177,9 +177,7 @@ None of these stories produce a positive expected value. They only change how fa
 
 You can verify a path when the site commits seeds. You cannot verify your way into an edge. PVPspinArena does not offer plinko. Use [how it works](/how-it-works) for the live Six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott rules, and treat any board that hides its bucket probabilities as a toy you have not priced.
 
-The board price and a betting system on top of it are different pages. [Plinko strategy](/guides/plinko-strategy) is the second one, and it does not remove the edge on the first.
-
-The physical board the online game copies is explained in [plinko board](/guides/plinko-board).`,
+The board price and a betting system on top of it are different pages. [Plinko strategy](/guides/plinko-strategy) is the second one, and it does not remove the edge on the first.`,
     },
   ],
   faqs: [
@@ -201,7 +199,7 @@ The physical board the online game copies is explained in [plinko board](/guides
     },
     {
       q: "Does PVPspinArena have plinko?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide explains plinko so you can price a board you see elsewhere, then compare it with published PvP odds.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide explains plinko so you can price a board you see elsewhere, then compare it with published PvP odds.",
     },
     {
       q: "How do I calculate plinko house edge?",
@@ -226,7 +224,6 @@ The physical board the online game copies is explained in [plinko board](/guides
     "slot-machine-odds",
     "crypto-dice-game",
     "plinko-strategy",
-    "plinko-board",
   ],
   updated: "2026-10-21",
 };

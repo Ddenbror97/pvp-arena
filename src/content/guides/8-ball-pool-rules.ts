@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "8-ball-pool-rules",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "8 ball pool rules",
   secondary: ["pool rules", "eight ball rules", "call shot 8-ball"],
   title: "8 Ball Pool Rules: WPA Call Shot vs This Table",
@@ -14,7 +14,7 @@ export const guide: Guide = {
   facts: [
     "WPA 8-ball spots the 8 only. Other object balls are not put back up.",
     "This site's fee is 5% of the pot. Stakes are $1 to $50. The shot clock is 30 seconds, and three timeouts forfeit.",
-    "No named author. The PDF cited is the WPA rules of play effective 21 October 2026.",
+    "Summarised from the WPA rules of play effective 21 October 2026.",
   ],
   sections: [
     {
@@ -29,7 +29,7 @@ While the table is open, hitting the 8 first is a foul unless a group has alread
       title: "Rule pages that sit beside 8-ball",
       body: `This card is how 8-ball is called on this table, and how that differs from the WPA book. The fee, if you play for a stake, is on [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [scratch on the 8](/guides/pool-scratch-rules), [9-ball in order](/guides/9-ball-rules), and [how a rack is won](/guides/how-to-win-8-ball-pool). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [scratch on the 8](/guides/pool-scratch-rules), [9-ball in order](/guides/9-ball-rules), and [how a rack is won](/guides/how-to-win-8-ball-pool). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "break-eight",

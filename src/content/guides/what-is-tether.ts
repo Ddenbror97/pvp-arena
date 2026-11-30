@@ -16,7 +16,7 @@ export const guide: Guide = {
     "What is Tether: who issues USDT, what backs it, how the quarterly attestations work, which chains carry it, and the freeze and depeg risks holders take on.",
   h1: "What is Tether? USDT, its issuer, reserves and chains",
   answer:
-    "What is Tether? Tether (USDT) is the largest dollar stablecoin: a token meant to be worth one US dollar, issued by the Tether group of companies and backed by a reserve that is mostly short-dated US Treasury bills. USDT runs on many blockchains, including Tron and Ethereum. Tether publishes quarterly attestations, not full audits, and it can freeze tokens at specific addresses.",
+    "Tether (USDT) is the largest dollar stablecoin: a token meant to be worth one US dollar, issued by the Tether group of companies and backed by a reserve that is mostly short-dated US Treasury bills. USDT runs on many blockchains, including Tron and Ethereum. Tether publishes quarterly attestations, not full audits, and it can freeze tokens at specific addresses.",
   facts: [
     "USDT launched in 2014 and is issued by Tether, a company historically linked to the Bitfinex exchange through shared owners and management.",
     "Each USDT is designed to be redeemable for $1, but direct redemption with Tether is for verified customers and large amounts; most holders exit through exchanges.",
@@ -142,7 +142,7 @@ For more stablecoin and payment topics, the [crypto payments topic hub](/guides/
     {
       id: "pvp",
       title: "Tether and PVPspinArena",
-      body: `PVPspinArena runs Jackpot, Coinflip, house-banked Roulette, and P2P Slott, and play is settled in US dollars. If you hold USDT, the usual route is to swap it for USDC on an exchange or through a decentralised exchange, then send the USDC on Base. The [how to swap tokens](/guides/how-to-swap-tokens) guide walks through slippage and quotes. Casino-specific handling of USDT elsewhere is covered in [USDT casino](/guides/usdt-casino).
+      body: `PVPspinArena runs Jackpot, Coinflip, house-banked Roulette, and P2P Slott, and play is settled in US dollars. If you hold USDT, the usual route is to swap it for USDC on an exchange or through a decentralised exchange, then send the USDC on Base. The [how to swap tokens](/guides/how-to-swap-tokens) guide walks through slippage and quotes.
 
 The stablecoin question and the game question are separate. A stable dollar unit makes stakes easier to reason about: a Roulette colour bet on Purple or Silver returns 32/33 of what you stake on average, about 96.97% before the win fee, whatever the market is doing. It does not change the odds. Every settled round can be checked on [fairness](/fairness), because results come from seeds committed before bets close.
 
@@ -183,7 +183,6 @@ Gambling is for adults 18+ or the legal age where you live. Budget in dollars be
     },
   ],
   related: [
-    "usdt-casino",
     "usdc-vs-usdt-gambling",
     "what-is-a-stablecoin",
     "what-is-usdc",

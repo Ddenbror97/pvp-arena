@@ -179,7 +179,7 @@ Both are gambling. Both can cause harm. Both are subject to local laws that diff
       title: "Where PVPspinArena fits",
       body: `PVPspinArena was built as a crypto-era take on the classic CS:GO formats, without skins.
 
-- **[Jackpot](/)**: players add USD to a shared pot; your chance equals your share.
+- **[Jackpot](/jackpot)**: players add USD to a shared pot; your chance equals your share.
 - **[Coinflip](/coinflip)**: two players stake the same amount, and one flip decides who wins both stakes.
 - **[Roulette](/roulette)**: a 33-slot wheel with 16 Purple (2x), 16 Silver (2x) and 1 Green (14x).
 

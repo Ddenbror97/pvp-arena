@@ -85,7 +85,7 @@ A low-edge, high-variance game (rare huge jackpot, small published edge) can bus
 
 PvP [Coinflip](/coinflip) with a 5% pot fee has about a 5% edge and still has full-stake variance: one flip is ±100% of the stake. Edge and variance parted company there. You can be in a fair game and have a brutal hour.
 
-Daily fantasy swings for the same reason a short sample lies. [DFS strategy](/guides/dfs-strategy) is about that spread. A practice wheel that does not change the edge is the [roulette simulator](/guides/roulette-simulator).`,
+Daily fantasy swings for the same reason a short sample lies. DFS strategy is about that spread. A practice wheel that does not change the edge is the [roulette simulator](/guides/roulette-simulator).`,
     },
     {
       id: "worked",
@@ -98,7 +98,7 @@ A rough sd for the 50-bet total is on the order of $14. That is not a precise la
 
 ### Jackpot share
 
-A $5 ticket in a $100 [Jackpot](/) pot (5% fee) has p = 5% and the winner receives $95, EV ≈ −$0.25, and a huge variance: usually −$5, rarely +$90. Ten such tickets in a night are not “due” a hit. The distribution is still 10 independent long shots (or fewer if you re-enter the same style of pot). Short sessions of jackpot tickets lie even harder than Purple, because hits are scarce.
+A $5 ticket in a $100 [Jackpot](/jackpot) pot (5% fee) has p = 5% and the winner receives $95, EV ≈ −$0.25, and a huge variance: usually −$5, rarely +$90. Ten such tickets in a night are not “due” a hit. The distribution is still 10 independent long shots (or fewer if you re-enter the same style of pot). Short sessions of jackpot tickets lie even harder than Purple, because hits are scarce.
 
 Chance of zero hits in ten independent 5% tickets: 0.95^10 ≈ 60%. Most ten-ticket nights are a clean −$50. That is not a broken generator. That is a 5% shot refusing to appear on cue. People then write “variance” when they mean “I bought a rare event ten times”. Both descriptions are true; only the second one sizes the next ticket honestly.`,
     },

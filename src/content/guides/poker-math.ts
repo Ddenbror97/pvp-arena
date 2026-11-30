@@ -180,7 +180,7 @@ The same ideas sit under every game in the [poker topic hub](/guides/topics/poke
       title: "The same arithmetic on a hashed PvP round",
       body: `PVPspinArena settles in US dollars and is open to adults 18+ only. [Poker](/poker) is six-max No-Limit Hold'em. The fee is 5% of a pot only after a flop, so the arithmetic in this guide is the arithmetic on that table. A preflop hand pays no fee. Nothing here promises a win rate.
 
-- **Equity:** in [Jackpot](/), your win chance equals your share of the pot. Put in $30 of a $120 pot and your equity is 25%, just like a range calculation, except the number is exact rather than estimated.
+- **Equity:** in [Jackpot](/jackpot), your win chance equals your share of the pot. Put in $30 of a $120 pot and your equity is 25%, just like a range calculation, except the number is exact rather than estimated.
 - **EV:** [Coinflip](/coinflip) is a 50/50 between two players; the winner takes the pot minus a 5% fee, so the fee is the cost and the coin itself is even.
 - **Edge:** on [Roulette](/roulette), 16 Purple and 16 Silver slots pay 2x and 1 Green pays 14x on a 33-slot wheel. Purple and Silver return 32/33 and Green returns 14/33 before the 5% win fee. Purple is (16/33) × 2 = 0.970 per unit staked before the win fee.
 

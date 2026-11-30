@@ -47,7 +47,7 @@ export const guide: Guide = {
     {
       id: "games",
       title: "Games and product shape",
-      body: "Traditional lobbies centre on studio slots, live dealers and tables. Crypto lobbies often add originals — crash, plinko, dice — plus wallet login. Some are PvP pots. PVPspinArena focuses on [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), and [Jackpot](/).\n\nIf you want live blackjack with a human dealer, a traditional live-dealer lobby may fit better. If you want a hash you can recompute on a coinflip, a crypto original may fit better. Product fit beats ideology.\n\nBonus structures also differ. Classic welcome packages lean on [casino wagering requirements](/guides/casino-wagering-requirements). Crypto sites copy the same math under new names. Read the weighting table either way.",
+      body: "Traditional lobbies centre on studio slots, live dealers and tables. Crypto lobbies often add originals — crash, plinko, dice — plus wallet login. Some are PvP pots. PVPspinArena focuses on [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), and [Jackpot](/jackpot).\n\nIf you want live blackjack with a human dealer, a traditional live-dealer lobby may fit better. If you want a hash you can recompute on a coinflip, a crypto original may fit better. Product fit beats ideology.",
     },
     {
       id: "risk",

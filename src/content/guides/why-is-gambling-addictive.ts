@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Why is gambling addictive? Variable rewards, near-misses, chasing and 24/7 access - not pop-psych slogans. What the loop means for limits.",
   h1: "Why is gambling addictive? Variable reward, chase and speed",
   answer:
-    "Why is gambling addictive? Because many games pay on a variable schedule: you cannot predict which bet wins, so the next bet stays tempting. Losses invite chase. Near-misses feel like almost-wins. Online access removes closing time. None of that requires a cartoon version of dopamine. It is learning plus product design plus stories about being due.",
+    "Gambling is addictive because many games pay on a variable schedule: you cannot predict which bet wins, so the next bet stays tempting. Losses invite chase. Near-misses feel like almost-wins. Online access removes closing time. None of that requires a cartoon version of dopamine. It is learning plus product design plus stories about being due.",
   facts: [
     "Variable-ratio rewards — wins that arrive on an unpredictable schedule — are unusually persistent in lab learning research.",
     "A near-miss is a loss that resembles a win; it can increase the urge to continue even though the result was a loss.",

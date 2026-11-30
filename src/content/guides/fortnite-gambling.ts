@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 This explainer sits with other game-economy risk pages in [CS:GO heritage](/guides/topics/csgo-heritage) because readers arrive from skin-era habits. Adults 18+ only. It is parent- and player-safety oriented, not a how-to for underage wagering.
 
-Fortnite cosmetics are licensed items inside Epic’s ecosystem. They are not CS2 skins you list on a peer book. If your mental model is “cash out the skin,” you are in the wrong franchise. See [esports betting](/guides/esports-betting) for match-betting concepts that sometimes get pasted onto Fortnite brackets.`,
+Fortnite cosmetics are licensed items inside Epic’s ecosystem. They are not CS2 skins you list on a peer book. If your mental model is “cash out the skin,” you are in the wrong franchise.`,
     },
     {
       id: "custom",
@@ -66,7 +66,7 @@ Do not buy account logins to dodge a ban. That piles theft and recovery scams on
     {
       id: "no-trade-out",
       title: "Why skins cannot be traded out",
-      body: `Unlike CS2, Fortnite does not give you an open peer market to convert cosmetics into bankable cash as a supported feature. V-Buck purchases are designed to stay in-ecosystem. That kills the “inventory cashout” fantasy that drives a lot of CS searches.
+      body: `Unlike CS2, Fortnite does not give you an open peer market to convert cosmetics into bankable cash as a supported feature. V-Buck purchases are designed to stay in-ecosystem. That kills the “inventory cashout” fantasy CS players bring with them.
 
 Anyone promising to “buy your Fortnite skins for crypto” is almost certainly running an account-takeover or gift-card scam. There is no normal Steam-trade equivalent to check.`,
     },
@@ -87,7 +87,7 @@ This section is for guardians and adults. It is not instructions for minors to f
       title: "Safer competitive options",
       body: `Want competition without a pot? Use ranked modes, official competitive paths, and creator maps that do not require side stakes. Want adult wagering with transparent rails? Use age-gated products that state their edge and accept funds you already control—such as crypto casinos you vetted—rather than Fortnite side pots.
 
-PVPspinArena runs [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), and [Roulette](/roulette) with USDC or ETH on Base. It is not a Fortnite site. Keep products separate in your head so ban risk and bankroll risk stay intelligible.
+PVPspinArena runs [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), and [Roulette](/roulette) with Bitcoin, or USDC or ETH on Base. It is not a Fortnite site. Keep products separate in your head so ban risk and bankroll risk stay intelligible.
 
 Fortnite has no CS-style open cashout market for cosmetics. Side pots and off-platform brands are account and age-risk products.
 
@@ -126,12 +126,6 @@ For a cash challenge in which you play the match yourself, use the existing [wag
       url: "https://www.epicgames.com/fortnite/en-US/news/parental-controls",
     },
   ],
-  related: [
-    "esports-betting",
-    "skin-changer-ban-risk",
-    "gambling-age-us",
-    "fake-casino-sites",
-    "fps-for-money-hub",
-  ],
-  updated: "2026-11-26",
+  related: ["skin-changer-ban-risk", "gambling-age-us", "fake-casino-sites", "fps-for-money-hub"],
+  updated: "2026-11-29",
 };

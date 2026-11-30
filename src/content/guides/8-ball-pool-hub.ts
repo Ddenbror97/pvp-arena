@@ -16,7 +16,7 @@ export const guide: Guide = {
     "The fee is 5% of the pot. The winner is credited 95% when the match settles.",
     "Stakes are $1, $2, $5, $10, $25, and $50. An unmatched table refunds the stake after 24 hours, with no fee.",
     "New matches store the current physics id on the rack. An older match stays on the id it was played with.",
-    "Published by PVPspinArena. No named author is on file. Last rules check: 22 October 2026.",
+    "Published by PVPspinArena. Rules last checked on 22 October 2026.",
   ],
   sections: [
     {

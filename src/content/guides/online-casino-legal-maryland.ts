@@ -89,12 +89,6 @@ export const guide: Guide = {
       url: "https://www.mdgaming.com/welcome/faqs/",
     },
   ],
-  related: [
-    "is-online-casino-legal",
-    "online-casino-legal-ohio",
-    "online-casino-legal-florida",
-    "sports-betting-legal-states",
-    "sweepstakes-casino-legal-states",
-  ],
+  related: ["is-online-casino-legal", "online-casino-legal-ohio", "online-casino-legal-florida"],
   updated: "2026-11-26",
 };

@@ -15,7 +15,7 @@ export const guide: Guide = {
     "What is a stablecoin: how the peg works, USDC versus USDT, reserve risk, and why casinos use a dollar token instead of Bitcoin.",
   h1: "What is a stablecoin? Pegs, reserves and why casinos use one",
   answer:
-    "What is a stablecoin, in one sentence: a crypto token designed to stay close to a fixed value, usually one US dollar. Issuers of the large dollar coins hold cash and short-term government debt and let eligible holders redeem tokens for dollars. Casinos like a dollar token because a $20 balance stays about $20 while you are not playing, unlike Bitcoin or ETH.",
+    "A stablecoin is a crypto token designed to stay close to a fixed value, usually one US dollar. Issuers of the large dollar coins hold cash and short-term government debt and let eligible holders redeem tokens for dollars. Casinos like a dollar token because a $20 balance stays about $20 while you are not playing, unlike Bitcoin or ETH.",
   facts: [
     "A dollar stablecoin is designed to trade near $1; that target is called the peg.",
     "Fiat-backed coins such as USDC and USDT claim reserves of cash and short-term US Treasuries.",
@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "meaning",
       title: "Stablecoin meaning: a token that aims at a peg",
-      body: "A stablecoin targets a reference value; the name is not a safety guarantee. It is not. A stablecoin is a digital token whose issuer or mechanism tries to keep its market price close to a reference, most often one US dollar. That target is the peg. The token still lives on a public blockchain. You can send it, lose it, or send it on the wrong network, just as with any other crypto asset.\n\nThe useful idea is simple. Bitcoin and ETH are priced by the market every second. If you deposit 0.01 BTC and the dollar price of Bitcoin drops 8% before you play, your session is already smaller in dollars. A dollar stablecoin is built so that one token is meant to stay near one dollar. Your wins and losses then come from the game, not from a chart.\n\nA peg, reserves and issuer obligations are core [crypto payment checks](/guides/topics/crypto-payments) before any deposit. Gambling on PVPspinArena is for adults aged 18 or over. A stablecoin does not make a bet safer; it only keeps the unit of account steadier.\n\nPVPspinArena is not a lottery or a sportsbook. It runs [Jackpot](/), [Coinflip](/coinflip), house-banked [Roulette](/roulette), and P2P [Slott](/slott). Bitcoin, and USDC and ETH on Base, credit a US-dollar ledger.",
+      body: "A stablecoin targets a reference value; the name is not a safety guarantee. It is not. A stablecoin is a digital token whose issuer or mechanism tries to keep its market price close to a reference, most often one US dollar. That target is the peg. The token still lives on a public blockchain. You can send it, lose it, or send it on the wrong network, just as with any other crypto asset.\n\nThe useful idea is simple. Bitcoin and ETH are priced by the market every second. If you deposit 0.01 BTC and the dollar price of Bitcoin drops 8% before you play, your session is already smaller in dollars. A dollar stablecoin is built so that one token is meant to stay near one dollar. Your wins and losses then come from the game, not from a chart.\n\nA peg, reserves and issuer obligations are core [crypto payment checks](/guides/topics/crypto-payments) before any deposit. Gambling on PVPspinArena is for adults aged 18 or over. A stablecoin does not make a bet safer; it only keeps the unit of account steadier.\n\nPVPspinArena is not a lottery or a sportsbook. It runs [Jackpot](/jackpot), [Coinflip](/coinflip), house-banked [Roulette](/roulette), and P2P [Slott](/slott). Bitcoin, and USDC and ETH on Base, credit a US-dollar ledger.",
     },
     {
       id: "peg",
@@ -95,7 +95,6 @@ export const guide: Guide = {
   related: [
     "what-is-a-crypto-casino",
     "stablecoin-casino",
-    "usdt-casino",
     "usdc-vs-usdt-gambling",
     "stablecoin-payments-gambling",
     "what-is-tether",

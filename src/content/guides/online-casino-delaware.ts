@@ -86,7 +86,6 @@ export const guide: Guide = {
     "pa-online-casino",
     "online-casino-legal-florida",
     "what-is-a-crypto-casino",
-    "sweepstakes-casino-legal-states",
   ],
   updated: "2026-11-26",
 };

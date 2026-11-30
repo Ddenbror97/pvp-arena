@@ -29,7 +29,7 @@ export const guide: Guide = {
       title: "What a Phantom wallet actually is",
       body: `Phantom is a [crypto wallet for gambling](/guides/best-crypto-wallet-for-gambling) only in the sense that it can hold coins and send them. It is not a casino account, and connecting it does not give a site your funds. You keep the keys. The site sees a public address after you approve a connection, and it can ask Phantom to show you a signature or a transaction.
 
-That design is useful if you already live on Solana. Many people buy SOL or Solana USDC, keep it in Phantom and look for a [Solana casino](/guides/solana-casino). The product name then becomes a trap: “I have USDC in Phantom” does not tell you which chain that USDC lives on.
+That design is useful if you already live on Solana. The product name then becomes a trap: “I have USDC in Phantom” does not tell you which chain that USDC lives on.
 
 ### What connecting does
 
@@ -129,7 +129,7 @@ A lost phrase is not something the casino can restore. The site only sees public
 
 If step 2 uses a bridge, treat the bridge as a separate product with its own risk. Do not skip the test amount. A 40 USDC mistake on the wrong chain is much more expensive than a 1 USDC test.
 
-Once credited, balances on PVPspinArena are in US dollars. A later withdrawal goes back out as USDC on Base to the address you request, subject to the $250 daily limit and review on amounts over $25.`,
+Once credited, balances on PVPspinArena are in US dollars. A later withdrawal goes back out as USDC on Base to the address you request, reviewed before sending once a day's withdrawals pass $250.`,
     },
     {
       id: "pvp-and-limits",
@@ -200,5 +200,5 @@ For PVPspinArena, plan USDC or ETH on Base, verify by signing a message and send
     "self-custody-wallet",
     "does-metamask-support-solana",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

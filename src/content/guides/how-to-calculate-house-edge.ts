@@ -73,23 +73,23 @@ If ties lose on a 47% win ticket, include tie outcomes in the sum. Missing outco
     {
       id: "roulette",
       title: "Worked example: roulette colour on 33 slots",
-      body: `PVPspinArena uses a 33-slot wheel: 7 red, 7 black, 1 green zero (numbers illustrative — count the published table).
+      body: `PVPspinArena uses a 33-slot wheel: 16 Purple, 16 Silver and 1 Green. Purple and Silver pay 2x, stake included; Green pays 14x.
 
-Suppose green pays 0x, red and black pay 2x on a winning colour bet, stake included in the 2x.
+For a $1 Purple bet:
 
-- P(win colour) = 16/33
-- P(green) = 1/33
-- P(lose other colour) = 16/33
-
-For a $1 red bet:
-
-- Win red: r = 2 with p = 16/33
+- Purple: r = 2 with p = 16/33
+- Silver: r = 0 with p = 16/33
 - Green: r = 0 with p = 1/33
-- Black: r = 0 with p = 16/33
 
 E = (16/33)×2 = 32/33 ≈ 0.9697
 
 Edge = 1 − 32/33 ≈ **3.03%** before the win fee
+
+The site then takes 5% of each winning payout, so a win returns 1.90, not 2:
+
+E = (16/33)×1.90 ≈ 0.9212
+
+Edge ≈ **7.88%** after the fee. The fee belongs in the sum like any other outcome.
 
 Open [roulette](/roulette) and [fairness](/fairness) to reconcile counts with live rules. European 37-pocket single-zero even money gives E = 36/37 ≈ 0.973, edge ≈ 2.7% — same method, different p_i.
 
@@ -298,5 +298,5 @@ Once you have the percentage, the [law of large numbers](/guides/law-of-large-nu
     "law-of-large-numbers-gambling",
     "crash-vs-plinko",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

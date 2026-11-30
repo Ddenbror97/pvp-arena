@@ -1230,7 +1230,7 @@ See the [FPS money hub](/guides/fps-for-money-hub), [crypto FPS terminology](/gu
       "Build a cheap CS2 skin shortlist with a fixed total budget, useful weapon priorities and exact-item checks. No stale under-$1 promises or marketplace ranking.",
     h1: "Cheap CS2 skins: build the loadout inside the budget",
     answer:
-      "To choose cheap CS2 skins, fix the total you can spend, prioritize weapons you actually equip and compare ordinary exact items that fit the remaining budget. Use live all-in costs rather than a static cheapest-skin list. An under-$1 ceiling is a search condition, not a promise that every suggested finish or variant is available below it.",
+      "To choose cheap CS2 skins, fix the total you can spend, prioritize weapons you actually equip and compare ordinary exact items that fit the remaining budget. Use live all-in costs rather than a static cheapest-skin list. An under-$1 ceiling is a filter, not a promise that every suggested finish or variant is available below it.",
     facts: [
       "A budget belongs to the complete purchase, not just the first attractive item on the list.",
       "Default appearances remain a zero-purchase option and perform the same combat function.",

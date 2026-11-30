@@ -30,7 +30,7 @@ export const guide: Guide = {
 2. Advance one rung or cash out.
 3. Repeat until stop or fail.
 
-There is no skill path. The tower game strategy conversation is entirely cash-out depth, difficulty, stake size, and round count. Our [tower game casino](/guides/tower-game-casino) guide derives the product formula; this page covers decisions without myth.
+There is no skill path. The tower game strategy conversation is entirely cash-out depth, difficulty, stake size, and round count. Our tower game casino guide derives the product formula; this page covers decisions without myth.
 
 Survival ladders belong in [games and odds](/guides/topics/games-and-odds) alongside mines and crash — same invert check, different skin.
 
@@ -165,7 +165,7 @@ If a clip always cashes at rung 8, ask whether they reset after bust on sponsor 
 
 - [Coinflip](/coinflip) — 50/50 PvP, no house survival curve.
 - [Roulette](/roulette) — fixed colour pays on a counted wheel.
-- [Jackpot](/) — pot odds match visible shares.
+- [Jackpot](/jackpot) — pot odds match visible shares.
 - [Fairness](/fairness) — verify committed results.
 
 Use this tower game strategy page on brands that bundle a “climb” beside slots. Use [how it works](/how-it-works) here to see how PvP differs from house-banked ladders.
@@ -215,12 +215,6 @@ Write the invert result on the same sticky note as your rung cap. If the math sa
       url: "https://wizardofodds.com/gambling/house-edge/",
     },
   ],
-  related: [
-    "tower-game-casino",
-    "house-edge",
-    "crash-gambling",
-    "variance-in-gambling",
-    "loss-aversion-gambling",
-  ],
+  related: ["house-edge", "crash-gambling", "variance-in-gambling", "loss-aversion-gambling"],
   updated: "2026-10-21",
 };

@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in Virginia? Online sports betting and lottery, yes; online casinos, no. The 2026 iGaming bill, racing and licence checks.",
   h1: "Is online gambling legal in Virginia? Sports betting yes, online casinos no",
   answer:
-    "Is online gambling legal in Virginia? Authorized sports-betting platforms and Virginia Lottery products are separate from online casino games. The Lottery lists sports permit holders and licensed casino operators by category; a sports permit does not authorize remote slots, blackjack or poker. Confirm the actual activity rather than relying on forecasts about future online casino legislation.",
+    "In Virginia, authorized sports-betting platforms and Virginia Lottery products are separate from online casino games. The Lottery lists sports permit holders and licensed casino operators by category; a sports permit does not authorize remote slots, blackjack or poker. Confirm the actual activity rather than relying on forecasts about future online casino legislation.",
   facts: [
     "Online sports betting: legal since January 2021, age 21, regulated by the Virginia Lottery.",
     "Online lottery tickets: sold by the Virginia Lottery.",
@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "legal",
       title: "What is legal online in Virginia",
-      body: "| Product | Legal online in Virginia? | Regulator |\n| --- | --- | --- |\n| Sports betting | Yes, since January 2021 (21+) | Virginia Lottery |\n| Lottery tickets | Yes | Virginia Lottery |\n| Daily fantasy sports | Yes, regulated | State regulation of DFS operators |\n| Online casino (slots, table games) | **No** | Not authorized |\n| Online poker | **No** | Not authorized |\n| Horse racing wagers | Yes, through licensed advance-deposit wagering | Virginia Racing Commission |\n\nSports betting apps must check that you are physically in Virginia when you bet. [Where sports betting is legal](/guides/sports-betting-legal-states) compares Virginia with other states, and [is online casino legal](/guides/is-online-casino-legal) explains the difference between a sportsbook licence and an online casino licence.",
+      body: "| Product | Legal online in Virginia? | Regulator |\n| --- | --- | --- |\n| Sports betting | Yes, since January 2021 (21+) | Virginia Lottery |\n| Lottery tickets | Yes | Virginia Lottery |\n| Daily fantasy sports | Yes, regulated | State regulation of DFS operators |\n| Online casino (slots, table games) | **No** | Not authorized |\n| Online poker | **No** | Not authorized |\n| Horse racing wagers | Yes, through licensed advance-deposit wagering | Virginia Racing Commission |\n\nSports betting apps must check that you are physically in Virginia when you bet. Where sports betting is legal compares Virginia with other states, and [is online casino legal](/guides/is-online-casino-legal) explains the difference between a sportsbook licence and an online casino licence.",
     },
     {
       id: "igaming",
@@ -90,12 +90,6 @@ export const guide: Guide = {
       url: "https://www.valottery.com/aboutus/casinosandsportsbetting",
     },
   ],
-  related: [
-    "sports-betting-legal-states",
-    "is-online-casino-legal",
-    "sweepstakes-casino-legal-states",
-    "gambling-age-us",
-    "online-gambling-legal-north-carolina",
-  ],
+  related: ["is-online-casino-legal", "gambling-age-us", "online-gambling-legal-north-carolina"],
   updated: "2026-11-26",
 };

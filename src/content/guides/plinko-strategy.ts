@@ -129,7 +129,7 @@ Also watch for weighted pegs. If the panel’s P(k) disagrees with C(n, k)/2^n, 
       title: "Bankroll rules that beat folklore",
       body: `Keep the drop stake small versus the session bankroll — often 0.5% to 1% per ball if you insist on high risk. Cap total balls so expected cost stays inside entertainment spend. A [gambling budget](/guides/gambling-budget) is a number and a clock, not a mood.
 
-When you want a bet you can count without a binomial table, use the live PvP products on the [home page](/) or the published colour wheel. Plinko can be a paced novelty if you already priced E. It is a poor recovery tool after a loss somewhere else. If chasing starts, leave and open [responsible gambling](/responsible-gambling).
+When you want a bet you can count without a binomial table, use the live pots on [Jackpot](/jackpot) or the published colour wheel. Plinko can be a paced novelty if you already priced E. It is a poor recovery tool after a loss somewhere else. If chasing starts, leave and open [responsible gambling](/responsible-gambling).
 
 One last filter: if the only reason you opened plinko is a streamer screenshot of a 1,000x edge, compute 1/P for that bucket first. On 16-row fair pegs the outer bucket is about 0.0015%. Expected balls to that single edge is on the order of 65,000. Your session length is not that experiment. Plan for the centre mass, not for the sticker.
 
@@ -147,9 +147,7 @@ Players who bounce between plinko and crash mid-session are comparing feelings, 
 
 Screenshot the multiplier vector and row count, then run Σ P m before every session on that site. Studios A/B test RTP skins under the same art. Yesterday’s priced board is not today’s unless the numbers match. A one-time notebook entry beats trusting chat “meta” about which risk is hot this week.
 
-If your stop rule says “leave after one edge hit,” compute how many balls that expects on your row count. On 8-row high risk, outer buckets are about 1 in 128 per side — a mean of 128 balls to see one outer pair once, not a promise on ball 130. Writing the expected wait next to the stop rule prevents renaming impatience as strategy when you bump risk mid-session.
-
-Risk rows on a digital board map to peg rows on a [plinko board](/guides/plinko-board).`,
+If your stop rule says “leave after one edge hit,” compute how many balls that expects on your row count. On 8-row high risk, outer buckets are about 1 in 128 per side — a mean of 128 balls to see one outer pair once, not a promise on ball 130. Writing the expected wait next to the stop rule prevents renaming impatience as strategy when you bump risk mid-session.`,
     },
   ],
   faqs: [
@@ -188,6 +186,6 @@ Risk rows on a digital board map to peg rows on a [plinko board](/guides/plinko-
       url: "https://stake.com/provably-fair/game-events",
     },
   ],
-  related: ["plinko-gambling", "plinko-odds", "house-edge", "variance-in-gambling", "plinko-board"],
-  updated: "2026-11-26",
+  related: ["plinko-gambling", "plinko-odds", "house-edge", "variance-in-gambling"],
+  updated: "2026-11-29",
 };

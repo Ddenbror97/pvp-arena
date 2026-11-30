@@ -10,7 +10,7 @@ export const guide: Guide = {
     "How to play roulette step by step: table layout, inside and outside bets, payouts, odds and etiquette, plus a free table to practice online.",
   h1: "How to play roulette: the wheel, the bets and a single spin",
   answer:
-    "How to play roulette is a short loop. The dealer spins a ball against a numbered wheel, you place chips on the layout before betting closes, and you are paid if the pocket that wins is one your chips cover. Inside bets sit on the numbers. Outside bets sit on larger groups such as red, odd or a dozen. You must be 18+ or the local legal age.",
+    "Roulette is a short loop. The dealer spins a ball against a numbered wheel, you place chips on the layout before betting closes, and you are paid if the pocket that wins is one your chips cover. Inside bets sit on the numbers. Outside bets sit on larger groups such as red, odd or a dozen. You must be 18+ or the local legal age.",
   facts: [
     "Betting closes before the ball drops. A chip placed late is not a bet.",
     "A straight-up number pays 35 to 1. A $5 win returns $180, which is $175 profit plus the $5 stake.",

@@ -78,7 +78,7 @@ Card-based casinos must run identity checks tied to banking rules. Crypto casino
 - **Original games** built by the site itself, such as crash, dice, plinko or mines, usually provably fair.
 - **Player-vs-player formats** such as jackpot pots and coinflips, where players compete against each other and the site takes a fee rather than betting against you.
 
-PVPspinArena focuses on five games. In [Jackpot](/), every cent you add to the pot is one ticket and one winner takes the pot after a 5% fee. In [Coinflip](/coinflip), one player creates a game and another matches it, a single random bit decides who wins, and the winner receives 95% of the pot. [Roulette](/roulette) is a shared wheel of 33 slots: 16 Purple and 16 Silver slots pay 2x and one Green slot pays 14x, then a 5% fee comes off the winning payout. [P2P Slott](/slott) is a 1v1 reel duel; the winner receives 90% of the players' pot. [Poker](/poker) is six-max No-Limit Hold'em, and the fee is 5% of a pot only after a flop. The [crypto jackpot guide](/guides/crypto-jackpot) covers how pot-based odds work.`,
+PVPspinArena has seven games; five of them are draws or card games. In [Jackpot](/jackpot), every cent you add to the pot is one ticket and one winner takes the pot after a 5% fee. In [Coinflip](/coinflip), one player creates a game and another matches it, a single random bit decides who wins, and the winner receives 95% of the pot. [Roulette](/roulette) is a shared wheel of 33 slots: 16 Purple and 16 Silver slots pay 2x and one Green slot pays 14x, then a 5% fee comes off the winning payout. [P2P Slott](/slott) is a 1v1 reel duel; the winner receives 90% of the players' pot. [Poker](/poker) is six-max No-Limit Hold'em, and the fee is 5% of a pot only after a flop. The other two are skill matches: [8-ball pool](/8-ball-pool) and the [PvPStrike](/) browser shooter, each with a 5% pot fee on a win. The [crypto jackpot guide](/guides/crypto-jackpot) covers how pot-based odds work.`,
     },
     {
       id: "benefits",
@@ -120,7 +120,7 @@ Fast rounds and easy deposits can make it easy to spend more than you planned. D
 
 1. **Which networks and coins are supported?** Make sure your wallet can send on that exact network.
 2. **How are deposits credited?** How many confirmations are required, and is there a minimum?
-3. **What are the withdrawal rules?** Look for daily limits, review thresholds and fees. PVPspinArena applies a $250 daily withdrawal limit, and withdrawals over $25 wait for a manual review.
+3. **What are the withdrawal rules?** Look for daily limits, review thresholds and fees. PVPspinArena has no daily withdrawal limit; once your withdrawals pass $250 in a day, the payout waits for a manual review.
 4. **Can I verify game results?** Look for a published fairness method and a tool that lets you check a completed game.
 5. **What fees apply?** In player-vs-player games, the fee is how the site earns money. It should be shown before you enter.
 6. **What responsible gambling tools exist?** Look for limits, cool-offs and self-exclusion.
@@ -179,5 +179,5 @@ Later you request a $5.00 withdrawal. The amount is held on your balance while t
     "crypto-casino-vs-traditional-casino",
     "crypto-casino-reddit-advice",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
 };

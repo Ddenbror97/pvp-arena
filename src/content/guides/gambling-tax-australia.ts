@@ -37,7 +37,7 @@ export const guide: Guide = {
     {
       id: "crypto",
       title: "Crypto and casino play can stack",
-      body: "You can have a gambling characterisation issue and a crypto capital-gains issue in the same month. Disposing of BTC, ETH or even moving between assets can engage ATO crypto guidance. Keep AUD values and txids.\n\nPlaying in USDC on Base at PVPspinArena keeps unit-of-account noise lower while you use [Coinflip](/coinflip) or [Jackpot](/), but selling those tokens later still needs a conversation with an agent if amounts matter.\n\nSee [how it works](/how-it-works) for product ledgers — not ATO forms.",
+      body: "You can have a gambling characterisation issue and a crypto capital-gains issue in the same month. Disposing of BTC, ETH or even moving between assets can engage ATO crypto guidance. Keep AUD values and txids.\n\nPlaying in USDC on Base at PVPspinArena keeps unit-of-account noise lower while you use [Coinflip](/coinflip) or [Jackpot](/jackpot), but selling those tokens later still needs a conversation with an agent if amounts matter.\n\nSee [how it works](/how-it-works) for product ledgers — not ATO forms.",
     },
     {
       id: "records",

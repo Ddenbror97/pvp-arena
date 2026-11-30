@@ -156,9 +156,7 @@ Compare the entertainment price with a transparent alternative before you reload
 
 Keep a one-line log: date, target, unit, rounds, result. Patterns in the log that look like “skill” are usually variance. Patterns that look like “I raised the target after losses” are process failures you can fix without a new system. Close the tab when the note says stop — not when the graph looks friendly. That sentence is the whole usable strategy.
 
-A cashout target can be written down before the round. The [crash cashout calculator](/guides/crash-cashout-calculator) only does that arithmetic. It does not see the crash early.
-
-Cashout targets on a branded crash game are covered in [JetX](/guides/jetx-game).`,
+A cashout target can be written down before the round. The [crash cashout calculator](/guides/crash-cashout-calculator) only does that arithmetic. It does not see the crash early.`,
     },
   ],
   faqs: [
@@ -196,7 +194,6 @@ Cashout targets on a branded crash game are covered in [JetX](/guides/jetx-game)
     "expected-value-gambling",
     "martingale-strategy",
     "aviator-game-guide",
-    "jetx-game",
   ],
   updated: "2026-10-21",
 };

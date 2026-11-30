@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "role",
       title: "What Reddit is good for — and what it is not",
-      body: "Crypto casino Reddit search intent is usually “who pays” or “who scammed me.” Forums are good at collecting complaints early. They are bad at proving a brand is safe. Moderators cannot audit an offshore hot wallet between shifts.\n\nStart from [what is a crypto casino](/guides/what-is-a-crypto-casino) and [best crypto gambling sites](/guides/best-crypto-gambling-sites) so you already have a checklist before you open a thread.\n\nThis [Foundations](/guides/topics/foundations) page is for adults 18+. Not legal advice. PVPspinArena runs six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott, settled in US dollars — judge it with primary docs, not comment karma.\n\nIf threads are already a compulsion loop, step away. Use [responsible gambling](/responsible-gambling).",
+      body: "People who take a crypto casino question to Reddit usually want to know “who pays” or “who scammed me.” Forums are good at collecting complaints early. They are bad at proving a brand is safe. Moderators cannot audit an offshore hot wallet between shifts.\n\nStart from [what is a crypto casino](/guides/what-is-a-crypto-casino) and [best crypto gambling sites](/guides/best-crypto-gambling-sites) so you already have a checklist before you open a thread.\n\nThis [Foundations](/guides/topics/foundations) page is for adults 18+. Not legal advice. PVPspinArena runs six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott, settled in US dollars — judge it with primary docs, not comment karma.\n\nIf threads are already a compulsion loop, step away. Use [responsible gambling](/responsible-gambling).",
     },
     {
       id: "trust",
@@ -52,7 +52,7 @@ export const guide: Guide = {
     {
       id: "social",
       title: "Streamers, raids and social proof",
-      body: "Twitch and Kick clips get mirrored into Reddit as proof a site pays. Streamers are often paid. Rain events are marketing. Watch the incentive, then ignore the vibes.\n\nCompare social proof to a boring cashier test. The [Jackpot](/) pot and [Coinflip](/coinflip) on this site do not become trustworthy because a clip went viral; they become checkable because the method is published.\n\nFor integrity risks in competitive gaming bets, see [esports match fixing](/guides/esports-match-fixing) — a different product, same lesson: entertainment narratives are not audits.",
+      body: "Twitch and Kick clips get mirrored into Reddit as proof a site pays. Streamers are often paid. Rain events are marketing. Watch the incentive, then ignore the vibes.\n\nCompare social proof to a boring cashier test. The [Jackpot](/jackpot) pot and [Coinflip](/coinflip) on this site do not become trustworthy because a clip went viral; they become checkable because the method is published.",
     },
     {
       id: "use",
@@ -96,5 +96,5 @@ export const guide: Guide = {
     "what-is-a-crypto-casino",
     "new-crypto-casinos",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

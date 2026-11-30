@@ -22,7 +22,7 @@ export const guide: Guide = {
       title: "A short family of real shots",
       body: `Pool shots, in a money rack, are a small vocabulary. A straight shot is cue ball to object ball to pocket. A bank is object ball to rail to pocket. A kick is cue ball to rail to object ball. A carom uses a third ball as a rail you did not plan for until you needed it. A safety may pocket nothing. A masse curves the cue ball with elevation. Learn the names so you can choose. The choice is the strategy.
 
-The figures are large because the words are common: about 720 searches for pool shots, about 390 for bank shot pool, about 480 for masse, at the difficulties noted above. Common is not the same as high percentage. Use the technique as geometry, not a measured success rate. The ghost ball still helps you find contact. It still is not a statistic.`,
+A shot being well known does not make it high percentage. Use the technique as geometry, not a measured success rate. The ghost ball still helps you find contact. It still is not a statistic.`,
     },
     {
       id: "where",
@@ -82,7 +82,7 @@ Jump shots are a separate idea: the cue ball leaves the cloth and comes down pas
     },
     {
       q: "Is a masse allowed?",
-      a: "A masse is a steep, elevated hit that curves the cue ball. It is a real shot, and the search volume shows people want it explained. It is not a button, and it is a poor substitute for a safety you can see. This page gives it no make percentage.",
+      a: "A masse is a steep, elevated hit that curves the cue ball. It is a real shot. It is not a button, and it is a poor substitute for a safety you can see. This page gives it no make percentage.",
     },
     {
       q: "Can you jump the cue ball?",
@@ -104,5 +104,5 @@ Jump shots are a separate idea: the cue ball leaves the cloth and comes down pas
     },
   ],
   related: ["8-ball-pool-hub", "8-ball-pool-aim", "pool-terminology"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

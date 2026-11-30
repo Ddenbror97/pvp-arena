@@ -37,7 +37,7 @@ Two cards define endpoints. You bet the third rank is **strictly between** them.
 
 One up-card. You choose higher or lower on the next card. Ace high-only is standard but not universal. **Ties** may lose, push, or trigger a side pay — read the felt text.
 
-Our [hi lo card game](/guides/hi-lo-card-game) guide separates the products and lists sample odds. This page is what you can actually optimise — and what you cannot. It sits with the other pricing notes in [Games and odds](/guides/topics/games-and-odds).
+Our hi lo card game guide separates the products and lists sample odds. This page is what you can actually optimise — and what you cannot. It sits with the other pricing notes in [Games and odds](/guides/topics/games-and-odds).
 
 Adults 18+. For generic pricing language see [foundations](/guides/topics/foundations).`,
     },
@@ -182,7 +182,7 @@ Some live rooms take a rake from the pot instead of posting spread pays. Your hi
 
 - [Coinflip](/coinflip) — two-player 50/50, not a house spread game.
 - [Roulette](/roulette) — fixed multipliers on a 33-slot wheel.
-- [Jackpot](/) — pot share odds you can see before you join.
+- [Jackpot](/jackpot) — pot share odds you can see before you join.
 - [Responsible gambling](/responsible-gambling) — limits and help links.
 
 Use this hi lo strategy page when a crypto casino adds a “simple” card mini-game beside slots. Use [variance in gambling](/guides/variance-in-gambling) when you need language for why passing boring spreads beats chasing 8:1 tickets on a 12% win chance.
@@ -194,9 +194,7 @@ Honest summary: identify the product, compute or read p, compare to pay, pass wh
       title: "Summary",
       body: `Hi lo strategy starts with rules: in-between versus higher-lower, ace treatment, tie handling. Spread width sets win probability in Acey-Deucey; ties and forced picks set the leak in higher-lower. Take posted pays only when they beat true odds, pass the rest, and cap session loss.
 
-Progressions do not erase negative EV. PVPspinArena does not run hi-lo; for transparent odds on this site, use Coinflip or Roulette. When a friend says “always bet between”, ask for the pay on a 1-rank spread — the answer usually ends the argument. Spread betting rewards patience: the strongest hi lo strategy on carnival tickets is often folding more hands than your ego prefers. One extra sentence of discipline beats any progression spreadsheet on negative tickets.
-
-Electronic versions sometimes bundle hi-lo beside [wheel of fortune casino game](/guides/wheel-of-fortune-casino-game) style wheels. Treat each mini-game as its own paytable; mixing progressions across products doubles leak speed without adding edge.`,
+Progressions do not erase negative EV. PVPspinArena does not run hi-lo; for transparent odds on this site, use Coinflip or Roulette. When a friend says “always bet between”, ask for the pay on a 1-rank spread — the answer usually ends the argument. Spread betting rewards patience: the strongest hi lo strategy on carnival tickets is often folding more hands than your ego prefers. One extra sentence of discipline beats any progression spreadsheet on negative tickets.`,
     },
   ],
   faqs: [
@@ -225,6 +223,6 @@ Electronic versions sometimes bundle hi-lo beside [wheel of fortune casino game]
     { label: "Wizard of Odds: Red Dog", url: "https://wizardofodds.com/games/red-dog/" },
     { label: "Wikipedia: Expected value", url: "https://en.wikipedia.org/wiki/Expected_value" },
   ],
-  related: ["hi-lo-card-game", "house-edge", "expected-value-gambling", "gambling-budget"],
+  related: ["house-edge", "expected-value-gambling", "gambling-budget"],
   updated: "2026-10-21",
 };

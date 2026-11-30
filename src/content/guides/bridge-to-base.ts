@@ -87,7 +87,7 @@ For PVPspinArena, deposit the USDC flavour the [wallet](/how-it-works#wallet) pa
       title: "Checking funds arrived",
       body: `On Base, confirm token, amount and tx hash in a block explorer. Then send a small test transfer to PVPspinArena if you intend to play. Verification is a signed message; the deposit is a normal transfer—not an unlimited token approval.
 
-Home [page](/) games still have fees or edges. Bridging successfully does not change variance. More rails: [crypto payments](/guides/topics/crypto-payments).
+The [games](/how-it-works) still have fees or edges. Bridging successfully does not change variance. More rails: [crypto payments](/guides/topics/crypto-payments).
 
 Official bridge URLs never need a seed phrase. Bookmark docs, test small, then move size.`,
     },

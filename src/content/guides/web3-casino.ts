@@ -94,7 +94,7 @@ export const guide: Guide = {
     },
     {
       q: "Is PVPspinArena a web3 casino?",
-      a: "It is a hybrid: you sign in with email, verify your wallet by signing a message, deposit USDC or ETH on Base and can verify every game result.",
+      a: "It is a hybrid: you sign in with email, verify your wallet by signing a message, deposit USDC or ETH on Base (or Bitcoin by invoice) and can verify every draw.",
     },
   ],
   sources: [
@@ -112,8 +112,6 @@ export const guide: Guide = {
     "smart-contract-casino",
     "decentralized-casino-explained",
     "chainlink-vrf-gambling",
-    "crypto-prediction-markets",
-    "polymarket-alternatives",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

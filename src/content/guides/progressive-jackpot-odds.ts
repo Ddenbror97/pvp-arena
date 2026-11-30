@@ -40,8 +40,6 @@ The slice is not free RTP. The base game is built a little leaner, or a dedicate
 
 Our [slot machine odds guide](/guides/slot-machine-odds) is the right parent: this is a slot (or sometimes a table side-bet) with an extra, extremely skewed, payline.
 
-A meter needs a skim you can read. [The branded fortune jackpot](/guides/divine-fortune-slot) is a title search, not a measured meter.
-
 A published overall RTP is a long-run average, not the probability of hitting the progressive prize. That probability needs the specific game’s rules.`,
     },
     {
@@ -70,7 +68,7 @@ Some mystery progressives guarantee a hit before a ceiling. That raises P(hit) a
 
 Lottery-scale odds belong in the same mental bin as a state jackpot: entertainment with a brutal mean. Our [house edge guide](/guides/house-edge) still applies to the spin as a whole.
 
-[The lion progressive's studio pages](/guides/mega-moolah-slot) name a 2021 record and leave today's meter unpublished. A record is not the price of the next spin.`,
+Mega Moolah's studio pages name a 2021 record and leave today's meter unpublished. A record is not the price of the next spin.`,
     },
     {
       id: "vs-pvp",
@@ -93,7 +91,7 @@ Lottery-scale odds belong in the same mental bin as a state jackpot: entertainme
 - The house take is a 5% fee on the pot.
 - You can write the probability before the draw.
 
-That PvP product is [crypto jackpot](/guides/crypto-jackpot). You can watch it on [Jackpot](/). A $20 ticket in a $200 pot is 10%, not 1 in 10 million. Different sport.
+That PvP product is [crypto jackpot](/guides/crypto-jackpot). You can watch it on [Jackpot](/jackpot). A $20 ticket in a $200 pot is 10%, not 1 in 10 million. Different sport.
 
 ### Why the confusion is profitable
 
@@ -127,7 +125,7 @@ If those answers are missing, you cannot complete an expected-value sentence. Sk
 
 If the chase is the point, that is a [responsible gambling](/responsible-gambling) conversation, not an odds conversation. Long-shot meters are built to be chased.
 
-Write a spin cap that assumes the jackpot will not hit, because that is the default outcome even on a “hot” week for the network. If the only reason the stake is at max is the qualifier, you are paying extra base-game edge for a ticket whose probability you still cannot write. Compare that, once, with putting the same $20 into a [Jackpot](/) round you can price as 20 / pot. The comparison is the lesson. You do not need to take either bet to learn it.`,
+Write a spin cap that assumes the jackpot will not hit, because that is the default outcome even on a “hot” week for the network. If the only reason the stake is at max is the qualifier, you are paying extra base-game edge for a ticket whose probability you still cannot write. Compare that, once, with putting the same $20 into a [Jackpot](/jackpot) round you can price as 20 / pot. The comparison is the lesson. You do not need to take either bet to learn it.`,
     },
     {
       id: "not-here",
@@ -139,9 +137,7 @@ Write a spin cap that assumes the jackpot will not hit, because that is the defa
 - [Roulette](/roulette) — 33 slots, 16 Purple, 16 Silver, 1 Green, no hidden jackpot strip.
 - [Fairness](/fairness) — verify the committed result.
 
-If you came here because a lobby tile said “$4.2m jackpot”, use this page to price that tile as a long shot, then look at a pot whose probability you can write as a fraction.
-
-Linked cabinets are not one published jackpot on this site. [The linked dragon cabinets](/guides/dragon-link-slot) refuse a made-up meter total.`,
+If you came here because a lobby tile said “$4.2m jackpot”, use this page to price that tile as a long shot, then look at a pot whose probability you can write as a fraction.`,
     },
     {
       id: "lottery",
@@ -224,8 +220,6 @@ A PvP jackpot pot is a different object. On PVPspinArena your chance is your sha
     "rtp-calculator",
     "expected-value-gambling",
     "variance-in-gambling",
-    "divine-fortune-slot",
-    "dragon-link-slot",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

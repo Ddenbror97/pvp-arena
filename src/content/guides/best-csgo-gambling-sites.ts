@@ -38,12 +38,7 @@ Both can be good or bad. The checklist below works for either. For a side-by-sid
       title: "The game types you will find",
       body: `Most CS:GO-style sites offer some mix of these games:
 
-- **Jackpot.** Players add to one shared pot. Your chance of winning equals your share of the pot. Our [CS:GO jackpot guide](/guides/csgo-jackpot) explains the maths.
-- **Coinflip.** Two players stake equal amounts and a fair flip decides who takes both. See [CS:GO coinflip](/guides/csgo-coinflip).
-- **Roulette.** A coloured wheel with a few high-paying slots. See [CS2 roulette](/guides/cs2-roulette).
-- **Case opening and case battles.** Paid openings of virtual cases for random items, sometimes in head-to-head battles.
-- **Crash.** A multiplier rises until it crashes; you cash out before it does.
-- **Match betting.** Bets on professional CS2 matches, covered in our [CS2 betting guide](/guides/cs2-betting).
+- **Jackpot.** Players add to one shared pot. Your chance of winning equals your share of the pot. Our [CS:GO jackpot guide](/guides/csgo-jackpot) explains the maths. - **Coinflip.** Two players stake equal amounts and a fair flip decides who takes both. See [CS:GO coinflip](/guides/csgo-coinflip). - **Roulette.** A coloured wheel with a few high-paying slots. See [CS2 roulette](/guides/cs2-roulette). - **Case opening and case battles.** Paid openings of virtual cases for random items, sometimes in head-to-head battles. - **Crash.** A multiplier rises until it crashes; you cash out before it does.
 
 There is an important difference between these games. In jackpot and coinflip you play against other people, and the site takes a fee. In roulette, cases and crash you play against the house, which keeps an edge on every bet.`,
     },
@@ -172,10 +167,10 @@ Asking these questions takes a few minutes, and the answers tell you a lot about
 - **Stakes:** USDC on Base, shown in US dollars. No skins.
 - **Fees:** 5% fee on player-vs-player Jackpot and Coinflip pots; Roulette's Purple or Silver edge is about 7.88% after the win fee.
 - **Fairness:** every round can be checked on the [Fairness page](/fairness).
-- **Withdrawals:** automatic, with a $250 daily limit and review over $25. Marked finished only after a safe block and agreement from two providers.
+- **Withdrawals:** automatic up to $250 a day and reviewed past that, with no daily limit. Marked finished only after a safe block and agreement from two providers.
 - **Age:** you must be 18 or older, or the legal age where you live.
 
-You can watch live [Jackpot](/) and [Coinflip](/coinflip) rounds without an account. If the format suits you, create a free account, set a budget and start small.
+You can watch live [Jackpot](/jackpot) and [Coinflip](/coinflip) rounds without an account. If the format suits you, create a free account, set a budget and start small.
 
 More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/csgo-heritage).`,
     },
@@ -220,14 +215,8 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
       url: "https://www.ncpgambling.org/",
     },
   ],
-  related: [
-    "pvp-gambling",
-    "csgo-coinflip-sites",
-    "csgo-case-battle-sites",
-    "esports-betting",
-    "cs2-betting",
-  ],
-  updated: "2026-11-26",
+  related: ["pvp-gambling", "csgo-coinflip-sites", "csgo-case-battle-sites"],
+  updated: "2026-11-29",
   cta: {
     title: "The CS:GO classics, with USDC",
     text: "Create a free account and play Coinflip, Roulette, P2P Slott, six-max poker, and Jackpot with results you can verify.",

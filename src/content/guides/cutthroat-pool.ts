@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "cutthroat-pool",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "cutthroat pool",
   secondary: ["cutthroat pool rules", "three player pool", "cut throat pool"],
   title: "Cutthroat Pool: Three Players and Five Balls Each",
@@ -15,7 +15,7 @@ export const guide: Guide = {
     "The common pattern is three players, five balls each, shooting the other groups, last ball standing.",
     "Scratches, the break, and hitting your own ball are house questions. This page does not crown one answer.",
     "The WPA PDF cited here covers the numbered rule games. It is not a cutthroat statute.",
-    "No named author. This site does not stake cutthroat.",
+    "PVPspinArena does not run cutthroat for money.",
   ],
   sections: [
     {
@@ -30,7 +30,7 @@ That picture is widely played. It is not a single official rulebook, and this pa
       title: "Party games and the two-player card",
       body: `Cutthroat is three players and five balls each. This table is two players and groups. The money version of the two-player game is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [lives, not groups](/guides/killer-pool) and [two-player 8-ball](/guides/8-ball-pool-rules). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [lives, not groups](/guides/killer-pool) and [two-player 8-ball](/guides/8-ball-pool-rules). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "last-ball",
@@ -61,7 +61,7 @@ What you can settle before the break is short and useful. Ask who owns 1 through
     {
       id: "not-our-pot",
       title: "A bar game with no pot on this site",
-      body: `This site does not stake cutthroat. The lobby is a two-player 8-ball match. A three-handed group game has no button beside that match. Killer is absent too, and so are 9-ball, 10-ball, straight pool, one-pocket, and bank. A searcher who wanted a cash cutthroat app will not find a hidden rake on this page. Inventing another company's fee would be the same kind of fake as inventing an official cutthroat book.
+      body: `This site does not stake cutthroat. The lobby is a two-player 8-ball match. A three-handed group game has no button beside that match. Killer is absent too, and so are 9-ball, 10-ball, straight pool, one-pocket, and bank. There is no cash cutthroat app here, and no rake to quote for one. Inventing another company's fee would be the same kind of fake as inventing an official cutthroat book.
 
 Read the five-ball pattern. Play it where three people agree on the gaps. Do not expect the 8-ball cashier to score groups of 1 through 5. Two friends and a stranger can still play the pattern on a bar table without this website being part of the stake. If they want a recorded pot, they need a room that actually books three players. This one books two, and only at 8-ball. The pattern can be read here. The pot cannot be posted here.
 

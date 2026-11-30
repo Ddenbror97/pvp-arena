@@ -2,19 +2,19 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "9-ball-rules",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "9 ball rules",
   secondary: ["9 ball pool", "nine-ball rules", "push out"],
   title: "9 Ball Rules: Order, the Push Out, and the Rack",
   description:
-    "9 ball rules play the balls in order, and a legal 9 wins the rack. The push out is only the second shot after a clean break. This site does not stake 9-ball.",
+    "In 9 ball you play the balls in order and a legally pocketed 9 wins the rack. The push out is allowed only as the second shot after a clean break.",
   h1: "9 ball rules for order, the break, and the push out",
   answer:
-    "9 ball rules in the WPA book effective 21 October 2026 send the balls in numerical order, and a 9 pocketed on a legal shot wins the rack. The rack is a diamond with the 1 at the apex and the 9 in the middle on the foot spot. This site does not run 9-ball for money.",
+    "9 ball rules in the WPA book effective 21 October 2026 send the balls in numerical order, and a 9 pocketed on a legal shot wins the rack. The rack is a diamond with the 1 at the apex and the 9 in the middle on the foot spot.",
   facts: [
     "A push out is legal only as the second shot, and only when the break was not a foul.",
     "Three fouls in a row lose the rack. A standard foul is ball in hand anywhere.",
-    "No named author. Paraphrase source: WPA rules of play effective 21 October 2026. This site has no 9-ball cashier.",
+    "Summarised from the WPA rules of play effective 21 October 2026.",
   ],
   sections: [
     {
@@ -40,15 +40,14 @@ The incoming player needs the right word, because a foul break and an illegal br
 - Break with the cue ball above the head string.
 - If nothing falls, four object balls must reach a rail or the break is a foul.
 - Three object balls must cross the head string or the break is illegal.
-- Call a push out only as shot two after a break that was not a foul.
-- Remember this site does not stake 9-ball. The money match here is 8-ball.`,
+- Call a push out only as shot two after a break that was not a foul.`,
     },
     {
       id: "where",
       title: "Rotation games and the 8-ball card",
       body: `9-ball is rotation to the 9. This site does not stake it. The only money game here is 8-ball, on [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [called 10-ball](/guides/10-ball-pool), [8-ball groups](/guides/8-ball-pool-rules), and [straight pool points](/guides/straight-pool). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [called 10-ball](/guides/10-ball-pool), [8-ball groups](/guides/8-ball-pool-rules), and [straight pool points](/guides/straight-pool). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "push",
@@ -104,5 +103,5 @@ For money games, set [spending limits](/responsible-gambling) before dealing.`,
     },
   ],
   related: ["8-ball-pool-hub", "10-ball-pool", "straight-pool"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

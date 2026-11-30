@@ -28,7 +28,7 @@ export const guide: Guide = {
     {
       id: "three-products",
       title: "One search box, three different opponents",
-      body: `Search results for real money poker apps mash together rooms, private clubs, and casino games that borrowed a deck. The icon can look the same. The opponent does not.
+      body: `Lists of real money poker apps mash together rooms, private clubs, and casino games that borrowed a deck. The icon can look the same. The opponent does not.
 
 In a player-versus-player room, you win chips from other people. The operator is paid a fee, often called rake, or a tournament charge. Your long-run result is how you do against that field, after the fee. Skill can matter. The fee still comes out.
 
@@ -109,7 +109,7 @@ Try to answer this without depositing: if I stop tonight, what exact button pays
 
 Bonuses that require volume push you through extra fees. On a player table, extra hands mean extra rake. On a house game, extra spins mean extra edge. Either way, "free" chips with a playthrough are a bill. Write the requirement in hands or in dollars before you opt in.
 
-The [home page](/) and the [poker lobby](/poker) list what is offered here: Jackpot, Coinflip, Roulette, P2P Slott, and six-max No-Limit Hold'em, in a USD balance. It will not cash a club chip. Use the poker lobby if you wanted a six-max table, a fee card, and a cashier you have read.`,
+[How it works](/how-it-works) and the [poker lobby](/poker) list what is offered here: Jackpot, Coinflip, Roulette, P2P Slott, six-max No-Limit Hold'em, 8-ball pool and the PvPStrike shooter, on one USD balance. It will not cash a club chip. Use the poker lobby if you wanted a six-max table, a fee card, and a cashier you have read.`,
     },
     {
       id: "checklist",
@@ -167,6 +167,6 @@ See also: [Stake poker](/guides/stake-poker).`,
       url: "https://www.pokerstars.com/help/articles/ring-explanations/14982/",
     },
   ],
-  related: ["acr-poker-review", "crypto-poker"],
-  updated: "2026-11-26",
+  related: ["acr-poker-review", "crypto-poker", "stake-poker"],
+  updated: "2026-11-29",
 };

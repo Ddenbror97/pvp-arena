@@ -25,9 +25,9 @@ export const guide: Guide = {
       title: "What is a crypto jackpot game?",
       body: `The word "jackpot" normally makes people think of slot machines and huge progressive prizes. A crypto jackpot game is something different. It is a simple player-vs-player pot: several players add stakes during a countdown, the pot grows, and at the end one player wins everything in it.
 
-The format became famous on CS:GO skin sites, where players threw weapon skins into a pot and watched a wheel decide the winner. The [CS:GO jackpot guide](/guides/csgo-jackpot) covers that history. Crypto jackpots keep the same mechanics but use digital assets instead of skins. On PVPspinArena you fund your balance with USDC or ETH on Base, the balance is held in US dollars, and you add dollars and cents to the pot.
+The format became famous on CS:GO skin sites, where players threw weapon skins into a pot and watched a wheel decide the winner. The [CS:GO jackpot guide](/guides/csgo-jackpot) covers that history. Crypto jackpots keep the same mechanics but use digital assets instead of skins. On PVPspinArena you fund your balance with Bitcoin, or USDC or ETH on Base, the balance is held in US dollars, and you add dollars and cents to the pot.
 
-Because it is a [peer to peer game](/guides/pvp-gambling), the site does not pay winners from its own money. The losers' stakes pay the winner, and the operator's income is a fee. A charity [50/50 raffle](/guides/50-50-raffle) also collects money from buyers, then often keeps half. A jackpot pays the pot minus a fee, and your chance is your share of the pot, not one ticket out of N.`,
+Because it is a [peer to peer game](/guides/pvp-gambling), the site does not pay winners from its own money. The losers' stakes pay the winner, and the operator's income is a fee. A charity 50/50 raffle also collects money from buyers, then often keeps half. A jackpot pays the pot minus a fee, and your chance is your share of the pot, not one ticket out of N.`,
     },
     {
       id: "how-it-works",
@@ -41,7 +41,7 @@ Because it is a [peer to peer game](/guides/pvp-gambling), the site does not pay
 5. **Draw.** The server draws a winning ticket using HMAC-SHA256 with rejection sampling. The wheel spins to that ticket's position, and every viewer's wheel stops on the same spot at the same time.
 6. **Settle and reveal.** The pot, minus any fee, is paid to the winner in one ledger transaction, and the seed is revealed so the draw can be checked.
 
-You can watch this live on the [Jackpot page](/), even without signing in.`,
+You can watch this live on the [Jackpot page](/jackpot), even without signing in.`,
     },
     {
       id: "odds",
@@ -69,7 +69,7 @@ Entering early or late, the order of tickets, or which colour you get on the whe
     {
       id: "strategy",
       title: "Stake size, risk and the myth of jackpot strategy",
-      body: `Searches for jackpot strategy are common, so it is worth being direct: there is no way to beat a fair jackpot over time. What you can control is risk.
+      body: `It is worth being direct about jackpot strategy: there is no way to beat a fair jackpot over time. What you can control is risk.
 
 - **Bigger stake, higher chance, higher exposure.** Putting in 80% of the pot gives you an 80% chance to win, but the 20% case costs you a lot more.
 - **Smaller stake, lower chance, bigger upside.** A 2% share rarely wins, but when it does, you win many times your stake.
@@ -130,7 +130,7 @@ After settlement, anyone can open the audit page, confirm the seed matches the c
       title: "Summary",
       body: `A crypto jackpot is one shared pot, many players and one winner. Your chance equals your share, the pot is funded by players rather than the house, and the operator earns a fee that should be shown before you enter. Every draw on PVPspinArena can be checked against a seed committed before the round. Enjoy the tension of the wheel, but decide your budget first.
 
-Watch a live round on the [Jackpot page](/), or compare it with the one-on-one format in the [coin flip odds guide](/guides/coin-flip-odds).
+Watch a live round on the [Jackpot page](/jackpot), or compare it with the one-on-one format in the [coin flip odds guide](/guides/coin-flip-odds).
 
 More games & odds reading lives in our [Games & odds guides](/guides/topics/games-and-odds).`,
     },
@@ -168,5 +168,5 @@ More games & odds reading lives in our [Games & odds guides](/guides/topics/game
     "roulette-colors",
     "how-to-win-at-roulette",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
 };

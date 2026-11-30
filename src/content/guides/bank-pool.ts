@@ -2,19 +2,19 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "bank-pool",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "bank pool",
   secondary: ["bank pool rules", "called bank", "nine-ball banks"],
   title: "Bank Pool: A Called Bank Is the Only Score",
   description:
-    "Bank pool scores only a called bank. A short rack races to five and a full rack races to eight. Extra balls are spotted. This site does not stake bank pool.",
+    "Bank pool scores only a called bank. A short rack races to five and a full rack to eight. Extra balls are spotted, and a foul costs one point.",
   h1: "Bank pool scored only when the bank was the shot you called",
   answer:
     "In bank pool, a ball scores only as a called bank: you name the ball, the cushions in order, and the pocket. The cue ball must hit that called ball first. A nine-ball short rack races to five. A fifteen-ball full rack races to eight.",
   facts: [
     "Extra balls pocketed on the shot do not score. They are spotted.",
     "A foul costs one point. A scratch is ball in hand above the head string.",
-    "No named author. WPA paraphrase, rules effective 21 October 2026. This site does not stake bank pool.",
+    "Summarised from the WPA rules of play effective 21 October 2026.",
   ],
   sections: [
     {
@@ -41,14 +41,14 @@ This is stricter than a game that only asks you to name a pocket. The cushion li
 - Hit the called ball first with the cue ball.
 - Spot extra balls. They do not score.
 - Charge a foul as one point, and park a scratch behind the head string.
-- Leave the game unstaked here. This site does not run bank pool for money.`,
+- Leave the game unstaked here.`,
     },
     {
       id: "where",
       title: "Other games that live and die by a call",
       body: `Bank pool scores only a called bank. This site does not stake that race. The 8-ball payment table is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [eight in one pocket](/guides/one-pocket-pool), [a called 10](/guides/10-ball-pool), and [shot vocabulary](/guides/pool-shots). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [eight in one pocket](/guides/one-pocket-pool), [a called 10](/guides/10-ball-pool), and [shot vocabulary](/guides/pool-shots). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "extras",
@@ -104,5 +104,5 @@ For money games, set [spending limits](/responsible-gambling) before dealing.`,
     },
   ],
   related: ["8-ball-pool-hub", "one-pocket-pool", "10-ball-pool"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

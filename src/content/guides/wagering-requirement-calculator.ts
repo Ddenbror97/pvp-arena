@@ -45,7 +45,7 @@ An unconstrained credit is a cash drop. A meter buys a session. Operators are no
 
 If two words appear in one PDF, find which number attaches to which word. Some rooms use rollover for deposit+bonus and playthrough for bonus-only. The calculator does not care about the label; it cares about M and B.
 
-The deep explainer for clauses and sweepstakes wording is [casino wagering requirements](/guides/casino-wagering-requirements); this page is the arithmetic. Bonus taxonomy: [casino bonuses explained](/guides/casino-bonuses-explained).
+The deep explainer for clauses and sweepstakes wording is casino wagering requirements; this page is the arithmetic. Bonus taxonomy: [casino bonuses explained](/guides/casino-bonuses-explained).
 
 Hub: [Games and odds](/guides/topics/games-and-odds). Adults only. Bring a pen; the banner will not do this homework for you.`,
     },
@@ -283,7 +283,6 @@ Home: [PVPspinArena](/). Help if bonuses are chasing fuel: [responsible gambling
     { label: "Wikipedia: House edge (gambling)", url: "https://en.wikipedia.org/wiki/House_edge" },
   ],
   related: [
-    "casino-wagering-requirements",
     "casino-bonuses-explained",
     "house-edge",
     "expected-value-gambling",

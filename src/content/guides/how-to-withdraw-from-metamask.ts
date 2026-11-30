@@ -10,7 +10,7 @@ export const guide: Guide = {
   description:
     "Withdraw crypto from MetaMask by sending to a supported wallet or exchange, or sell through an available provider. Check networks, fees and cash-out status.",
   answer:
-    "How to withdraw from MetaMask depends on the destination: use Send to transfer crypto to a wallet or an exchange, or use Sell through an available provider to convert supported assets into currency for a bank account. A wallet transfer and a bank cash-out are different processes. Available sell providers, assets and regions vary; check the current quote rather than assuming every token can be paid directly to a bank.",
+    "Withdrawing from MetaMask depends on the destination: use Send to transfer crypto to a wallet or an exchange, or use Sell through an available provider to convert supported assets into currency for a bank account. A wallet transfer and a bank cash-out are different processes. Available sell providers, assets and regions vary; check the current quote rather than assuming every token can be paid directly to a bank.",
   facts: [
     "Send moves crypto to an address on the selected network.",
     "Sell uses an external provider and is available only for supported regions and assets.",
@@ -79,6 +79,6 @@ More transfer explanations are in [crypto payments](/guides/topics/crypto-paymen
       url: "https://ethereum.org/developers/docs/transactions",
     },
   ],
-  related: ["crypto-casino-withdrawals", "coinbase-to-metamask-transfer"],
-  updated: "2026-11-05",
+  related: ["crypto-casino-withdrawals", "coinbase-to-metamask-transfer", "metamask-scams"],
+  updated: "2026-11-29",
 };

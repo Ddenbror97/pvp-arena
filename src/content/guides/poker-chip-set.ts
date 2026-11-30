@@ -73,7 +73,7 @@ No brand, weight in grams, or store price is printed here. Listings change, and 
 | Clay composite | heavier, grips | the usual home choice | not redeemable |
 | A real casino chip | printed denomination | not your set | only at the issuer, and not published as a rule here |
 
-[Casino chip values](/guides/casino-chip-values) explains the colors many North American casinos use. Copy the idea of a printed legend. Do not copy the hope that your discs spend anywhere but your game.`,
+Casino chip values explains the colors many North American casinos use. Copy the idea of a printed legend. Do not copy the hope that your discs spend anywhere but your game.`,
     },
     {
       id: "breakdown",

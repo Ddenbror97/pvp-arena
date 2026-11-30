@@ -21,7 +21,7 @@ export const guide: Guide = {
     {
       id: "section-1",
       title: "The connection determines the group",
-      body: "Check whether horizontal, vertical or diagonal contact counts. Do not assume a diagonal joins a cluster. Two separated groups of the same fruit should not automatically be summed. [Moon Princess](/guides/moon-princess-slot) has a different minimum from Sugar Rush.",
+      body: "Check whether horizontal, vertical or diagonal contact counts. Do not assume a diagonal joins a cluster. Two separated groups of the same fruit should not automatically be summed. Moon Princess has a different minimum from Sugar Rush.",
     },
     {
       id: "section-2",
@@ -31,7 +31,7 @@ export const guide: Guide = {
     {
       id: "section-3",
       title: "Cascades and multiplier rules",
-      body: "Replacements can produce another evaluation inside the purchased round. [Fruit Party](/guides/fruit-party-slot) adds multipliers to winning groups; [Sweet Bonanza](/guides/sweet-bonanza) instead uses anywhere matches and its own multiplier rules. The [Slots hub](/guides/topics/slots) compares implementations. Count paid stakes rather than cascade animations, and stop at a predetermined cash ceiling. [Responsible-play controls](/responsible-gambling) help when a developing grid encourages further spending.",
+      body: "Replacements can produce another evaluation inside the purchased round. Fruit Party adds multipliers to winning groups; Sweet Bonanza instead uses anywhere matches and its own multiplier rules. The [Slots hub](/guides/topics/slots) compares implementations. Count paid stakes rather than cascade animations, and stop at a predetermined cash ceiling. [Responsible-play controls](/responsible-gambling) help when a developing grid encourages further spending.",
     },
   ],
   faqs: [

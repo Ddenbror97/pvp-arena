@@ -199,7 +199,7 @@ Pick stake so that a drought length you can stomach fits inside the roll. That i
 
 Example: bankroll $100, m = 10, RTP 97%, want room for ~25 misses → stake about $4 or less. Expected leak over 100 rounds at $4 is still about $12 at 3% edge — budget for the mean and the drought.
 
-PVPspinArena’s live feel for fast rounds is on [Roulette](/roulette) and pots on the [home page](/) — different games, same lesson: no overlay beats a published edge.`,
+PVPspinArena’s live feel for fast rounds is on [Roulette](/roulette) and pots on [Jackpot](/jackpot) — different games, same lesson: no overlay beats a published edge.`,
     },
     {
       id: "honest",

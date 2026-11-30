@@ -133,7 +133,7 @@ If any step does not match, the result is not proven fair. Keep the game number 
 ### Stakes
 
 - **Skins**: item values changed with the Steam market, so matching was approximate and cashing out meant selling items.
-- **Crypto**: stakes are exact dollar amounts. On PVPspinArena balances are held in US dollar cents and funded with USDC or ETH on Base.
+- **Crypto**: stakes are exact dollar amounts. On PVPspinArena balances are held in US dollar cents and funded with Bitcoin, or USDC or ETH on Base.
 
 ### Deposits and withdrawals
 

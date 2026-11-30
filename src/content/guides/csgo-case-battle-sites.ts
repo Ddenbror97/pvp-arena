@@ -154,7 +154,7 @@ Whatever the format, remember the simple rule: the group always pays the case ed
       title: "Where PVPspinArena fits",
       body: `To be clear: PVPspinArena does not offer case opening or case battles. We focus on the player-versus-player formats that made the CS:GO era popular:
 
-- **[Jackpot](/)**: shared pot, chance equal to your share, 5% fee on the pot.
+- **[Jackpot](/jackpot)**: shared pot, chance equal to your share, 5% fee on the pot.
 - **[Coinflip](/coinflip)**: 1v1 duel, exact 50/50, 5% fee on the pot.
 - **Roulette**: a coloured wheel with a stated Purple or Silver edge of about 7.88% after the win fee.
 
@@ -182,7 +182,7 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
     },
     {
       q: "Does PVPspinArena have case battles?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. Jackpot and Coinflip take a 5% fee on the pot. P2P Slott takes 10% of the players' pot.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. Jackpot and Coinflip take a 5% fee on the pot. P2P Slott takes 10% of the players' pot.",
     },
   ],
   sources: [
@@ -193,13 +193,7 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
     },
     { label: "NCPG — Responsible gambling resources", url: "https://www.ncpgambling.org/" },
   ],
-  related: [
-    "pvp-gambling",
-    "esports-betting",
-    "cs2-betting",
-    "best-csgo-gambling-sites",
-    "csgo-coinflip-sites",
-  ],
+  related: ["pvp-gambling", "best-csgo-gambling-sites", "csgo-coinflip-sites"],
   updated: "2026-10-20",
   cta: {
     title: "Head-to-head, without the case edge",

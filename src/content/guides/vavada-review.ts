@@ -167,5 +167,5 @@ See also: [Bitcasino.io review](/guides/bitcasino-io-review).`,
     "provably-fair-casino",
     "crypto-casino-withdrawals",
   ],
-  updated: "2026-10-20",
+  updated: "2026-11-15",
 };

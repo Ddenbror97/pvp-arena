@@ -191,7 +191,7 @@ Money already owed from play is a separate problem from treatment access. [Gambl
     "gambling-addiction-signs",
     "gambling-budget",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-26",
   cta: {
     title: "Limits first",
     text: "Help and tools if gambling is costing more than a plan.",

@@ -31,7 +31,7 @@ export const guide: Guide = {
 
 The everyday question — what a playskin costs, how float moves a number, what a collection does to supply — belongs on [CS2 skin prices](/guides/cs2-skin-prices). That is the general price guide. Do not treat the ranked list below as a shopping list for a loadout.
 
-This article is part of the [CS:GO heritage](/guides/topics/csgo-heritage) guides. It is for adults aged 18 or over. PVPspinArena does not sell skins and does not run a marketplace. It is cash player-versus-player gaming — [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), and [Roulette](/roulette) — with USDC and ETH on Base. A trophy AK is a collectible. A $50 USDC stake is money.
+This article is part of the [CS:GO heritage](/guides/topics/csgo-heritage) guides. It is for adults aged 18 or over. PVPspinArena does not sell skins and does not run a marketplace. It is cash player-versus-player gaming — [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), and [Roulette](/roulette) — with USDC and ETH on Base. A trophy AK is a collectible. A $50 USDC stake is money.
 
 “Most expensive CSGO skin” is the same hunt with the old game name. The items carried over. The record copies are still the same inspect links.
 
@@ -55,7 +55,7 @@ Knife list prices as a category — Karambit fades, sport gloves, and so on — 
       title: "Souvenir Dragon Lore: why that inspect is a trophy",
       body: `The AWP Dragon Lore is already a Covert from The Cobblestone Collection. The souvenir version could drop to viewers of certain Championship matches. Early Majors printed stickers that were later retired. A Katowice 2014 souvenir Dragon Lore therefore combines three scarce things: the finish, the souvenir drop, and stickers that cannot be applied the same way today.
 
-That is why “souvenir dragon lore” is a search of its own. Two souvenir Lores can differ by an order of magnitude. Wear, which Major the stickers came from, whether the stickers are unscratched, and whether the trade is public all move the reported number.
+That is why the souvenir Dragon Lore gets asked about on its own. Two souvenir Lores can differ by an order of magnitude. Wear, which Major the stickers came from, whether the stickers are unscratched, and whether the trade is public all move the reported number.
 
 Treat every dollar figure you see in a thumbnail as a reported figure. Some are completed escrow trades. Some are asks that never filled. Some are converted from another currency at a convenient rate. If a streamer says a Lore “is worth $400,000,” ask whether that is a bid, an ask, or a sale, and on which market.
 
@@ -102,7 +102,7 @@ That is not a full price-theory lesson. Three record-specific notes:
 
 If you are trying to decide whether to buy a $40 rifle, you are in the wrong article. If you are trying to understand why a streamer’s inventory screenshot is not a savings account, you are in the right one.
 
-PVPspinArena will not quote your Dragon Lore, Howl or gem. Deposit USDC or ETH if you want to play. Leave the trophy in the inventory.`,
+PVPspinArena will not quote your Dragon Lore, Howl or gem. Deposit Bitcoin, USDC or ETH if you want to play. Leave the trophy in the inventory.`,
     },
     {
       id: "safer",

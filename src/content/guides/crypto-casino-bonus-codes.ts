@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "contract",
       title: "A code is a contract, not a coupon sheet",
-      body: "Search results for **crypto casino bonus codes** want a list: WELCOME100, STREAMER20, a Telegram dump. Those lists rot, get recycled by phishing clones, and hide the only part that matters — the meter.\n\nIt will teach the clauses. If you still want a named offer, open *that* casino’s promotions page today and read the full text, not a YouTube description.\n\nThey paste twenty strings, half expired, half for casinos that will not pay your country. The comments then become a phishing lane: “DM me for a working code.” A working code that arrives in a DM is a working steal. If you cannot find the offer while logged into the real domain, it is not your offer.\n\nCrypto does not make terms kinder. A token deposit can still lock. A USDC match can still be 40× on slots you hate. The chain only changes how fast the locked money arrived.\n\nReload codes and “lossback” codes use the same clauses. A Wednesday reload is not kinder because it is smaller. A 20× on a $10 reload can still steer you into a night you did not budget. Cashback that requires another deposit is not cashback. It is a hook with a receipt.\n\nIf you keep a folder of codes “for later,” delete it. Later-you will paste first and read second. When you want an offer, fetch it live from the logged-in cashier. If it is gone, it is gone. That is the honest version of a dump.\n\nSee [crypto payments](/guides/topics/crypto-payments). Adults 18+ only. PVPspinArena does not run welcome codes, reload codes or “free USDC” drops. [Jackpot](/) is a pot of player stakes.\n\nThe long meter explainer is [casino wagering requirements](/guides/casino-wagering-requirements). [No deposit bonus](/guides/no-deposit-bonus-casino) is the cousin that tries to skip the cash-in. Use those for sweepstakes and card rooms too. The clauses do not change because the chip is a token.",
+      body: "Most pages about **crypto casino bonus codes** are a list: WELCOME100, STREAMER20, a Telegram dump. Those lists rot, get recycled by phishing clones, and hide the only part that matters — the meter.\n\nIt will teach the clauses. If you still want a named offer, open *that* casino’s promotions page today and read the full text, not a YouTube description.\n\nThey paste twenty strings, half expired, half for casinos that will not pay your country. The comments then become a phishing lane: “DM me for a working code.” A working code that arrives in a DM is a working steal. If you cannot find the offer while logged into the real domain, it is not your offer.\n\nCrypto does not make terms kinder. A token deposit can still lock. A USDC match can still be 40× on slots you hate. The chain only changes how fast the locked money arrived.\n\nReload codes and “lossback” codes use the same clauses. A Wednesday reload is not kinder because it is smaller. A 20× on a $10 reload can still steer you into a night you did not budget. Cashback that requires another deposit is not cashback. It is a hook with a receipt.\n\nIf you keep a folder of codes “for later,” delete it. Later-you will paste first and read second. When you want an offer, fetch it live from the logged-in cashier. If it is gone, it is gone. That is the honest version of a dump.\n\nSee [crypto payments](/guides/topics/crypto-payments). Adults 18+ only. PVPspinArena does not run welcome codes, reload codes or “free USDC” drops. [Jackpot](/jackpot) is a pot of player stakes.\n\nNo deposit bonus is the cousin that tries to skip the cash-in. Use those for sweepstakes and card rooms too. The clauses do not change because the chip is a token.",
     },
     {
       id: "wagering",
@@ -103,12 +103,6 @@ export const guide: Guide = {
     },
     { label: "NCPG — responsible gambling", url: "https://www.ncpgambling.org/" },
   ],
-  related: [
-    "casino-wagering-requirements",
-    "no-deposit-bonus-casino",
-    "how-crypto-casinos-make-money",
-    "house-edge",
-    "fake-casino-sites",
-  ],
+  related: ["how-crypto-casinos-make-money", "house-edge", "fake-casino-sites"],
   updated: "2026-11-26",
 };

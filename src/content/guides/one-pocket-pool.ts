@@ -2,12 +2,12 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "one-pocket-pool",
-  cluster: "Games of chance",
+  cluster: "Skill wagers",
   keyword: "one pocket",
   secondary: ["one pocket pool", "one pocket rules", "one-pocket race"],
   title: "One Pocket: Eight Balls in Your Own Foot Pocket",
   description:
-    "One pocket gives each player a foot pocket and a race to eight. Side and head pockets are spotted. A scratch stays in the kitchen. This site does not stake it.",
+    "One pocket gives each player a foot pocket and a race to eight balls. Balls in the side and head pockets are spotted. A scratch stays in the kitchen.",
   h1: "One pocket as a race to eight balls in a chosen foot pocket",
   answer:
     "Players who say one pocket mean a WPA race: each person has a foot pocket, the breaker chooses one, and the first to eight balls in their pocket wins the rack. Side pockets and head pockets are spotted. A scratch is ball in hand above the head string.",
@@ -15,7 +15,7 @@ export const guide: Guide = {
     "A foul costs one point: a scored ball is spotted, or a marker is owed if the player has none.",
     "Three consecutive fouls lose the rack.",
     "The scratch stays in the kitchen. It is not ball in hand anywhere.",
-    "No named author. Paraphrase of the WPA rules effective 21 October 2026. This site does not stake one pocket.",
+    "Summarised from the WPA rules of play effective 21 October 2026.",
   ],
   sections: [
     {
@@ -35,7 +35,7 @@ Eight is a small number and a long game, because the intention is narrow even wh
 - Spot balls that fall in a side pocket or a head pocket.
 - Charge a foul as one point: spot a scored ball, or owe a marker.
 - After a scratch, take ball in hand above the head string.
-- Remember three fouls in a row lose the rack, and this site does not stake the game.`,
+- Remember three fouls in a row lose the rack.`,
     },
     {
       id: "wrong-holes",
@@ -49,7 +49,7 @@ The points you have already stored can be taken back by a foul. A foul costs one
       title: "Races that score in a different currency",
       body: `One pocket is a race to eight in a single pocket. This site does not stake it. The 8-ball match is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other rule cards are [called banks](/guides/bank-pool), [continuous points](/guides/straight-pool), and [where a scratch leaves the cue ball](/guides/pool-scratch-rules). The group is the [games of chance guides](/guides/topics/games-of-chance).`,
+The other rule cards are [called banks](/guides/bank-pool), [continuous points](/guides/straight-pool), and [where a scratch leaves the cue ball](/guides/pool-scratch-rules). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "kitchen",
@@ -105,5 +105,5 @@ For money games, set [spending limits](/responsible-gambling) before dealing.`,
     },
   ],
   related: ["8-ball-pool-hub", "bank-pool", "straight-pool"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

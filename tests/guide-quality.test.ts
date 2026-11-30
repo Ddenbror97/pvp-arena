@@ -7,32 +7,21 @@ import {
   repeatedGuideBodyFailures,
 } from "@/lib/guides/quality";
 
+// (Eleven of the pages remediated here were removed on 2026-11-29 with the products the site
+// does not offer: docs/seo/relevance-removals-2026-11-29.json.)
 const REMEDIATED = [
   "deposit-match-bonus",
   "casino-referral-bonus",
   "reload-bonus-casino",
-  "casino-comps",
   "crypto-casino-affiliate-program",
   "malta-gaming-authority-license",
   "gambling-tax-uk",
   "gasless-transactions",
   "account-abstraction-wallet",
   "ton-wallet",
-  "pai-gow-poker",
-  "casino-war-game",
-  "sic-bo-online",
   "penny-slots-online",
   "high-limit-slots",
-  "blackjack-tournaments",
   "heads-up-poker-strategy",
-  "polymarket-vs-kalshi",
-  "nfl-betting",
-  "nba-betting",
-  "ufc-betting",
-  "soccer-betting",
-  "tennis-betting",
-  "boxing-betting",
-  "f1-betting",
 ] as const;
 
 describe("critical guide quality", () => {

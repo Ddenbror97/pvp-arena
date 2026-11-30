@@ -83,7 +83,7 @@ The [HMAC-SHA256 guide](/guides/hmac-sha256-provably-fair) explains why these st
       body: `The easiest way to check a PVPspinArena game is the built-in verifier.
 
 1. Open [Fairness](/fairness).
-2. Choose the tab for the game: [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), or [six-max poker](/poker).
+2. Choose the tab for the game: [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), or [six-max poker](/poker).
 3. Enter the game or round number. For Roulette you can type it with or without the # symbol, such as #389.
 4. Press verify.
 

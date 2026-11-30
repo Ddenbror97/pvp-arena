@@ -10,13 +10,13 @@ export const guide: Guide = {
     "Where to buy CS2 skins: Steam Market versus third-party checklists, fees, holds, inspects, and why this is not a ranked shop list.",
   h1: "Where to buy CS2 skins: Steam Market and a third-party checklist",
   answer:
-    "Where to buy CS2 skins is a process question, not a shop ranking. The Steam Community Market is the default public tape in Steam Wallet funds. Third-party books sell the same inspects for cash or crypto and add their own fees, identity checks and scam surface. Use a checklist — exit currency, fee page, inspect, float, holds — then buy one item you can actually receive. Compare the total price, custody, fees and dispute terms for the exact transaction.",
+    "Buying CS2 skins is a question of process, not of which shop ranks first. The Steam Community Market is the default public tape in Steam Wallet funds. Third-party books sell the same inspects for cash or crypto and add their own fees, identity checks and scam surface. Use a checklist — exit currency, fee page, inspect, float, holds — then buy one item you can actually receive. Compare the total price, custody, fees and dispute terms for the exact transaction.",
   facts: [
     "Steam Community Market listings settle in Steam Wallet funds, not unrestricted cash.",
     "Third-party CS2 books quote cash or crypto and publish their own fee and hold rules.",
     "A listing title is not the item; float, pattern and stickers live on the inspect.",
     "Valve’s Subscriber Agreement restricts using Steam trades as a gambling cashier.",
-    "PVPspinArena does not sell, buy or accept CS2 skins. Deposits are USDC or ETH on Base.",
+    "PVPspinArena does not sell, buy or accept CS2 skins. Deposits are on-chain Bitcoin, or USDC or ETH on Base.",
   ],
   sections: [
     {
@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 If you have not chosen an item yet, compare [AWP finishes](/guides/awp-skins), [AK-47 finishes](/guides/ak-47-skins) or a [fixed-budget CS2 loadout](/guides/cheap-cs2-skins) first. Those guides help choose the cosmetic; this page checks the purchase channel and delivery process.
 
-This guide sits in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena is cash player-versus-player gaming — [Jackpot](/), Coinflip, Roulette — with USDC and ETH on Base. It is not a skin storefront and it will not take a Steam trade.
+This guide sits in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena is cash player-versus-player gaming — [Jackpot](/jackpot), Coinflip, Roulette — with USDC and ETH on Base. It is not a skin storefront and it will not take a Steam trade.
 
 Two honest rails exist for most buyers:
 
@@ -128,7 +128,7 @@ This is not legal advice. Whether a third-party market is allowed where you live
       title: "This site will not sell you a rifle",
       body: `PVPspinArena will not list an AWP, match you with a seller or take a Steam trade. If a page that looks like us asks for a Steam Guard code, it is not us.
 
-If you came here because you want a loadout, use Steam or a cash book you vetted, then stay in the game client. If you came here because you want a session, deposit USDC or ETH on Base from a wallet you control and play in dollars. Do not convert a new inspect into a pot the same night you bought it. That stacks a market spread on a game result.
+If you came here because you want a loadout, use Steam or a cash book you vetted, then stay in the game client. If you came here because you want a session, deposit Bitcoin, or USDC or ETH on Base from a wallet you control and play in dollars. Do not convert a new inspect into a pot the same night you bought it. That stacks a market spread on a game result.
 
 A $40 playskin you like is a hobby purchase. A $40 USDC stake is a bet. Keep the jobs in different tabs. The [guides](/guides) index is for rules and rails, not for a checkout cart.
 
@@ -161,7 +161,7 @@ Buy the inspect you planned. Close the tab. Play the game, or do not. Do not ope
     },
     {
       q: "Can I buy skins on PVPspinArena?",
-      a: "No. The site does not trade Steam items. Deposits are USDC or ETH on Base.",
+      a: "No. The site does not trade Steam items. Deposits are on-chain Bitcoin, or USDC or ETH on Base.",
     },
     {
       q: "What should I check on the inspect before I pay?",
@@ -197,5 +197,5 @@ Buy the inspect you planned. Close the tab. Play the game, or do not. Do not ope
     "csfloat-vs-skinport",
     "cs2-float-checker",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

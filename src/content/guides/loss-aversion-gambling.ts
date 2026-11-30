@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "loss-aversion-gambling",
-  cluster: "Casino knowledge",
+  cluster: "Games & odds",
   keyword: "loss aversion",
   secondary: [
     "loss aversion gambling",
@@ -35,7 +35,7 @@ The idea is simple to state. Outcomes are felt as gains or losses relative to a 
 
 Daniel Kahneman and Amos Tversky, two Israeli psychologists, published "Prospect Theory: An Analysis of Decision under Risk" in Econometrica in 1979. It became one of the most cited papers in economics. Tversky died in 1996; Kahneman received the Nobel Memorial Prize in Economic Sciences in 2002, with the prize citation crediting their joint work on judgement and decision-making under uncertainty.
 
-This guide sits in the [Casino knowledge topic](/guides/topics/casino-knowledge) alongside other biases that shape betting, including the [sunk cost fallacy](/guides/sunk-cost-fallacy-gambling), which loss aversion helps to explain.`,
+This guide sits in the [odds and probability topic](/guides/topics/games-and-odds) alongside other biases that shape betting, including the [sunk cost fallacy](/guides/sunk-cost-fallacy-gambling), which loss aversion helps to explain.`,
     },
     {
       id: "prospect-theory",
@@ -98,13 +98,11 @@ The same study found the opposite after gains: people treated winnings as "house
 
 ### Cashing out early
 
-Investors tend to sell winning shares too early and hold losing ones too long, a pattern Hersh Shefrin and Meir Statman called the disposition effect in 1985. Gamblers show it when they lock in a small win on a crash game at 1.3x but let a losing sports bet run, or when they accept a sportsbook cash-out offer that includes a margin just to stop feeling exposed. The [cash out betting guide](/guides/cash-out-betting) shows how those offers are priced.
+Investors tend to sell winning shares too early and hold losing ones too long, a pattern Hersh Shefrin and Meir Statman called the disposition effect in 1985. Gamblers show it when they lock in a small win on a crash game at 1.3x but let a losing sports bet run, or when they accept a sportsbook cash-out offer that includes a margin just to stop feeling exposed. The cash out betting guide shows how those offers are priced.
 
 ### Long shots
 
-Probability weighting makes a 1-in-33 or 1-in-100 chance feel larger than it is. Researchers have proposed this as one explanation for the favourite-longshot bias in horse racing, where long shots tend to return less per dollar than favourites, though several other explanations are also debated.
-
-Treating a losing day in the market like a bet you must win back is the habit [is day trading gambling](/guides/is-day-trading-gambling) separates from a casino ticket.`,
+Probability weighting makes a 1-in-33 or 1-in-100 chance feel larger than it is. Researchers have proposed this as one explanation for the favourite-longshot bias in horse racing, where long shots tend to return less per dollar than favourites, though several other explanations are also debated.`,
     },
     {
       id: "evidence",
@@ -188,5 +186,5 @@ In the same cluster, see also [illusion of control](/guides/illusion-of-control)
     "expected-value-gambling",
     "gamblers-fallacy",
   ],
-  updated: "2026-09-27",
+  updated: "2026-11-29",
 };

@@ -15,7 +15,7 @@ export const guide: Guide = {
     "How do crypto casinos make money: house edge, PvP rake, bonus math, payment spread, and why a cheap deposit is not a cheap game.",
   h1: "How do crypto casinos make money? Edge, rake and the other cuts",
   answer:
-    "How do crypto casinos make money? The same way other casinos do, plus a few crypto-shaped cuts. House-banked games keep a house edge. Player-versus-player pots take a rake or a listed fee. Bonuses look like gifts and work like meters that keep you wagering. Payment spreads, withdrawal friction and (on skin-era rooms) valuation markdowns are extra. A cheap on-chain deposit is not the business. The business is what happens after you arrive.",
+    "Crypto casinos make money the same way other casinos do, plus a few crypto-shaped cuts. House-banked games keep a house edge. Player-versus-player pots take a rake or a listed fee. Bonuses look like gifts and work like meters that keep you wagering. Payment spreads, withdrawal friction and (on skin-era rooms) valuation markdowns are extra. A cheap on-chain deposit is not the business. The business is what happens after you arrive.",
   facts: [
     "House edge is the average share of each house-banked wager the game keeps.",
     "PvP rooms can earn a rake or platform fee without betting against you.",
@@ -37,7 +37,7 @@ export const guide: Guide = {
     {
       id: "bonuses",
       title: "Bonus math is a product, not a gift",
-      body: "Welcome matches and [crypto casino bonus codes](/guides/crypto-casino-bonus-codes) look like the room is giving money away. The room is buying handle.\n\nIf they grant $50 and require $2,000 of weighted wagering at a 4 percent edge, expected game revenue is about $80. They can “lose” the $50 and still be ahead on average, before anyone busts out early. Max cashout clauses clip the left tail — the nights where you would have been expensive.\n\nWagering weights steer you onto high-edge or high-speed titles. A “any game” banner with a 0 percent weight on the fair table is a funnel.\n\nThis is why a site can advertise huge codes and still be a business. You are not beating a glitch. You are walking a priced corridor. [Casino wagering requirements](/guides/casino-wagering-requirements) is the clause-level guide.",
+      body: "Welcome matches and [crypto casino bonus codes](/guides/crypto-casino-bonus-codes) look like the room is giving money away. The room is buying handle.\n\nIf they grant $50 and require $2,000 of weighted wagering at a 4 percent edge, expected game revenue is about $80. They can “lose” the $50 and still be ahead on average, before anyone busts out early. Max cashout clauses clip the left tail — the nights where you would have been expensive.\n\nWagering weights steer you onto high-edge or high-speed titles. A “any game” banner with a 0 percent weight on the fair table is a funnel.\n\nThis is why a site can advertise huge codes and still be a business. You are not beating a glitch. You are walking a priced corridor. Casino wagering requirements is the clause-level guide.",
     },
     {
       id: "cashier",
@@ -52,7 +52,7 @@ export const guide: Guide = {
     {
       id: "this-site",
       title: "How this site fits — and what it does not claim",
-      body: "PVPspinArena shows the PvP fee on the pot. Jackpot and Coinflip take 5 percent. P2P Slott takes 10 percent. That is not a vow that you will profit. The other player is the variance. Roulette is a published 7.88 percent on Purple or Silver after the win fee.\n\nThere is no bonus meter to extract extra handle. There is no skin markdown. Deposits are on-chain Bitcoin, or USDC or ETH on Base; balances sit in USD cents. Withdrawals have a $250 daily limit and review above $25 — operations and risk control, not a hidden edge.\n\nWe still need the lights on. If a fee is on a pot, it is visible. If you play Roulette, the edge is the product.\n\n[RTP explained](/guides/rtp-explained) is the other side of the same coin. Fast games plus a small edge is still a cost you can feel in a long session.",
+      body: "PVPspinArena shows the PvP fee on the pot. Jackpot and Coinflip take 5 percent. P2P Slott takes 10 percent. That is not a vow that you will profit. The other player is the variance. Roulette is a published 7.88 percent on Purple or Silver after the win fee.\n\nThere is no bonus meter to extract extra handle. There is no skin markdown. Deposits are on-chain Bitcoin, or USDC or ETH on Base; balances sit in USD cents. Withdrawals past $250 in a day are reviewed before they go out — risk control, not a hidden edge.\n\nWe still need the lights on. If a fee is on a pot, it is visible. If you play Roulette, the edge is the product.\n\n[RTP explained](/guides/rtp-explained) is the other side of the same coin. Fast games plus a small edge is still a cost you can feel in a long session.",
     },
     {
       id: "read-a-room",
@@ -108,7 +108,6 @@ export const guide: Guide = {
     "rtp-explained",
     "skin-gambling-vs-crypto",
     "how-do-online-casinos-make-money",
-    "how-do-sweepstakes-casinos-make-money",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

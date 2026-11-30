@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "gambling-statistics",
-  cluster: "Casino knowledge",
+  cluster: "Games & odds",
   keyword: "gambling statistics",
   secondary: [
     "gambling facts",
@@ -46,7 +46,7 @@ Researchers measure harm with screening tools. The Problem Gambling Severity Ind
 
 ### Method
 
-Telephone, face-to-face and online surveys reach different people and get different answers. That alone can move a prevalence estimate several-fold, as the British example below shows. This guide is part of the [Casino knowledge topic](/guides/topics/casino-knowledge).`,
+Telephone, face-to-face and online surveys reach different people and get different answers. That alone can move a prevalence estimate several-fold, as the British example below shows. This guide is part of the [odds and probability topic](/guides/topics/games-and-odds).`,
     },
     {
       id: "participation",
@@ -79,7 +79,7 @@ Across most national surveys, men are more likely to gamble than women and more 
 
 The American Gaming Association reported that US commercial gaming revenue reached a record of about $66.5 billion in 2023, covering commercial casinos, sports betting and online casino games in states where they are legal. That figure excludes tribal casinos, which report separately to the National Indian Gaming Commission and add tens of billions more. State lotteries are separate again; US lottery ticket sales have been reported at more than $100 billion a year in recent years, though sales are not the same as revenue because a large share is paid back as prizes.
 
-Legal sports betting spread quickly after the US Supreme Court struck down the federal sports betting ban in Murphy v. NCAA in May 2018. States now regulate it individually, as the [sports betting legal states guide](/guides/sports-betting-legal-states) explains.
+Legal sports betting spread quickly after the US Supreme Court struck down the federal sports betting ban in Murphy v. NCAA in May 2018. States now regulate it individually, as the sports betting legal states guide explains.
 
 ### Great Britain
 
@@ -156,7 +156,7 @@ A statistic that cannot answer these questions is a talking point, not evidence.
       title: "The statistic that matters for your own play",
       body: `National figures describe populations. For an individual player, the most useful number is the expected return on the bet in front of them.
 
-PVPspinArena runs Jackpot, Coinflip, house-banked Roulette, and P2P Slott settled in US dollars. In [Roulette](/roulette), Purple and Silver on its 33-slot wheel return 32/33, about 96.97%, before the win fee, which is about $3.03 of expected loss for every $100 wagered. After the fee that Purple or Silver edge is about 7.88%. Green returns 14/33, so it costs much more. A [Coinflip](/coinflip) is a fair 50/50, with the winner taking the pot minus any fee shown before entry. In Jackpot, your chance equals your share of the pot.
+PVPspinArena runs Jackpot, Coinflip, house-banked Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter settled in US dollars. In [Roulette](/roulette), Purple and Silver on its 33-slot wheel return 32/33, about 96.97%, before the win fee, which is about $3.03 of expected loss for every $100 wagered. After the fee that Purple or Silver edge is about 7.88%. Green returns 14/33, so it costs much more. A [Coinflip](/coinflip) is a fair 50/50, with the winner taking the pot minus any fee shown before entry. In Jackpot, your chance equals your share of the pot.
 
 ### Checking the numbers yourself
 
@@ -206,5 +206,5 @@ In the same cluster, see also [sunk cost fallacy](/guides/sunk-cost-fallacy-gamb
     "how-do-online-casinos-make-money",
     "illusion-of-control",
   ],
-  updated: "2026-09-27",
+  updated: "2026-11-29",
 };

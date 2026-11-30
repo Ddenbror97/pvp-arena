@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "hot-hand-fallacy",
-  cluster: "Casino knowledge",
+  cluster: "Games & odds",
   keyword: "hot hand fallacy",
   secondary: [
     "hot hand fallacy explained",
@@ -76,7 +76,6 @@ Neither paper changes the arithmetic of a stipulated independent coin. Whether a
     "slot-volatility",
     "roulette-calculator",
     "sunk-cost-fallacy-gambling",
-    "keno-odds",
   ],
   updated: "2026-11-26",
 };

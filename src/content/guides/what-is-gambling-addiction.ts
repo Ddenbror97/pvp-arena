@@ -15,7 +15,7 @@ export const guide: Guide = {
     "What is gambling addiction? A pattern of betting that continues despite harm. How it differs from a hobby, and why a website cannot diagnose you.",
   h1: "What is gambling addiction? A clear, non-clinical definition",
   answer:
-    "What is gambling addiction? It is a pattern of gambling that continues even after the person can see harm to money, relationships, work or health, and has trouble stopping or cutting down. Clinicians may use the name gambling disorder. This page explains the idea in plain language. It is not a diagnosis, not a quiz result, and not a treatment plan.",
+    "Gambling addiction is a pattern of gambling that continues even after the person can see harm to money, relationships, work or health, and has trouble stopping or cutting down. Clinicians may use the name gambling disorder. This page explains the idea in plain language. It is not a diagnosis, not a quiz result, and not a treatment plan.",
   facts: [
     "Everyday language says gambling addiction; many clinical texts say gambling disorder.",
     "The useful core is continued play despite harm plus impaired control, not a single loss.",
@@ -173,7 +173,7 @@ If you came here to name the pattern for a form, a counsellor, or a partner, you
     "gambling-self-exclusion",
     "gambling-hotline",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
   cta: {
     title: "Limits first",
     text: "Help and tools if gambling is costing more than a plan.",

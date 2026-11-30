@@ -109,11 +109,11 @@ You play enough hands that a 20-buy-in swing is a calendar event, not a story. T
 
 ### House games
 
-[Video poker](/guides/video-poker-paytables) and [Three Card Poker](/guides/three-card-poker-strategy) are house edges. There is no “move up when you have 40 machines”. There is only a budget. Do not dress a minus-EV cabinet in cash-game roll language.
+Video poker and Three Card Poker are house edges. There is no “move up when you have 40 machines”. There is only a budget. Do not dress a minus-EV cabinet in cash-game roll language.
 
 ### This site
 
-A hashed PvP pot on [Jackpot](/) is one ticket. Size it like a single entertainment bet. There is no 100bb stack to reload. [Crypto poker](/guides/crypto-poker) rooms that actually deal Hold'em are where the 30-buy-in rule lives — if you sit there at all.`,
+A hashed PvP pot on [Jackpot](/jackpot) is one ticket. Size it like a single entertainment bet. There is no 100bb stack to reload. [Crypto poker](/guides/crypto-poker) rooms that actually deal Hold'em are where the 30-buy-in rule lives — if you sit there at all.`,
     },
     {
       id: "breaks",

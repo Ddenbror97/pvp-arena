@@ -423,6 +423,12 @@ const PLANNED = new Set([
 ]);
 
 for (const g of NEW_GUIDES) PLANNED.add(g.slug);
+/** The words of a search phrase that only make it a question. */
+const QUERY_WORDS = new Set(
+  "how to do does is are can a an the of in for on at with what why where when which best vs and or you i my".split(
+    " ",
+  ),
+);
 for (const slug of FPS_GUIDE_SLUGS) PLANNED.add(slug);
 for (const slug of FPS_WAVE2_SLUGS) PLANNED.add(slug);
 
@@ -446,8 +452,22 @@ for (const g of GUIDES) {
   kws.add(g.keyword);
   if (!PLANNED.has(g.slug)) err("slug not in plan");
   if (g.faqs.length < 4 || g.faqs.length > 6) err(`faqs ${g.faqs.length}`);
+  // The opening must be about the search it answers, in its own grammar. It used to have to
+  // contain the search phrase letter for letter, which is what produced openings such as "Does
+  // MetaMask report to IRS is a question about…" (2026-11-29). Each word of the phrase that
+  // carries meaning has to appear, in any form and order.
   const first100 = [g.h1, g.answer].join(" ").toLowerCase().split(/\s+/).slice(0, 100).join(" ");
-  if (!first100.includes(g.keyword.toLowerCase())) err("keyword missing from first 100 words");
+  const openingWords = first100.split(/[^a-z0-9]+/).filter(Boolean);
+  const missing = g.keyword
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 1 && !QUERY_WORDS.has(w))
+    .filter((w) => {
+      const stem = w.slice(0, Math.max(3, w.length - 2));
+      return !openingWords.some((o) => o.startsWith(stem));
+    });
+  if (!first100.includes(g.keyword.toLowerCase()) && missing.length)
+    err(`the opening does not mention: ${missing.join(", ")} (keyword "${g.keyword}")`);
   const body = [
     g.answer,
     ...g.facts,
@@ -475,6 +495,9 @@ for (const g of GUIDES) {
   for (const l of topicLinks)
     if (!publishedTopicsSet.has(l.slice("/guides/topics/".length))) err(`unknown topic link ${l}`);
   for (const l of siteLinks) if (!STATIC.has(l)) err(`unknown site link ${l}`);
+  // "/" is the PvPStrike lobby since Jackpot moved to /jackpot.
+  for (const m of body.matchAll(/\[([^\]\n]*(?:jackpot|home pot)[^\]\n]*)\]\(\/\)/gi))
+    err(`"${m[1]}" links to the home page; Jackpot is at /jackpot`);
   // The rendered breadcrumb, topic hub and related panel provide family navigation.
   // Prose links are checked above, without quotas that encourage unrelated promotions.
   for (const r of g.related) if (!getGuide(r)) err(`unknown related ${r}`);

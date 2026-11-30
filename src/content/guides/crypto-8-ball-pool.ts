@@ -21,7 +21,7 @@ export const guide: Guide = {
     "Bitcoin, USDC, or ETH on Base can fund the US-dollar balance. The stake is still dollars.",
     "No NFT, no web3 token, and no separate USDT, Solana, or Ethereum table.",
     "A SHA-256 rack hash is published before the balls are shown. New matches store the current physics id on the rack.",
-    "PVPspinArena publishes this page. No named author. Last check 22 October 2026.",
+    "Published by PVPspinArena. Last checked on 22 October 2026.",
   ],
   sections: [
     {
@@ -31,7 +31,7 @@ export const guide: Guide = {
 
 Crypto here funds a US-dollar balance. Bitcoin, USDC, or ETH on Base can supply that balance. The match is still 1v1 8-ball for a dollar stake picked from $1, $2, $5, $10, $25, or $50. There is no NFT. There is no web3 token. There is no separate USDT table, no Solana table, and no Ethereum table under another name. An 8 ball pool wager is the cash both players post.
 
-PVPspinArena publishes the page with no named author. The last check was 22 October 2026. Whether funding a stake this way is allowed depends on where you live. This page is not legal advice.`,
+The last check was 22 October 2026. Whether funding a stake this way is allowed depends on where you live. This page is not legal advice.`,
     },
     {
       id: "hash-before-the-break",

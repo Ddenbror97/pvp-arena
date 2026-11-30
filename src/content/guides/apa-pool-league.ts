@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "apa-pool-league",
-  cluster: "Casino knowledge",
+  cluster: "Skill wagers",
   keyword: "apa pool",
   secondary: ["apa 8 ball", "apa skill level", "apa equalizer"],
   title: "APA Pool: Skill Levels, Races, and the Ban",
@@ -49,7 +49,7 @@ If your pairing is not one of those two, look at the scoresheet in the league, o
       title: "The league beside the rating and the Cup",
       body: `APA skill levels and the Equalizer belong to the league. They are not stored on this account. The cash match is [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other event notes are [a rating that is not a skill level](/guides/fargo-rate), [the 2025 Cup note](/guides/mosconi-cup), and [events versus a weekly league](/guides/pool-tournaments). The group is the [casino knowledge guides](/guides/topics/casino-knowledge).`,
+The other event notes are [a rating that is not a skill level](/guides/fargo-rate), [the 2025 Cup note](/guides/mosconi-cup), and [events versus a weekly league](/guides/pool-tournaments). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "nine-and-ban",

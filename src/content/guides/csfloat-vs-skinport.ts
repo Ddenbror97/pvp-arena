@@ -29,11 +29,11 @@ export const guide: Guide = {
 
 Either company can borrow features from the other. Products evolve. If a site adds a float graph tomorrow, the *model* still tells you what you are optimizing: a particular copy versus a convenient checkout.
 
-This guide is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only. It is not sponsored. [Jackpot](/) on this site takes USDC or ETH on Base, not a Steam trade.
+This guide is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only. It is not sponsored. [Jackpot](/jackpot) on this site takes Bitcoin, or USDC or ETH on Base, not a Steam trade.
 
 For how to read a quote at all, use [CS2 skin prices](/guides/cs2-skin-prices). For Steam’s own cut, use [Steam market fees](/guides/steam-market-fees).
 
-Names in this search will keep changing. Other inspect books and other storefronts will launch, rebrand or add filters. If you swap the logos and the section still makes sense, the article did its job. If you need a new blog every time a fee page updates, you were reading a rank, not a model.
+The names in this comparison will keep changing. Other inspect books and other storefronts will launch, rebrand or add filters. If you swap the logos and the section still makes sense, the article did its job. If you need a new blog every time a fee page updates, you were reading a rank, not a model.
 
 Neither model is “the Steam killer.” Plenty of liquid items still clear on Community Market because buyers already have Wallet funds. Plenty of trophy copies never list on Steam because the seller wants cash. Use both worlds when they help. Do not treat a logo war as research.
 

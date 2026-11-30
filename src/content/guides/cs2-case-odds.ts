@@ -38,7 +38,7 @@ export const guide: Guide = {
 
 The widget is a batch average. Ten openings do not “owe” you 0.026 knives. How keys, cases and wear work is not this page; that walkthrough is [CS:GO case opening](/guides/csgo-case-opening).
 
-This site is 18+. PVPspinArena does not sell cases or keys. It is crypto PvP — Jackpot, Coinflip, Roulette — with USDC or ETH on Base.`,
+This site is 18+. PVPspinArena does not sell cases or keys. It is crypto PvP — Jackpot, Coinflip, Roulette — with Bitcoin, or USDC or ETH on Base.`,
     },
     {
       id: "published-rates",

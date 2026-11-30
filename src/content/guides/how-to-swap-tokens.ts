@@ -10,7 +10,7 @@ export const guide: Guide = {
     "How to swap tokens before a casino deposit: DEX versus exchange, slippage, approvals, bridging risk, and a safer route to USDC on Base.",
   h1: "How to swap tokens without overpaying or picking the wrong chain",
   answer:
-    "How to swap tokens before a casino deposit: pick the chain you will actually use, choose an exchange or a DEX, set slippage, read the approval and confirm the output token. A swap does not move you to another network by itself. If you hold USDT on Ethereum and need USDC on Base for PVPspinArena, you still have a bridge or a withdrawal after the swap. Wrong-chain USDC is a failed deposit, not a bad price.",
+    "To swap tokens before a casino deposit, pick the chain you will actually use, choose an exchange or a DEX, set slippage, read the approval and confirm the output token. A swap does not move you to another network by itself. If you hold USDT on Ethereum and need USDC on Base for PVPspinArena, you still have a bridge or a withdrawal after the swap. Wrong-chain USDC is a failed deposit, not a bad price.",
   facts: [
     "A swap trades one token for another on the same network unless you also use a bridge.",
     "DEX swaps need a token approval the first time; that allowance is a lasting permission.",
@@ -115,7 +115,7 @@ After a successful swap, wait for the wallet balance to update before you copy t
 
 Official Circle USDC on Base is the token the site expects. Bridged lookalikes can show as USDC in a wallet and still fail a naive mental check. Confirm the contract on an explorer.
 
-After the wallet is funded, verify on the site and send from that address. Daily withdrawals later are capped at $250, with review over $25. Swapping more than you can lose is still a budget problem, not a DEX problem.
+After the wallet is funded, verify on the site and send from that address. Later withdrawals are reviewed once a day's total passes $250. Swapping more than you can lose is still a budget problem, not a DEX problem.
 
 This whole path lives under [crypto payments](/guides/topics/crypto-payments). The casino does not care how you obtained USDC as long as the token, chain and sender are correct. It also will not reimburse slippage.
 
@@ -195,6 +195,6 @@ If you swap often, keep a short log: date, chain, input, output, tx hash, USDC r
     "metamask-swap-fees",
     "erc20-vs-trc20",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
   howTo: true,
 };

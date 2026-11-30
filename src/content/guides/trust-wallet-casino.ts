@@ -152,11 +152,11 @@ If the exchange path is available, use it. You already accepted that venue’s i
 4. On the site, verify the Base EVM address shown in Trust Wallet by signing the message.
 5. Send 2 USDC on Base to the deposit address. Wait until $2.00 credits.
 6. Send 18 USDC the same way.
-7. Play only with a budget you can lose. Later cash out on the site; the payout is a Base transaction, with a $250 daily limit and review over $25.
+7. Play only with a budget you can lose. Later cash out on the site; the payout is a Base transaction, reviewed first once a day's withdrawals pass $250.
 
 If step 2 fails or the explorer still shows BNB Chain, stop. The casino cannot see that ledger.
 
-After a successful credit, you can join [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), or [Roulette](/roulette). Withdrawals leave from the site, not from a Trust Wallet “cash out” button. Request USDC on Base to an address you control. Expect the $250 daily cap and a review when the amount is over $25. Import USDC on Base in Trust Wallet if the incoming payout does not show automatically.`,
+After a successful credit, you can join [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), or [Roulette](/roulette). Withdrawals leave from the site, not from a Trust Wallet “cash out” button. Request USDC on Base to an address you control. Expect a review when the day's withdrawals pass $250. Import USDC on Base in Trust Wallet if the incoming payout does not show automatically.`,
     },
     {
       id: "summary",
@@ -207,6 +207,6 @@ If you remember only one Trust Wallet habit, make it this: read the network subt
     "cold-wallet-vs-hot-wallet",
     "ledger-vs-trezor",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
   howTo: true,
 };

@@ -131,7 +131,7 @@ Limbo is a house-banked crash draw. Our PvP pots do not use a 1/m house curve, a
 
 ### What to open instead
 
-- [Jackpot](/) — chance equals your share of a player pot.
+- [Jackpot](/jackpot) — chance equals your share of a player pot.
 - [Coinflip](/coinflip) — a real 50/50, not a 49.5% “2x”.
 - [Roulette](/roulette) — 2x and 14x with about a 7.88% Purple or Silver edge after the win fee you can derive.
 - [Fairness](/fairness) — replay a committed result.
@@ -195,7 +195,7 @@ A final comparison helps. Crash lets you flinch as the number rises; that flinch
     },
     {
       q: "Does PVPspinArena have limbo?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide explains limbo so you can ignore strategy myths on other sites.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide explains limbo so you can ignore strategy myths on other sites.",
     },
     {
       q: "Can I verify a limbo result?",
@@ -213,12 +213,6 @@ A final comparison helps. Crash lets you flinch as the number rises; that flinch
       url: "https://wizardofodds.com/gambling/house-edge/",
     },
   ],
-  related: [
-    "crypto-jackpot",
-    "crash-gambling",
-    "crypto-blackjack",
-    "crash-game-strategy",
-    "crypto-lottery",
-  ],
+  related: ["crypto-jackpot", "crash-gambling", "crash-game-strategy"],
   updated: "2026-10-20",
 };

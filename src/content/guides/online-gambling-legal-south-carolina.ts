@@ -30,12 +30,12 @@ A website being reachable, accepting crypto or displaying a foreign licence does
       title: "Why a sports-wagering bill is not a legal sportsbook",
       body: `S.444 in the 2025–2026 session proposes an Interactive Sports Wagering framework. At this check its official record shows introduction and referral to the Senate Committee on Labor, Commerce and Industry. It does not show an enacted act.
 
-A bill can contain detailed licence rules without making those rules operative. Check its action history before treating a headline about proposed legislation as an invitation to open an account. [Sports betting explained](/guides/what-is-sports-betting) covers the product, not legislative passage.`,
+A bill can contain detailed licence rules without making those rules operative. Check its action history before treating a headline about proposed legislation as an invitation to open an account. Sports betting explained covers the product, not legislative passage.`,
     },
     {
       id: "products",
       title: "Casino play and promotional games need their own basis",
-      body: `Do not extend a sports proposal to roulette, slots or poker. Likewise, a promotional or sweepstakes label is not a blanket exemption for every paid-entry game. The actual entry conditions, prize arrangement and applicable law matter. The [sweepstakes legal-state guide](/guides/sweepstakes-casino-legal-states) explains that separate question; it is not a substitute for the state code.
+      body: `Do not extend a sports proposal to roulette, slots or poker. Likewise, a promotional or sweepstakes label is not a blanket exemption for every paid-entry game. The actual entry conditions, prize arrangement and applicable law matter. The sweepstakes legal-state guide explains that separate question; it is not a substitute for the state code.
 
 There is no PVPspinArena fee example here because the price of a game does not establish permission to offer it in South Carolina.`,
     },
@@ -78,11 +78,6 @@ The [foundations topic](/guides/topics/foundations) groups the legal explainers.
       url: "https://www.scstatehouse.gov/sess126_2025-2026/bills/444.htm",
     },
   ],
-  related: [
-    "is-online-casino-legal",
-    "online-casino-legal-florida",
-    "nfl-betting",
-    "sweepstakes-casino-legal-states",
-  ],
+  related: ["is-online-casino-legal", "online-casino-legal-florida", "gambling-age-us"],
   updated: "2026-11-26",
 };

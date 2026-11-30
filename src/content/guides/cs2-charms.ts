@@ -27,9 +27,9 @@ export const guide: Guide = {
     {
       id: "what",
       title: "What CS2 charms are",
-      body: `CS2 charms, also searched as CS2 weapon charms, are three-dimensional trinkets. They hang or sit on a fixed point on the gun — a rail, a grip, a loop — instead of sitting as a decal on the receiver. That is the whole product: a look. They do not change spray, damage or inspect stats.
+      body: `CS2 charms, also called weapon charms, are three-dimensional trinkets. They hang or sit on a fixed point on the gun — a rail, a grip, a loop — instead of sitting as a decal on the receiver. That is the whole product: a look. They do not change spray, damage or inspect stats.
 
-This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster and is written for adults aged 18 or over. PVPspinArena is not a charm shop. It is crypto player-versus-player gaming ([Jackpot](/), Coinflip, Roulette) with USDC and ETH on Base. A charm is a Steam cosmetic. A USDC stake is a dollar amount.
+This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster and is written for adults aged 18 or over. PVPspinArena is not a charm shop. It is crypto player-versus-player gaming ([Jackpot](/jackpot), Coinflip, Roulette) with USDC and ETH on Base. A charm is a Steam cosmetic. A USDC stake is a dollar amount.
 
 People coming from stickers expect four corners and a scrape bar. Charms are a later system. They have their own drop path, their own rarity feel, and their own market. If you want the sticker-overpay story, that is the [CS2 sticker crafts](/guides/cs2-sticker-crafts) guide.
 
@@ -123,7 +123,7 @@ For the wider weapon-skin market — not charms — use [CS2 skin prices](/guide
       title: "Charms are cosmetics, not chips",
       body: `Skin-era sites valued inventories and turned them into roulette credit. A charm is a bad chip for the same reasons a mid sticker is a bad chip: the site’s price list may not match the next buyer, and you pay spread twice.
 
-Cash player-versus-player does not need that conversion. On PVPspinArena you deposit USDC or ETH on Base and play against other people. The [how it works](/how-it-works) page is the product explanation. We do not attach a charm to a jackpot pot.
+Cash player-versus-player does not need that conversion. On PVPspinArena you deposit Bitcoin, or USDC or ETH on Base and play against other people. The [how it works](/how-it-works) page is the product explanation. We do not attach a charm to a jackpot pot.
 
 If you enjoy decorating a rifle, buy the charm and stop. If you are opening stars hoping the next trinket pays the pass, you are gambling on a loot table. Set a number, spend only that number, and do not chase a model.
 
@@ -187,5 +187,5 @@ Valve can rotate the Armory, change attach rules, or add more slots. A charm you
     "cs2-inventory-value",
     "cs2-skin-prices",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
 };

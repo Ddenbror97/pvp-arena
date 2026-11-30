@@ -90,7 +90,7 @@ A [crypto dice](/guides/crypto-dice-game) roll-under 50 at 1% edge pays about 1.
 
 ### Tables with a paper trail
 
-[How to play baccarat](/guides/baccarat-rules), [craps odds](/guides/craps-odds) and [crypto blackjack](/guides/crypto-blackjack) are games where a published combination count plus a payoff schedule gives you the edge. If the site changes commission, blackjack payout or come-out rules, the banner number is fiction.
+How to play baccarat, craps odds and crypto blackjack are games where a published combination count plus a payoff schedule gives you the edge. If the site changes commission, blackjack payout or come-out rules, the banner number is fiction.
 
 ### Instant games that borrowed a vibe
 
@@ -105,7 +105,7 @@ A live baccarat table and an instant baccarat table can share the 1.06% banker e
       title: "What PVPspinArena actually offers",
       body: `There is no house-banked slots grid, no baccarat pit and no money wheel on this site. The live games are Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker.
 
-- [Jackpot](/) — your chance equals your share of a visible pot. With a 5% fee, expected return between players is 95%.
+- [Jackpot](/jackpot) — your chance equals your share of a visible pot. With a 5% fee, expected return between players is 95%.
 - [Coinflip](/coinflip) — two equal stakes, one 50/50 result. The pot fee is 5%.
 - [Roulette](/roulette) — 33 slots. Purple and Silver return about 92% after the win fee; Green returns about 40%.
 - [P2P Slott](/slott) — a 1v1 duel. The winner receives 90% of the players' pot.
@@ -120,7 +120,7 @@ This site is 18+ only. We will not list “best casinos,” “best slots” or 
     {
       id: "checklist",
       title: "A five-minute lobby checklist",
-      body: `Before you click a tile that is not [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott):
+      body: `Before you click a tile that is not [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott):
 
 1. **Who banks?** House paytable, live studio, or other players?
 2. **What is the sample space?** Cards, 36 dice pairs, 80 keno balls, 54 wheel pegs, or a 0–100 slider?
@@ -169,7 +169,7 @@ Set a money cap and a time cap before the first click. Count total wagered, not 
 
 The [responsible gambling](/responsible-gambling) page lists tools on this site. PVPspinArena does not offer the wider casino catalogue. If you came here from a lobby full of tiles, take the map, then decide whether any of those purchases are worth their keep-rate.
 
-A few felt games are easy to misread from the name. [Pai gow poker](/guides/pai-gow-poker), [casino war](/guides/casino-war-game), [sic bo](/guides/sic-bo-online) and [pachinko odds](/guides/pachinko-odds) each hide the edge in a different rule. A crypto lobby that uses the same names is [crypto casino games](/guides/crypto-casino-games).`,
+A few felt games are easy to misread from the name. Pai gow poker, casino war, sic bo and pachinko odds each hide the edge in a different rule. A crypto lobby that uses the same names is [crypto casino games](/guides/crypto-casino-games).`,
     },
   ],
   faqs: [
@@ -187,7 +187,7 @@ A few felt games are easy to misread from the name. [Pai gow poker](/guides/pai-
     },
     {
       q: "Does PVPspinArena offer a full casino lobby?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This pillar explains how to read other casino games you will see elsewhere.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This pillar explains how to read other casino games you will see elsewhere.",
     },
     {
       q: "Why do side bets matter?",
@@ -206,15 +206,6 @@ A few felt games are easy to misread from the name. [Pai gow poker](/guides/pai-
     { label: "Wikipedia: Casino game", url: "https://en.wikipedia.org/wiki/Casino_game" },
     { label: "Wikipedia: Return to player", url: "https://en.wikipedia.org/wiki/Return_to_player" },
   ],
-  related: [
-    "live-dealer-casino",
-    "baccarat-rules",
-    "house-edge",
-    "rtp-explained",
-    "keno-odds",
-    "crypto-blackjack",
-    "crypto-casino-games",
-    "online-craps",
-  ],
+  related: ["house-edge", "rtp-explained", "crypto-casino-games"],
   updated: "2026-10-21",
 };

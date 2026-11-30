@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in Colorado? Sports betting has been legal since May 2020; online casinos and poker are not. Regulator and licence checks.",
   h1: "Is online gambling legal in Colorado? Sports betting yes, online casinos no",
   answer:
-    "Is online gambling legal in Colorado? Online sports betting is: it has been legal since 1 May 2020 for adults 21 and over, through operators licensed by the Colorado Division of Gaming. Online casino games and online poker for real money are not legal. Colorado's casinos are land-based, in the mountain towns of Black Hawk, Central City and Cripple Creek and on two tribal reservations.",
+    "Online sports betting is legal in Colorado: it has been since 1 May 2020 for adults 21 and over, through operators licensed by the Colorado Division of Gaming. Online casino games and online poker for real money are not legal. Colorado's casinos are land-based, in the mountain towns of Black Hawk, Central City and Cripple Creek and on two tribal reservations.",
   facts: [
     "Online and retail sports betting: legal since 1 May 2020, age 21.",
     "Regulator: the Colorado Division of Gaming, under the Colorado Limited Gaming Control Commission.",
@@ -27,12 +27,12 @@ export const guide: Guide = {
     {
       id: "legal",
       title: "What is legal online in Colorado",
-      body: "| Product | Legal online? | Notes |\n| --- | --- | --- |\n| Sports betting | Yes, since 1 May 2020 | 21+, inside Colorado, licensed operators |\n| Online casino (slots, table games) | **No** | Casinos are land-based only |\n| Online poker | **No** | Live poker in licensed casinos |\n| Lottery | State lottery products | Colorado Lottery |\n| Horse racing | Licensed wagering | State racing rules |\n\nColorado voters approved sports betting in November 2019 (Proposition DD), and it launched on 1 May 2020. The [Colorado Division of Gaming](https://sbg.colorado.gov/sports-betting-rules-and-regulations) publishes the sports betting rules and the list of licensed operators. [Where sports betting is legal](/guides/sports-betting-legal-states) compares states.",
+      body: "| Product | Legal online? | Notes |\n| --- | --- | --- |\n| Sports betting | Yes, since 1 May 2020 | 21+, inside Colorado, licensed operators |\n| Online casino (slots, table games) | **No** | Casinos are land-based only |\n| Online poker | **No** | Live poker in licensed casinos |\n| Lottery | State lottery products | Colorado Lottery |\n| Horse racing | Licensed wagering | State racing rules |\n\nColorado voters approved sports betting in November 2019 (Proposition DD), and it launched on 1 May 2020. The [Colorado Division of Gaming](https://sbg.colorado.gov/sports-betting-rules-and-regulations) publishes the sports betting rules and the list of licensed operators. Where sports betting is legal compares states.",
     },
     {
       id: "casino",
       title: "Casinos in Colorado",
-      body: "Commercial casinos are limited by the state constitution to Black Hawk, Central City and Cripple Creek. Voters in those towns removed the old $100 maximum bet in 2021, so local limits now apply. Two tribes, the Southern Ute and the Ute Mountain Ute, run casinos under federal tribal gaming law; [Native American casinos](/guides/native-american-casinos) explains how compacts work. None of these licences allows an online casino.",
+      body: "Commercial casinos are limited by the state constitution to Black Hawk, Central City and Cripple Creek. Voters in those towns removed the old $100 maximum bet in 2021, so local limits now apply. Two tribes, the Southern Ute and the Ute Mountain Ute, run casinos under federal tribal gaming law; Native American casinos explains how compacts work. None of these licences allows an online casino.",
     },
     {
       id: "offshore",
@@ -82,12 +82,6 @@ export const guide: Guide = {
       url: "https://www.ncpgambling.org/",
     },
   ],
-  related: [
-    "sports-betting-legal-states",
-    "is-online-casino-legal",
-    "native-american-casinos",
-    "sweepstakes-casino-legal-states",
-    "gambling-age-us",
-  ],
-  updated: "2026-11-26",
+  related: ["is-online-casino-legal", "gambling-age-us", "online-casino-legal-ohio"],
+  updated: "2026-11-29",
 };

@@ -15,7 +15,7 @@ export const guide: Guide = {
     "What a no KYC casino actually checks: wallet-only signup, withdrawal limits, travel-rule pressure, and the privacy you do not get on-chain.",
   h1: "No KYC casino: wallet play, limits and the privacy tradeoff",
   answer:
-    "A no KYC casino lets you create an account and play without uploading a passport. That usually means email or wallet-only signup and crypto deposits. It does not mean invisible play. Chains are public, IP addresses still hit a server and large payouts attract policy. PVPspinArena verifies a wallet by signing a message, not by taking your ID, and it still applies a $250 daily withdrawal limit and reviews above $25.",
+    "A no KYC casino lets you create an account and play without uploading a passport. That usually means email or wallet-only signup and crypto deposits. It does not mean invisible play. Chains are public, IP addresses still hit a server and large payouts attract policy. PVPspinArena verifies a wallet by signing a message, not by taking your ID, and it still reviews payouts once a day's withdrawals pass $250.",
   facts: [
     "KYC means know-your-customer checks: government ID, selfies and sometimes proof of address.",
     "Wallet-only casinos can skip ID at signup and still watch the chain and the login IP.",
@@ -37,7 +37,7 @@ export const guide: Guide = {
     {
       id: "limits",
       title: "Withdrawal limits are the real KYC substitute",
-      body: "Sites that skip ID often cap cash-out instead. That is the tradeoff you are buying.\n\n| Control | Why it exists | PVPspinArena today |\n| --- | --- | --- |\n| Daily withdrawal cap | Limit stolen-session damage and hot-wallet drain | $250 per day |\n| Review above a threshold | Human look at destination and pattern | Over $25 |\n| One wallet per address | Stop people linking the treasury to a player | Enforced |\n| Network allow-list | Only watch one chain | Base USDC and ETH |\n\nRead [crypto casino withdrawals](/guides/crypto-casino-withdrawals) for timing. A no KYC badge does not mean instant unlimited USDC.\n\nIf you need to move more than the daily cap, you wait. Opening a second account to dodge the cap is an abuse pattern, not a privacy feature.\n\nLimits also protect other players in a PvP pot. A stolen account that can empty an unlimited cashier becomes everyone else’s problem when the operator’s hot wallet is thin. A $250 daily cap is small on purpose.\n\nReviews over $25 are not a hidden passport demand by default. They are a pause. If a review ever turns into an ID request, that is a policy change you should read before you send more money. Do not upload documents to a Telegram admin who claims to be speeding the ticket.",
+      body: "Sites that skip ID often cap cash-out instead. That is the tradeoff you are buying.\n\n| Control | Why it exists | PVPspinArena today |\n| --- | --- | --- |\n| Daily withdrawal cap | Limit stolen-session damage and hot-wallet drain | None |\n| Review above a threshold | Human look at destination and pattern | Once a day's withdrawals pass $250 |\n| One wallet per address | Stop people linking the treasury to a player | Enforced |\n| Network allow-list | Only watch one chain | Base USDC and ETH |\n\nRead [crypto casino withdrawals](/guides/crypto-casino-withdrawals) for timing. A no KYC badge does not mean instant unlimited USDC.\n\nIf you move more than $250 in a day, you wait for the review. Opening a second account to dodge it is an abuse pattern, not a privacy feature.\n\nReviews also protect other players in a PvP pot. A stolen account that can empty a cashier unchecked becomes everyone else’s problem when the operator’s hot wallet is thin. That is why a person looks at any day past $250.\n\nA review is not a hidden passport demand by default. They are a pause. If a review ever turns into an ID request, that is a policy change you should read before you send more money. Do not upload documents to a Telegram admin who claims to be speeding the ticket.",
     },
     {
       id: "travel-rule",
@@ -47,7 +47,7 @@ export const guide: Guide = {
     {
       id: "privacy-you-lack",
       title: "The privacy you do not get on-chain",
-      body: "A public ledger is a public ledger.\n\n- Anyone can see the verified address receive a deposit and later receive a payout.\n- Cluster analysis can tie that address to an exchange you KYC’d.\n- IP logs on the site can tie a session to a home connection if they are stored or disclosed.\n- Reusing one wallet for savings, NFTs and gambling makes the graph denser.\n\nIf your goal is an [anonymous casino](/guides/anonymous-casino), no KYC is only one layer, and a weak one by itself. Mixing, chain-hopping and “privacy coins” introduce their own scams and are outside what PVPspinArena supports. The site wants USDC or ETH on Base from a verified wallet.\n\nPractical privacy that does not require folklore:\n\n- Use a dedicated gaming wallet with a budget you can lose.\n- Do not post your deposit address on social media.\n- Bookmark the real site so you are not logging into a clone that harvests extra data.\n- Read the [privacy](/privacy) page for what this site says it stores.\n\nReusing one address for NFT marketplaces, payroll and gambling is how casual observers, not only companies, connect dots. A dedicated gaming wallet is hygiene. It is not a mixer and it is not a guarantee.\n\nDo not send funds through a stranger “to break the trail” on the way to this site. That is how people lose the whole stack to a middleman. PVPspinArena wants a send from your verified wallet on Base, nothing more creative.",
+      body: "A public ledger is a public ledger.\n\n- Anyone can see the verified address receive a deposit and later receive a payout.\n- Cluster analysis can tie that address to an exchange you KYC’d.\n- IP logs on the site can tie a session to a home connection if they are stored or disclosed.\n- Reusing one wallet for savings, NFTs and gambling makes the graph denser.\n\nIf your goal is an [anonymous casino](/guides/anonymous-casino), no KYC is only one layer, and a weak one by itself. Mixing, chain-hopping and “privacy coins” introduce their own scams and are outside what PVPspinArena supports. The site wants USDC or ETH on Base from a verified wallet, or on-chain Bitcoin paid to an invoice.\n\nPractical privacy that does not require folklore:\n\n- Use a dedicated gaming wallet with a budget you can lose.\n- Do not post your deposit address on social media.\n- Bookmark the real site so you are not logging into a clone that harvests extra data.\n- Read the [privacy](/privacy) page for what this site says it stores.\n\nReusing one address for NFT marketplaces, payroll and gambling is how casual observers, not only companies, connect dots. A dedicated gaming wallet is hygiene. It is not a mixer and it is not a guarantee.\n\nDo not send funds through a stranger “to break the trail” on the way to this site. That is how people lose the whole stack to a middleman. PVPspinArena wants a send from your verified wallet on Base, nothing more creative.",
     },
     {
       id: "when-it-breaks",
@@ -57,7 +57,7 @@ export const guide: Guide = {
     {
       id: "summary",
       title: "Summary",
-      body: "A no KYC casino skips the passport upload for ordinary play. When a cashier does ask for the ID, the documents and the waits are [casino account verification](/guides/casino-account-verification). It does not skip chain analysis, IPs, limits or the law where you live. PVPspinArena is wallet-verified, Base-only and capped on the way out. Treat “no verification” as a cashier style only, then read the published withdrawal rules and the privacy you actually have.\n\nIf you came here from an [anonymous casino](/guides/anonymous-casino) search, keep going there next. The two phrases are sold as synonyms and they are not. A separate privacy check covers the account and payment data that remains visible.\n\nFor day-to-day play, behave as if the cashier is paperless and the ledger is public. Verify the wallet, send a test on Base, keep hashes and respect the $250 daily cap. That is the whole no KYC bargain on PVPspinArena: less paperwork at signup, not fewer rules on the way out, and not a private room at all on Base.\n\nThe same pitch shows up on sports tickets. A [no KYC sportsbook](/guides/no-kyc-sportsbook) can skip documents at signup and still freeze the withdrawal. The coin does not remove the question.",
+      body: "A no KYC casino skips the passport upload for ordinary play. When a cashier does ask for the ID, the documents and the waits are [casino account verification](/guides/casino-account-verification). It does not skip chain analysis, IPs, limits or the law where you live. PVPspinArena is wallet-verified, Base-only and capped on the way out. Treat “no verification” as a cashier style only, then read the published withdrawal rules and the privacy you actually have.\n\nIf you came here from an [anonymous casino](/guides/anonymous-casino) search, keep going there next. The two phrases are sold as synonyms and they are not. A separate privacy check covers the account and payment data that remains visible.\n\nFor day-to-day play, behave as if the cashier is paperless and the ledger is public. Verify the wallet, send a test on Base, keep hashes and allow time for a review on days past $250. That is the whole no KYC bargain on PVPspinArena: less paperwork at signup, not fewer rules on the way out, and not a private room at all on Base.",
     },
   ],
   faqs: [
@@ -71,7 +71,7 @@ export const guide: Guide = {
     },
     {
       q: "Why do no KYC sites cap withdrawals?",
-      a: "Without ID, limits and reviews are how they reduce theft and operational risk. On this site the daily cap is $250 and amounts over $25 are reviewed.",
+      a: "Without ID, limits and reviews are how they reduce theft and operational risk. This site has no daily cap; it reviews payouts once a day's withdrawals pass $250.",
     },
     {
       q: "Will buying USDC on an exchange deanonymize me?",
@@ -103,5 +103,5 @@ export const guide: Guide = {
     "vpn-casino",
     "aml-gambling",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

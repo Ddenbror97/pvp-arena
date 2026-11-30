@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Are skin changers bannable in CS2? Yes: they are cheats and a VAC risk. What they do, why Valve bans them, and what never to install.",
   h1: "Are skin changers bannable in CS2? Yes — they are cheats",
   answer:
-    "Are skin changers bannable CS2? Yes. A skin changer (or inventory changer) is cheat software: it tampers with the game client so you see finishes you do not own. Valve Anti-Cheat treats that class of program as a cheat. You can receive a VAC ban, wreck matchmaking trust, and still own none of the paint you faked. Use the legitimate inventory and supported client; a cosmetic claim does not remove cheat-software risk.",
+    "Yes, skin changers are bannable in CS2. A skin changer (or inventory changer) is cheat software: it tampers with the game client so you see finishes you do not own. Valve Anti-Cheat treats that class of program as a cheat. You can receive a VAC ban, wreck matchmaking trust, and still own none of the paint you faked. Use the legitimate inventory and supported client; a cosmetic claim does not remove cheat-software risk.",
   facts: [
     "Skin changers modify the live game client. That is cheat behavior, not a Steam workshop hat.",
     "VAC bans are game-integrity bans; they are separate from trade bans but both can ruin an account.",
@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "yes",
       title: "The short answer is yes",
-      body: `**Are skin changers bannable CS2** searches want a loophole. There is not one worth taking. If a program injects into Counter-Strike so your local client draws a knife you did not buy, you are running unauthorized software against a VAC-protected title. Valve has banned people for that family of tools for years. CS2 did not make it cosmetic-legal.
+      body: `Skin changers are bannable in CS2, and there is no loophole worth taking. If a program injects into Counter-Strike so your local client draws a knife you did not buy, you are running unauthorized software against a VAC-protected title. Valve has banned people for that family of tools for years. CS2 did not make it cosmetic-legal.
 
 This guide is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only. We will describe risk. We will not name vendors, links, injectors, loaders or settings.
 

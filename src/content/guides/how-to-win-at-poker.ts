@@ -16,7 +16,7 @@ export const guide: Guide = {
     "How to win at poker without a profit promise: skill versus other players, rake as a cost, variance, and why no system deletes those.",
   h1: "How to win at poker: skill, rake and variance — not a promise",
   answer:
-    "How to win at poker, honestly, is a three-part account: you need a skill edge against the other seats, you need that edge to exceed rake, and you need a sample and a bankroll that survive variance. None of that is a promise of profit. Many diligent players still lose after fees. There is no secret system. PVPspinArena runs six-max No-Limit Hold'em and does not promise a win rate.",
+    "Winning at poker takes three things: you need a skill edge against the other seats, you need that edge to exceed rake, and you need a sample and a bankroll that survive variance. None of that is a promise of profit. Many diligent players still lose after fees. There is no secret system. PVPspinArena runs six-max No-Limit Hold'em and does not promise a win rate.",
   facts: [
     "Poker is player-versus-player; the room is paid by rake, not by a colour paytable.",
     "A positive win rate before rake can be a losing rate after rake.",
@@ -28,11 +28,11 @@ export const guide: Guide = {
     {
       id: "honest",
       title: "The honest meaning of “win”",
-      body: `Search results for how to win at poker are full of thumbnails that imply a wage. Treat those as ads. A win, in a serious sense, is a positive expected amount per 100 hands after rake, measured over tens of thousands of hands, against a field you can actually beat.
+      body: `Videos about how to win at poker are full of thumbnails that imply a wage. Treat those as ads. A win, in a serious sense, is a positive expected amount per 100 hands after rake, measured over tens of thousands of hands, against a field you can actually beat.
 
 This [poker](/guides/topics/poker) guide is for adults 18+. It will not tell you that you will make money. It will tell you what would have to be true for money to show up in the mean, and why the mean is not tonight.
 
-PVPspinArena cannot host that experiment. It runs [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). Those have posted prices, not a win rate versus other Hold'em seats.
+PVPspinArena cannot host that experiment. It runs [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). Those have posted prices, not a win rate versus other Hold'em seats.
 
 ### Two clocks people confuse
 
@@ -127,7 +127,7 @@ Professionals who last do the boring thing: they drop down. Amateurs treat a dro
       title: "There is no secret winning system",
       body: `Any product that promises you will win at poker if you buy a chart, a bot, or a colour-coded progression is selling hope. Solvers describe equilibrium frequencies; they do not print money at $1/$2 against people who also watched a video. [GTO poker strategy](/guides/gto-poker-strategy) is a vocabulary, not a salary.
 
-House games that wear the word poker — [video poker](/guides/video-poker-paytables), [Three Card Poker](/guides/three-card-poker-strategy) — are minus-EV paytables. “Winning” there means a lucky session on a negative mean. Do not mix those with Hold'em skill.
+House games that wear the word poker — video poker, Three Card Poker — are minus-EV paytables. “Winning” there means a lucky session on a negative mean. Do not mix those with Hold'em skill.
 
 On this site, “winning a round” is a hashed result you can check on [fairness](/fairness). It is still not a Hold'em win rate. It is a pot.
 
@@ -144,9 +144,7 @@ None of that is a reason to hide deposits. If the honest units make you sick, th
 
 If the hunt for a win rate is already taking rent money, stop. Use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). PVPspinArena is 18+ and runs six-max No-Limit Hold'em. The fee is 5% of a pot only after a flop. That fee is not a win rate.
 
-Keep the definition boring enough to write on a card: edge versus people, minus rake, over a sample, inside a roll. If any piece is missing, you do not have a win. You have a night. Nights are allowed. Careers are optional and rare. Do not borrow the career word for a night you liked.
-
-The satellite-to-Main-Event path that filled the online boom is [Chris Moneymaker](/guides/chris-moneymaker).`,
+Keep the definition boring enough to write on a card: edge versus people, minus rake, over a sample, inside a roll. If any piece is missing, you do not have a win. You have a night. Nights are allowed. Careers are optional and rare. Do not borrow the career word for a night you liked.`,
     },
   ],
   faqs: [
@@ -188,7 +186,6 @@ The satellite-to-Main-Event path that filled the online boom is [Chris Moneymake
     "poker-bankroll-management",
     "house-edge",
     "how-to-play-poker",
-    "chris-moneymaker",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

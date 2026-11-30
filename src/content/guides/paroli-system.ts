@@ -48,7 +48,7 @@ Paroli is easy to like because it punishes you one unit at a time when you miss 
 | W, W, L | $1, $2, $4 | −$1 | Two wins, still −$1 |
 | W, W, W | $1, $2, $4 | +$7 | The advertised pyramid |
 
-On a 50% coin the three-win path has probability 1/8. On Purple, p = 16/33 per hop, so P(WWW) = (16/33)³ ≈ 10.2%, not 12.5%. The three losing-shaped rows are more likely than they would be on a fair coin. That is the edge leaking through the pretty table.
+On a 50% coin the three-win path has probability 1/8. On Purple, p = 16/33 per hop, so P(WWW) = (16/33)³ ≈ 11.4%, not 12.5%. The three losing-shaped rows are more likely than they would be on a fair coin. That is the edge leaking through the pretty table.
 
 You can sit on [Roulette](/roulette) and mark W/L without raising a dollar. The sequence frequencies will not match a brochure that assumed 50%.
 
@@ -56,12 +56,12 @@ You can sit on [Roulette](/roulette) and mark W/L without raising a dollar. The 
 
 Let p = 16/33, q = 17/33.
 
-- P(L) = q ≈ 53.33%, result −$1
-- P(W then L) = p q ≈ 24.89%, result −$1
-- P(W, W, L) = p² q ≈ 11.62%, result −$1
-- P(W, W, W) = p³ ≈ 10.16%, result +$7
+- P(L) = q ≈ 51.52%, result −$1
+- P(W then L) = p q ≈ 24.98%, result −$1
+- P(W, W, L) = p² q ≈ 12.11%, result −$1
+- P(W, W, W) = p³ ≈ 11.40%, result +$7
 
-Expected cycle result ≈ 0.5333(−1) + 0.2489(−1) + 0.1162(−1) + 0.1016(+7) ≈ −$0.90 + $0.71 ≈ −$0.19. The average cycle is negative. The brochure path is the 10% tail. A fair coin would have P(WWW) = 12.5% and a milder leak; this wheel taxes the pyramid twice: fewer completed climbs, and every dollar still short.`,
+Expected cycle result ≈ 0.5152(−1) + 0.2498(−1) + 0.1211(−1) + 0.1140(+7) ≈ −$0.89 + $0.80 ≈ −$0.09, before the 5% fee on each winning payout. The fee makes every step return 1.9x, not 2x, so the real cycle is worse. The average cycle is negative. The brochure path is the 11% tail. A fair coin would have P(WWW) = 12.5% and a milder leak; this wheel taxes the pyramid twice: fewer completed climbs, and every dollar still short.`,
     },
     {
       id: "reverse",
@@ -123,7 +123,7 @@ European red is a milder version of the same idea (2.70% edge). The structure of
 
 ### Coinflip and Jackpot
 
-A 5% fee flip is about −5% EV. Paroli still produces many −1 unit cycles and a few pyramids. Average profit tends to zero before you count time and mood. A [Jackpot](/) share is not an even-money step, so the three-win ladder does not map. Do not invent a Paroli on pot tickets; you would be stacking long shots.
+A 5% fee flip is about −5% EV. Paroli still produces many −1 unit cycles and a few pyramids. Average profit tends to zero before you count time and mood. A [Jackpot](/jackpot) share is not an even-money step, so the three-win ladder does not map. Do not invent a Paroli on pot tickets; you would be stacking long shots.
 
 Verify a finished sequence on [fairness](/fairness) if you care whether the Ws and Ls were honest. Honesty does not turn Paroli plus.`,
     },
@@ -189,8 +189,7 @@ If you want the cap without the pyramid, that is [flat betting](/guides/flat-bet
     "dalembert-strategy",
     "fibonacci-betting-system",
     "kelly-criterion",
-    "blackjack-basic-strategy",
     "flat-betting",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
 };

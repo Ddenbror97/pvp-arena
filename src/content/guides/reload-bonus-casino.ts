@@ -23,7 +23,7 @@ export const guide: Guide = {
     {
       id: "second-contract",
       title: "Why the second offer is not the first one",
-      body: 'The welcome match and the reload are two contracts. Casinos often make the reload smaller, shorter, or restricted to certain days. People treat the word "reload" as a loyalty gift. The terms treat it as a new bonus with its own playthrough.\n\nOpen the terms on the day you would deposit. Write the percent, the cap, whether wagering applies to the bonus or to deposit plus bonus, the expiry, and the maximum cashout. [Casino wagering requirements](/guides/casino-wagering-requirements) explains how the base changes the handle. [Deposit match bonus](/guides/deposit-match-bonus) is the welcome version of the same arithmetic. Do not assume the welcome multiple still applies.\n\nSee [Foundations](/guides/topics/foundations). It is not a list of brands.',
+      body: 'The welcome match and the reload are two contracts. Casinos often make the reload smaller, shorter, or restricted to certain days. People treat the word "reload" as a loyalty gift. The terms treat it as a new bonus with its own playthrough.\n\nOpen the terms on the day you would deposit. Write the percent, the cap, whether wagering applies to the bonus or to deposit plus bonus, the expiry, and the maximum cashout. Casino wagering requirements explains how the base changes the handle. [Deposit match bonus](/guides/deposit-match-bonus) is the welcome version of the same arithmetic. Do not assume the welcome multiple still applies.\n\nSee [Foundations](/guides/topics/foundations). It is not a list of brands.',
     },
     {
       id: "example",
@@ -70,11 +70,6 @@ export const guide: Guide = {
     },
     { label: "PVPspinArena terms", url: "https://pvpspinarena.com/terms" },
   ],
-  related: [
-    "deposit-match-bonus",
-    "casino-wagering-requirements",
-    "house-edge",
-    "what-is-a-crypto-casino",
-  ],
+  related: ["deposit-match-bonus", "house-edge", "what-is-a-crypto-casino"],
   updated: "2026-11-26",
 };

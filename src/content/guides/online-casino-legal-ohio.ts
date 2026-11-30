@@ -32,7 +32,7 @@ export const guide: Guide = {
     {
       id: "law",
       title: "What the law says",
-      body: "Ohio's [sports-gaming framework](https://casinocontrol.ohio.gov/licensing-renewal/02-sports-gaming/welcome) covers licensed online sportsbooks, retail facilities and lottery sports-gaming terminals. Chapter 3775 governs that sports activity.\n\n[Section 3775.04](https://codes.ohio.gov/ohio-revised-code/section-3775.04) specifies that a Type A licence authorizes online sports pools. A proposal to expand gaming and a prediction about its passage do not establish a live online casino permission. Compare [prop bet rules](/guides/prop-bets-explained) separately from the casino question.",
+      body: "Ohio's [sports-gaming framework](https://casinocontrol.ohio.gov/licensing-renewal/02-sports-gaming/welcome) covers licensed online sportsbooks, retail facilities and lottery sports-gaming terminals. Chapter 3775 governs that sports activity.\n\n[Section 3775.04](https://codes.ohio.gov/ohio-revised-code/section-3775.04) specifies that a Type A licence authorizes online sports pools. A proposal to expand gaming and a prediction about its passage do not establish a live online casino permission.",
     },
     {
       id: "offshore",
@@ -93,8 +93,6 @@ export const guide: Guide = {
     "is-online-casino-legal",
     "online-casino-legal-florida",
     "online-casino-legal-maryland",
-    "sweepstakes-casino-legal-states",
-    "sports-betting-legal-states",
   ],
   updated: "2026-11-26",
 };

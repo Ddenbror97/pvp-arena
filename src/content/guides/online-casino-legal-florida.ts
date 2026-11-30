@@ -85,12 +85,6 @@ export const guide: Guide = {
       url: "https://www.ncpgambling.org/",
     },
   ],
-  related: [
-    "is-online-casino-legal",
-    "online-casino-legal-ohio",
-    "online-casino-legal-maryland",
-    "sports-betting-legal-states",
-    "sweepstakes-casino-legal-states",
-  ],
+  related: ["is-online-casino-legal", "online-casino-legal-ohio", "online-casino-legal-maryland"],
   updated: "2026-11-26",
 };

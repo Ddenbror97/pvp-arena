@@ -16,8 +16,6 @@ export const guide: Guide = {
     "slot-machine-odds",
     "variance-in-gambling",
     "bonus-buy-slots",
-    "gates-of-olympus",
-    "mental-2-slot",
   ],
   updated: "2026-11-26",
   answer:
@@ -35,7 +33,7 @@ export const guide: Guide = {
     {
       id: "section-2",
       title: "Provider examples",
-      body: "[Beam Boys](/guides/beam-boys-slot) offers low and extreme modes with the same advertised ceiling. [Zeus vs Hades](/guides/zeus-vs-hades-slot) contrasts more frequent lower-average bonuses with less frequent higher-average bonuses. These choices do not guarantee the next feature’s value.",
+      body: "Beam Boys offers low and extreme modes with the same advertised ceiling. Zeus vs Hades contrasts more frequent lower-average bonuses with less frequent higher-average bonuses. These choices do not guarantee the next feature’s value.",
     },
     {
       id: "section-3",

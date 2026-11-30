@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "What a Case Hardened blue gem is",
       body: `Case Hardened is a finish that looks like heat-treated steel: blue, gold, purple, and stains. Each copy rolls a case hardened pattern — a seed that decides where those colours land. A case hardened blue gem is a seed where blue dominates the screenshot faces. Valve does not stamp “Blue Gem” in the inventory. Traders do.
 
-This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena does not appraise gems and does not sell them. It is cash PvP ([Jackpot](/), Coinflip, Roulette) with USDC and ETH on Base.
+This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena does not appraise gems and does not sell them. It is cash PvP ([Jackpot](/jackpot), Coinflip, Roulette) with USDC and ETH on Base.
 
 AK blue gem is the search that pays for this article. Knives have blue gems too. The rule is the same: seed first, item name second. For record sale context, see [most expensive CS2 skins](/guides/most-expensive-cs2-skins). For playskin pricing of ordinary Case Hardened copies, use [CS2 skin prices](/guides/cs2-skin-prices).
 
@@ -111,7 +111,7 @@ Record context — what outlets have claimed about 661 and other trophies — li
       title: "Cash PvP versus using a gem as a chip",
       body: `Skin-era casinos wanted inventories. A blue gem is the worst chip you can hand a bot: the site will not pay trophy overpay, and if they “lose” the trade you do not get a second 661.
 
-Cash player-versus-player does not need the inspect. On PVPspinArena you deposit USDC or ETH on Base. You can read [how it works](/how-it-works). The house does not sit on the other side of Jackpot or Coinflip.
+Cash player-versus-player does not need the inspect. On PVPspinArena you deposit Bitcoin, or USDC or ETH on Base. You can read [how it works](/how-it-works). The house does not sit on the other side of Jackpot or Coinflip.
 
 - **Collecting**: you bid on a seed, you hold it, you accept illiquidity.
 - **Cosmetics as chips**: you convert a unique inspect into site coins. That conversion is where trophies go to die.

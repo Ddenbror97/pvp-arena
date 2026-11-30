@@ -42,7 +42,7 @@ export const guide: Guide = {
     {
       id: "casino",
       title: "Why a casino balance is not yield",
-      body: "A USDC casino credits a ledger when your transfer confirms. That ledger is for play. It does not accrue USDC APY. It does not compound. It is not Circle yield. Leaving $200 on a gambling site “to earn” is a category error. You are leaving a game balance that can be wagered, limited, or withdrawn under that site’s rules.\n\nOn PVPspinArena the balance is dollars after a USDC or ETH deposit on Base. Six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott are player-versus-player games. They are not a money-market fund. See [USDC casino](/guides/usdc-casino).\n\nA win on Coinflip is not yield. It is a bet that settled. A loss is not a “negative APY.” Mixing gambling results into a savings spreadsheet is how people convince themselves they have a rate. They have a hobby with a house fee or a PvP fee and a lot of variance.\n\nIf you withdraw back to your wallet, that USDC can go into a yield product later. That is a new decision, after the game. Do not leave extra on the site “in case a rate appears.” It will not appear. Withdraw what you are not about to play.\n\n### Do not mix the piles\n\n1. **Spend pile**: a hot wallet or the site balance, sized as a gambling budget you can lose.\n2. **Cash pile**: USDC you might send next week, sitting in a wallet you control, earning nothing unless you choose a yield product on purpose.\n3. **Yield pile** (optional, never required): only money you can leave in a product whose risks you can name.\n\nIf a casino advertises “earn APY on your balance,” read the terms. You may be lending to the house, sitting in their bank, or looking at a number they can change. That is not the same as holding USDC in self-custody.\n\nFor the broader stablecoin category, [what is a stablecoin](/guides/what-is-a-stablecoin) stays on pegs and designs.",
+      body: "A USDC casino credits a ledger when your transfer confirms. That ledger is for play. It does not accrue USDC APY. It does not compound. It is not Circle yield. Leaving $200 on a gambling site “to earn” is a category error. You are leaving a game balance that can be wagered, limited, or withdrawn under that site’s rules.\n\nOn PVPspinArena the balance is dollars after a deposit in Bitcoin, or in USDC or ETH on Base. Six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott are player-versus-player games. They are not a money-market fund. See [USDC casino](/guides/usdc-casino).\n\nA win on Coinflip is not yield. It is a bet that settled. A loss is not a “negative APY.” Mixing gambling results into a savings spreadsheet is how people convince themselves they have a rate. They have a hobby with a house fee or a PvP fee and a lot of variance.\n\nIf you withdraw back to your wallet, that USDC can go into a yield product later. That is a new decision, after the game. Do not leave extra on the site “in case a rate appears.” It will not appear. Withdraw what you are not about to play.\n\n### Do not mix the piles\n\n1. **Spend pile**: a hot wallet or the site balance, sized as a gambling budget you can lose.\n2. **Cash pile**: USDC you might send next week, sitting in a wallet you control, earning nothing unless you choose a yield product on purpose.\n3. **Yield pile** (optional, never required): only money you can leave in a product whose risks you can name.\n\nIf a casino advertises “earn APY on your balance,” read the terms. You may be lending to the house, sitting in their bank, or looking at a number they can change. That is not the same as holding USDC in self-custody.\n\nFor the broader stablecoin category, [what is a stablecoin](/guides/what-is-a-stablecoin) stays on pegs and designs.",
     },
     {
       id: "worked",
@@ -92,12 +92,6 @@ export const guide: Guide = {
       url: "https://consumer.ftc.gov/articles/what-know-about-cryptocurrency-and-scams",
     },
   ],
-  related: [
-    "usdc-casino",
-    "what-is-usdc",
-    "what-is-a-stablecoin",
-    "stablecoin-casino",
-    "usdt-casino",
-  ],
+  related: ["usdc-casino", "what-is-usdc", "what-is-a-stablecoin", "stablecoin-casino"],
   updated: "2026-11-26",
 };

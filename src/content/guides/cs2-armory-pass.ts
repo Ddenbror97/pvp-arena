@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "What the CS2 Armory Pass is",
       body: `Armory Pass CS2 players bought is a season-style key to a shop that uses stars instead of a checkout cart. You pay real money on Steam. You play matches. You receive Armory stars. You spend stars on tiles in the Armory: weapon finishes, charms, and other redeemables Valve put in that rotation.
 
-This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is written for adults aged 18 or over. PVPspinArena does not sell passes and does not redeem stars. It is crypto player-versus-player gaming — [Jackpot](/), Coinflip, Roulette — with USDC and ETH on Base.
+This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is written for adults aged 18 or over. PVPspinArena does not sell passes and does not redeem stars. It is crypto player-versus-player gaming — [Jackpot](/jackpot), Coinflip, Roulette — with USDC and ETH on Base.
 
 The Armory is not the same product as a classic operation, even though both use stars. Operations mixed missions, story, and exclusive collections. The Armory is a live shop you keep feeding. For the operation model, use the [CS2 operation](/guides/cs2-operation) guide.
 
@@ -113,7 +113,7 @@ PVPspinArena is a different product: cash stakes against other players, checkabl
 
 - **Armory hobby**: you pay Valve, you receive cosmetics, you keep or sell them on a market that charges fees.
 - **Cosmetics as chips**: you hand the item to a gambling bot. The charm or skin becomes site credit. That credit is not USDC.
-- **Cash PvP**: you deposit USDC or ETH on Base and play Jackpot or Coinflip. The chip is a dollar.
+- **Cash PvP**: you deposit Bitcoin, or USDC or ETH on Base and play Jackpot or Coinflip. The chip is a dollar.
 
 If you enjoy the Armory, set a pass budget and stop when the pass is used. Do not buy a second pass to chase a tile you missed. That chase is the same loop as opening another case.
 

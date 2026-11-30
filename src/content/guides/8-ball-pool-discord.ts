@@ -22,7 +22,7 @@ export const guide: Guide = {
     {
       id: "no-room",
       title: "There is no official room to join",
-      body: `8 ball pool discord is a search for a lobby that feels social. This site did not open that lobby. It did not open a Telegram twin. If a server says it is the official table for this cashier, the sentence is false. Official, for a stake, means the account system and the replay. A badge in a chat client is artwork. Artwork can be copied. The cashier cannot be copied by a person who messages you first.
+      body: `People look for an 8 ball pool Discord because they want a lobby that feels social. This site did not open that lobby. It did not open a Telegram twin. If a server says it is the official table for this cashier, the sentence is false. Official, for a stake, means the account system and the replay. A badge in a chat client is artwork. Artwork can be copied. The cashier cannot be copied by a person who messages you first.
 
 The search exists because free games already have communities, and money games attract people who would rather hold the pot themselves. A community chat and an official cash table provide different services. Read the page as a refusal. Then, if you still want a match, go to the product and post a stake against one opponent who posts one too, on the cashier, not in the room.`,
     },

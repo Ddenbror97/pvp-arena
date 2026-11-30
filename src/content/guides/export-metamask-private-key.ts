@@ -76,6 +76,6 @@ export const guide: Guide = {
       url: "https://support.metamask.io/configure/accounts/how-to-export-an-accounts-private-key/",
     },
   ],
-  related: ["self-custody-wallet", "seed-phrase"],
+  related: ["self-custody-wallet", "seed-phrase", "metamask-scams"],
   updated: "2026-11-26",
 };

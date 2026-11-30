@@ -37,7 +37,7 @@ For ordinary pricing language — float, volume, bid versus ask — stay on [CS2
 
 Souvenir is a quality tag, not a compliment. A souvenir SMG from a quiet event can be cheaper than a normal finish people actually use. Buy the inspect and the event, or do not buy. The gold sticker is not a certificate of future bids.
 
-If you only remember the Dragon Lore headlines, you will overpay for every other souvenir that shares the word. Most packages are ordinary pistols and rifles with an event sticker. That is still a collectible. It is not a trophy category. Keep the two searches apart.
+If you only remember the Dragon Lore headlines, you will overpay for every other souvenir that shares the word. Most packages are ordinary pistols and rifles with an event sticker. That is still a collectible. It is not a trophy category. Keep the two apart.
 
 Float still matters on a souvenir. A Battle-Scarred event rifle is not the same inspect as a clean one with the same gold sticker. Collectors who pay for provenance still pay for wear. Do not skip the float check because the word Souvenir felt rare enough.`,
     },

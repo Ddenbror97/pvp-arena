@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Check an 8-ball dispute using the rack commitment, revealed seed, shot replay and house rules. Learn what those checks establish and where their limits lie.",
   h1: "Is 8 ball pool rigged? Check the rack, replay and rule decision",
   answer:
-    "Is 8 ball pool rigged? A loss alone cannot establish manipulation. On PVPspinArena, compare the rack’s published hash with its revealed seed, then replay the recorded shots using the stored physics version. Those checks test the recorded match; they do not prove the integrity of a different app or settle every possible client or account dispute.",
+    "A loss alone cannot establish that 8 ball pool is rigged. On PVPspinArena, compare the rack’s published hash with its revealed seed, then replay the recorded shots using the stored physics version. Those checks test the recorded match; they do not prove the integrity of a different app or settle every possible client or account dispute.",
   facts: [
     "The rack seed shuffles coloured balls; the 8 stays in the centre.",
     "The shot simulation is deterministic rather than adding a random miss.",

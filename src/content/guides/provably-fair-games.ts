@@ -122,7 +122,7 @@ A site that passes all seven is doing provably fair properly. A site that passes
     {
       id: "choosing",
       title: "Choosing a provably fair crypto casino",
-      body: `Searches for "provably fair crypto casino" show that many players now treat verification as a basic requirement. That is a good instinct, but it is only one part of choosing a site.
+      body: `Many players now treat verification as a basic requirement. That is a good instinct, but it is only one part of choosing a site.
 
 Once you know a site's games can be verified, check the rest: the fee or house edge on each game, how deposits and withdrawals work, how accounts are protected and whether the site helps you stay in control. Our [best crypto gambling sites guide](/guides/best-crypto-gambling-sites) gives a full checklist for this.
 

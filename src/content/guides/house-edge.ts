@@ -121,9 +121,7 @@ Some online games offer several versions with different RTPs, and operators may 
 - Side bets and novelty bets usually carry much higher edges.
 - Games with huge jackpots, like lotteries, fund them with large edges.
 
-Knowing these numbers helps you understand what each game costs, not how to win. No bet with a positive house edge can be beaten over the long run.
-
-The same cut shows up on a sports ticket as the [vig](/guides/vig-betting), the price built into both sides of a line.`,
+Knowing these numbers helps you understand what each game costs, not how to win. No bet with a positive house edge can be beaten over the long run.`,
     },
     {
       id: "pvp",
@@ -177,9 +175,7 @@ If your budget is small, high-variance bets make it more likely you will lose ev
 - **"The house edge is what I will lose per session."** Only on average, and only as a share of total wagered.
 - **"Higher payouts mean a better game."** Not necessarily. What matters is payout relative to probability.
 - **"Online games have a higher edge than they show."** On a provably fair game, you can verify each result follows the published method, so the stated odds are the real odds. See our [provably fair casino guide](/guides/provably-fair-casino).
-- **"The casino changes the edge when I am winning."** With published rules and verifiable results, it cannot do so without detection.
-
-The edge is a price, not a biography. [The operator behind the Stardust story](/guides/frank-rosenthal) is the skim-era name, with no net worth on that page.`,
+- **"The casino changes the edge when I am winning."** With published rules and verifiable results, it cannot do so without detection.`,
     },
     {
       id: "use",
@@ -253,5 +249,5 @@ For example, 30 minutes of $1 roulette bets at one bet every 30 seconds is 60 be
     "french-roulette",
     "rtp-explained",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-15",
 };

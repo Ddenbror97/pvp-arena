@@ -36,7 +36,7 @@ If you must call $20 into a $80 pot, you are calling $20 to win $100. 20/100 = 2
 
 This [poker](/guides/topics/poker) page is for adults 18+. [Expected value](/guides/expected-value-gambling) is the same idea with a dollar sign: EV ≈ (equity × new pot) − call. Pot odds are the break-even version of that line.
 
-PVPspinArena pots on [Jackpot](/) use share-of-pot, not a drawing hand. Do not import a flush-draw fraction onto a ticket.
+PVPspinArena pots on [Jackpot](/jackpot) use share-of-pot, not a drawing hand. Do not import a flush-draw fraction onto a ticket.
 
 ### Odds versus probability
 
@@ -133,7 +133,7 @@ If you will call flop and fold turn to any bet, your real equity is closer to on
     {
       id: "not-a-system",
       title: "Pot odds are not a winning system",
-      body: `Correct prices stop some of the worst calls. They do not create an edge if you play too many hands, ignore position, or sit a high-rake game you cannot beat. They do not apply to [video poker](/guides/video-poker-paytables): that product pays a schedule, not a contested pot.
+      body: `Correct prices stop some of the worst calls. They do not create an edge if you play too many hands, ignore position, or sit a high-rake game you cannot beat. They do not apply to video poker: that product pays a schedule, not a contested pot.
 
 On this site, a [Coinflip](/coinflip) is about 50% to win, and the winner receives 95% of the pot. That is a posted price, not a draw. You do not need outs. You need a budget.
 

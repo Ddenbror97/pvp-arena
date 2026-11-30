@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 What you buy in a cash match is a comparison of scores. Everyone who counts toward that comparison paid, or is using a balance that stands for a payment, and the winner’s credit is carved out of that money. Practice modes and bonus credits can sit beside that cash. A balance that cannot be withdrawn is a ticket to play, which is a poor definition of profit.
 
-Klondike layout, stock, and foundations are already written up in [solitaire rules](/guides/solitaire-rules). This page will not replay the tableau. The money question is who you are scored against, what the prize list returns, and whether a tie or a disconnect has a sentence you can read before you enter.
+This page will not replay the tableau. The money question is who you are scored against, what the prize list returns, and whether a tie or a disconnect has a sentence you can read before you enter.
 
 [Skill-based gambling](/guides/skill-based-gambling) is the standard for the word skill. Better play has to change results over a long sample, after the fee. One lucky stock is noise. Adults only. Whether a cash entry is allowed where you are is the app’s notice. This is not legal advice.`,
     },
@@ -148,6 +148,6 @@ The dull line is the useful one. Read the entry, believe the gap, know whether t
       url: "https://www.prnewswire.com/news-releases/aviagames-unveils-new-brand-identity-to-reflect-enhanced-corporate-vision-and-accelerated-growth-aspirations-301958552.html",
     },
   ],
-  related: ["solitaire-clash-review", "skillz-review"],
+  related: ["solitaire-clash-review", "skillz-review", "bingo-cash-review"],
   updated: "2026-10-07",
 };

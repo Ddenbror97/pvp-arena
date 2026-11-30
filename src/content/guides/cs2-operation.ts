@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "What a CS2 operation is",
       body: `A CS2 operation (the phrase people still use for the CSGO operation model that carried into Counter-Strike 2) is a paid season. You buy the CS2 operation pass on Steam. You get a mission list. You play those missions. You earn operation stars. You spend stars in that season’s shop or redeem screen.
 
-This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena does not sell operation passes. It is crypto player-versus-player gaming — [Jackpot](/), Coinflip, Roulette — with USDC and ETH on Base.
+This page is in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is for adults aged 18 or over. PVPspinArena does not sell operation passes. It is crypto player-versus-player gaming — [Jackpot](/jackpot), Coinflip, Roulette — with USDC and ETH on Base.
 
 CS2 has also used the Armory as a live, repeatable shop. That is a sibling product, not a synonym. Stars exist in both, but the Armory is built to rotate without a story campaign. Use [CS2 Armory Pass](/guides/cs2-armory-pass) for that shop. Use this page for the operation shape: missions, a start date, an end date, and collections that can go scarce when the lights go out.
 
@@ -109,7 +109,7 @@ This is not a promise that a future CS2 operation will reprint Shattered Web eco
 
 - **Operation hobby**: you pay Valve, you do missions, you keep or sell the extras.
 - **Cosmetics as chips**: you deposit an agent or a collection rifle and play on someone else’s valuation.
-- **Cash PvP on this site**: you deposit USDC or ETH on Base. You can read [how it works](/how-it-works). The chip is a dollar.
+- **Cash PvP on this site**: you deposit Bitcoin, or USDC or ETH on Base. You can read [how it works](/how-it-works). The chip is a dollar.
 
 Do not fund a gambling site by dumping an operation inventory at 3 a.m. If you want to play, use a cash budget. If you want the agent, keep the agent.
 

@@ -82,6 +82,6 @@ export const guide: Guide = {
       url: "https://support.metamask.io/start/getting-started-with-metamask/",
     },
   ],
-  related: ["wallet-security-checklist", "seed-phrase"],
+  related: ["wallet-security-checklist", "seed-phrase", "export-metamask-private-key"],
   updated: "2026-11-26",
 };

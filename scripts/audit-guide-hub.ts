@@ -267,6 +267,7 @@ const REVIEWED: Record<string, string> = {
   "horse-race-dice-game": "a dice game",
   "slot-machine-for-sale": "buying a cabinet, not playing",
   "horse-poker": "H.O.R.S.E., a mixed poker format",
+  "lottery-calculator": "a calculator, kept with the other tools when the lottery guides went",
 };
 for (const g of GUIDES)
   for (const [re, ok] of RULES)

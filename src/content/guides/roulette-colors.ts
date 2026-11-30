@@ -105,7 +105,7 @@ This is the gambler's fallacy. Each spin is independent. After ten black results
 
 ### "Green hasn't hit in a while, so it is coming"
 
-Same fallacy. On a 33-slot wheel, going 30 spins without Green is not unusual. The probability of no Green in 30 spins is (32/33)^30, about 13%.
+Same fallacy. On a 33-slot wheel, going 30 spins without Green is not unusual. The probability of no Green in 30 spins is (32/33)^30, about 40%.
 
 ### "Following the trend works"
 
@@ -172,7 +172,7 @@ European roulette is the cheapest at 2.70%. American is 5.26%. PVPspinArena's co
 
 ### Speed
 
-Coloured wheels run on a fixed timer with short rounds. That makes them fast, and fast games raise the total you wager per hour. A lower edge on a slow game can cost less per hour than a higher edge on a fast one, and vice versa. Big-wheel games use the same trade of common and rare segments; [wheel of fortune odds](/guides/wheel-of-fortune-odds) prices each segment the same way.
+Coloured wheels run on a fixed timer with short rounds. That makes them fast, and fast games raise the total you wager per hour. A lower edge on a slow game can cost less per hour than a higher edge on a fast one, and vice versa. Big-wheel games use the same trade of common and rare segments; wheel of fortune odds prices each segment the same way.
 
 ### Transparency
 
@@ -244,5 +244,5 @@ European and French layouts use the same colours; the rule that changes the pric
     "crypto-roulette",
     "french-roulette",
   ],
-  updated: "2026-09-25",
+  updated: "2026-11-29",
 };

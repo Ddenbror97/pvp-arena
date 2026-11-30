@@ -16,13 +16,13 @@ export const guide: Guide = {
     "Community Market proceeds arrive as Wallet credit after fees.",
     "Grey-market workarounds risk scams, chargebacks and account loss.",
     "Selling tradable items on cash-paying markets is the legitimate external exit.",
-    "PVPspinArena cannot convert Steam balance; it only accepts Base USDC or ETH.",
+    "PVPspinArena cannot convert Steam balance; it only accepts on-chain Bitcoin, or USDC or ETH on Base.",
   ],
   sections: [
     {
       id: "one-way",
       title: "Why Steam funds are one-way",
-      body: `Steam Wallet funds exist to buy games, DLC and Market listings inside Steam. Valve’s product design and terms treat that balance as platform credit, not a deposit account. That is why “Steam Wallet to cash” searches never resolve to an official withdrawal form.
+      body: `Steam Wallet funds exist to buy games, DLC and Market listings inside Steam. Valve’s product design and terms treat that balance as platform credit, not a deposit account. That is why there is no official withdrawal form for a Steam Wallet balance.
 
 This page is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only. It will not teach ban evasion. [Steam market fees](/guides/steam-market-fees) explain what a Market sale actually pays. [How to sell CS2 skins](/guides/how-to-sell-cs2-skins) covers real cashout paths for items—not for Wallet credit.`,
     },
@@ -110,7 +110,7 @@ Steam Wallet balance is not a cash withdrawal rail. Grey workarounds trade ban a
     },
     {
       q: "Will PVPspinArena accept Steam balance?",
-      a: "No. Deposits are USDC or ETH on Base via normal transfer after wallet verification.",
+      a: "No. Deposits are on-chain Bitcoin paid to an invoice, or USDC or ETH on Base via normal transfer after wallet verification.",
     },
   ],
   sources: [
@@ -124,5 +124,5 @@ Steam Wallet balance is not a cash withdrawal rail. Grey workarounds trade ban a
     },
   ],
   related: ["steam-market-fees", "steam-trade-ban", "how-to-sell-cs2-skins", "fake-casino-sites"],
-  updated: "2026-11-05",
+  updated: "2026-11-29",
 };

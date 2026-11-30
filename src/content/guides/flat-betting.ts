@@ -108,7 +108,7 @@ Those stops cut exposure. They do not create an edge. They are the same stops a 
 - **Session bankroll**, not net worth. The money on the table is the money you can lose tonight without touching rent.
 - **Units of comfort.** A common entertainment range is 50–100 units in the session stack, so a $100 sitting implies $1–$2. Twenty units is already a short fuse on a Purple or Silver bet.
 - **Match reality.** On [Coinflip](/coinflip) the other player has to accept the size. A “flat” $50 that nobody will fade is a sitting-out rule, not a staking plan.
-- **Jackpot shares** are not even-money units. A [Jackpot](/) ticket’s win chance equals your share of the pot. Flat-staking jackpot entries means repeating a chosen ticket size, not pretending each entry is a 2x coin.
+- **Jackpot shares** are not even-money units. A [Jackpot](/jackpot) ticket’s win chance equals your share of the pot. Flat-staking jackpot entries means repeating a chosen ticket size, not pretending each entry is a 2x coin.
 
 The [bankroll calculator](/guides/bankroll-calculator) is the tool page for sizing. This page is the reason the tool asks for a constant unit.
 

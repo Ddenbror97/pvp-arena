@@ -10,7 +10,7 @@ export const guide: Guide = {
     "Is online gambling legal in Utah? No. Utah's constitution bars any game of chance or lottery: no casinos, lottery, sports betting or online play.",
   h1: "Is online gambling legal in Utah? No, and the state constitution is why",
   answer:
-    "Is online gambling legal in Utah? No. Article VI, Section 27 of the Utah Constitution says the legislature shall not authorize any game of chance, lottery or gift enterprise, so Utah has no casinos, no state lottery, no legal sports betting and no licensed online gambling. Utah's criminal code also makes gambling, including online, an offence.",
+    "Online gambling is not legal in Utah. Article VI, Section 27 of the Utah Constitution says the legislature shall not authorize any game of chance, lottery or gift enterprise, so Utah has no casinos, no state lottery, no legal sports betting and no licensed online gambling. Utah's criminal code also makes gambling, including online, an offence.",
   facts: [
     "The Utah Constitution bars authorizing any game of chance, lottery or gift enterprise.",
     "Utah has no casinos and no state lottery.",
@@ -79,7 +79,6 @@ export const guide: Guide = {
     "online-gambling-legal-nevada",
     "online-gambling-legal-colorado",
     "is-crypto-gambling-legal",
-    "sports-betting-legal-states",
   ],
   updated: "2026-11-26",
 };

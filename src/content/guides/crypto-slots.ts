@@ -34,7 +34,7 @@ Settling in bitcoin, ETH or a stablecoin does not raise RTP. It does not make th
 
 ### Two products people confuse
 
-A [crypto jackpot](/guides/crypto-jackpot) on PVPspinArena is a shared pot. Your chance is your stake divided by the pot. A slot jackpot is usually a prize funded by a slice of many players’ spins, paid on a tiny symbol combination. Same word, opposite information. You can watch a live pot on the [Jackpot page](/). You cannot watch the hidden reel strips of a studio slot.`,
+A [crypto jackpot](/guides/crypto-jackpot) on PVPspinArena is a shared pot. Your chance is your stake divided by the pot. A slot jackpot is usually a prize funded by a slice of many players’ spins, paid on a tiny symbol combination. Same word, opposite information. You can watch a live pot on the [Jackpot page](/jackpot). You cannot watch the hidden reel strips of a studio slot.`,
     },
     {
       id: "rtp-vol",
@@ -121,7 +121,7 @@ A large top symbol pays a published multiple of stake. Rare, but at least the pr
 
 On PVPspinArena, Jackpot is a pot of player stakes. One ticket wins. Your probability is visible: your stake over the pot. There is no hidden reel strip and no mystery progressive. Compare that with a slot: you cannot see the strips, you cannot see the true hit rate, and the house is the bank.
 
-If you want the pot you can actually measure, open [Jackpot](/) or read the [slots topic](/guides/topics/slots).`,
+If you want the pot you can actually measure, open [Jackpot](/jackpot) or read the [slots topic](/guides/topics/slots).`,
     },
     {
       id: "not-here",
@@ -139,9 +139,7 @@ That is a product choice, not a moral ranking. Slots are a fine entertainment fo
 
 If a crypto lobby’s slot list is the reason you opened this page, price those slots with RTP and hit-rate honesty, then decide whether you still want a game that cannot show you the strips.
 
-A useful contrast is pace. A PvP jackpot round has a join window and a single draw. A slot can fire hundreds of independent house bets in that same window. The edge per spin may look smaller than a Purple or Silver edge of about 7.88% after the win fee, but the turnover can be much larger. Always multiply. A 3% slot on $400 spun is a $12 expected tab; a 7.88% Purple or Silver wheel on $60 spun is about $4.73. The “safer RTP” game was the more expensive hour.
-
-More cabinets refuse a copied percent. [Golden Goddess stacks](/guides/golden-goddess-slot), [Zeus versus Hades modes](/guides/zeus-vs-hades-slot) and [Planet Moolah cascades](/guides/invaders-from-the-planet-moolah) are title notes. [Hall of Gods](/guides/hall-of-gods-slot), [Huff N Puff](/guides/huff-n-puff-slot) and [Dancing Drums](/guides/dancing-drums-slot) print no jackpot meter.`,
+A useful contrast is pace. A PvP jackpot round has a join window and a single draw. A slot can fire hundreds of independent house bets in that same window. The edge per spin may look smaller than a Purple or Silver edge of about 7.88% after the win fee, but the turnover can be much larger. Always multiply. A 3% slot on $400 spun is a $12 expected tab; a 7.88% Purple or Silver wheel on $60 spun is about $4.73. The “safer RTP” game was the more expensive hour.`,
     },
     {
       id: "checklist",
@@ -167,7 +165,7 @@ Two hundred autoplay spins at $1 on a 96% RTP title is $200 wagered. Expected co
       title: "Summary",
       body: `Crypto slots are house-banked video slots with a crypto cashier. RTP is the cost rate; hit rate and volatility describe how that cost arrives. Most titles are certified RNG products you cannot replay from a seed. Bonuses often add wagering that applies the same edge to a larger turnover. A slot jackpot is a rare paytable event, not a shared PvP pot.
 
-PVPspinArena's slot game is P2P Slott, a 1v1 duel. If you want published odds and a result you can check, use [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott), and keep this guide for pricing any reel game you meet elsewhere.`,
+PVPspinArena's slot game is P2P Slott, a 1v1 duel. If you want published odds and a result you can check, use [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott), and keep this guide for pricing any reel game you meet elsewhere.`,
     },
   ],
   faqs: [
@@ -189,7 +187,7 @@ PVPspinArena's slot game is P2P Slott, a 1v1 duel. If you want published odds an
     },
     {
       q: "Does PVPspinArena have crypto slots?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide exists so you can judge slots you see on other sites.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide exists so you can judge slots you see on other sites.",
     },
     {
       q: "Do slot bonuses raise RTP?",
@@ -210,8 +208,6 @@ PVPspinArena's slot game is P2P Slott, a 1v1 duel. If you want published odds an
     "crypto-dice-game",
     "online-slots-real-money",
     "mines-game-casino",
-    "golden-goddess-slot",
-    "zeus-vs-hades-slot",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

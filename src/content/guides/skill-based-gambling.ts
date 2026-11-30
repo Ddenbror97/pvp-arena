@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 Chance gambling is the opposite end: coinflip, jackpot tickets, roulette colours, slots. You may choose stake size. Stake size does not create an edge on a fair random source. It only scales variance and fees.
 
-This page is filed under [CS:GO heritage](/guides/topics/csgo-heritage) because skin lobbies often blurred the words “skill,” “experience,” and “luck.” Adults 18+ only. PVPspinArena’s live products are chance games with USDC or ETH on Base.
+This page is filed under [CS:GO heritage](/guides/topics/csgo-heritage) because skin lobbies often blurred the words “skill,” “experience,” and “luck.” Adults 18+ only. PVPspinArena has both kinds: Jackpot, Coinflip, Roulette and P2P Slott are chance, six-max poker mixes the two, and 8-ball pool and PvPStrike are decided by play.
 
 Related maths: [expected value gambling](/guides/expected-value-gambling), [variance in gambling](/guides/variance-in-gambling), [house edge](/guides/house-edge).
 
@@ -47,15 +47,13 @@ Fair coinflip, proportional jackpot draws, roulette. See [coin flip odds](/guide
 
 ### Mixed
 
-Sports betting and esports markets: prices can be beaten by better information, but the book builds in margin and variance is large. [Implied probability](/guides/implied-probability) and [esports odds explained](/guides/esports-odds-explained) help you read quotes.
+Sports betting and esports markets: prices can be beaten by better information, but the book builds in margin and variance is large. [Implied probability](/guides/implied-probability) and esports odds explained help you read quotes.
 
 ### Skill-leaning
 
 Cash poker over many hands can reward better decisions while rake still taxes the pool. That is not the same as a one-click flip.
 
-Labels from marketing teams are not scientific classifications. Read the settlement rule.
-
-Salary-cap lineups are the daily-fantasy version of that idea. [DFS strategy](/guides/dfs-strategy) is about roster construction, not a coin flip.`,
+Labels from marketing teams are not scientific classifications. Read the settlement rule.`,
     },
     {
       id: "false-labels",
@@ -85,7 +83,7 @@ Then set a budget. [Gambling budget](/guides/gambling-budget) stays relevant eve
     {
       id: "pvp-chance",
       title: "PvP chance games on this site",
-      body: `Jackpot: tickets proportional to stake. No play choice after you join except stake size. Live on the [home page](/).
+      body: `Jackpot: tickets proportional to stake. No play choice after you join except stake size. Live on the [Jackpot page](/jackpot).
 
 Coinflip: 50/50 before fee. Live on [Coinflip](/coinflip). Heritage context in [CS:GO coinflip](/guides/csgo-coinflip).
 
@@ -150,5 +148,5 @@ For a concrete skill-match example, the [FPS money hub](/guides/fps-for-money-hu
     "fps-for-money-hub",
     "online-coin-flip-game",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

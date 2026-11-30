@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "How gambling appears inside Roblox",
       body: `Inside Roblox, gambling-like loops show up as paid spins, pet eggs, limited item speculation, or social wagers (“if I lose I tip you Robux”). Some experiences try to stay on the legal side of “random rewards”; others cross into staking. Roblox moderates and updates policies; read the current community standards rather than a year-old YouTube summary.
 
-This guide is filed under [CS:GO heritage](/guides/topics/csgo-heritage) because searchers often arrive from skin-gambling habits. Tone: parent safety and rules. Adults 18+ for any real-money product discussed. [Gambling age in the US](/guides/gambling-age-us) explains why platforms gate age.`,
+This guide is filed under [CS:GO heritage](/guides/topics/csgo-heritage) because readers often come to it from skin gambling. Tone: parent safety and rules. Adults 18+ for any real-money product discussed. [Gambling age in the US](/guides/gambling-age-us) explains why platforms gate age.`,
     },
     {
       id: "robux",
@@ -74,7 +74,7 @@ If money left a card to an off-platform casino, contact the bank about unauthori
       title: "Safer alternatives",
       body: `Play Roblox as a game: creation, social maps, official events—without side pots. For adult gambling, use age-gated products that state their rules and accept funds you already own, never a child’s Roblox login.
 
-PVPspinArena offers [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), and [Roulette](/roulette) for adults with USDC or ETH on Base. It is not a Roblox casino and will never ask for a Roblox password. Keep those worlds separate.
+PVPspinArena offers [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), and [Roulette](/roulette) for adults with Bitcoin, or USDC or ETH on Base. It is not a Roblox casino and will never ask for a Roblox password. Keep those worlds separate.
 
 Roblox rules and parent controls matter more than any wager tip. Off-platform Roblox casinos are often just phishing.`,
     },
@@ -117,5 +117,5 @@ Roblox rules and parent controls matter more than any wager tip. Off-platform Ro
     "fake-casino-sites",
     "skin-gambling-vs-crypto",
   ],
-  updated: "2026-11-05",
+  updated: "2026-11-29",
 };

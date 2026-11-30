@@ -15,7 +15,7 @@ export const guide: Guide = {
     "CS-style roulette uses colours, not the 37 or 38 numbers of casino roulette.",
     "PVPspinArena's wheel has 33 slots: 16 Purple (2x), 16 Silver (2x) and 1 Green (14x).",
     "Each colour's chance is its slot count divided by 33: Purple and Silver 48.48%, Green 3.03%.",
-    "Rounds run continuously; a new spin starts about every few seconds whether or not anyone bets.",
+    "Rounds run continuously on a server clock, whether or not anyone bets; the spin itself lasts about seven seconds.",
     "Each result is computed with HMAC-SHA256 from a server seed whose hash is shown before the spin.",
   ],
   sections: [
@@ -28,7 +28,7 @@ Instead of betting on numbers, dozens or odd and even, players pick a colour. Mo
 
 The format became a staple on Counter-Strike community sites because it was quick, social and easy to understand. Everyone sees the same spin at the same time, which turns each round into a shared moment in chat.
 
-When Counter-Strike 2 replaced CS:GO in 2023, the name changed but the game did not. Many sites now use crypto for stakes instead of skins. PVPspinArena runs this style of roulette with dollar balances funded in USDC or ETH, alongside its [crypto jackpot](/guides/crypto-jackpot) and [coinflip](/guides/csgo-coinflip) games.`,
+When Counter-Strike 2 replaced CS:GO in 2023, the name changed but the game did not. Many sites now use crypto for stakes instead of skins. PVPspinArena runs this style of roulette with dollar balances funded in Bitcoin, USDC or ETH, alongside its [crypto jackpot](/guides/crypto-jackpot) and [coinflip](/guides/csgo-coinflip) games.`,
     },
     {
       id: "wheel",
@@ -47,7 +47,9 @@ A "2x" payout means a $1 bet returns $2 in total: your $1 back plus $1 profit. A
 
 ### Other common layouts
 
-Older CS:GO sites often used red and black instead of purple and silver, and some used 33 slots with one green, similar to this layout. Some sites add extra colours or bonus slots with higher payouts. Whatever the layout, you can always work out the odds by counting slots.
+The wheel most CS:GO sites ran had 15 segments: 1 to 7 red, 8 to 14 black and a green 0. Red and black paid 2x and green paid 14x. On that wheel every bet returned the same 93.3%, because 14x on a 1-in-15 slot is priced like 2x on a 7-in-15 colour.
+
+Keep the 14x and stretch the wheel to 33 slots, as here, and the two bets stop being the same price. The colours get closer to a coin flip, and Green becomes a long shot paid as if it were still 1 in 15. The odds section below puts numbers on that. Some sites add extra colours or bonus slots with higher payouts. Whatever the layout, you can work out the odds by counting slots.
 
 Our [roulette colours guide](/guides/roulette-colors) goes deeper into how different sites arrange their wheels. You can see the live wheel and recent results on the [Roulette page](/roulette).`,
     },
@@ -69,7 +71,7 @@ Multiply the chance of winning by the total payout:
 
 A winning payout then loses 5%. A losing bet is not charged that fee. After it, Purple or Silver return about 92.12% of the stake, about a 7.88% house edge. Green returns about 40.30%, about a 59.70% house edge. Waiting for a colour does not change either figure.
 
-| Bet on this wheel | Chance | Sticker | Return after the 5% win fee |
+| Bet on this wheel | Chance | Pays | Return after the 5% win fee |
 | --- | --- | --- | --- |
 | Purple or Silver | 16/33 | 2x | about 92.12% (about a 7.88% edge) |
 | Green | 1/33 | 14x | about 40.30% (about a 59.70% edge) |
@@ -97,7 +99,7 @@ The animation is just a display. The actual result comes from the fairness calcu
 
 ### Betting on several colours
 
-Betting on Purple and Silver together does not create profit: one of them wins 2x and the other loses, so you roughly break even on those unless Green lands, in which case both lose. Covering colours changes how the results feel, not the maths.`,
+Betting on Purple and Silver together does not create profit. Put $1 on each: one wins and returns $1.90 after the fee, the other loses, so $2 comes back as $1.90 on 32 spins out of 33. On the 33rd, Green lands and both lose. Covering colours changes how the results feel, not the maths.`,
     },
     {
       id: "fairness",
@@ -145,11 +147,11 @@ The calculation runs locally in your browser, so the site cannot fake what you s
 
 ### Waiting for Green
 
-A common idea is to wait until Green has not appeared for a while and then bet on it. But each spin is independent. The chance of Green on the next spin is about 3.03% whether it landed one round ago or fifty rounds ago. Long gaps are normal: the chance of no Green in 30 spins is about 12.6%.
+A common idea is to wait until Green has not appeared for a while and then bet on it. But each spin is independent. The chance of Green on the next spin is about 3.03% whether it landed one round ago or fifty rounds ago. Long gaps are normal: 30 spins in a row without Green happens about 40% of the time.
 
 ### Doubling after a loss
 
-The Martingale system doubles the stake after every loss on Purple or Silver so one win recovers everything. In practice, a run of losses quickly needs stakes far larger than your budget. With a 53.3% chance of losing each spin, eight losses in a row happens around once in every 150 attempts, and at that point a $1 starting bet has grown to $256.
+The Martingale system doubles the stake after every loss on Purple or Silver so one win recovers everything. In practice, a run of losses quickly needs stakes far larger than your budget. With a 51.5% chance of losing each spin, eight losses in a row happens about once in every 200 attempts, and at that point a $1 starting bet has grown to $256.
 
 ### What actually helps
 
@@ -215,6 +217,10 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
       url: "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
     },
     { label: "Wikipedia: Roulette", url: "https://en.wikipedia.org/wiki/Roulette" },
+    {
+      label: "Ten Ton Hammer: How to Play CSGO Roulette (the 15-segment wheel)",
+      url: "https://www.tentonhammer.com/articles/how-to-play-csgo-roulette",
+    },
   ],
   related: [
     "pvp-gambling",
@@ -223,5 +229,5 @@ More cs:go heritage reading lives in our [CS:GO heritage guides](/guides/topics/
     "csgo-jackpot",
     "csgo-coinflip",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

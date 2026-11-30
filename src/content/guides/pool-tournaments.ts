@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "pool-tournaments",
-  cluster: "Casino knowledge",
+  cluster: "Skill wagers",
   keyword: "pool tournaments",
   secondary: ["pool tournament", "8 ball tournament"],
   title: "Pool Tournaments Without a Made-Up Bracket",
@@ -30,7 +30,7 @@ What lives here is a 1v1 8-ball rack. Two stakes, one pot, a 5% fee, a 95% credi
       title: "Events that have their own pages",
       body: `A tournament has a field and a purse. This site has not published either. A two-player stake is the match on [8 ball pool online](/guides/8-ball-pool-hub).
 
-The other event notes are [the US Open search](/guides/us-open-pool), [the Mosconi note](/guides/mosconi-cup), and [league nights, not a bracket](/guides/apa-pool-league). The group is the [casino knowledge guides](/guides/topics/casino-knowledge).`,
+The other event notes are [the US Open search](/guides/us-open-pool), [the Mosconi note](/guides/mosconi-cup), and [league nights, not a bracket](/guides/apa-pool-league). The group is the [pool and skill-game guides](/guides/topics/skill-wagers).`,
     },
     {
       id: "what-we-will-not-print",

@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "st-petersburg-paradox",
-  cluster: "Casino knowledge",
+  cluster: "Games & odds",
   keyword: "st petersburg paradox",
   secondary: [
     "st. petersburg paradox",
@@ -134,7 +134,7 @@ That −$0.57 is exactly the 7.88% Purple or Silver edge times the expected turn
 - **Size by bankroll, not by EV.** Bernoulli's point that a gamble's worth depends on your wealth is the root of fractional staking.
 - **Beware infinite-looking systems.** Any system whose promise depends on unlimited doubling, unlimited credit or unlimited time is borrowing from a St Petersburg-style fiction.
 
-More puzzles like this sit in the [casino knowledge topic](/guides/topics/casino-knowledge), including the [Monty Hall problem](/guides/monty-hall-problem).`,
+More puzzles like this sit in the [odds and probability topic](/guides/topics/games-and-odds), including the [Monty Hall problem](/guides/monty-hall-problem).`,
     },
     {
       id: "pvpspinarena",

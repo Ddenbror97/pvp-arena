@@ -144,7 +144,7 @@ As the subsidy shrinks, fees are meant to take over as the main payment for secu
 
 ### A note on other bitcoin-derived chains
 
-Forks such as Bitcoin Cash took a different path, raising the block size so that fees stay very low, with different trade-offs. That approach, and what it means for payments, is covered in [Bitcoin Cash casino](/guides/bitcoin-cash-casino).`,
+Forks such as Bitcoin Cash took a different path, raising the block size so that fees stay very low, with different trade-offs.`,
     },
     {
       id: "exchange",
@@ -164,7 +164,7 @@ For a full breakdown of what a casino deposit costs, including exchange fees, sp
     {
       id: "pvp",
       title: "Bitcoin fees and PVPspinArena",
-      body: `PVPspinArena runs Jackpot, Coinflip, house-banked Roulette, and P2P Slott. You can deposit on-chain Bitcoin from the wallet page, or USDC or ETH on Base. Base transfers typically cost a small fraction of a bitcoin on-chain fee; [Base network fees](/guides/base-network-fees) explains why. A small session is often cheaper on USDC. Casinos that keep the whole balance in BTC are covered in [bitcoin casino](/guides/bitcoin-casino).
+      body: `PVPspinArena runs Jackpot, Coinflip, house-banked Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. You can deposit on-chain Bitcoin from the wallet page, or USDC or ETH on Base. Base transfers typically cost a small fraction of a bitcoin on-chain fee; [Base network fees](/guides/base-network-fees) explains why. A small session is often cheaper on USDC. Casinos that keep the whole balance in BTC are covered in [bitcoin casino](/guides/bitcoin-casino).
 
 Fees are a cost before a single round is played. On a $20 session, a $4 fee is 20% of your stake, far larger than Roulette's Purple or Silver edge of about 7.88% after the win fee. Budget fees and stakes together. Every settled round can be checked on [fairness](/fairness), and gambling is 18+ or your local legal age. The [responsible gambling](/responsible-gambling) page has limits and support if you need them, and the [crypto payments topic](/guides/topics/crypto-payments) collects related payment guides.`,
     },
@@ -208,7 +208,6 @@ Fees are a cost before a single round is played. On a $20 session, a $4 fee is 2
     "crypto-casino-deposit-fees",
     "stuck-crypto-transaction",
     "lightning-network-gambling",
-    "bitcoin-cash-casino",
     "cash-app-bitcoin",
   ],
   updated: "2026-09-27",

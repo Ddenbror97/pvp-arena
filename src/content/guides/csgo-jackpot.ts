@@ -28,7 +28,7 @@ The game was simple to explain and exciting to watch. A pot could start with a f
 
 What made jackpot different from most casino games is that nobody plays against the house. The pot is just the players' stakes added together. The site runs the timer, draws the winner and may keep a small fee, but it does not win or lose when a player wins.
 
-That player-versus-player design is why jackpot survived long after most skin sites closed. PVPspinArena's [crypto jackpot](/guides/crypto-jackpot) keeps the same format, with dollar stakes funded in USDC or ETH instead of skins. For the wider picture of this kind of play, see our [PvP gambling guide](/guides/pvp-gambling).`,
+That player-versus-player design is why jackpot survived long after most skin sites closed. PVPspinArena's [crypto jackpot](/guides/crypto-jackpot) keeps the same format, with dollar stakes funded in Bitcoin, USDC or ETH instead of skins. For the wider picture of this kind of play, see our [PvP gambling guide](/guides/pvp-gambling).`,
     },
     {
       id: "how-it-works",
@@ -46,7 +46,7 @@ That player-versus-player design is why jackpot survived long after most skin si
 
 Many sites describe stakes as tickets. If one ticket equals one cent, a $5.00 stake is 500 tickets. The draw picks one ticket number out of all tickets in the pot, and whoever owns that ticket wins. This makes it easy to see that the chance to win is exactly proportional to the stake.
 
-You can watch a live round, including the countdown and wheel, on the [Jackpot page](/).`,
+You can watch a live round, including the countdown and wheel, on the [Jackpot page](/jackpot).`,
     },
     {
       id: "odds",

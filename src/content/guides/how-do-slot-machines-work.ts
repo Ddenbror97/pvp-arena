@@ -15,7 +15,7 @@ export const guide: Guide = {
     "How do online slots work: a generator draws a stop, virtual strips weight the symbols, and a paytable pays. Artwork is not the odds.",
   h1: "How do online slots work: generator, virtual strips, paytable",
   answer:
-    "How do online slots work in one chain: you buy a spin, a random-number generator draws one or more values, those values map onto weighted virtual reel strips, the visible grid is the artwork of that mapping, and the paytable pays matching lines, ways or features. The cherries looking common on the glass does not mean they are common in the virtual strip. You almost never see the weights. PVPspinArena's slot game is P2P Slott, a 1v1 duel.",
+    "Online slots work as one chain: you buy a spin, a random-number generator draws one or more values, those values map onto weighted virtual reel strips, the visible grid is the artwork of that mapping, and the paytable pays matching lines, ways or features. The cherries looking common on the glass does not mean they are common in the virtual strip. You almost never see the weights. PVPspinArena's slot game is P2P Slott, a 1v1 duel.",
   facts: [
     "The result is drawn when you bet; the reel animation is a replay of a mapping, not a physical stop you can time.",
     "Virtual strips are weighted: a jackpot symbol can occupy one stop among hundreds.",
@@ -93,7 +93,7 @@ Avalanche or tumble engines pay a cluster, remove those symbols, drop new ones, 
 
 Suppose a cascade state has a 12% chance to continue after a win and the average continue adds 0.6× more. That is a teaching sketch, not a par sheet. The point is that the advertised RTP already includes those continues. Sitting through empty base spins to “build toward” a cascade is not how the memoryless draw works. There is no build. There is a new index.
 
-[That NetEnt gem sheet](/guides/starburst-slot) prints a 96.08% return, 10 lines, and an expanding wild. The respin is a second state, not a second RTP.`,
+Starburst's NetEnt sheet prints a 96.08% return, 10 lines, and an expanding wild. The respin is a second state, not a second RTP.`,
     },
     {
       id: "rng-vs-pf",
@@ -130,7 +130,7 @@ A [bonus buy](/guides/bonus-buy-slots) does not publish the feature’s inner we
       title: "What you can actually inspect on PVPspinArena",
       body: `There are no virtual reel strips here. The live games expose the sample space.
 
-- [Jackpot](/) — chance = stake / pot.
+- [Jackpot](/jackpot) — chance = stake / pot.
 - [Coinflip](/coinflip) — 1/2, fee published.
 - [Roulette](/roulette) — 16/33, 16/33, 1/33.
 - [Fairness](/fairness) — replay the committed result.
@@ -174,7 +174,7 @@ If you are opening titles to “see the strips” you will never be shown, or ch
 
 Why a reel is built to feel “almost” is the [Skinner box](/guides/skinner-box-slot-machines).
 
-A 5×5 punk title prints three RTP files and a 10,000× cap, and the same page lists both 15 and 19 paylines. [That clash on the studio page](/guides/chaos-crew-slot) is a reason to read the glass in front of you.`,
+A 5×5 punk title prints three RTP files and a 10,000× cap, and the same page lists both 15 and 19 paylines. That clash on the studio page is a reason to read the glass in front of you.`,
     },
   ],
   faqs: [
@@ -223,5 +223,5 @@ A 5×5 punk title prints three RTP files and a 10,000× cap, and the same page l
     "crypto-slots",
     "skinner-box-slot-machines",
   ],
-  updated: "2026-10-20",
+  updated: "2026-11-29",
 };

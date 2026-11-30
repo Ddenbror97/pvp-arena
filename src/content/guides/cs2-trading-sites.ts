@@ -132,7 +132,7 @@ Compare you-receive on the same item across two books in the same hour. Banner p
     },
     {
       q: "Does PVPspinArena compete with trading sites?",
-      a: "No. It does not buy or sell skins. It accepts USDC or ETH on Base for Six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott.",
+      a: "No. It does not buy or sell skins. It accepts Bitcoin, or USDC or ETH on Base for Six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott.",
     },
   ],
   sources: [

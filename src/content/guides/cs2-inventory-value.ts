@@ -21,7 +21,7 @@ export const guide: Guide = {
     "A typical Steam Community Market sale pays you about 85% of the buyer’s listed price.",
     "Steam wallet funds cannot be withdrawn to a bank or card.",
     "Third-party cash buyers use their own prices, holds and account risk, not Valve’s list.",
-    "PVPspinArena is not a Steam market or case site; play uses USDC or ETH on Base.",
+    "PVPspinArena is not a Steam market or case site; play uses a dollar balance funded with Bitcoin, or USDC or ETH on Base.",
   ],
   sections: [
     {
@@ -60,7 +60,7 @@ Steam wallet funds buy games, items and gifts. They do not leave Steam as dollar
 
 ### CSGO inventories use the same adder
 
-A leftover CS:GO loadout is the same item set CS2 uses. Wear, stickers and names carried over. Price those rows the same way. There is no separate “csgo inventory value” article on this site, and there should not be: one adder, one fee, one wallet rule. Searches for steam inventory worth and cs2 inventory worth belong here too. One worksheet.
+A leftover CS:GO loadout is the same item set CS2 uses. Wear, stickers and names carried over. Price those rows the same way. There is no separate “csgo inventory value” article on this site, and there should not be: one adder, one fee, one wallet rule. One worksheet.
 
 If you are comparing skins as chips versus a dollar token, the [skin gambling vs crypto](/guides/skin-gambling-vs-crypto) guide is the comparison. PVPspinArena shows balances in USD backed by USDC on Base, which you can move from a [wallet](/how-it-works#wallet) you control.`,
     },
@@ -159,7 +159,7 @@ That path has costs this adder will not show:
 - **Bot risk.** You are sending items to someone else’s account. If the site dies, the “value” is gone.
 - **Valve rules.** Using Steam to gamble has been against the Subscriber Agreement for years.
 
-A dollar stablecoin does not fix the urge to chase. It does remove the fake precision of a marked-up skin ticker. If you play on PVPspinArena, the number on [Jackpot](/) or a Coinflip room is the number you staked, in USD.
+A dollar stablecoin does not fix the urge to chase. It does remove the fake precision of a marked-up skin ticker. If you play on PVPspinArena, the number on [Jackpot](/jackpot) or a Coinflip room is the number you staked, in USD.
 
 If adding your inventory is a step toward depositing it on a random skin lobby, stop and read the comparison on [skin gambling vs crypto](/guides/skin-gambling-vs-crypto) first. This site is 18+.`,
     },
@@ -181,7 +181,7 @@ If the honest after-fee number is small, that is the answer. Padding the total w
 
 Write two totals on paper: **keep** (items you would not sell) and **sellable** (items you would list this month). Only the sellable column is inventory value in any useful sense. A souvenir you will never list is a decoration. Counting it at a 2018 peak is how “worth $3k” posts get written.
 
-PVPspinArena will not import this worksheet. It does not list skins, open cases or sit on Kick or Twitch as a house casino. It runs player-versus-player Coinflip, Roulette, P2P Slott, six-max poker, and Jackpot with USDC or ETH on Base. Price the loadout here; play, if you play, with a balance you can count in dollars.`,
+PVPspinArena will not import this worksheet. It does not list skins, open cases or sit on Kick or Twitch as a house casino. It runs player-versus-player Coinflip, Roulette, P2P Slott, six-max poker, and Jackpot with Bitcoin, or USDC or ETH on Base. Price the loadout here; play, if you play, with a balance you can count in dollars.`,
     },
   ],
   faqs: [
@@ -203,7 +203,7 @@ PVPspinArena will not import this worksheet. It does not list skins, open cases 
     },
     {
       q: "Does PVPspinArena price or take CS2 skins?",
-      a: "No. This adder is a worksheet. The site is crypto PvP with USDC or ETH on Base, not a Steam market or case site.",
+      a: "No. This adder is a worksheet. The site is crypto PvP with Bitcoin, or USDC or ETH on Base, not a Steam market or case site.",
     },
     {
       q: "Should I include knives at the highest listing I see?",
@@ -231,7 +231,7 @@ PVPspinArena will not import this worksheet. It does not list skins, open cases 
     "cs2-knife-prices",
     "cs2-doppler-phases",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   howTo: true,
   widget: "cs2-inventory",
 };

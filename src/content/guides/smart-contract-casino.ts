@@ -118,7 +118,7 @@ Verifiable random function oracles deliver a random word plus a proof that nodes
 
 ### Centralised server seed with chain payout
 
-Hybrid brands run animations on servers, publish HMAC proofs, and only use contracts for token movements. PVPspinArena follows that pattern for [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), and [Roulette](/roulette): commit-reveal on the server, not Chainlink on-chain vrf, with verification on [how it works](/how-it-works).
+Hybrid brands run animations on servers, publish HMAC proofs, and only use contracts for token movements. PVPspinArena follows that pattern for [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), and [Roulette](/roulette): commit-reveal on the server, not Chainlink on-chain vrf, with verification on [how it works](/how-it-works).
 
 ### Choosing what to trust
 

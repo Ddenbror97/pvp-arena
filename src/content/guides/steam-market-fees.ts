@@ -94,7 +94,7 @@ External CS2 books often charge less than 15 percent and pay out crypto or fiat.
 
 USDC on Base is a transfer. You pay [gas](/guides/gas-fees-explained) in ETH, usually cents. The casino may take a game fee. There is no 15 percent marketplace tax to "cash out" a dollar that is already a dollar.
 
-On PVPspinArena you deposit USDC or ETH on Base from the [wallet](/how-it-works#wallet). Balances are USD. Withdrawals are Bitcoin, or USDC or ETH on Base, with a $250 daily limit and review above $25. No trade bot, no Community Market, no 10 percent game fee on the way out.
+On PVPspinArena you deposit Bitcoin, or USDC or ETH on Base from the [wallet](/how-it-works#wallet). Balances are USD. Withdrawals are Bitcoin, or USDC or ETH on Base, with a review once a day's withdrawals pass $250. No trade bot, no Community Market, no 10 percent game fee on the way out.
 
 That is the contrast. Crypto play still loses to edges and to your own volume. It does not silently levy Steam's sale fee on every exit.`,
     },
@@ -151,7 +151,7 @@ Valve's [Subscriber Agreement](https://store.steampowered.com/subscriber_agreeme
       title: "Fifteen percent is a cashier, not a game",
       body: `Steam market fees on Valve items are usually 5% + 10%. The two listing boxes exist because of that stack. Trade-ups and case items still have to sell. Skin gambling adds more spreads. USDC does not take a 15 percent Community Market cut.
 
-PVPspinArena will not list a skin for you. Convert on a market you accept, then play [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott) in dollars if you still want a session. Keep Steam for games, not for a hidden rake.
+PVPspinArena will not list a skin for you. Convert on a market you accept, then play [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott) in dollars if you still want a session. Keep Steam for games, not for a hidden rake.
 
 Fifteen percent is not a conspiracy. It is a published cashier. Once you see both boxes, you can stop treating a Steam print as cash. That is the whole skill. After that, the only decision left is whether a session is still worth a fixed dollar amount.`,
     },
@@ -201,6 +201,6 @@ Fifteen percent is not a conspiracy. It is a published cashier. Once you see bot
     "cs2-armory-pass",
     "cs2-operation",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
   howTo: true,
 };

@@ -52,7 +52,7 @@ export const guide: Guide = {
     {
       id: "waste",
       title: "Cutting fee waste",
-      body: "Batch mentally: fewer, clearer transfers beat twelve micro-deposits. Skip vanity contract interactions. Revoke dusty approvals in one periodic session rather than one panic click per scam link.\n\nCasino side: PVPspinArena matches normal transfers—no approval tax. Games on the [home page](/) still charge their own fee or edge; gas is only the rail cost.\n\nKeep ETH on Base for gas even when you play in USDC. Fee quotes move; budget a buffer, not dust.",
+      body: "Batch mentally: fewer, clearer transfers beat twelve micro-deposits. Skip vanity contract interactions. Revoke dusty approvals in one periodic session rather than one panic click per scam link.\n\nCasino side: PVPspinArena matches normal transfers—no approval tax. The [games](/how-it-works) still charge their own fee or edge; gas is only the rail cost.\n\nKeep ETH on Base for gas even when you play in USDC. Fee quotes move; budget a buffer, not dust.",
     },
   ],
   faqs: [

@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "What you are actually betting on",
       body: `A COD wager is a match you play. You and the other person, or your team and theirs, put up the same stake. You load a playlist you both accepted. First to the agreed score, or the higher score at the time limit, takes the pot. The site, if there is one, holds the money so the loser cannot vanish at the scoreboard.
 
-That is different from betting on Call of Duty as a spectator sport. A sportsbook prices a pro series and pays you from its own book. Your aim does not matter. [Esports betting legal](/guides/esports-betting-legal) is about whether that spectator product is allowed where you live. Read it for the law frame, not for how to set up a private gunfight. The two products share a video game and almost no cashier logic.
+That is different from betting on Call of Duty as a spectator sport. A sportsbook prices a pro series and pays you from its own book. Your aim does not matter. Esports betting legal is about whether that spectator product is allowed where you live. Read it for the law frame, not for how to set up a private gunfight. The two products share a video game and almost no cashier logic.
 
 [Head-to-head betting](/guides/head-to-head-betting) is the phrase books use for one side against one other side. In a wager match the two sides are you and a stranger, and the “odds” are usually even money minus a fee. You are not shopping a moneyline. You are agreeing a rules card.
 
@@ -157,7 +157,6 @@ The [FPS money hub](/guides/fps-for-money-hub) shows the difference between pot,
   related: [
     "skill-based-gambling",
     "head-to-head-betting",
-    "esports-betting-legal",
     "fortnite-gambling",
     "fps-for-money-hub",
     "cs2-tournaments-for-money",

@@ -22,11 +22,11 @@ export const guide: Guide = {
     {
       id: "what",
       title: "What CS2 agents are — and what they are not",
-      body: `CS2 agents, still searched as CSGO agents by people who started in Global Offensive, are cosmetic player models. When you equip one, your teammates and enemies see that character instead of a default SAS, Phoenix or similar unit. Voices, gloves that belong to the model, and some animations travel with the agent. Nothing about spray, recoil, armour or movement changes.
+      body: `CS2 agents, still called CSGO agents by people who started in Global Offensive, are cosmetic player models. When you equip one, your teammates and enemies see that character instead of a default SAS, Phoenix or similar unit. Voices, gloves that belong to the model, and some animations travel with the agent. Nothing about spray, recoil, armour or movement changes.
 
 This page sits in the [CS:GO heritage](/guides/topics/csgo-heritage) cluster. It is written for adults aged 18 or over who want to understand agent collections, rarity and resale — not for anyone looking to treat cosmetics as a job.
 
-PVPspinArena is not a skin marketplace and does not buy, sell or store agents. It is a crypto player-versus-player site: [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker), with USDC and ETH on Base. If you later contrast cash PvP with using cosmetics as chips, that split matters: an agent is a Steam item with a fluctuating market, while a USDC stake is a dollar amount you can withdraw to a wallet.
+PVPspinArena is not a skin marketplace and does not buy, sell or store agents. It is a crypto player-versus-player site: [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker), with USDC and ETH on Base. If you later contrast cash PvP with using cosmetics as chips, that split matters: an agent is a Steam item with a fluctuating market, while a USDC stake is a dollar amount you can withdraw to a wallet.
 
 Agent skins change the character model rather than a weapon finish. Treat it as a nickname. Technically an agent is a character, not a weapon finish. The market still prices agents like other tradable cosmetics, which is why people lump them in with skins.`,
     },
@@ -121,7 +121,7 @@ Skin-era sites once accepted inventories through trade bots. That is a different
       body: `Two hobbies get bundled because they grew up in the same CS:GO years.
 
 - **Collecting agents**: you pay Steam or a marketplace, you receive a model, you keep it or resell it. The risk is overpaying and sitting on an item that does not sell.
-- **Player-versus-player games with a cash stake**: you put up a dollar amount against other players. On PVPspinArena that stake is USDC or ETH on Base, shown in dollars. The house does not take the other side of Jackpot or Coinflip. You can read how a round is checked on the [fairness](/fairness) page.
+- **Player-versus-player games with a cash stake**: you put up a dollar amount against other players. On PVPspinArena that stake is a dollar balance funded with Bitcoin, or USDC or ETH on Base. The house does not take the other side of Jackpot or Coinflip. You can read how a round is checked on the [fairness](/fairness) page.
 
 Using cosmetics as chips mixes those hobbies. You convert a model into site credit at someone else’s price list, then try to convert credit back into a different model. You pay spread on the way in and the way out. A $12 agent is not $12 in the way 12 USDC is $12.
 
@@ -198,5 +198,5 @@ Valve can change drop pools, retire a pass, or alter the market fee. None of tho
     "cs2-float-checker",
     "cs2-inventory-value",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

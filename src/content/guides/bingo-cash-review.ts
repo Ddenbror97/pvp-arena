@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 Chance remains in the card. Attention is what you can practice: marking cleanly and using the tools every player gets. [Skill-based gambling](/guides/skill-based-gambling) asks whether that attention beats a fee over many tries.
 
-The chance on a pattern is a different article. [Bingo odds](/guides/bingo-odds) is that math. [House edge](/guides/house-edge) names a priced game, and [games that pay real money](/guides/games-that-pay-real-money) lists other cash formats. This review asks what the room charges and whether a prize can leave the app.
+The chance on a pattern is a different article. Bingo odds is that math. [House edge](/guides/house-edge) names a priced game, and [games that pay real money](/guides/games-that-pay-real-money) lists other cash formats. This review asks what the room charges and whether a prize can leave the app.
 
 Eighteen plus for cash. Papaya’s own notes restrict cash or swap it for bonus play in some places. Read the current list in the app. This page is not legal advice, and it will not turn a store rating into permission.`,
     },

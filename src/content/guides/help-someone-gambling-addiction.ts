@@ -15,7 +15,7 @@ export const guide: Guide = {
     "How to help someone with a gambling addiction: calm support, money boundaries, and pointers to help. Not a fight script and not funding the next bet.",
   h1: "How to help someone with a gambling addiction: support, not a script",
   answer:
-    "How to help someone with a gambling addiction is mostly practical: talk without a fight script, stop funding losses, protect shared money, and point them to help they can use tonight. You cannot self-exclude for them in most places. You can sit with them while they call 1-800-GAMBLER, lock accounts, and tell the truth. Covering debts so the house stays quiet often makes the next bet easier.",
+    "Helping someone with a gambling addiction is mostly practical: talk without a fight script, stop funding losses, protect shared money, and point them to help they can use tonight. You cannot self-exclude for them in most places. You can sit with them while they call 1-800-GAMBLER, lock accounts, and tell the truth. Covering debts so the house stays quiet often makes the next bet easier.",
   facts: [
     "Most self-exclusion programmes must be started by the person who gambles.",
     "US helplines such as 1-800-GAMBLER also take calls from family and friends.",
@@ -197,7 +197,7 @@ If the harm shows up as bills, loans, or a drained account, [gambling debt](/gui
     "gambling-budget",
     "gambling-addiction-treatment",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
   howTo: true,
   cta: {
     title: "Limits first",

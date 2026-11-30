@@ -30,7 +30,7 @@ A clean friendly bet needs three lines in writing before anything starts:
 2. Exact outcome that decides the winner
 3. How and when money moves
 
-This guide sits in [CS:GO heritage](/guides/topics/csgo-heritage) because friend lobbies and stream audience flips trained that social pattern. PVPspinArena offers structured PvP settlement with USDC or ETH on Base, not a group chat ledger.
+This guide sits in [CS:GO heritage](/guides/topics/csgo-heritage) because friend lobbies and stream audience flips trained that social pattern. PVPspinArena offers structured PvP settlement with Bitcoin, or USDC or ETH on Base, not a group chat ledger.
 
 Write the online betting with friends fee or edge in your notes before the first round. Write the maximum dollars you will risk. Write the time you will stop. If any of those three online betting with friends lines is missing, you are improvising under adrenaline, and improvisation is how entertainment budgets become recovery plans. Adults 18+ only.
 
@@ -45,9 +45,7 @@ A clearer online betting with friends label does not fix a compulsive loop. Only
 
 Warning signs: one friend always owes, stakes rise to “make it fair,” or someone borrows to cover. That is no longer a joke bet. [Gambling addiction signs](/guides/gambling-addiction-signs) and [responsible gambling](/responsible-gambling) apply inside friend groups too.
 
-[Gambling budget](/guides/gambling-budget) still helps: each person names a max weekly social-bet number.
-
-An office draw needs rules before the numbers are called. A [lottery pool agreement](/guides/lottery-pool-agreement) is that contract.`,
+[Gambling budget](/guides/gambling-budget) still helps: each person names a max weekly social-bet number.`,
     },
     {
       id: "pvp-rooms",
@@ -56,7 +54,7 @@ An office draw needs rules before the numbers are called. A [lottery pool agreem
 
 Read [PvP gambling](/guides/pvp-gambling) and [coin flip odds](/guides/coin-flip-odds) so everyone understands the cut. Open [Coinflip](/coinflip) only after both friends agree the fee is acceptable entertainment cost.
 
-Jackpot on the [home page](/) is a multi-player pot, not a two-friend match, unless your whole group joins knowingly.`,
+[Jackpot](/jackpot) is a multi-player pot, not a two-friend match, unless your whole group joins knowingly.`,
     },
     {
       id: "fairness",
@@ -73,7 +71,7 @@ Jackpot on the [home page](/) is a multi-player pot, not a two-friend match, unl
     {
       id: "not-a-book",
       title: "Friend bets are not a sportsbook",
-      body: `Handicapping a match among friends is fine when rules are clear. It is not the same as a licensed book’s moneyline. If you want market prices, learn [moneyline betting explained](/guides/moneyline-betting-explained) and [implied probability](/guides/implied-probability) — then still check whether that activity is legal for you.
+      body: `Handicapping a match among friends is fine when rules are clear. It is not the same as a licensed book’s moneyline. If you want market prices, learn moneyline betting explained and [implied probability](/guides/implied-probability) — then still check whether that activity is legal for you.
 
 Do not mix “friendly odds” that change after kickoff. Changing prices mid-event is how arguments start.`,
     },
@@ -94,9 +92,7 @@ Obvious is good. If the dollar cost feels too high for a friendship activity, sh
 5. Play one duel on [Coinflip](/coinflip), then stop unless a new written agreement exists.
 6. Read [how it works](/how-it-works) so nobody confuses Roulette’s house edge with a friend duel.
 
-[House edge](/guides/house-edge) is for house games. Fees are for PvP pots. Use the right word so friends do not feel misled.
-
-An office sheet still needs its own fee written down before the season. [Survivor and confidence sheets](/guides/pick-em-pool) are that paragraph, not an app cashier.`,
+[House edge](/guides/house-edge) is for house games. Fees are for PvP pots. Use the right word so friends do not feel misled.`,
     },
   ],
   faqs: [
@@ -132,5 +128,5 @@ An office sheet still needs its own fee written down before the season. [Survivo
     },
   ],
   related: ["pvp-gambling", "coin-flip-odds", "gambling-budget", "csgo-coinflip"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

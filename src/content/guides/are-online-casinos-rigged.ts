@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Are online casinos rigged? How fairness is tested or proven, house edge vs cheating, warning signs of a rigged site, and how to check one.",
   h1: "Are online casinos rigged? How to tell and what to check",
   answer:
-    "Are online casinos rigged? Legitimate ones are not rigged in the sense of cheating: their games follow published odds, checked either by licensed testing labs or by provably fair cryptography you can verify yourself. They still have a house edge, so players lose on average. Unlicensed or unverifiable sites can cheat, which is why checking a site before you deposit matters.",
+    "Legitimate online casinos are not rigged in the sense of cheating: their games follow published odds, checked either by licensed testing labs or by provably fair cryptography you can verify yourself. They still have a house edge, so players lose on average. Unlicensed or unverifiable sites can cheat, which is why checking a site before you deposit matters.",
   facts: [
     "A house edge is built into most casino games; it is not the same as rigging.",
     "Licensed casinos use random number generators tested by independent labs.",
@@ -47,7 +47,7 @@ export const guide: Guide = {
     {
       id: "streaks",
       title: "Why losing streaks feel rigged",
-      body: 'Random results are streakier than most people expect, and our brains are wired to see patterns.\n\n### Streaks are normal\n\nOn a 50/50 bet, losing five in a row has a 1 in 32 chance from any given starting point. Over a session of 100 bets, a losing run of six or seven is typical. On a bet that wins only 1 in 33 times, going 30 rounds without a win happens about 12.6% of the time.\n\n### Memory bias\n\nPeople remember painful losses and near misses more vividly than steady wins, which makes losing feel more common than it is.\n\n### The gambler\'s fallacy\n\nAfter several losses, it feels like a win is "due". When it does not come, the game feels rigged. But each round is independent. Our [coin flip odds guide](/guides/coin-flip-odds) explains streak probabilities in detail.\n\n### Near misses\n\nSome games show results that almost won. On regulated slots, this is controlled; on provably fair games, the display simply reflects the computed result. Either way, a near miss is a loss, not a sign of manipulation.\n\nThe best response to a streak that feels wrong is to check results, not to chase them.',
+      body: 'Random results are streakier than most people expect, and our brains are wired to see patterns.\n\n### Streaks are normal\n\nOn a 50/50 bet, losing five in a row has a 1 in 32 chance from any given starting point. Over a session of 100 bets, a losing run of six or seven is typical. On a bet that wins only 1 in 33 times, going 30 rounds without a win happens about 40% of the time.\n\n### Memory bias\n\nPeople remember painful losses and near misses more vividly than steady wins, which makes losing feel more common than it is.\n\n### The gambler\'s fallacy\n\nAfter several losses, it feels like a win is "due". When it does not come, the game feels rigged. But each round is independent. Our [coin flip odds guide](/guides/coin-flip-odds) explains streak probabilities in detail.\n\n### Near misses\n\nSome games show results that almost won. On regulated slots, this is controlled; on provably fair games, the display simply reflects the computed result. Either way, a near miss is a loss, not a sign of manipulation.\n\nThe best response to a streak that feels wrong is to check results, not to chase them.',
     },
     {
       id: "warning-signs",
@@ -118,5 +118,5 @@ export const guide: Guide = {
     "are-online-casinos-safe",
     "ecogra-certification",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

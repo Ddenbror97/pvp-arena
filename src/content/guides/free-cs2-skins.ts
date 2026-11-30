@@ -10,7 +10,7 @@ export const guide: Guide = {
     "How to get free CS2 skins: weekly drops, Prime, operations, and a hard warning against fake giveaway sites that steal Steam accounts.",
   h1: "How to get free CS2 skins: drops, Prime and the scam warning",
   answer:
-    "How to get free CS2 skins, honestly: play with Prime, collect the weekly drop, and sometimes earn operation or Armory redeemables you already paid time (and often money) to unlock. That is the Valve path. Sites that promise “free knives” for a login, a survey or a bot trade are how inventories disappear. There is no honest website that prints Covert rifles for a captcha.",
+    "The honest way to get free CS2 skins is to play with Prime, collect the weekly drop, and sometimes earn operation or Armory redeemables you already paid time (and often money) to unlock. That is the Valve path. Sites that promise “free knives” for a login, a survey or a bot trade are how inventories disappear. There is no honest website that prints Covert rifles for a captcha.",
   facts: [
     "Prime Status is the usual gate for the regular CS2 weekly drop track.",
     "A weekly drop is a Valve table: often a case, graffiti or a modest collection skin, not a guaranteed red.",
@@ -22,7 +22,7 @@ export const guide: Guide = {
     {
       id: "honest",
       title: "The honest list is short",
-      body: `**How to get free CS2 skins** is a search full of malware ads. The honest list fits on one screen.
+      body: `A search for free CS2 skins returns a lot of malware ads. The honest list fits on one screen.
 
 - **Play CS2 with Prime** and collect the [CS2 weekly drops](/guides/cs2-weekly-drops) Valve scheduled.
 - **Finish a week of XP** so the drop actually unlocks. Sitting in menu does not farm a case.
@@ -204,5 +204,5 @@ Play the week. Take the drop. Close the ads. There is no secret free knife behin
     "skin-gambling-vs-crypto",
     "steam-trade-ban",
   ],
-  updated: "2026-09-26",
+  updated: "2026-11-29",
 };

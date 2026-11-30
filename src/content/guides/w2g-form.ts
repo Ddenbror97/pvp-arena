@@ -82,7 +82,6 @@ export const guide: Guide = {
   related: [
     "report-gambling-winnings",
     "gambling-loss-deduction",
-    "lottery-taxes",
     "crypto-gambling-taxes",
     "house-edge",
     "is-crypto-gambling-legal",

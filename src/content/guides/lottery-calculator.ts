@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 
 export const guide: Guide = {
   slug: "lottery-calculator",
-  cluster: "Lottery",
+  cluster: "Games & odds",
   keyword: "lottery calculator",
   secondary: [
     "lottery jackpot calculator",
@@ -25,12 +25,12 @@ export const guide: Guide = {
     {
       id: "seven-lines",
       title: "The seven lines of the lottery calculator",
-      body: "Use these lines in order. Skip a line you cannot fill and you do not have a result. You have a guess.\n\n1. Write the advertised annuity A. This is the billboard, the sum of the scheduled payments.\n2. Write the published cash option C for that same draw. If the site does not list C, stop. Do not use a memorized percent.\n3. Federal withholding estimate W = 0.24 × C, for a prize large enough that withholding applies. Label W as withholding.\n4. State estimate S = r × C. This page’s tables use r = 0.05 as an example. Your state may use 0, or a higher rate, or a withholding rule of its own.\n5. Rough cash in hand H = C − W − S. Then ask a tax professional whether the final federal rate exceeds 24 percent. If it does, H is still high.\n6. Jackpot-only value of one line V = H / N. For Powerball, N = 292,201,338. For current Mega Millions, N = 290,472,336. V ignores shared winners and smaller prizes.\n7. Compare V, plus any smaller-prize value you added from the prize chart, with the ticket price. The difference is the expected value sketch.\n\nThese [Lottery guides](/guides/topics/lottery) explain N on the [odds of winning the lottery](/guides/odds-of-winning-the-lottery) page and the withholding story on the [lottery taxes](/guides/lottery-taxes) page. The worksheet is the arithmetic. It is not a filing position.",
+      body: "Use these lines in order. Skip a line you cannot fill and you do not have a result. You have a guess.\n\n1. Write the advertised annuity A. This is the billboard, the sum of the scheduled payments.\n2. Write the published cash option C for that same draw. If the site does not list C, stop. Do not use a memorized percent.\n3. Federal withholding estimate W = 0.24 × C, for a prize large enough that withholding applies. Label W as withholding.\n4. State estimate S = r × C. This page’s tables use r = 0.05 as an example. Your state may use 0, or a higher rate, or a withholding rule of its own.\n5. Rough cash in hand H = C − W − S. Then ask a tax professional whether the final federal rate exceeds 24 percent. If it does, H is still high.\n6. Jackpot-only value of one line V = H / N. For Powerball, N = 292,201,338. For current Mega Millions, N = 290,472,336. V ignores shared winners and smaller prizes.\n7. Compare V, plus any smaller-prize value you added from the prize chart, with the ticket price. The difference is the expected value sketch.\n\nThe worksheet is the arithmetic. It is not a filing position.",
     },
     {
       id: "worked-four-hundred",
       title: "Worked example: a $400 million headline at a 5 percent illustration",
-      body: "The live calculator always starts with the published cash option. This example shows where a cash option comes from when you are practicing and the draw has not posted one.\n\nTake a $400,000,000 annuity, 30 payments, each 5 percent larger than the last. The growth factor on the first payment is (1.05³⁰ − 1) / 0.05 ≈ 66.4388. First payment ≈ 400,000,000 / 66.4388 ≈ $6,020,574. Discount every payment at 5 percent and the step-up cancels: cash value ≈ 30 × $6,020,574 ≈ $180,617,220.\n\nNow run the tax lines on that illustrated cash. They are examples.\n\nW = 0.24 × 180,617,220 ≈ $43,348,133.\n\nS = 0.05 × 180,617,220 ≈ $9,030,861.\n\nH = 180,617,220 − 43,348,133 − 9,030,861 ≈ $128,238,226.\n\n### Divide by the Powerball list\n\nN = C(69, 5) × 26 = 11,238,513 × 26 = 292,201,338.\n\nV = 128,238,226 / 292,201,338 ≈ $0.44.\n\nA $2 ticket has about $0.44 of after-illustration jackpot value before smaller prizes and before a split. The fixed Powerball prizes add value on the order of $0.30 if the published chart is the one counted on the [Powerball odds](/guides/powerball-odds) page. You are still well short of $2. A bigger sign moves V. It does not cross the price in this row.\n\nThe payout algebra behind the 30 payments is the [lump sum vs annuity](/guides/lump-sum-vs-annuity) page. Use it when you are choosing how to be paid, and use this page when you are pricing a ticket you have not won.",
+      body: "The live calculator always starts with the published cash option. This example shows where a cash option comes from when you are practicing and the draw has not posted one.\n\nTake a $400,000,000 annuity, 30 payments, each 5 percent larger than the last. The growth factor on the first payment is (1.05³⁰ − 1) / 0.05 ≈ 66.4388. First payment ≈ 400,000,000 / 66.4388 ≈ $6,020,574. Discount every payment at 5 percent and the step-up cancels: cash value ≈ 30 × $6,020,574 ≈ $180,617,220.\n\nNow run the tax lines on that illustrated cash. They are examples.\n\nW = 0.24 × 180,617,220 ≈ $43,348,133.\n\nS = 0.05 × 180,617,220 ≈ $9,030,861.\n\nH = 180,617,220 − 43,348,133 − 9,030,861 ≈ $128,238,226.\n\n### Divide by the Powerball list\n\nN = C(69, 5) × 26 = 11,238,513 × 26 = 292,201,338.\n\nV = 128,238,226 / 292,201,338 ≈ $0.44.\n\nA $2 ticket has about $0.44 of after-illustration jackpot value before smaller prizes and before a split. The fixed Powerball prizes add value on the order of $0.30 if the published chart is the one counted on the Powerball odds page. You are still well short of $2. A bigger sign moves V. It does not cross the price in this row.\n\nThe payout algebra behind the 30 payments is the lump sum vs annuity page. Use it when you are choosing how to be paid, and use this page when you are pricing a ticket you have not won.",
     },
     {
       id: "reuse-table",
@@ -90,13 +90,7 @@ export const guide: Guide = {
       url: "https://www.irs.gov/taxtopics/tc419",
     },
   ],
-  related: [
-    "lottery-taxes",
-    "lump-sum-vs-annuity",
-    "powerball-odds",
-    "expected-value-gambling",
-    "odds-of-winning-the-lottery",
-  ],
+  related: ["expected-value-gambling", "hedge-betting", "arbitrage-betting"],
   widget: "lottery",
   updated: "2026-11-26",
 };

@@ -10,7 +10,7 @@ export const guide: Guide = {
     "How random number generators work in casinos: PRNG versus hardware RNG, seeding, and how provably fair hashes give you a check the RNG box does not.",
   h1: "How random number generators work in casino games",
   answer:
-    "How random number generators work in a casino is straightforward at the surface: the game needs an unpredictable number, then it maps that number onto a reel, a card, a flip or a wheel slot. Online sites usually use a pseudo-random generator seeded from a secret source; some mix in hardware noise. A lab certificate says the tested software looked unbiased. A provably fair hash lets you check that this round’s seed was locked before bets, which an RNG logo cannot show.",
+    "A casino random number generator is simple on the surface: the game needs an unpredictable number, then it maps that number onto a reel, a card, a flip or a wheel slot. Online sites usually use a pseudo-random generator seeded from a secret source; some mix in hardware noise. A lab certificate says the tested software looked unbiased. A provably fair hash lets you check that this round’s seed was locked before bets, which an RNG logo cannot show.",
   facts: [
     "RNG means random number generator: software or hardware that produces unpredictable numbers.",
     "Most online casinos use a cryptographically secure PRNG, not a physical wheel or shuffled deck.",
@@ -28,7 +28,7 @@ The rest of the game is mapping. A 32-bit or 256-bit value is turned into “hea
 
 ### Where the RNG sits
 
-On a licensed slot site the RNG lives in certified server software. On a crypto PvP site it usually lives in the step that creates a server seed, then in the hash that turns seeds into a winner. PVPspinArena uses the second model for [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). Your browser never picks the result.
+On a licensed slot site the RNG lives in certified server software. On a crypto PvP site it usually lives in the step that creates a server seed, then in the hash that turns seeds into a winner. PVPspinArena uses the second model for [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). Your browser never picks the result.
 
 ### What “random” has to mean here
 
@@ -144,9 +144,7 @@ The committed seed plus round data pick a point on the pot line. Tickets are pro
 
 ### What to remember
 
-How random number generators work is the easy half: seed, expand, map. The hard half is whether you are asked to trust a lab, or whether you are given a hash you can check. PVPspinArena chooses the second. Gambling is still 18+ and still has a cost on house-banked bets. Use the verifier; do not treat a fair draw as a reason to raise the stake.
-
-A physical shuffle is a different randomness problem; see [how to shuffle cards](/guides/how-to-shuffle-cards).`,
+How random number generators work is the easy half: seed, expand, map. The hard half is whether you are asked to trust a lab, or whether you are given a hash you can check. PVPspinArena chooses the second. Gambling is still 18+ and still has a cost on house-banked bets. Use the verifier; do not treat a fair draw as a reason to raise the stake.`,
     },
   ],
   faqs: [
@@ -195,7 +193,6 @@ A physical shuffle is a different randomness problem; see [how to shuffle cards]
     "hmac-sha256-provably-fair",
     "provably-fair-calculator",
     "server-seed-client-seed",
-    "how-to-shuffle-cards",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

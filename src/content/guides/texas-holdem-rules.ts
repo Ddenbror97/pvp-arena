@@ -17,7 +17,7 @@ export const guide: Guide = {
     "How to play Texas Holdem step by step: hole cards, blinds, the flop, turn and river, every betting action, showdown rules and a worked beginner hand.",
   h1: "How to play Texas Holdem: hole cards, streets and showdown",
   answer:
-    "How to play Texas Holdem is the Hold'em rule sheet: two hole cards, blinds, four betting streets, five community cards, and a showdown that uses the best five-card hand. No-limit means you may shove your stack. The room still takes rake. PVPspinArena runs six-max No-Limit Hold'em, plus Jackpot, Coinflip, six-max poker, Roulette, and P2P Slott.",
+    "Texas Hold'em comes down to one rule sheet: two hole cards, blinds, four betting streets, five community cards, and a showdown that uses the best five-card hand. No-limit means you may shove your stack. The room still takes rake. PVPspinArena runs six-max No-Limit Hold'em, plus Jackpot, Coinflip, six-max poker, Roulette, and P2P Slott.",
   facts: [
     "Each player gets two private hole cards; the board gets five community cards.",
     "Betting streets are preflop, flop, turn and river, in that order.",
@@ -33,7 +33,7 @@ export const guide: Guide = {
 
 This [poker](/guides/topics/poker) page is the rules, not a solver. It is for adults 18 or over. Read [how to play poker](/guides/how-to-play-poker) if you still need the cluster overview. Then come back here for Hold'em-specific order and legal bets.
 
-PVPspinArena will not give you a dealer button. If you wanted a single hashed pot, open [Coinflip](/coinflip) or [Jackpot](/). Those are different products. Do not map flop texture onto a coin.
+PVPspinArena will not give you a dealer button. If you wanted a single hashed pot, open [Coinflip](/coinflip) or [Jackpot](/jackpot). Those are different products. Do not map flop texture onto a coin.
 
 ### What “Hold'em” does not include
 
@@ -78,7 +78,7 @@ Your final hand is the best five cards you can make. That can be two hole cards 
 
 ### No-limit versus pot-limit versus limit
 
-No-limit Hold'em: any amount from a minimum raise to your stack. Pot-limit: a raise may not exceed the pot as defined by the room's pot-size rule. Limit: bets come in fixed small-bet and big-bet units. Most “how to play Texas Holdem” searches mean no-limit cash. Confirm the type on the table sticker before you click sit.
+No-limit Hold'em: any amount from a minimum raise to your stack. Pot-limit: a raise may not exceed the pot as defined by the room's pot-size rule. Limit: bets come in fixed small-bet and big-bet units. When people say Texas Hold'em they nearly always mean no-limit. Confirm the type on the table sticker before you click sit.
 
 ### Minimum raise
 
@@ -190,5 +190,5 @@ A full deck is the game above. [The 36-card deck](/guides/short-deck-poker) drop
     "crypto-poker",
     "short-deck-poker",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

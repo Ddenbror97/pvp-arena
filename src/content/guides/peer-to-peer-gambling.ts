@@ -26,9 +26,9 @@ export const guide: Guide = {
 
 People also say peer-to-peer gambling, player-versus-player gambling, or PvP casino. The labels overlap. The test is simple: who pays the winner if you win? If the answer is “the losers’ stakes,” you are in a P2P room. If the answer is “the site’s bankroll at a fixed multiplier,” you are in a house game.
 
-This guide sits with [CS:GO heritage](/guides/topics/csgo-heritage) because that is where many adults first met the format. PVPspinArena runs Jackpot and Coinflip as P2P products with USDC or ETH on Base. Roulette is listed separately because it is house-banked. Adults 18+ only.
+This guide sits with [CS:GO heritage](/guides/topics/csgo-heritage) because that is where many adults first met the format. PVPspinArena runs Jackpot, Coinflip, P2P Slott, six-max poker, 8-ball pool and PvPStrike as player-funded pots. Roulette is listed separately because it is house-banked. Adults 18+ only.
 
-For the broader vocabulary of player pots, read [PvP gambling](/guides/pvp-gambling). This page focuses on the P2P label searchers use and the checks that still apply.
+For the broader vocabulary of player pots, read [PvP gambling](/guides/pvp-gambling). This page covers what the P2P label means and the checks that still apply.
 
 Write the p2p gambling fee or edge in your notes before the first round. Write the maximum dollars you will risk. Write the time you will stop. If any of those three p2p gambling lines is missing, you are improvising under adrenaline, and improvisation is how entertainment budgets become recovery plans. Adults 18+ only.
 
@@ -60,7 +60,7 @@ None of those reasons make the next flip profitable. They explain the product pr
       title: "Common P2P formats",
       body: `### Jackpot
 
-Many players, one pot, tickets proportional to stake. One ticket wins. See the live [Jackpot](/) for how PVPspinArena shows share and fee.
+Many players, one pot, tickets proportional to stake. One ticket wins. See the live [Jackpot](/jackpot) for how PVPspinArena shows share and fee.
 
 ### Coinflip
 
@@ -74,7 +74,7 @@ Case battles and other comparison modes can be P2P if player stakes fund the pri
 
 Shared roulette with fixed multipliers, crash curves paid by the house, and most slots. PVPspinArena’s [Roulette](/roulette) is in this group on purpose.
 
-Sharing one jackpot ticket needs the same kind of rules. A [lottery pool agreement](/guides/lottery-pool-agreement) writes them down. A grid of final scores is a different friends game. [Super Bowl squares](/guides/super-bowl-squares) explains who owns which box.`,
+Sharing one jackpot ticket needs the same kind of rules. A lottery pool agreement writes them down. A grid of final scores is a different friends game. Super Bowl squares explains who owns which box.`,
     },
     {
       id: "fee-math",
@@ -118,7 +118,7 @@ If you still hold skins you want to sell, that is a marketplace problem, not a c
 
 Warning signs: staking rent money, chasing after a lost coinflip, or raising stake because a jackpot “looks due.” Those are the same harms as any casino product. [Gambling addiction signs](/guides/gambling-addiction-signs) and [responsible gambling](/responsible-gambling) are the exit ramps.
 
-How the five games on this site differ is summarised on [how it works](/how-it-works). Use P2P rooms for entertainment you can price. Do not use them as income.
+How the games on this site differ is summarised on [how it works](/how-it-works). Use P2P rooms for entertainment you can price. Do not use them as income.
 
 Friends and small games use the same pot. [Betting with friends online](/guides/bet-with-friends-online), a [duel arena](/guides/duel-arena-gambling) and [rock paper scissors for money](/guides/rock-paper-scissors-for-money) are that pot with a different reveal.`,
     },
@@ -142,7 +142,7 @@ Friends and small games use the same pot. [Betting with friends online](/guides/
     },
     {
       q: "What does PVPspinArena offer that is P2P?",
-      a: "Jackpot and Coinflip. Roulette is house-banked. Deposits are USDC or ETH on Base. Results are documented on the fairness page.",
+      a: "Jackpot and Coinflip. Roulette is house-banked. Deposits are on-chain Bitcoin, or USDC or ETH on Base. Results are documented on the fairness page.",
     },
   ],
   sources: [
@@ -156,5 +156,5 @@ Friends and small games use the same pot. [Betting with friends online](/guides/
     },
   ],
   related: ["pvp-gambling", "house-edge", "csgo-gambling-history", "provably-fair-casino"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

@@ -24,7 +24,7 @@ export const guide: Guide = {
       title: "A cash seat and a practice seat under one name",
       body: `Solitaire Clash, from AviaGames, wraps a familiar solitaire layout in short multiplayer contests. The company site describes tournaments, a shared setup so players see the same cards, and a path from free play into cash matches. You can spend time on practice currency and events, or you can pay an entry and compete for a prize list. Those are two seats. The animation can look identical. The cashier only cares about the second seat.
 
-A cash entry has a price, payout and eligibility rules that matter more than the familiar solitaire cards. The answer starts with the publisher and the ticket, not with a diagram of the tableau. Movement of cards in the classic game is explained on [solitaire rules](/guides/solitaire-rules). This review leaves that page alone. Here the subject is the entry, the places that get paid, and the withdrawal path Avia describes for cash.
+A cash entry has a price, payout and eligibility rules that matter more than the familiar solitaire cards. The answer starts with the publisher and the ticket, not with a diagram of the tableau. This review leaves that page alone. Here the subject is the entry, the places that get paid, and the withdrawal path Avia describes for cash.
 
 A shared layout is a serious design choice. It means the contest is trying to score play rather than score a private deal. It still leaves a rake, and it still leaves the question of who else is in the contest. Short races are noisy. A player who knows the layout cold can still have a clumsy minute. [Skill-based gambling](/guides/skill-based-gambling) is the long-run test. One podium is not a career.
 
@@ -164,6 +164,6 @@ The line to leave with: Solitaire Clash is legit in the narrow sense only when y
     { label: "AviaGames: Solitaire Clash", url: "https://www.aviagames.com/games/solitaire-clash" },
     { label: "Wikipedia: Solitaire", url: "https://en.wikipedia.org/wiki/Solitaire" },
   ],
-  related: ["avia-games-review", "bingo-cash-review", "solitaire-rules"],
+  related: ["avia-games-review", "bingo-cash-review", "papaya-games-review"],
   updated: "2026-10-20",
 };

@@ -33,7 +33,7 @@ Adults 18+ only. Whether a stake on a card game is permitted where you sit is no
     {
       id: "rules-pointer",
       title: "Knocking rules in one breath, then the payout sheet",
-      body: `The deal, the upcard, deadwood, knocking, gin, and the undercut are written in [how to play gin rummy](/guides/how-to-play-gin-rummy). Plain rummy, which is a different contract, is in [how to play rummy](/guides/how-to-play-rummy). Do not let an app’s “rummy” button silently switch you between them. The payout attached to a knock in gin is not the payout attached to a different meld game.
+      body: `Do not let an app’s “rummy” button silently switch you between them. The payout attached to a knock in gin is not the payout attached to a different meld game.
 
 Once you can knock, the cash sheet is a short list you should be able to recite. What is a point worth? What does a line or a box pay when someone wins the hand? What is the bonus for gin, for an undercut, and for winning the game at the target score? Oklahoma or other varying knock limits change how often those bonuses hit. A room that changes the knock limit without changing the price has changed the gamble.
 
@@ -151,11 +151,6 @@ Play the sheet you can explain to the other person without a help article. If th
     { label: "Gin rummy (Wikipedia)", url: "https://en.wikipedia.org/wiki/Gin_rummy" },
     { label: "Gin rummy rules (Pagat)", url: "https://www.pagat.com/rummy/ginrummy.html" },
   ],
-  related: [
-    "spades-for-money",
-    "backgammon-for-money",
-    "solitaire-for-money",
-    "how-to-play-gin-rummy",
-  ],
+  related: ["spades-for-money", "backgammon-for-money", "solitaire-for-money"],
   updated: "2026-10-07",
 };

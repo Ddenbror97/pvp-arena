@@ -21,13 +21,13 @@ export const guide: Guide = {
     "Miner fees are set by you and the mempool. A busy day can make a small deposit uneconomical.",
     "A BTC balance moves with the dollar price of Bitcoin even when you are not playing.",
     "PVPspinArena accepts on-chain Bitcoin and pays Bitcoin cashouts to a bc1 address. Play stays in US dollars. USDC and ETH on Base are also accepted.",
-    "Withdrawals on PVPspinArena have a $250 daily limit; requests over $25 wait for review.",
+    "PVPspinArena has no daily withdrawal limit; once a day's withdrawals pass $250, the payout is reviewed before it is sent.",
   ],
   sections: [
     {
       id: "what-is",
       title: "What a bitcoin casino actually is",
-      body: "A bitcoin casino is an online gambling site that treats Bitcoin as cash. You fund an account by sending BTC to a deposit address the site gives you. After the Bitcoin network confirms the transfer, the site credits a BTC balance and you wager that balance on its games. Cashouts go back out as BTC to an address you control.\n\nThat model became common because Bitcoin is public, transferable without a card network, and familiar to people who already hold crypto. It is still a form of gambling for adults aged 18 or over, and a BTC-denominated site does not change the odds of any game.\n\nPVPspinArena accepts on-chain Bitcoin as well as USDC and ETH on Base. The games are [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). A Bitcoin deposit is credited in US dollars, so the chip does not stay in BTC while you play. It is not a SOL, LTC, DOGE, USDT or Lightning cashier. A [USDC casino](/guides/usdc-casino) deposit is the other rail if you would rather not wait on Bitcoin confirmations.",
+      body: "A bitcoin casino is an online gambling site that treats Bitcoin as cash. You fund an account by sending BTC to a deposit address the site gives you. After the Bitcoin network confirms the transfer, the site credits a BTC balance and you wager that balance on its games. Cashouts go back out as BTC to an address you control.\n\nThat model became common because Bitcoin is public, transferable without a card network, and familiar to people who already hold crypto. It is still a form of gambling for adults aged 18 or over, and a BTC-denominated site does not change the odds of any game.\n\nPVPspinArena accepts on-chain Bitcoin as well as USDC and ETH on Base. The games are [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), [P2P Slott](/slott), and [six-max poker](/poker). A Bitcoin deposit is credited in US dollars, so the chip does not stay in BTC while you play. It is not a SOL, LTC, DOGE, USDT or Lightning cashier. A [USDC casino](/guides/usdc-casino) deposit is the other rail if you would rather not wait on Bitcoin confirmations.",
     },
     {
       id: "deposits",
@@ -42,7 +42,7 @@ export const guide: Guide = {
     {
       id: "withdrawals",
       title: "Bitcoin casino withdrawals and cashout times",
-      body: 'A BTC cashout has two clocks: the casino\'s review process, and the Bitcoin network.\n\n### The casino clock\n\nThe site must decide you are allowed to withdraw, pick a payout wallet, sign a Bitcoin transaction and broadcast it. Marketing that says "instant BTC" usually means "we broadcast quickly after checks." Those checks can include hot-wallet limits, bonus wagering, or a manual review. An honest site publishes the rules. See [crypto casino withdrawals](/guides/crypto-casino-withdrawals) for why "instant" is a claim to test, not a guarantee.\n\n### The network clock\n\nOnce broadcast, the payout still needs confirmations. Your exchange or personal wallet may not treat the coins as spendable until one or more blocks arrive. A withdrawal that "left the casino" can still sit unconfirmed if the miner fee was set too low.\n\n### What PVPspinArena does instead\n\nPVPspinArena pays USDC or ETH on Base, not BTC. There is a $250 daily withdrawal limit. Amounts over $25 are reviewed before they go out. The payout is only marked finished when the Base transaction is in a safe block and two independent data providers agree. That is slower than a slogan and safer than an unsigned promise.\n\nIf you cash out of a bitcoin casino into an exchange, confirm that the exchange still accepts BTC deposits to that address and that you did not paste a Lightning or taproot address the exchange does not support.',
+      body: 'A BTC cashout has two clocks: the casino\'s review process, and the Bitcoin network.\n\n### The casino clock\n\nThe site must decide you are allowed to withdraw, pick a payout wallet, sign a Bitcoin transaction and broadcast it. Marketing that says "instant BTC" usually means "we broadcast quickly after checks." Those checks can include hot-wallet limits, bonus wagering, or a manual review. An honest site publishes the rules. See [crypto casino withdrawals](/guides/crypto-casino-withdrawals) for why "instant" is a claim to test, not a guarantee.\n\n### The network clock\n\nOnce broadcast, the payout still needs confirmations. Your exchange or personal wallet may not treat the coins as spendable until one or more blocks arrive. A withdrawal that "left the casino" can still sit unconfirmed if the miner fee was set too low.\n\n### What PVPspinArena does instead\n\nPVPspinArena pays out in Bitcoin to a bc1 address, or in USDC or ETH on Base. There is no daily withdrawal limit; once a day\'s withdrawals pass $250, the payout is reviewed before it goes out. A Base payout is only marked finished when the transaction is in a safe block and two independent data providers agree; a Bitcoin payout when the payment is confirmed. That is slower than a slogan and safer than an unsigned promise.\n\nIf you cash out of a bitcoin casino into an exchange, confirm that the exchange still accepts BTC deposits to that address and that you did not paste a Lightning or taproot address the exchange does not support.',
     },
     {
       id: "price-risk",
@@ -57,7 +57,7 @@ export const guide: Guide = {
     {
       id: "pvp-path",
       title: "If you hold Bitcoin and want to use PVPspinArena",
-      body: 'You can deposit on-chain Bitcoin directly. You do not have to convert it to USDC first.\n\n### Practical path\n\n- On the wallet page, choose Bitcoin and send the exact on-chain amount on the invoice.\n- Wait for the confirmations shown there. The credit is in US dollars.\n- Cash out to a bc1 address, or use USDC or ETH on Base if you prefer that rail.\n- Alternatively, withdraw ETH on Base and deposit ETH; the site converts it to a dollar balance when it credits.\n\n### Habits that prevent losses\n\n- Never share a seed phrase with a casino, a support chat or a "bonus" site.\n- Bookmark the real domain and ignore deposit links in messages.\n- Send only what you planned to play with. Keep long-term BTC in a separate wallet.\n- Read [how it works](/how-it-works) so you know P2P Slott, six-max poker, Jackpot, Coinflip, and Roulette before you deposit.\n\nA bitcoin casino that keeps the stack in BTC is a different product. On PVPspinArena the deposit can be Bitcoin, and the balance you play with is still US dollars, fixed when the deposit credits.\n\nOther coins get the same cashier mistakes under a different ticker. [Dogecoin](/guides/dogecoin-casino), [Tron](/guides/tron-casino) and [Polygon](/guides/polygon-casino) are separate networks, not Bitcoin with a new logo.\n\nThe network fee you pay before the casino fee is [bitcoin fees](/guides/bitcoin-fees). Sites that hand out free satoshis are a [bitcoin faucet](/guides/bitcoin-faucet), not a deposit method.\n\nA cheaper-fee bitcoin fork used at some cashiers is [bitcoin cash casino](/guides/bitcoin-cash-casino).',
+      body: 'You can deposit on-chain Bitcoin directly. You do not have to convert it to USDC first.\n\n### Practical path\n\n- On the wallet page, choose Bitcoin and send the exact on-chain amount on the invoice.\n- Wait for the confirmations shown there. The credit is in US dollars.\n- Cash out to a bc1 address, or use USDC or ETH on Base if you prefer that rail.\n- Alternatively, withdraw ETH on Base and deposit ETH; the site converts it to a dollar balance when it credits.\n\n### Habits that prevent losses\n\n- Never share a seed phrase with a casino, a support chat or a "bonus" site.\n- Bookmark the real domain and ignore deposit links in messages.\n- Send only what you planned to play with. Keep long-term BTC in a separate wallet.\n- Read [how it works](/how-it-works) so you know P2P Slott, six-max poker, Jackpot, Coinflip, and Roulette before you deposit.\n\nA bitcoin casino that keeps the stack in BTC is a different product. On PVPspinArena the deposit can be Bitcoin, and the balance you play with is still US dollars, fixed when the deposit credits.\n\nThe network fee you pay before the casino fee is [bitcoin fees](/guides/bitcoin-fees). Sites that hand out free satoshis are a [bitcoin faucet](/guides/bitcoin-faucet), not a deposit method.',
     },
   ],
   faqs: [
@@ -75,7 +75,7 @@ export const guide: Guide = {
     },
     {
       q: "Can I withdraw BTC from PVPspinArena?",
-      a: "Yes. Cash out to a Bitcoin address that starts with bc1. The amount comes from your US-dollar balance. Daily limits and any review are shown on the wallet page. USDC and ETH on Base are the other cash-out option.",
+      a: "Yes. Cash out to a Bitcoin address that starts with bc1. The amount comes from your US-dollar balance. There is no daily limit; once a day's withdrawals pass $250, the payout is reviewed first. USDC and ETH on Base are the other cash-out option.",
     },
     {
       q: "Is a bitcoin casino safer than a dollar-stablecoin casino?",
@@ -96,14 +96,10 @@ export const guide: Guide = {
   ],
   related: [
     "usdc-casino",
-    "solana-casino",
-    "litecoin-casino",
-    "dogecoin-casino",
     "lightning-network-gambling",
     "does-metamask-support-bitcoin",
     "bitcoin-fees",
-    "bitcoin-cash-casino",
     "bitcoin-faucet",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

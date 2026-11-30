@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "conditions",
       title: "Conditions that void the credit",
-      body: 'Minimum deposit, minimum odds or minimum stake, excluded games, a deadline, and a country list. Miss one and the credit does not leave "pending."\n\nSelf-referral is the clause people test. A second account in your own name, or a household the terms treat as one person, is a reason the program states for taking the credit back. Duplicate-account rules are the operator\'s, and they are allowed to be strict. Read them before you send the link to someone you live with.\n\nWagering on your reward, if the reward is bonus chips rather than withdrawable cash, follows [casino wagering requirements](/guides/casino-wagering-requirements). Pending cash and bonus chips are not the same balance.',
+      body: 'Minimum deposit, minimum odds or minimum stake, excluded games, a deadline, and a country list. Miss one and the credit does not leave "pending."\n\nSelf-referral is the clause people test. A second account in your own name, or a household the terms treat as one person, is a reason the program states for taking the credit back. Duplicate-account rules are the operator\'s, and they are allowed to be strict. Read them before you send the link to someone you live with.',
     },
     {
       id: "not-income",
@@ -69,11 +69,6 @@ export const guide: Guide = {
     },
     { label: "PVPspinArena terms", url: "https://pvpspinarena.com/terms" },
   ],
-  related: [
-    "deposit-match-bonus",
-    "crypto-casino-affiliate-program",
-    "casino-wagering-requirements",
-    "gambling-tax-uk",
-  ],
+  related: ["deposit-match-bonus", "crypto-casino-affiliate-program", "gambling-tax-uk"],
   updated: "2026-11-26",
 };

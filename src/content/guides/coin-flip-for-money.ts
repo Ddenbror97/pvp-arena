@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 That description covers a kitchen-table bet between friends and a crypto coinflip lobby. The difference is custody, matching, and how randomness is produced. Online, you need to know who holds the funds, how the result is generated, and what cut is taken.
 
-This guide is in [CS:GO heritage](/guides/topics/csgo-heritage) because coinflip rooms became mainstream through Counter-Strike skin gambling. Adults 18+ only. PVPspinArena runs a cash coinflip with USDC or ETH on Base. It is not a sportsbook and not a skin bot.
+This guide is in [CS:GO heritage](/guides/topics/csgo-heritage) because coinflip rooms became mainstream through Counter-Strike skin gambling. Adults 18+ only. PVPspinArena runs a cash coinflip with Bitcoin, or USDC or ETH on Base. It is not a sportsbook and not a skin bot.
 
 For the wider player-pot model, read [PvP gambling](/guides/pvp-gambling). For the arithmetic, keep [coin flip odds](/guides/coin-flip-odds) open beside this page.
 
@@ -64,7 +64,7 @@ Choosing heads because you won on heads last time does not change the next proba
 
 Cash coinflip keeps the duel ritual and prices the stake in dollars you can withdraw to a wallet. That is clearer accounting. It is still gambling. A $50 loss is a $50 loss, not an “inventory setback.”
 
-PVPspinArena does not ingest skins. If you want to play here, deposit USDC or ETH on Base through the [wallet](/how-it-works#wallet) flow.`,
+PVPspinArena does not ingest skins. If you want to play here, deposit Bitcoin, or USDC or ETH on Base through the [wallet](/how-it-works#wallet) flow.`,
     },
     {
       id: "fairness",
@@ -111,7 +111,7 @@ If flips are becoming compulsive, use [responsible gambling](/responsible-gambli
     },
     {
       q: "Does PVPspinArena use skins for coinflip?",
-      a: "No. Stakes are cash balances funded with USDC or ETH on Base. Skins are not accepted.",
+      a: "No. Stakes are cash balances funded with Bitcoin, or USDC or ETH on Base. Skins are not accepted.",
     },
     {
       q: "What is the biggest red flag?",
@@ -135,5 +135,5 @@ If flips are becoming compulsive, use [responsible gambling](/responsible-gambli
     "provably-fair-games",
     "online-coin-flip-game",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

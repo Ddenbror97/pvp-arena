@@ -29,7 +29,7 @@ export const guide: Guide = {
       title: "Read this sentence twice: not financial advice",
       body: `Nothing on this page is a recommendation to buy, hold or sell any skin, case or sticker. **CS2 skin investing** is a hobby people already do. We are describing frictions so you stop confusing a loadout with a brokerage.
 
-This guide is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only. PVPspinArena is not a skin fund. [Guides](/guides) here teach rails and games. Deposits are USDC or ETH on Base.
+This guide is in [CS:GO heritage](/guides/topics/csgo-heritage). Adults 18+ only. PVPspinArena is not a skin fund. [Guides](/guides) here teach rails and games. Deposits are on-chain Bitcoin, or USDC or ETH on Base.
 
 If you want methods for reading a quote, use [CS2 skin prices](/guides/cs2-skin-prices). If you want the cheapest red as a moving floor, use [cheapest covert skin CS2](/guides/cheapest-covert-skins-cs2). If you want to exit, use [how to sell CS2 skins](/guides/how-to-sell-cs2-skins). This page is why “it has to go up” is a story, not a yield.
 

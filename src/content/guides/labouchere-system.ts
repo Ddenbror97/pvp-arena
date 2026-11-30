@@ -115,7 +115,7 @@ The reverse plan appends after wins and cancels after losses, a positive-progres
 
 ### How fast the next stake grows
 
-After n opening losses on a 1-2-3 line the next stake is 4 + n, and the hole is the triangular pile 4 + 5 + … + (3 + n). Ten opening losses: hole = 4+5+…+13 = 85, next bet $14. Ten losses on Purple have probability (17/33)^10 ≈ 0.17%, about 1 in 580 isolated starts — and a long sitting produces many starts. On a fair coin the same streak is about 1 in 1,024. The extra slots make the wreck more common.
+After n opening losses on a 1-2-3 line the next stake is 4 + n, and the hole is the triangular pile 4 + 5 + … + (3 + n). Ten opening losses: hole = 4+5+…+13 = 85, next bet $14. Ten losses on Purple have probability (17/33)^10 ≈ 0.13%, about 1 in 760 isolated starts — and a long sitting produces many starts. On a fair coin the same streak is about 1 in 1,024. The extra slots make the wreck more common.
 
 A table max of $25, or a [Coinflip](/coinflip) opponent who will not match $14, ends the algorithm mid-line. You then sit on an unfinished cancellation with a hole the brochure never drew.
 
@@ -134,7 +134,7 @@ European red (2.70% edge) and American double-zero (5.26%) inherit the same canc
 
 ### Coinflip and Jackpot
 
-A two-player coin is close to even money, so the one-third story completes more often than on Purple. Completing more often is not an edge. Average profit still tracks whatever price you actually paid, and a PvP match is a market: the other player can decline the next number on your line. A [Jackpot](/) share is not an even-money step, so do not invent a cancellation line on pot tickets.
+A two-player coin is close to even money, so the one-third story completes more often than on Purple. Completing more often is not an edge. Average profit still tracks whatever price you actually paid, and a PvP match is a market: the other player can decline the next number on your line. A [Jackpot](/jackpot) share is not an even-money step, so do not invent a cancellation line on pot tickets.
 
 If you care whether the W/L tape was honest, settle the round and check it on [fairness](/fairness). Honesty does not turn a cancellation plus. If the line is already dictating stakes you did not write before you sat down, that is chase. Stop, and use the tools on the [responsible gambling](/responsible-gambling) page. Gambling is 18+ and optional.
 
@@ -191,5 +191,5 @@ In the same cluster, see also [risk of ruin](/guides/risk-of-ruin).`,
     "flat-betting",
     "risk-of-ruin",
   ],
-  updated: "2026-09-27",
+  updated: "2026-11-29",
 };

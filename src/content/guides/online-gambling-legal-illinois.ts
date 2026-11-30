@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Is online gambling legal in Illinois? Online sports betting and lottery are legal; online casinos are not, despite repeated bills. Licence checks.",
   h1: "Is online gambling legal in Illinois? Sports and lottery yes, online casinos no",
   answer:
-    "Is online gambling legal in Illinois? Licensed online sports wagering and eligible Illinois Lottery products are distinct from online casino games. The Illinois Gaming Board's enforcement page describes online casino and sweepstakes operations it believes are illegal. A sports licence or promotional-coin label does not establish permission to offer remote slots or poker.",
+    "In Illinois, licensed online sports wagering and eligible Illinois Lottery products are distinct from online casino games. The Illinois Gaming Board's enforcement page describes online casino and sweepstakes operations it believes are illegal. A sports licence or promotional-coin label does not establish permission to offer remote slots or poker.",
   facts: [
     "Online sports betting: legal, 21+, regulated by the Illinois Gaming Board.",
     "Illinois Lottery tickets can be bought online.",
@@ -27,7 +27,7 @@ export const guide: Guide = {
     {
       id: "legal",
       title: "What is legal online in Illinois",
-      body: "| Product | Legal online? | Regulator |\n| --- | --- | --- |\n| Sports betting | Yes (21+) | Illinois Gaming Board |\n| Lottery | Yes, online tickets | Illinois Lottery |\n| Online casino (slots, table games) | **No** | Not authorized |\n| Online poker | **No** | Not authorized |\n| Daily fantasy sports | Offered; legal status has been contested | — |\n\nIllinois legalized sports betting in 2019 and online sportsbooks launched in 2020. The [Illinois Gaming Board](https://igb.illinois.gov/) licenses sportsbooks and casinos and publishes the list of licensees. [Where sports betting is legal](/guides/sports-betting-legal-states) compares states.",
+      body: "| Product | Legal online? | Regulator |\n| --- | --- | --- |\n| Sports betting | Yes (21+) | Illinois Gaming Board |\n| Lottery | Yes, online tickets | Illinois Lottery |\n| Online casino (slots, table games) | **No** | Not authorized |\n| Online poker | **No** | Not authorized |\n| Daily fantasy sports | Offered; legal status has been contested | — |\n\nIllinois legalized sports betting in 2019 and online sportsbooks launched in 2020. The [Illinois Gaming Board](https://igb.illinois.gov/) licenses sportsbooks and casinos and publishes the list of licensees. Where sports betting is legal compares states.",
     },
     {
       id: "igaming",
@@ -94,12 +94,6 @@ export const guide: Guide = {
       url: "https://igb.illinois.gov/sports-wagering/sports-authorized-operating-sportsbooks.html",
     },
   ],
-  related: [
-    "sports-betting-legal-states",
-    "is-online-casino-legal",
-    "sweepstakes-casino-legal-states",
-    "gambling-age-us",
-    "online-gambling-legal-wisconsin",
-  ],
+  related: ["is-online-casino-legal", "gambling-age-us", "online-gambling-legal-wisconsin"],
   updated: "2026-11-26",
 };

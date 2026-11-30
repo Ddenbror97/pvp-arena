@@ -131,7 +131,7 @@ Three-way, your bluffs work less and your value can be thinner. Tighten continua
 - cancel rake;
 - make a short sample look like a win rate;
 - turn a house game into Hold'em;
-- apply to a hashed [Jackpot](/) ticket.
+- apply to a hashed [Jackpot](/jackpot) ticket.
 
 It can cut some of the extra calls that feel like “unlucky rivers”. [Expected value](/guides/expected-value-gambling) is the scoring rule behind every size. If you will not do a scrap of EV, you do not have a strategy. You have a vibe.
 
@@ -156,9 +156,7 @@ If you take one default into a session, take position. Open tighter up front, wi
 
 One opponent changes the ranges. [Heads up poker strategy](/guides/heads-up-poker-strategy) is that match, including the rake that can eat a short one.
 
-The combinatorics behind those streets is [poker math](/guides/poker-math).
-
-The book that taught a generation of Hold'em is tied to [Doyle Brunson](/guides/doyle-brunson).`,
+The combinatorics behind those streets is [poker math](/guides/poker-math).`,
     },
   ],
   faqs: [
@@ -209,7 +207,6 @@ The book that taught a generation of Hold'em is tied to [Doyle Brunson](/guides/
     "how-to-win-at-poker",
     "how-to-play-poker",
     "poker-math",
-    "doyle-brunson",
   ],
   updated: "2026-11-26",
 };

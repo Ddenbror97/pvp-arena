@@ -32,7 +32,7 @@ export const guide: Guide = {
 
 If a tip promises you will win, throw it out. [How to win at poker](/guides/how-to-win-at-poker) already refused that promise. Tips reduce unforced errors. They do not delete [variance](/guides/variance-in-gambling) or rake.
 
-PVPspinArena runs [Jackpot](/) and [Roulette](/roulette), not a button. Do not import these tips into a colour bet.
+PVPspinArena runs [Jackpot](/jackpot) and [Roulette](/roulette), not a button. Do not import these tips into a colour bet.
 
 ### Tips versus content
 
@@ -118,7 +118,7 @@ If you use a HUD later, treat stats as samples. Twenty hands is not a VPIP. Two 
     {
       id: "house-games",
       title: "Tips that do not transfer",
-      body: `“Play tight on the button” does not apply to [video poker](/guides/video-poker-paytables). That is a house paytable. “Fold junk” does not apply to Purple on this site’s wheel. Different products.
+      body: `That is a house paytable. “Fold junk” does not apply to Purple on this site’s wheel. Different products.
 
 If you want a verifiable one-shot after you close the poker client, check [fairness](/fairness) on a PvP round. That check will not improve your Hold'em. It will confirm a different game was not swapped after you joined.
 

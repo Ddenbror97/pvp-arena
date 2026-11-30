@@ -15,7 +15,7 @@ export const guide: Guide = {
     "Every common casino game ranked by house edge, including crypto-native formats, with the rule changes that quietly make each one worse.",
   h1: "Best Casino Game Odds: Every Game Ranked by House Edge",
   answer:
-    "Best casino game odds usually means the lowest house edge against the bank, not the flashiest payout. Under typical rules, blackjack with basic strategy, baccarat banker bet, and craps pass line sit near 1% or below; European roulette is about 2.7%; American roulette about 5.3%. Crypto originals often advertise 99% RTP but leak through max-profit caps, speed, and unverified pay curves. PVP games with low fees can beat house-banked odds because you pay other players, not a baked-in 1/m curve.",
+    "The best odds in a casino usually means the lowest house edge against the bank, not the flashiest payout. Under typical rules, blackjack with basic strategy, baccarat banker bet, and craps pass line sit near 1% or below; European roulette is about 2.7%; American roulette about 5.3%. Crypto originals often advertise 99% RTP but leak through max-profit caps, speed, and unverified pay curves. PVP games with low fees can beat house-banked odds because you pay other players, not a baked-in 1/m curve.",
   facts: [
     "House edge is 1 minus expected return per dollar wagered; lower is better for the player.",
     "Blackjack near 0.5% and baccarat banker near 1.06% are common textbook lows with correct rules.",
@@ -35,7 +35,7 @@ Best odds is not best variance. A 99% RTP plinko board and a 99% RTP crash curve
 
 Adults 18+. Rankings assume posted rules you actually play, not a billboard from another jurisdiction.
 
-Skill gates matter in the ranking. Blackjack without [blackjack basic strategy](/guides/blackjack-basic-strategy) can exceed 2% player error. Video poker with optimal hold lists can sit near 0.5% on full-pay labels but vanish on short-pay machines. “Best odds” lists that cite blackjack assume you will study the chart — otherwise the ranking is fiction.`,
+Skill gates matter in the ranking. Blackjack without blackjack basic strategy can exceed 2% player error. Video poker with optimal hold lists can sit near 0.5% on full-pay labels but vanish on short-pay machines. “Best odds” lists that cite blackjack assume you will study the chart — otherwise the ranking is fiction.`,
     },
     {
       id: "table-games",
@@ -50,8 +50,6 @@ Skill gates matter in the ranking. Blackjack without [blackjack basic strategy](
 | European roulette even money | 2.70% | Single zero |
 | American roulette even money | 5.26% | Double zero |
 | Three-card poker Pair Plus | ~2%–7% | Side bets higher |
-
-[Blackjack basic strategy](/guides/blackjack-basic-strategy) is the skill gate on the best row. Without it, blackjack is not a low-edge game.
 
 Baccarat “systems” do not move the banker edge; they shuffle bet sizes. [House edge](/guides/house-edge) is still p×pay summed over outcomes.
 
@@ -81,7 +79,7 @@ Verification proves outcomes match seeds. It does not prove RTP unless you also 
 
 ### Keno and long tails
 
-[Keno odds](/guides/keno-odds) often land above 5% house edge on typical picks. They belong at the bottom of best-odds lists unless a progressive temporarily lifts RTP — read the meter rules, not the marquee.`,
+Keno odds often land above 5% house edge on typical picks. They belong at the bottom of best-odds lists unless a progressive temporarily lifts RTP — read the meter rules, not the marquee.`,
     },
     {
       id: "pvp",
@@ -92,7 +90,7 @@ In a fair coinflip between two humans with no rake, each side is 50% to win the 
 
 PVPspinArena’s live surface:
 
-- [Jackpot](/) — win probability equals your ticket share; the house fee is 5% of the pot.
+- [Jackpot](/jackpot) — win probability equals your ticket share; the house fee is 5% of the pot.
 - [Coinflip](/coinflip) — symmetric 50/50 PvP, with the same 5% pot fee.
 - [Roulette](/roulette) — house-banked colours, about 7.88% on Purple or Silver after the win fee on 2x/14x pays you can derive from the 33-slot table.
 
@@ -107,11 +105,7 @@ See [coin flip odds](/guides/coin-flip-odds) for the fair-coin baseline, then co
 
 Keno and lottery-style draws often sit **above** 5% house edge unless a progressive temporarily inflates RTP. They are rarely “best odds” candidates; they are variance entertainment with transparent long-run tax.
 
-Do not confuse max win marketing with good odds. A 10,000x screenshot capability usually pairs with a heavy tail tax inside the RTP sum.
-
-[Wheel of fortune casino game](/guides/wheel-of-fortune-casino-game) style products often hide segment weights. Without weights, you cannot rank them — same rule as plinko without P_k.
-
-State draws sit far past any table game. [Which lottery has the best odds](/guides/which-lottery-has-the-best-odds) ranks those tickets on their own.`,
+Do not confuse max win marketing with good odds. A 10,000x screenshot capability usually pairs with a heavy tail tax inside the RTP sum.`,
     },
     {
       id: "leaks",
@@ -218,12 +212,6 @@ Responsible bankroll sizing matters at every rank: low edge with huge variance s
     },
     { label: "Wikipedia: Casino game", url: "https://en.wikipedia.org/wiki/Casino_game" },
   ],
-  related: [
-    "house-edge",
-    "blackjack-basic-strategy",
-    "rtp-explained",
-    "coin-flip-odds",
-    "crypto-casino-games",
-  ],
-  updated: "2026-10-21",
+  related: ["house-edge", "rtp-explained", "coin-flip-odds", "crypto-casino-games"],
+  updated: "2026-11-29",
 };

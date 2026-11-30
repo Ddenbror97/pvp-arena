@@ -96,7 +96,7 @@ Try the live rooms on [Coinflip](/coinflip) as a rules demo, not as a plus-EV hu
 
 ### Jackpot
 
-Your ticket is your share of the pot. The live fee is 5%, so you pay $s for an s/P chance at 0.95P, and EV is about −5% of your stake. A small ticket in a large pot is still minus that fee; it is not a cheap lottery ticket with a hidden plus. Watch a pot on [Jackpot](/).
+Your ticket is your share of the pot. The live fee is 5%, so you pay $s for an s/P chance at 0.95P, and EV is about −5% of your stake. A small ticket in a large pot is still minus that fee; it is not a cheap lottery ticket with a hidden plus. Watch a pot on [Jackpot](/jackpot).
 
 ### Roulette
 
@@ -145,7 +145,7 @@ If you cannot complete step 2, you do not have a price. Slots with hidden states
 
 Expected value gambling is this checklist. It is not a slogan on a Discord call. It will not make Purple plus. It will stop you from describing Purple as plus.
 
-A jackpot cash figure after withholding is a different worksheet. The [lottery calculator](/guides/lottery-calculator) prices the ticket, not a table edge. A brokerage screen is not that ticket either, and [is day trading gambling](/guides/is-day-trading-gambling) keeps the two apart.`,
+A jackpot cash figure after withholding is a different worksheet. The [lottery calculator](/guides/lottery-calculator) prices the ticket, not a table edge. A brokerage screen is not that ticket either, and is day trading gambling keeps the two apart.`,
     },
     {
       id: "limits",

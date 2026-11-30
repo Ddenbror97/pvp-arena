@@ -14,7 +14,7 @@ export const guide: Guide = {
   facts: [
     "APA's team manual bans gambling at APA functions. That is an event rule, not a map of US law.",
     "A sportsbook price and a player pot are different products that share the word pool.",
-    "No named author. Last check of this site's fee: 22 October 2026.",
+    "This site's fee was last checked on 22 October 2026.",
   ],
   sections: [
     {

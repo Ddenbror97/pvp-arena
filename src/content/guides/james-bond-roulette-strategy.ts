@@ -69,9 +69,7 @@ Example 3 — the average the table prints. The expected result is −0.540541 u
 
 A $5 unit is the same layout at $100 a spin: $70, $25, and $5. The expected loss scales to about $2.70 a spin. The percent does not shrink because the chips got larger.
 
-None of these pictures is a spin we watched. They are the opened table with a dollar sign in front of the unit. A win on the high bet is allowed by the maths and still leaves the 2.70% sitting on the package.
-
-[A come-bet contract on dice](/guides/come-bet-craps) has its own printed price. Do not mix that 1.41% into this 20-unit wheel.`,
+None of these pictures is a spin we watched. They are the opened table with a dollar sign in front of the unit. A win on the high bet is allowed by the maths and still leaves the 2.70% sitting on the package.`,
     },
     {
       id: "compare",
@@ -112,9 +110,7 @@ The author says he does not see anything great about it, and that two of the thr
 
 Flat betting does not change the percent. Raising the unit after a loss only raises the dollars.
 
-If a casino pays a different multiple, this table does not apply. Write not published until that card matches.
-
-[The nine-seat card layout](/guides/mini-baccarat) is not a wheel. Its commission question is a different sheet.`,
+If a casino pays a different multiple, this table does not apply. Write not published until that card matches.`,
     },
     {
       id: "name",
@@ -149,9 +145,7 @@ This page is an editorial note on one Wizard answer. It is not a promise.
 
 If the twenty units stop being a bounded spend, stop. Call 1-800-GAMBLER and open [responsible gambling](/responsible-gambling).
 
-They do not list this 20-unit package.
-
-[A filmed table](/guides/live-dealer-casino) can show a single-zero wheel. The camera does not change the return table.`,
+They do not list this 20-unit package.`,
     },
   ],
   faqs: [
@@ -186,13 +180,6 @@ They do not list this 20-unit package.
       url: "https://wizardofodds.com/ask-the-wizard/393/",
     },
   ],
-  related: [
-    "come-bet-craps",
-    "casino-table-rental",
-    "mini-baccarat",
-    "french-roulette",
-    "house-edge",
-    "live-dealer-casino",
-  ],
+  related: ["french-roulette", "house-edge", "roulette-calculator"],
   updated: "2026-11-26",
 };

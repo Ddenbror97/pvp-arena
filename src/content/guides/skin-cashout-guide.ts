@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Instant sale quotes buy speed with a wider discount than slow peer bids.",
     "Identity checks and payout limits are normal on cash-paying desks.",
     "Phishing cashout pages and fake support DMs are common inventory thieves.",
-    "PVPspinArena is not a skin cashout desk; it only accepts USDC or ETH on Base.",
+    "PVPspinArena is not a skin cashout desk; it only accepts on-chain Bitcoin, or USDC or ETH on Base.",
   ],
   sections: [
     {

@@ -18,7 +18,7 @@ export const guide: Guide = {
     "How to play poker from blinds to showdown: streets, hand rankings, betting actions, rake, and a 5% fee only after the flop.",
   h1: "How to play poker: blinds, streets, showdown and rake",
   answer:
-    "How to play poker is a sequence, not a slogan. You post blinds, receive hole cards, bet through streets, and either fold or go to showdown, where the best five-card hand wins the pot. Skill shows up in which pots you enter and how you size bets. Rake and variance still tax every session. PVPspinArena runs six-max No-Limit Hold'em, plus six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott. The poker fee is 5% of a pot only after a flop.",
+    "Poker is played as a sequence. You post blinds, receive hole cards, bet through streets, and either fold or go to showdown, where the best five-card hand wins the pot. Skill shows up in which pots you enter and how you size bets. Rake and variance still tax every session. PVPspinArena runs six-max No-Limit Hold'em, plus six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott. The poker fee is 5% of a pot only after a flop.",
   facts: [
     "A standard poker hand uses a 52-card deck; most online cash games are No-Limit Texas Hold'em.",
     "Each betting street is a chance to fold, check, call, bet or raise before more cards appear.",
@@ -163,11 +163,9 @@ Write those two numbers on a note. When either hits, you leave. That is part of 
 
 Skill, if it exists at your table, is which hands you play, from which seat, for how much. Rake still comes out. Variance still swings the week. There is no hidden street that pays you for enthusiasm.
 
-PVPspinArena will not deal you a flop. Use this cluster to learn the real game, or use [Jackpot](/) and [Coinflip](/coinflip) if you wanted a one-shot pot instead. If poker or any other game is taking money or time you cannot spare, stop. Read [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). This site is 18+.
+PVPspinArena will not deal you a flop. Use this cluster to learn the real game, or use [Jackpot](/jackpot) and [Coinflip](/coinflip) if you wanted a one-shot pot instead. If poker or any other game is taking money or time you cannot spare, stop. Read [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). This site is 18+.
 
 Table talk is collected in [poker slang](/guides/poker-slang).
-
-Where the game came from is [history of poker](/guides/history-of-poker).
 
 Learning the streets is not hosting. [A home game with a written blind](/guides/how-to-host-a-poker-night) is the page for chips, food, and a house that does not rake unless everyone agreed.`,
     },
@@ -211,7 +209,6 @@ Learning the streets is not hosting. [A home game with a written blind](/guides/
     "how-to-win-at-poker",
     "gambling-budget",
     "poker-slang",
-    "history-of-poker",
     "how-to-host-a-poker-night",
     "open-face-chinese-poker",
   ],

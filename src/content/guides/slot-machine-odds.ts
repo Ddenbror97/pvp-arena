@@ -108,7 +108,7 @@ Cluster pays, avalanche reels and “win both ways” are more engines, not more
       title: "The slot game here is P2P Slott",
       body: `P2P Slott is the reel game, a 1v1 duel. The other live games are Jackpot, Coinflip, and house-banked Roulette, each with a chance you can write as a fraction.
 
-- [Jackpot](/) — stake / pot.
+- [Jackpot](/jackpot) — stake / pot.
 - [Coinflip](/coinflip) — 1/2, fee published.
 - [Roulette](/roulette) — 16/33, 16/33, 1/33.
 - [Fairness](/fairness) — replay the committed result.
@@ -119,7 +119,7 @@ If you play slots elsewhere, take the RTP as a cost rate and the volatility as a
 
 Ninety-seven percent sounds almost even. On $3 spins × 200 autoplay it is $600 wagered and about $18 expected. That is a restaurant bill for a feature you may not see. High volatility can hide that bill behind one screenshot or double it in a dry clip. The word “almost even” is how people skip the multiplication. Do the multiplication, then decide whether the hour is worth the expected tab plus the chance of a worse tab.
 
-Named titles do not share one return. The [candy cluster paytable](/guides/sweet-bonanza), [variable-ways reels](/guides/megaways-slots) and [Bonanza reactions](/guides/bonanza-megaways-slot) each say the RTP cell is unpublished. So do [Fruit Party](/guides/fruit-party-slot), the [Fruit Shop name](/guides/fruit-shop-slot) and [Sugar Rush 1000](/guides/sugar-rush-1000-slot).`,
+Named titles do not share one return. The candy cluster paytable, [variable-ways reels](/guides/megaways-slots) and Bonanza reactions each say the RTP cell is unpublished.`,
     },
     {
       id: "mechanics",
@@ -155,7 +155,7 @@ A feature that locks symbols is a category, not a single RTP. [The hold-and-resp
       title: "Summary",
       body: `Slot machine odds are RTP, hit rate and volatility sitting on a hidden weighted strip. RTP is the cost per dollar spun. Hit rate counts tiny pays. Volatility explains why two 96% games feel unrelated and why one spin is silence. Progressives add a long-shot prize funded by a skim.
 
-PVPspinArena's slot game is P2P Slott, a 1v1 duel. Use this page to stop treating a session as a measurement, and use [six-max poker](/poker), [Jackpot](/), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott) when you want the sample space printed next to the bet.
+PVPspinArena's slot game is P2P Slott, a 1v1 duel. Use this page to stop treating a session as a measurement, and use [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott) when you want the sample space printed next to the bet.
 
 See also [loose slots](/guides/loose-slots).`,
     },
@@ -179,7 +179,7 @@ See also [loose slots](/guides/loose-slots).`,
     },
     {
       q: "Does PVPspinArena have slot machines?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide explains slot odds so you can read a title on another site.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide explains slot odds so you can read a title on another site.",
     },
     {
       q: "Can I calculate slot odds from the symbols I see?",
@@ -201,7 +201,6 @@ See also [loose slots](/guides/loose-slots).`,
     "mines-game-casino",
     "limbo-game-strategy",
     "loose-slots",
-    "sweet-bonanza",
     "megaways-slots",
     "hold-and-win-slots",
   ],

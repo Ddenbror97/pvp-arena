@@ -24,9 +24,9 @@ export const guide: Guide = {
       title: "Which Papaya Games product the name on the icon is",
       body: `Papaya describes itself as a studio that turns familiar solo games into multiplayer contests. On its games pages the cash titles people mean are Solitaire Cash and Bingo Cash, along with other experiments that come and go. You download one app, you pick a contest, and you play a setup the rest of the field also receives. The score is how you handled that setup. The prize is a list funded by entries.
 
-Searchers often type Bingo Clash next to Papaya. Bingo Clash is a real cash bingo app, and it is published by AviaGames, not by Papaya. Solitaire Clash is Avia’s card app in the same family. Papaya’s bingo app is Bingo Cash. Papaya’s solitaire app is Solitaire Cash. The icons can sit beside each other in a store, and the words rhyme. The cashier, the terms, and the support address do not rhyme. Confirm the publisher on the store page before you deposit, because a careful review of one studio does not cover the other.
+Bingo Clash is often mentioned alongside Papaya. Bingo Clash is a real cash bingo app, and it is published by AviaGames, not by Papaya. Solitaire Clash is Avia’s card app in the same family. Papaya’s bingo app is Bingo Cash. Papaya’s solitaire app is Solitaire Cash. The icons can sit beside each other in a store, and the words rhyme. The cashier, the terms, and the support address do not rhyme. Confirm the publisher on the store page before you deposit, because a careful review of one studio does not cover the other.
 
-This page stays with Papaya. It will not teach card layouts or bingo patterns. Those explainers are [solitaire rules](/guides/solitaire-rules) and [bingo odds](/guides/bingo-odds). What belongs here is the fee Papaya’s contests charge, how a prize becomes withdrawable cash, and how to tell a portfolio of apps from a single magic wallet.
+This page stays with Papaya. It will not teach card layouts or bingo patterns. What belongs here is the fee Papaya’s contests charge, how a prize becomes withdrawable cash, and how to tell a portfolio of apps from a single magic wallet.
 
 [Skill-based gambling](/guides/skill-based-gambling) is the standard behind the marketing. A shared setup gives skill a chance to show. Short rounds give chance a chance to shout. Across a handful of contests, the shout is louder than people expect. Across a written log, you can see whether your places clear the entry. The studio’s belief in skill does not replace your log.
 
@@ -128,7 +128,7 @@ Save the confirm screen under the app’s name. “Papaya” alone is too broad 
       title: "Jackpot’s live block is settled rounds, not a Papaya prize",
       body: `Stay with a Papaya contest when you have read the entry and you want that game. Move to a player pot only when you want a draw, a 5% fee, and a result you can recompute. Do not move because the last contest felt personal.
 
-The [home page](/) Jackpot takes 5% of the pot. Your chance equals your share of the stakes. [Coinflip](/coinflip) is the two-player form of that fee. Neither one inherits your solitaire place or your bingo card. Practice in those apps will not discount the pot. A win on the pot will not rebate the contest you already bought.
+[Jackpot](/jackpot) takes 5% of the pot. Your chance equals your share of the stakes. [Coinflip](/coinflip) is the two-player form of that fee. Neither one inherits your solitaire place or your bingo card. Practice in those apps will not discount the pot. A win on the pot will not rebate the contest you already bought.
 
 When this page shows a live block, that block is loaded from settled rounds rather than written into the article. The figures are rounds that have already settled. The $10 entries in the examples were suppose dollars for a fee shape. They are not a feed from Papaya, and they are not typed into the block by this review.
 

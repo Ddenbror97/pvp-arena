@@ -121,7 +121,7 @@ If a loss makes the next entry automatic, pause. [Responsible gambling](/respons
       title: "Jackpot is a draw, and the live block is settled rounds",
       body: `Use Challengermode when you want a bracket, a team, and a listing you have read. Use a player pot when you want a draw with a fee you can state without opening a rules pdf.
 
-The Jackpot on the [home page](/) takes 5% of the pot. Your win chance matches your share. [Coinflip](/coinflip) is the same fee between two players. Neither result cares how you placed in a cup last night. That indifference is the feature. It is also why switching after a loss does not heal the loss. You would be paying a second fee on a second game.
+[Jackpot](/jackpot) takes 5% of the pot. Your win chance matches your share. [Coinflip](/coinflip) is the same fee between two players. Neither result cares how you placed in a cup last night. That indifference is the feature. It is also why switching after a loss does not heal the loss. You would be paying a second fee on a second game.
 
 When this page shows a live block, that block is loaded from settled rounds rather than written into the article. The block’s figures come from rounds that have already finished. The $5 and $80 examples above were suppose arithmetic for a listing. They are not pulled from the block, and the article does not pretend they are live.
 

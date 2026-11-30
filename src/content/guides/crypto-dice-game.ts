@@ -186,8 +186,6 @@ Three personalities, one price. If you cannot name the slider and the roll cap b
 
 PVPspinArena does not offer dice. If you want a result you can check and a stake that sits in a player pot or a counted wheel, use Coinflip, Jackpot or Roulette instead of a slider.
 
-A scored five-dice game with the same pips is [Farkle](/guides/farkle-rules).
-
 See also: [Stake Originals Games](/guides/stake-originals-games).`,
     },
   ],
@@ -210,7 +208,7 @@ See also: [Stake Originals Games](/guides/stake-originals-games).`,
     },
     {
       q: "Does PVPspinArena have a dice game?",
-      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker. This guide explains dice so you can check a roll-under game elsewhere.",
+      a: "No. PVPspinArena offers Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide explains dice so you can check a roll-under game elsewhere.",
     },
     {
       q: "Is crypto dice the same as craps?",
@@ -231,7 +229,6 @@ See also: [Stake Originals Games](/guides/stake-originals-games).`,
     "mines-game-casino",
     "limbo-game-strategy",
     "crash-gambling",
-    "farkle-rules",
   ],
   updated: "2026-10-20",
 };

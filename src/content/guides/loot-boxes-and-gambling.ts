@@ -110,7 +110,7 @@ Paid randomness shows up outside Steam cases. A [mystery box site](/guides/myste
     },
     {
       q: "Does PVPspinArena sell loot boxes?",
-      a: "No. It offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker with stated economics and USDC or ETH deposits on Base.",
+      a: "No. It offers Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker with stated economics and deposits in Bitcoin, or in USDC or ETH on Base.",
     },
   ],
   sources: [
