@@ -52,6 +52,10 @@
  * over ground more than a step below its floor (two at Northfield's pad edge stood on nothing,
  * their doors out of reach), placements predicted by the client; and world rails-v1 (La
  * Shopping's mall and garage rebuilt with five rails at their open stair heads and the garage's
- * top-deck ramp hole, collision predicted by the client).
+ * top-deck ramp hole, collision predicted by the client); 35 (2026-11-30): the jungle trees'
+ * trunks rebuilt (they were drawn as nothing) and their posts 0.1 → 0.3 m thick to match
+ * (vegetation.ts TRUNK.jungle), predicted by the client; and no shooting on the run (the
+ * trigger stops the sprint, and a tick straight after a sprinting one fires nothing: match.ts
+ * fireBlocked, which an older client's shot prediction does not know).
  */
-export const BR_RULESET_VERSION = 34;
+export const BR_RULESET_VERSION = 35;

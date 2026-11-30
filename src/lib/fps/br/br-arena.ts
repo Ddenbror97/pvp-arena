@@ -143,6 +143,7 @@ import {
 import {
   buttonAt,
   floorPassing,
+  LIFT,
   liftCall,
   lifts,
   liftTarget,
@@ -2168,6 +2169,21 @@ export function createBrArena(
     if (!locked() || inventoryOpen || !Number.isFinite(e.deltaY) || e.deltaY === 0) return;
     e.preventDefault();
     const now = performance.now();
+    // Scoped through a variable scope (the 15×): the wheel zooms, up in and down out, a step a
+    // notch (bounded as the switching is), and does not change the gun.
+    const steps = scopedSteps();
+    if (steps) {
+      if (now - lastWheel < 90) return;
+      lastWheel = now;
+      const i = steps.indexOf(zoomStep.target);
+      const at = i < 0 ? steps.length - 1 : i;
+      const to = steps[Math.max(0, Math.min(steps.length - 1, at + (e.deltaY < 0 ? 1 : -1)))]!;
+      if (to !== zoomStep.target) {
+        zoomStep.target = to;
+        audio.zoom(e.deltaY < 0);
+      }
+      return;
+    }
     if (now - lastWheel < 150 || !kit || kit.dead || seatedMe() || !onFoot() || nadeHands.busy)
       return;
     lastWheel = now;
@@ -2258,8 +2274,89 @@ export function createBrArena(
     const g = povGunNow ?? activeGun();
     if (!g || !viewmodel || viewmodel.aim < 0.5) return 1;
     // No gun has a scope of its own (items.ts): without an optic, the iron/rail view's 1.1×.
-    return g.optic ? (ITEMS[g.optic] as OpticDef).zoom : 1.1;
+    if (!g.optic) return 1.1;
+    const optic = ITEMS[g.optic] as OpticDef;
+    // A variable scope at the setting the wheel chose (yours; a watched player's at its highest:
+    // their setting is not sent).
+    return optic.zoomSteps && !povGunNow ? zoomStep.now : optic.zoom;
   }
+  /**
+   * The variable scope's setting (items.ts zoomSteps): the one chosen, and the one drawn, which
+   * eases to it over about a tenth of a second. Kept per optic for as long as it is on the gun
+   * in hand; a new one starts at its highest.
+   */
+  const zoomStep = { optic: "" as string, target: 0, now: 0 };
+  /**
+   * Riding a lift, the view turns to the cab's door while the doors close (owner, 2026-11-30:
+   * "make sure the character is facing the door exit now player have to spin around"): you walk
+   * in facing the back wall and the panel, and stepped out at the other end facing it. Eased
+   * over the doors' second, once per ride; the mouse still turns the view meanwhile.
+   */
+  const liftTurn = { ride: "", until: 0 };
+  function faceLiftDoor(dtMs: number) {
+    const st = body.lift;
+    if (body.phase !== "lift" || !st || !island || !kit || kit.dead) {
+      liftTurn.ride = "";
+      return;
+    }
+    const l = lifts(island.hf)[st.id];
+    if (!l) return;
+    const ride = `${st.id}:${st.from}:${st.to}`;
+    const now = performance.now();
+    if (ride !== liftTurn.ride) {
+      liftTurn.ride = ride;
+      liftTurn.until = now + LIFT.closeMs;
+    }
+    if (now > liftTurn.until) return;
+    // The shortest way round, a quarter of what is left every 60 ms or so.
+    const off = Math.atan2(Math.sin(l.yaw - yaw), Math.cos(l.yaw - yaw));
+    const k = Math.abs(off) < 0.002 ? 1 : 1 - Math.exp(-dtMs / 220);
+    yaw += off * k;
+  }
+  /** The variable scope's settings while scoped through one, else null. */
+  function scopedSteps(): readonly number[] | null {
+    const g = activeGun();
+    if (povGunNow || !g?.optic || !viewmodel || viewmodel.aim < 0.5 || !onFoot()) return null;
+    return (ITEMS[g.optic] as OpticDef).zoomSteps ?? null;
+  }
+  function easeZoom(dt: number) {
+    const g = activeGun();
+    const optic = g?.optic ? (ITEMS[g.optic] as OpticDef) : null;
+    if (!optic?.zoomSteps) {
+      zoomStep.optic = "";
+      return;
+    }
+    if (zoomStep.optic !== g!.optic) {
+      zoomStep.optic = g!.optic!;
+      zoomStep.target = zoomStep.now = optic.zoom;
+    }
+    // (Eased in the zoom's log: each step looks the same size.)
+    const k = 1 - Math.exp(-dt / 0.06);
+    zoomStep.now = Math.exp(
+      Math.log(zoomStep.now) + (Math.log(zoomStep.target) - Math.log(zoomStep.now)) * k,
+    );
+    if (Math.abs(zoomStep.now - zoomStep.target) < 0.01) zoomStep.now = zoomStep.target;
+  }
+  /**
+   * No shooting on the run (owner, 2026-11-30: "Sprinting and shooting should not work, looks
+   * really strange"): the trigger stops the sprint, and the shot waits until the gun is up out
+   * of the sprint's carry, SPRINT_RAISE_MS after the last sprinting step (the carry blends out
+   * at 16/s: viewmodel-motion.ts sprintOut). The room refuses a shot straight out of a sprint
+   * (match.ts fireBlocked). A click meanwhile is kept and fires when the gun is up.
+   */
+  const SPRINT_RAISE_MS = 160;
+  let sprintedAt = -Infinity;
+  /** The trigger (or the Karambit's slash) asked for, on foot. */
+  const triggerAsked = () =>
+    (fireHeld || fireTapped || predictTap) &&
+    !inventoryOpen &&
+    locked() &&
+    body.phase === "ground" &&
+    !seatedMe();
+  /** The sprint key as it counts: not while aiming, healing or pulling the trigger. */
+  const sprintHeld = () => keys.has(binds.sprint) && !aimHeld && !kit?.heal && !triggerAsked();
+  /** The gun is up: no sprinting step for SPRINT_RAISE_MS. */
+  const gunUp = (now: number) => now - sprintedAt >= SPRINT_RAISE_MS;
   /** The watched player's gun as a Gun (from their row's codes), kept while it is the same. */
   const povGunCache = { key: "", gun: null as Gun | null };
   function povGunFor(gun: number, optic: number, muzzle: number, laser = 0): Gun | null {
@@ -2305,44 +2402,6 @@ export function createBrArena(
     const t = laserBodyHit(origin, dir, hit ? hit.distance : LASER_RANGE, laserBodies, skip);
     out.copy(origin).addScaledVector(dir, t);
     return t < LASER_RANGE - 0.01;
-  }
-  /**
-   * The crosshair goes with the gun (owner, 2026-11-29: "the cross hair should also follow the
-   * sprint (reload animations?)"): sprinting or reloading, the gun is turned aside and the
-   * crosshair moves to where its barrel points (its vanishing point on the screen), by the same
-   * blend as the laser's beam, and back to the middle as the gun comes up. No shot is fired in
-   * either, so where a bullet goes is not changed. Written to the HUD as two CSS variables on the
-   * game's element (only when they change by a quarter of a pixel).
-   */
-  const aimHost = host.parentElement ?? host;
-  const crossBarrel = new THREE.Vector3();
-  let crossX = 0,
-    crossY = 0;
-  function followCrosshair(pov: OtherPose | null) {
-    let x = 0,
-      y = 0;
-    const follow = viewmodel && !pov ? viewmodel.laserFollow : 0;
-    if (viewmodel && follow > 0.002 && viewmodel.barrel(crossBarrel)) {
-      // The view's field of view to the world camera's (as the lens point), then on to the
-      // screen: x and y over the depth, against the half-view's tangents.
-      const k =
-        Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) /
-        Math.tan(THREE.MathUtils.degToRad(viewmodel.viewFov) / 2);
-      const depth = Math.max(0.2, -crossBarrel.z);
-      const t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-      const w = host.clientWidth || innerWidth,
-        h = host.clientHeight || innerHeight;
-      const nx = Math.max(-0.9, Math.min(0.9, (crossBarrel.x * k) / depth / (t * camera.aspect)));
-      const ny = Math.max(-0.9, Math.min(0.9, (crossBarrel.y * k) / depth / t));
-      x = nx * (w / 2) * follow;
-      y = -ny * (h / 2) * follow;
-    }
-    if (Math.abs(x - crossX) > 0.25 || Math.abs(y - crossY) > 0.25) {
-      crossX = x;
-      crossY = y;
-      aimHost.style.setProperty("--br-aim-x", `${x.toFixed(1)}px`);
-      aimHost.style.setProperty("--br-aim-y", `${y.toFixed(1)}px`);
-    }
   }
   function drawLasers(pov: OtherPose | null) {
     laserFx.begin();
@@ -2751,9 +2810,16 @@ export function createBrArena(
       }
     }
     const armed = !inventoryOpen && locked();
+    // (A sprinting step: the gun is in the sprint's carry until SPRINT_RAISE_MS after it.)
+    const tNow = performance.now();
+    const sprintNow = sprintHeld() && (f !== 0 || s !== 0) && body.phase === "ground";
+    if (sprintNow) sprintedAt = tNow;
+    const ready = gunUp(tNow);
     const tapped = fireTapped,
       stab = stabTapped;
-    fireTapped = stabTapped = false;
+    // (A click while the gun comes up is kept for the step it is up.)
+    fireTapped = tapped && !ready;
+    stabTapped = false;
     return {
       forward: f,
       strafe: s,
@@ -2763,7 +2829,7 @@ export function createBrArena(
       jump: body.phase === "ground" && keys.has(binds.jump) && !lying(body),
       crouch: crouchAsked(),
       ...(stance.prone && body.phase === "ground" ? { prone: true } : {}),
-      sprint: keys.has(binds.sprint) && !aimHeld,
+      sprint: sprintHeld(),
       walk: keys.has(binds.walk),
       // Space: leave the plane (the canopy opens at once); the dive key (Q) under it: dive.
       jumpOut: body.phase === "plane" && space,
@@ -2771,7 +2837,7 @@ export function createBrArena(
       ...(canopyLook.active ? { canopyYaw: canopyLook.course } : {}),
       // Never from the driver's seat (the server refuses it too; owner, 2026-11-11: shots and
       // tracers came out of a car while driving).
-      fire: armed && (fireHeld || tapped) && onFoot() && !seatedMe(),
+      fire: armed && (fireHeld || tapped) && onFoot() && !seatedMe() && ready,
       aim: armed && (aimHeld || stab) && body.phase === "ground" && !seatedMe(),
       reload,
       ...(slot !== undefined ? { slot } : {}),
@@ -3146,7 +3212,9 @@ export function createBrArena(
         g!.item === before.guns[before.active]?.item
       )
         shellReload.brokenAt = now;
-      if (before?.heal && !kit.heal && kit.hp > before.hp) audio.healed();
+      // (Not for Painkillers: only the owner's recording plays for them, owner 2026-11-30.)
+      if (before?.heal && !kit.heal && kit.hp > before.hp && before.heal.item !== "painkillers")
+        audio.healed();
       // A Painkillers tick landed (health up with a dose working): the health bar's pulse.
       if (kit.regen && before && kit.hp > before.hp && !kit.heal) regenPulseAt = now;
     }
@@ -3706,8 +3774,11 @@ export function createBrArena(
           }
       audio.setShore((1 - smooth(SHORE_NEAR_M, SHORE_FAR_M, shoreAt)) * (inland ? 0.7 : 1));
     }
+    // (Out of a sprint, nothing fires until the gun is up: a click meanwhile waits.)
+    const gunReady = gunUp(performance.now());
     if (
       (fireHeld || predictTap) &&
+      gunReady &&
       !inventoryOpen &&
       locked() &&
       body.phase === "ground" &&
@@ -3715,9 +3786,14 @@ export function createBrArena(
     )
       predictShot(now, server, predictTap);
     // Karambit: left slashes, right stabs; held buttons repeat at the cooldown, as on the server.
-    if ((fireHeld || predictTap || aimHeld || predictStab) && !inventoryOpen && locked())
+    if (
+      (((fireHeld || predictTap) && gunReady) || aimHeld || predictStab) &&
+      !inventoryOpen &&
+      locked()
+    )
       predictKnife(server, fireHeld || predictTap ? "slash" : "stab");
-    predictTap = predictStab = false;
+    if (gunReady) predictTap = false;
+    predictStab = false;
     // (A large one, only ever kept in the air, over a quarter of a second, not a tenth.)
     correction.multiplyScalar(Math.exp(-dtMs / (correction.lengthSq() > 9 ? 240 : 90)));
     if (context.lost) return;
@@ -3739,7 +3815,7 @@ export function createBrArena(
     heldInput.jump = body.phase === "ground" && keys.has(binds.jump) && !lying(body);
     heldInput.crouch = crouchAsked();
     heldInput.prone = stance.prone && body.phase === "ground";
-    heldInput.sprint = keys.has(binds.sprint) && !aimHeld && !kit?.heal;
+    heldInput.sprint = sprintHeld();
     heldInput.walk = keys.has(binds.walk) || !!kit?.heal; // healing walks you (healingInput)
     heldInput.dive = body.phase === "parachute" && keys.has(binds.dive);
     if (canopyLook.active) heldInput.canopyYaw = canopyLook.course;
@@ -5479,6 +5555,7 @@ export function createBrArena(
         shellsEmpty = false;
       }
     }
+    faceLiftDoor(dtMs);
     let scopeUp = false;
     if (viewmodel) {
       viewmodel.grenade(
@@ -5540,7 +5617,7 @@ export function createBrArena(
               reload: reloadP,
               empty: shellsEmpty ?? (!!gun && gun.mag - predictedShots <= 0),
               moving: [binds.forward, binds.left, binds.back, binds.right].some((k) => keys.has(k)),
-              sprinting: keys.has(binds.sprint),
+              sprinting: sprintHeld(),
               airborne: !body.grounded,
               lookX,
               lookY,
@@ -5564,6 +5641,7 @@ export function createBrArena(
       );
       lookX = lookY = 0;
       scopeUp = viewmodel.scopeView(gun);
+      easeZoom(dtMs / 1000);
       // A sniper's zoom clicks on a fitted scope's edges (as the AWP's in 1v1/5v5).
       const awpScope = scopeUp && !!gun && !(ITEMS[gun.item] as WeaponDef).recoil;
       if (awpScope !== awpScopeUp) {
@@ -5962,7 +6040,6 @@ export function createBrArena(
     pillsSounds(pov, pov ? pillsShare(pov.seat, pov.pills > 0, now) : ownPillsShare(server), now);
     const laserT0 = performance.now();
     drawLasers(pov);
-    followCrosshair(pov);
     laserCost.ms += performance.now() - laserT0;
     laserCost.frames++;
     gpu.begin();

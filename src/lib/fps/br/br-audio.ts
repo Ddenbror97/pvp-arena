@@ -34,7 +34,7 @@ import {
   type Pace,
 } from "./spatial-audio";
 import { SPAS12_CUES, SPAS12_CUE_LEAD_MS } from "../shotgun-client";
-import { painkillerSamples, PAINKILLER_RANGE_M } from "./painkiller-audio";
+import { PAINKILLER_RANGE_M, PAINKILLER_RECORDED } from "./painkiller-audio";
 import type { PainkillerCue } from "./painkiller-anim";
 
 export { SPAS12_CUE_LEAD_MS };
@@ -155,8 +155,7 @@ const FILES: Record<
   pickup: "br-pickup-v1.wav",
   // The Painkillers' capsules in their bottle: the owner's recording (2026-11-29, "Pills shake
   // in a bottle sound effect.mp3", ATTRIBUTION.md), cut to the shakes that tip them out and to
-  // one knock for the bottle coming up. (The other painkiller sounds are made in
-  // painkiller-audio.ts; its own rattle plays until this one has loaded.)
+  // one knock for the bottle coming up. The only painkiller sounds (painkiller-audio.ts).
   "pk-rattle": "br-pills-rattle-v1.mp3",
   "pk-shake": "br-pills-shake-v1.mp3",
   // The owner's recording (2026-11-14, "Tactical_ipad_sound.mp3", ATTRIBUTION.md): looting the
@@ -277,12 +276,6 @@ export function createBrAudio(base: string) {
     }
     master = masterChain(ctx, { gain: 0.6 * volume, threshold: -14, ratio: 4 }).master;
     for (const [key, buffer] of grenadeSamples(ctx)) buffers.set(key, buffer);
-    // Painkillers (painkiller-audio.ts): synthesised, no file to fetch.
-    for (const [cue, data] of Object.entries(painkillerSamples(ctx.sampleRate))) {
-      const b = ctx.createBuffer(1, data.length, ctx.sampleRate);
-      b.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
-      buffers.set(`pk-${cue}`, b);
-    }
     for (const [key, file] of Object.entries({ ...FILES, ...KNIFE_FILES, ...STEP_RECORDINGS }))
       loading.set(
         key,
@@ -913,6 +906,8 @@ export function createBrAudio(base: string) {
      * at them, heard only close by (PAINKILLER_RANGE_M) and muffled through walls.
      */
     painkiller(cue: PainkillerCue, at: [number, number, number] | null) {
+      // (The owner's recording only: the rest of the use is silent.)
+      if (!PAINKILLER_RECORDED.has(cue)) return;
       play(
         `pk-${cue}`,
         at,

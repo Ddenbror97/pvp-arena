@@ -155,9 +155,12 @@ describe("Project Island vegetation (shared by client and server)", () => {
   });
 
   it("stands every trunk on its model's bark: the posts used to stand on the origin", () => {
-    // Measured off the models at body height (art/br: trunk.mjs); the jungle tree's trunk is a
-    // stick, not the 1.1 m post it was.
-    expect(TRUNK.jungle.radius).toBeLessThan(0.15);
+    // Measured off the models at body height (art/br: trunk.mjs). The jungle tree's trunk is the
+    // one rebuilt (rebuild_jungle_trunk.mjs): its post as thick as the bark drawn, 0.3 m.
+    expect(TRUNK.jungle.radius).toBe(0.3);
+    expect(readFileSync("art/blender/br/rebuild_jungle_trunk.mjs", "utf8")).toContain(
+      "export const TRUNK_RADIUS = 0.3;",
+    );
     for (const k of SPECIES) expect(Math.hypot(TRUNK[k].dx, TRUNK[k].dz)).toBeLessThan(0.8);
   });
 });

@@ -2,7 +2,7 @@ import { eyeHeight } from "../map";
 import { GRENADES } from "../grenades/rules";
 import type { BrAct } from "./actions";
 import { activeGun, ammoFor, capacity, countOf, type Loadout } from "./inventory";
-import { BR_NADE_GRAVITY, brThrowSpeed } from "./grenades";
+import { BR_NADE_GRAVITY, BR_NADE_TIMES, brHeDue, brThrowSpeed } from "./grenades";
 import { regenActive } from "./regen";
 import { fitsGun, ITEMS, magSize, type OpticDef, type WeaponDef } from "./items";
 import type { WorldItem } from "./loot";
@@ -291,7 +291,6 @@ export function effectiveSkill(mind: BotMind, alive: number) {
  * does not wait for it to roll to rest).
  */
 export function nadePitch(dist: number, dy: number, lands = false) {
-  const fuse = lands ? Infinity : GRENADES.he.fuseMs / 1000;
   let best = 0.3,
     bestErr = Infinity;
   // (Fine steps: at the battle royale's throw speed a 0.05 rad step moved the landing by metres.)
@@ -301,9 +300,12 @@ export function nadePitch(dist: number, dy: number, lands = false) {
       vy = Math.sin(up) * speed;
     // Where it is when it lands at the target's height, or when the fuse runs out.
     const disc = vy * vy - 2 * BR_NADE_GRAVITY * dy;
-    const tLand = disc >= 0 ? (vy + Math.sqrt(disc)) / BR_NADE_GRAVITY : Math.min(fuse, 3);
+    const tLand = disc >= 0 ? (vy + Math.sqrt(disc)) / BR_NADE_GRAVITY : Infinity;
     // (An incendiary still in the air after its time bursts without fire: not a throw to pick.)
-    if (lands && tLand * 1000 > GRENADES.fire.maxAirMs) continue;
+    if (lands && tLand * 1000 > BR_NADE_TIMES.fireAirMs) continue;
+    // An HE bursts at its fuse or just after it lands (grenades.ts brHeDue), rolling on a
+    // little until then.
+    const fuse = brHeDue(Number.isFinite(tLand) ? tLand * 1000 : null) / 1000;
     const x = lands
       ? vx * tLand
       : vx * Math.min(fuse, tLand) + (tLand < fuse ? vx * 0.35 * (fuse - tLand) : 0);

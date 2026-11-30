@@ -3,6 +3,11 @@
  * models (public/fps/br/models/<id>.impostor.png) and their sizes into models.json.
  *
  *   node scripts/br/impostors/capture.mjs [--chromium=/path]
+ *
+ * One tree again in a later revision of the game's manifest (2026-11-30: the jungle tree with
+ * its trunk rebuilt): its image as <id>.<revision>.impostor.png, into that manifest only.
+ *
+ *   node scripts/br/impostors/capture.mjs --manifest=models.trunk-v1.json --only=tree-jungle
  */
 import { build } from "esbuild";
 import http from "node:http";
@@ -14,9 +19,15 @@ import { bleed } from "./bleed.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
 const exe = process.argv.find((a) => a.startsWith("--chromium="))?.slice(11);
-const manifestPath = path.join(ROOT, "public/fps/br/models/models.json");
+const flag = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
+const manifestName = flag("manifest") ?? "models.json";
+const revision = flag("manifest") ? /^models\.(.+)\.json$/.exec(manifestName)?.[1] : null;
+const only = flag("only")?.split(",");
+const manifestPath = path.join(ROOT, "public/fps/br/models", manifestName);
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-const trees = Object.entries(manifest.models).filter(([, m]) => m.class === "tree");
+const trees = Object.entries(manifest.models).filter(
+  ([id, m]) => m.class === "tree" && (!only || only.includes(id)),
+);
 const js = (
   await build({
     entryPoints: [path.join(ROOT, "scripts/br/impostors/entry.ts")],
@@ -49,16 +60,21 @@ await page.goto(`http://127.0.0.1:${server.address().port}/`);
 await page.waitForFunction(() => typeof window.impostor === "function");
 for (const [id, m] of trees) {
   const size = await page.evaluate(([f]) => window.impostor(f, 256, 512), [m.lods[0].file]);
-  const out = path.join(ROOT, "public/fps/br/models", `${id}.impostor.png`);
+  const name = revision ? `${id}.${revision}.impostor.png` : `${id}.impostor.png`;
+  const out = path.join(ROOT, "public/fps/br/models", name);
   await page.locator("canvas").screenshot({ path: out, omitBackground: true });
   await bleed(out);
   m.impostor = {
-    file: `/fps/br/models/${id}.impostor.png`,
+    file: `/fps/br/models/${name}`,
     width: +size.width.toFixed(2),
     height: +size.height.toFixed(2),
   };
   console.log(id, m.impostor, `${Math.round(fs.statSync(out).size / 1024)} kB`);
 }
-fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 1) + "\n");
+// (A game manifest stays on one line, as its tools write it.)
+fs.writeFileSync(
+  manifestPath,
+  revision ? JSON.stringify(manifest) : JSON.stringify(manifest, null, 1) + "\n",
+);
 await browser.close();
 server.close();

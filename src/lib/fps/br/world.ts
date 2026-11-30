@@ -367,7 +367,17 @@ export const WORLD_ASSETS = {
   //  - far-flat-v1: the ruins' paving and seven tall plants' far LODs cut from their middle
   //    LODs' own surfaces (flatten_far_lods.mjs: the paving's gaps, the leaves their textures
   //    cut out), 74,000 triangles fewer among them.
-  models: "/fps/br/models/models.far-flat-v1.json",
+  // trunk-v1 (2026-11-30, owner: "broken threes … they are invisible"): far-flat-v1 with the
+  // island's jungle trees (vegetation species 3) given their trunk and branches back. The
+  // model's bark had collapsed to a line, 1,563 of its 1,584 triangles with no area, and only
+  // the leaves were drawn; built again as tubes along that line (rebuild_jungle_trunk.mjs: LOD0
+  // the same triangles, LOD1 899 for 1,935). Their posts match (vegetation.ts TRUNK.jungle).
+  // corners-v1 (2026-11-30, owner: "mini gap found at a new building", a line of light down a
+  // brick corner of Millhaven's brewery): trunk-v1 with the town kit's 105 designs' near LODs
+  // closed where an outside finish stops a few centimetres short of the face it meets
+  // (close_corners.mjs: 8,196 seams, 0.4–4 cm, a strip each in that finish, joined into its
+  // part: no draw call added, LOD0 triangles +3.1 %). Collision unchanged.
+  models: "/fps/br/models/models.corners-v1.json",
   collision: "/fps/br/models/collision.rails-v1.json",
 } as const;
 

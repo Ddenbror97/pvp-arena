@@ -5,7 +5,9 @@ import { validateBrAct, type BrAct } from "@/lib/fps/br/actions";
 import { nadePitch } from "@/lib/fps/br/bots";
 import {
   BR_NADE_GRAVITY,
+  BR_NADE_TIMES,
   BR_THROW_RANGE,
+  brHeDue,
   brNadeAdvance,
   brNadeStart,
   brThrowStart,
@@ -164,6 +166,24 @@ describe("battle royale combat", () => {
     expect(state.projectiles.size).toBe(1);
     const later = tick(state, { yaw, pitch });
     expect(later.some((e) => e.type === "hit")).toBe(true);
+  });
+
+  it("fires nothing on the run: the trigger stops the sprint, the shot comes a tick later", () => {
+    // Owner, 2026-11-30: "Sprinting and shooting should not work, looks really strange".
+    const { state, yaw, pitch } = duel();
+    const me = state.seats[0]!;
+    pickUp(me.kit, { item: "ak47", qty: 1, mag: 30 });
+    for (let i = 0; i < 20; i++) tick(state, { yaw, pitch, forward: 1, sprint: true });
+    expect(me.sprinting).toBe(true);
+    const shots = () => state.combat.filter((e) => e.type === "shot" && e.seat === 0).length;
+    // Sprint and trigger together: the sprint stops, and this tick nothing is fired.
+    tick(state, { yaw, pitch, forward: 1, sprint: true, fire: true });
+    expect(me.sprinting).toBe(false);
+    expect(shots()).toBe(0);
+    // The next tick, the gun is up: it fires.
+    tick(state, { yaw, pitch, forward: 1, sprint: true, fire: true });
+    expect(shots()).toBe(1);
+    expect(me.sprinting).toBe(false);
   });
 
   it("keeps the projectile hot path below 12 ms p99 with 100 sustained rifle shooters (serial)", () => {
@@ -549,10 +569,14 @@ describe("grenades on the island", () => {
       { x: nade.o[0], y: nade.o[1], z: nade.o[2] },
       { x: nade.v[0], y: nade.v[1], z: nade.v[2] },
     );
-    // To the step the server burst it on (its 30 Hz tick, so not exactly the fuse's).
+    // To the step the server burst it on (its 30 Hz tick, so not exactly the fuse's): its 1.5 s,
+    // or just after it landed (a lob this high lands after the 1.5 s, grenades.ts brHeDue).
     const flown = state.nades.find((n) => n.id === nade.id)!;
-    expect(flown.sim.n * (1 / 128)).toBeGreaterThanOrEqual(1.5);
-    expect(flown.sim.n * (1 / 128)).toBeLessThan(1.5 + 0.034 + 1 / 128);
+    expect(flown.landed).toBeDefined();
+    const due = brHeDue(flown.landed!) / 1000;
+    expect(due).toBeGreaterThan(1.5);
+    expect(flown.sim.n * (1 / 128)).toBeGreaterThanOrEqual(due);
+    expect(flown.sim.n * (1 / 128)).toBeLessThan(due + 0.034 + 1 / 128);
     brNadeAdvance(sim, world, flown.sim.n);
     expect(Math.hypot(sim.x - boom.x, sim.y - boom.y, sim.z - boom.z)).toBeLessThan(1e-6);
   });
@@ -585,7 +609,10 @@ describe("grenades on the island", () => {
         const watch = (i: { floor: boolean; x: number; z: number; t: number }) => {
           if (i.floor && !first) first = { d: Math.hypot(i.x - eye.x, i.z - eye.z), t: i.t };
         };
-        brNadeAdvance(sim, world, nadeSteps(GRENADES.he.fuseMs / 1000), watch);
+        // (An HE bursts at its fuse or just after it lands, grenades.ts brHeDue: flown on
+        // until then, step by step.)
+        const due = () => brHeDue(first ? (first as { t: number }).t * 1000 : null);
+        while (sim.n * GRENADES.physics.step * 1000 < due()) brNadeAdvance(sim, world, 1, watch);
         if (kind === "over") burst = Math.max(burst, Math.hypot(sim.x - eye.x, sim.z - eye.z));
         brNadeAdvance(sim, world, 128 * 8 - sim.n, watch);
         const f = first as { d: number; t: number } | null;
@@ -593,7 +620,7 @@ describe("grenades on the island", () => {
         if (kind === "medium") medium = Math.max(medium, f.d);
         else {
           land = Math.max(land, f.d);
-          if (f.t * 1000 <= GRENADES.fire.maxAirMs) fire = Math.max(fire, f.d);
+          if (f.t * 1000 <= BR_NADE_TIMES.fireAirMs) fire = Math.max(fire, f.d);
         }
       }
     expect(land / 35.6).toBeGreaterThan(1.9);
@@ -634,11 +661,18 @@ describe("grenades on the island", () => {
       // An incendiary lights where it first touches the floor (match.ts stepNades), within its
       // time in the air; an HE bursts where its fuse runs out.
       let lit: { x: number; z: number; t: number } | null = null;
-      brNadeAdvance(sim, world, lands ? 128 * 6 : Math.floor(1.5 * 128 + 1e-9), (i) => {
+      const seen = (i: { floor: boolean; x: number; z: number; t: number }) => {
         if (i.floor && !lit) lit = { x: i.x, z: i.z, t: i.t };
-      });
+      };
+      if (lands) brNadeAdvance(sim, world, 128 * 6, seen);
+      else
+        while (
+          sim.n * GRENADES.physics.step * 1000 <
+          brHeDue(lit ? (lit as { t: number }).t * 1000 : null)
+        )
+          brNadeAdvance(sim, world, 1, seen);
       const at = lit as { x: number; z: number; t: number } | null;
-      if (lands) expect(at && at.t * 1000).toBeLessThanOrEqual(GRENADES.fire.maxAirMs);
+      if (lands) expect(at && at.t * 1000).toBeLessThanOrEqual(BR_NADE_TIMES.fireAirMs);
       const got =
         lands && at
           ? Math.hypot(at.x - eye.x, at.z - eye.z)

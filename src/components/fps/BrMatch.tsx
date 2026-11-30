@@ -548,11 +548,7 @@ export function BrMatch() {
           )}
           <BrFeedView feed={feed} />
           {hud.phase !== "waiting" && hud.phase !== "starting" && (
-            <BrCounters
-              alive={hud.alive}
-              kills={hud.kit?.kills ?? 0}
-              aboard={hud.phase === "plane" ? hud.aboard : null}
-            />
+            <BrCounters alive={hud.alive} kills={hud.kit?.kills ?? 0} />
           )}
           {hud.myPhase !== "plane" && (
             <BrZone

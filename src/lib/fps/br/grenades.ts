@@ -41,6 +41,31 @@ export const nadeSteps = (seconds: number) => Math.max(0, Math.floor(seconds / S
  * a medium throw 32 m (16), an underhand toss 9 m (5). 1v1/5v5 keep grenades/physics.ts.
  */
 export const BR_THROW_RANGE = 2;
+/**
+ * The battle royale's HE fuse and incendiary air time (owner, 2026-11-30: "audit so the he
+ * granade dont explode to early now when we increased the throw distance"). The flights are
+ * twice as long but take as long as the arenas' (above), and the arenas' fixed 1.5 s fuse is
+ * shorter than every lob: an overhand throw aimed 10° up first touches the ground after 1.4 s,
+ * at 20° after 2.2 s (60 m out), at 30° 2.8 s, at 45° 3.5 s; a medium throw at 20° 1.5 s. So
+ * any throw meant to reach past ≈ 40 m burst in the air, halfway there, and an incendiary lobbed
+ * as far went out in the air (2 s) without lighting.
+ *
+ * Here an HE bursts at its 1.5 s or `afterLandMs` after it first touches a floor, whichever is
+ * later, and in the air at `maxMs` at the latest (a throw off a cliff). A short throw keeps the
+ * arenas' timing exactly (it lands before 1.15 s); a long one bursts where it lands, as the
+ * trajectory preview shows it. An incendiary may be `fireAirMs` in the air.
+ */
+export const BR_NADE_TIMES = {
+  fuseMs: GRENADES.he.fuseMs,
+  afterLandMs: 350,
+  maxMs: 4500,
+  fireAirMs: 4500,
+} as const;
+/** When an HE thrown at 0 bursts (ms): `landedMs`, when it first touched a floor (null: not yet). */
+export function brHeDue(landedMs: number | null) {
+  const T = BR_NADE_TIMES;
+  return Math.min(T.maxMs, Math.max(T.fuseMs, (landedMs ?? Infinity) + T.afterLandMs));
+}
 /** The battle royale grenade's gravity (m/s²) and the speed below which it stops on a floor. */
 export const BR_NADE_GRAVITY = P.gravity * BR_THROW_RANGE;
 const REST_SPEED = P.restSpeed * BR_THROW_RANGE;

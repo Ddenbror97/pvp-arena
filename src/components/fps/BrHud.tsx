@@ -411,7 +411,8 @@ function BrScope({ zoom, reticle }: { zoom: number; reticle: OpticDef["reticle"]
           </>
         )}
       </div>
-      <small>{zoom}×</small>
+      {/* (A variable scope eases between its settings: the setting it is going to.) */}
+      <small>{Math.round(zoom)}×</small>
     </div>
   );
 }
@@ -577,11 +578,9 @@ function KillIcon({ weapon }: { weapon: BrKillWeapon }) {
   return <WeaponIcon weapon={weapon} />;
 }
 
-/** The counters' glyphs: the transport aircraft, a kill, a player standing. */
-function CounterIcon({ kind }: { kind: "plane" | "kill" | "alive" }) {
+/** The counters' glyphs: a kill, a player standing. */
+function CounterIcon({ kind }: { kind: "kill" | "alive" }) {
   const d = {
-    plane:
-      "M21 14.5v-2L13.5 8V3.5a1.5 1.5 0 0 0-3 0V8L3 12.5v2l7.5-2.4V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5.9l7.5 2.4Z",
     kill: "M12 2a8 8 0 0 0-8 8c0 2.6 1.2 4.9 3 6.3V20a1 1 0 0 0 1 1h1.5v-2h1v2h3v-2h1v2H16a1 1 0 0 0 1-1v-3.7a8 8 0 0 0 3-6.3 8 8 0 0 0-8-8Zm-3.5 7.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm7 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM12 13l1.3 2.4h-2.6L12 13Z",
     alive:
       "M12 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7ZM5 20.5v-2.2c0-2.8 3.1-5.3 7-5.3s7 2.5 7 5.3v2.2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z",
@@ -597,29 +596,20 @@ function CounterIcon({ kind }: { kind: "plane" | "kill" | "alive" }) {
  * Top right, over the minimap (owner, 2026-11-27: "redesign the players-alive counter and the
  * number of players remaining inside the transport airplane ... add the player's current kill
  * count beside the players-alive counter"): figures and labels on the world, no panel behind
- * them, the text's own shadow for any background. The aircraft's count while the plane is
- * flying, then your kills (the server's count in your kit) and the players alive. Memoised on
- * the three numbers: a view that changes none of them does not render it.
+ * them, the text's own shadow for any background. Your kills (the server's count in your kit)
+ * and the players alive; the aircraft's count is gone (owner, 2026-11-30: "remove how many
+ * people are aboard the plane just keep kills and alive"). Memoised on the two numbers: a view
+ * that changes neither does not render it.
  */
 export const BrCounters = memo(function BrCounters({
   alive,
   kills,
-  aboard,
 }: {
   alive: number | null;
   kills: number;
-  /** In the transport aircraft while it flies (null: it has gone). */
-  aboard: number | null;
 }) {
   return (
     <div className="br-counters" role="status" aria-live="off">
-      {aboard !== null && (
-        <div className="br-ctr plane" aria-label={`${aboard} in the aircraft`}>
-          <CounterIcon kind="plane" />
-          <b>{aboard}</b>
-          <span>Aboard</span>
-        </div>
-      )}
       <div className="br-ctr kills" aria-label={`${kills} killed`}>
         <CounterIcon kind="kill" />
         <b key={kills} className={kills > 0 ? "bump" : ""}>
@@ -639,7 +629,7 @@ export const BrCounters = memo(function BrCounters({
 /**
  * The phase's line at the top (waiting, take-off, the doors, the jump, the end of the match):
  * the words over the world, no box (owner, 2026-11-27: "remove unnecessarily large dark
- * background windows"); the aircraft's count is in BrCounters.
+ * background windows").
  */
 export function BrPhaseBanner({ hud }: { hud: BrHud }) {
   const n = Math.ceil(hud.countdown ?? 0);
@@ -955,7 +945,10 @@ function stats(
       rows.push(["Capacity", `${d.slots} slots`]);
       break;
     case "optic":
-      rows.push(["Zoom", `${d.zoom}×`], ["Fits", fitsList(id)]);
+      rows.push(
+        ["Zoom", d.zoomSteps ? `${d.zoomSteps[0]}–${d.zoom}× (mouse wheel)` : `${d.zoom}×`],
+        ["Fits", fitsList(id)],
+      );
       break;
     case "muzzle":
       rows.push(
