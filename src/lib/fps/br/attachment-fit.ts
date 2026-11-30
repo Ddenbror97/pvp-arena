@@ -510,6 +510,99 @@ function splitInside(master: THREE.Object3D, node: THREE.Object3D, box: THREE.Bo
 }
 
 /**
+ * The M4's front sight post folded down under a fitted optic (owner, 2026-11-29: "the red dot
+ * should continue sit tight on the rail but the iron sight needs to be lowered … so it's not
+ * blocking"). The post and its tower rise to the carry handle's height, so with the handle off
+ * and a red dot on the rail the post stood in the bottom of the sight's window. Its two parts are
+ * split off the receiver (splitInside, once per model) and a folded copy made of each: every
+ * point above the handguard's top squashed down onto it (a flip-up sight laid flat), the tower
+ * round the barrel as it was. Returns the parts as modelled (drawn without an optic) and the
+ * folded ones (drawn with one); null when the model has no such post (the world model).
+ */
+// (Measured on the first-person model, in units of the carry handle's length L along the bore:
+// the post's tower from 1.19 L to 1.47 L ahead of the handle's front, 0.26 L under the rail to
+// 0.21 L over it, the handguard's top 0.03 L under the rail: the post folds to just under that.)
+const M4_POST = { from: 1.15, to: 1.5, below: 0.28, above: 0.23, half: 0.1, foldBelowRail: 0.06 };
+const M4_POST_FOLD = 0.1;
+function foldedFrontPost(master: THREE.Object3D, carry: THREE.Box3, muzzle: THREE.Vector3) {
+  const receiver = master.getObjectByName("ReceiverGeometry");
+  if (!receiver) return null;
+  const L = carry.max.z - carry.min.z;
+  const ahead = Math.sign(muzzle.z - (carry.min.z + carry.max.z) / 2) || -1;
+  const front = ahead < 0 ? carry.min.z : carry.max.z;
+  const cx = (carry.min.x + carry.max.x) / 2;
+  const [z0, z1] = [front + ahead * M4_POST.from * L, front + ahead * M4_POST.to * L].sort(
+    (a, b) => a - b,
+  );
+  const postBox = new THREE.Box3(
+    new THREE.Vector3(cx - M4_POST.half * L, carry.min.y - M4_POST.below * L, z0!),
+    new THREE.Vector3(cx + M4_POST.half * L, carry.min.y + M4_POST.above * L, z1!),
+  );
+  const foldY = carry.min.y - M4_POST.foldBelowRail * L;
+  const cached = receiver.userData["foldedPost"] as
+    { up: THREE.Object3D[]; folded: THREE.Object3D[] } | undefined;
+  if (cached) return cached;
+  const up = splitInside(master, receiver, postBox);
+  if (!up.length) return null;
+  master.updateWorldMatrix(true, true);
+  const inv = new THREE.Matrix4().copy(master.matrixWorld).invert();
+  const folded: THREE.Object3D[] = [];
+  const v = new THREE.Vector3();
+  for (const piece of up) {
+    if (!(piece instanceof THREE.Mesh)) continue;
+    const g = piece.geometry as THREE.BufferGeometry;
+    const index = g.index!;
+    // Only the vertices the piece's triangles use, in a geometry of their own.
+    const remap = new Map<number, number>();
+    const order: number[] = [];
+    for (let i = 0; i < index.count; i++) {
+      const o = index.getX(i);
+      if (!remap.has(o)) {
+        remap.set(o, order.length);
+        order.push(o);
+      }
+    }
+    const out = new THREE.BufferGeometry();
+    for (const [name, attr] of Object.entries(g.attributes)) {
+      const a = attr as THREE.BufferAttribute;
+      const data = new Float32Array(order.length * a.itemSize);
+      for (let i = 0; i < order.length; i++)
+        for (let k = 0; k < a.itemSize; k++)
+          data[i * a.itemSize + k] = a.getComponent(order[i]!, k);
+      out.setAttribute(name, new THREE.BufferAttribute(data, a.itemSize));
+    }
+    out.setIndex(Array.from({ length: index.count }, (_, i) => remap.get(index.getX(i))!));
+    // Down onto the handguard's top, in master space.
+    const toMaster = new THREE.Matrix4().multiplyMatrices(inv, piece.matrixWorld);
+    const back = toMaster.clone().invert();
+    const pos = out.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(toMaster);
+      if (v.y > foldY) v.y = foldY + (v.y - foldY) * M4_POST_FOLD;
+      v.applyMatrix4(back);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    out.computeVertexNormals();
+    out.computeBoundingBox();
+    out.computeBoundingSphere();
+    const flat = new THREE.Mesh(out, piece.material);
+    flat.name = `${piece.name}-folded`;
+    flat.position.copy(piece.position);
+    flat.quaternion.copy(piece.quaternion);
+    flat.scale.copy(piece.scale);
+    flat.layers.mask = piece.layers.mask;
+    flat.castShadow = piece.castShadow;
+    flat.renderOrder = piece.renderOrder;
+    flat.visible = false;
+    piece.parent!.add(flat);
+    folded.push(flat);
+  }
+  const result = { up, folded };
+  receiver.userData["foldedPost"] = result;
+  return result;
+}
+
+/**
  * A solid riser under the AK's side-mount strip, down into the dust cover. The cover is
  * crowned and falls away towards the rear sight, so the flat strip touches it at one point and
  * the light showed under the rest of it from the side ("still a gap where it attaches").
@@ -570,6 +663,20 @@ export function sniperScope(master: THREE.Object3D) {
   const receiver = master.getObjectByName("ReceiverGeometry");
   if (receiver) parts.push(...splitInside(master, receiver, sc.box));
   return { box: sc.box, parts };
+}
+
+/**
+ * First person only (br-viewmodel.ts): the M4's front sight post laid flat while an optic is
+ * fitted (foldedFrontPost). Nobody looks through another player's sight, so the characters'
+ * guns keep theirs (and their meshes are not split).
+ */
+export function foldM4FrontPost(mount: AttachmentMount) {
+  const c = nodeBox(mount.master, "CarryHandleGeometry");
+  if (!c) return;
+  const post = foldedFrontPost(mount.master, c.box, mount.muzzle);
+  if (!post) return;
+  mount.hide.push(...post.up);
+  (mount.show ??= []).push(...post.folded);
 }
 
 /** Find the mount frames of a loaded gun (`muzzle`: the barrel tip in master space). */

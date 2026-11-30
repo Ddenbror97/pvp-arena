@@ -40,6 +40,7 @@ import {
 import { createViewmodelMotion } from "../viewmodel-motion";
 import {
   findMount,
+  foldM4FrontPost,
   fitAttachments,
   loadAttachmentParts,
   removeAttachments,
@@ -177,6 +178,8 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
     if (!master) return null;
     master.updateWorldMatrix(true, true);
     const m = findMount(master, id, master.worldToLocal(group.localToWorld(view.muzzle().clone())));
+    // Under a red dot or a scope the M4's front post folds down out of the sight's window.
+    if (id === "m4") foldM4FrontPost(m);
     mounts.set(id, m);
     return m;
   }
