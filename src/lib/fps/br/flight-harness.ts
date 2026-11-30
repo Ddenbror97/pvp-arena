@@ -9,7 +9,6 @@ import {
   AIRCRAFT,
   aero,
   attitude,
-  newAircraft,
   stepAircraft,
   type Aircraft,
   type FlightInput,
@@ -146,5 +145,3 @@ export function takeoffPilot(vr = 27, climbPitch = 0.14, heading = 0) {
     return { engine, thr: running ? 1 : 0, brake: !running, rud, ail, elev, flaps: 1 };
   };
 }
-
-export { newAircraft };

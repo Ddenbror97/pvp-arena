@@ -7,7 +7,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 
-export { RESTRICTED_CLOSE, RESTRICTED_EVENT } from "./restriction-close";
+export { RESTRICTED_EVENT } from "./restriction-close";
 
 export type FairPlayStatus =
   | { restricted: false }

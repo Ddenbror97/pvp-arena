@@ -15,8 +15,8 @@
  *   winner          = entry with ticket_start <= winning_ticket < ticket_end
  */
 
-import { hexToBytes, hmacKey, hmacSha256, sha256Hex, bytesToHex } from "../fairness/core";
-export { hexToBytes, sha256Hex, bytesToHex };
+import { hexToBytes, hmacKey, hmacSha256, sha256Hex } from "../fairness/core";
+export { hexToBytes, sha256Hex };
 
 export const PROTOCOL_VERSION = "v1";
 const TWO_64 = 1n << 64n;

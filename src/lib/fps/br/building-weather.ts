@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { WorldMeta } from "./world";
 import { districtAt, DISTRICT_IDS, DISTRICTS } from "./districts";
 
-export { districtAt, districtOf, DISTRICT_IDS, DISTRICTS, type District } from "./districts";
+export { districtAt, districtOf, DISTRICT_IDS, DISTRICTS } from "./districts";
 
 /**
  * Buildings that look lived in and differ from one to the next (owner, 2026-11-28: "less
