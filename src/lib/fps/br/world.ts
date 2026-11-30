@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "slits-v2",
+  revision: "guards-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -344,8 +344,14 @@ export const WORLD_ASSETS = {
   // lifted (zfix-v28), windows breakable panes (glass_panes.mjs), bullet fill rebuilt.
   // slits-v2: the far atlas laid out again with them (build_facades.mjs --far,
   // far-facades-v7: 303 buildings on 4096 × 1872 at 1.9 px/m).
-  models: "/fps/br/models/models.slits-v2.json",
-  collision: "/fps/br/models/collision.slits-v2.json",
+  // guards-v1 (2026-11-29, new-buildings collision audit; art/br/collision-patch-guards-v1.json,
+  // collision only): slits-v2 with five guards where La Shopping's stairs and ramps left a floor
+  // edge open over a drop: the mall's two store stairs at their roof landings (a fall of up to
+  // 10.5 m down the shaft), the garage's two stairs at their top-deck landings and the top
+  // deck's ramp hole at its foot end (2.2 to 3.5 m). Each is the box mall.py's rail() collides
+  // as; mall.py draws them at its next rebuild.
+  models: "/fps/br/models/models.guards-v1.json",
+  collision: "/fps/br/models/collision.guards-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

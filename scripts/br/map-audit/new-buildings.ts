@@ -25,8 +25,17 @@
  *              about among the walls, and the same in open country. Corrections counted by size
  *              and by direction (pushed back from the wall the prediction ran into).
  *   access     every floor under the footprint a player can stand on, reached by walking from
- *              outside (0.5 m grid, the movement's step, slope and hull; doors open; no jumps):
- *              floor area that cannot be reached, by level
+ *              outside (0.5 m grid, the movement's step, slope and hull; doors open; no jumps;
+ *              an edge the cheap tests refuse is walked by the body itself): floor area that
+ *              cannot be reached, by level (--map=id draws one placement's levels). Narrow
+ *              flights can still read as unreached at some turns: walk them with trace.
+ *   envelope   doors shut: walk-ins from 2.5 m outside every metre of the footprint's sides;
+ *              those that get 3.5 m past the edge. A screen only: an L-shaped footprint's yard,
+ *              a porch or an arcade counts too (the school's yard is most of its entries).
+ *
+ * Counts in the air are told apart: a run that falls off a roof past a tree's trunk is held
+ * inside it (trunks are not support), a fall down the side of something below stops a tick or
+ * three (airStutter), and falls of 2 m or more are listed with where they began (drop).
  *
  *   node scripts/br/map-audit/run.mjs new-buildings <mode> [--models=a,b] [--shard=k/n]
  *        [--out=file.json] [--view] [--stance] [--grid=2.5] [--secs=2]
@@ -43,6 +52,7 @@ import { buildIsland } from "@/lib/fps/br/island";
 import { decodeLandCover } from "@/lib/fps/br/landcover";
 import { MAX_SLOPE } from "@/lib/fps/br/movement";
 import { withPanes } from "@/lib/fps/br/panes";
+import { hullHeight } from "@/lib/fps/br/prone";
 import { turnBox, type CollisionData } from "@/lib/fps/br/static-world";
 import { WORLD_ASSETS, type WorldMeta } from "@/lib/fps/br/world";
 import { EYE_HEIGHT, PLAYER_RADIUS, STEP_HEIGHT } from "@/lib/fps/map";
@@ -353,7 +363,7 @@ function run(spot: Spot, yaw: number, pace: Pace, ticks: number, c: Counts, view
           local.back++;
           bad.push(`back ${(-al * 1000).toFixed(0)} mm at tick ${i}`);
         }
-        const h = body.crouched ? 1.2 : HULL;
+        const h = hullHeight(body);
         if (world.blocked(body.x, body.y + 0.36, body.z, h - 0.36, R - 0.01)) {
           local.inside++;
           bad.push(`inside a wall at tick ${i}${body.grounded ? "" : " (air)"}`);

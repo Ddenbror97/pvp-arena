@@ -50,6 +50,8 @@
  * layout (new-buildings collision audit): no power pole inside a building's footprint (one went
  * up through Crossroads' school, five stood in Millhaven's warehouses) and no town-kit design
  * over ground more than a step below its floor (two at Northfield's pad edge stood on nothing,
- * their doors out of reach), placements predicted by the client.
+ * their doors out of reach), placements predicted by the client; and world guards-v1 (five
+ * guards at La Shopping's stair heads and the garage's top-deck ramp hole, collision predicted by
+ * the client).
  */
 export const BR_RULESET_VERSION = 34;
