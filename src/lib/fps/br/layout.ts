@@ -179,7 +179,7 @@ function baseProps(at: ReturnType<typeof builder>["at"]) {
 /** Southern Military Base (G7, mainland, north of the strait): a walled compound with gates and
  * towers, HQ, barracks, camp, helipads. */
 function militaryBase(poi: Poi, out: Placement[]) {
-  const { at, row, scatter } = builder(poi, out);
+  const { at, scatter } = builder(poi, out);
   const h = 165; // half width of the walled compound (pad radius 280 m)
   // The wall (owner, 2026-11-23: "road at the airfield going incorrectly, there is some metalic
   // mini wall that the road cross … maybe a wall around the military base"). Until then the
@@ -1178,20 +1178,12 @@ const ENTRANCE_APRONS: Record<string, Array<[number, number]>> = {
   "rural-mobile-home": [[2.4, 2.3]],
   "rural-quonset": [[0, 7.5]],
   "rural-store-1": [[-2.6, 5.7]],
-  "rural-store-3": [[0, 6.4]],
   "rural-store-5": [[-5.2, -3.75]],
   "rural-trailer": [[-2.8, -0.385]],
   "rural-wood-1": [[10.8, 7.15]],
   "rural-wood-4": [[0, 7.5]],
   shed: [[-2.1, 3]],
   "strip-mall": [[22.65, 8.5]],
-  // The hospital's four ground-floor doors (locations.py, 2026-11-09).
-  hospital: [
-    [1, 13.6],
-    [8, -13.6],
-    [-21.2, 6],
-    [21.2, 6],
-  ],
   // Southern Military Base's posts and Murder Cabins' camp cabin (military.py, 2026-11-09).
   "control-post": [
     [0.8, 7.2],
@@ -1225,11 +1217,6 @@ const ENTRANCE_APRONS: Record<string, Array<[number, number]>> = {
   "ind-smith": [
     [0, 6.9],
     [0, -6.9],
-  ],
-  terminal: [
-    [-1.4, -11.6],
-    [-5.45, 11.6],
-    [10.45, 9.3],
   ],
   townhouse: [[0, 6]],
   warehouse: [
@@ -1821,10 +1808,8 @@ const FOOT: Record<string, [number, number]> = {
   tetrapod: [2.4, 2.6],
   "shore-breakwater": [92, 17.2],
   "shore-slab": [11.8, 8.7],
-  "shore-ridge": [5.9, 14],
   "shore-cliff-a": [11, 17.3],
   "shore-cliff-b": [9.6, 8.5],
-  "shore-ledge": [9.3, 18.4],
   driftwood: [6.5, 7],
   "beach-wreck": [6.1, 13],
   watchtower: [4.4, 4.4],
@@ -1853,7 +1838,6 @@ const FOOT: Record<string, [number, number]> = {
   yc130: [40.4, 29.4],
   // Landmarks (2026-11-08): railways, port, power station, hospital, schools, salvage, graves.
   "fire-hydrant": [0.5, 0.5],
-  "ac-units": [3.4, 2.8],
   "gravel-mound": [6.8, 11],
   // Location polish (2026-11-09): the quarry pit, Iron Peaks, Pine Ridge, Northstar's yards.
   conveyor: [42, 5.9],
@@ -1865,7 +1849,6 @@ const FOOT: Record<string, [number, number]> = {
   // (2026-11-11 estates: art/br/fitout/estates.py.)
   "pool-villa": [34.7, 35],
   "modern-house": [36, 15.2],
-  "lux-yacht": [8.5, 39.7],
   "cove-yacht": [8.2, 40],
   "swimming-pool": [16.4, 12],
   "lifeguard-tower": [4.4, 6.3],
@@ -1880,7 +1863,6 @@ const FOOT: Record<string, [number, number]> = {
   "mine-entrance": [36, 13.9],
   "old-hut": [6.2, 7.8],
   "log-cabin": [6.3, 4.4],
-  "picket-fence": [2.3, 0.22],
   "privacy-fence": [2.72, 0.08],
   "privacy-fence-broken": [2.72, 0.08],
   ifv: [3.4, 7],
@@ -1897,7 +1879,6 @@ const FOOT: Record<string, [number, number]> = {
   "transformer-kiosk": [3.2, 4.2],
   transformer: [1.6, 0.7],
   "smoke-stacks": [13.3, 3],
-  hospital: [40, 24.8],
   // The mega hospital's blocks and sky bridges (2026-11-13, build_hospital.mjs).
   "hosp-main": [98, 20],
   "hosp-west": [20, 70],
@@ -1925,8 +1906,6 @@ const FOOT: Record<string, [number, number]> = {
   tires: [1.3, 1.3],
   "oil-drums": [1.9, 1.8],
   // The open country (wildlands): relief, ruins and story spots.
-  crag: [43.3, 68],
-  "boulder-field": [110, 93.1],
   "abbey-ruins": [44, 16.5],
   "arch-ruins": [17.5, 4.1],
   "fire-lookout": [9.4, 9],
@@ -1949,11 +1928,9 @@ const FOOT: Record<string, [number, number]> = {
   "rural-wood-1": [21.3, 17.5],
   "rural-wood-4": [27.9, 14.7],
   "rural-store-1": [8.5, 12.8],
-  "rural-store-3": [6.3, 13.8],
   "rural-store-5": [8.6, 20.3],
   "brick-shop": [24.4, 7.4],
   "rural-diner": [18.5, 9.2],
-  "abandoned-building": [5.6, 7.6],
   "fire-station": [31.5, 23.8],
   garage: [5.3, 8.2],
   "rural-mobile-home": [6.8, 11.6],
@@ -2023,7 +2000,6 @@ const FOOT: Record<string, [number, number]> = {
   "cessna-172": [11, 8.2],
   "cessna-402": [12.8, 10.5],
   bizjet: [19.4, 22],
-  terminal: [40, 19.4],
   carousel: [4.4, 4.5],
   swings: [6.4, 5.9],
   bench: [2, 0.5],
@@ -2042,7 +2018,6 @@ const FOOT: Record<string, [number, number]> = {
   stump: [1.6, 1.6],
   "tent-canvas": [4.2, 2.9],
   campfire: [3, 2.3],
-  hangar: [62.4, 62.4],
   "hangar-j": [62, 90],
   "atc-tower": [8.2, 8.2],
   "semi-cab": [3.6, 7.5],
@@ -2083,7 +2058,6 @@ const FOOT: Record<string, [number, number]> = {
   windmill: [11.9, 5.5],
   // Blackwater Prison and Riverwood (2026-11-09 audit downloads).
   "prison-block": [52, 13.1],
-  "prison-tower": [6, 6],
   floodlight: [2.3, 4.7],
   "yard-shelter": [5.7, 8.5],
   "cell-bars": [3.5, 0.2],
@@ -2110,7 +2084,6 @@ const FOOT: Record<string, [number, number]> = {
   "archery-target": [0.9, 0.4],
   "camper-van": [1.8, 4.5],
   "camp-dock": [8.4, 14],
-  "stadium-stand": [48, 13.6],
   arena: [186, 150],
   "rail-station": [48.2, 15.4],
   "station-platform": [123.6, 7.2],
@@ -2124,12 +2097,8 @@ const FOOT: Record<string, [number, number]> = {
   "pitch-lines": [105, 68],
   "condo-club": [31.2, 28.5],
   // Downtown and the Stadium (2026-11-13 downloads, models.downtown-v1.json sizes).
-  "stadium-mast": [2.5, 10.6],
-  "floodlight-stand": [0.7, 0.9],
-  "arena-seats": [1.4, 6],
   "score-hut": [8, 6.2],
   goal: [7.3, 2.6],
-  "ticket-booth": [1.6, 1.2],
   "hotdog-cart": [1.7, 2.4],
   "coffee-cart": [0.9, 2.4],
   "tram-shelter": [2.4, 6],
@@ -2147,8 +2116,6 @@ const FOOT: Record<string, [number, number]> = {
   "jersey-scan": [3, 1.4],
   taxi: [5, 2.0],
   "town-bus": [11.5, 2.8],
-  "vent-unit": [1.1, 3.2],
-  "roof-tank": [8.0, 2.6],
   "computer-desk": [1.3, 1.6],
   "desk-set": [2, 1.7],
   // Blackwater Prison, the flagship (2026-11-14).
@@ -2172,7 +2139,6 @@ const FOOT: Record<string, [number, number]> = {
   // The Downtown metro (2026-11-14): the owner's downloads.
   "car-wash": [56, 39.7],
   "car-showroom": [18, 11],
-  "burger-joint": [18, 27.8],
   conservatory: [21.3, 10.4],
   "tennis-court": [25, 30],
   "skate-ramp": [10.4, 4.7],
@@ -2189,7 +2155,6 @@ const FOOT: Record<string, [number, number]> = {
   f16: [15.0, 13.7],
   "lct-ferry": [7.0, 40.0],
   a10: [17.5, 17.4],
-  m109: [3.8, 9.1],
   mi24: [18.0, 12.9],
   tugboat: [11.5, 28.0],
   "reach-stacker": [12.0, 7.4],
@@ -2205,11 +2170,9 @@ const FOOT: Record<string, [number, number]> = {
   gulfstream: [29.0, 30.0],
   "pier-hut": [12.0, 10.8],
   "lifeguard-hut": [4.6, 8.6],
-  m163: [2.9, 4.9],
   "market-props": [22.4, 5.8],
   "maz-uragan": [3.2, 14.7],
   patriot: [10.5, 5.8],
-  "hawk-sam": [4.1, 5.2],
   "private-jet": [20.0, 19.3],
   sx2190: [2.6, 9.5],
   a320: [34.2, 37.6],
@@ -11769,7 +11732,6 @@ function quarryUpgrade(out: Placement[], ctx: Context) {
         putXZ("rock-cluster", x - 7, z + 6, turnOfSalt(salt + 1), o);
       } else if (kind === 1) {
         for (let k = 0; k < 3; k++) {
-          const before = out.length;
           const m = hash(salt, 10 + k) < 0.4 ? "rust-container" : "container-40";
           putXZ(m, x, z + k * 7.5, 0, { ...o, gap: 1.5 });
         }

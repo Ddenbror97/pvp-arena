@@ -375,8 +375,6 @@ const BARE_COLOUR: Record<string, number> = {
   lookout: 0x76603f,
   // Galvanised steel.
   guardrail: 0x9a9fa0,
-  // The airfield's steel-frame hangars on their concrete slabs.
-  hangar: 0x7d8286,
   // Aircraft paint: off-white, not paper white.
   "cessna-402": 0xcfd0c8,
 };

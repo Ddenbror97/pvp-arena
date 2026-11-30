@@ -138,12 +138,6 @@
       "use": "military base crates"
     },
     {
-      "id": "hangar",
-      "key": "sf:e6886422f7094c4592834f1c34b6cd0f",
-      "class": "building",
-      "use": "airfield hangar"
-    },
-    {
       "id": "hangar-j",
       "key": "sf:d86713d61b4941378a6ad21569e0cbac",
       "class": "building",
@@ -873,21 +867,6 @@
       "ring": "dwelling"
     },
     {
-      "id": "abandoned-building",
-      "key": "sf:1aa481727ca54c59834a4f311b43e0cd",
-      "class": "building",
-      "fit": {
-        "y": 13
-      },
-      "use": "town blocks",
-      "lodTris": [
-        null,
-        1800,
-        400
-      ],
-      "ring": "dwelling"
-    },
-    {
       "id": "garage",
       "key": "sf:d665126c67ff4a8badec7864e2479d9f",
       "class": "structure",
@@ -1003,14 +982,6 @@
       "id": "rural-store-1",
       "key": "sf:51ab7e74bac347a89725f1d22b928edf",
       "piece": "Rural_StoreSmall_1",
-      "texture": 512,
-      "class": "building",
-      "use": "small store (town streets)"
-    },
-    {
-      "id": "rural-store-3",
-      "key": "sf:51ab7e74bac347a89725f1d22b928edf",
-      "piece": "Rural_StoreSmall_3",
       "texture": 512,
       "class": "building",
       "use": "small store (town streets)"
@@ -1829,21 +1800,6 @@
       "use": "canvas tent at forest camps"
     },
     {
-      "id": "terminal",
-      "key": "sf:9c76a81ba77b4447b92415f3dd106c06",
-      "class": "building",
-      "fit": {
-        "max": 40
-      },
-      "collision": "voxel",
-      "use": "Island Airfield passenger terminal (landmark)",
-      "lodTris": [
-        10000,
-        3500,
-        1200
-      ]
-    },
-    {
       "id": "windsock",
       "key": "sf:3b99ba8bd6c6481687dcc95f2f861e42",
       "class": "small",
@@ -1930,42 +1886,6 @@
       },
       "collision": "solid",
       "use": "dome tent at forest camps"
-    },
-    {
-      "id": "crag",
-      "key": "sf:4118802ad14243d59f34c2be3fa77cd4",
-      "class": "structure",
-      "ring": "hero",
-      "fit": {
-        "max": 68
-      },
-      "collision": "voxel",
-      "lodTris": [
-        6000,
-        2000,
-        700
-      ],
-      "use": "Stránská skála outcrop: a 68 m crag on open ground (relief, climb, sightlines)",
-      "permissive": true,
-      "voxel": 0.8
-    },
-    {
-      "id": "boulder-field",
-      "key": "sf:d1f2ce6f71aa4c19adbdc541cc888194",
-      "class": "structure",
-      "ring": "hero",
-      "fit": {
-        "max": 110
-      },
-      "collision": "voxel",
-      "lodTris": [
-        8000,
-        2600,
-        800
-      ],
-      "use": "cliff and boulder field: a rocky ridge on bare grass and field (relief)",
-      "permissive": true,
-      "voxel": 1.2
     },
     {
       "id": "rock-tall",
@@ -2416,23 +2336,6 @@
       "use": "power station smoke stacks (landmark)"
     },
     {
-      "id": "hospital",
-      "key": "sf:19c25185c9324eada28878e69f9665bd",
-      "class": "building",
-      "ring": "hero",
-      "fit": {
-        "max": 40
-      },
-      "collision": "voxel",
-      "lodTris": [
-        6000,
-        2000,
-        700
-      ],
-      "use": "Central Hospital's main block (landmark)",
-      "texture": 512
-    },
-    {
       "id": "school",
       "procedural": "art/blender/br/build_towns.mjs",
       "class": "building",
@@ -2691,17 +2594,6 @@
       "use": "fire hydrant at the kerb (towns)"
     },
     {
-      "id": "ac-units",
-      "key": "sf:6dfa32e7ec614362a29fd950b87212ca",
-      "class": "small",
-      "ring": "clutter",
-      "fit": {
-        "max": 3.4
-      },
-      "collision": "solid",
-      "use": "rooftop ventilation and air-conditioning units (hospital, school roofs)"
-    },
-    {
       "id": "gravel-mound",
       "key": "sf:315863c76bd94bbf95eb24014ba247d3",
       "class": "rock",
@@ -2804,17 +2696,6 @@
         "max": 6.3
       },
       "use": "rustic log cabin (Pine Ridge), its door ours"
-    },
-    {
-      "id": "picket-fence",
-      "key": "sf:35858549c7e947e9859cd335f671f586",
-      "class": "prop",
-      "ring": "clutter",
-      "fit": {
-        "max": 2.3
-      },
-      "collision": "solid",
-      "use": "white picket fence section (Northstar front yards)"
     },
     {
       "id": "privacy-fence",
@@ -2978,17 +2859,6 @@
         3000
       ],
       "texture": 512
-    },
-    {
-      "id": "prison-tower",
-      "key": "sf:3ff65f13f1374b4ba3c0147b09d38849",
-      "piece": "Tower1",
-      "class": "structure",
-      "fit": {
-        "y": 10
-      },
-      "collision": "voxel",
-      "use": "prison guard tower (Blackwater Prison perimeter)"
     },
     {
       "id": "floodlight",
@@ -3529,27 +3399,6 @@
       "permissive": true
     },
     {
-      "id": "lux-yacht",
-      "key": "sf:db2a164c523c4512b25063c9f9ca7b15",
-      "class": "hero",
-      "fit": {
-        "max": 40
-      },
-      "use": "super yacht at anchor off Fisher's Cove: enterable decks, salon and cabins (landmark)",
-      "ring": "hero",
-      "exclude": [
-        "3DGeom~1_Defintion_98",
-        "3DGeom~1_Defintion#1_99"
-      ],
-      "permissive": true,
-      "lodTris": [
-        52000,
-        16000,
-        4000
-      ],
-      "draws": 9
-    },
-    {
       "id": "fountain",
       "key": "sf:9c767b0062ac45c2b69b32c1013ef2e5",
       "class": "prop",
@@ -3970,14 +3819,6 @@
       "permissive": true
     },
     {
-      "id": "shore-ridge",
-      "key": "sf:a62ca9b92f844da18303f49a36839c2a",
-      "class": "rock",
-      "collision": "voxel",
-      "use": "strait shores: rocky ridge (scan)",
-      "permissive": true
-    },
-    {
       "id": "shore-cliff-a",
       "key": "sf:36808d850b784cc4b9b2cae345d5306a",
       "piece": "cliff_02_lp",
@@ -3993,14 +3834,6 @@
       "class": "rock",
       "collision": "voxel",
       "use": "strait banks: 13 m twin rock stack"
-    },
-    {
-      "id": "shore-ledge",
-      "key": "sf:36808d850b784cc4b9b2cae345d5306a",
-      "piece": "cliff_lp",
-      "class": "rock",
-      "collision": "voxel",
-      "use": "strait banks: low rock ledge"
     },
     {
       "id": "driftwood",
@@ -5364,45 +5197,6 @@
       "use": "Skyline Residences (2026-11-13): parasols (pool decks)"
     },
     {
-      "id": "stadium-mast",
-      "key": "sf:425625d154084a29a194dd2b0bb52fd5",
-      "class": "structure",
-      "fit": {
-        "y": 32
-      },
-      "collision": "voxel",
-      "ring": "hero",
-      "noEmissive": true,
-      "use": "Stadium (2026-11-13): floodlight masts at the four corners (landmarks)",
-      "exclude": [
-        "Plane__0",
-        "Plane"
-      ]
-    },
-    {
-      "id": "floodlight-stand",
-      "key": "sf:ea5d32f3dbc94d26a0ae1c73b1ae604c",
-      "class": "small",
-      "fit": {
-        "y": 4
-      },
-      "collision": "none",
-      "ring": "detail",
-      "noEmissive": true,
-      "use": "Stadium (2026-11-13): floodlights on the concourse"
-    },
-    {
-      "id": "arena-seats",
-      "key": "sf:6bbe4c85d2a4489dbe5918831be5d886",
-      "class": "prop",
-      "fit": {
-        "max": 6
-      },
-      "collision": "solid",
-      "ring": "detail",
-      "use": "Stadium (2026-11-13): seat blocks"
-    },
-    {
       "id": "score-hut",
       "key": "sf:2c0b204bed9c44e39e5c97f8dd63583f",
       "class": "structure",
@@ -5421,16 +5215,6 @@
       },
       "collision": "voxel",
       "use": "Stadium (2026-11-13): the goals on the pitch"
-    },
-    {
-      "id": "ticket-booth",
-      "key": "sf:8ff9678d9c534855bd9ce70ed3591931",
-      "class": "prop",
-      "fit": {
-        "y": 2.8
-      },
-      "collision": "solid",
-      "use": "Stadium (2026-11-13): ticket booths at the gates"
     },
     {
       "id": "hotdog-cart",
@@ -5613,26 +5397,6 @@
       "use": "Downtown (2026-11-13): city buses (big cover)"
     },
     {
-      "id": "vent-unit",
-      "key": "sf:27c9924304c343878c492a5c03ef32b4",
-      "class": "prop",
-      "fit": {
-        "max": 3.2
-      },
-      "collision": "solid",
-      "use": "Downtown (2026-11-13): rooftop plant"
-    },
-    {
-      "id": "roof-tank",
-      "key": "sf:1745c92e50b441c6bf6588e11cdba538",
-      "class": "prop",
-      "fit": {
-        "y": 3
-      },
-      "collision": "solid",
-      "use": "Downtown (2026-11-13): rooftop water tanks"
-    },
-    {
       "id": "computer-desk",
       "key": "sf:c67f61fa444044bcb88ec3e28f0ca7ac",
       "class": "prop",
@@ -5653,14 +5417,6 @@
       "collision": "solid",
       "ring": "furniture",
       "use": "Downtown (2026-11-13): office desks"
-    },
-    {
-      "id": "stadium-stand",
-      "procedural": "art/blender/br/build_stand.mjs",
-      "class": "structure",
-      "ring": "building",
-      "collision": "boxes",
-      "use": "Stadium (2026-11-13): covered terraces round the pitch (tiers climbable, roof)"
     },
     {
       "id": "pitch-lines",
@@ -6102,15 +5858,6 @@
       "fit": {
         "max": 18
       }
-    },
-    {
-      "id": "burger-joint",
-      "key": "sf:adbd797050f5429daee730a3aad04ee3",
-      "class": "building",
-      "collision": "voxel",
-      "ring": "dwelling",
-      "use": "Downtown west gateway (2026-11-14): a roadside burger joint (enterable, art/br/fitout/metro.py)",
-      "texture": 512
     },
     {
       "id": "conservatory",
@@ -6785,16 +6532,6 @@
       "use": "Locations upgrade (2026-11-15): ground-attack jets on the base's flight line"
     },
     {
-      "id": "m109",
-      "key": "sf:7bc24252d4b84ac5bb7fd3b67f119b0a",
-      "class": "vehicle",
-      "fit": {
-        "max": 9.1
-      },
-      "collision": "solid",
-      "use": "Locations upgrade (2026-11-15): self-propelled guns in the base's gun park"
-    },
-    {
       "id": "mi24",
       "key": "sf:78082af447d1477f9d0a6aab6ec7a6ba",
       "class": "aircraft",
@@ -6952,16 +6689,6 @@
       "use": "Locations upgrade (2026-11-15): lifeguard towers on the village beaches"
     },
     {
-      "id": "m163",
-      "key": "sf:66a6f08ad2d945ccb6e72267e55bc685",
-      "class": "vehicle",
-      "fit": {
-        "max": 4.9
-      },
-      "collision": "solid",
-      "use": "Locations upgrade (2026-11-15): air-defence guns at the military base"
-    },
-    {
       "id": "market-props",
       "key": "sf:224de833ac6441f095d04df0074c1135",
       "class": "prop",
@@ -6995,21 +6722,6 @@
       },
       "collision": "solid",
       "use": "Locations upgrade (2026-11-15): Patriot launchers at the base's SAM site"
-    },
-    {
-      "id": "hawk-sam",
-      "key": "sf:8728909b6ce24ef8baeffabbf5bae8f4",
-      "class": "vehicle",
-      "fit": {
-        "max": 5.2
-      },
-      "collision": "solid",
-      "use": "Locations upgrade (2026-11-15): Hawk launchers at the base's SAM site",
-      "lodTris": [
-        3600,
-        1800,
-        600
-      ]
     },
     {
       "id": "private-jet",
@@ -13139,6 +12851,126 @@
       "key": "sf:63105b753af54ba096de83866c192d90",
       "title": "barrel-oak (Old Fortress, 2026-11-17)",
       "reason": "its mesh would not simplify (3.4k triangles at every LOD); Fisher's Cove's barrel (cove-barrel) stands in the fortress instead"
+    },
+    {
+      "key": "sf:e6886422f7094c4592834f1c34b6cd0f",
+      "title": "hangar (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: airfield hangar"
+    },
+    {
+      "key": "sf:1aa481727ca54c59834a4f311b43e0cd",
+      "title": "abandoned-building (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: town blocks"
+    },
+    {
+      "key": "sf:51ab7e74bac347a89725f1d22b928edf",
+      "title": "rural-store-3 (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: small store (town streets)"
+    },
+    {
+      "key": "sf:9c76a81ba77b4447b92415f3dd106c06",
+      "title": "terminal (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Island Airfield passenger terminal (landmark)"
+    },
+    {
+      "key": "sf:4118802ad14243d59f34c2be3fa77cd4",
+      "title": "crag (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Stránská skála outcrop: a 68 m crag on open ground (relief, climb, sightlines)"
+    },
+    {
+      "key": "sf:d1f2ce6f71aa4c19adbdc541cc888194",
+      "title": "boulder-field (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: cliff and boulder field: a rocky ridge on bare grass and field (relief)"
+    },
+    {
+      "key": "sf:19c25185c9324eada28878e69f9665bd",
+      "title": "hospital (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Central Hospital's main block (landmark)"
+    },
+    {
+      "key": "sf:6dfa32e7ec614362a29fd950b87212ca",
+      "title": "ac-units (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: rooftop ventilation and air-conditioning units (hospital, school roofs)"
+    },
+    {
+      "key": "sf:35858549c7e947e9859cd335f671f586",
+      "title": "picket-fence (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: white picket fence section (Northstar front yards)"
+    },
+    {
+      "key": "sf:3ff65f13f1374b4ba3c0147b09d38849",
+      "title": "prison-tower (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: prison guard tower (Blackwater Prison perimeter)"
+    },
+    {
+      "key": "sf:db2a164c523c4512b25063c9f9ca7b15",
+      "title": "lux-yacht (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: super yacht at anchor off Fisher's Cove: enterable decks, salon and cabins (landmark)"
+    },
+    {
+      "key": "sf:a62ca9b92f844da18303f49a36839c2a",
+      "title": "shore-ridge (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: strait shores: rocky ridge (scan)"
+    },
+    {
+      "key": "sf:36808d850b784cc4b9b2cae345d5306a",
+      "title": "shore-ledge (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: strait banks: low rock ledge"
+    },
+    {
+      "key": "sf:425625d154084a29a194dd2b0bb52fd5",
+      "title": "stadium-mast (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Stadium (2026-11-13): floodlight masts at the four corners (landmarks)"
+    },
+    {
+      "key": "sf:ea5d32f3dbc94d26a0ae1c73b1ae604c",
+      "title": "floodlight-stand (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Stadium (2026-11-13): floodlights on the concourse"
+    },
+    {
+      "key": "sf:6bbe4c85d2a4489dbe5918831be5d886",
+      "title": "arena-seats (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Stadium (2026-11-13): seat blocks"
+    },
+    {
+      "key": "sf:8ff9678d9c534855bd9ce70ed3591931",
+      "title": "ticket-booth (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Stadium (2026-11-13): ticket booths at the gates"
+    },
+    {
+      "key": "sf:27c9924304c343878c492a5c03ef32b4",
+      "title": "vent-unit (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Downtown (2026-11-13): rooftop plant"
+    },
+    {
+      "key": "sf:1745c92e50b441c6bf6588e11cdba538",
+      "title": "roof-tank (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Downtown (2026-11-13): rooftop water tanks"
+    },
+    {
+      "procedural": "art/blender/br/build_stand.mjs",
+      "title": "stadium-stand (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Stadium (2026-11-13): covered terraces round the pitch (tiers climbable, roof)"
+    },
+    {
+      "key": "sf:adbd797050f5429daee730a3aad04ee3",
+      "title": "burger-joint (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Downtown west gateway (2026-11-14): a roadside burger joint (enterable, art/br/fitout/metro.py)"
+    },
+    {
+      "key": "sf:7bc24252d4b84ac5bb7fd3b67f119b0a",
+      "title": "m109 (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Locations upgrade (2026-11-15): self-propelled guns in the base's gun park"
+    },
+    {
+      "key": "sf:66a6f08ad2d945ccb6e72267e55bc685",
+      "title": "m163 (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Locations upgrade (2026-11-15): air-defence guns at the military base"
+    },
+    {
+      "key": "sf:8728909b6ce24ef8baeffabbf5bae8f4",
+      "title": "hawk-sam (removed 2026-11-30)",
+      "reason": "no longer placed on the island; retired with scripts/br/retire-models.mjs. Was: Locations upgrade (2026-11-15): Hawk launchers at the base's SAM site"
     }
   ]
 }

@@ -159,19 +159,6 @@
 .duel-loading-retry:hover {
   background: rgba(255, 255, 255, 0.22);
 }
-.duel-loading-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-}
-.duel-loading-actions .duel-loading-retry {
-  display: inline-block;
-}
-.duel-loading-leave {
-  text-decoration: none;
-  background: transparent;
-}
 @media (max-width: 640px) {
   .duel-loading-heading {
     flex-direction: column;
@@ -942,8 +929,6 @@
     padding: 12px;
   }
   .duel-round-avatar {
-    width: 48px;
-    height: 48px;
     margin-bottom: 8px;
   }
   .duel-round-players dl {
@@ -1632,9 +1617,6 @@
 }
 .strike-settings .br-keys-group:nth-child(-n + 2) {
   grid-row: span 2;
-}
-.strike-settings .br-key-row {
-  min-height: 31px;
 }
 .strike-settings .br-keys-group + .br-keys-group h4 {
   margin-top: 0;

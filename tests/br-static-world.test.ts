@@ -269,12 +269,9 @@ describe("Project Island static world", () => {
         const ha = heights[i]!,
           hb = heights[j]!;
         const apart = big[i]!.y + ha <= big[j]!.y + 0.05 || big[j]!.y + hb <= big[i]!.y + 0.05;
-        // The super yacht lies stern-to its pier: its boarding steps run under the pier's end.
+        // The air ambulance stands on Skyline Residences' roof helipad.
+        // (Downtown's office and brick towers carry the same roof, 2026-11-14.)
         const moored =
-          (big[i]!.model === "lux-yacht" && big[j]!.model === "pier") ||
-          (big[i]!.model === "pier" && big[j]!.model === "lux-yacht") ||
-          // The air ambulance stands on Skyline Residences' roof helipad.
-          // (Downtown's office and brick towers carry the same roof, 2026-11-14.)
           (/-roof-a$/.test(big[i]!.model) && big[j]!.model === "heli-ambulance") ||
           (big[i]!.model === "heli-ambulance" && /-roof-a$/.test(big[j]!.model)) ||
           // The station's platform runs up to its back wall; the arena's escalators, pitch lines

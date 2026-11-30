@@ -156,10 +156,8 @@ export const INTERIOR_STYLE: Record<string, InteriorKind> = {
   "nf-corner-pharmacy": "shop",
   "brick-shop": "shop",
   "rural-store-1": "shop",
-  "rural-store-3": "shop",
   "rural-store-5": "shop",
   "rural-diner": "shop",
-  "burger-joint": "shop",
   "strip-mall": "shop",
   "car-showroom": "shop",
   // The school (own build, 2026-11-29; owner: "colors to the inside"): each school's rooms

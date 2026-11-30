@@ -150,7 +150,6 @@ describe("the buildings' windows are breakable glass", () => {
       "bauhaus-block",
       "cove-house-red",
       "rural-store-1",
-      "rural-store-3",
       "rural-store-5",
       "brick-shop",
       "garage",

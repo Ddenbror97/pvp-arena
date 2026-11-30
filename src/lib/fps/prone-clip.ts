@@ -65,11 +65,6 @@ export const proneDeathMs = () => data?.clips.death.ms ?? 1867;
 /** Lying still's own length (ms): it breathes at its own pace. */
 export const proneIdleMs = () => data?.clips.idle.ms ?? 4933;
 
-/** The clips given directly (tests and tools: there is nothing to fetch from). */
-export function primeProneClip(d: unknown) {
-  data = d as ProneClipData;
-}
-
 /** Up to this many clips are blended into one pose. */
 export const PRONE_LAYERS = 5;
 /**

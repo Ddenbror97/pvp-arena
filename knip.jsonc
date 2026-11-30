@@ -5,6 +5,8 @@
     "src/routes/**/*.tsx",
     "src/**/*.functions.ts",
     "src/**/*.server.ts",
+    // The SSR entry (vite.config.ts tanstackStart.server.entry): no module imports it.
+    "src/server.ts",
     "workers/**/index.ts",
     // The dedicated Battle Royale Worker (wrangler.br.jsonc "main").
     "workers/fps/br-worker.ts",

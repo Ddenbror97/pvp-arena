@@ -115,8 +115,6 @@ const dotFragment = /* glsl */ `
   }
 `;
 
-export type LaserBeams = ReturnType<typeof createLaserBeams>;
-
 /** `max` beams and dots at once (the player's own and the nearest others'). */
 export function createLaserBeams(scene: THREE.Scene, max = 8) {
   const quad = (x0: number, x1: number, y0: number, y1: number) => {
