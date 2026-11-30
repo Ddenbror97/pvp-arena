@@ -70,8 +70,18 @@ export const GRENADES = {
     minMs: 900,
     maxMs: 4000,
     durationMs: 18_000,
-    /** The cloud grows to full size over expandMs and thins out over the last fadeMs. */
-    expandMs: 1600,
+    /**
+     * The cloud pours out of the can while it hisses (the owner's recording, 3.8 s; 2026-11-30:
+     * "the smoke effect should grow with the sound"): its puffs leave in growth order over
+     * releaseMs, the near ones first (the nearer half in under a third of it: releaseCurve),
+     * each swelling over swellMs, so the middle is thick in about a second and the cloud is
+     * full as the hiss stops (expandMs = releaseMs + swellMs). It thins out over the last
+     * fadeMs. (It was full in 1.6 s; CS2's bloom is about a second, a real can takes several.)
+     */
+    releaseMs: 3200,
+    releaseCurve: 1.7,
+    swellMs: 600,
+    expandMs: 3800,
     fadeMs: 3000,
     /** Sight is blocked until this far into the fade. */
     blockFade: 0.6,

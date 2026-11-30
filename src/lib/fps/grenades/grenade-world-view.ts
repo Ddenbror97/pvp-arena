@@ -3,12 +3,12 @@ import { cloneAuthoredModel, retainAuthoredAsset } from "../authored-assets";
 import type { Vector } from "../collision";
 import type { GameMap } from "../maps/types";
 import { ARENA_MODELS } from "../model-assets";
-import { cellBurning, puffRadius, smokePhase } from "./effects";
+import { cellBurning } from "./effects";
 import { simStart, simTo, type Impact, type NadeSim } from "./physics";
 import { GRENADES, GRENADE_TYPES, type GrenadeType } from "./rules";
 import type { Detonation, Projectile, PublicGrenadeWorld } from "./world";
 import { flightCorrectionDecay } from "./flight-presentation";
-import { drawBlast, drawFire, FIRE_SCORCH_MS, SCORCH_S } from "./grenade-fx";
+import { drawBlast, drawFire, drawSmoke, FIRE_SCORCH_MS, SCORCH_S } from "./grenade-fx";
 
 /**
  * Grenades in the world, for every client: flights (replayed with the server's own deterministic
@@ -21,7 +21,7 @@ import { drawBlast, drawFire, FIRE_SCORCH_MS, SCORCH_S } from "./grenade-fx";
  * server blocks look opaque here too; there is no quality setting that thins them.
  * Everything is created (and so compiled) up front; nothing new is compiled mid-round.
  */
-const MAX_SOFT = 7000;
+const MAX_SOFT = 9000;
 const MAX_GLOW = 6600;
 const POOL = 4;
 
@@ -388,51 +388,9 @@ export function createGrenadeWorldView(scene: THREE.Scene, map: GameMap) {
       glow.begin();
       const eye = uniforms.uCamera.value;
       let veilAlpha = 0;
-      for (const smoke of world?.smokes ?? []) {
-        const phase = smokePhase(smoke, serverNow);
-        if (phase.age < 0 || phase.over) continue;
-        const puffs = smoke.puffs;
-        const ground = puffs[1]! - GRENADES.smoke.spacing * 0.55;
-        for (let i = 0; i < phase.count; i++) {
-          const r = puffRadius(i, phase.total, phase.age, phase.fade);
-          if (r <= 0.02) continue;
-          const x = puffs[i * 3]!,
-            y = puffs[i * 3 + 1]!,
-            z = puffs[i * 3 + 2]!;
-          const edge = 1 - (i / phase.total) * 0.2;
-          const alpha = phase.density * edge;
-          const shade =
-            0.66 + 0.26 * Math.min(1, Math.max(0, (y - ground) / GRENADES.smoke.height));
-          const seed = (smoke.id * 31 + i * 7.13) % 97;
-          // Two sprites per puff, jittered, slightly larger than the puff (soft edges).
-          for (let k = 0; k < 2; k++) {
-            const jx = (hash(seed + k * 3.1) - 0.5) * 0.35,
-              jy = (hash(seed + k * 5.7) - 0.5) * 0.25,
-              jz = (hash(seed + k * 9.3) - 0.5) * 0.35;
-            soft.push(
-              x + jx,
-              y + jy,
-              z + jz,
-              // A little larger than the puff: the cloud never looks smaller than what the
-              // server's sight test blocks.
-              r * 2.9,
-              alpha * 0.72,
-              seed + k,
-              0,
-              shade,
-              shade,
-              shade * 1.02,
-            );
-          }
-          const dx = eye.x - x,
-            dy = eye.y - y,
-            dz = eye.z - z;
-          if (dx * dx + dy * dy + dz * dz < r * r) veilAlpha += 0.5 * phase.density;
-        }
-        // The canister still pouring at the base.
-        if (phase.fade < 0.5)
-          soft.push(puffs[0]!, ground + 0.15, puffs[2]!, 0.6, 0.5, smoke.id, 0, 0.86, 0.86, 0.88);
-      }
+      // Smoke clouds (grenade-fx.ts, shared with the battle royale).
+      for (const smoke of world?.smokes ?? [])
+        veilAlpha += drawSmoke(soft, smoke, serverNow, uniforms.uTime.value, eye).veil;
       // Fires and HE blasts (grenade-fx.ts, shared with the battle royale).
       const t = uniforms.uTime.value;
       const burning = new Set<number>();
@@ -689,7 +647,8 @@ void main() {
     // whatever its turn.)
     vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
     vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
-    // (A billow only leans a little: its texture's up stays the screen's, for the light.)
+    // (A billow or a smoke cloud's puff only leans a little: its texture's up stays the
+    // screen's, for the light.)
     float a = mode > 2.5
       ? (fract(iData.z * 0.37) - 0.5) * 0.5 + sin(uTime * 0.3 + iData.z) * 0.08
       : iData.z * 2.4 + uTime * (0.05 + fract(iData.z * 0.37) * 0.08);
@@ -743,7 +702,18 @@ void main() {
   float churn = texture2D(uNoise, vUv * 0.7 + drift).r;
   float a;
   vec3 color;
-  if (vMode > 2.5) {
+  if (vMode > 4.5) {
+    // A smoke grenade's cloud: as dense as ever (what blocks sight looks opaque), its lumps
+    // lit from above (lighter over their tops, darker beneath) instead of a flat grey.
+    vec2 q = vUv * 0.5 + vec2(vSeed * 0.37, vSeed * 0.11) + drift * 0.6;
+    float h = texture2D(uNoise, q).r;
+    float hUp = texture2D(uNoise, q + vec2(0.0, 0.07)).r;
+    float fine = texture2D(uNoise, q * 1.5 + vec2(0.0, -uTime * 0.03)).r;
+    a = shape.a * (0.74 + 0.5 * churn + 0.15 * (fine - 0.5)) * vAlpha;
+    if (a < 0.01) discard;
+    float light = 0.78 + vLit * 0.55 + (h - hUp) * 2.8 + (fine - 0.5) * 0.12;
+    color = vColor * clamp(light, 0.55, 1.25);
+  } else if (vMode > 2.5) {
     // A billow (blast smoke, dust, a fire's smoke): lumps on lumps, each lit from above
     // (lighter where the noise falls away upwards, darker beneath; the sprite's top lighter
     // than its foot), as a real plume reads: not a soft grey disc.

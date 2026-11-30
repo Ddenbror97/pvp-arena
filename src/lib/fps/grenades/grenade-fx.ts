@@ -20,6 +20,7 @@
  * The billows (mode 3) are lit from above in the sprite shader; flames fade at the lens.
  */
 import { GRENADES } from "./rules";
+import { puffRadius, smokePhase } from "./effects";
 import type { makeSprites } from "./grenade-world-view";
 
 type Sprites = ReturnType<typeof makeSprites>;
@@ -383,4 +384,148 @@ export function drawFire(soft: Sprites, glow: Sprites, f: FireView, t: number) {
       0.15,
     );
   }
+}
+
+/** Within this far of a puff's edge the eye counts as near a smoke cloud. */
+export const SMOKE_NEAR_M = 6;
+const SMOKE_JET = 18,
+  SMOKE_WISPS = 12;
+/** Sprites at most one smoke cloud pushes (soft). */
+export const SMOKE_SPRITES = 3 * GRENADES.smoke.maxPuffs + SMOKE_JET + SMOKE_WISPS;
+
+/**
+ * A smoke cloud at server time `now`, flickering on `t` (s): what the eye sees of it (how much
+ * of the in-smoke veil, and whether it is near the cloud). 2026-11-30 (owner: "more realistic /
+ * csgo, warzone"; "the smoke effect should grow with the sound"):
+ *
+ * - The body: the puffs the server's sight test uses (effects.ts smokePhase, puffRadius), two
+ *   sprites each a little larger than the puff, so the cloud never looks smaller than what it
+ *   blocks; now lit from above (mode 5: lighter over each lump's top, darker beneath and lower
+ *   down), as CS2's lit volumetric smoke and Warzone's white screens read, instead of flat grey.
+ * - The can pouring it out while it hisses (the owner's recording, played as it pops): a jet
+ *   of fresh white smoke spinning out of it, gone as the hiss stops and the cloud is full.
+ * - Wisps: faint billows curling off the edge and drifting with each cloud's own wind, rising
+ *   a little (the edge semi-transparent, as CS:GO's was; Warzone's screens "stretch with the
+ *   wind"). Drawn only: the sight test is the body's.
+ */
+export function drawSmoke(
+  soft: Sprites,
+  smoke: { id: number; at: number; puffs: ArrayLike<number> },
+  now: number,
+  t: number,
+  eye: { x: number; y: number; z: number } | null,
+): { veil: number; near: boolean } {
+  const S = GRENADES.smoke;
+  const phase = smokePhase({ at: smoke.at, puffs: smoke.puffs as number[] }, now);
+  let veil = 0,
+    near = false;
+  if (phase.age < 0 || phase.over) return { veil, near };
+  const p = smoke.puffs,
+    id = smoke.id;
+  const ground = p[1]! - S.spacing * 0.55;
+  for (let i = 0; i < phase.count; i++) {
+    const r = puffRadius(i, phase.total, phase.age, phase.fade);
+    if (r <= 0.02) continue;
+    const x = p[i * 3]!,
+      y = p[i * 3 + 1]!,
+      z = p[i * 3 + 2]!;
+    // A puff just out of the can is drawn faint and already near its size (swelling in place,
+    // not a small dense ball in the air); never smaller than the puff the sight test uses.
+    const full = S.puff * (1 - 0.35 * phase.fade),
+      f = r / full;
+    // Thinner towards the edge, which the sight test sees through too (it blocks once a line
+    // has crossed blockDepth of puff).
+    const alpha = phase.density * (1 - 0.25 * (i / phase.total) ** 2);
+    // Darker low down, lighter on top, the shadows a little cool.
+    const shade = 0.52 + 0.38 * clamp01((y - ground) / S.height);
+    const seed = (id * 31 + i * 7.13) % 97;
+    for (let k = 0; k < 2; k++)
+      soft.push(
+        x + (hash(seed + k * 3.1) - 0.5) * 0.35,
+        y + (hash(seed + k * 5.7) - 0.5) * 0.25,
+        z + (hash(seed + k * 9.3) - 0.5) * 0.35,
+        // A little larger than the puff (never smaller: the cloud never looks smaller than
+        // what the server's sight test blocks), some larger still: a lumpy outline.
+        full * 2.9 * (0.55 + 0.45 * f) * (1 + 0.25 * hash(seed + k * 2.2)),
+        alpha * 0.72 * Math.min(1, f * 1.3),
+        seed + k,
+        5,
+        shade * 0.97,
+        shade * 0.99,
+        shade * 1.04,
+      );
+    // Billows heaped on the top: an uneven crown above what blocks sight (over any head).
+    const up = (y - ground) / S.height;
+    if (up > 0.62 && hash(seed * 1.9) > 0.45)
+      soft.push(
+        x + (hash(seed * 2.7) - 0.5) * 0.5,
+        y + r * (0.45 + 0.4 * hash(seed * 3.9)),
+        z + (hash(seed * 4.3) - 0.5) * 0.5,
+        r * 2.3 * (0.8 + 0.4 * hash(seed * 5.1)),
+        alpha * 0.5,
+        seed + 3,
+        5,
+        0.9,
+        0.91,
+        0.94,
+      );
+    if (eye) {
+      const dx = eye.x - x,
+        dy = eye.y - y,
+        dz = eye.z - z;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      // The veil thickens over the outer third of each puff instead of all at once at its
+      // edge (no step of half the cloud's density as you cross it, no flicker where a swelling
+      // puff's edge passes back and forth over the eye).
+      if (d2 < r * r) veil += 0.5 * phase.density * Math.min(1, (1 - Math.sqrt(d2) / r) / 0.35);
+      if (d2 < (r + SMOKE_NEAR_M) ** 2) near = true;
+    }
+  }
+  // The can pouring it out, spinning, while it hisses.
+  const hiss = 1 - smooth(S.expandMs - 500, S.expandMs, phase.age);
+  if (hiss > 0)
+    for (let j = 0; j < SMOKE_JET; j++) {
+      const c = t * 1.7 + j / SMOKE_JET + id * 0.13;
+      const ph = c - Math.floor(c);
+      const a = t * 2.6 + j * 0.9 + id,
+        reach = ph * (1.1 + 0.6 * hash(id + j * 1.3));
+      soft.push(
+        p[0]! + Math.cos(a) * reach,
+        ground + 0.1 + ph * 0.35 + ph * ph * 0.9,
+        p[2]! + Math.sin(a) * reach,
+        0.45 + ph * 1.4,
+        0.75 * Math.pow(1 - ph, 1.2) * hiss * Math.min(1, phase.age / 120),
+        id * 3 + j,
+        5,
+        0.9,
+        0.9,
+        0.92,
+      );
+    }
+  // Wisps off the edge, drifting with this cloud's wind and rising a little.
+  const wind = hash(id * 0.71 + 0.3) * Math.PI * 2,
+    wx = Math.cos(wind),
+    wz = Math.sin(wind);
+  const outer = Math.floor(phase.total * 0.6);
+  for (let j = 0; j < SMOKE_WISPS && phase.total > 0; j++) {
+    const c = t / (8 + hash(id + j) * 4) + hash(id * 2.3 + j * 1.7);
+    const ph = c - Math.floor(c);
+    const i = outer + Math.floor(hash(j * 5.3 + Math.floor(c) * 2.9 + id) * (phase.total - outer));
+    const r = puffRadius(i, phase.total, phase.age, phase.fade);
+    if (i >= phase.count || r <= 0.2) continue;
+    const shade = 0.78 + 0.1 * hash(j + id);
+    soft.push(
+      p[i * 3]! + wx * ph * 1.8 + (hash(j * 3.1) - 0.5) * 0.6,
+      p[i * 3 + 1]! + ph * 0.7,
+      p[i * 3 + 2]! + wz * ph * 1.8 + (hash(j * 4.7) - 0.5) * 0.6,
+      1.3 + ph * 1.5,
+      0.24 * Math.sin(Math.PI * ph) * phase.density,
+      id * 7 + j,
+      5,
+      shade,
+      shade,
+      shade * 1.03,
+    );
+  }
+  return { veil, near };
 }

@@ -12,10 +12,15 @@
  *   each stretch levelled to the same loudness, in FIRE_SLOT s slots after a PAD s lead-in
  *   (`FIRE_BED` in grenade-audio.ts). The stretches were chosen by the recording's loudness over
  *   time (the ones nearest its median), not by ear.
+ * - `smoke-deploy-v1.mp3` ("Smoke_effect_sound.mp3", 5.1 s: a can hissing for 3.8 s): the smoke
+ *   grenade pouring out, played once as it pops while the cloud grows with it (GRENADES.smoke
+ *   expandMs). From SMOKE_START to SMOKE_END (its silent lead-in and trailing room cut), a
+ *   120 Hz high-pass (the handling thumps under the hiss), short fades, mono, levelled to a
+ *   −1 dBFS peak.
  *
  * Mono 48 kHz MP3. Needs ffmpeg.
  *
- *   node scripts/fps/build-grenade-audio.mjs [he.mp3] [fire.mp3]
+ *   node scripts/fps/build-grenade-audio.mjs [he.mp3] [fire.mp3] [smoke.mp3]
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import path from "node:path";
@@ -25,6 +30,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.
 const OWNER = path.join(ROOT, "art/audio/owner-2026-11-30");
 const heSrc = process.argv[2] ?? path.join(OWNER, "Granade_impact_sound_effect.mp3");
 const fireSrc = process.argv[3] ?? path.join(OWNER, "fire_burning_sound_effect.mp3");
+const smokeSrc = process.argv[4] ?? path.join(OWNER, "Smoke_effect_sound.mp3");
 const OUT = path.join(ROOT, "public/fps/audio");
 
 const HE_START = 0.07,
@@ -37,6 +43,9 @@ const PAD = 0.1,
   FIRE_LENGTH = 2.6;
 /** Each stretch's loudness before its fades (dBFS RMS) and the ceiling of any crackle. */
 const FIRE_RMS_DB = -19;
+/** The hiss: its onset and its end (s into the recording). */
+const SMOKE_START = 0.08,
+  SMOKE_END = 4.05;
 
 const ffmpegLog = (input, filter) =>
   spawnSync("ffmpeg", [
@@ -118,7 +127,21 @@ encode(
   "96k",
 );
 
-for (const out of [heOut, fireOut]) {
+// Smoke.
+const smokeChain =
+  `atrim=${SMOKE_START}:${SMOKE_END},asetpts=PTS-STARTPTS,pan=mono|c0=0.5*c0+0.5*c1,` +
+  `aresample=48000,highpass=f=120,afade=t=in:d=0.015,` +
+  `afade=t=out:st=${(SMOKE_END - SMOKE_START - 0.15).toFixed(2)}:d=0.15`;
+const smoke = measure(smokeSrc, smokeChain);
+const smokeOut = path.join(OUT, "smoke-deploy-v1.mp3");
+encode(
+  smokeSrc,
+  `[0:a]${smokeChain},volume=${(-1 - smoke.peak).toFixed(1)}dB,alimiter=limit=0.89:level=false[a]`,
+  smokeOut,
+  "128k",
+);
+
+for (const out of [heOut, fireOut, smokeOut]) {
   const m = measure(out, "anull");
   console.log(
     `${path.relative(ROOT, out)}: ${fs.statSync(out).size} bytes, peak ${m.peak} dB, rms ${m.rms} dB`,

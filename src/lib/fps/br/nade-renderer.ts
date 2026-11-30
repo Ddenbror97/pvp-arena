@@ -1,7 +1,6 @@
 import { FIRE_BED, nearestCell, type GrenadeCue } from "../grenades/grenade-audio";
 import * as THREE from "three";
 import { GRENADES } from "../grenades/rules";
-import { puffRadius, smokePhase } from "../grenades/effects";
 import {
   glowMaterial,
   makeNoiseTexture,
@@ -13,9 +12,11 @@ import {
   BLAST_SPRITES,
   drawBlast,
   drawFire,
+  drawSmoke,
   FIRE_SCORCH_MS,
   FIRE_SPRITES,
   SCORCH_S,
+  SMOKE_SPRITES,
 } from "../grenades/grenade-fx";
 import { brFireCells } from "./fire";
 import { brNadeAdvance, brNadeStart, nadeSteps, type BrNadeSim } from "./grenades";
@@ -43,15 +44,13 @@ import { brSmokePuffs } from "./smoke";
  */
 const MAX_NADES = 24,
   MAX_CLOUDS = 12,
-  SMOKE_SPRITES = 2 * GRENADES.smoke.maxPuffs * MAX_CLOUDS + MAX_CLOUDS,
+  SMOKE_CLOUD_SPRITES = SMOKE_SPRITES * MAX_CLOUDS,
   MAX_FIRES = 10,
   MAX_BLASTS = 8,
   /** A fire or a fresh blast this near the eye counts as near (the steadying pass stands down). */
   FX_NEAR_M = 10,
   /** The nearest fire within this lights its surroundings (when no blast is flashing). */
-  FIRE_LIGHT_M = 45,
-  /** Within this far of a puff's edge the eye counts as near the cloud (smokeNear). */
-  SMOKE_NEAR_M = 6;
+  FIRE_LIGHT_M = 45;
 
 export function createNadeRenderer(
   scene: THREE.Scene,
@@ -75,7 +74,7 @@ export function createNadeRenderer(
     uCamera: { value: new THREE.Vector3() },
   };
   const soft = makeSprites(
-    SMOKE_SPRITES + MAX_FIRES * FIRE_SPRITES.soft + MAX_BLASTS * BLAST_SPRITES.soft,
+    SMOKE_CLOUD_SPRITES + MAX_FIRES * FIRE_SPRITES.soft + MAX_BLASTS * BLAST_SPRITES.soft,
     softMaterial(smokeUniforms),
   );
   soft.mesh.name = "br-smoke-sprites";
@@ -109,7 +108,8 @@ export function createNadeRenderer(
   let flashAt = -1e9;
   /** Blasts drawn (local clock, ms): until their scorch has faded. */
   const blasts: Array<{ x: number; y: number; z: number; seed: number; at: number }> = [];
-  /** The eye within SMOKE_NEAR_M of a smoke cloud this frame (the steadying pass stands down). */
+  /** The eye near a smoke cloud (grenade-fx.ts SMOKE_NEAR_M), a fire or a fresh blast this
+   * frame (the steadying pass stands down). */
   let smokeNear = false;
 
   const flying = new Map<
@@ -214,62 +214,31 @@ export function createNadeRenderer(
           areas.delete(id);
           continue;
         }
-        if (server <= a.until && server >= a.bedAt) {
-          // A fire's burning from the nearest of its flames (it is metres across).
+        // A fire's burning, from the nearest of its flames (it is metres across). (The smoke's
+        // hiss is its pop: the can pouring out as the cloud grows; no bed.)
+        if (a.type === "fire" && server <= a.until && server >= a.bedAt) {
           const c = a.cells && camera ? nearestCell(a.cells, eye) : -1;
           sound?.(
-            a.type === "smoke" ? "smoke-hiss" : "fire-crackle",
+            "fire-crackle",
             c >= 0 ? [a.cells![c]!, a.cells![c + 1]! + 0.3, a.cells![c + 2]!] : [a.x, a.y, a.z],
           );
-          a.bedAt = server + (a.type === "smoke" ? 2600 : FIRE_BED.length * 500);
+          a.bedAt = server + FIRE_BED.length * 500;
         }
         const age = server - a.from,
           left = a.until - server;
         if (a.type === "smoke") {
           if (clouds++ >= MAX_CLOUDS) continue;
           a.puffs ??= brSmokePuffs(a.x, a.y, a.z, world);
-          // As in 1v1/5v5 (grenade-world-view.ts): two jittered sprites a puff, a little larger
-          // than the puff, lighter towards the top; the can still pouring at the base.
-          const phase = smokePhase({ at: a.from, puffs: a.puffs }, server);
-          if (phase.age < 0 || phase.over) continue;
-          const p = a.puffs;
-          const ground = p[1]! - GRENADES.smoke.spacing * 0.55;
-          for (let i = 0; i < phase.count; i++) {
-            const r = puffRadius(i, phase.total, phase.age, phase.fade);
-            if (r <= 0.02) continue;
-            const x = p[i * 3]!,
-              y = p[i * 3 + 1]!,
-              z = p[i * 3 + 2]!;
-            const alpha = phase.density * (1 - (i / phase.total) * 0.2);
-            const shade =
-              0.66 + 0.26 * Math.min(1, Math.max(0, (y - ground) / GRENADES.smoke.height));
-            const seed = (id * 31 + i * 7.13) % 97;
-            for (let k = 0; k < 2; k++)
-              soft.push(
-                x + (hash(seed + k * 3.1) - 0.5) * 0.35,
-                y + (hash(seed + k * 5.7) - 0.5) * 0.25,
-                z + (hash(seed + k * 9.3) - 0.5) * 0.35,
-                r * 2.9,
-                alpha * 0.72,
-                seed + k,
-                0,
-                shade,
-                shade,
-                shade * 1.02,
-              );
-            const dx = eye.x - x,
-              dy = eye.y - y,
-              dz = eye.z - z;
-            const d2 = dx * dx + dy * dy + dz * dz;
-            // The veil thickens over the outer third of each puff instead of all at once at its
-            // edge (a step of half the cloud's density as you crossed it, and a flicker where a
-            // swelling puff's edge passed back and forth over the eye).
-            if (camera && d2 < r * r)
-              veilAlpha += 0.5 * phase.density * Math.min(1, (1 - Math.sqrt(d2) / r) / 0.35);
-            if (d2 < (r + SMOKE_NEAR_M) ** 2) smokeNear = true;
-          }
-          if (phase.fade < 0.5)
-            soft.push(p[0]!, ground + 0.15, p[2]!, 0.6, 0.5, id, 0, 0.86, 0.86, 0.88);
+          // As in 1v1/5v5 (grenade-fx.ts drawSmoke): the same puffs, growth, fade and look.
+          const seen = drawSmoke(
+            soft,
+            { id, at: a.from, puffs: a.puffs },
+            server,
+            t,
+            camera ? eye : null,
+          );
+          veilAlpha += seen.veil;
+          if (seen.near) smokeNear = true;
         } else {
           if (fires++ >= MAX_FIRES) continue;
           const cells = (a.cells ??= brFireCells(a.x, a.y, a.z, world));
@@ -348,10 +317,5 @@ export function createNadeRenderer(
     },
   };
 }
-
-const hash = (x: number) => {
-  const h = Math.sin(x * 127.1 + 311.7) * 43758.5453;
-  return h - Math.floor(h);
-};
 
 export { brSmokePuffs };
