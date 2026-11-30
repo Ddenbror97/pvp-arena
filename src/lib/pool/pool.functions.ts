@@ -96,7 +96,7 @@ async function beginJoined(matchId: number): Promise<{ ok: true } | { ok: false;
 
 export const enterPool = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         stake: stakeSchema.optional(),
@@ -127,9 +127,7 @@ export const enterPool = createServerFn({ method: "POST" })
 
 export const openPool = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((input: unknown) =>
-    z.object({ matchId: z.number().int().positive() }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ matchId: z.number().int().positive() }).parse(input))
   .handler(async ({ data, context }) => {
     const db = await admin();
     const loaded = await db.rpc("pool_state", { p_match: data.matchId });
@@ -154,9 +152,7 @@ export const openPool = createServerFn({ method: "POST" })
 
 export const nudgePoolStandIn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((input: unknown) =>
-    z.object({ matchId: z.number().int().positive() }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ matchId: z.number().int().positive() }).parse(input))
   .handler(async ({ data, context }) => {
     const db = await admin();
     const loaded = await db.rpc("pool_state", { p_match: data.matchId });
@@ -172,7 +168,7 @@ export const nudgePoolStandIn = createServerFn({ method: "POST" })
 
 export const submitPoolShot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ matchId: z.number().int().positive(), key: keySchema, shot: shotSchema })
       .parse(input),

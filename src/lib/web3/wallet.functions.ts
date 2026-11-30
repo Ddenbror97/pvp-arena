@@ -6,12 +6,12 @@ import { issueChallenge, verifyChallenge } from "./wallet.server";
 
 export const requestWalletChallenge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) => z.object({ address: z.string().regex(/^0x[0-9a-fA-F]{40}$/) }).parse(d))
+  .validator((d) => z.object({ address: z.string().regex(/^0x[0-9a-fA-F]{40}$/) }).parse(d))
   .handler(async ({ data, context }) => issueChallenge(context.userId, data.address));
 
 export const verifyWalletSignature = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         challengeId: z.string().uuid(),

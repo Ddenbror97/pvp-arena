@@ -27,7 +27,7 @@ export const getBtcDepositConfig = createServerFn({ method: "GET" })
 
 export const createBtcInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((data) =>
+  .validator((data) =>
     z.object({ usdCents: z.number().int().positive().max(100_000_000) }).parse(data),
   )
   .handler(async ({ data, context }) => createBtcInvoiceForUser(context.userId, data.usdCents));
@@ -56,7 +56,7 @@ export const getOpenBtcInvoice = createServerFn({ method: "GET" })
 
 export const getBtcInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((data) =>
+  .validator((data) =>
     z.object({ id: z.string().uuid(), refresh: z.boolean().optional() }).parse(data),
   )
   .handler(async ({ data, context }) => {
@@ -124,7 +124,7 @@ export const getBtcPayoutConfig = createServerFn({ method: "GET" })
 
 export const requestBtcCashout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         usdCents: z.number().int().positive().max(100_000_000),

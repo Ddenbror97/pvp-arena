@@ -15,7 +15,7 @@ function clientMeta() {
 }
 
 export const startSignupFn = createServerFn({ method: "POST" })
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         email: z.string().trim().email().max(320),
@@ -37,20 +37,20 @@ export const startSignupFn = createServerFn({ method: "POST" })
   );
 
 export const confirmSignupHumanFn = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ captchaToken: z.string().max(2048).optional() }).parse(d))
+  .validator((d) => z.object({ captchaToken: z.string().max(2048).optional() }).parse(d))
   .handler(async ({ data }) => {
     const ok = await verifyTurnstile(data.captchaToken ?? "", clientMeta().ip);
     return ok ? { ok: true as const } : { ok: false as const, error: TURNSTILE_RETRY };
   });
 
 export const resendSignupCodeFn = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ challengeId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ challengeId: z.string().uuid() }).parse(d))
   .handler(async ({ data }) =>
     resendSignupCode({ challengeId: data.challengeId, ...clientMeta() }),
   );
 
 export const verifySignupCodeFn = createServerFn({ method: "POST" })
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ challengeId: z.string().uuid(), code: z.string().regex(/^\d{6}$/) }).parse(d),
   )
   .handler(async ({ data }) => verifySignupCode(data));

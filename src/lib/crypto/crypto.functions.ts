@@ -216,7 +216,7 @@ export const getCryptoActivity = createServerFn({ method: "GET" })
 
 export const prepareCryptoDeposit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         asset: assetKeySchema,
@@ -302,7 +302,7 @@ export const prepareCryptoDeposit = createServerFn({ method: "POST" })
 
 export const quoteEthWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({ usdCents: z.number().int().positive().max(100_000_000), chainId: chainIdSchema })
       .parse(d),
@@ -345,7 +345,7 @@ export const quoteEthWithdrawal = createServerFn({ method: "POST" })
 /** Early answer before a cash out is submitted. The request decides again under the treasury lock. */
 export const checkWithdrawalLiquidity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         asset: assetKeySchema,
@@ -370,7 +370,7 @@ export const checkWithdrawalLiquidity = createServerFn({ method: "POST" })
 
 export const requestCryptoWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         asset: assetKeySchema,
@@ -455,7 +455,7 @@ export const requestCryptoWithdrawal = createServerFn({ method: "POST" })
 
 export const cancelCryptoWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await (
       await admin()
@@ -555,7 +555,7 @@ export const getCryptoAdmin = createServerFn({ method: "GET" })
 
 export const setTreasuryMinReserve = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         network: z.string().regex(/^(bitcoin|eip155:\d{1,12})$/),
@@ -580,7 +580,7 @@ export const setTreasuryMinReserve = createServerFn({ method: "POST" })
 
 export const reviewCryptoWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) => z.object({ id: z.string().uuid(), approve: z.boolean() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid(), approve: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     const denied = await adminStepupError(context);
     if (denied) return { ok: false as const, error: denied };
@@ -596,7 +596,7 @@ export const reviewCryptoWithdrawal = createServerFn({ method: "POST" })
 
 export const setCryptoSwitches = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ system: z.boolean(), deposits: z.boolean(), withdrawals: z.boolean() }).parse(d),
   )
   .handler(async ({ data, context }) => {

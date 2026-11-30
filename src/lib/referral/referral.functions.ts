@@ -17,7 +17,7 @@ function cookieOptions() {
 
 /** Validate an invite code and remember it until signup. The code is public; the inviter id is not. */
 export const openInvite = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => z.object({ code: z.string().max(32) }).parse(d))
+  .validator((d: unknown) => z.object({ code: z.string().max(32) }).parse(d))
   .handler(async ({ data }) => {
     const code = data.code.toUpperCase();
     if (!CODE.test(code)) return { ok: false as const };

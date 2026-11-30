@@ -11,7 +11,7 @@ export const identityStatusFn = createServerFn({ method: "GET" })
   });
 
 export const startIdentityFn = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ origin: z.string().max(200).optional() }).parse(d ?? {}))
+  .validator((d) => z.object({ origin: z.string().max(200).optional() }).parse(d ?? {}))
   .middleware([requireSupabaseAuth, requireLiveSession])
   .handler(async ({ context, data }) => {
     const { startIdentity } = await import("./didit.server");

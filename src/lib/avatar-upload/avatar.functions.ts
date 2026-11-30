@@ -22,7 +22,7 @@ export const removeCustomAvatar = createServerFn({ method: "POST" })
 /** Built-in avatar pick; also deletes any uploaded file. */
 export const setPresetAvatar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({ style: z.enum(AVATAR_STYLES), seed: z.string().regex(/^[A-Za-z0-9_]{1,40}$/) })
       .parse(d),

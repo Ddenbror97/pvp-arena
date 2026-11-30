@@ -8,8 +8,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { emitGuideAssets } from "./scripts/emit-guide-assets";
-import { emitBrAssetHashes, emitFpsAssetHashes } from "./scripts/emit-br-asset-hashes";
+import { emitGuideAssets } from "./scripts/emit-guide-assets.ts";
+import { emitBrAssetHashes, emitFpsAssetHashes } from "./scripts/emit-br-asset-hashes.ts";
 
 const DEV_WASM = "\0dev-wasm-module:";
 // One id per build (src/lib/build-freshness.ts): baked into the client and published at

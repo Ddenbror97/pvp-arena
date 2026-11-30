@@ -5,7 +5,7 @@ const GAMES: readonly SnapshotGame[] = ["coinflip", "jackpot", "roulette", "slot
 
 /** Cached public activity for one game. Never throws; null means render the guide without it. */
 export const getGameSnapshot = createServerFn({ method: "GET" })
-  .inputValidator((game: unknown): SnapshotGame => {
+  .validator((game: unknown): SnapshotGame => {
     if (typeof game !== "string" || !GAMES.includes(game as SnapshotGame))
       throw new Error("UNKNOWN_GAME");
     return game as SnapshotGame;

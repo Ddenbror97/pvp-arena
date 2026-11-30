@@ -17,7 +17,7 @@ function cookieOptions() {
 
 /** Validate a partner acquisition code and remember it. The code is public; the partner id is not. */
 export const openPartnerLink = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => z.object({ code: z.string().max(32) }).parse(d))
+  .validator((d: unknown) => z.object({ code: z.string().max(32) }).parse(d))
   .handler(async ({ data }) => {
     const code = data.code.toUpperCase();
     if (!CODE.test(code)) return { ok: false as const };

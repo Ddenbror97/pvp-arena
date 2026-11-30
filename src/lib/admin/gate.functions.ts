@@ -29,7 +29,7 @@ export const adminGateStatusFn = createServerFn({ method: "GET" })
 
 export const createAdminPinFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((data) => z.object({ pin: pinSchema }).parse(data))
+  .validator((data) => z.object({ pin: pinSchema }).parse(data))
   .handler(async ({ data, context }) => {
     try {
       const { createAdminPin } = await import("./gate.server");
@@ -41,7 +41,7 @@ export const createAdminPinFn = createServerFn({ method: "POST" })
 
 export const verifyAdminPinFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((data) => z.object({ pin: pinSchema }).parse(data))
+  .validator((data) => z.object({ pin: pinSchema }).parse(data))
   .handler(async ({ data, context }) => {
     try {
       const { verifyAdminPinAndMaybeOtp } = await import("./gate.server");
@@ -64,7 +64,7 @@ export const sendAdminDeviceCodeFn = createServerFn({ method: "POST" })
 
 export const verifyAdminDeviceCodeFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .inputValidator((data) =>
+  .validator((data) =>
     z.object({ challengeId: z.string().uuid(), code: z.string().regex(/^\d{6}$/) }).parse(data),
   )
   .handler(async ({ data, context }) => {

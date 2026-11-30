@@ -5,5 +5,5 @@ import { sendChatSchema } from "./schema";
 
 export const sendChatMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => sendChatSchema.parse(d))
+  .validator((d) => sendChatSchema.parse(d))
   .handler(async ({ data, context }) => sendMessage(context.userId, data.game_type, data.message));
