@@ -14,6 +14,8 @@ import {
   tunnelLine,
 } from "@/lib/fps/br/mine-layout";
 import type { CollisionData, StaticWorld } from "@/lib/fps/br/static-world";
+import { C_SHAFT, MAIN_HALL_GALLERY, mineLadders } from "@/lib/fps/br/mine-structures";
+import { ladders } from "@/lib/fps/br/ladders";
 import { PLAYER_RADIUS } from "@/lib/fps/map";
 import { TICK_MS } from "@/lib/fps/simulation";
 
@@ -50,7 +52,9 @@ describe("Iron Peak Mines: the layout", () => {
             sz = z + s * w * 0.9;
           const ground = Math.min(hf.heightAt(x, z), hf.heightAt(sx, z), hf.heightAt(x, sz));
           if (ground - (y + h) < COVER)
-            thin.push(`${t.id} (${x.toFixed(0)}, ${z.toFixed(0)}) ${(ground - y - h).toFixed(1)} m`);
+            thin.push(
+              `${t.id} (${x.toFixed(0)}, ${z.toFixed(0)}) ${(ground - y - h).toFixed(1)} m`,
+            );
         }
     }
     expect(thin).toEqual([]);
@@ -115,7 +119,12 @@ const stand = (x: number, z: number, y: number): BrBody => ({
  * Walk (sprinting) through the waypoints in order: a waypoint is reached within 1.2 m on the
  * map. Fails when the body makes no progress for 4 s. Returns the body and the seconds taken.
  */
-function walk(b: BrBody, route: Array<[number, number]>, opts: { crouch?: boolean } = {}) {
+function walk(
+  b: BrBody,
+  route: Array<[number, number]>,
+  opts: { crouch?: boolean; reach?: number } = {},
+) {
+  const reach = opts.reach ?? 1.2;
   let i = 0,
     ticks = 0,
     best = Infinity,
@@ -124,7 +133,7 @@ function walk(b: BrBody, route: Array<[number, number]>, opts: { crouch?: boolea
   while (i < route.length) {
     const [tx, tz] = route[i]!;
     const d = Math.hypot(tx - b.x, tz - b.z);
-    if (d < 1.2) {
+    if (d < reach) {
       i++;
       best = Infinity;
       stall = 0;
@@ -147,6 +156,8 @@ function walk(b: BrBody, route: Array<[number, number]>, opts: { crouch?: boolea
     lowest.y = Math.min(lowest.y, b.y);
     ticks++;
   }
+  // Come to rest (a waypoint is reached on the move: a step down may still be under way).
+  for (let k = 0; k < 30; k++) stepBody(world, b, { forward: 0, strafe: 0, yaw: 0 }, TICK_MS);
   return { body: b, seconds: (ticks * TICK_MS) / 1000 };
 }
 
@@ -162,7 +173,9 @@ describe("Iron Peak Mines: walking", () => {
     const b = stand(2636, -3525, 95);
     expect(b.y).toBeGreaterThan(85);
     const { body, seconds } = walk(b, [
-      ...along("t1-q"),
+      [2614, -3525],
+      [2606, -3525],
+      ...along("t1-q").slice(3),
       ...along("t1-east"),
       ...along("t1-mid"),
       ...along("t1-valley"),
@@ -250,5 +263,95 @@ describe("Iron Peak Mines: rock", () => {
     // A hull in the tunnel is free; pushed into its wall it is blocked.
     expect(world.blocked(x, y + 1e-4, z, 1.8, PLAYER_RADIUS)).toBe(false);
     expect(world.blocked(x + 6, y + 1e-4, z + 6, 1.8, PLAYER_RADIUS)).toBe(true);
+  });
+});
+
+describe("Iron Peak Mines: built parts", () => {
+  /** Up the main hall's switchback stair from the floor to the gallery. */
+  const hallStair: Array<[number, number]> = [
+    [315, -3800.6],
+    [317.6, -3800.6],
+    [328.2, -3800.6],
+    [329.7, -3800.6],
+    [329.7, -3803.4],
+    [328.3, -3803.4],
+    [318.2, -3803.4],
+    [317, -3803.4],
+    [317, -3800],
+    [306, -3800],
+  ];
+
+  it("climbs the main hall's stair to the gallery and leaves by T10, T11 and exit C", () => {
+    const b = stand(330, -3812, 101);
+    const flights: Array<[number, number]> = [];
+    // The service shaft: flights along x, south lane first, landings at the ends, an odd count.
+    const { x, z, floor } = C_SHAFT;
+    const top = hf.heightAt(x, z + 2.6);
+    const total = Math.ceil((top - floor) / 0.2 - 1e-6);
+    const n = [12, 11, 13, 10, 14].find((k) => Math.ceil(total / k) % 2 === 1)!;
+    let y = floor;
+    for (let k = 0; y + 1e-6 < top; k++) {
+      const east = k % 2 === 0;
+      const lane = east ? z + 0.55 : z - 0.55;
+      const run = (n * 0.3) / 2;
+      const steps = Math.min(n, Math.ceil((top - y) / 0.2 - 1e-6));
+      const from = east ? x + run - 0.05 : x - run + 0.05;
+      const to = from + (east ? -1 : 1) * (steps * 0.3 - 0.1);
+      flights.push([from, lane], [to, lane]);
+      y += steps * 0.2;
+      if (y + 1e-6 < top) {
+        const land = east ? x - run - 0.45 : x + run + 0.45;
+        flights.push([land, lane], [land, east ? z - 0.55 : z + 0.55]);
+      }
+    }
+    walk(b, hallStair, { reach: 0.35 });
+    expect(b.y).toBeCloseTo(MAIN_HALL_GALLERY, 1);
+    walk(b, [[298, -3808], ...along("t10"), [-57, -3719], ...along("t11")]);
+    expect(b.y).toBeCloseTo(143, 0);
+    walk(b, [[x + 2.25, z + 0.55], ...flights], { reach: 0.35 });
+    walk(b, [
+      [x, z + 2.4],
+      [x, z + 6],
+    ]);
+    // Out on the mountainside by the headhouse.
+    expect(b.y).toBeCloseTo(hf.heightAt(b.x, b.z), 1);
+    expect(b.y).toBeGreaterThan(155);
+  });
+
+  it("comes down from the upper mine by T8 to the gallery and the stair to the floor", () => {
+    const b = stand(560, -3640, 131);
+    walk(b, [...along("t8", true), [340, -3797], [318, -3797]]);
+    expect(b.y).toBeCloseTo(MAIN_HALL_GALLERY, 1);
+    walk(b, [...hallStair].reverse(), { reach: 0.35 });
+    walk(b, [[330, -3812]]);
+    expect(b.y).toBeCloseTo(100, 1);
+  });
+
+  it("has the old shaft's ladder from the flooded cave's floor to the upper mine's", () => {
+    const l = ladders(hf).at(-1)!;
+    expect(mineLadders()).toHaveLength(1);
+    expect(l.bottom).toBe(92);
+    expect(world.supportAt(l.x, l.z + 0.27, 0.2, l.bottom + 0.35)).toBeCloseTo(l.bottom, 0);
+    expect(world.supportAt(l.exit.x, l.exit.z, PLAYER_RADIUS, l.top + 0.35)).toBeCloseTo(l.top, 3);
+    // The hole is railed round (a body cannot walk into it but at the ladder).
+    expect(world.blocked(607, 130 + 1e-4, -3623 + 2.3, 1.8, PLAYER_RADIUS)).toBe(true);
+  });
+
+  it("lets a body between the portals' bollards and no vehicle", () => {
+    for (const p of MINE_PORTALS.filter((q) => q.id !== "C")) {
+      const [dx, dz] = p.dir;
+      const cx = p.x + dx * 4,
+        cz = p.z + dz * 4;
+      let free = 0;
+      for (let s = -p.width / 2 + 0.7; s <= p.width / 2 - 0.7; s += 0.05) {
+        const x = cx - dz * s,
+          z = cz + dx * s;
+        const y = world.supportAt(x, z, 0.3, p.floor + 0.5);
+        // A bike's hull (half width 0.7) never fits; a body's fits in each gap.
+        expect(world.blocked(x, y + 0.35, z, 1, 0.7)).toBe(true);
+        if (!world.blocked(x, y + 1e-4, z, 1.8, PLAYER_RADIUS)) free++;
+      }
+      expect(free).toBeGreaterThan(3);
+    }
   });
 });

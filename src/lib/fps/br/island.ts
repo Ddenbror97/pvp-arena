@@ -3,6 +3,7 @@ import { furnish } from "./furnish";
 import { clearLotDoorways } from "./lot-clear";
 import { zipClearings, zipStationBoxes } from "./zipline";
 import { islandMine } from "./mine-layout";
+import { mineBoxes } from "./mine-structures";
 import { bridgeBoxes, bridgeDecks } from "./bridges";
 import { islandDoors, modelDoors, primeModelDoors, type DoorSet, type ModelDoor } from "./doors";
 import type { Heightfield } from "./heightfield";
@@ -136,6 +137,8 @@ export function* buildIslandSteps(
           ...bridgeBoxes(meta, hf),
           ...wallBoxes(islandWalls(meta)),
           ...zipStationBoxes((x, z) => hf.heightAt(x, z)),
+          // Iron Peak Mines' stairs, galleries, railings and portal bollards.
+          ...mineBoxes((x, z) => hf.heightAt(x, z)),
         ],
         fill!.shot,
         fill!.body,

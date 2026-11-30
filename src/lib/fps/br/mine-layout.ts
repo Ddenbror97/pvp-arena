@@ -392,7 +392,8 @@ export const MINE_TUNNELS: MineTunnel[] = [
     kind: "drift",
     sector: "t8",
     pts: [
-      p(362, -3797, 114, DRIFT),
+      p(346, -3797, 114, DRIFT),
+      p(372, -3791, 114.4, DRIFT),
       p(410, -3784, 115.5, DRIFT),
       p(460, -3755, 118, DRIFT),
       p(500, -3712, 122, DRIFT),
@@ -559,7 +560,9 @@ export const MINE_PORTALS: MinePortal[] = [
 function catmull(a: number, b: number, c: number, d: number, u: number) {
   const u2 = u * u,
     u3 = u2 * u;
-  return 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+  return (
+    0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3)
+  );
 }
 
 /**

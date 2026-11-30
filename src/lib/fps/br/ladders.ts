@@ -1,6 +1,7 @@
 import { ROPE, ROPE_STEP, ropeAt, ropePaths, ropeS, type RopePath } from "./rope";
 import type { StaticWorld } from "./static-world";
 import { ZIPLINE } from "./zipline";
+import { mineLadders } from "./mine-structures";
 
 /**
  * Ladders (owner, 2026-11-11: "add climbing ladder animation" and "check so the tower at the top
@@ -227,9 +228,13 @@ const cache = new WeakMap<Ground, Ladder[]>();
 export function ladders(ground: Ground): Ladder[] {
   let list = cache.get(ground);
   if (!list) {
-    list = [ironPeaks(ground), ...ironRopes(ground), ...(placedLadders.get(ground) ?? [])].map(
-      (l, id) => ({ ...l, id }),
-    );
+    list = [
+      ironPeaks(ground),
+      ...ironRopes(ground),
+      ...(placedLadders.get(ground) ?? []),
+      // Iron Peak Mines' old shaft (last: the ladders before keep their ids).
+      ...mineLadders().map((l) => ({ ...l, id: 0 })),
+    ].map((l, id) => ({ ...l, id }));
     cache.set(ground, list);
   }
   return list;

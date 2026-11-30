@@ -452,7 +452,12 @@ export function mineRay(
  * The surface normal of the rock at (x, y, z) facing into the mine (bullet marks): the floor's
  * up, or the wall's or arch's facing for the nearest void.
  */
-export function rockNormal(m: MineVoids, x: number, y: number, z: number): [number, number, number] {
+export function rockNormal(
+  m: MineVoids,
+  x: number,
+  y: number,
+  z: number,
+): [number, number, number] {
   const k = cellOf(m, x, z);
   if (k < 0) return [0, 1, 0];
   const segs = m.segs;

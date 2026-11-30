@@ -779,9 +779,21 @@ export class StaticWorld {
         Math.min(oy, ey) <= m.y1 &&
         (ground || mineNear(m, ox, oz, 0, oy - 1, oy + 1))
       ) {
-        const t = mineRay(m, this.hf, ox, oy, oz, dx, dy, dz, maxDistance, ground ? ground.distance : null);
+        const t = mineRay(
+          m,
+          this.hf,
+          ox,
+          oy,
+          oz,
+          dx,
+          dy,
+          dz,
+          maxDistance,
+          ground ? ground.distance : null,
+        );
         if (t === null) best = null;
-        else if (!ground || t !== ground.distance) best = { distance: t, kind: "ground", rock: true };
+        else if (!ground || t !== ground.distance)
+          best = { distance: t, kind: "ground", rock: true };
         else if (oy + dy * t < this.hf.heightAt(ox + dx * t, oz + dz * t) - 0.05)
           best = { distance: t, kind: "ground", rock: true };
       }
