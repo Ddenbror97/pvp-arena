@@ -567,6 +567,11 @@ export function makeSprites(capacity: number, material: THREE.ShaderMaterial) {
   mesh.frustumCulled = false;
   mesh.castShadow = false;
   mesh.receiveShadow = false;
+  // After the other see-through things, which draw in their own order and not by distance:
+  // the battle royale's window glass (pane-renderer.ts, order 1) drew after the cloud and
+  // showed through it, every window of a building behind the smoke (owner, 2026-11-30: "i see
+  // windows thro the smoke"); so would a laser beam (order 3).
+  mesh.renderOrder = 4;
   let n = 0;
   return {
     mesh,

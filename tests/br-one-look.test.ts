@@ -164,7 +164,8 @@ describe("the glass in a building's pictures", () => {
       if (!BUILDINGS.includes(m.ring ?? m.class) || m.lods.length < 3) continue;
       const mid = m.lods[1]!;
       if (mid.facade) atlas++;
-      else if (/\.looks-v1\.lod1\.glb$/.test(mid.file)) matched++;
+      // (Or, rooms-v1, 2026-11-30, one of those with a base course opened round its windows.)
+      else if (/\.(looks-v1|rooms-v1)\.lod1\.glb$/.test(mid.file)) matched++;
       // (The rest: textured as the near LOD is, or the near LOD itself.)
       else expect(mid.textureMB > 0 || mid.file === m.lods[0]!.file, id).toBe(true);
     }

@@ -708,9 +708,9 @@ function hint(h: BrHud, b: BrBinds) {
     case "ground":
       if (h.nade)
         return `Left mouse: throw · right mouse: underhand · ${k("grenade")}: next grenade · ${k("primary")}/${k("secondary")}: guns`;
-      return !h.flight && h.kit && h.kit.active < 0 && !h.prompt
-        ? `Find a weapon · ${k("interact")}: pick up · ${k("inventory")}: inventory`
-        : "";
+      // (No "Find a weapon · E: pick up · B: inventory" line on foot: owner, 2026-11-30, it lay
+      // over the bottom HUD, "remove the text".)
+      return "";
     case "swim":
       return `${k("forward")}${k("left")}${k("back")}${k("right")}: swim to shore`;
     case "ladder":

@@ -47,7 +47,12 @@ function subtract(poly, box) {
   return result;
 }
 
-export function cutPrimitive(doc, p, boxes, removeGround) {
+/**
+ * `only` (optional): which triangles the boxes cut (its corners' positions); the rest are kept
+ * whole (cut_chimneys.mjs and open_wainscots.mjs: a stack's or a base course's own faces, not a
+ * wall of the same finish behind them).
+ */
+export function cutPrimitive(doc, p, boxes, removeGround, only) {
   const attrs = Object.fromEntries(p.listSemantics().map((s) => [s, p.getAttribute(s)]));
   const arrays = Object.fromEntries(Object.keys(attrs).map((s) => [s, []]));
   const index = p.getIndices(),
@@ -89,7 +94,8 @@ export function cutPrimitive(doc, p, boxes, removeGround) {
     // with terrain at every camera angle. Keep raised decks and all building surfaces.
     if (removeGround && tri.every((v) => Math.abs(v.POSITION[1]) < 0.035)) continue;
     let pieces = [tri];
-    for (const box of boxes) pieces = pieces.flatMap((poly) => subtract(poly, box));
+    if (!only || only(tri.map((v) => v.POSITION)))
+      for (const box of boxes) pieces = pieces.flatMap((poly) => subtract(poly, box));
     pieces.forEach(emit);
   }
   p.setIndices(null);

@@ -64,6 +64,9 @@
  * fireBlocked, which an older client's shot prediction does not know); an HE bursts just after
  * it lands (grenades.ts brHeDue); and the vehicles' step (vehicles.ts: a turn in place only
  * where the turned body is clear, a body already inside something moved out, a rise a step
- * only against the ground the corner stood over), which the driver's prediction runs too.
+ * only against the ground the corner stood over), which the driver's prediction runs too;
+ * 38 (2026-11-30): world rooms-v1, 35 chimney stacks in 30 town houses no longer standing in
+ * the upper rooms (their collision begins in the top slab), which the client's movement and
+ * shot prediction collide with.
  */
-export const BR_RULESET_VERSION = 37;
+export const BR_RULESET_VERSION = 38;

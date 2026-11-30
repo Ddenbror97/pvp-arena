@@ -2269,18 +2269,25 @@
 }
 /* Bottom centre, after the owner's mockup (2026-11-30: "upgrade the design to exactly like
    this … more details"; "use our weapon and icons to match our game"): a row of gear tiles and
-   the ammunition on a faint band, and under it the hotbar, one tile a key, the drawn one lit
-   in yellow. No backdrop filters (a full-screen pass every frame). */
+   the ammunition, and under it the hotbar, one tile a key, the drawn one lit in yellow. No band
+   behind the gear (owner: a "double dark overlay"), no backdrop filters (a full-screen pass
+   every frame). */
 .br-loadout {
-  /* (Lighter than the first cut: owner, 2026-11-30, "slightly lighter dark background so the
-     weapons is displayed better".) */
-  --tile: linear-gradient(rgba(72, 74, 80, 0.86), rgba(44, 46, 51, 0.9));
-  --tile-edge: rgba(255, 255, 255, 0.18);
+  /* No dark windows: each tile a faint light glass with a hairline edge, the icons and
+     figures carried by their own shadows (owner, 2026-11-30: "the dark windows makes it looks
+     abit old"; before that a lighter slate, "make it less dark to look more modern"). */
+  --tile: rgba(255, 255, 255, 0.07);
+  --tile-edge: rgba(255, 255, 255, 0.2);
+  /* What keeps a white figure or icon readable over snow and sky with no tile behind it. */
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.55);
   --lit: #f3c41b;
   position: absolute;
   left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
+  bottom: 14px;
+  /* A fifth smaller than drawn (owner, 2026-11-30: "to large takes up to much space on the
+     screen, reduce it with like 20%"), from its foot. */
+  transform: translateX(-50%) scale(0.8);
+  transform-origin: 50% 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2292,16 +2299,6 @@
   display: flex;
   align-items: stretch;
   gap: 6px;
-  padding: 0 22px 6px;
-}
-/* The band the gear sits on: wider at its foot, its ends slanted. */
-.br-gearbar::before {
-  content: "";
-  position: absolute;
-  inset: 12px 0 0;
-  z-index: -1;
-  background: linear-gradient(rgba(10, 10, 12, 0.15), rgba(10, 10, 12, 0.6));
-  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 100%, 0 100%);
 }
 .br-gtile {
   position: relative;
@@ -2312,11 +2309,8 @@
   height: 46px;
   padding: 0 10px 7px;
   border: 1px solid var(--tile-edge);
-  border-radius: 5px;
+  border-radius: 9px;
   background: var(--tile);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 2px 6px rgba(0, 0, 0, 0.35);
   color: #fff;
 }
 .br-gear-glyph {
@@ -2325,7 +2319,7 @@
   width: 30px;
   height: 30px;
   fill: url(#br-gear-shade);
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 5px rgba(0, 0, 0, 0.45));
 }
 .br-gear-glyph.is-dim {
   fill: #fff;
@@ -2338,11 +2332,12 @@
   right: 5px;
   color: rgba(255, 255, 255, 0.55);
   font: 700 9px/1 var(--hud-font);
+  text-shadow: var(--lift);
 }
 .br-gtile.is-bag b {
   font: 800 20px/1 var(--hud-font);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  text-shadow: var(--lift);
 }
 .br-gtile.is-bag b span {
   margin-left: 2px;
@@ -2359,7 +2354,8 @@
   height: 4px;
   overflow: hidden;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 .br-meter i {
   display: block;
@@ -2415,14 +2411,14 @@
   width: 28px;
   height: 28px;
   fill: url(#br-gear-shade);
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 5px rgba(0, 0, 0, 0.45));
 }
 .br-gtile.is-ammo strong {
   min-width: 2ch;
   font: 900 34px/1 var(--hud-font);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  text-shadow: var(--lift);
 }
 .br-gtile.is-ammo strong.is-none {
   color: rgba(255, 255, 255, 0.4);
@@ -2433,6 +2429,7 @@
   color: rgba(255, 255, 255, 0.72);
   font: 700 22px/1 var(--hud-font);
   font-variant-numeric: tabular-nums;
+  text-shadow: var(--lift);
 }
 .br-gtile.is-ammo.br-low strong {
   color: #ff5a4e;
@@ -2462,11 +2459,8 @@
   width: 58px;
   height: 58px;
   border: 1px solid var(--tile-edge);
-  border-radius: 5px;
+  border-radius: 9px;
   background: var(--tile);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 2px 6px rgba(0, 0, 0, 0.35);
   color: #fff;
   transition:
     border-color 0.15s,
@@ -2482,7 +2476,7 @@
   max-width: 70%;
   max-height: 62%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 5px rgba(0, 0, 0, 0.45));
   pointer-events: none;
 }
 /* Our gun pictures in white with their detail (the mockup's look): the M4 and the AK are
@@ -2491,13 +2485,14 @@
   max-width: 86%;
   max-height: 60%;
   transform: translateY(-5px);
-  filter: grayscale(1) contrast(0.6) brightness(2.6) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7));
+  filter: grayscale(1) contrast(0.6) brightness(2.6) drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.95))
+    drop-shadow(0 0 5px rgba(0, 0, 0, 0.45));
 }
 .br-slot-hud svg {
   width: 28px;
   height: 26px;
   fill: url(#br-gear-shade);
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 5px rgba(0, 0, 0, 0.45));
 }
 .br-slot-hud .br-karambit {
   width: 36px;
@@ -2513,7 +2508,7 @@
   background: none;
   color: #fff;
   font: 800 11px/1 var(--hud-font);
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--lift);
 }
 .br-slot-hud b {
   position: absolute;
@@ -2522,7 +2517,7 @@
   color: #fff;
   font: 800 15px/1 var(--hud-font);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: var(--lift);
 }
 .br-slot-hud.is-gun b span {
   margin-left: 1px;
@@ -2530,19 +2525,24 @@
   font-size: 11px;
   font-weight: 700;
 }
-/* The drawn one: a yellow edge and glow. */
+/* The drawn one: a yellow edge, a yellow glass rising from a bar at its foot, its key yellow. */
 .br-slot-hud.is-drawn {
-  border: 2px solid var(--lit);
+  border-color: rgba(243, 196, 27, 0.9);
+  background: linear-gradient(to top, rgba(243, 196, 27, 0.26), rgba(243, 196, 27, 0.04));
   box-shadow:
-    0 0 10px rgba(243, 196, 27, 0.5),
-    inset 0 0 12px rgba(243, 196, 27, 0.16);
+    inset 0 -3px 0 var(--lit),
+    0 0 10px rgba(243, 196, 27, 0.3);
+}
+.br-slot-hud.is-drawn kbd {
+  color: var(--lit);
 }
 .br-slot-hud.is-empty > :not(kbd) {
   opacity: 0.3;
 }
 /* Cards that sat at the old hotbar's height move above the bottom HUD. */
+/* (Clear of the bottom centre's tiles: 0.8 × 136 px and their 14 px.) */
 .br-game .br-hint {
-  bottom: 126px;
+  bottom: 132px;
 }
 /* The E prompt (owner, 2026-11-17: "less dark window, cleaner/leaner ux. its to big"): one slim
    line, a small key cap, the name, then what E does, dimmer (no detail). A faint glass pill

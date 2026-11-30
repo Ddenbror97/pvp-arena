@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "rails-v1",
+  revision: "rooms-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -377,8 +377,17 @@ export const WORLD_ASSETS = {
   // closed where an outside finish stops a few centimetres short of the face it meets
   // (close_corners.mjs: 8,196 seams, 0.4–4 cm, a strip each in that finish, joined into its
   // part: no draw call added, LOD0 triangles +3.1 %). Collision unchanged.
-  models: "/fps/br/models/models.corners-v1.json",
-  collision: "/fps/br/models/collision.rails-v1.json",
+  // rooms-v1 (2026-11-30, owner: "random block is blocking the stair", a cabin duplex's chimney
+  // stack standing in its upper room at the head of the stair; "new building issue door and
+  // windows", a chalet's stone base course over its ground floor's windows and door):
+  // corners-v1 with 35 stacks inside 30 houses cut away below their top slab (they stood up
+  // through every upper room from the first floor, in the outside finish) and 48 base courses
+  // in 19 designs cut open round the doors and windows they covered, with their reveals
+  // (room_fixes.mjs, from the designs: towns/room_fixes.py; the designs fixed at the source).
+  // The stacks' collision boxes cut alike (40 cut, 16 dropped: the window clearance had cut
+  // some stacks into pieces).
+  models: "/fps/br/models/models.rooms-v1.json",
+  collision: "/fps/br/models/collision.rooms-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
