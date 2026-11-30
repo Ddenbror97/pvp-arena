@@ -93,6 +93,7 @@ import {
 import { AwpScope } from "./awp-scope";
 import { createGrenadeClient } from "./grenades/grenade-client";
 import type { GrenadeCue } from "./audio";
+import type { GrenadeSoundOptions } from "./grenades/grenade-audio";
 import { throwKindOf, type GrenadeType, type ThrowKind } from "./grenades/rules";
 import { releaseSharedRifleTextures } from "./rifle-materials";
 import { litLookup } from "./shared-release";
@@ -187,7 +188,7 @@ export function mountArena(
     /** AWP zoom edges (true: zooming in), for the scope sounds. */
     onScope?: (entering: boolean) => void;
     /** Grenade sounds (own handling centred; world sounds with a bearing and a gain). */
-    onGrenadeSound?: (cue: GrenadeCue, options: { gain?: number; bearing?: number }) => void;
+    onGrenadeSound?: (cue: GrenadeCue, options: GrenadeSoundOptions) => void;
   } = {},
 ): ArenaControls {
   const map = getMap(options.mapId);

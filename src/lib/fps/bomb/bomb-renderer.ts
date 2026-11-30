@@ -100,6 +100,7 @@ type SoundGun = "mp5" | "deagle" | "hunting" | "spas12";
 import { AwpScope } from "../awp-scope";
 import { createGrenadeClient } from "../grenades/grenade-client";
 import type { GrenadeCue } from "../audio";
+import type { GrenadeSoundOptions } from "../grenades/grenade-audio";
 import type { GrenadeType, ThrowKind } from "../grenades/rules";
 import { releaseSharedRifleTextures } from "../rifle-materials";
 import { litLookup } from "../shared-release";
@@ -199,7 +200,7 @@ export function mountBombArena(
     /** First-person C4 plant cues ("press:7", "armed", "grab", "place", "release", "cancel"). */
     onC4Cue?: (name: string) => void;
     /** Grenade sounds (own handling centred; world sounds with a bearing and a gain). */
-    onGrenadeSound?: (cue: GrenadeCue, options: { gain?: number; bearing?: number }) => void;
+    onGrenadeSound?: (cue: GrenadeCue, options: GrenadeSoundOptions) => void;
   } = {},
   /** The match's map (welcome / snapshot `mapId`); the page remounts when a new match draws another. */
   mapId: BombMapId = "sandgate",
