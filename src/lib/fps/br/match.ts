@@ -1229,7 +1229,11 @@ export function brResult(state: BrMatchState) {
       place: s.place ?? 1,
       kills: s.kills,
       damage: Math.round(s.damage),
-      survivedMs: Math.max(0, (s.diedAt ?? state.phaseAt) - state.planeAt),
+      // Whole milliseconds: the room's clock steps by TICK_MS (33.333…), and the database's
+      // br_record_result reads survived_ms as a bigint, so every match's result was refused
+      // (HTTP 400, "invalid input syntax for type bigint") and none was ever stored (production
+      // logs, 2026-11-30: br_result_not_recorded).
+      survivedMs: Math.max(0, Math.round((s.diedAt ?? state.phaseAt) - state.planeAt)),
     })),
   };
 }

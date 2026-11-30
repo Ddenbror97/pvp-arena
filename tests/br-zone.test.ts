@@ -271,6 +271,11 @@ describe("a full match", () => {
     expect(r.players[state.winner]!.place).toBe(1);
     expect(new Set(places).size).toBe(places.length);
     expect(r.players.reduce((n, p) => n + p.kills, 0)).toBe(kills);
+    // The database reads these as integers (br_record_result): a fraction refuses the whole
+    // result (production, 2026-11-30: every match's result was refused).
+    for (const p of r.players)
+      for (const v of [p.seat, p.place, p.kills, p.damage, p.survivedMs])
+        expect(Number.isInteger(v), `${p.name} ${v}`).toBe(true);
   }, 300_000);
 });
 
