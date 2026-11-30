@@ -23,7 +23,7 @@ export const guide: Guide = {
     "The result is derived from the seed with a deterministic formula such as HMAC-SHA256.",
     "After the game the seed is revealed so anyone can recompute the hash and the result.",
     "Provably fair proves the draw was not altered. It does not remove the house edge or fee.",
-    "On PVPspinArena you can check Six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott results on the Fairness page.",
+    "On PVPspinArena the Fairness page checks Jackpot, Coinflip, Roulette and P2P Slott draws and replays 8-ball shots; poker hands are checked from the table's Hands tab.",
   ],
   sections: [
     {
