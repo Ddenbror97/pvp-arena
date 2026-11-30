@@ -3,11 +3,12 @@ import { cloneAuthoredModel, retainAuthoredAsset } from "../authored-assets";
 import type { Vector } from "../collision";
 import type { GameMap } from "../maps/types";
 import { ARENA_MODELS } from "../model-assets";
-import { cellBurning, puffRadius, smokePhase } from "./effects";
+import { cellBurning } from "./effects";
 import { simStart, simTo, type Impact, type NadeSim } from "./physics";
 import { GRENADES, GRENADE_TYPES, type GrenadeType } from "./rules";
 import type { Detonation, Projectile, PublicGrenadeWorld } from "./world";
 import { flightCorrectionDecay } from "./flight-presentation";
+import { drawBlast, drawFire, drawSmoke, FIRE_SCORCH_MS, SCORCH_S } from "./grenade-fx";
 
 /**
  * Grenades in the world, for every client: flights (replayed with the server's own deterministic
@@ -20,8 +21,8 @@ import { flightCorrectionDecay } from "./flight-presentation";
  * server blocks look opaque here too; there is no quality setting that thins them.
  * Everything is created (and so compiled) up front; nothing new is compiled mid-round.
  */
-const MAX_SOFT = 7000;
-const MAX_GLOW = 2600;
+const MAX_SOFT = 9000;
+const MAX_GLOW = 6600;
 const POOL = 4;
 
 export type WorldGrenadeSound = {
@@ -140,6 +141,8 @@ export function createGrenadeWorldView(scene: THREE.Scene, map: GameMap) {
   const flyingSpoons: Spoon[] = [];
   type Blast = { at: number; x: number; y: number; z: number; seed: number };
   const blasts: Blast[] = [];
+  /** Fires seen, kept after the world drops them while their scorch fades (grenade-fx.ts). */
+  const burnt = new Map<number, { at: number; cells: number[] }>();
   const spent = new Map<number, Pooled>(); // smoke cans lying where they popped
   const sounds: WorldGrenadeSound[] = [];
   let shake = 0;
@@ -385,170 +388,54 @@ export function createGrenadeWorldView(scene: THREE.Scene, map: GameMap) {
       glow.begin();
       const eye = uniforms.uCamera.value;
       let veilAlpha = 0;
-      for (const smoke of world?.smokes ?? []) {
-        const phase = smokePhase(smoke, serverNow);
-        if (phase.age < 0 || phase.over) continue;
-        const puffs = smoke.puffs;
-        const ground = puffs[1]! - GRENADES.smoke.spacing * 0.55;
-        for (let i = 0; i < phase.count; i++) {
-          const r = puffRadius(i, phase.total, phase.age, phase.fade);
-          if (r <= 0.02) continue;
-          const x = puffs[i * 3]!,
-            y = puffs[i * 3 + 1]!,
-            z = puffs[i * 3 + 2]!;
-          const edge = 1 - (i / phase.total) * 0.2;
-          const alpha = phase.density * edge;
-          const shade =
-            0.66 + 0.26 * Math.min(1, Math.max(0, (y - ground) / GRENADES.smoke.height));
-          const seed = (smoke.id * 31 + i * 7.13) % 97;
-          // Two sprites per puff, jittered, slightly larger than the puff (soft edges).
-          for (let k = 0; k < 2; k++) {
-            const jx = (hash(seed + k * 3.1) - 0.5) * 0.35,
-              jy = (hash(seed + k * 5.7) - 0.5) * 0.25,
-              jz = (hash(seed + k * 9.3) - 0.5) * 0.35;
-            soft.push(
-              x + jx,
-              y + jy,
-              z + jz,
-              // A little larger than the puff: the cloud never looks smaller than what the
-              // server's sight test blocks.
-              r * 2.9,
-              alpha * 0.72,
-              seed + k,
-              0,
-              shade,
-              shade,
-              shade * 1.02,
-            );
-          }
-          const dx = eye.x - x,
-            dy = eye.y - y,
-            dz = eye.z - z;
-          if (dx * dx + dy * dy + dz * dz < r * r) veilAlpha += 0.5 * phase.density;
-        }
-        // The canister still pouring at the base.
-        if (phase.fade < 0.5)
-          soft.push(puffs[0]!, ground + 0.15, puffs[2]!, 0.6, 0.5, smoke.id, 0, 0.86, 0.86, 0.88);
-      }
+      // Smoke clouds (grenade-fx.ts, shared with the battle royale).
+      for (const smoke of world?.smokes ?? [])
+        veilAlpha += drawSmoke(soft, smoke, serverNow, uniforms.uTime.value, eye).veil;
+      // Fires and HE blasts (grenade-fx.ts, shared with the battle royale).
+      const t = uniforms.uTime.value;
+      const burning = new Set<number>();
       for (const fire of world?.fires ?? []) {
+        burning.add(fire.id);
+        if (!burnt.has(fire.id)) burnt.set(fire.id, { at: fire.at, cells: fire.cells });
+        drawFire(
+          soft,
+          glow,
+          {
+            id: fire.id,
+            cells: fire.cells,
+            age: serverNow - fire.at,
+            lit: (i) => cellBurning(fire, i, serverNow),
+            eye,
+          },
+          t,
+        );
+      }
+      for (const [id, fire] of burnt) {
+        if (burning.has(id)) continue;
         const age = serverNow - fire.at;
-        const n = fire.cells.length / 4;
-        const end = 1 - Math.max(0, Math.min(1, (age - (GRENADES.fire.durationMs - 900)) / 900));
-        for (let i = 0; i < n; i++) {
-          if (!cellBurning(fire, i, serverNow)) continue;
-          const x = fire.cells[i * 4]!,
-            y = fire.cells[i * 4 + 1]!,
-            z = fire.cells[i * 4 + 2]!;
-          const caught = Math.min(1, (age - fire.cells[i * 4 + 3]!) / 250);
-          const seed = (fire.id * 13 + i * 3.7) % 89;
-          const k = caught * end;
-          // Flames (upright, flickering), a ground glow, and thin dark smoke above.
-          glow.push(x, y, z, 0.75 * k, 0.9 * k, seed, 1, 1, 0.55, 0.18);
-          glow.push(
-            x + (hash(seed) - 0.5) * 0.3,
-            y,
-            z + (hash(seed + 1) - 0.5) * 0.3,
-            0.5 * k,
-            0.8 * k,
-            seed + 5,
-            1,
-            1,
-            0.7,
-            0.25,
+        // (Its scorch alone: a fire the world dropped has burnt out, or the round reset.)
+        if (age > GRENADES.fire.durationMs + FIRE_SCORCH_MS || age < 0) burnt.delete(id);
+        else
+          drawFire(
+            soft,
+            glow,
+            {
+              id,
+              cells: fire.cells,
+              age: Math.max(age, GRENADES.fire.durationMs),
+              lit: () => false,
+            },
+            t,
           );
-          glow.push(x, y + 0.02, z, 0.9 * k, 0.35 * k, seed, 2, 1, 0.45, 0.12);
-          if (i % 3 === 0)
-            soft.push(
-              x,
-              y + 1.0 + hash(seed + uniforms.uTime.value * 0.1) * 0.4,
-              z,
-              0.9,
-              0.12 * k,
-              seed,
-              0,
-              0.18,
-              0.17,
-              0.16,
-            );
-        }
       }
       for (let i = blasts.length - 1; i >= 0; i--) {
         const b = blasts[i]!;
         const age = (serverNow - b.at) / 1000;
-        if (age > 2.5) {
+        if (age > SCORCH_S) {
           blasts.splice(i, 1);
           continue;
         }
-        if (age < 0) continue;
-        // Flash (very short), fireball, sparks, then an expanding dust and smoke burst.
-        if (age < 0.14)
-          glow.push(
-            b.x,
-            b.y + 0.4,
-            b.z,
-            3.2 * (0.6 + age * 3),
-            1.4 * (1 - age / 0.14),
-            b.seed,
-            0,
-            1,
-            0.9,
-            0.7,
-          );
-        if (age < 0.45) {
-          const k = 1 - age / 0.45;
-          for (let j = 0; j < 6; j++) {
-            const a = j * 1.047 + b.seed;
-            glow.push(
-              b.x + Math.cos(a) * age * 2.2,
-              b.y + 0.3 + age * 1.6,
-              b.z + Math.sin(a) * age * 2.2,
-              1.4 + age * 3,
-              0.8 * k,
-              b.seed + j,
-              0,
-              1,
-              0.5,
-              0.15,
-            );
-          }
-        }
-        if (age < 0.7)
-          for (let j = 0; j < 22; j++) {
-            const a = hash(b.seed + j) * Math.PI * 2,
-              up = 2 + hash(b.seed + j * 2.3) * 7,
-              out = 3 + hash(b.seed + j * 4.1) * 8;
-            const y = b.y + 0.1 + up * age - 4.9 * age * age;
-            if (y < b.y - 0.05) continue;
-            glow.push(
-              b.x + Math.cos(a) * out * age,
-              y,
-              b.z + Math.sin(a) * out * age,
-              0.08,
-              1 - age / 0.7,
-              j,
-              0,
-              1,
-              0.75,
-              0.35,
-            );
-          }
-        const k = Math.max(0, 1 - age / 2.5);
-        for (let j = 0; j < 14; j++) {
-          const a = hash(b.seed * 3 + j) * Math.PI * 2,
-            reach = (1.2 + hash(b.seed + j * 1.3) * 1.8) * (1 - Math.exp(-age * 3));
-          soft.push(
-            b.x + Math.cos(a) * reach,
-            b.y + 0.4 + age * 0.5 + hash(b.seed + j) * 0.8,
-            b.z + Math.sin(a) * reach,
-            1.2 + age * 1.4,
-            0.55 * k * Math.min(1, age / 0.08),
-            b.seed + j,
-            0,
-            j % 3 === 0 ? 0.42 : 0.3,
-            j % 3 === 0 ? 0.38 : 0.28,
-            j % 3 === 0 ? 0.33 : 0.25,
-          );
-        }
+        drawBlast(soft, glow, b.x, b.y, b.z, b.seed, age);
       }
       // Dense smoke fully masks world particles. Avoid thousands of overlapping fragments
       // behind the opaque veil; all simulation/sound and outside-cloud rendering continue.
@@ -577,6 +464,7 @@ export function createGrenadeWorldView(scene: THREE.Scene, map: GameMap) {
       predictedFlights.length = 0;
       spent.clear();
       blasts.length = 0;
+      burnt.clear();
       for (const s of flyingSpoons) {
         s.slot.busy = false;
         s.slot.object.position.copy(PARK);
@@ -739,6 +627,7 @@ varying float vAlpha;
 varying vec3 vColor;
 varying float vSeed;
 varying float vMode;
+varying float vLit;
 #include <common>
 #include <fog_pars_vertex>
 #include <logdepthbuf_pars_vertex>
@@ -750,13 +639,21 @@ void main() {
   vColor = iColor;
   vSeed = iData.z;
   vMode = mode;
+  vLit = 0.0;
   vec3 world;
-  if (mode < 0.5) {
+  if (mode < 0.5 || mode > 2.5) {
     // Facing the camera, turned by the seed (and slowly with time) so repeats never align.
+    // (3: a billow, lit from above: vLit is how high up the sprite this corner is, on screen,
+    // whatever its turn.)
     vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
     vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
-    float a = iData.z * 2.4 + uTime * (0.05 + fract(iData.z * 0.37) * 0.08);
+    // (A billow or a smoke cloud's puff only leans a little: its texture's up stays the
+    // screen's, for the light.)
+    float a = mode > 2.5
+      ? (fract(iData.z * 0.37) - 0.5) * 0.5 + sin(uTime * 0.3 + iData.z) * 0.08
+      : iData.z * 2.4 + uTime * (0.05 + fract(iData.z * 0.37) * 0.08);
     vec2 p = vec2(cos(a) * position.x - sin(a) * position.y, sin(a) * position.x + cos(a) * position.y);
+    vLit = p.y;
     world = iPos + (right * p.x + up * p.y) * size;
     // A puff around the eye fades out before its quad sweeps through the near plane (the
     // in-smoke veil has taken over by then): no hard-edged sheet turning with the view.
@@ -765,7 +662,10 @@ void main() {
     // Upright flame: turns about the vertical toward the camera, base on the point.
     vec3 toCam = uCamera - iPos;
     vec3 right = normalize(vec3(toCam.z, 0.0, -toCam.x) + vec3(1e-4, 0.0, 0.0));
-    world = iPos + right * position.x * size * 0.7 + vec3(0.0, (position.y + 0.5) * size * 1.25, 0.0);
+    world = iPos + right * position.x * size * 1.1 + vec3(0.0, (position.y + 0.5) * size * 1.25, 0.0);
+    // Standing in the fire, the flames at the lens fade before they fill the screen (one
+    // tongue a metre off is a wall of orange): the ones round your feet stay.
+    vAlpha *= smoothstep(0.35, 1.05, distance(uCamera, iPos + vec3(0.0, size * 0.6, 0.0)));
   } else {
     // Flat on the ground (a glow).
     world = iPos + vec3(position.x * size, 0.03, -position.y * size);
@@ -790,6 +690,8 @@ varying vec2 vUv;
 varying float vAlpha;
 varying vec3 vColor;
 varying float vSeed;
+varying float vMode;
+varying float vLit;
 #include <fog_pars_fragment>
 #include <logdepthbuf_pars_fragment>
 void main() {
@@ -798,9 +700,41 @@ void main() {
   vec2 drift = vec2(uTime * 0.03 + vSeed * 0.13, -uTime * 0.05 + vSeed * 0.29);
   vec4 shape = texture2D(uNoise, vUv);
   float churn = texture2D(uNoise, vUv * 0.7 + drift).r;
-  float a = shape.a * (0.7 + 0.6 * churn) * vAlpha;
-  if (a < 0.01) discard;
-  vec3 color = vColor * (0.88 + 0.2 * churn);
+  float a;
+  vec3 color;
+  if (vMode > 4.5) {
+    // A smoke grenade's cloud: as dense as ever (what blocks sight looks opaque), its lumps
+    // lit from above (lighter over their tops, darker beneath) instead of a flat grey.
+    vec2 q = vUv * 0.5 + vec2(vSeed * 0.37, vSeed * 0.11) + drift * 0.6;
+    float h = texture2D(uNoise, q).r;
+    float hUp = texture2D(uNoise, q + vec2(0.0, 0.07)).r;
+    float fine = texture2D(uNoise, q * 1.5 + vec2(0.0, -uTime * 0.03)).r;
+    a = shape.a * (0.74 + 0.5 * churn + 0.15 * (fine - 0.5)) * vAlpha;
+    if (a < 0.01) discard;
+    float light = 0.78 + vLit * 0.55 + (h - hUp) * 2.8 + (fine - 0.5) * 0.12;
+    color = vColor * clamp(light, 0.55, 1.25);
+  } else if (vMode > 2.5) {
+    // A billow (blast smoke, dust, a fire's smoke): lumps on lumps, each lit from above
+    // (lighter where the noise falls away upwards, darker beneath; the sprite's top lighter
+    // than its foot), as a real plume reads: not a soft grey disc.
+    vec2 q = vUv * 0.9 + vec2(vSeed * 0.37, vSeed * 0.11) + drift * 0.5;
+    float h = texture2D(uNoise, q).r;
+    float hUp = texture2D(uNoise, q + vec2(0.0, 0.06)).r;
+    float fine = texture2D(uNoise, q * 2.3 + vec2(0.0, -uTime * 0.04)).r;
+    // (4: a softer billow, dust and a fire's smoke: rounder edges, gentler light.)
+    float soft4 = step(3.5, vMode);
+    float body = shape.b * (0.35 + 0.85 * h + 0.3 * fine);
+    a = smoothstep(0.16 - 0.08 * soft4, 0.62 + 0.15 * soft4, body) * vAlpha;
+    // Thinner towards the foot: where a sprite meets the floor no hard line shows.
+    a *= 0.4 + 0.6 * smoothstep(-0.5, 0.05, vLit);
+    if (a < 0.01) discard;
+    float light = 0.7 + vLit * 0.5 + ((h - hUp) * 3.2 + (fine - 0.5) * 0.3) * (1.0 - 0.55 * soft4);
+    color = vColor * clamp(light, 0.38, 1.35);
+  } else {
+    a = shape.a * (0.7 + 0.6 * churn) * vAlpha;
+    if (a < 0.01) discard;
+    color = vColor * (0.88 + 0.2 * churn);
+  }
   gl_FragColor = vec4(color, min(1.0, a));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -838,22 +772,36 @@ void main() {
   float a;
   vec3 color = vColor;
   if (vMode > 0.5 && vMode < 1.5) {
-    // A flame: turbulent tongues rising through a tapering column, yellow at the base turning
-    // orange and red as they thin out. (smoothstep needs edge0 < edge1 everywhere: inverted.)
-    float n = texture2D(uNoise, vec2(vUv.x * 0.7 + vSeed * 0.31, vUv.y * 0.6 - uTime * 1.9)).r;
-    float m = texture2D(uNoise, vec2(vUv.x * 1.6 - vSeed * 0.17, vUv.y * 1.3 - uTime * 2.6)).g;
-    float sway = (n - 0.5) * 0.35 * vUv.y;
-    float width = 0.42 - 0.3 * vUv.y;
-    float column = 1.0 - smoothstep(width * 0.35, width, abs(vUv.x - 0.5 + sway));
-    float height = 1.0 - smoothstep(0.1, 0.9, vUv.y + (m - 0.5) * 0.55 + n * 0.25);
-    a = column * height * smoothstep(0.0, 0.08, vUv.y) * vAlpha * (0.65 + 0.5 * m);
-    color = mix(vec3(1.0, 0.62, 0.2), vColor, smoothstep(0.05, 0.75, vUv.y + n * 0.2)) * 0.62;
+    // A flame: a tongue with a rounded root, widest a quarter of the way up, wavering and
+    // breaking into licks towards its tip; white-yellow at the root, orange, then the tip
+    // colour (a deep red), dimmer as it thins. (smoothstep needs edge0 < edge1: inverted.)
+    float y = vUv.y;
+    float n = texture2D(uNoise, vec2(vUv.x * 0.8 + vSeed * 0.31, y * 0.6 - uTime * 1.6)).r;
+    float m = texture2D(uNoise, vec2(vUv.x * 1.7 - vSeed * 0.17, y * 1.25 - uTime * 2.5)).g;
+    float f = texture2D(uNoise, vec2(vUv.x * 2.6 + vSeed * 0.53, y * 2.0 - uTime * 3.6)).r;
+    float sway = ((n - 0.5) * 0.5 + (f - 0.5) * 0.18 + sin(uTime * 2.3 + vSeed) * 0.05) * y * 1.2;
+    float prof = 0.4 * sqrt(clamp(y * 4.0, 0.0, 1.0)) * (1.0 - 0.75 * smoothstep(0.15, 0.95, y));
+    float off = abs(vUv.x - 0.5 + sway);
+    float column = 1.0 - smoothstep(prof * 0.3, prof + 0.03, off);
+    // Several tips across a broad flame, each rising and falling on its own.
+    float tips = texture2D(uNoise, vec2(vUv.x * 1.9 + vSeed * 0.71, uTime * 0.9 + vSeed)).r;
+    float rise = y + (m - 0.5) * 0.45 + n * 0.2 + (tips - 0.5) * 0.55;
+    float height = 1.0 - smoothstep(0.3, 0.95, rise);
+    float licks = mix(1.0, smoothstep(0.32, 0.6, f + m * 0.35), smoothstep(0.35, 0.85, y));
+    a = column * height * licks * vAlpha * (0.6 + 0.4 * m);
+    float heat = clamp(1.0 - rise * 1.1 + column * 0.15, 0.0, 1.0) *
+      (1.0 - 0.3 * clamp(off / max(prof, 0.01), 0.0, 1.0));
+    vec3 flame = mix(vec3(1.0, 0.4, 0.07), vec3(1.0, 0.7, 0.3), smoothstep(0.6, 0.98, heat));
+    color = mix(vColor, flame, smoothstep(0.1, 0.55, heat)) * (0.5 + 0.42 * heat);
     if (a < 0.004) discard;
     gl_FragColor = vec4(color, a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     #include <fog_fragment>
+    // Half light, half cover: a flame glows over the floor (pure cover left it a dull, pale
+    // smear on sand) yet still reads against a bright wall (pure light bleached it white).
     gl_FragColor.rgb *= gl_FragColor.a;
+    gl_FragColor.a *= 0.5;
     return;
   } else {
     vec4 shape = texture2D(uNoise, vUv);
@@ -865,7 +813,15 @@ void main() {
   gl_FragColor = vec4(color * a, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-  #include <fog_fragment>
+  // Light added to what is behind: fog hides it (fades it out). Mixed toward the fog's colour
+  // as a surface is, the fog's blue was added to every glow too (purple fire in a hazy map).
+  #ifdef USE_FOG
+    #ifdef FOG_EXP2
+      gl_FragColor.rgb *= exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+    #else
+      gl_FragColor.rgb *= 1.0 - smoothstep(fogNear, fogFar, vFogDepth);
+    #endif
+  #endif
   // Premultiplied additive flash/sparks: alpha zero leaves the destination unchanged.
   gl_FragColor.rgb *= gl_FragColor.a;
   gl_FragColor.a = 0.0;

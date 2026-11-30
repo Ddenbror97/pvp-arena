@@ -52,13 +52,18 @@
  * over ground more than a step below its floor (two at Northfield's pad edge stood on nothing,
  * their doors out of reach), placements predicted by the client; and world rails-v1 (La
  * Shopping's mall and garage rebuilt with five rails at their open stair heads and the garage's
- * top-deck ramp hole, collision predicted by the client); 35 (2026-11-30): the jungle trees'
- * trunks rebuilt (they were drawn as nothing) and their posts 0.1 → 0.3 m thick to match
- * (vegetation.ts TRUNK.jungle), predicted by the client; and no shooting on the run (the
+ * top-deck ramp hole, collision predicted by the client); 35 (2026-11-30): spreading fire: an
+ * incendiary's flames run out over the floor cell by cell to a ragged edge of up to 4.6 m (the
+ * 1v1/5v5 rules, fire.ts brFireCells: the cells the clients draw), and burn only who stands in
+ * a cell alight; it was a 3.1 m circle alight at once, which an older client would still draw;
+ * 36 (2026-11-30): a smoke cloud grows with its can's hiss (the near puffs first, full in
+ * 3.8 s; it was full in 1.6 s), on the server's sight test as on screen; 37 (2026-11-30): the
+ * jungle trees' trunks rebuilt (they were drawn as nothing) and their posts 0.1 → 0.3 m thick
+ * to match (vegetation.ts TRUNK.jungle), predicted by the client; no shooting on the run (the
  * trigger stops the sprint, and a tick straight after a sprinting one fires nothing: match.ts
- * fireBlocked, which an older client's shot prediction does not know); and the vehicles' step
- * (vehicles.ts: a turn in place only where the turned body is clear, a body already inside
- * something moved out, a rise a step only against the ground the corner stood over), which
- * the driver's prediction runs too.
+ * fireBlocked, which an older client's shot prediction does not know); an HE bursts just after
+ * it lands (grenades.ts brHeDue); and the vehicles' step (vehicles.ts: a turn in place only
+ * where the turned body is clear, a body already inside something moved out, a rise a step
+ * only against the ground the corner stood over), which the driver's prediction runs too.
  */
-export const BR_RULESET_VERSION = 35;
+export const BR_RULESET_VERSION = 37;

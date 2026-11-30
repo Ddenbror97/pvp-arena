@@ -1,5 +1,11 @@
 import { AIRCRAFT_SAMPLES, createAircraftAudio, type AircraftSound } from "./aircraft-audio";
-import { grenadeSamples, GRENADE_CUES, type GrenadeCue } from "../grenades/grenade-audio";
+import {
+  grenadeHearing,
+  grenadeSamples,
+  grenadeVoices,
+  GRENADE_RECORDINGS,
+  type GrenadeCue,
+} from "../grenades/grenade-audio";
 /**
  * Battle royale sounds: the 1v1/5v5 gun recordings and the owner's battle royale shots
  * (public/fps/audio/ATTRIBUTION.md), positioned in 3D (spatial-audio.ts: the camera is the
@@ -276,7 +282,14 @@ export function createBrAudio(base: string) {
     }
     master = masterChain(ctx, { gain: 0.6 * volume, threshold: -14, ratio: 4 }).master;
     for (const [key, buffer] of grenadeSamples(ctx)) buffers.set(key, buffer);
-    for (const [key, file] of Object.entries({ ...FILES, ...KNIFE_FILES, ...STEP_RECORDINGS }))
+    for (const [key, file] of Object.entries({
+      ...FILES,
+      ...KNIFE_FILES,
+      ...STEP_RECORDINGS,
+      // The HE blast and the fire's burning (shared with 1v1/5v5): in place of the synthesized
+      // ones once decoded.
+      ...GRENADE_RECORDINGS,
+    }))
       loading.set(
         key,
         fetchSample(ctx, url(file))
@@ -859,18 +872,11 @@ export function createBrAudio(base: string) {
     },
     grenade(kind: GrenadeCue, at: [number, number, number] | null = null) {
       context();
-      const cue = GRENADE_CUES[kind];
-      const range = kind === "he" ? 120 : kind === "smoke" || kind === "fire" ? 60 : 35;
-      play(
-        cue.sample,
-        at,
-        range,
-        cue.gain,
-        false,
-        undefined,
-        0,
-        kind === "he" ? BLAST_FALLOFF : GENERIC_FALLOFF,
-      );
+      // By the distance for every player (grenade-audio.ts grenadeHearing, as in 1v1/5v5),
+      // muffled through walls and floors.
+      const h = grenadeHearing(kind);
+      for (const v of grenadeVoices(kind, (name) => buffers.has(name)))
+        play(v.sample, at, h.range, v.gain, false, v.part, 0, h.falloff, !!at);
     },
     /** Own first-person Karambit cue (the animator's), centred. */
     knifeCue(name: string) {

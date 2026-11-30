@@ -1,8 +1,24 @@
-import type { GrenadeCue } from "../grenades/grenade-audio";
+import { FIRE_BED, nearestCell, type GrenadeCue } from "../grenades/grenade-audio";
 import * as THREE from "three";
 import { GRENADES } from "../grenades/rules";
-import { puffRadius, smokePhase } from "../grenades/effects";
-import { makeNoiseTexture, makeSprites, softMaterial } from "../grenades/grenade-world-view";
+import {
+  glowMaterial,
+  makeNoiseTexture,
+  makeSprites,
+  softMaterial,
+} from "../grenades/grenade-world-view";
+import {
+  BLAST_S,
+  BLAST_SPRITES,
+  drawBlast,
+  drawFire,
+  drawSmoke,
+  FIRE_SCORCH_MS,
+  FIRE_SPRITES,
+  SCORCH_S,
+  SMOKE_SPRITES,
+} from "../grenades/grenade-fx";
+import { brFireCells } from "./fire";
 import { brNadeAdvance, brNadeStart, nadeSteps, type BrNadeSim } from "./grenades";
 import type { StaticWorld } from "./static-world";
 import { brSmokePuffs } from "./smoke";
@@ -18,14 +34,23 @@ import { brSmokePuffs } from "./smoke";
  * (kept out of walls), the same growth, swell and fade (effects.ts smokePhase, puffRadius), and
  * the same churning noise sprites, with the grey veil when the eye is inside the cloud. It
  * replaces 18 solid grey balls.
+ *
+ * HE blasts and fires are the 1v1/5v5 ones too (grenade-fx.ts, 2026-11-30): dust, a dark smoke
+ * column, debris and a scorch for the blast; spreading cells of flickering flames with black
+ * smoke and embers for the fire (fire.ts brFireCells, the cells the server burns). They were a
+ * translucent orange sphere and 14 orange cones. The one point light (always in the scene, so
+ * no shader changes when it is used) flashes with a blast and otherwise flickers in the nearest
+ * fire.
  */
 const MAX_NADES = 24,
   MAX_CLOUDS = 12,
-  SMOKE_SPRITES = 2 * GRENADES.smoke.maxPuffs * MAX_CLOUDS + MAX_CLOUDS,
-  FLAMES = 14,
+  SMOKE_CLOUD_SPRITES = SMOKE_SPRITES * MAX_CLOUDS,
   MAX_FIRES = 10,
-  /** Within this far of a puff's edge the eye counts as near the cloud (smokeNear). */
-  SMOKE_NEAR_M = 6;
+  MAX_BLASTS = 8,
+  /** A fire or a fresh blast this near the eye counts as near (the steadying pass stands down). */
+  FX_NEAR_M = 10,
+  /** The nearest fire within this lights its surroundings (when no blast is flashing). */
+  FIRE_LIGHT_M = 45;
 
 export function createNadeRenderer(
   scene: THREE.Scene,
@@ -48,9 +73,18 @@ export function createNadeRenderer(
     uNoise: { value: noise },
     uCamera: { value: new THREE.Vector3() },
   };
-  const soft = makeSprites(SMOKE_SPRITES, softMaterial(smokeUniforms));
+  const soft = makeSprites(
+    SMOKE_CLOUD_SPRITES + MAX_FIRES * FIRE_SPRITES.soft + MAX_BLASTS * BLAST_SPRITES.soft,
+    softMaterial(smokeUniforms),
+  );
   soft.mesh.name = "br-smoke-sprites";
   root.add(soft.mesh);
+  const glow = makeSprites(
+    MAX_FIRES * FIRE_SPRITES.glow + MAX_BLASTS * BLAST_SPRITES.glow,
+    glowMaterial(smokeUniforms),
+  );
+  glow.mesh.name = "br-fire-sprites";
+  root.add(glow.mesh);
   // In-smoke veil: when the eye is inside a cloud, a grey screen-filling quad (drawn last).
   const veil = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
@@ -69,37 +103,13 @@ export function createNadeRenderer(
   veil.visible = false;
   root.add(veil);
   const forward = new THREE.Vector3();
-  const flames = new THREE.InstancedMesh(
-    new THREE.ConeGeometry(0.28, 0.9, 6, 1, true).translate(0, 0.45, 0),
-    new THREE.MeshBasicMaterial({
-      color: 0xff8a2a,
-      transparent: true,
-      opacity: 0.75,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      // Additive: the order of the two sides does not show, so one pass (blended-once.ts).
-      forceSinglePass: true,
-    }),
-    FLAMES * MAX_FIRES,
-  );
-  flames.frustumCulled = false;
-  flames.count = 0;
-  root.add(flames);
   const flash = new THREE.PointLight(0xffb060, 0, 18);
   root.add(flash);
-  const flashBall = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 12, 8),
-    new THREE.MeshBasicMaterial({
-      color: 0xffd08a,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    }),
-  );
-  root.add(flashBall);
   let flashAt = -1e9;
-  /** The eye within SMOKE_NEAR_M of a smoke cloud this frame (the steadying pass stands down). */
+  /** Blasts drawn (local clock, ms): until their scorch has faded. */
+  const blasts: Array<{ x: number; y: number; z: number; seed: number; at: number }> = [];
+  /** The eye near a smoke cloud (grenade-fx.ts SMOKE_NEAR_M), a fire or a fresh blast this
+   * frame (the steadying pass stands down). */
   let smokeNear = false;
 
   const flying = new Map<
@@ -118,17 +128,12 @@ export function createNadeRenderer(
       bedAt: number;
       /** Smoke: the cloud's puff centres in growth order (made on first draw). */
       puffs?: number[];
+      /** Fire: its cells (fire.ts brFireCells, made on first draw). */
+      cells?: number[];
     }
   >();
   const m = new THREE.Matrix4(),
-    q = new THREE.Quaternion(),
-    v = new THREE.Vector3(),
-    s = new THREE.Vector3(),
     c = new THREE.Color();
-  const jitter = (i: number, k: number) => {
-    const h = Math.imul(i * 7919 + k * 104729, 2654435761) >>> 0;
-    return (h / 2 ** 32) * 2 - 1;
-  };
   return {
     /** A throw: the start the server used, and its server time. */
     thrown(id: number, type: "he" | "smoke" | "fire", o: number[], vel: number[], at: number) {
@@ -141,9 +146,10 @@ export function createNadeRenderer(
     },
     boom(id: number, x: number, y: number, z: number, now: number) {
       flying.delete(id);
-      flash.position.set(x, y + 0.3, z);
-      flashBall.position.copy(flash.position);
+      flash.position.set(x, y + 0.4, z);
       flashAt = now;
+      if (blasts.length >= MAX_BLASTS) blasts.shift();
+      blasts.push({ x, y, z, seed: (id >>> 0) % 997, at: now });
     },
     area(
       id: number,
@@ -182,15 +188,11 @@ export function createNadeRenderer(
       }
       balls.instanceMatrix.needsUpdate = true;
       if (balls.instanceColor) balls.instanceColor.needsUpdate = true;
-      // HE flash.
-      const f = (now - flashAt) / 260;
-      flash.intensity = f < 1 ? (1 - f) * 60 : 0;
-      (flashBall.material as THREE.MeshBasicMaterial).opacity = f < 1 ? (1 - f) * 0.9 : 0;
-      flashBall.scale.setScalar(0.5 + Math.min(1, f) * 3.5);
-      // Smoke clouds and flames.
-      flames.count = 0;
+      // Smoke clouds, fires and blasts.
       soft.begin();
+      glow.begin();
       smokeUniforms.uTime.value = now / 1000;
+      const t = now / 1000;
       const eye = smokeUniforms.uCamera.value;
       // The camera as placed for this frame: its matrix is otherwise last frame's (it is made
       // at render), and the veil set 0.2 m before the old eye fell behind the near plane, or a
@@ -202,78 +204,85 @@ export function createNadeRenderer(
       }
       let veilAlpha = 0;
       smokeNear = false;
-      let clouds = 0;
+      let clouds = 0,
+        fires = 0;
+      /** The nearest burning fire (for the light): centre, distance², how alight. */
+      let lightAt: { x: number; y: number; z: number; d2: number; k: number } | null = null;
       for (const [id, a] of areas) {
-        if (server > a.until) {
+        // (A fire stays a while after it burnt out: its scorch fades.)
+        if (server > a.until + (a.type === "fire" ? FIRE_SCORCH_MS : 0)) {
           areas.delete(id);
           continue;
         }
-        if (server >= a.bedAt) {
-          sound?.(a.type === "smoke" ? "smoke-hiss" : "fire-crackle", [a.x, a.y, a.z]);
-          a.bedAt = server + (a.type === "smoke" ? 2600 : 1300);
+        // A fire's burning, from the nearest of its flames (it is metres across). (The smoke's
+        // hiss is its pop: the can pouring out as the cloud grows; no bed.)
+        if (a.type === "fire" && server <= a.until && server >= a.bedAt) {
+          const c = a.cells && camera ? nearestCell(a.cells, eye) : -1;
+          sound?.(
+            "fire-crackle",
+            c >= 0 ? [a.cells![c]!, a.cells![c + 1]! + 0.3, a.cells![c + 2]!] : [a.x, a.y, a.z],
+          );
+          a.bedAt = server + FIRE_BED.length * 500;
         }
         const age = server - a.from,
           left = a.until - server;
         if (a.type === "smoke") {
           if (clouds++ >= MAX_CLOUDS) continue;
           a.puffs ??= brSmokePuffs(a.x, a.y, a.z, world);
-          // As in 1v1/5v5 (grenade-world-view.ts): two jittered sprites a puff, a little larger
-          // than the puff, lighter towards the top; the can still pouring at the base.
-          const phase = smokePhase({ at: a.from, puffs: a.puffs }, server);
-          if (phase.age < 0 || phase.over) continue;
-          const p = a.puffs;
-          const ground = p[1]! - GRENADES.smoke.spacing * 0.55;
-          for (let i = 0; i < phase.count; i++) {
-            const r = puffRadius(i, phase.total, phase.age, phase.fade);
-            if (r <= 0.02) continue;
-            const x = p[i * 3]!,
-              y = p[i * 3 + 1]!,
-              z = p[i * 3 + 2]!;
-            const alpha = phase.density * (1 - (i / phase.total) * 0.2);
-            const shade =
-              0.66 + 0.26 * Math.min(1, Math.max(0, (y - ground) / GRENADES.smoke.height));
-            const seed = (id * 31 + i * 7.13) % 97;
-            for (let k = 0; k < 2; k++)
-              soft.push(
-                x + (hash(seed + k * 3.1) - 0.5) * 0.35,
-                y + (hash(seed + k * 5.7) - 0.5) * 0.25,
-                z + (hash(seed + k * 9.3) - 0.5) * 0.35,
-                r * 2.9,
-                alpha * 0.72,
-                seed + k,
-                0,
-                shade,
-                shade,
-                shade * 1.02,
-              );
-            const dx = eye.x - x,
-              dy = eye.y - y,
-              dz = eye.z - z;
-            const d2 = dx * dx + dy * dy + dz * dz;
-            // The veil thickens over the outer third of each puff instead of all at once at its
-            // edge (a step of half the cloud's density as you crossed it, and a flicker where a
-            // swelling puff's edge passed back and forth over the eye).
-            if (camera && d2 < r * r)
-              veilAlpha += 0.5 * phase.density * Math.min(1, (1 - Math.sqrt(d2) / r) / 0.35);
-            if (d2 < (r + SMOKE_NEAR_M) ** 2) smokeNear = true;
-          }
-          if (phase.fade < 0.5)
-            soft.push(p[0]!, ground + 0.15, p[2]!, 0.6, 0.5, id, 0, 0.86, 0.86, 0.88);
+          // As in 1v1/5v5 (grenade-fx.ts drawSmoke): the same puffs, growth, fade and look.
+          const seen = drawSmoke(
+            soft,
+            { id, at: a.from, puffs: a.puffs },
+            server,
+            t,
+            camera ? eye : null,
+          );
+          veilAlpha += seen.veil;
+          if (seen.near) smokeNear = true;
         } else {
-          for (let i = 0; i < FLAMES && flames.count < flames.instanceMatrix.count; i++) {
-            const r =
-              GRENADES.fire.radius * Math.min(1, age / 600) * Math.sqrt(Math.abs(jitter(id, i)));
-            const ang = jitter(id, i + 31) * Math.PI;
-            const flick = 0.6 + 0.4 * Math.sin(now / 70 + i * 1.7);
-            v.set(a.x + Math.cos(ang) * r, a.y - 0.05, a.z + Math.sin(ang) * r);
-            s.set(1, flick * Math.min(1, left / 800 + 0.2), 1);
-            m.compose(v, q.identity(), s);
-            flames.setMatrixAt(flames.count++, m);
-          }
+          if (fires++ >= MAX_FIRES) continue;
+          const cells = (a.cells ??= brFireCells(a.x, a.y, a.z, world));
+          drawFire(soft, glow, { id, cells, age, lit: (i) => age >= cells[i * 4 + 3]!, eye }, t);
+          const dx = eye.x - a.x,
+            dz = eye.z - a.z,
+            d2 = dx * dx + dz * dz;
+          if (left > 0 && d2 < (GRENADES.fire.radius + FX_NEAR_M) ** 2) smokeNear = true;
+          if (left > 0 && d2 < FIRE_LIGHT_M ** 2 && (!lightAt || d2 < lightAt.d2))
+            lightAt = {
+              x: a.x,
+              y: a.y,
+              z: a.z,
+              d2,
+              k: Math.min(1, age / 900) * Math.min(1, left / 1200),
+            };
         }
       }
+      for (let i = blasts.length - 1; i >= 0; i--) {
+        const b = blasts[i]!;
+        const age = (now - b.at) / 1000;
+        if (age > SCORCH_S || age < -1) {
+          blasts.splice(i, 1);
+          continue;
+        }
+        drawBlast(soft, glow, b.x, b.y, b.z, b.seed, age);
+        if (age < BLAST_S && (eye.x - b.x) ** 2 + (eye.z - b.z) ** 2 < (FX_NEAR_M + 6) ** 2)
+          smokeNear = true;
+      }
+      // The light: a blast's flash (a few frames), else the nearest fire's flicker.
+      const f = (now - flashAt) / 180;
+      if (f < 1) {
+        flash.color.setHex(0xffc27a);
+        flash.distance = 18;
+        flash.intensity = (1 - f) * (1 - f) * 60;
+      } else if (lightAt) {
+        const flick = 0.8 + 0.13 * Math.sin(t * 9.1) + 0.07 * Math.sin(t * 23.7);
+        flash.color.setHex(0xff7a2c);
+        flash.distance = 11;
+        flash.position.set(lightAt.x, lightAt.y + 1.1, lightAt.z);
+        flash.intensity = 14 * lightAt.k * flick;
+      } else flash.intensity = 0;
       soft.end(veilAlpha >= 1);
-      flames.instanceMatrix.needsUpdate = true;
+      glow.end(veilAlpha >= 1);
       const veilMaterial = veil.material as THREE.MeshBasicMaterial;
       veilMaterial.opacity = Math.min(1, veilAlpha);
       veil.visible = !!camera && veilMaterial.opacity > 0.01;
@@ -298,20 +307,15 @@ export function createNadeRenderer(
      */
     smokeNear: () => smokeNear,
     dispose() {
-      for (const o of [balls, flames]) o.dispose();
+      balls.dispose();
       soft.dispose();
+      glow.dispose();
       noise.dispose();
       veil.geometry.dispose();
       (veil.material as THREE.Material).dispose();
-      flashBall.geometry.dispose();
       root.removeFromParent();
     },
   };
 }
-
-const hash = (x: number) => {
-  const h = Math.sin(x * 127.1 + 311.7) * 43758.5453;
-  return h - Math.floor(h);
-};
 
 export { brSmokePuffs };

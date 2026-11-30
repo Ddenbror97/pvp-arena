@@ -4,6 +4,7 @@ import { compileMap, DEFAULT_MAP, getMap, MAP_IDS } from "../src/lib/fps/maps/re
 import { GRENADES, nextGrenadeType, throwKindOf } from "../src/lib/fps/grenades/rules";
 import { simStart, simTo, throwStart, type Impact } from "../src/lib/fps/grenades/physics";
 import {
+  cellBurning,
   extinguish,
   fireCells,
   heRawDamage,
@@ -276,7 +277,11 @@ describe("fire", () => {
     const cells = fireCells({ x: 0, y: R, z: -5 }, YARD, [], 0);
     expect(cells.length / 4).toBeGreaterThan(10);
     for (let i = 0; i < cells.length; i += 4) {
-      expect(cells[i + 2]!).toBeGreaterThan(-6); // the wall's near side only
+      // The wall's near side, but for a little way round its ends (and only after coming round).
+      if (cells[i + 2]! < -6) {
+        expect(Math.abs(cells[i]!)).toBeGreaterThan(2.5);
+        expect(cells[i + 3]!).toBeGreaterThan(1200);
+      }
       expect(cells[i + 1]!).toBeCloseTo(0, 5);
     }
     const stairs = fireCells({ x: 9.4, y: R, z: 10 }, YARD, [], 0);
@@ -285,6 +290,41 @@ describe("fire", () => {
     for (let i = 0; i < under.length; i += 4) expect(under[i + 1]!).toBeLessThan(0.1);
     const above = fireCells({ x: -10, y: 2.6 + R, z: 10 }, YARD, [], 0);
     for (let i = 0; i < above.length; i += 4) expect(above[i + 1]!).toBeCloseTo(2.6, 5);
+  });
+
+  it("runs out over the floor in a second or two, to a ragged edge past the old 3.1 m", () => {
+    const at = { x: 0, y: R, z: 5 };
+    const cells = fireCells(at, YARD, [], 0);
+    expect(fireCells(at, YARD, [], 0)).toEqual(cells);
+    const n = cells.length / 4;
+    expect(n).toBeGreaterThan(80);
+    const fire = { id: 9, at: 0, cells };
+    const alight = (now: number) => {
+      let lit = 0;
+      for (let i = 0; i < n; i++) if (cellBurning(fire, i, now)) lit++;
+      return lit;
+    };
+    expect(alight(0)).toBeGreaterThan(0);
+    expect(alight(0)).toBeLessThan(alight(700));
+    expect(alight(700)).toBeLessThan(alight(1400));
+    expect(alight(1400)).toBeLessThan(n);
+    expect(alight(2500)).toBe(n);
+    // Ragged: how far it reaches differs by direction (along 64 rays from the burst).
+    const reach: number[] = [];
+    for (let a = 0; a < 64; a++) {
+      const ux = Math.cos((a / 64) * Math.PI * 2),
+        uz = Math.sin((a / 64) * Math.PI * 2);
+      let far = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = cells[i * 4]! - at.x,
+          dz = cells[i * 4 + 2]! - at.z;
+        if (Math.abs(dx * uz - dz * ux) < GRENADES.fire.cell * 0.6)
+          far = Math.max(far, dx * ux + dz * uz);
+      }
+      reach.push(far);
+    }
+    expect(Math.max(...reach)).toBeGreaterThan(3.6);
+    expect(Math.max(...reach) - Math.min(...reach)).toBeGreaterThan(0.6);
   });
 
   it("burns while standing in it, rising, and stops after leaving", () => {

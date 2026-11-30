@@ -153,11 +153,12 @@ export function smokePhase(smoke: Pick<Smoke, "at" | "puffs">, now: number) {
   const fadeStart = 1 - SMOKE.fadeMs / SMOKE.durationMs;
   const fade = life <= fadeStart ? 0 : Math.min(1, (life - fadeStart) / (1 - fadeStart));
   const grow = Math.min(1, Math.max(0, age / SMOKE.expandMs));
+  const out = Math.min(1, Math.max(0, age / SMOKE.releaseMs)) ** (1 / SMOKE.releaseCurve);
   return {
     age,
     total,
-    /** Puffs released so far (the cloud floods outward over expandMs). */
-    count: age < 0 ? 0 : Math.min(total, Math.ceil(total * Math.min(1, grow * 1.4))),
+    /** Puffs released so far (the cloud pours outward over releaseMs, the near ones first). */
+    count: age < 0 ? 0 : Math.min(total, Math.ceil(total * out) + 1),
     grow,
     fade,
     density: 1 - fade,
@@ -166,10 +167,13 @@ export function smokePhase(smoke: Pick<Smoke, "at" | "puffs">, now: number) {
   };
 }
 
-/** Radius of puff `index` at `age` (each puff swells for 450 ms after it is released). */
+/** When puff `index` of `total` leaves the can (ms after the pop): the near ones first. */
+export function puffReleasedAt(index: number, total: number) {
+  return SMOKE.releaseMs * (index / Math.max(1, total)) ** SMOKE.releaseCurve;
+}
+/** Radius of puff `index` at `age` (each puff swells for swellMs after it is released). */
 export function puffRadius(index: number, total: number, age: number, fade: number) {
-  const releasedAt = ((index / Math.max(1, total)) * SMOKE.expandMs) / 1.4;
-  const swell = Math.min(1, Math.max(0, (age - releasedAt) / 450));
+  const swell = Math.min(1, Math.max(0, (age - puffReleasedAt(index, total)) / SMOKE.swellMs));
   return SMOKE.puff * (0.45 + 0.55 * swell) * swell * (1 - 0.35 * fade);
 }
 
@@ -257,6 +261,60 @@ export type Fire = {
 
 const DOWN = { x: 0, y: -1, z: 0 };
 /**
+ * A fire's own ragged edge and spread, from where it burst: four amplitudes for the edge's
+ * second and third harmonics and a seed for each cell's head start. Integer arithmetic and
+ * square roots only (no sines, no hypot), so the battle royale's server and every browser find
+ * the same cells to the bit (br/fire.ts makes them on both sides).
+ */
+export type FireShape = { edge: [number, number, number, number]; seed: number };
+const mix32 = (h: number) => {
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+  h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+  return (h ^ (h >>> 16)) >>> 0;
+};
+export function fireShape(x: number, z: number): FireShape {
+  let h = mix32(
+    Math.imul(Math.round(x * 100), 73856093) ^ Math.imul(Math.round(z * 100), 19349663),
+  );
+  const edge = [0, 0, 0, 0] as [number, number, number, number];
+  for (let i = 0; i < 4; i++) edge[i] = (h = mix32(h + 0x9e3779b9)) / 2 ** 32 - 0.5;
+  return { edge, seed: mix32(h + 1) };
+}
+/** How far the fire's edge lies from the burst in the direction (dx, dz) (m). */
+export function fireReach(shape: FireShape, dx: number, dz: number): number {
+  const d2 = dx * dx + dz * dz;
+  if (d2 < 1e-9) return FIRE.radius;
+  const d = Math.sqrt(d2),
+    c = dx / d,
+    s = dz / d;
+  const c2 = c * c - s * s,
+    s2 = 2 * c * s,
+    c3 = c2 * c - s2 * s,
+    s3 = s2 * c + c2 * s;
+  const [a, b, e, f] = shape.edge;
+  // Each harmonic swings at most √0.5 either way (typically half that): w within ±1.
+  const w = Math.max(-1, Math.min(1, (a * c2 + b * s2 + e * c3 + f * s3) * 1.7));
+  return FIRE.radius * (0.8 + 0.2 * w);
+}
+/**
+ * Whether a cell `d` m from the burst in the direction (dx, dz), reached over `path` m of
+ * floor (cell to cell, along the grid), burns: inside the edge, and not too far round a wall
+ * (a grid path is at most √2 × the straight line over open floor).
+ */
+export function fireReaches(shape: FireShape, dx: number, dz: number, path: number): boolean {
+  const reach = fireReach(shape, dx, dz);
+  return dx * dx + dz * dz <= reach * reach && path <= reach * 1.5;
+}
+/**
+ * When the cell at grid (i, k) catches (ms after the burst): at spreadSpeed from the burst,
+ * each cell up to 15 % early or late, but never before the flames could have come round to it
+ * (`path` m of floor: behind a wall it waits for them to come round its end).
+ */
+export function fireDelay(shape: FireShape, i: number, k: number, d: number, path: number): number {
+  const j = mix32(shape.seed ^ Math.imul(i + 512, 7919) ^ Math.imul(k + 512, 104729)) / 2 ** 32;
+  return Math.round((Math.max(d * (0.85 + 0.3 * j), path * 0.72) / FIRE.spreadSpeed) * 1000);
+}
+/**
  * The flames for an incendiary that landed at `at` (grenade centre, resting on a floor).
  * Breadth-first over a grid on the floor; a cell catches when there is floor under it within a
  * step of its neighbour's height and no wall between them.
@@ -271,13 +329,14 @@ export function fireCells(
   const ground = at.y - GRENADES.physics.radius;
   const out: number[] = [];
   const seen = new Set<string>(["0,0"]);
-  const queue: [number, number, Vector][] = [[0, 0, { x: at.x, y: ground, z: at.z }]];
+  const queue: [number, number, Vector, number][] = [[0, 0, { x: at.x, y: ground, z: at.z }, 0]];
   const round = (x: number) => Math.round(x * 100) / 100;
+  const shape = fireShape(at.x, at.z);
   for (let head = 0; head < queue.length && out.length / 4 < FIRE.maxCells; head++) {
-    const [i, k, p] = queue[head]!;
+    const [i, k, p, path] = queue[head]!;
     if (!insideSmoke({ x: p.x, y: p.y + 0.3, z: p.z }, smokes, now)) {
       const d = Math.hypot(p.x - at.x, p.z - at.z);
-      out.push(round(p.x), round(p.y), round(p.z), Math.round((d / FIRE.spreadSpeed) * 1000));
+      out.push(round(p.x), round(p.y), round(p.z), fireDelay(shape, i, k, d, path));
     }
     for (const [di, dk] of [
       [1, 0],
@@ -291,7 +350,7 @@ export function fireCells(
       if (seen.has(id)) continue;
       const x = at.x + ni * c,
         z = at.z + nk * c;
-      if (Math.hypot(x - at.x, z - at.z) > FIRE.radius) continue;
+      if (!fireReaches(shape, x - at.x, z - at.z, path + c)) continue;
       // Floor under the cell, near the neighbour's height (from above: a floor below is never
       // reached, a ledge above is never climbed).
       const top = p.y + FIRE.stepUp + 0.05;
@@ -303,7 +362,7 @@ export function fireCells(
       const lift = Math.max(y, p.y) + 0.18;
       if (segmentBlocked({ x: p.x, y: lift, z: p.z }, { x, y: lift, z }, map)) continue;
       seen.add(id);
-      queue.push([ni, nk, { x, y, z }]);
+      queue.push([ni, nk, { x, y, z }, path + c]);
     }
   }
   return out;

@@ -2,9 +2,17 @@ import * as THREE from "three";
 import type { ViewmodelVariant } from "../authored-viewmodel";
 import type { Vector } from "../collision";
 import type { GameMap } from "../maps/types";
-import type { GrenadeCue } from "../audio";
+import { soundOccluded } from "../spatial-audio";
+import {
+  FIRE_BED,
+  grenadeHearing,
+  grenadeLevel,
+  nearestCell,
+  type GrenadeCue,
+  type GrenadeSoundOptions,
+} from "./grenade-audio";
 import { throwStart } from "./physics";
-import { nextGrenadeType, type GrenadeInventory, type GrenadeType } from "./rules";
+import { GRENADES, nextGrenadeType, type GrenadeInventory, type GrenadeType } from "./rules";
 import { LocalGrenadeHands, type GrenadeView } from "./grenade-timeline";
 import { createGrenadeViewmodel, type GrenadeViewmodel } from "./grenade-viewmodel";
 import { createGrenadeWorldView } from "./grenade-world-view";
@@ -30,7 +38,7 @@ export function createGrenadeClient(options: {
   viewCamera: THREE.PerspectiveCamera;
   map: GameMap;
   variants: Record<GrenadeTeam, ViewmodelVariant>;
-  sound?: (cue: GrenadeCue, options: { gain?: number; bearing?: number }) => void;
+  sound?: (cue: GrenadeCue, options: GrenadeSoundOptions) => void;
 }) {
   const hands = new LocalGrenadeHands();
   const views: Record<GrenadeTeam, GrenadeViewmodel> = {
@@ -50,8 +58,7 @@ export function createGrenadeClient(options: {
     };
   let back: "rifle" | "knife" | "sidearm" = "rifle";
   let cameraForMapping: THREE.PerspectiveCamera | null = null;
-  let bedClock = 0,
-    bedTurn = 0;
+  let bedClock = 0;
   return {
     hands,
     world,
@@ -181,41 +188,36 @@ export function createGrenadeClient(options: {
         vm.update(input.dt / 1000, key === team ? view : { kind: "hidden" });
       world.update(input.serverNow, input.world, input.camera, input.dt / 1000, input.owner);
       cameraForMapping = input.camera;
-      for (const s of world.drainSounds()) {
-        const dx = s.at.x - input.listener.x,
-          dy = s.at.y - input.listener.y,
-          dz = s.at.z - input.listener.z;
+      // Every player hears each grenade by its distance (grenade-audio.ts grenadeLevel): loud
+      // close by, fainter and deeper far off, muffled through a wall.
+      const placed = (kind: GrenadeCue, x: number, y: number, z: number) => {
+        const dx = x - input.listener.x,
+          dy = y - input.listener.y,
+          dz = z - input.listener.z;
         const d = Math.hypot(dx, dy, dz);
-        const range = s.kind === "he" ? 120 : s.kind === "smoke" || s.kind === "fire" ? 60 : 35;
-        const gain = Math.pow(Math.max(0, 1 - d / range), 1.3);
-        if (gain <= 0.01) continue;
-        options.sound?.(s.kind as GrenadeCue, {
+        if (d >= grenadeHearing(kind).range) return;
+        const occluded = d > 1.5 && soundOccluded(options.map, input.listener, { x, y, z });
+        const gain = grenadeLevel(kind, d, occluded);
+        if (gain <= 0.005) return;
+        options.sound?.(kind, {
           gain,
+          distance: d,
+          occluded,
           ...(d > 0.5 ? { bearing: Math.atan2(dx, -dz) } : {}),
         });
-      }
-      // Beds: the smoke's hiss and the fire's crackle while near (repeated, they overlap into one).
+      };
+      for (const s of world.drainSounds()) placed(s.kind as GrenadeCue, s.at.x, s.at.y, s.at.z);
+      // The fire's burning while near (a new stretch each half its length: one even bed). The
+      // smoke's hiss is its pop (the can pouring out as the cloud grows), not a bed.
       bedClock += input.dt / 1000;
-      if (bedClock > 1.3) {
+      if (bedClock > FIRE_BED.length / 2) {
         bedClock = 0;
-        const near = (x: number, y: number, z: number, range: number) => {
-          const d = Math.hypot(x - input.listener.x, y - input.listener.y, z - input.listener.z);
-          return {
-            gain: Math.pow(Math.max(0, 1 - d / range), 1.5),
-            bearing: Math.atan2(x - input.listener.x, -(z - input.listener.z)),
-          };
-        };
-        for (const smoke of input.world?.smokes ?? []) {
-          const age = input.serverNow - smoke.at;
-          if (age < 0 || age > 15_000 || bedTurn++ % 2) continue;
-          const h = near(smoke.puffs[0]!, smoke.puffs[1]!, smoke.puffs[2]!, 25);
-          if (h.gain > 0.02) options.sound?.("smoke-hiss", h);
-        }
         for (const fire of input.world?.fires ?? []) {
           const age = input.serverNow - fire.at;
-          if (age < 0 || age > 6500) continue;
-          const h = near(fire.cells[0]!, fire.cells[1]!, fire.cells[2]!, 25);
-          if (h.gain > 0.02) options.sound?.("fire-crackle", h);
+          if (age < 0 || age > GRENADES.fire.durationMs - 500) continue;
+          // From the nearest of its flames (a fire is metres across).
+          const c = nearestCell(fire.cells, input.listener);
+          placed("fire-crackle", fire.cells[c]!, fire.cells[c + 1]! + 0.3, fire.cells[c + 2]!);
         }
       }
     },

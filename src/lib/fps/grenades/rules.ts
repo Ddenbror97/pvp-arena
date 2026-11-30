@@ -70,8 +70,18 @@ export const GRENADES = {
     minMs: 900,
     maxMs: 4000,
     durationMs: 18_000,
-    /** The cloud grows to full size over expandMs and thins out over the last fadeMs. */
-    expandMs: 1600,
+    /**
+     * The cloud pours out of the can while it hisses (the owner's recording, 3.8 s; 2026-11-30:
+     * "the smoke effect should grow with the sound"): its puffs leave in growth order over
+     * releaseMs, the near ones first (the nearer half in under a third of it: releaseCurve),
+     * each swelling over swellMs, so the middle is thick in about a second and the cloud is
+     * full as the hiss stops (expandMs = releaseMs + swellMs). It thins out over the last
+     * fadeMs. (It was full in 1.6 s; CS2's bloom is about a second, a real can takes several.)
+     */
+    releaseMs: 3200,
+    releaseCurve: 1.7,
+    swellMs: 600,
+    expandMs: 3800,
     fadeMs: 3000,
     /** Sight is blocked until this far into the fade. */
     blockFade: 0.6,
@@ -90,11 +100,18 @@ export const GRENADES = {
     /** A grenade that never touches a floor bursts in the air (no fire) after maxAirMs. */
     maxAirMs: 2000,
     durationMs: 7000,
-    /** Flames spread outward at spreadSpeed (m/s) up to radius, over the floor only. */
-    radius: 3.1,
-    spreadSpeed: 5,
-    cell: 0.5,
-    maxCells: 44,
+    /**
+     * Flames run out over the floor only, at spreadSpeed (m/s; each cell up to 15 % early or
+     * late), to a ragged edge between 0.6 and 1 × radius (effects.ts fireReach: every fire its
+     * own shape, never a circle): about 45 m² on open ground, reached in about two seconds (CS
+     * fire spreads over the floor to a few metres in a second or two; 2026-11-30, owner: "increase
+     * the fire burning to bigger radius that spreads"; it was 3.1 m at 5 m/s, cut short at 44
+     * cells of 0.5 m, about 11 m², in under a second).
+     */
+    radius: 4.6,
+    spreadSpeed: 2.6,
+    cell: 0.6,
+    maxCells: 140,
     /** Highest step between neighbouring cells (m): stairs yes, walls and ledges no. */
     stepUp: 0.38,
     /** Damage per second while standing in flames: starts at dps, rises by ramp per second of
@@ -105,8 +122,9 @@ export const GRENADES = {
     resetMs: 600,
     /** Damage is applied every tickMs (server). */
     tickMs: 250,
-    /** A player stands in a cell within this horizontal distance of its centre (m). */
-    reach: 0.45,
+    /** A player stands in a cell within this horizontal distance of its centre (m): half a
+     * cell and a body's radius. */
+    reach: 0.5,
   },
   /** Throws in flight per player at once (spam guard; the inventory is the real limit). */
   maxProjectilesPerPlayer: 3,

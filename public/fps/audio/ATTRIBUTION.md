@@ -456,3 +456,32 @@ Owner recordings updated 2026-11-28
 - br-airplane-loop-v2.mp3 uses the existing owner transport-plane recording with the same overlap treatment. The padded loop region is 0.25–9.65 seconds.
 - The cuts these two replaced (br-plane-roll-loop-v2.mp3 and br-airplane-loop-v1.mp3, described above) were kept for one release and removed on 2026-11-30.
 - br-pills-rattle-v1.mp3 and br-pills-shake-v1.mp3 use the owner's “Pills shake in a bottle sound effect.mp3” (2026-11-29): the shakes at 0.30–0.96 s and the first knock (0–0.20 s), made mono, with short fades and a high-pass filter.
+
+### HE blast, fire and smoke (2026-11-30)
+
+The owner's supplied recordings, shared by 1v1, 5v5 and the battle royale
+(src/lib/fps/grenades/grenade-audio.ts). Supplied by the owner in the chat; where they were
+recorded or downloaded from, and their licence, are not recorded here. Built by
+`node scripts/fps/build-grenade-audio.mjs`; the sources are kept in `art/audio/owner-2026-11-30/`.
+Until a file is decoded (or if it cannot be), the synthesized sound it replaces plays.
+
+- `he-blast-v1.mp3` ("Granade_impact_sound_effect.mp3", 3 s): the HE grenade's detonation, in
+  place of the synthesized crack and boom. From its onset (the leading 0.07 s of silence cut),
+  2.7 s with a 0.9 s fade out over the tail, the two channels mixed to mono, levelled to a
+  −1 dBFS peak, 48 kHz, MP3 at 128 kb/s.
+- `fire-burn-v1.mp3` ("fire_burning_sound_effect.mp3", 44 s of a steady fire): the fire's
+  burning, in place of the synthesized crackle. Six stretches (from 0:00.8, 0:07.4, 0:11.0,
+  0:18.8, 0:21.9, 0:30.0), each 2.6 s with a quarter-sine fade in and out over half its length
+  (two of them 1.3 s apart cross at equal power: a fire plays a new stretch, never the last one,
+  every 1.3 s while it burns, so its bed holds one loudness), a 40 Hz high-pass, the crackles'
+  peaks compressed and each stretch levelled to −19 dBFS RMS, in 2.7 s slots after a 0.1 s
+  lead-in (`FIRE_BED` in grenade-audio.ts), mono 48 kHz, MP3 at 96 kb/s. The stretches were
+  chosen by the recording's loudness over time (those nearest its median), not by ear. The
+  ignition keeps its synthesized whoosh (now with a low whump), and starts the bed at once.
+- `smoke-deploy-v1.mp3` ("Smoke_effect_sound.mp3", 5.1 s: a can hissing for 3.8 s; added later
+  the same day): the smoke grenade pouring out, in place of the synthesized pop and the hiss
+  that repeated for 15 s. Played once as it pops, while the cloud grows with it (full as the
+  hiss stops: GRENADES.smoke expandMs). From 0:00.08 to 0:04.05 (its silent lead-in and
+  trailing room cut), a 120 Hz high-pass (the handling thumps under the hiss), a 15 ms fade in
+  and a 150 ms fade out, the two channels mixed to mono, levelled to a −1 dBFS peak, 48 kHz, MP3
+  at 128 kb/s.

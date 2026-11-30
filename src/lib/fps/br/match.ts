@@ -122,6 +122,7 @@ import type { WorldItem } from "./loot";
 import { LootSync, LootWorld, itemCode } from "./loot-world";
 import { blockerDistance, type RayHit, type StaticWorld } from "./static-world";
 import { smokeBlocks, type Smoke } from "../grenades/effects";
+import { brFireCells, brInFire } from "./fire";
 import { brSmoke } from "./smoke";
 import { WORLD_ASSETS, type WorldMeta } from "./world";
 import { INVENTORY, ITEMS, type ItemId, type WeaponDef } from "./items";
@@ -331,6 +332,8 @@ export type BrNade = {
   landed?: number;
   /** Smoke cloud / flames: where and until when (after the pop). */
   area?: { x: number; y: number; z: number; until: number };
+  /** Flames: the cells alight (fire.ts brFireCells, as the clients draw them). */
+  cells?: number[];
   done?: boolean;
 };
 export type NadeEvent =
@@ -2313,11 +2316,17 @@ function stepNades(state: BrMatchState, world: StaticWorld, now: number) {
       continue;
     }
     if (n.type !== "fire") continue;
-    // Flames: standing within the radius (on the same floor) burns, ramping up with time.
+    // Flames: standing in a cell alight burns, ramping up with time. The cells spread out from
+    // the burst as the clients draw them: from the position the area event gave them (to the
+    // centimetre), so both make the same cells.
+    const cm = (v: number) => Math.round(v * 100) / 100;
+    const cells = (n.cells ??= brFireCells(cm(n.area.x), cm(n.area.y), cm(n.area.z), world));
+    const burning = now - (n.area.until - F.durationMs);
     for (const v of state.seats) {
       if (v.dead || v.body.phase !== "ground") continue;
       const d = Math.hypot(v.body.x - n.area.x, v.body.z - n.area.z);
-      if (d > F.radius || Math.abs(v.body.y - n.area.y) > 1.2) continue;
+      if (d > F.radius + F.reach || Math.abs(v.body.y - n.area.y) > 4) continue;
+      if (!brInFire(cells, burning, v.body.x, v.body.y, v.body.z)) continue;
       const b = state.burning.get(v.seat);
       const since = b && now - b.last <= F.resetMs ? b.since : now;
       state.burning.set(v.seat, { since, last: now });

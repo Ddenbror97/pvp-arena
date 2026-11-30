@@ -1,7 +1,10 @@
 import {
   grenadeSamples,
-  GRENADE_CUES,
+  grenadeVoices,
+  GRENADE_RECORDINGS,
   type GrenadeCue,
+  type GrenadeRecording,
+  type GrenadeSoundOptions,
   type GrenadeSample,
 } from "./grenades/grenade-audio";
 import { STEP_VARIANTS } from "./footstep-surfaces";
@@ -106,7 +109,8 @@ type Sample =
   | "c4Confirm"
   | "c4Handle"
   | "c4Place"
-  | GrenadeSample;
+  | GrenadeSample
+  | GrenadeRecording;
 export type { GrenadeCue } from "./grenades/grenade-audio";
 type Sides = Pick<MatchState, "round" | "bestOf" | "sideVersion">;
 export type CombatAudio = ReturnType<typeof createCombatAudio>;
@@ -429,10 +433,11 @@ export function createCombatAudio(
     if (loading) return loading;
     loading = Promise.all(
       (
-        Object.entries(options.bomb ? { ...SAMPLES, ...BOMB_SAMPLES } : SAMPLES) as [
-          Sample,
-          string,
-        ][]
+        Object.entries(
+          options.bomb
+            ? { ...SAMPLES, ...GRENADE_RECORDINGS, ...BOMB_SAMPLES }
+            : { ...SAMPLES, ...GRENADE_RECORDINGS },
+        ) as [Sample, string][]
       )
         .filter(([name]) => !buffers.has(name))
         .map(async ([name, file]) => {
@@ -1020,15 +1025,24 @@ export function createCombatAudio(
      * detonations, fire) take a world bearing (atan2(dx, −dz) from the listener) and a 0–1 gain
      * from distance, muffled when far.
      */
-    grenade(kind: GrenadeCue, options: { gain?: number; bearing?: number; rate?: number } = {}) {
+    grenade(kind: GrenadeCue, options: GrenadeSoundOptions = {}) {
       const gain = Math.max(0, Math.min(1, options.gain ?? 1)),
-        far = gain < 0.35,
         b = options.bearing,
         rate = options.rate ?? 1;
-      const at = (name: GrenadeSample, level: number) =>
-        play(name, level * gain, 0, far, rate, 0, 0, b);
-      const cue = GRENADE_CUES[kind];
-      at(cue.sample, cue.gain);
+      // (The HE blast and the fire's burning: the owner's recordings once decoded.)
+      for (const v of grenadeVoices(kind, (name) => buffers.has(name as Sample)))
+        play(
+          v.sample,
+          v.gain * gain,
+          0,
+          !!options.occluded,
+          rate,
+          v.part?.offset ?? 0,
+          0,
+          b,
+          options.distance,
+          v.part?.duration,
+        );
     },
     get diagnostics() {
       return { decoded: buffers.size, voices: voices.size, ...played, muted };
