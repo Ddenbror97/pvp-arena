@@ -1,4 +1,10 @@
-/** Grenade sounds, synthesized once per context (no recorded assets). */
+import { distanceGain, OCCLUDED, type Falloff } from "../br/spatial-audio";
+
+/**
+ * Grenade sounds, synthesized once per context, and two of the owner's recordings (2026-11-30,
+ * scripts/fps/build-grenade-audio.mjs) fetched in their place for the HE blast and the fire's
+ * burning: until they are decoded (or if they cannot be) the synthesized ones play.
+ */
 export type GrenadeSample =
   | "nadeDraw"
   | "nadePin"
@@ -39,6 +45,100 @@ export const GRENADE_CUES: Record<GrenadeCue, { sample: GrenadeSample; gain: num
   "fire-crackle": { sample: "fireCrackle", gain: 0.3 },
   fizzle: { sample: "nadeFizzle", gain: 0.35 },
 };
+
+/**
+ * How far each grenade sound carries and how it falls off, the same for every player in every
+ * mode (2026-11-30, owner: "ensure the sound of the grenade depends on distance for all
+ * players, louder if close"): full level within `ref` m, then down by the distance (6 dB for
+ * each doubling) to nothing at `range` (br/spatial-audio.ts distanceGain, the battle royale's
+ * model for every placed sound), the air taking its highs as it goes. An HE is as loud as it
+ * gets within 6 m, half that at 12 m, a quarter at 24 m, and still heard, deep, across a 5v5
+ * map. (1v1/5v5 had it at 89 % 10 m away and 69 % at 30 m.)
+ */
+export function grenadeHearing(kind: GrenadeCue): { range: number; falloff: Falloff } {
+  if (kind === "he") return { range: 140, falloff: { ref: 6, power: 1, air: 240 } };
+  if (kind === "smoke" || kind === "fire" || kind === "fizzle")
+    return { range: 60, falloff: { ref: 3, power: 1, air: 160 } };
+  if (kind === "smoke-hiss" || kind === "fire-crackle")
+    return { range: 32, falloff: { ref: 2.5, power: 1.05, air: 100 } };
+  // Bounces, a spoon flying off, another player's throw.
+  return { range: 35, falloff: { ref: 2, power: 1.1, air: 120 } };
+}
+/** A grenade sound's level (0..1) `distance` m from the listener, muffled through a wall. */
+export function grenadeLevel(kind: GrenadeCue, distance: number, occluded = false) {
+  const h = grenadeHearing(kind);
+  return distanceGain(distance, h.range, h.falloff) * (occluded ? OCCLUDED.gain : 1);
+}
+/** The index ([x, y, z, delay] × i) of the fire cell nearest `p`: where its burning is heard. */
+export function nearestCell(cells: ArrayLike<number>, p: { x: number; y: number; z: number }) {
+  let best = 0,
+    d2 = Infinity;
+  for (let i = 0; i < cells.length; i += 4) {
+    const d = (cells[i]! - p.x) ** 2 + (cells[i + 1]! - p.y) ** 2 + (cells[i + 2]! - p.z) ** 2;
+    if (d < d2) {
+      d2 = d;
+      best = i;
+    }
+  }
+  return best;
+}
+/** A placed grenade sound as the 1v1/5v5 audio plays it (grenade-client.ts). */
+export type GrenadeSoundOptions = {
+  /** Level (0..1) from the distance (grenadeLevel). */
+  gain?: number;
+  /** Where it is: atan2(dx, −dz) from the listener. */
+  bearing?: number;
+  /** How far (m): the air's low-pass. */
+  distance?: number;
+  /** A wall between: muffled. */
+  occluded?: boolean;
+  rate?: number;
+};
+
+/** The recordings (public/fps/audio): fetched by both audio engines with their own samples. */
+export const GRENADE_RECORDINGS = {
+  heRecorded: "he-blast-v1.mp3",
+  fireBed: "fire-burn-v1.mp3",
+} as const;
+export type GrenadeRecording = keyof typeof GRENADE_RECORDINGS;
+/**
+ * The fire's burning: `count` stretches of the recording, each `length` s with a quarter-sine
+ * fade in and out over half of it, in `slot` s slots after a `pad` s lead-in. A new stretch every
+ * `length / 2` s crosses the last at equal power, so the bed holds one loudness.
+ */
+export const FIRE_BED = { pad: 0.1, slot: 2.7, count: 6, length: 2.6 } as const;
+/** One sound to start for a cue: a sample, its level and (for the fire bed) the part of it. */
+export type GrenadeVoice = {
+  sample: GrenadeSample | GrenadeRecording;
+  gain: number;
+  part?: { offset: number; duration: number };
+};
+let fireTurn = 0;
+/** The next stretch of the burning (never the one just played). */
+function fireStretch(skip = 0): { offset: number; duration: number } {
+  fireTurn = (fireTurn + 1 + Math.floor(Math.random() * (FIRE_BED.count - 1))) % FIRE_BED.count;
+  return {
+    offset: FIRE_BED.pad + fireTurn * FIRE_BED.slot + skip,
+    duration: FIRE_BED.length - skip,
+  };
+}
+/**
+ * What a cue plays. The HE blast and the fire's bed are the recordings once decoded (`has`);
+ * the fire's ignition starts the bed at once (part way into a stretch's fade in, so it is heard
+ * with the whoosh rather than a second later).
+ */
+export function grenadeVoices(kind: GrenadeCue, has: (name: string) => boolean): GrenadeVoice[] {
+  const cue = GRENADE_CUES[kind];
+  if (kind === "he" && has("heRecorded")) return [{ sample: "heRecorded", gain: 0.9 }];
+  if (kind === "fire-crackle" && has("fireBed"))
+    return [{ sample: "fireBed", gain: 0.5, part: fireStretch() }];
+  if (kind === "fire" && has("fireBed"))
+    return [
+      { sample: cue.sample, gain: cue.gain },
+      { sample: "fireBed", gain: 0.5, part: fireStretch(0.55) },
+    ];
+  return [{ sample: cue.sample, gain: cue.gain }];
+}
 
 /** One synthesis shared by arena and island audio contexts. */
 export function grenadeSamples(context: Pick<AudioContext, "createBuffer" | "sampleRate">) {
@@ -157,12 +257,21 @@ export function grenadeSamples(context: Pick<AudioContext, "createBuffer" | "sam
     },
     "smokeHiss",
   );
-  let whoosh = 0;
+  // Ignition: a low whump (the fuel catching all at once) under the whoosh, then a rumble that
+  // hands over to the burning.
+  let whoosh = 0,
+    rumble = 0;
   make(
-    0.9,
+    1.1,
     (t) => {
       whoosh += (Math.random() * 2 - 1 - whoosh) * (0.08 + 0.3 * Math.exp(-t * 6));
-      return Math.min(1, t / 0.01) * Math.exp(-t * 3.5) * whoosh * 2.6;
+      rumble += (Math.random() * 2 - 1 - rumble) * 0.025;
+      return (
+        Math.min(1, t / 0.008) *
+        (Math.exp(-t * 3.2) * whoosh * 2.4 +
+          Math.exp(-t * 2.2) * rumble * 6 +
+          0.7 * Math.sin(2 * Math.PI * 62 * t) * Math.exp(-t * 9))
+      );
     },
     "fireBurst",
   );
