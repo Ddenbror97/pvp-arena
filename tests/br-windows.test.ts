@@ -91,9 +91,18 @@ describe("the buildings' windows are breakable glass", () => {
     const cuts = (windowPanes as { cuts?: Record<string, string> }).cuts ?? {};
     // (Or that file with its window reveals lit as the wall, reveal-v1, 2026-11-24: the same
     // triangles in the same places, new normals. Or fix-v1, 2026-11-29: a part moved, the
-    // windows where they were.)
-    const asCut = (l: { file: string; kB?: number }, was: { file: string; kB?: number }) =>
-      /\.(reveal-v1|fix-v1)\.lod0\.glb$/.test(l.file) ? { ...l, file: was.file, kB: was.kB } : l;
+    // windows where they were. Or rails-v1, 2026-11-30: La Shopping's mall rebuilt with two
+    // rails at its stair heads, carry_rebuild.mjs: the windows where they were, the rails'
+    // triangles more.)
+    const asCut = (
+      l: { file: string; kB?: number; tris?: number },
+      was: { file: string; kB?: number; tris?: number },
+    ) =>
+      /\.(reveal-v1|fix-v1)\.lod0\.glb$/.test(l.file)
+        ? { ...l, file: was.file, kB: was.kB }
+        : /\.rails-v1\.lod0\.glb$/.test(l.file) && (l.tris ?? 0) > (was.tris ?? 0)
+          ? { ...l, file: was.file, kB: was.kB, tris: was.tris }
+          : l;
     for (const rev of new Set(Object.values(cuts))) {
       const then = manifestOf(rev);
       for (const [id, r] of Object.entries(cuts))
@@ -171,10 +180,10 @@ describe("the buildings' windows are breakable glass", () => {
       // (Or that file with its last overlapping faces lifted apart, zfix-v21, or with its window
       // reveals lit as the wall, reveal-v1, or with faces added where it was left open, gaps-v1,
       // or a floor carried to its walls, polish-v1, or textured with its panes framed, dress-v1,
-      // or a part moved, fix-v1.)
+      // or a part moved, fix-v1, or rebuilt with rails added, rails-v1.)
       expect(manifest.models[id]!.lods[0]!.file).toMatch(
         new RegExp(
-          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1)\\.lod0\\.`,
+          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1)\\.lod0\\.`,
         ),
       );
       for (const [x0, x1, z0, z1, y0, y1] of models[id]!) {

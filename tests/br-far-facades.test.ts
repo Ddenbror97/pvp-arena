@@ -184,7 +184,9 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // (fix-v1, 2026-11-29: the Pueblo terraces' ladders moved, move_parts.mjs, the same
         // triangles; La Shopping garage's kerbs sloped and its ground level's parapet added,
         // fix_garage_kerbs.mjs and add_garage_walls.mjs, a few more.)
-        else if (/\.(gaps-v1|polish-v1|dress-v1|fix-v1)\.lod\d\.glb$/.test(l.file))
+        // (rails-v1, 2026-11-30: La Shopping's mall and garage rebuilt with five rails at their
+        // open stair heads and ramp hole, carry_rebuild.mjs: the rails' triangles more.)
+        else if (/\.(gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // The lift shaft cut out of the lobbies' floors and the pool decks (shaft-v1): the
         // floors split round it, a few more triangles.
