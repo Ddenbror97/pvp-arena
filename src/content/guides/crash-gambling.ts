@@ -138,7 +138,7 @@ Our [HMAC-SHA256 guide](/guides/hmac-sha256-provably-fair) and [provably fair ca
     {
       id: "strategy",
       title: "Crash gambling strategy myths",
-      body: `Search for crash strategy and you will find many systems. None change the edge.
+      body: `Crash systems are everywhere online. None of them change the edge.
 
 ### "Always cash out at 1.5x"
 
@@ -224,7 +224,7 @@ Your choice of target is really a choice of how bumpy you want the ride to be. I
     {
       id: "history",
       title: "Where crash games came from",
-      body: "Crash-style games became popular in the mid-2010s on CS:GO skin gambling sites, where players could bet skins on the rising multiplier. Their mix of simple rules, social feeds showing other players' cash-outs and fast rounds made them very popular on stream.\n\nAfter Valve's 2016 crackdown on skin gambling, many crash games moved to crypto casinos. The format has stayed much the same, and many crypto sites now use a hash chain to make every crash point verifiable. Our [skin gambling vs crypto guide](/guides/skin-gambling-vs-crypto) explains how the wider market shifted. The named plane round is covered on its own in the [Aviator game guide](/guides/aviator-game-guide). PVPspinArena does not offer that game. One Ethereum homepage, checked 20 October 2026, printed an edge of about 2% next to a verifier.",
+      body: "Crash-style games became popular in the mid-2010s on CS:GO skin gambling sites, where players could bet skins on the rising multiplier. Their mix of simple rules, social feeds showing other players' cash-outs and fast rounds made them very popular on stream.\n\nAfter Valve's 2016 crackdown on skin gambling, many crash games moved to crypto casinos. The format has stayed much the same, and many crypto sites now use a hash chain to make every crash point verifiable. Our [skin gambling vs crypto guide](/guides/skin-gambling-vs-crypto) explains how the wider market shifted. The best-known branded version, with a plane instead of a line, is covered in the [Aviator game guide](/guides/aviator-game-guide).",
     },
     {
       id: "checklist",
@@ -262,7 +262,7 @@ More games & odds reading lives in our [Games & odds guides](/guides/topics/game
     },
     {
       q: "Does PVPspinArena have a crash game?",
-      a: "No. PVPspinArena currently offers Roulette, P2P Slott, six-max poker, Jackpot, and Coinflip. This guide explains crash so you can understand it wherever you see it.",
+      a: "No. PVPspinArena runs Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter. This guide explains crash so you can judge it wherever you see it.",
     },
     {
       q: "Is auto cash-out better than manual cash-out?",
@@ -284,5 +284,5 @@ More games & odds reading lives in our [Games & odds guides](/guides/topics/game
     "crash-cashout-calculator",
     "aviator-game-guide",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

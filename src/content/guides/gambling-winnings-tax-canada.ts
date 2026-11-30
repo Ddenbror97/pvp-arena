@@ -5,98 +5,134 @@ export const guide: Guide = {
   cluster: "Foundations",
   keyword: "gambling winnings tax canada",
   secondary: [
-    "gambling winnings tax canada",
     "are gambling winnings taxable canada",
     "cra gambling",
     "lottery winnings tax canada",
+    "professional gambler canada tax",
   ],
   title: "Are Gambling Winnings Taxable in Canada? CRA Rules",
   description:
-    "Gambling winnings in Canada are usually tax-free for casual players. When CRA treats play as business income, how crypto wins are taxed and what to keep.",
-  h1: "Gambling Winnings Tax in Canada",
+    "Gambling winnings in Canada are usually tax-free for casual players. When CRA treats play as a business, how crypto is taxed and US withholding.",
+  h1: "Gambling winnings tax in Canada: when a win is income",
   answer:
-    "Gambling winnings tax canada. Gambling tax Canada questions usually turn on whether a win is a windfall from a hobby or income from a business-like activity under CRA themes. Many casual lottery-style windfalls are discussed as non-taxable in CRA guidance, while professional or business gambling can be taxable — and crypto rules can still apply separately. This is orientation for adults 18+, not personal tax advice.",
+    "For most people in Canada, gambling winnings are not taxed. Canadian tax law taxes income from a source such as a job or a business, and a casino win, a lottery prize or a lucky night at poker is treated as a windfall rather than income. The exception is gambling run like a business, which courts have accepted only rarely. Two things are taxed even for a casual player: interest or other income you earn on the winnings, and any gain when you sell or swap crypto. This is general information for adults, not tax advice.",
   facts: [
-    "CRA materials discuss windfalls and hobbies differently from business income.",
-    "Frequent, organized, business-like gambling can be treated differently from casual play.",
-    "Crypto dispositions can create tax events even when a casino win feels like a windfall.",
-    "Provincial rules and your facts matter; blogs are not the Income Tax Act.",
-    "PVPspinArena is not a Canadian tax preparer.",
+    "Canada taxes income from a source; casual gambling winnings are treated as windfalls and are not taxable.",
+    "The CRA sets out its position in Income Tax Folio S3-F9-C1, Lottery Winnings, Miscellaneous Receipts, and Income (and Losses) from Crime.",
+    "In Leblanc v. The Queen (2006 TCC 680), brothers who bought sports lottery tickets on a huge scale were still found not to be running a business.",
+    "If gambling is a business, winnings are taxable and losses are deductible; casual players get neither.",
+    "Interest earned on winnings is taxable, and selling or swapping crypto can create a capital gain or business income.",
   ],
   sections: [
     {
-      id: "scope",
-      title: "Scope and disclaimer",
-      body: "It is not a ruling on your return, not legal advice and not a how-to minimize tax improperly. Read current CRA pages and speak to a qualified Canadian tax professional.\n\nAdults 18+. This sits in [Foundations](/guides/topics/foundations). For product context see [what is a crypto casino](/guides/what-is-a-crypto-casino). US readers should use [crypto gambling taxes](/guides/crypto-gambling-taxes) instead — different country, different agency.\n\nIf play is harmful, tax season is not the priority — [responsible gambling](/responsible-gambling).",
+      id: "rule",
+      title: "The basic rule: a windfall is not income",
+      body: `Canada's Income Tax Act taxes income from a source: employment, a business, or property such as shares that pay dividends. Money that does not come from a source, such as a gift, an inheritance or a lottery prize, is not taxed. The CRA's general tax guide lists most lottery winnings among the amounts you do not report, and its administrative position on gambling is in Income Tax Folio S3-F9-C1, *Lottery Winnings, Miscellaneous Receipts, and Income (and Losses) from Crime*.
+
+Gambling winnings fall on the windfall side for almost everyone. A $2,000 jackpot at a provincial casino, a $500 sports parlay or a good night at a home poker game does not go on your return, and the provincial lottery or casino does not withhold tax when it pays a Canadian resident.
+
+The flip side is that losses are not deductible either. You cannot subtract a bad year at the casino from your employment income.
+
+This is very different from the United States, where all gambling winnings are taxable income. US readers should read [crypto gambling taxes](/guides/crypto-gambling-taxes) and [reporting gambling winnings](/guides/report-gambling-winnings) instead.`,
     },
     {
-      id: "windfall",
-      title: "Windfalls, hobbies and business-like play",
-      body: "CRA educational materials have long distinguished certain windfalls (for example some lottery prizes) from amounts earned in a business. Casual gambling that looks like entertainment can sit closer to the windfall/hobby conversation. Activity that looks organized, frequent and commercial can sit closer to business income.\n\nYour facts decide which story fits. Volume alone is not a DIY test you should run from a crypto Twitter thread. A professional looks at intention, frequency, record-keeping, financing and how you run the activity.",
+      id: "business",
+      title: "When gambling becomes a business",
+      body: `Winnings are taxable only when the gambling itself is a business. Courts set that bar high, because every gambler hopes to make a profit and hope alone does not make a business. The factors the CRA and the courts look at include:
+
+- how organised the activity is, with systems, records and a plan for the money at stake;
+- how often and how much you play, and whether it is how you earn a living;
+- whether you have special knowledge or skill that genuinely reduces the element of chance;
+- whether the activity is run commercially rather than for enjoyment.
+
+The leading example is *Leblanc v. The Queen* (2006 TCC 680). Two brothers spent millions of dollars a year on government sports lottery tickets, used a computer program to choose combinations and won large sums. The CRA assessed the winnings as business income. The Tax Court disagreed: in the court's words they were not professional gamblers who assess and minimise their risks and rely on inside knowledge and skill, so the winnings stayed tax-free.
+
+Poker is the game where the question comes up most, because skill plays a larger part. Even there, Canadian courts have usually found winnings to be windfalls unless the player runs the game as a true business. If you play for a living, keep detailed records and take advice; if you are found to be in business, your winnings are taxable but your losses and expenses become deductible.`,
     },
     {
-      id: "crypto",
-      title: "Crypto layers still exist",
-      body: "Even when a casino outcome is discussed as a windfall, converting crypto, trading tokens or disposing of digital assets can engage CRA crypto guidance. Keep txids and Canadian-dollar values when tokens move.\n\nStablecoin play on a site like ours reduces price noise while you use [Jackpot](/jackpot) or [Roulette](/roulette), but withdrawals to a wallet you later swap can still be events to discuss with a preparer.\n\nSee [how it works](/how-it-works) for how dollar balances appear on PVPspinArena — product docs, not a CRA form.",
+      id: "taxed-anyway",
+      title: "What is taxed even for a casual player",
+      body: `Two kinds of income around a win are taxable for everyone.
+
+**Income you earn on the winnings.** If you put a $50,000 win in a savings account or invest it, the interest, dividends and capital gains it produces are taxable in the normal way. Only the win itself is a windfall.
+
+**Gains on crypto.** The CRA treats cryptocurrency as a commodity. When you sell it, swap it for another coin, or spend it, you dispose of it, and the difference between what it cost you and what it was worth at that moment is a capital gain or loss (or business income if you trade as a business). This applies even when the crypto came from a casino win. For example:
+
+1. You withdraw 0.01 BTC of winnings when bitcoin is worth CAD 100,000, so it is worth CAD 1,000 when you receive it.
+2. Months later you sell it for CAD 1,300.
+3. The CAD 300 increase is a capital gain on your return, even though the original win was not taxed.
+
+The CRA's guide for cryptocurrency users explains how to value each transaction. Keep the date, the amount and the Canadian-dollar value every time coins move.
+
+On PVPspinArena your balance is held in US dollars, so the games themselves do not change the value of your coins. The crypto questions arise when you deposit coins you bought earlier and when you withdraw coins and later sell or swap them.`,
+    },
+    {
+      id: "us",
+      title: "Winning in the United States",
+      body: `A Canadian who wins at a US casino or racetrack is a non-resident there, and US casinos generally withhold 30% of large winnings for the IRS. The Canada-US tax treaty lets Canadians offset US gambling losses against US gambling winnings from the same year, so if you lost money on the same trip, you may be able to recover some or all of the withholding by filing a US non-resident return. Keep your losing tickets and casino statements. The win is still not taxable in Canada, and a cross-border tax preparer can tell you whether a refund is worth claiming.`,
     },
     {
       id: "records",
-      title: "Records worth keeping anyway",
-      body: "Whether a win is taxable or not, a clean diary helps you answer a professional quickly:\n\n- Dates and sites.\n- Deposit and withdrawal amounts in CAD equivalents.\n- Txids on the network you used.\n- Whether the session was entertainment-sized or business-like in how you ran it.\n\n[Online casino real money](/guides/online-casino-real-money) literacy still applies: only stake money you can afford to lose. [House edge](/guides/house-edge) explains expected cost without needing a tax angle.",
-    },
-    {
-      id: "provinces",
-      title: "Provincial gambling context is separate",
-      body: "Tax treatment is not the same question as whether an online casino may take you in your province. For access themes see high-level crypto casino Canada orientation elsewhere in this cluster when published — until then, use provincial regulator pages.\n\nOffshore seals do not decide CRA outcomes. [Crypto casino license](/guides/crypto-casino-license) is about operator claims, not your T1.",
-    },
-    {
-      id: "mistakes",
-      title: "Mistakes to avoid",
-      body: "- Copying US Schedule A logic onto a Canadian return.\n- Assuming “crypto” means untaxable.\n- Assuming every casino win is automatically tax-free without reading current CRA pages.\n- Inventing invoices to manufacture a business loss.\n- Ignoring exchange reports that already show disposals.\n\n[Fake casino sites](/guides/fake-casino-sites) also create fake “tax documents.” Only trust forms you understand with a professional.",
-    },
-    {
-      id: "next",
-      title: "Next steps",
-      body: "Read the CRA windfalls and crypto guidance pages linked in sources. Export your ledger. Book a Canadian tax professional if the amounts matter.\n\nUse [best crypto gambling sites](/guides/best-crypto-gambling-sites) checklists for product risk, not for tax positions. Self-exclude if needed via [gambling self-exclusion](/guides/gambling-self-exclusion).",
+      title: "Records worth keeping",
+      body: `Even when nothing is taxable, records let you answer a question from the CRA or a bank quickly, and they matter a great deal if you ever claim to be a professional:
+
+- the date, venue or site and amount of each significant win or loss;
+- deposits and withdrawals, with their Canadian-dollar value on the day;
+- transaction IDs for any crypto movements;
+- for US wins, the withholding slips and your losing tickets.
+
+A large deposit of winnings can also prompt a question from your bank under anti-money-laundering rules. A casino payout record or a withdrawal receipt answers that in a minute.
+
+None of this changes the cost of playing: [house edge](/guides/house-edge) explains that part, and the [responsible gambling](/responsible-gambling) page has limits and support if play stops being fun.`,
     },
   ],
   faqs: [
     {
       q: "Are casino winnings taxable in Canada?",
-      a: "It depends on whether the CRA views the activity as a windfall/hobby or as business-like income. Confirm with current CRA guidance and a professional — do not rely on a forum anecdote.",
+      a: "Not for casual players. Canada treats them as windfalls, so they are not reported as income. They become taxable only if your gambling is a business, which courts accept only in exceptional cases.",
     },
     {
-      q: "Are lottery wins taxable in Canada?",
-      a: "CRA materials discuss many lottery windfalls as non-taxable, with nuances. Read the current CRA page rather than this summary alone.",
+      q: "Are lottery winnings taxable in Canada?",
+      a: "No. Lottery prizes are not taxable for the winner, and provincial lotteries do not withhold tax. Interest or investment income you later earn on the prize is taxable.",
+    },
+    {
+      q: "Can I deduct gambling losses in Canada?",
+      a: "Only if your gambling is a business. A casual player cannot deduct losses, just as they do not pay tax on wins.",
     },
     {
       q: "What about crypto casino wins?",
-      a: "You may have both a gambling characterization question and crypto disposal questions. Keep records and get personal advice.",
+      a: "The win itself is treated like any other gambling win. Selling, swapping or spending the crypto afterwards is a disposal, and any increase in value since you received it is a capital gain.",
     },
     {
-      q: "Does PVPspinArena issue CRA slips?",
-      a: "Keep your own records. Do not assume automated Canadian slips from a crypto site.",
-    },
-    {
-      q: "Is this tax advice?",
-      a: "No. It is general orientation. Use CRA sources and a qualified adviser.",
+      q: "Do I pay tax on winnings from a US casino?",
+      a: "Not in Canada. The US casino may withhold 30%, and under the Canada-US tax treaty you may recover part of it by offsetting gambling losses from the same year on a US non-resident return.",
     },
   ],
   sources: [
     {
-      label: "CRA — Windfalls (lottery, gambling, etc.)",
-      url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-13000-other-income/line-13000-other-kinds-income/windfalls.html",
+      label:
+        "Canada Revenue Agency: Income Tax Folio S3-F9-C1 (Folio 9, Miscellaneous Payments/Receipts)",
+      url: "https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plans-folio-9-miscellaneous-payments-receipts.html",
     },
     {
-      label: "CRA — Guide for cryptocurrency users and tax professionals",
+      label: "Tax Court of Canada: Leblanc v. The Queen, 2006 TCC 680",
+      url: "https://bac-lac.wayback.archive-it.org/web/20070426174656/http://decision.tcc-cci.gc.ca/en/2006/html/2006tcc680.html",
+    },
+    {
+      label: "Canada Revenue Agency: Guide for cryptocurrency users and tax professionals",
       url: "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/compliance/digital-currency/cryptocurrency-guide.html",
+    },
+    {
+      label:
+        "Borden Ladner Gervais: Texas Hold'em or taxes hold'em? Taxes and gambling in Canada (2023)",
+      url: "https://www.blg.com/en/insights/2023/07/texas-hold-em-or-taxes-hold-em-taxes-and-gambling-in-canada",
     },
   ],
   related: [
     "crypto-gambling-taxes",
+    "report-gambling-winnings",
     "what-is-a-crypto-casino",
-    "online-casino-real-money",
     "house-edge",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

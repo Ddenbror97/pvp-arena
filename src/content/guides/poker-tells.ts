@@ -5,7 +5,7 @@ export const guide: Guide = {
   cluster: "Poker",
   keyword: "poker tells",
   secondary: ["live poker tells", "online poker tells", "betting tells", "hiding your tells"],
-  title: "Poker Tells: 15 Live and Online Tells That Really Work",
+  title: "Poker Tells: 15 Live and Online Tells and Their Limits",
   description:
     "The most reliable poker tells for live and online games, from timing and bet sizing to physical cues, plus how to hide your own tells at the table.",
   h1: "Poker tells: weak evidence you can test, not a mind-reading trick",
@@ -23,13 +23,19 @@ export const guide: Guide = {
     {
       id: "weak",
       title: "Why most tells are weak evidence",
-      body: `Poker tells became a genre because the pictures are fun: sunglasses, shaking hands, a stare. The base rate is the problem. Strong hands and weak hands both tank. Both look nervous. Both try to look strong. If you act on the first unusual gesture, you are fitting a story to noise. The [Poker guides](/guides/topics/poker) pages on strategy will make you more money than a catalogue of faces, and [poker tips](/guides/poker-tips) is the wider habits list. This page is only the signal problem.
+      body: `Poker tells became a genre because the pictures are fun: sunglasses, shaking hands, a stare. The trouble is that strong hands and weak hands produce the same behaviour. Players tank with both, look nervous with both and try to look strong with both, so acting on the first unusual gesture means fitting a story to noise. Strategy, covered in the [Poker guides](/guides/topics/poker), will earn you more than a catalogue of faces, and [poker tips](/guides/poker-tips) has the wider list of habits.
+
+### What the research found
+
+The best-known study of live tells, by Michael Slepian and colleagues (Psychological Science, 2013), showed 78 students two-second clips of professionals betting at the World Series of Poker. Students who saw only the players' faces judged hand strength worse than chance: the professionals were not just hiding, they were misleading. Students who saw only the players' arms pushing chips in did better than chance, apparently because confident players move more smoothly. The lesson for the table is the same as this page's: the face is the part players control best, so it is the part to trust least.
 
 Treat a tell like a small piece of evidence that updates a decision you could already justify with the cards and the position. If the cards say fold and the tell says call, fold. If the cards say the call is close and this opponent has shown the same timing three times with a bluff, the tell can tip it. That is the whole legitimate use.
 
 [Bluffing in poker](/guides/bluffing-in-poker) explains when a bet should work as a bluff. A tell does not replace that math. It sometimes tells you whether this opponent is capable of the bluff the math describes.
 
-Worked example 1. You are on the river with a medium pair. The pot odds say a call is slightly losing if the opponent bluffs less than a third of the time. They have snap-shoved twice tonight and shown the nuts both times, and this shove was also a snap. The timing matches the value hands, not a movie stare. You fold. You did not “read their soul.” You used two showdowns.`,
+### An example on the river
+
+You hold a medium pair on the river and face a pot-sized shove. A pot-sized bet offers 2 to 1, so calling needs to win at least a third of the time. This opponent has snap-shoved twice tonight and shown the nuts both times, and this shove was also instant. The timing matches their value hands, so you fold. You did not read their mind; you used two showdowns.`,
     },
     {
       id: "live-list",
@@ -45,7 +51,7 @@ Worked example 1. You are on the river with a medium pair. The pot odds say a ca
 7. Looking back at hole cards when a straight or flush completes, because they forgot what they held.
 8. Hands that shake while betting a big value hand, which is adrenaline, not always fear. Shaking while bluffing happens too. Do not quote the proverb as science.
 
-None of these works on a stranger for one orbit. They work, a little, on a regular whose showdowns you have watched. If you cannot name the last hand they showed, you do not have a tell. You have a vibe.
+None of these works on a stranger you have watched for one orbit. They work a little on a regular whose showdowns you have seen. If you cannot name the last hand that player showed, you do not have a tell, only an impression.
 
 | Cue | Sometimes means | Why it fails |
 | --- | --- | --- |
@@ -74,7 +80,9 @@ Online you also get the absence of a tell. A player who uses one size on a timer
 | Snap-bet | The nuts keep coming back fast | They snap every click |
 | Silence in chat | They normally talk | They never talk |
 
-Worked example 2. An online regular bets 33 percent on every dry flop and 75 percent on every river, in under three seconds. You have seen the river size with a missed draw twice and with a strong hand once. The size is not a tell yet. The speed is not a tell. You need more showdowns or you play straightforward. Collecting the data is the skill. Guessing on hand four is not.`,
+### An example online
+
+An online regular bets a third of the pot on every dry flop and three quarters on every river, always within three seconds. You have seen the river bet twice with a missed draw and once with a strong hand. Neither the size nor the speed is a tell yet, because both are the same whatever they hold. Until more hands are shown, play the cards and the price.`,
     },
     {
       id: "baseline",
@@ -83,7 +91,7 @@ Worked example 2. An online regular bets 33 percent on every dry flop and 75 per
 
 Do this for opponents you play often. A tourist you will never see again is entertainment, not an edge. The same method catches your own leaks. If your bluffs take longer than your value bets, the table will notice. Time yourself for an hour.
 
-Physical tells in a loud room are mostly worthless. Hoodies, headphones, and a card cap are not morality. They are a way to have fewer moving parts. The moving part that remains is your bet size. Make that the thing you choose on purpose.`,
+In a noisy card room most physical tells are worthless anyway. Hoodies, headphones and a card protector are simply ways to give away less. What remains is your bet size, so make that something you choose on purpose.`,
     },
     {
       id: "hide",
@@ -110,14 +118,14 @@ The goal is not to become unreadable in some mystical way. The goal is to remove
 - You could explain the tell in one sentence without the word “energy.”
 - You have a plan for your own timing on the next bluff so you are not the easier mark.
 
-Then act. If the showdown contradicts you, delete the tell in public, at least inside your own notes. Stubbornness about a read is more expensive than the read was ever worth. Poker is still the cards, the position, and the price. Tells are a thin extra column.`,
+Then act. If a later showdown contradicts the pattern, delete it from your notes; holding on to a read that failed costs more than the read was ever worth. The cards, the position and the price still decide most hands.`,
     },
     {
       id: "ignore",
       title: "When to ignore tells completely",
       body: `Ignore them against someone you just met, and ignore them when you are tilted. Ignore them when the board already says the range is strong. A feeling you will not write down is not a tell.
 
-A pure chance game does not offer this hobby. [Coinflip](/coinflip) has no timing tell that changes the next flip, and no face to study. That is a feature when you want rest from reads. When you return to poker, go back to baselines. Fifteen tells on a list are fifteen hypotheses. The ones that really work are the ones the same opponent repeats after the cards are turned up, and those are usually the clock and the bet size.`,
+Online, the clock and the bet slider are all there is. At PVPspinArena's [six-max tables](/poker) there is no camera, so the only tells are how long a player takes and how much they bet. Fifteen tells on a list are fifteen hypotheses. The ones that hold up are those the same opponent repeats after the cards are turned over, and they are usually the timing and the size.`,
     },
   ],
   faqs: [
@@ -144,14 +152,15 @@ A pure chance game does not offer this hobby. [Coinflip](/coinflip) has no timin
   ],
   sources: [
     {
-      label: "World Series of Poker",
-      url: "https://www.wsop.com/",
+      label:
+        "Slepian, Young, Rutchick and Ambady: Quality of Professional Players' Poker Hands Is Perceived Accurately From Arm Motions, Psychological Science 24 (2013)",
+      url: "https://www.psychologicalscience.org/journals/psychological-science/0956797613487384/",
     },
     {
-      label: "Pagat — public card-game rules",
-      url: "https://www.pagat.com/",
+      label: "APS Observer: To Call a Player's Poker Hand, Look to the Arms (summary of the study)",
+      url: "https://www.psychologicalscience.org/publications/observer/obsonline/to-call-a-players-poker-hand-look-to-the-arms-not-the-face.html",
     },
   ],
   related: ["poker-tips", "bluffing-in-poker", "poker-for-beginners", "poker-positions"],
-  updated: "2026-10-06",
+  updated: "2026-11-29",
 };

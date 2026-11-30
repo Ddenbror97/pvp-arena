@@ -36,9 +36,9 @@ export const guide: Guide = {
 3. Optionally enter a case-plus-key cost so you can see spend next to expected hits.
 4. Read the expected count column: that is openings × each published rate.
 
-The widget is a batch average. Ten openings do not “owe” you 0.026 knives. How keys, cases and wear work is not this page; that walkthrough is [CS:GO case opening](/guides/csgo-case-opening).
+The widget gives a batch average. Ten openings do not “owe” you 0.026 knives. Keys, cases and wear are explained in [CS:GO case opening](/guides/csgo-case-opening).
 
-This site is 18+. PVPspinArena does not sell cases or keys. It is crypto PvP — Jackpot, Coinflip, Roulette — with Bitcoin, or USDC or ETH on Base.`,
+PVPspinArena does not sell cases or keys.`,
     },
     {
       id: "published-rates",
@@ -84,9 +84,9 @@ In 1,000 openings the same rates scale to about 799 / 160 / 32 / 6.4 / 2.6. You 
 
 ### What “0.64 Coverts in 100” means
 
-Most 100-key sessions will not print exactly 0.64 reds. Some print zero. Some print two. The 0.64 is where a huge number of sessions sits on average. Treating a single weekend as if it must match the table is the mistake this page exists to stop.
+Most 100-key sessions will not print exactly 0.64 reds. Some print zero. Some print two. The 0.64 is where a huge number of sessions sits on average. Expecting one weekend of openings to match the table is the most common way to misread it.
 
-Spend is openings × (case + key). The widget shows that product so you can see the cash you put in beside a fractional gold. It does not compute expected item value; prices change and this page stays on percentages. For cost versus typical item value, use the case-opening guide, not this one.
+Spend is openings × (case + key). The widget shows that product so you can see the cash you put in beside a fractional gold. It does not estimate what the items are worth, because market prices change every day.
 
 ### Zero, one, or two — not 0.26
 
@@ -113,13 +113,9 @@ If a case lists ten gold finishes at equal weight inside the tier, a single name
 
 Zero golds in 200 keys does not raise the next key to “due.” The next opening is still about 0.26% for any rare special. Hundreds of misses are normal at 1 in 385.
 
-### What this section will not do
-
-It will not walk keys, crates, wear or whether opening is “worth it.” That is [CS:GO case opening](/guides/csgo-case-opening). Keep this H2 for the published knife/glove percentage and the 100 / 1,000 expected counts.
-
 Gloves share this gold line in cases that include them. A “knife only” overlay that still quotes 0.26% is mixing the official rare-special rate with a wish. If the case can drop gloves, 0.26% is knives **or** gloves.
 
-PVPspinArena does not sell a knife case. If you want a published chance you can count on a wheel or a pot, that is a different product on [Roulette](/roulette) or Jackpot.`,
+PVPspinArena does not sell a knife case. Its [Roulette](/roulette) wheel and [Jackpot](/jackpot) pot publish their odds in a different way: every slot or ticket is counted, and each round can be checked afterwards.`,
     },
     {
       id: "one-opening",
@@ -138,11 +134,11 @@ In 10 openings, expected Classifieds are 0.32. Most people will see zero or one 
 
 ### Gambler’s fallacy
 
-“I am owed a red” is the same error as “red is due on a wheel.” Past keys do not pay a debt. If you want that idea in gambling terms, [house edge](/guides/house-edge) is the cost side; this page is only the drop side.
+“I am owed a red” is the same error as “red is due on a wheel.” Past keys do not pay a debt. The cost side of the same idea is the [house edge](/guides/house-edge).
 
 Type a small N and a large N into the calculator back to back. The rates stay still. Only the expected-count column moves. That is the whole lesson.
 
-Covert at 0.64% is the same shape with a shorter wait: about 1 in 156. In 50 openings expected reds are 0.32. Seeing none is ordinary. Seeing two is ordinary. Building a story about “this case is hot tonight” from a clip of twelve keys is not reading CS2 case odds. It is reading a sample that is too small to talk.`,
+Covert at 0.64% is the same shape with a shorter wait: about 1 in 156. In 50 openings expected reds are 0.32. Seeing none is ordinary. Seeing two is ordinary. Twelve keys in a clip are far too few to say that a case is “hot tonight”.`,
     },
     {
       id: "not-site-odds",
@@ -157,30 +153,18 @@ Covert at 0.64% is the same shape with a shorter wait: about 1 in 156. In 50 ope
 
 If the site will not show the table, you do not have CS2 case odds. You have a mystery box.
 
-Keep item-transfer and payment steps separate from the probability calculation. Official mechanics stay on [CS:GO case opening](/guides/csgo-case-opening). Unverified overlays stay someone else’s problem.
-
-PVPspinArena is not a case site and not a Kick or Twitch house. Rounds you can check live on [Fairness](/fairness). That is a different question than a loot-box percentage, but it is the honest contrast if you came here from a skin lobby.`,
+PVPspinArena does not run cases. Its draws can be checked round by round on [Fairness](/fairness), which is a different kind of assurance from a published loot-box table.`,
     },
     {
       id: "heritage",
-      title: "Where these percentages sit on this site",
-      body: `This article is drop percentages only. It belongs with other leftover Counter-Strike economy pages in [CS:GO heritage](/guides/topics/csgo-heritage).
+      title: "Using these figures",
+      body: `Use the table above when you need the official rarity ladder, the expected count for a batch of keys, or the knife and glove rate. For keys, wear and whether a case is worth opening at current prices, see [CS:GO case opening](/guides/csgo-case-opening); for valuing what you already own, [CS2 inventory value](/guides/cs2-inventory-value).
 
-Use it when you need:
+None of these percentages make a key a good bet. They tell you how rare each colour is, and nothing about whether what drops is worth the key. Treat a key as paid entertainment with a known rarity table, or do not buy it.
 
-- the official rarity ladder in one table
-- expected counts for 100 or 1,000 keys
-- **cs2 knife odds** as the 0.26% gold line
+If a streamer quotes a knife rate other than 0.26% for an official case, they are either talking about one named finish inside the gold tier or about a different site's case. Ask which, then type their batch size into the calculator: the expected gold count for official cases is the one number this page can stand behind.
 
-Use [CS:GO case opening](/guides/csgo-case-opening) when you need keys, wear, expected value or loot-box law. Use [CS2 inventory value](/guides/cs2-inventory-value) when you already have the item and want a price worksheet. Do not open a second “csgo case odds” article on this site; the 2017 ladder is this page.
-
-If you came here to decide whether to buy another key, the percentages will not make that a good bet. They only tell you how rare each colour is. Treat a key as paid entertainment with a known rarity table, or do not buy it.
-
-If a streamer yells a knife rate that is not 0.26% for official gold, they are either talking about a named finish inside the gold pool or they are not talking about official CS2 case odds. Ask which. Then open the calculator and type their batch size. The expected gold cell is the only official number this page will defend.
-
-Adults 18+ only.
-
-Opening one case and betting cases against someone else are different products. [CS2 case battles](/guides/cs2-case-battle) are the second, and the odds of the case still sit underneath.`,
+Opening one case and betting cases against other players are different products. [CS2 case battles](/guides/cs2-case-battle) are the second, with these odds still underneath. Adults 18+ only.`,
     },
   ],
   faqs: [
@@ -206,7 +190,7 @@ Opening one case and betting cases against someone else are different products. 
     },
     {
       q: "Are these the odds on PVPspinArena?",
-      a: "No. This site does not open CS2 cases. It runs PvP Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker with crypto on Base.",
+      a: "No. This site does not open CS2 cases. It runs Jackpot, Coinflip, Roulette, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter on a US-dollar balance.",
     },
   ],
   sources: [
@@ -229,7 +213,7 @@ Opening one case and betting cases against someone else are different products. 
     "csgo-trade-up-contract",
     "csgo-case-opening",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
   howTo: true,
   widget: "cs2-case-odds",
 };
