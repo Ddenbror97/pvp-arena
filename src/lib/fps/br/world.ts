@@ -386,7 +386,16 @@ export const WORLD_ASSETS = {
   // (room_fixes.mjs, from the designs: towns/room_fixes.py; the designs fixed at the source).
   // The stacks' collision boxes cut alike (40 cut, 16 dropped: the window clearance had cut
   // some stacks into pieces).
-  models: "/fps/br/models/models.rooms-v1.json",
+  // looks-v2 (2026-11-30, owner: "player approaches any building and the building quickly
+  // change design outside/inside super fast … its like a flash"): the same world (placements
+  // and collision are rooms-v1's), every building's far and middle looks photographed again
+  // with its rooms in the shade a room is seen in from far off (interior-style.ts ROOM_SHADE:
+  // a room's walls stood in full sun and glowed through the windows in each house's own
+  // paint, which one picture a model could not match):
+  //  - far-facades-v9: the far atlas and the 295 far LODs' colours (the same geometry);
+  //  - facades-v4: the middle atlas (its 52 buildings' middle LOD files unchanged);
+  //  - looks-v2: the other 249 middle LODs' faces in those colours (match_mid_lods.mjs).
+  models: "/fps/br/models/models.looks-v2.json",
   collision: "/fps/br/models/collision.rooms-v1.json",
 } as const;
 

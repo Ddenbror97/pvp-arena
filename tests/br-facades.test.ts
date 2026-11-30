@@ -14,7 +14,7 @@ const manifest = JSON.parse(fs.readFileSync(pub(WORLD_ASSETS.models), "utf8")) a
   models: Record<string, { lods: Lod[] }>;
 };
 const layout = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "art/br/facades-v3.json"), "utf8"),
+  fs.readFileSync(path.join(process.cwd(), "art/br/facades-v4.json"), "utf8"),
 ) as {
   width: number;
   height: number;

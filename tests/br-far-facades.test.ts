@@ -32,7 +32,7 @@ const manifest = JSON.parse(fs.readFileSync(pub(WORLD_ASSETS.models), "utf8")) a
   models: Record<string, Entry>;
 };
 const layout = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v8.json"), "utf8"),
+  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v9.json"), "utf8"),
 ) as {
   width: number;
   height: number;
@@ -206,7 +206,7 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // (2026-11-30, one look at every distance. looks-v1: a middle LOD's own triangles in
         // the colours the near LOD shows there, match_mid_lods.mjs, and on the towers'
         // storeys the rooms' walls it had left out: as many triangles or more.)
-        else if (/\.looks-v1\.lod1\.glb$/.test(l.file))
+        else if (/\.looks-v[12]\.lod1\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // (corners-v1: a near LOD's slots at its outside corners closed, close_corners.mjs: the
         // same faces and a strip a slot.)

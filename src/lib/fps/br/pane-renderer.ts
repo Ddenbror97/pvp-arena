@@ -2,8 +2,13 @@ import * as THREE from "three";
 import { DEPTH_PULL, pullDepth } from "./depth-bias";
 import type { PaneSet } from "./panes";
 
-/** How often the buildings' windows are matched to their buildings' LODs (frames). */
+/**
+ * How often the buildings' windows are matched to their buildings' LODs (frames) where nothing
+ * says when those change (tools), and where something does (`changes`): then they are matched
+ * in the frame of the change (`follow`), and this is only the net under it.
+ */
 const NEAR_EVERY = 4;
+const NEAR_NET = 30;
 /** How much of the room behind a window its glass hides, head on (the rest is its tint). */
 export const PANE_OPACITY = 0.7;
 /**
@@ -37,6 +42,17 @@ export function createPaneRenderer(
   set: PaneSet,
   nearDrawn: ((placement: number) => boolean) | null = null,
   planned: { owner: Int32Array; drawn: (placement: number) => boolean } | null = null,
+  /**
+   * A count that moves whenever a building changes LOD (props-renderer.ts lodChanges). With
+   * it the windows follow their buildings in the same frame (`follow`, called once the LODs
+   * are chosen). Without, they were matched every fourth frame, before that frame's LODs were
+   * chosen: a house that took its near LOD stood one to four frames with no glass in its
+   * windows, the lit rooms showing white through every opening, and then went dark again as
+   * the panes came (owner, 2026-11-30: "player approaches any building and the building
+   * quickly change design outside/inside super fast … its like a flash"; measured walking
+   * into Riverwood, lod-walk.mjs: four frames of white windows on each house).
+   */
+  changes: (() => number) | null = null,
 ) {
   const n = set.count;
   // The planned panes (the towers', the hospital's, the arena's, the station's: a few hundred)
@@ -229,6 +245,48 @@ export function createPaneRenderer(
     }
   }
 
+  /** The panes of the buildings as they are drawn now: the planned ones' and the windows'. */
+  let seen = changes ? changes() : 0;
+  const match = () => {
+    frame = 0;
+    stale = false;
+    if (changes) seen = changes();
+    // The planned panes of the buildings drawn near enough to need them: a building's are
+    // rewritten when it comes into that range or leaves it.
+    if (planned) {
+      for (let g = 0; g < showing.length; g++) {
+        const show = planned.drawn(groups[g * 3]!) ? 1 : 0;
+        if (show === showing[g]) continue;
+        showing[g] = show;
+        const first = groups[g * 3 + 1]!,
+          count = groups[g * 3 + 2]!;
+        for (let id = first; id < first + count; id++)
+          glass.setMatrixAt(slot[id]!, show && !broken[id] ? paneMatrix(id) : hidden);
+        glassMoved = true;
+      }
+      // (Its cull sphere stays the one round every pane: a hidden pane is a point.)
+      if (glassMoved) {
+        glassMoved = false;
+        glass.instanceMatrix.needsUpdate = true;
+      }
+    }
+    // The windows of the buildings at their near LOD (every few frames, or on a break).
+    if (buildings.length) {
+      let k = 0;
+      for (let b = 0; b < buildings.length; b += 3) {
+        if (nearDrawn && !nearDrawn(buildings[b]!)) continue;
+        const first = buildings[b + 1]!,
+          count = buildings[b + 2]!;
+        for (let id = first; id < first + count; id++)
+          if (!broken[id]) windows.setMatrixAt(k++, paneMatrix(id));
+      }
+      windows.count = k;
+      windows.instanceMatrix.clearUpdateRanges();
+      windows.instanceMatrix.addUpdateRange(0, k * 16);
+      windows.instanceMatrix.needsUpdate = true;
+    }
+  };
+
   return {
     broken,
     /** Mark panes broken (`fx`: with shards and the sound, for breaks seen happening). */
@@ -248,46 +306,15 @@ export function createPaneRenderer(
         }
       }
     },
+    /**
+     * After the frame's LODs are chosen: the panes of the buildings that changed LOD in it
+     * (nothing to do in a frame where none did).
+     */
+    follow() {
+      if (changes && changes() !== seen) match();
+    },
     update(dtMs: number) {
-      const due = stale || ++frame >= NEAR_EVERY;
-      if (due) {
-        frame = 0;
-        stale = false;
-      }
-      // The planned panes of the buildings drawn near enough to need them: a building's are
-      // rewritten when it comes into that range or leaves it.
-      if (planned && due) {
-        for (let g = 0; g < showing.length; g++) {
-          const show = planned.drawn(groups[g * 3]!) ? 1 : 0;
-          if (show === showing[g]) continue;
-          showing[g] = show;
-          const first = groups[g * 3 + 1]!,
-            count = groups[g * 3 + 2]!;
-          for (let id = first; id < first + count; id++)
-            glass.setMatrixAt(slot[id]!, show && !broken[id] ? paneMatrix(id) : hidden);
-          glassMoved = true;
-        }
-        // (Its cull sphere stays the one round every pane: a hidden pane is a point.)
-        if (glassMoved) {
-          glassMoved = false;
-          glass.instanceMatrix.needsUpdate = true;
-        }
-      }
-      // The windows of the buildings at their near LOD (every few frames, or on a break).
-      if (buildings.length && due) {
-        let k = 0;
-        for (let b = 0; b < buildings.length; b += 3) {
-          if (nearDrawn && !nearDrawn(buildings[b]!)) continue;
-          const first = buildings[b + 1]!,
-            count = buildings[b + 2]!;
-          for (let id = first; id < first + count; id++)
-            if (!broken[id]) windows.setMatrixAt(k++, paneMatrix(id));
-        }
-        windows.count = k;
-        windows.instanceMatrix.clearUpdateRanges();
-        windows.instanceMatrix.addUpdateRange(0, k * 16);
-        windows.instanceMatrix.needsUpdate = true;
-      }
+      if (stale || ++frame >= (changes ? NEAR_NET : NEAR_EVERY)) match();
       if (!live.length) {
         shards.count = 0;
         return;
