@@ -1,3 +1,4 @@
+import { inRock, inVoid, mineSweep, rockNormal } from "./mine";
 import { eyeHeight } from "../map";
 import { GRENADES, type ThrowKind } from "../grenades/rules";
 import { S_NORMALS, S_PLANES, S_Y0, S_Y1 } from "./slants";
@@ -377,6 +378,41 @@ export function brNadeAdvance(
       // (Just through a window, in this step or since: a wall stops it, and it falls there.)
       if (s.glassed && axis !== 1) s.vx = s.vz = 0;
       s.glassed = false;
+      onImpact?.({ t: s.n * STEP, x: s.x, y: s.y, z: s.z, floor });
+      if (floor && Math.hypot(s.vx, s.vy, s.vz) < REST_SPEED) {
+        s.vx = s.vy = s.vz = 0;
+        s.rest = true;
+      }
+      continue;
+    }
+    // The mine (mine.ts): in a void, its rock is the ground, the walls and the roof.
+    const m = world.mine;
+    if (m && (inVoid(m, s.x, s.y, s.z) || inVoid(m, s.x + dx, s.y + dy, s.z + dz))) {
+      const t = mineSweep(m, world.hf, s.x, s.y, s.z, dx, dy, dz, R);
+      if (t < 0) {
+        s.x += dx;
+        s.y += dy;
+        s.z += dz;
+        moved();
+        continue;
+      }
+      s.x += dx * t;
+      s.y += dy * t;
+      s.z += dz * t;
+      moved();
+      // The face it met: the floor under it, or the wall or arch ahead.
+      const l = Math.hypot(dx, dy, dz) || 1;
+      const below = inRock(m, world.hf, s.x, s.y - R - 0.02, s.z);
+      const [ux, uy, uz] = below
+        ? ([0, 1, 0] as const)
+        : rockNormal(m, s.x + (dx / l) * R, s.y + (dy / l) * R, s.z + (dz / l) * R);
+      const vn = s.vx * ux + s.vy * uy + s.vz * uz;
+      if (vn < 0) {
+        s.vx = (s.vx - 2 * vn * ux) * P.restitution;
+        s.vy = (s.vy - 2 * vn * uy) * P.restitution;
+        s.vz = (s.vz - 2 * vn * uz) * P.restitution;
+      }
+      const floor = uy > 0.7;
       onImpact?.({ t: s.n * STEP, x: s.x, y: s.y, z: s.z, floor });
       if (floor && Math.hypot(s.vx, s.vy, s.vz) < REST_SPEED) {
         s.vx = s.vy = s.vz = 0;

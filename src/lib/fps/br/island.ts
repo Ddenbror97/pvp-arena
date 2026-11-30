@@ -2,6 +2,7 @@ import { groundRocks, visibleFloor } from "./rock-ground";
 import { furnish } from "./furnish";
 import { clearLotDoorways } from "./lot-clear";
 import { zipClearings, zipStationBoxes } from "./zipline";
+import { islandMine } from "./mine-layout";
 import { bridgeBoxes, bridgeDecks } from "./bridges";
 import { islandDoors, modelDoors, primeModelDoors, type DoorSet, type ModelDoor } from "./doors";
 import type { Heightfield } from "./heightfield";
@@ -140,6 +141,8 @@ export function* buildIslandSteps(
         fill!.body,
       );
   solid.decks = bridgeDecks(meta, hf);
+  // Iron Peak Mines (mine.ts): the voids under the mountain, from the shared layout.
+  solid.mine = islandMine();
   // Players, vehicles and drops stand on the asphalt, not under it: the roads' carriageway,
   // the runways and the roadside lots, at the heights the renderer lays them (paved.ts).
   solid.roadTop = pavedSurface(meta, hf, pavedLots(layout, meta));

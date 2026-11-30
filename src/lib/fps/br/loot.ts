@@ -1,4 +1,5 @@
 import { waterSurface } from "./drop";
+import { inVoid } from "./mine";
 import type { Loose } from "./inventory";
 import { ITEMS, RARITY, type Category, type ItemId, type Rarity, type WeaponDef } from "./items";
 import type { Placement } from "./layout";
@@ -611,7 +612,9 @@ for (const id of Object.keys(ITEMS) as ItemId[]) {
 /** A placed spot after the world check: the support under it and room for the item. */
 function settle(world: StaticWorld, meta: WorldMeta, x: number, y: number, z: number) {
   const ground = world.hf.heightAt(x, z);
-  const top = world.supportAt(x, z, 0.15, Math.max(y, ground) + 0.4);
+  // A spot in the mine (mine.ts) settles on the mine's floor, not on the mountain over it.
+  const under = !!world.mine && y < ground && inVoid(world.mine, x, y + 0.3, z);
+  const top = world.supportAt(x, z, 0.15, (under ? y : Math.max(y, ground)) + 0.4);
   if (top < y - 0.6) return null; // nothing under it (an edge): skip
   // The item's own middle on that floor, not just the edge of its disc (2026-11-28 loot audit:
   // ≈ 120 items a match hung over a stair's edge, a sill or a gap between two boxes).

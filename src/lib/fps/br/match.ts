@@ -13,6 +13,7 @@ import {
   type Route,
 } from "./drop";
 import { fallDamage, holdAtLedge } from "./movement";
+import { inVoid } from "./mine";
 import { applyBrAct, layDown, type ActEvent, type BrAct } from "./actions";
 import { dropFromZip, zipFree, zipLineAt } from "./zipline";
 import { dropFromLadder, LADDER, ladderReachable, ropeRelease, startClimb } from "./ladders";
@@ -2673,7 +2674,9 @@ export class BrSight {
             const x = x0 + ux * t,
               z = z0 + uz * t;
             const ground = Math.min(world.hf.heightAt(x, z), world.hf.meshAt(x, z, MESH_AT).y);
-            if (y0 + uy * t < ground - FOG_GROUND_DEPTH_M) {
+            const y = y0 + uy * t;
+            // (In the mine the ground is far over both ends: only the rock under it counts.)
+            if (y < ground - FOG_GROUND_DEPTH_M && !(world.mine && inVoid(world.mine, x, y, z))) {
               this.nearWitnessed++;
               pair.stop[i] = t;
               pair.len[i] = dist;

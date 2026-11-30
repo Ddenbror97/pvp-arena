@@ -70,6 +70,10 @@
  * shot prediction collide with; 39 (2026-11-30): a grenade through a whole window keeps
  * BR_GLASS_KEEP of its speed and the next wall stops it (grenades.ts), the panes it goes
  * through sent with the throw, flown so by the clients and the preview; and world glass-v1
- * (four models' window openings no longer shut by a collision sheet).
+ * (four models' window openings no longer shut by a collision sheet); 40 (2026-11-30): Iron
+ * Peak Mines (mine.ts, mine-layout.ts): the voids under the mountain between Redstone Quarry
+ * and Iron Peaks, the floor bodies stand on there, the rock round them that stops bodies,
+ * shots, sight, grenades and smoke, and the terrain's holes at the four portals; client
+ * prediction runs the same collision.
  */
-export const BR_RULESET_VERSION = 39;
+export const BR_RULESET_VERSION = 40;
