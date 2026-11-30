@@ -149,7 +149,7 @@ describe("the buildings' windows are breakable glass", () => {
           /\.rooms-v1\.lod[01]\.glb$/.test((l as { file: string }).file);
         const patched = (l: unknown) =>
           /\.(gaps-v1|polish-v1|dress-v1|fix-v1)\.lod\d\.glb$/.test((l as { file: string }).file) ||
-          /\.(looks-v1\.lod1|corners-v1\.lod0)\.glb$/.test((l as { file: string }).file);
+          /\.(looks-v[12]\.lod1|corners-v1\.lod0)\.glb$/.test((l as { file: string }).file);
         for (const [i, l] of now.lods.entries())
           if (lifted(l))
             expect((l as { tris: number }).tris, id).toBe((was.lods[i] as { tris: number }).tris);

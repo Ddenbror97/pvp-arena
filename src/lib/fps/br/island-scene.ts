@@ -86,6 +86,8 @@ export type IslandScene = {
   warm(renderer: THREE.WebGLRenderer): void;
   /** Whether layout placement `index` is drawn at its near LOD (props-renderer.ts nearDrawn). */
   nearDrawn(index: number): boolean;
+  /** A count that moves whenever a placement's drawn LOD changes (props-renderer.ts). */
+  lodChanges(): number;
   /** Whether it is drawn at its near or its middle LOD: not its far one, and not hidden. */
   closeDrawn(index: number): boolean;
   /** Layout placement `index` is gone for the match (a broken fence section: fences.ts). */
@@ -367,6 +369,7 @@ export async function loadIslandScene(
     },
     groundReady,
     nearDrawn: (index) => props.nearDrawn(index),
+    lodChanges: () => props.lodChanges(),
     setGone: (index) => props.setGone(index),
     closeDrawn: (index) => {
       const level = props.levelOf(index);

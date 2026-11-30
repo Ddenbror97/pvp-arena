@@ -57,6 +57,18 @@ declare global {
       loseContext: () => Promise<{ recovered: boolean; stats: Record<string, number> }>;
       /** Render scale override (fairness check: what is drawn must not depend on it). */
       setPixelRatio: (ratio: number) => void;
+      /**
+       * One frame as the match draws it (br-arena.ts's order: the panes, then the LOD pass a
+       * slice at a time, then the textures ahead), for frame-by-frame checks of what changes
+       * while the camera moves (scripts/br/explorer/lod-walk.mjs). `watch`: layout placements
+       * whose LOD to report (0 near, 1 middle, 2 far or hidden).
+       */
+      frame: (
+        pos: number[],
+        look: number[],
+        dtMs: number,
+        watch?: number[],
+      ) => Promise<Record<string, number> & { levels: number[] }>;
     };
   }
 }
@@ -169,10 +181,16 @@ const ready = (async () => {
   solid = islandScene.island.solid;
   // The breakable panorama glass, whole, as a match starts it (?panes=0: without, to compare).
   if (new URLSearchParams(location.search).get("panes") !== "0")
-    panesFx = createPaneRenderer(scene, islandScene.island.panes, (i) => islandScene.nearDrawn(i), {
-      owner: paneOwners(islandScene.island.layout),
-      drawn: (i) => islandScene.closeDrawn(i),
-    });
+    // (?panefollow=0: matched every fourth frame, as before 2026-11-30, to compare.)
+    panesFx = createPaneRenderer(
+      scene,
+      islandScene.island.panes,
+      (i) => islandScene.nearDrawn(i),
+      { owner: paneOwners(islandScene.island.layout), drawn: (i) => islandScene.closeDrawn(i) },
+      new URLSearchParams(location.search).get("panefollow") === "0"
+        ? null
+        : () => islandScene.lodChanges(),
+    );
   // Doors as a match starts them (seed 1).
   const doorSet = islandScene.island.doors;
   doorsFx = createDoorRenderer(scene, doorSet, islandScene.doorLook);
@@ -203,9 +221,13 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
-function draw() {
+function draw(match = 0) {
+  // (As the match: the panes before the LOD pass, and the textures ahead uploaded.)
+  if (match) panesFx?.update(match);
   const { selectMs } = islandScene.update(camera);
-  panesFx?.update(16);
+  panesFx?.follow();
+  if (match) islandScene.warm(renderer);
+  else panesFx?.update(16);
   torchFx?.update(performance.now(), camera);
   gpu.begin();
   renderer.render(scene, camera);
@@ -463,6 +485,19 @@ window.explorer = {
     for (let i = 0; i < 4; i++) panesFx?.update(4);
     doorsFx?.update(16, performance.now() + 1e6, camera.position);
     return draw();
+  },
+  async frame(pos, look, dtMs, watch = []) {
+    await ready;
+    interactive = false;
+    camera.position.set(pos[0]!, pos[1]!, pos[2]!);
+    camera.lookAt(look[0]!, look[1]!, look[2]!);
+    camera.updateMatrixWorld();
+    doorsFx?.update(dtMs, performance.now() + 1e6, camera.position);
+    const stats = draw(dtMs);
+    return {
+      ...stats,
+      levels: watch.map((i) => (islandScene.nearDrawn(i) ? 0 : islandScene.closeDrawn(i) ? 1 : 2)),
+    };
   },
 };
 void RENDER_CAP;

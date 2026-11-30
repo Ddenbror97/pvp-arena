@@ -9,6 +9,7 @@ import { applyWindowFrames, isWindowFrames } from "./window-frames";
 import {
   applyFloorFinish,
   applyInteriorStyle,
+  roomShade,
   floorLevels,
   floorFinishOf,
   INTERIOR_STYLE,
@@ -132,6 +133,14 @@ export const RINGS: Record<string, [number, number, number]> = {
   // they neither hide nor stop anyone; boards up close, a panel mid-range, gone past 500 m.
   yard: [35, 140, 500],
 };
+/**
+ * The near rings as the game has them, for the rooms' shade (interior-style.ts ROOM_SHADE):
+ * the tools that photograph a building set RINGS to draw its near LOD from any distance
+ * (scripts/br/facades), and its rooms are to be seen as from beyond the ring.
+ */
+const SHADE_RING: Record<string, number> = Object.fromEntries(
+  Object.entries(RINGS).map(([cls, ring]) => [cls, ring[0]]),
+);
 /** An undergrowth model whose far LOD is over this many triangles keeps the shorter ring. */
 const UNDERGROWTH_HEAVY = 1000;
 /**
@@ -347,6 +356,9 @@ type ModelState = {
   lods: Array<LodMeshes | null | "loading">;
   /** The LOD each placement's distance last chose (-1: none), for LOD_HYSTERESIS. */
   level: Int8Array;
+  /** Its rooms' shade from far off (interior-style.ts roomShade) and its size across (m). */
+  shade?: { value: THREE.Vector2 };
+  across: number;
 };
 
 export type PropsControls = {
@@ -367,6 +379,11 @@ export type PropsControls = {
    * this frame: the buildings' breakable panes go with it (pane-renderer.ts).
    */
   nearDrawn: (index: number) => boolean;
+  /**
+   * A count that moves whenever a placement's drawn LOD changes: what is drawn with a
+   * building's LOD and not by this renderer (its windows' panes) follows it in the same frame.
+   */
+  lodChanges: () => number;
   /** The LOD the last pass chose for placement `index`: 0 near, 1 middle, 2 far, -1 none. */
   levelOf: (index: number) => number;
   /** Whether placement `index`'s far proxy is showing (null: it has none, or not built yet). */
@@ -519,6 +536,7 @@ export function createProps(
       airFar: m.air === "far",
       lods: m.lods.map(() => null),
       level: new Int8Array(byModel.get(id)!.length).fill(-1),
+      across: 0,
     });
   }
   let loadedFiles = 0;
@@ -607,6 +625,11 @@ export function createProps(
     position = new THREE.Vector3(),
     unit = new THREE.Vector3(1, 1, 1);
 
+  /** Moves whenever a placement's drawn LOD does (what follows the LODs reads it: the panes). */
+  let lodChanges = 0;
+  /** The view distance's scale (setDetailScale), and a model's near ring by it for its rooms' shade. */
+  let detailScale = 1;
+  const shadeRing = (st: ModelState) => (SHADE_RING[st.cls] ?? 0) * (st.fixed ? 1 : detailScale);
   const load = async (state: ModelState, level: number) => {
     if (state.lods[level]) return;
     state.lods[level] = "loading";
@@ -678,7 +701,13 @@ export function createProps(
         (mesh.material as THREE.MeshStandardMaterial).isMeshStandardMaterial
       ) {
         if (wear) weather!.place(mesh.geometry, mesh.matrixWorld);
-        applyInteriorStyle(mesh.material as THREE.MeshStandardMaterial, style, wear);
+        // (Its rooms in shade from far off: interior-style.ts ROOM_SHADE.)
+        if (!state.shade) {
+          const size = new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3());
+          state.across = Math.hypot(size.x, size.z);
+          state.shade = roomShade(state.across, shadeRing(state), SHADE_RING[state.cls] ?? 0);
+        }
+        applyInteriorStyle(mesh.material as THREE.MeshStandardMaterial, style, wear, state.shade);
       }
       // Floors with a finish (tiles, planks, marble…: floor_finish.mjs), any building.
       if (
@@ -769,6 +798,8 @@ export function createProps(
     };
     loadedFiles++;
     dirty = true;
+    // (What waited for this file is drawn at it from the next pass.)
+    lodChanges++;
   };
 
   /** Far-LOD batches, and per batch and model the instance id of each placement (-1: none). */
@@ -955,6 +986,7 @@ export function createProps(
     for (let i = 0; i < list.length; i++) {
       const p = list[i]!;
       if (numbers && gone[numbers[i]!]) {
+        if (chosen[i] !== -1) lodChanges++;
         chosen[i] = -1;
         hideBatched(i);
         if (proxied) farBuildings!.setDrawn(proxied[i]!, false);
@@ -992,6 +1024,7 @@ export function createProps(
       const was = chosen[i]!;
       if (was >= 0 && was < 2 && level > was && (was === 0 ? n2 : a2) <= hold[was]!) level = was;
       else if (was === 2 && level < 0 && a2 <= farHold) level = 2;
+      if (level !== was) lodChanges++;
       chosen[i] = level;
       // Approaching a nearer LOD: its textures go up ahead of it.
       if (level !== 0 && Math.min(d2, n2) <= w1) {
@@ -1092,6 +1125,7 @@ export function createProps(
       if (passed) selectModel(p.model);
       else dirty = true;
     },
+    lodChanges: () => lodChanges,
     nearDrawn(index) {
       const p = placements[index];
       const state = p && states.get(p.model);
@@ -1106,7 +1140,14 @@ export function createProps(
     },
     setDetailScale(k) {
       const scale = Math.max(0.5, Math.min(2, k));
-      for (const st of states.values()) if (!st.fixed) st.ring = scaleRing(st.base, scale);
+      detailScale = scale;
+      for (const st of states.values()) {
+        if (st.fixed) continue;
+        st.ring = scaleRing(st.base, scale);
+        // (The rooms' shade goes with the near ring.)
+        if (st.shade)
+          st.shade.value.copy(roomShade(st.across, shadeRing(st), SHADE_RING[st.cls] ?? 0).value);
+      }
       dirty = true;
     },
     warm(renderer, budgetMs = 2) {

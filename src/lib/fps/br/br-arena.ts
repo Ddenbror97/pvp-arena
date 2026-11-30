@@ -1788,10 +1788,14 @@ export function createBrArena(
     // (The buildings' windows go with their buildings' near LODs.)
     const nearDrawn = island.nearDrawn;
     // (And the towers' panes with their near and middle ones: the far LOD has its glass.)
-    paneFx = createPaneRenderer(scene, island.island.panes, nearDrawn, {
-      owner: paneOwners(island.island.layout),
-      drawn: island.closeDrawn,
-    });
+    // (In the frame their building changes LOD: follow(), after the LODs are chosen.)
+    paneFx = createPaneRenderer(
+      scene,
+      island.island.panes,
+      nearDrawn,
+      { owner: paneOwners(island.island.layout), drawn: island.closeDrawn },
+      island.lodChanges,
+    );
     // The rail fences: a broken section's placement hidden, its planks one instanced draw,
     // compiled now (never mid-fight).
     const isl = island;
@@ -3598,6 +3602,7 @@ export function createBrArena(
         renderer.getDrawingBufferSize(drawSize);
         setGroundFootprint(camera, drawSize.x, drawSize.y);
         island.update(camera);
+        paneFx?.follow();
         updateSceneRoots(scene, island.root);
         renderer.render(scene, camera);
         sharpenScene();
@@ -6048,6 +6053,8 @@ export function createBrArena(
     renderer.getDrawingBufferSize(drawSize);
     setGroundFootprint(camera, drawSize.x, drawSize.y);
     const { selectMs } = island.update(camera);
+    // The windows of the buildings that just changed LOD, in this frame (pane-renderer.ts).
+    paneFx?.follow();
     // Vehicles: the full model near, the far model beyond, for the camera as it is now.
     vehiclesFx?.present(camera, car?.id ?? -1, BASE_FOV);
     island.warm(renderer);

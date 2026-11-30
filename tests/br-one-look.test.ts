@@ -125,8 +125,8 @@ describe("the glass in a building's pictures", () => {
     expect(glass(191.5)).toBeCloseTo(0.5, 5);
     // (A tower's storey is a quarter glass on its long sides; a house a twentieth.)
     for (const [atlas, revision, id, least] of [
-      [manifest.farFacades, "far-facades-v8", "condo-floor", 0.1],
-      [manifest.facades, "facades-v3", "house", 0.03],
+      [manifest.farFacades, "far-facades-v9", "condo-floor", 0.1],
+      [manifest.facades, "facades-v4", "house", 0.03],
     ] as const) {
       const { data, info } = await sharp(pub(atlas.atlas))
         .ensureAlpha()
@@ -157,15 +157,15 @@ describe("the glass in a building's pictures", () => {
 
   it("is the alpha of a middle LOD's colours where its faces were matched to the near LOD", async () => {
     // Every building's middle LOD is a picture of the near one: on the middle atlas, or its
-    // own faces in the picture's colours (looks-v1), or textured as the near LOD is.
+    // own faces in the picture's colours (looks-v2: looks-v1 with the rooms in the shade a
+    // room is seen in from far off, interior-style.ts ROOM_SHADE), or textured as the near LOD is.
     let matched = 0,
       atlas = 0;
     for (const [id, m] of Object.entries(manifest.models)) {
       if (!BUILDINGS.includes(m.ring ?? m.class) || m.lods.length < 3) continue;
       const mid = m.lods[1]!;
       if (mid.facade) atlas++;
-      // (Or, rooms-v1, 2026-11-30, one of those with a base course opened round its windows.)
-      else if (/\.(looks-v1|rooms-v1)\.lod1\.glb$/.test(mid.file)) matched++;
+      else if (/\.looks-v2\.lod1\.glb$/.test(mid.file)) matched++;
       // (The rest: textured as the near LOD is, or the near LOD itself.)
       else expect(mid.textureMB > 0 || mid.file === m.lods[0]!.file, id).toBe(true);
     }
@@ -174,7 +174,7 @@ describe("the glass in a building's pictures", () => {
     // A house of the town kit: its windows are glass in the colours' alpha, its walls not.
     for (const id of ["ns-colonial", "condo-floor"]) {
       const mid = manifest.models[id]!.lods[1]!;
-      expect(mid.file, id).toMatch(/\.looks-v1\.lod1\.glb$/);
+      expect(mid.file, id).toMatch(/\.looks-v2\.lod1\.glb$/);
       let glassy = 0,
         plain = 0;
       for (const mesh of await meshes(mid.file)) {
