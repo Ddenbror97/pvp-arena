@@ -104,7 +104,12 @@ describe("the buildings' windows are breakable glass", () => {
           // windows where they were, a strip a slot more.)
           /\.(rails-v1|corners-v1)\.lod0\.glb$/.test(l.file) && (l.tris ?? 0) > (was.tris ?? 0)
           ? { ...l, file: was.file, kB: was.kB, tris: was.tris }
-          : l;
+          : // (Or rooms-v1, 2026-11-30: a chimney stack cut out of the upper rooms or a stone
+            // base course opened round the windows, room_fixes.mjs, and quads a coplanar lift
+            // had split mended, mend_split_quads.mjs: the windows where they were.)
+            /\.rooms-v1\.lod0\.glb$/.test(l.file)
+            ? { ...l, file: was.file, kB: was.kB, tris: was.tris }
+            : l;
     for (const rev of new Set(Object.values(cuts))) {
       const then = manifestOf(rev);
       for (const [id, r] of Object.entries(cuts))
@@ -138,18 +143,26 @@ describe("the buildings' windows are breakable glass", () => {
         // (Or, 2026-11-30, a middle LOD made one look with the near one: its own triangles in
         // the colours the near LOD shows there, looks-v1, with a tower storey's room walls
         // added.)
+        // (Or, rooms-v1, 2026-11-30: a chimney stack cut out of the upper rooms, a base course
+        // opened round the windows, split quads mended: faces cut, added or moved a few cm.)
+        const roomed = (l: unknown) =>
+          /\.rooms-v1\.lod[01]\.glb$/.test((l as { file: string }).file);
         const patched = (l: unknown) =>
           /\.(gaps-v1|polish-v1|dress-v1|fix-v1)\.lod\d\.glb$/.test((l as { file: string }).file) ||
           /\.(looks-v1\.lod1|corners-v1\.lod0)\.glb$/.test((l as { file: string }).file);
         for (const [i, l] of now.lods.entries())
           if (lifted(l))
             expect((l as { tris: number }).tris, id).toBe((was.lods[i] as { tris: number }).tris);
+          else if (roomed(l)) continue;
           else if (patched(l))
             expect((l as { tris: number }).tris, id).toBeGreaterThanOrEqual(
               (was.lods[i] as { tris: number }).tris,
             );
-        const kept = now.lods.map((l) => !l.farFacade && !lifted(l) && !patched(l));
-        expect(kept[0] || lifted(now.lods[0]) || patched(now.lods[0]), id).toBe(true);
+        const kept = now.lods.map((l) => !l.farFacade && !lifted(l) && !patched(l) && !roomed(l));
+        expect(
+          kept[0] || lifted(now.lods[0]) || patched(now.lods[0]) || roomed(now.lods[0]),
+          id,
+        ).toBe(true);
         expect({ ...now, lods: now.lods.filter((_, i) => kept[i]) }, id).toEqual({
           ...was,
           lods: was.lods.filter((_, i) => kept[i]),
@@ -187,10 +200,10 @@ describe("the buildings' windows are breakable glass", () => {
       // reveals lit as the wall, reveal-v1, or with faces added where it was left open, gaps-v1,
       // or a floor carried to its walls, polish-v1, or textured with its panes framed, dress-v1,
       // or a part moved, fix-v1, or rebuilt with rails added, rails-v1, or its outside corners'
-      // slots closed, corners-v1.)
+      // slots closed, corners-v1, or its rooms fixed, rooms-v1.)
       expect(manifest.models[id]!.lods[0]!.file).toMatch(
         new RegExp(
-          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|corners-v1)\\.lod0\\.`,
+          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|corners-v1|rooms-v1)\\.lod0\\.`,
         ),
       );
       for (const [x0, x1, z0, z1, y0, y1] of models[id]!) {

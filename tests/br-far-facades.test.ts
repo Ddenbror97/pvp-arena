@@ -79,6 +79,14 @@ function webpSize(file: string): [number, number] {
 /** The rebuilt towns' houses built again in polish-v1 (townkit.py: wings' roofs, windows). */
 const REBUILT = new Set(["ns-victorian", "ns-saltbox", "ns-cottage-tower", "rw-lookout-house"]);
 
+/** The openings room_fixes.mjs cut in a model's base courses (rooms-v1, 2026-11-30). */
+const ROOM_FIXES = JSON.parse(fs.readFileSync("art/br/towns/room-fixes.json", "utf8")) as Record<
+  string,
+  { wainscots?: Array<{ holes: unknown[] }> }
+>;
+const openings = (id: string) =>
+  (ROOM_FIXES[id]?.wainscots ?? []).reduce((n, w) => n + w.holes.length, 0);
+
 describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
   it("keeps the world: the same placements and collision, only how far LODs look", () => {
     expect(manifest.worldRevision).toBe(WORLD_ASSETS.revision);
@@ -204,6 +212,11 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // same faces and a strip a slot.)
         else if (/\.corners-v1\.lod0\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThan(was.tris);
+        // (rooms-v1, 2026-11-30: a chimney stack cut out of a house's upper rooms or a stone
+        // base course opened round its windows, room_fixes.mjs, and the quads a coplanar lift
+        // had split mended, mend_split_quads.mjs: faces cut, added or moved a few cm.)
+        else if (/\.rooms-v1\.lod[01]\.glb$/.test(l.file))
+          expect(Math.abs(l.tris - was.tris), id).toBeLessThan(0.15 * was.tris + 40 * openings(id));
         else expect(l, id).toEqual(was);
       }
     }

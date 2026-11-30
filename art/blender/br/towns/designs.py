@@ -145,7 +145,14 @@ def chimney(x, z, w=0.9, d=0.7, top=None, m=None, tint=None, cap=CHARCOAL):
         if m is None:
             m, tint = B.wall
         y1 = top if top is not None else max(v.top for v in B.vols) + 3.4
-        B.k.box([x - w / 2, B.Y(1), z - d / 2, x + w / 2, y1, z + d / 2], m, tint, "shell")
+        # A stack inside a house starts within its top slab (in the attic, or out of the roof
+        # deck), not on the first floor: from there it stood up through every upper room, a
+        # block of the outside finish in the middle of a bedroom and, in the cabin duplex, at
+        # the head of the stair (owner, 2026-11-30: "random block is blocking the stair").
+        host = next((v for v in B.vols if not v.open and x - w / 2 >= v.x0 - 1e-6 and x + w / 2 <= v.x1 + 1e-6
+                     and z - d / 2 >= v.z0 - 1e-6 and z + d / 2 <= v.z1 + 1e-6), None)
+        y0 = B.Y(host.floors) - SLAB / 2 if host and host.floors > 1 else B.Y(1)
+        B.k.box([x - w / 2, y0, z - d / 2, x + w / 2, y1, z + d / 2], m, tint, "shell")
         B.k.box([x - w / 2 - 0.08, y1, z - d / 2 - 0.08, x + w / 2 + 0.08, y1 + 0.14, z + d / 2 + 0.08], "paint", cap,
                 "shell", collide=False)
         B.far.box([x - w / 2, B.Y(1), z - d / 2, x + w / 2, y1, z + d / 2], m, tint, "far", collide=False)
@@ -864,9 +871,28 @@ def wainscot(vname, h, m, tint, sides=("front", "back", "left", "right")):
             o = g["out"]
             sg = o[0] + o[2]
             p = g["plane"]
-            b = ([v.x0 - 0.04, 0.0, p, v.x1 + 0.04, h, p + sg * 0.04] if g["axis"] == "x"
-                 else [p, 0.0, v.z0, p + sg * 0.04, h, v.z1])
-            B.k.box(b, m, tint, "shell", collide=False, skip={"bottom"})
+            a0, a1 = (v.x0 - 0.04, v.x1 + 0.04) if g["axis"] == "x" else (v.z0, v.z1)
+            # Round the openings it covers (owner, 2026-11-30: a chalet's windows' frames and
+            # shutters and its door's frame on solid stone, "new building issue door and
+            # windows"): the course was one slab over the whole side.
+            holes = []
+            for L in range(v.floors):
+                if B.Y(L) >= h:
+                    break
+                for q in B.wall_holes(v, s, L, B.side_state(v, s, L)[1]):
+                    if q[2] < h:
+                        holes.append((q[0], q[1], q[2], min(q[3], h)))
+            cuts = sorted({a0, a1, *[c for q in holes for c in (q[0], q[1]) if a0 < c < a1]})
+            for i in range(len(cuts) - 1):
+                a, b = cuts[i], cuts[i + 1]
+                mid = (a + b) / 2
+                q = next((q for q in holes if q[0] < mid < q[1]), None)
+                for y0, y1 in ([(0.0, h)] if not q else [(0.0, q[2]), (q[3], h)]):
+                    if y1 - y0 < 1e-3:
+                        continue
+                    bb = ([a, y0, p, b, y1, p + sg * 0.04] if g["axis"] == "x"
+                          else [p, y0, a, p + sg * 0.04, y1, b])
+                    B.k.box(bb, m, tint, "shell", collide=False, skip={"bottom"} if y0 == 0.0 else set())
     return f
 
 

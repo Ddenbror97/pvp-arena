@@ -99,6 +99,17 @@
  *     (the garage with --moved=4: the flights' handrail ends the rails now meet, lifted)
  *   models.rails-v1.json / collision.rails-v1.json: guards-v1's with the two LOD0s; the collision
  *   identical; node art/blender/br/model-files.mjs; scripts/br/published-assets.mjs --check
+ *
+ * The room fixes (2026-11-30, world rooms-v1: chimney stacks out of the upper rooms, stone base
+ * courses open round the windows; the designs fixed at the source, designs.chimney and
+ * designs.wainscot) went into the published files, not by building again:
+ *   /home/claude/bpyenv/bin/python art/blender/br/towns/room_fixes.py > art/br/towns/room-fixes.json
+ *   node art/blender/br/room_fixes.mjs models.corners-v1.json collision.rails-v1.json rooms-v1
+ *   node art/blender/br/mend_split_quads.mjs models.rooms-v1.json rooms-v1   (every town-kit LOD0)
+ *   node art/blender/br/fill_collision.mjs --public=public --ids=<room-fixes.json's 40> \
+ *     --models=public/fps/br/models/models.rooms-v1.json --collision=public/fps/br/models/collision.rooms-v1.json
+ *   node scripts/br/map-audit/run.mjs furnish <the 30 with a stack>
+ *   node art/blender/br/model-files.mjs; scripts/br/published-assets.mjs --check
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
