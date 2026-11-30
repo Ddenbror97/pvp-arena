@@ -162,6 +162,9 @@ export const INTERIOR_STYLE: Record<string, InteriorKind> = {
   "burger-joint": "shop",
   "strip-mall": "shop",
   "car-showroom": "shop",
+  // The school (own build, 2026-11-29; owner: "colors to the inside"): each school's rooms
+  // painted as a home's are, one of the bright colours over a two-tone dado.
+  school: "home",
   "fire-station": "office",
   "police-station": "office",
   "ind-office-trailer": "office",

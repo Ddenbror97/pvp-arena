@@ -3790,6 +3790,12 @@ button.br-inv-cell:hover,
 .br-laser-on .duel-crosshair {
   --duel-spread: -1.5px;
 }
+/* The crosshair goes with the gun while it is turned aside (sprinting, reloading): the arena
+   writes where its barrel points as --br-aim-x/y (br-arena.ts followCrosshair). */
+.br-laser-on .duel-crosshair,
+.br-laser-off .duel-crosshair {
+  translate: var(--br-aim-x, 0px) var(--br-aim-y, 0px);
+}
 
 /* Painkillers (2026-11-29): the use's icon and how to stop it; the dose working by the health
    bar (an icon, the seconds left and a thin bar that runs down), the bar's soft green glow

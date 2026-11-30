@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "fix-v1",
+  revision: "slits-v2",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -333,8 +333,19 @@ export const WORLD_ASSETS = {
   // more-v2 with 30 props that are groups of things (the airfield's crates and lid, racks, a
   // howitzer, desks, a basketball hoop …) colliding as columns of what is drawn instead of one
   // box round them all (owner: "there is some invisible wall around all these military boxes").
-  models: "/fps/br/models/models.fix-v1.json",
-  collision: "/fps/br/models/collision.fix-v1.json",
+  // slits-v1 (2026-11-29, owner: "gap in the wall, incorrect built new building"; the school
+  // "looks generic and poor ux … no windows"): fix-v1 with 53 town-kit designs rebuilt on the
+  // kit's fixes (art/blender/br/towns/townkit.py: partitions carried to the wall a neighbour
+  // draws, no window where a partition or a neighbour's wall meets a side, the re-entrant
+  // corners closed, partitions to a shopfront's glass; audit_slits.py: 41 designs had slits,
+  // none now) and the school rebuilt in the kit (designs_school.py: a four-storey classroom
+  // wing, a three-storey block and a link, real windows on every floor, in place of the
+  // downloaded model whose three lower floors were stretched panels). Their coplanar faces
+  // lifted (zfix-v28), windows breakable panes (glass_panes.mjs), bullet fill rebuilt.
+  // slits-v2: the far atlas laid out again with them (build_facades.mjs --far,
+  // far-facades-v7: 303 buildings on 4096 × 1872 at 1.9 px/m).
+  models: "/fps/br/models/models.slits-v2.json",
+  collision: "/fps/br/models/collision.slits-v2.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
@@ -348,8 +359,10 @@ export const DOOR_ASSETS = {
   // v30 (2026-11-29): v29 with La Shopping's buildings' doors (build_towns.mjs).
   // v31 (2026-11-29): v30 with the 18 more-v1 designs' 57 doors (build_towns.mjs), on the
   // house tile the infill's doors use (the bake drew the same door again; the atlas unchanged).
-  meta: "/fps/br/models/doors.v31.json",
-  atlas: "/fps/br/models/doors.v31.webp",
+  // v32 (2026-11-29): v31 with the 53 slits-v1 designs' and the new school's 180 doors
+  // (build_towns.mjs), on the four tiles the town kit's doors use.
+  meta: "/fps/br/models/doors.v32.json",
+  atlas: "/fps/br/models/doors.v32.webp",
 } as const;
 
 /** Refuse a partially deployed/cached pair instead of drawing a different world than physics. */

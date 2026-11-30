@@ -129,6 +129,8 @@ declare global {
       ) => void;
       /** Weapon-lock check (weapon-lock.mjs): an item picked up as from the ground (E). */
       giveItem?: (item: string, qty?: number) => void;
+      /** The gun in hand's magazine set to `rounds` (a reload to watch without firing). */
+      setMag?: (rounds: number) => void;
       /** The room's own copy of the local player's kit (what the server holds). */
       serverKit?: () => unknown;
       /** The weapon slots the client has sent since the last call. */
@@ -967,6 +969,12 @@ const ready = (async () => {
   };
   window.sim.giveItem = (item, qty = 1) => {
     pickUp(state.seats[me]!.kit, { item: item as keyof typeof ITEMS, qty });
+    state.seats[me]!.kitVersion++;
+  };
+  window.sim.setMag = (rounds) => {
+    const kit = state.seats[me]!.kit;
+    const g = kit.active >= 0 ? kit.guns[kit.active] : null;
+    if (g) g.mag = rounds;
     state.seats[me]!.kitVersion++;
   };
   window.sim.serverKit = () => JSON.parse(JSON.stringify(state.seats[me]!.kit));
