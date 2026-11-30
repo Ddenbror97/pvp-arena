@@ -1164,7 +1164,6 @@
   --hud-edge: 18px;
   --hud-fast: 120ms;
   --br-panel: var(--hud-bg);
-  --br-line: var(--hud-line);
   --br-accent: #79d2ff;
   --br-text: var(--hud-text);
   font-family: var(--hud-font);
@@ -1478,7 +1477,6 @@
   pointer-events: auto;
 }
 .br-inventory {
-  --inv-bg: rgba(16, 19, 22, 0.84);
   position: absolute;
   left: 24px;
   right: 230px;
