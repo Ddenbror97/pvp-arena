@@ -57,6 +57,13 @@
  * 1v1/5v5 rules, fire.ts brFireCells: the cells the clients draw), and burn only who stands in
  * a cell alight; it was a 3.1 m circle alight at once, which an older client would still draw;
  * 36 (2026-11-30): a smoke cloud grows with its can's hiss (the near puffs first, full in
- * 3.8 s; it was full in 1.6 s), on the server's sight test as on screen.
+ * 3.8 s; it was full in 1.6 s), on the server's sight test as on screen; 37 (2026-11-30): the
+ * jungle trees' trunks rebuilt (they were drawn as nothing) and their posts 0.1 → 0.3 m thick
+ * to match (vegetation.ts TRUNK.jungle), predicted by the client; no shooting on the run (the
+ * trigger stops the sprint, and a tick straight after a sprinting one fires nothing: match.ts
+ * fireBlocked, which an older client's shot prediction does not know); an HE bursts just after
+ * it lands (grenades.ts brHeDue); and the vehicles' step (vehicles.ts: a turn in place only
+ * where the turned body is clear, a body already inside something moved out, a rise a step
+ * only against the ground the corner stood over), which the driver's prediction runs too.
  */
-export const BR_RULESET_VERSION = 36;
+export const BR_RULESET_VERSION = 37;

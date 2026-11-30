@@ -96,6 +96,8 @@ import {
   brThrowStart,
   nadeSteps,
   type BrNadeSim,
+  brHeDue,
+  BR_NADE_TIMES,
 } from "./grenades";
 import {
   activeGun,
@@ -242,6 +244,11 @@ export type BrSeat = Fighter & {
   /** Sprinting on the last input (Silent Steps quiets a run, never a sprint). */
   sprinting?: boolean;
   /**
+   * The input before this one sprinted: the gun is still coming up out of the sprint's carry,
+   * and this tick fires nothing (owner, 2026-11-30: "Sprinting and shooting should not work").
+   */
+  fireBlocked?: boolean;
+  /**
    * Last Stand (perks.ts): armed by an elimination (`armAt`), then a heal in pulses (`left`
    * health still to give, the next pulse at `nextAt`); `readyAt` is the cooldown's end.
    */
@@ -321,6 +328,8 @@ export type BrNade = {
   sim: BrNadeSim;
   /** Server time it left the hand. */
   at: number;
+  /** Its flight's time (ms) when it first touched a floor (grenades.ts brHeDue). */
+  landed?: number;
   /** Smoke cloud / flames: where and until when (after the pop). */
   area?: { x: number; y: number; z: number; until: number };
   /** Flames: the cells alight (fire.ts brFireCells, as the clients draw them). */
@@ -924,7 +933,15 @@ export function stepBrMatch(
     // Lightweight and Quick Vault: the scales come from the carried tablet here, never from
     // the wire (parseInput builds its own object), so a client cannot grant itself either.
     if (input && !s.bot) input = perkInput(input, perksOf(s.kit));
+    // No shooting on the run (owner, 2026-11-30: "Sprinting and shooting should not work, looks
+    // really strange"): the trigger stops the sprint, and a tick that follows a sprinting one
+    // fires nothing (stepHands), so the shot comes once the gun is up. The client holds its
+    // shot for the gun's rise (br-arena.ts SPRINT_RAISE_MS) and never asks for both.
+    const wasSprinting = !!s.sprinting;
+    if ((human as BrInput | undefined)?.fire && input?.sprint && s.body.phase === "ground")
+      input = { ...input, sprint: false };
     s.sprinting = !!input?.sprint;
+    s.fireBlocked = wasSprinting;
     // Bots on foot (just landed or playing) stop at ledges a fall would hurt from.
     if (s.bot && input && s.body.phase === "ground")
       input = { ...holdAtLedge(world, s.body, input), plain: true };
@@ -1299,6 +1316,8 @@ function stepHands(
     h.heal = null;
     s.kitVersion++;
   }
+  // Straight out of a sprint: nothing fires this tick (the seat's step above).
+  if (input.fire && s.fireBlocked) input = { ...input, fire: false };
   // The Karambit: left mouse slashes, right mouse stabs (held buttons repeat at its cooldown).
   if (s.kit.active === -1 && (input.fire || input.aim) && s.body.phase === "ground") {
     const events = knifeSwing(
@@ -2254,13 +2273,14 @@ function stepNades(state: BrMatchState, world: StaticWorld, now: number) {
         nadeSteps((now - n.at) / 1000) - n.sim.n,
         (i) => {
           if (i.floor && !floorHit) floorHit = { x: i.x, y: i.y, z: i.z };
+          if (i.floor && n.landed === undefined) n.landed = i.t * 1000;
         },
         // A grenade thrown through a window breaks it and flies on (glass does not stop it:
         // the clients fly it the same way).
         (x, y, z, dx, dy, dz, l) => shatterAlong(world, x, y, z, dx, dy, dz, l),
       );
       const age = now - n.at;
-      if (n.type === "he" && age >= GRENADES.he.fuseMs) {
+      if (n.type === "he" && age >= brHeDue(n.landed ?? null)) {
         n.done = true;
         const c = { x: n.sim.x, y: n.sim.y, z: n.sim.z };
         state.combat.push({ type: "boom", id: n.id, x: c.x, y: c.y, z: c.z });
@@ -2274,7 +2294,7 @@ function stepNades(state: BrMatchState, world: StaticWorld, now: number) {
       } else if (n.type === "fire") {
         const hit = floorHit as { x: number; y: number; z: number } | null;
         if (hit) n.area = { ...hit, until: now + F.durationMs };
-        else if (age >= F.maxAirMs) {
+        else if (age >= BR_NADE_TIMES.fireAirMs) {
           n.done = true; // burst in the air: no fire
           state.combat.push({ type: "boom", id: n.id, x: n.sim.x, y: n.sim.y, z: n.sim.z });
         }

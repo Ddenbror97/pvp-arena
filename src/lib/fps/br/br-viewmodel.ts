@@ -590,24 +590,6 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       }
       return true;
     },
-    /**
-     * The bore's way in the view camera's space (rail → bare muzzle, level in the gun's own
-     * frame as placeLaser takes it), as the gun is drawn this frame; false with no gun up.
-     */
-    barrel(out: THREE.Vector3) {
-      if (!current || knifeUp || handsUp || pills.gunDown > 0.02) return false;
-      const mount = mounts.get(current);
-      if (!mount) return false;
-      out.subVectors(mount.bareMuzzle, mount.rail).setY(0);
-      if (!(out.lengthSq() > 0)) return false;
-      out.normalize();
-      for (let o: THREE.Object3D | null = mount.master; o && o !== viewCamera; o = o.parent) {
-        if (!o.visible) return false;
-        o.updateMatrix();
-        out.transformDirection(o.matrix);
-      }
-      return true;
-    },
     /** How far the beam follows the barrel (0: to the crosshair … 1: where the gun points). */
     get laserFollow() {
       return Math.max(motion.sprint, reloadBlend);

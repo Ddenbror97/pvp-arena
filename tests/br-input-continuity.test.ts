@@ -86,7 +86,9 @@ describe("BR movement continuity after landing", () => {
       reload: false,
     });
     expect(held.slot).toBeUndefined();
-    expect(queue.take(101, 101)).toBeUndefined();
+    // (A gap is bridged for 250 ms since 2026-11-30, was 100.)
+    expect(queue.take(200, 200)?.fire).toBe(false);
+    expect(queue.take(251, 251)).toBeUndefined();
   });
 
   it("expires stale packets on wall time even if the simulation was suspended", () => {
@@ -95,7 +97,43 @@ describe("BR movement continuity after landing", () => {
     expect(queue.take(0, 201)).toBeUndefined();
     queue.push(move(2), 202);
     expect(queue.take(0, 202)?.seq).toBe(2);
-    expect(queue.take(TICK_MS, 403)).toBeUndefined();
+    expect(queue.take(TICK_MS, 453)).toBeUndefined();
+  });
+
+  it("bridges a late packet's gap with held movement and pays it back when they arrive", () => {
+    // Owner, 2026-11-30: his friend's character "was lagging". A gap of a few ticks in a
+    // player's inputs (a late packet holds up the ones behind it) stopped their body for
+    // everyone over 100 ms; the burst after it was cut back to time: stand, then jump ahead.
+    const queue = new BrInputQueue();
+    let seq = 0;
+    queue.push(move(seq++), 0);
+    expect(queue.take(0, 0)?.seq).toBe(0);
+    // Five ticks without an input (a 170 ms stall), each bridged with the held movement.
+    for (let tick = 1; tick <= 5; tick++)
+      expect(queue.take(tick * TICK_MS, tick * TICK_MS)?.forward).toBe(1);
+    // Then the six inputs of the stall land at once: the five bridged steps are paid back, so
+    // the room has given exactly one step a tick, the player's own count.
+    for (let i = 0; i < 6; i++) queue.push(move(seq++), 6 * TICK_MS);
+    expect(queue.take(6 * TICK_MS, 6 * TICK_MS)?.seq).toBe(6);
+    expect(queue.skipped).toBe(5);
+    // On time again: the next input is applied, nothing more is skipped.
+    queue.push(move(seq++), 7 * TICK_MS);
+    expect(queue.take(7 * TICK_MS, 7 * TICK_MS)?.seq).toBe(7);
+    expect(queue.skipped).toBe(5);
+  });
+
+  it("owes nothing after a pause: a player who stopped sending is not skipped on return", () => {
+    const queue = new BrInputQueue();
+    queue.push(move(0), 0);
+    queue.take(0, 0);
+    // Bridged for 250 ms, then nothing (a hidden tab).
+    for (let tick = 1; tick < 20; tick++) queue.take(tick * TICK_MS, tick * TICK_MS);
+    // Back, one input a tick: each is applied.
+    for (let i = 1; i <= 5; i++) {
+      const t = (20 + i) * TICK_MS;
+      queue.push(move(i), t - 3);
+      expect(queue.take(t, t)?.seq).toBe(i);
+    }
   });
 
   it("bounds packet bursts without granting extra simulation steps", () => {

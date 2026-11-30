@@ -63,6 +63,34 @@ export function HeldWeapon({ weapon }: { weapon: FeedWeapon | null }) {
   ) : null;
 }
 
+/**
+ * The Karambit (owner, 2026-11-30: "upgrade the knife karambit icon to this or similar for all 3
+ * fps games, feed also"; original drawing after the owner's reference), 32 × 32: the hooked
+ * talon of a blade (drawn a shade lighter, steel) and the handle with its finger grooves, the
+ * notched guard and the ring at its end.
+ */
+const KARAMBIT_BLADE =
+  "M4.4 7.7C7.5 6.1 12.6 5.1 16.1 7.2c1.7.9 2.9 2 3.7 3.4l-2.2 5.2c-1.2-3-4.2-5.8-8.2-7.1C7.6 8.1 6 7.8 4.4 7.7z";
+const KARAMBIT_HANDLE =
+  "M19.2 10.2l1.2-1 1.5.7-.4 1 1.7.3-.1 1.1c2 2.9 3.8 7.2 4.7 11.1.6 2.8-.6 4.6-2.3 4.6-1.2 0-2.1-.6-2.5-1.4-.2-1 0-1.8-.4-2.4-.6-.5-.5-1.5 0-2-.7-.5-.7-1.4-.2-1.9-.7-.5-.8-1.4-.3-1.9-1.1-1-2.9-1.8-4.9-2.5zm6.1 13.4a1.5 1.3 0 1 0 0 2.6 1.5 1.3 0 0 0 0-2.6z";
+function KarambitPaths() {
+  return (
+    <>
+      <path d={KARAMBIT_BLADE} fillOpacity={0.72} />
+      <path d={KARAMBIT_HANDLE} fillRule="evenodd" />
+    </>
+  );
+}
+
+/** The Karambit on its own (the battle royale's hotbar tile). */
+export function KarambitGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden className={className}>
+      <KarambitPaths />
+    </svg>
+  );
+}
+
 /** Small, code-native silhouettes: no image download or game-model dependency in the HUD. */
 export function WeaponIcon({ weapon }: { weapon: FeedWeapon }) {
   return (
@@ -84,10 +112,10 @@ export function WeaponIcon({ weapon }: { weapon: FeedWeapon }) {
         <path d="M18 5h32l1 2h2v5H35l-3 2h-4l2 9h-8l-3-10 2-2h-3l-1-2h-1zM46 3h3v2h-3zM21 3h3v2h-3z" />
       )}
       {weapon === "knife" && (
-        <path
-          d="M13 4c4-4 10-2 11 2l17 4c8 1 15-1 20-5-1 11-12 17-24 12L23 11c-3 5-12 3-12-2 0-2 1-4 2-5zm3 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
-          fillRule="evenodd"
-        />
+        // (The 32-unit drawing, centred in the feed's 64 × 24.)
+        <g transform="translate(19.2 -0.3) scale(0.82)">
+          <KarambitPaths />
+        </g>
       )}
       {weapon === "he" && (
         <>

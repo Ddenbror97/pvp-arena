@@ -14,11 +14,21 @@ import * as THREE from "three";
  * than about a pixel; a beam that would be thinner fades instead, so a distant one neither
  * shimmers nor crawls (the edge-flicker fix of 2026-11-24 for wires, the same rule). Its glow
  * fades with the viewer's distance (`fade`: gone by `far`); dots too.
+ *
+ * Far off it is weaker (owner, 2026-11-30: "slightly to strong on far distance"). Held to a
+ * pixel and a half, with a glow four times that, a beam 60–120 m away read as a bright line
+ * several pixels wide, as strong as one across the room, and its dot as a ten-pixel spot. Now
+ * the beam loses up to half its strength between FAR_FROM metres and two thirds of its range,
+ * its glow narrows to two and a half times the core, and a beam too thin for a pixel may fade to
+ * 0.3 (was 0.5); the dot loses up to 45 % and keeps to three and a half pixels (was five). Up
+ * close nothing changes.
  */
 export const LASER_COLOR = new THREE.Color(0.24, 1, 0.22);
 /** Half-widths: the beam's core (metres) and the dot (metres on the surface). */
 const BEAM_HALF = 0.0018;
 const DOT_HALF = 0.011;
+/** Beyond this many metres from the viewer a beam and its dot grow weaker (see above). */
+export const FAR_FROM = 20;
 
 const beamVertex = /* glsl */ `
   attribute vec3 aStart;
@@ -29,6 +39,7 @@ const beamVertex = /* glsl */ `
   varying float vV;
   varying float vA;
   varying float vS;
+  varying float vR;
   #include <common>
   #include <logdepthbuf_pars_vertex>
   void main() {
@@ -42,9 +53,11 @@ const beamVertex = /* glsl */ `
     // Its core at least about a pixel and a half across, the glow four times as wide; a beam
     // thinner than that draws fainter instead (down to half: still a clear line).
     float px = uPixel * d;
+    float far = smoothstep(${FAR_FROM.toFixed(1)}, uFar * 0.66, d);
     float core = max(${BEAM_HALF.toFixed(4)}, px * 0.75);
-    float hw = core * 4.0;
-    float thin = clamp(${BEAM_HALF.toFixed(4)} / (px * 0.75), 0.5, 1.0);
+    vR = mix(4.0, 2.5, far);
+    float hw = core * vR;
+    float thin = clamp(${BEAM_HALF.toFixed(4)} / (px * 0.75), 0.3, 1.0) * (1.0 - 0.5 * far);
     p += side * hw * position.y;
     vV = position.y;
     // Gone by uFar from the viewer; its distance from the lens for the fragment (vS).
@@ -59,10 +72,12 @@ const beamFragment = /* glsl */ `
   varying float vV;
   varying float vA;
   varying float vS;
+  varying float vR;
   #include <logdepthbuf_pars_fragment>
   void main() {
     #include <logdepthbuf_fragment>
-    float v = vV * 4.0;
+    // (The ribbon is vR cores wide: the core keeps its width as the glow narrows.)
+    float v = vV * vR;
     float core = exp(-v * v * 1.1) * 1.3;
     float glow = exp(-vV * vV * 5.0) * 0.28;
     // Its first 5 cm fade in: no hard start at the lens.
@@ -85,10 +100,12 @@ const dotVertex = /* glsl */ `
     vec3 toCam = cameraPosition - aPos;
     float d = max(length(toCam), 0.05);
     vec3 p = aPos + toCam / d * min(0.06, d * 0.02);
-    // At least about five pixels across with its halo; a smaller one fainter (down to 0.6).
+    // At least about three and a half pixels across with its halo; a smaller one fainter (down
+    // to 0.5), and up to 45 % weaker far off.
     float px = uPixel * d;
-    float hw = max(${DOT_HALF.toFixed(4)} * 2.5, px * 5.0);
-    float thin = clamp(${DOT_HALF.toFixed(4)} * 2.5 / (px * 5.0), 0.6, 1.0);
+    float hw = max(${DOT_HALF.toFixed(4)} * 2.5, px * 3.5);
+    float far = smoothstep(${FAR_FROM.toFixed(1)}, uFar * 0.66, d);
+    float thin = clamp(${DOT_HALF.toFixed(4)} * 2.5 / (px * 3.5), 0.5, 1.0) * (1.0 - 0.45 * far);
     vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
     vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
     p += (right * position.x + up * position.y) * hw;

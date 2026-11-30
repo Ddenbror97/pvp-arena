@@ -12,7 +12,15 @@ const MAX_BACKLOG = 8;
  */
 const TARGET_BACKLOG = 1;
 const MAX_PACKET_AGE_MS = 200;
-const HOLD_MS = 100;
+/**
+ * How long a gap in a player's inputs is bridged with their held movement (2026-11-30, the
+ * owner's friend "was lagging" in a match: was 100 ms). On a jittery link (a 220 ms late packet
+ * every 25th, ±80 ms) gaps over 100 ms stopped the body for everyone, 37 times in 30 s, and the
+ * burst that followed was cut back to time: the player stood, then jumped ahead. A bridged
+ * tick is paid back when the late inputs arrive: as many repeated-movement inputs as ticks were
+ * bridged are skipped (never an action), so the room's count of steps stays the player's own.
+ */
+const HOLD_MS = 250;
 
 /** Short packet gaps must not turn held movement into stop/start walking. */
 export class BrInputQueue {
@@ -21,6 +29,8 @@ export class BrInputQueue {
   /** Inputs skipped to drain a backlog, and how long the last taken input waited (telemetry). */
   skipped = 0;
   lastWaitMs = NaN;
+  /** Ticks bridged with held movement not yet paid back by skipping a late input. */
+  private owed = 0;
 
   /**
    * `viewMs`: how old the sender's picture of the others was when this arrived (lag.ts
@@ -49,10 +59,19 @@ export class BrInputQueue {
     while (this.queue.length && now - this.queue[0]!.at > MAX_PACKET_AGE_MS)
       this.carry(this.queue.shift()!.input);
     let next = this.queue.shift();
+    // The late inputs of a bridged gap: their steps were taken already, with held movement.
+    while (next && this.owed > 0 && this.queue.length > 0 && !acts(next.input)) {
+      this.owed--;
+      this.skipped++;
+      next = this.queue.shift()!;
+    }
     if (next && this.queue.length > TARGET_BACKLOG && !acts(next.input)) {
       this.skipped++;
       next = this.queue.shift()!;
     }
+    // On time again (nothing waiting behind this one): nothing is owed any more (a pause, not a
+    // late burst: the inputs that would pay it back are not coming).
+    if (next && this.queue.length === 0) this.owed = 0;
     this.lastWaitMs = next ? now - next.at : NaN;
     if (next) {
       const p = this.pending;
@@ -75,8 +94,8 @@ export class BrInputQueue {
       return { ...next.input, rewindMs: brRewindMs(next.viewMs, now - next.at) };
     }
     const held = this.held;
-    if (!held || clock - held.clock > HOLD_MS || now - held.at > MAX_PACKET_AGE_MS)
-      return undefined;
+    if (!held || clock - held.clock > HOLD_MS || now - held.at > HOLD_MS) return undefined;
+    this.owed++;
     // Only continuous controls survive a gap. Never repeat a shot, jump, reload,
     // plane exit or weapon selection. One room tick still grants one movement step.
     const input = { ...held.input };

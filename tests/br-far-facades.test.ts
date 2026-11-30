@@ -200,6 +200,10 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // storeys the rooms' walls it had left out: as many triangles or more.)
         else if (/\.looks-v1\.lod1\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
+        // (corners-v1: a near LOD's slots at its outside corners closed, close_corners.mjs: the
+        // same faces and a strip a slot.)
+        else if (/\.corners-v1\.lod0\.glb$/.test(l.file))
+          expect(l.tris, id).toBeGreaterThan(was.tris);
         else expect(l, id).toEqual(was);
       }
     }

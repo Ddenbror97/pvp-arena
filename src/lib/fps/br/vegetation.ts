@@ -37,12 +37,18 @@ export type Species = (typeof SPECIES)[number];
  * oak's 0.65 m. Every jungle tree was an invisible post (owner, 2026-11-22: "invisible objects in
  * the forgotten ruins that make the character/car or bike not pass … spread over the place"),
  * and beside a palm or an oak a player stopped short of the bark or walked into it.
+ *
+ * The jungle tree's trunk was not a stick but nothing: its model's bark had collapsed to a line
+ * (zero-area triangles), so its canopy floated with no trunk under it (owner, 2026-11-30:
+ * "broken threes … they are invisible"). Its trunk and branches are built again from that line
+ * (art/blender/br/rebuild_jungle_trunk.mjs, TRUNK_RADIUS 0.3 m at its foot, tree-jungle
+ * trunk-v1), and its post is as thick as the bark now drawn.
  */
 export const TRUNK = {
   pine: { radius: 0.34, height: 15, dx: 0.05, dz: -0.22 },
   broadleaf: { radius: 0.6, height: 11, dx: 0.14, dz: -0.63 },
   birch: { radius: 0.28, height: 13, dx: -0.1, dz: 0.1 },
-  jungle: { radius: 0.1, height: 16, dx: 0.39, dz: -0.02 },
+  jungle: { radius: 0.3, height: 16, dx: 0.39, dz: -0.02 },
   palm: { radius: 0.16, height: 11, dx: -0.35, dz: 0.23 },
 } as const satisfies Record<Species, { radius: number; height: number; dx: number; dz: number }>;
 

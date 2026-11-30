@@ -2,7 +2,7 @@ import { eyeHeight } from "../map";
 import { GRENADES } from "../grenades/rules";
 import type { BrAct } from "./actions";
 import { activeGun, ammoFor, capacity, countOf, type Loadout } from "./inventory";
-import { BR_NADE_GRAVITY, brThrowSpeed } from "./grenades";
+import { BR_NADE_GRAVITY, BR_NADE_TIMES, brHeDue, brThrowSpeed } from "./grenades";
 import { regenActive } from "./regen";
 import { fitsGun, ITEMS, magSize, type OpticDef, type WeaponDef } from "./items";
 import type { WorldItem } from "./loot";
@@ -89,14 +89,15 @@ export const BOT = {
   retreatMs: 2600,
   /**
    * HE grenades: from this skill, at targets this far (m), this often at most. (The battle
-   * royale's throws fly twice as far as the arenas', grenades.ts BR_THROW_RANGE: an HE bursts at
-   * its fuse up to ≈ 43 m out, was 22.)
+   * royale's throws fly twice as far as the arenas', grenades.ts BR_THROW_RANGE. Since
+   * 2026-11-30 an HE bursts just after it lands, at the fuse at the earliest and 4.5 s at the
+   * latest (grenades.ts brHeDue), so lobs land where they are aimed; 42 m stays the bots' reach.)
    */
   nadeSkill: 0.3,
   nadeM: [8, 42] as const,
   /**
    * Incendiaries light where they first land, so they go further than HE (an overhand lob: up
-   * to ≈ 56 m while it lands within its 2 s in the air, was 28).
+   * to ≈ 56 m, landing within its 4.5 s in the air, BR_NADE_TIMES.fireAirMs).
    */
   fireM: [8, 55] as const,
   /**
@@ -286,12 +287,11 @@ export function effectiveSkill(mind: BotMind, alive: number) {
 
 /**
  * Pitch for an overhand throw that reaches a target `dist` metres away and `dy` higher: the
- * grenades' own throw formula (brThrowStart), best of a scan. HE bursts at its fuse (flown
- * flat until then); an incendiary (`lands`) lights where it first touches the floor (the match
- * does not wait for it to roll to rest).
+ * grenades' own throw formula (brThrowStart), best of a scan. HE bursts just after it lands
+ * (brHeDue: the fuse at the earliest); an incendiary (`lands`) lights where it first touches
+ * the floor (the match does not wait for it to roll to rest).
  */
 export function nadePitch(dist: number, dy: number, lands = false) {
-  const fuse = lands ? Infinity : GRENADES.he.fuseMs / 1000;
   let best = 0.3,
     bestErr = Infinity;
   // (Fine steps: at the battle royale's throw speed a 0.05 rad step moved the landing by metres.)
@@ -301,9 +301,12 @@ export function nadePitch(dist: number, dy: number, lands = false) {
       vy = Math.sin(up) * speed;
     // Where it is when it lands at the target's height, or when the fuse runs out.
     const disc = vy * vy - 2 * BR_NADE_GRAVITY * dy;
-    const tLand = disc >= 0 ? (vy + Math.sqrt(disc)) / BR_NADE_GRAVITY : Math.min(fuse, 3);
+    const tLand = disc >= 0 ? (vy + Math.sqrt(disc)) / BR_NADE_GRAVITY : Infinity;
     // (An incendiary still in the air after its time bursts without fire: not a throw to pick.)
-    if (lands && tLand * 1000 > GRENADES.fire.maxAirMs) continue;
+    if (lands && tLand * 1000 > BR_NADE_TIMES.fireAirMs) continue;
+    // An HE bursts at its fuse or just after it lands (grenades.ts brHeDue), rolling on a
+    // little until then.
+    const fuse = brHeDue(Number.isFinite(tLand) ? tLand * 1000 : null) / 1000;
     const x = lands
       ? vx * tLand
       : vx * Math.min(fuse, tLand) + (tLand < fuse ? vx * 0.35 * (fuse - tLand) : 0);

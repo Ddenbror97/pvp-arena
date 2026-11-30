@@ -548,10 +548,11 @@ export function BrMatch() {
           )}
           <BrFeedView feed={feed} />
           {hud.phase !== "waiting" && hud.phase !== "starting" && (
+            // Spectating: the watched player's kills (the server sends them with the watch).
             <BrCounters
               alive={hud.alive}
-              kills={hud.kit?.kills ?? 0}
-              aboard={hud.phase === "plane" ? hud.aboard : null}
+              kills={hud.kit?.dead && hud.watch ? hud.watch.kills : (hud.kit?.kills ?? 0)}
+              watching={hud.kit?.dead && hud.watch ? hud.watch.name : null}
             />
           )}
           {hud.myPhase !== "plane" && (

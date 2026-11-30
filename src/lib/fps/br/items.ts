@@ -130,8 +130,14 @@ export type HealDef = Base & {
 export type BackpackDef = Base & { category: "backpack"; level: 1 | 2 | 3; slots: number };
 export type OpticDef = Base & {
   category: "optic";
-  /** Aim-down-sights magnification. */
+  /** Aim-down-sights magnification (a variable scope's highest, where it starts). */
   zoom: number;
+  /**
+   * A variable scope's settings, lowest to highest (owner, 2026-11-30: the 15× "possible to zoom
+   * 4x-15x, like scrolling while scoping a more advanced scope"): the mouse wheel steps through
+   * them while scoped.
+   */
+  zoomSteps?: readonly number[];
   /** Sight mesh in the accessories pack and its reticle. */
   mesh: string;
   reticle: "dot" | "duplex" | "mil-dot" | "precision";
@@ -710,10 +716,11 @@ export const ITEMS = {
   // "Sniper Scope Rework" by Lyndschoko, CC BY 4.0 (art/blender/br/build_scope15.mjs).
   "scope-15x": {
     name: "15× scope",
-    short: "Optic 15×",
+    short: "Optic 4–15×, the mouse wheel zooms",
     category: "optic",
     rarity: "epic",
     zoom: 15,
+    zoomSteps: [4, 6, 8, 10, 12, 15],
     mesh: "Scope 15x",
     reticle: "precision",
   },

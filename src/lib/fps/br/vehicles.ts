@@ -766,6 +766,78 @@ function settleTilt(world: StaticWorld, v: Vehicle) {
 }
 
 /**
+ * Whether a vehicle's body at `pose` meets the world (buildings, rocks, trees: above what the
+ * wheels ride over; off road a rock, a log or a kerb up to `climb` is ridden over, owner,
+ * 2026-11-11: "a motorbike explodes driving on a rock") or another vehicle. In the air its own
+ * height: it clears what passes under it.
+ */
+function bodyHit(
+  world: StaticWorld,
+  v: Vehicle,
+  pose: Pick<Vehicle, "x" | "z" | "yaw" | "kind">,
+  air: boolean,
+  others: readonly Vehicle[],
+) {
+  const s = spec(v.kind);
+  const clearance = Math.max(0.45, s.climb);
+  const body = circles(pose);
+  for (const [cx, cz, r] of body)
+    if (
+      world.blocked(
+        cx,
+        (air ? v.y : Math.max(v.y, world.hf.heightAt(cx, cz))) + clearance,
+        cz,
+        s.height - clearance - 0.1,
+        r,
+      )
+    )
+      return true;
+  for (const o of others) {
+    if (o === v || o.id === v.id || Math.hypot(o.x - pose.x, o.z - pose.z) > 8) continue;
+    for (const [ax, az, ar] of body)
+      for (const [bx, bz, br] of circles(o))
+        if (Math.hypot(ax - bx, az - bz) < ar + br) return true;
+  }
+  return false;
+}
+
+/** How far (m) a body already inside something is moved out, nearest first. */
+const UNSTICK = [0.1, 0.2, 0.35, 0.5, 0.75];
+
+/**
+ * A body inside something moves to the nearest clear place within 0.75 m: back, to either side,
+ * forward, then the diagonals, at each distance in turn (one fixed order: the client's
+ * prediction finds the same place). Whether one was found.
+ */
+function unstick(world: StaticWorld, v: Vehicle, others: readonly Vehicle[]) {
+  const fx = -Math.sin(v.yaw),
+    fz = -Math.cos(v.yaw),
+    rx = Math.cos(v.yaw),
+    rz = -Math.sin(v.yaw);
+  const ways = [
+    [-1, 0],
+    [0, -1],
+    [0, 1],
+    [1, 0],
+    [-0.7071, -0.7071],
+    [-0.7071, 0.7071],
+    [0.7071, -0.7071],
+    [0.7071, 0.7071],
+  ] as const;
+  for (const d of UNSTICK)
+    for (const [a, b] of ways) {
+      const x = v.x + (fx * a + rx * b) * d,
+        z = v.z + (fz * a + rz * b) * d;
+      if (!bodyHit(world, v, { x, z, yaw: v.yaw, kind: v.kind }, false, others)) {
+        v.x = x;
+        v.z = z;
+        return true;
+      }
+    }
+  return false;
+}
+
+/**
  * One fixed step of a vehicle. `blocked` tests the world with other vehicles (not this one).
  * Returns the impact speed of a crash this step (0 if none), for damage.
  */
@@ -886,24 +958,7 @@ export function stepVehicle(
   // Collisions: the world (buildings, rocks, trees) above what the wheels ride over, and other
   // vehicles. Off road (owner, 2026-11-11: "a motorbike explodes driving on a rock"): a rock,
   // a log or a kerb up to `climb` is ridden over (the ground under the wheels takes it).
-  const clearance = Math.max(0.45, s.climb);
-  // (In the air the body's own height: it clears what passes under it.)
-  let hit = circles(next).some(([cx, cz, r]) =>
-    world.blocked(
-      cx,
-      (air ? v.y : Math.max(v.y, world.hf.heightAt(cx, cz))) + clearance,
-      cz,
-      s.height - clearance - 0.1,
-      r,
-    ),
-  );
-  if (!hit)
-    for (const o of others) {
-      if (o === v || o.id === v.id || Math.hypot(o.x - nx, o.z - nz) > 8) continue;
-      for (const [ax, az, ar] of circles(next))
-        for (const [bx, bz, br] of circles(o))
-          if (Math.hypot(ax - bx, az - bz) < ar + br) hit = true;
-    }
+  let hit = bodyHit(world, v, next, air, others);
   // Ground under the new footprint: too high a step (a wall, a kerb above the wheels) blocks.
   // The hillside itself is not a step (owner, 2026-11-17: "some bugs with the mountains to drive
   // up"): every rise of more than `climb` in one step stopped the vehicle dead with a crash, on
@@ -921,8 +976,17 @@ export function stepVehicle(
         [bx, bz] = before[i]!;
       const terrain = world.hf.heightAt(ax, az);
       if (h[i]! > terrain + 0.05) {
-        // A box (kerb, wall, deck edge): the wheels ride up `climb` and no more.
-        if (h[i]! - v.y > s.climb) bump = true;
+        // A box (kerb, wall, deck edge): the wheels ride up `climb` and no more. A rise is a
+        // step only against the ground this corner stood over a moment ago as well as against
+        // the body (owner, 2026-11-30: "get stuck … each of a road bump"): a road's surface
+        // counts as a box where it is lifted over the terrain, and up a ramp between two level
+        // lots (30 % for a metre and a half) the bumper's corner stood 0.5 m over the body's
+        // middle, so the police car stopped dead on a smooth road.
+        // (Read without the climb's limit: down a steep road on an embankment the rear corner
+        // stood over asphalt a little more than `climb` above the body, and read as the field
+        // under it, every road was a step.)
+        const was = world.supportAt(bx, bz, 0.2, v.y + s.climb + 1.05);
+        if (Math.min(h[i]! - v.y, h[i]! - was) > s.climb) bump = true;
       } else if (terrain - v.y > s.climb && (terrain - world.hf.heightAt(bx, bz)) / run > CLIFF)
         cliff = true;
     }
@@ -933,16 +997,33 @@ export function stepVehicle(
   if (hit && !bump)
     bump = circles(next).every(([cx, cz, r]) => world.supportAt(cx, cz, r, v.y + 4) - v.y < 1.6);
   let impact = 0;
+  // Turning where it stands (into a cliff, against a wall or a trunk): only where the turned
+  // body is clear (owner, 2026-11-30: "drivable car/bike sometimes get stuck at a object like
+  // a tree"). The heading was taken whatever the body then met: steered against a trunk, the
+  // car's end swung into it, and from inside it every move was refused, its 15 % rebound
+  // included, so it never came out again (a fifth of the cars driven into roadside trees).
+  const turn = () => {
+    if (
+      nyaw !== v.yaw &&
+      !bodyHit(world, v, { x: v.x, z: v.z, yaw: nyaw, kind: v.kind }, air, others)
+    )
+      v.yaw = nyaw;
+  };
   if (cliff && !hit) {
     // Into a cliff: it stops where it is, without a crash, and may turn away.
     v.speed = 0;
-    v.yaw = nyaw;
+    turn();
     slip *= 0.5;
+  } else if (hit && !air && bodyHit(world, v, v, false, others) && unstick(world, v, others)) {
+    // Already inside something (from before the fix above, a landing, a door or a car moved
+    // against it): out to the nearest clear place, no crash.
+    v.speed = 0;
+    slip = 0;
   } else if (hit) {
     impact = Math.hypot(v.speed, slip) * (bump ? 0.55 * (air ? A.airBump : 1) : 1);
     v.speed = -v.speed * 0.15;
     slip = 0;
-    v.yaw = nyaw;
+    turn();
   } else {
     v.x = nx;
     v.z = nz;
@@ -997,7 +1078,15 @@ function vertical(world: StaticWorld, v: Vehicle, input: DriveInput | null, dt: 
   const g = A.gravity;
   if (!(dt > 0)) return 0;
   // The ground under the tyres here: its height (at rest the body's), pitch and roll.
-  Object.assign(under, v);
+  // (Only what settleTilt reads, each one set: Object.assign copied a vehicle's keys and left
+  // those it lacks, so a car without a `flat` field took the last flat-tyred car's sagging
+  // corner, on the server and in every driver's prediction alike.)
+  under.x = v.x;
+  under.z = v.z;
+  under.y = v.y;
+  under.yaw = v.yaw;
+  under.kind = v.kind;
+  under.flat = v.flat ?? 0;
   settleTilt(world, under);
   const ground = under.y;
   const wasAir = !!v.air;

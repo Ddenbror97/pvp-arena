@@ -21,7 +21,7 @@ import {
 } from "@/lib/fps/br/match";
 import { keepsOnHit, regenActive, regenLeftMs, startRegen, stepRegen } from "@/lib/fps/br/regen";
 import { PAINKILLER_CUES } from "@/lib/fps/br/painkiller-anim";
-import { painkillerSamples } from "@/lib/fps/br/painkiller-audio";
+import { PAINKILLER_RECORDED } from "@/lib/fps/br/painkiller-audio";
 import type { CollisionData, StaticWorld } from "@/lib/fps/br/static-world";
 import type { WorldMeta } from "@/lib/fps/br/world";
 import { TICK_MS } from "@/lib/fps/simulation";
@@ -163,16 +163,17 @@ describe("the use's sounds (painkiller-anim.ts)", () => {
     expect([...times].sort((a, b) => a - b)).toEqual(times);
     expect(times[0]).toBeGreaterThan(0);
     expect(times[times.length - 1]).toBeLessThan(1);
-    const s = painkillerSamples(48000);
-    for (const [cue, data] of Object.entries(s)) {
-      expect(data.length, cue).toBeGreaterThan(2000);
-      let peak = 0;
-      for (const v of data) peak = Math.max(peak, Math.abs(v));
-      expect(peak, cue).toBeGreaterThan(0.3);
-      expect(peak, cue).toBeLessThanOrEqual(0.6 + 1e-6);
-    }
-    // The same take every time (a fixed seed).
-    expect(painkillerSamples(48000).cap).toEqual(s.cap);
+    // Only the owner's recording plays (2026-11-30): no synthesised sound, and both of its
+    // cuts have their moment in the use.
+    expect([...PAINKILLER_RECORDED].sort()).toEqual(["rattle", "shake"]);
+    for (const cue of PAINKILLER_RECORDED)
+      expect(
+        PAINKILLER_CUES.some(([, c]) => c === cue),
+        cue,
+      ).toBe(true);
+    const audio = readFileSync("src/lib/fps/br/br-audio.ts", "utf8");
+    expect(audio).toContain('"pk-rattle": "br-pills-rattle-v1.mp3"');
+    expect(audio).toContain('"pk-shake": "br-pills-shake-v1.mp3"');
   });
 });
 
