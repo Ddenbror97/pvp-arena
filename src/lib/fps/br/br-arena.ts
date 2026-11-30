@@ -4033,7 +4033,18 @@ export function createBrArena(
         povSeat = w.seat;
         // Swimming: their arms stay drawn, stroking in front of the camera.
         w.occluded = w.phase !== "swim";
-      }
+      } else if (
+        w &&
+        w.phase === "dead" &&
+        watchCam.set &&
+        watchCam.seat === w.seat &&
+        watchCam.mode === "pov"
+      )
+        // Watched through their eyes as they die: the view stays where their eyes were until the
+        // next player is named, and their body stays undrawn, or the camera sat inside their head
+        // looking out through the eyes (owner, 2026-11-30: his friend, spectating him, "saw the
+        // eye balls like a weird render" when he died).
+        w.occluded = true;
     }
     // (−1, 0 or 1, not the difference: a comparator's fractional result goes onto the heap for
     // every comparison, every frame.)
