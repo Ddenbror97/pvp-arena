@@ -150,7 +150,7 @@ Rejection almost never happens, but when it does it keeps every slot exactly equ
 
 ### On PVPspinArena
 
-1. Open the [Fairness page](/fairness) and pick [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott).
+1. Open the [Fairness page](/fairness) and pick [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette) or [P2P Slott](/slott). For [six-max poker](/poker), use the Verify button on a finished hand in the table's Hands tab.
 2. Enter the game or round number.
 3. The page shows the revealed seed, the commitment, the message and the HMAC output, all computed in your browser.
 
@@ -240,5 +240,5 @@ More provably fair reading lives in our [Provably fair guides](/guides/topics/pr
     "nonce-and-cursor-provably-fair",
     "sha256-explained",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

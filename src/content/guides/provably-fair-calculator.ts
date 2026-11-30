@@ -20,7 +20,7 @@ export const guide: Guide = {
     "Every provably fair check has three steps: verify the commitment, recompute the hash, map it to a result.",
     "A calculator is only useful if it uses the exact algorithm and message format the site publishes.",
     "Seeds are usually shown as hex; entering them as plain text is the most common checking mistake.",
-    "PVPspinArena's calculator runs in your browser on the Fairness page for Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker.",
+    "PVPspinArena's calculator runs in your browser on the Fairness page for Jackpot, Coinflip, Roulette and P2P Slott; six-max poker hands are verified the same way from the table's Hands tab.",
     "You can reproduce any PVPspinArena result with standard SHA-256 and HMAC-SHA256 tools.",
   ],
   sections: [
@@ -245,6 +245,6 @@ More provably fair reading lives in our [Provably fair guides](/guides/topics/pr
     "server-seed-client-seed",
     "commit-reveal-scheme",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
   howTo: true,
 };

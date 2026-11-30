@@ -120,7 +120,7 @@ Look for certificate ids, expiry, and game version hashes. Missing dates suggest
 
 ### PVPspinArena scope
 
-Multiplayer [Roulette](/roulette), [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), and [Coinflip](/coinflip) publish cryptographic proofs on the [Fairness](/fairness) page rather than a lab seal. Treat that as a different trust model you can exercise bet by bet using [provably fair games](/guides/provably-fair-games) steps.
+Multiplayer [Roulette](/roulette), [P2P Slott](/slott), [Jackpot](/jackpot) and [Coinflip](/coinflip) publish cryptographic proofs on the [Fairness](/fairness) page rather than a lab seal, and [six-max poker](/poker) hands can be rebuilt from the table's Hands tab. Treat that as a different trust model you can exercise bet by bet using [provably fair games](/guides/provably-fair-games) steps.
 
 ### Marketing oversell
 
@@ -301,5 +301,5 @@ A lab logo and an on-chain review are different stamps. [eCOGRA certification](/
     "ecogra-certification",
     "smart-contract-audit",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };
