@@ -10,12 +10,11 @@ type SlotFeedRow = {
 };
 
 /**
- * A live spin updates one match. Open and live lists change when a table is
+ * A live spin updates one match. The lobby's lists change when a table is
  * created, joined, finished, or cancelled.
  */
 export function slotFeedTargets(row: SlotFeedRow): {
   open: boolean;
-  live: boolean;
   recent: boolean;
   mine: boolean;
 } {
@@ -27,15 +26,10 @@ export function slotFeedTargets(row: SlotFeedRow): {
     row.ends_at == null &&
     typeof row.next_spin === "number" &&
     row.next_spin > 1;
-  if (spinning) return { open: false, live: false, recent: false, mine: false };
+  if (spinning) return { open: false, recent: false, mine: false };
   const listed = status === "WAITING" || status === "ACTIVE" || status === "CANCELLED";
   return {
     open: listed,
-    live:
-      status === "ACTIVE" ||
-      status === "SETTLEMENT" ||
-      status === "COMPLETED" ||
-      status === "CANCELLED",
     recent: status === "COMPLETED" || status === "CANCELLED",
     mine:
       status === "WAITING" ||

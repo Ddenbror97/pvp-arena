@@ -20,8 +20,8 @@ let serving = false;
 
 export default defineConfig({
   vite: {
-    // This repo also has historical Bun locks. Tie npm's development optimizer
-    // to the lockfile used by npm ci so stale Router exports cannot survive updates.
+    // Tie the development optimizer's cache to the lockfile npm ci installs from, so stale
+    // Router exports cannot survive an update.
     cacheDir:
       ".wrangler/vite-" +
       createHash("sha256")
@@ -29,6 +29,30 @@ export default defineConfig({
         .digest("hex")
         .slice(0, 12),
     server: { watch: { ignored: ["**/.wrangler/**", "**/test-results/**", "**/.output/**"] } },
+    // The island's baked tables (the bullet fill, the window panes, the furniture sites, the
+    // places' plans: src/lib/fps/br/*.json) in a chunk of their own. They are 1 MB of the Battle
+    // Royale script, a third of a megabyte compressed, and change only with the world. Inside
+    // the script's chunk, whose name changes with any line of code, every deploy sent them to
+    // every player again; on their own they stay in the browser's cache from one deploy to the
+    // next and are fetched beside the script (cleanup 2026-11-30).
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  {
+                    name: "br-world-tables",
+                    test: /[\\/]src[\\/]lib[\\/]fps[\\/]br[\\/][\w-]+\.json$/,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
     plugins: [
       {
         name: "require-browser-supabase-config",
