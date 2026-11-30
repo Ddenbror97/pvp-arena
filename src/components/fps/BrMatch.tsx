@@ -59,9 +59,18 @@ const STARTUP_WINDOW_MS = 120_000;
  */
 const STARTUP_STALLS = 4;
 
+// The arena only ever runs in a browser. Without the server branch the site Worker's build
+// followed this import() and carried the whole game client (2.8 MB) and three.js; with it the
+// bundler drops the import from the server build and leaves the browser's untouched. The same
+// guard is on the 5v5 and 1v1 renderers and on MetaMask's library (BombMatch.tsx,
+// renderer-loader.ts, web3/metamask.ts): the Worker's upload went from 15.5 MB to 8.3 MB.
 let arenaModule: Promise<typeof import("@/lib/fps/br/br-arena")> | undefined;
 const loadArena = () =>
-  (arenaModule ??= import("@/lib/fps/br/br-arena").catch(async (e) => {
+  (arenaModule ??= (
+    import.meta.env.SSR
+      ? Promise.reject<never>(new Error("browser only"))
+      : import("@/lib/fps/br/br-arena")
+  ).catch(async (e) => {
     arenaModule = undefined;
     // (The chunk of a build that is no longer deployed: the page reloads into the new one.)
     if (await reloadIfStale()) await new Promise<never>(() => {});

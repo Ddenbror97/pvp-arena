@@ -2,9 +2,14 @@ import { ARENA_MODELS } from "./model-assets";
 import { warmStrikeLoadingImage } from "./loading";
 
 let renderer: Promise<typeof import("./renderer")> | undefined;
-/** Download/parse on match intent, instantiate WebGL only inside the match. */
+/**
+ * Download/parse on match intent, instantiate WebGL only inside the match. Browser only: the
+ * server branch keeps the renderer out of the site Worker (see BrMatch.tsx).
+ */
 export function loadArenaRenderer() {
-  return (renderer ??= import("./renderer").catch((error) => {
+  return (renderer ??= (
+    import.meta.env.SSR ? Promise.reject<never>(new Error("browser only")) : import("./renderer")
+  ).catch((error) => {
     renderer = undefined;
     throw error;
   }));
