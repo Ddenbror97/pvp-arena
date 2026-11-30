@@ -16,7 +16,7 @@ export const guide: Guide = {
     "Hats and Unusual effects can be worth many keys; their prices move with fashion, not with a pot share.",
     "Steam's Subscriber Agreement restricts using Steam for gambling; third-party TF2 sites sit outside Valve's product.",
     "Skin-era jackpot and coinflip formats were reused for TF2 keys the same way they were for CS skins.",
-    "PVPspinArena does not take TF2 items. It is USDC and ETH on Base, Roulette, P2P Slott, six-max poker, Jackpot, and Coinflip.",
+    "PVPspinArena does not take TF2 items. Its games run on a US-dollar balance funded with Bitcoin, or USDC or ETH on Base.",
   ],
   sections: [
     {
@@ -33,7 +33,7 @@ PVPspinArena is not a TF2 site and not a skin site. It will not ask for a Steam 
     {
       id: "keys-hats",
       title: "Keys, hats and why the chip keeps moving",
-      body: `The Mann Co. Store sells keys at a published real-money price. The Steam Community Market and third-party TF2 sites print a different price. Traders use "keys" as a unit the way CS players use "a red." That unit is stabler than a hyped CS finish, and it is still not a dollar.
+      body: `The Mann Co. Store sells keys at a fixed $2.49. The Steam Community Market price is usually lower, and third-party TF2 sites print their own. Traders use "keys" as a unit the way CS players use "a red." That unit is stabler than a hyped CS finish, and it is still not a dollar.
 
 Hats and Unusuals are worse units. An effect can go cold. A bot can value your Unusual at 40 keys on the way in and offer a 36-key Unusual on the way out. That spread is a fee with a festive wrapping.
 
@@ -59,12 +59,12 @@ Typical sequence: a Google ad or a Discord "jackpot just paid 200 keys" screensh
 
 None of that makes a real jackpot site a good idea. It only stops the theft that happens before the first pot.
 
-TF2's cartoon tone is why parents miss this. Keys are sold next to hats in a game rated for teens. A gambling site that only asks for a Steam login is not checking age. If you are not 18, do not trade items into a pot. If you are a parent, the [responsible gambling](/responsible-gambling) tools include device-level blocks.`,
+TF2's cartoon tone is why parents miss this. Keys are sold next to hats in a free game that many teenagers play. A gambling site that only asks for a Steam login is not checking age. If you are not 18, do not trade items into a pot. If you are a parent, the [responsible gambling](/responsible-gambling) tools include device-level blocks.`,
     },
     {
       id: "worked-example",
       title: "Worked example: ten keys into a jackpot",
-      body: `You have 10 Mann Co. keys. A third-party site values keys at $1.80 on deposit and $2.00 on withdraw. The Mann Co. price and the Steam ask are somewhere around the mid $2s; the exact print moves.
+      body: `You have 10 Mann Co. keys. A third-party site values keys at $1.80 on deposit and $2.00 on withdrawal. The Mann Co. Store charges $2.49 for a new key, and the Community Market price moves around below that.
 
 ### On the TF2 jackpot site
 
@@ -74,7 +74,7 @@ If you then sell those keys on Steam to get wallet funds, you take the 15 percen
 
 ### Cash alternative
 
-Sell 10 keys on a market you accept, take about $20 each minus fees — use your real bid, not this illustration — and deposit USDC on Base. Stake $50 on [Coinflip](/coinflip) or a Jackpot share. The pot is dollars. The withdraw is dollars. No bot needs your backpack.
+Sell the 10 keys on a market you trust for about $18 after fees (use the real price on the day, not this illustration), move the money to USDC on Base and deposit it. Stake that $18 on [Coinflip](/coinflip) or a [Jackpot](/jackpot) share. The pot is in dollars and so is the withdrawal, and no bot ever touches your backpack.
 
 | Step | Item pot | Cash PvP |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ Keys also hide spend. Ten keys does not feel like a $25 decision even when that 
     {
       id: "safer",
       title: "If you still use a TF2 item site",
-      body: `I will not recommend a domain. I will tell you what "less sloppy" looks like.
+      body: `We do not recommend any TF2 gambling site. If you use one anyway, this is what being careful looks like.
 
 1. **Use a dedicated Steam account** with only the items you intend to trade. Do not store Unusuals you cannot replace on the same account you point at random bots.
 2. **Revoke unused API tokens** and check login history.

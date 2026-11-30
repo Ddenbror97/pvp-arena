@@ -272,7 +272,7 @@ Home: [PVPspinArena](/). Help if bonuses are chasing fuel: [responsible gambling
     },
     {
       q: "Does PVPspinArena have wagering requirements?",
-      a: "No welcome-bonus playthrough meter. Games are Roulette, P2P Slott, six-max poker, Jackpot, and Coinflip with posted fees and edges instead of rollover homework.",
+      a: "There is no bonus and so no bonus playthrough. There is one cash-out rule: you need to have wagered at least half of what you deposited before you withdraw, and the minimum cash-out is $20. Each game shows its fee or edge before you play.",
     },
   ],
   sources: [
@@ -288,5 +288,5 @@ Home: [PVPspinArena](/). Help if bonuses are chasing fuel: [responsible gambling
     "expected-value-gambling",
     "rakeback-explained",
   ],
-  updated: "2026-10-21",
+  updated: "2026-11-29",
 };

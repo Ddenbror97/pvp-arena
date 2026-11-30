@@ -205,14 +205,12 @@ import { guide as depositFees } from "./crypto-casino-deposit-fees";
 import { guide as lightningGambling } from "./lightning-network-gambling";
 import { guide as bonusCodes } from "./crypto-casino-bonus-codes";
 import { guide as howCasinosMakeMoney } from "./how-crypto-casinos-make-money";
-import { guide as freeSlots } from "./free-slots";
 import { guide as slotsRealMoney } from "./online-slots-real-money";
 import { guide as howToPlaySlots } from "./how-to-play-slots";
 import { guide as howToWinSlots } from "./how-to-win-at-slots";
 import { guide as howSlotsWork } from "./how-do-slot-machines-work";
 import { guide as slotVolatility } from "./slot-volatility";
 import { guide as slotPaylines } from "./slot-paylines-explained";
-import { guide as bonusBuySlots } from "./bonus-buy-slots";
 import { guide as howToPlayPoker } from "./how-to-play-poker";
 import { guide as texasHoldemRules } from "./texas-holdem-rules";
 import { guide as pokerHands } from "./poker-hand-rankings";
@@ -300,8 +298,6 @@ import { guide as gapGamblingTaxUk } from "./gambling-tax-uk";
 import { guide as gapGaslessTransactions } from "./gasless-transactions";
 import { guide as gapAccountAbstractionWallet } from "./account-abstraction-wallet";
 import { guide as gapTonWallet } from "./ton-wallet";
-import { guide as gapPennySlotsOnline } from "./penny-slots-online";
-import { guide as gapHighLimitSlots } from "./high-limit-slots";
 import { guide as gapHeadsUpPokerStrategy } from "./heads-up-poker-strategy";
 
 import { guide as seoVavadaReview } from "./vavada-review";
@@ -348,7 +344,6 @@ import { guide as ngCryptoDebitCard } from "./crypto-debit-card";
 import { guide as ngBitcoinFaucet } from "./bitcoin-faucet";
 import { guide as ngZeroKnowledgeProofGambling } from "./zero-knowledge-proof-gambling";
 import { guide as ngMinesPredictor } from "./mines-predictor";
-import { guide as ngLooseSlots } from "./loose-slots";
 import { guide as ngHoldPercentageCasino } from "./hold-percentage-casino";
 import { guide as ngSlotMachineMyths } from "./slot-machine-myths";
 import { guide as ngRiggedPokerSites } from "./rigged-poker-sites";
@@ -359,10 +354,7 @@ import { guide as ngRainbowWalletReview } from "./rainbow-wallet-review";
 import { guide as ngMetamaskVsTrustWallet } from "./metamask-vs-trust-wallet";
 import { guide as ngKellyCriterionCalculator } from "./kelly-criterion-calculator";
 import { guide as ngTf2Trading } from "./tf2-trading";
-import { guide as ngClusterPaysSlots } from "./cluster-pays-slots";
 import { guide as ngScatterSymbols } from "./scatter-symbols";
-import { guide as ngBestSlotMachinesToPlay } from "./best-slot-machines-to-play";
-import { guide as ngCasinoGameProviders } from "./casino-game-providers";
 import { guide as ngDegenGambling } from "./degen-gambling";
 import { guide as ngCasinoAccountVerification } from "./casino-account-verification";
 import { guide as ngArbitrageBetting } from "./arbitrage-betting";
@@ -456,7 +448,6 @@ import { guide as ngCashGamePoker } from "./cash-game-poker";
 import { guide as lostCs2CasePrices } from "./cs2-case-prices";
 import { guide as lostCs2CaseSimulator } from "./cs2-case-simulator";
 
-import { guide as lostMegawaysSlots } from "./megaways-slots";
 import { guide as lostOnlineCasinoDelaware } from "./online-casino-delaware";
 import { guide as lostOnlineGamblingLegalSouthCarolina } from "./online-gambling-legal-south-carolina";
 import { guide as lostPaOnlineCasino } from "./pa-online-casino";
@@ -479,7 +470,6 @@ import { guide as w2DiamondsCasinoGame } from "./diamonds-casino-game";
 import { guide as w2GamblersAnonymous } from "./gamblers-anonymous";
 import { guide as w2GamblingLegalHawaii } from "./gambling-legal-hawaii";
 
-import { guide as w2HoldAndWinSlots } from "./hold-and-win-slots";
 import { guide as w2HowToHostAPokerNight } from "./how-to-host-a-poker-night";
 import { guide as w2InboxdollarsGames } from "./inboxdollars-games";
 
@@ -731,14 +721,12 @@ export const GUIDES: Guide[] = [
   lightningGambling,
   bonusCodes,
   howCasinosMakeMoney,
-  freeSlots,
   slotsRealMoney,
   howToPlaySlots,
   howToWinSlots,
   howSlotsWork,
   slotVolatility,
   slotPaylines,
-  bonusBuySlots,
   howToPlayPoker,
   texasHoldemRules,
   pokerHands,
@@ -825,8 +813,6 @@ export const GUIDES: Guide[] = [
   gapGaslessTransactions,
   gapAccountAbstractionWallet,
   gapTonWallet,
-  gapPennySlotsOnline,
-  gapHighLimitSlots,
   gapHeadsUpPokerStrategy,
 
   seoVavadaReview,
@@ -870,16 +856,12 @@ export const GUIDES: Guide[] = [
   ngBitcoinFaucet,
   ngZeroKnowledgeProofGambling,
   ngMinesPredictor,
-  ngLooseSlots,
   ngHoldPercentageCasino,
   ngSlotMachineMyths,
-  ngClusterPaysSlots,
   ngScatterSymbols,
-  ngBestSlotMachinesToPlay,
   ngRiggedPokerSites,
   ngCollusionInPoker,
   ngChipDumping,
-  ngCasinoGameProviders,
   ngBestCryptoForGambling,
   ngRainbowWalletReview,
   ngMetamaskVsTrustWallet,
@@ -976,8 +958,6 @@ export const GUIDES: Guide[] = [
 
   lostCs2CasePrices,
   lostCs2CaseSimulator,
-
-  lostMegawaysSlots,
   lostOnlineCasinoDelaware,
   lostOnlineGamblingLegalSouthCarolina,
   lostPaOnlineCasino,
@@ -995,8 +975,6 @@ export const GUIDES: Guide[] = [
 
   w2GamblersAnonymous,
   w2GamblingLegalHawaii,
-
-  w2HoldAndWinSlots,
   w2HowToHostAPokerNight,
   w2InboxdollarsGames,
 

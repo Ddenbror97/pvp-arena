@@ -21,8 +21,8 @@ export const guide: Guide = {
     "Cash chips are worth the table's stake. You can quit between hands and redeem what the cashier allows.",
     "Stakes are written as small blind / big blind. Strategy talks in big blinds, not in raw chip pride.",
     "Buy-in depth, such as 40 or 100 big blinds, changes which hands can be played for implied odds.",
-    "A pot fee with a cap is a cost per hand. Copy the cap from the table. Do not borrow one from an article.",
-    "PVPspinArena does not spread cash game poker. Coinflip takes 5% of one pot and ends.",
+    "A pot fee is a cost per hand. Read the fee and any cap on the table you sit at; they differ from room to room.",
+    "PVPspinArena deals six-max No-Limit Hold'em cash tables from $0.02/$0.05 to $5/$10, with a 5% fee only on pots that see a flop.",
   ],
   sections: [
     {
@@ -171,5 +171,5 @@ If the fee card is missing, ask or leave. A table that will not show its price i
     "texas-holdem-strategy",
     "straddle-poker",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

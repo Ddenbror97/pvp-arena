@@ -17,11 +17,12 @@ export const guide: Guide = {
     "How to choose the best crypto wallet for gambling: self-custody vs exchange, hot vs cold, network support, fees and the security habits that protect funds.",
   h1: "Best crypto wallet for gambling: how to choose safely",
   answer:
-    "The best crypto wallet for gambling is a self-custody wallet you control, that supports the network the site uses, and that you keep separate from your savings. For most players that means a browser or mobile wallet such as MetaMask set up for Base, funded only with a gaming budget, with larger holdings kept on a hardware wallet.",
+    "The best crypto wallet for gambling is a self-custody wallet you control, that the site can link to your account, that supports the network the site uses, and that you keep separate from your savings. On PVPspinArena that means MetaMask or Coinbase Wallet set up for Base, funded only with a gaming budget, with larger holdings kept on a hardware wallet. Bitcoin deposits are different: any wallet that sends on-chain BTC can pay the invoice.",
   facts: [
     "Self-custody wallets give you the keys; exchange accounts hold crypto on your behalf.",
     "Hot wallets are connected to the internet and convenient; cold wallets keep keys offline and are safer for savings.",
     "A wallet must support the site's network, such as Base for PVPspinArena.",
+    "PVPspinArena links MetaMask (browser extension, or the mobile app by QR code) and the Coinbase Wallet browser extension.",
     "Sites that match deposits by address need you to send from a wallet you control, not an exchange.",
     "Your recovery phrase is the master key to a wallet; nobody legitimate will ever ask for it.",
   ],
@@ -29,7 +30,7 @@ export const guide: Guide = {
     {
       id: "why",
       title: "Why your wallet choice matters",
-      body: "When you play at a [crypto casino](/guides/what-is-a-crypto-casino), your wallet is your bank account, your ID and your payment method at the same time. The wrong choice can mean lost deposits, delays or, in the worst case, stolen funds.\n\nA good wallet for gambling should do four things well:\n\n- **Keep you in control.** You should hold the keys, not a third party.\n- **Support the right network.** A wallet that cannot send on the site's network is useless for deposits.\n- **Make safe choices easy.** Clear pop-ups and warnings help you avoid signing something harmful.\n- **Separate gaming from savings.** You should be able to fund a gaming balance without exposing everything you own.\n\nThere is no single best brand. The recommendations apply to any site, and we note where PVPspinArena has specific requirements.",
+      body: "When you play at a [crypto casino](/guides/what-is-a-crypto-casino), your wallet is your bank account, your ID and your payment method at the same time. The wrong choice can mean lost deposits, delays or, in the worst case, stolen funds.\n\nA good wallet for gambling should do four things well:\n\n- **Keep you in control.** You should hold the keys, not a third party.\n- **Support the right network.** A wallet that cannot send on the site's network is useless for deposits.\n- **Make safe choices easy.** Clear pop-ups and warnings help you avoid signing something harmful.\n- **Separate gaming from savings.** You should be able to fund a gaming balance without exposing everything you own.\n\nThe best brand depends on the site, because each site supports its own list. The advice below applies anywhere, and we say where PVPspinArena has specific requirements.",
     },
     {
       id: "custody",
@@ -49,7 +50,7 @@ export const guide: Guide = {
     {
       id: "options",
       title: "Common wallet options compared",
-      body: 'Here is how some widely used self-custody wallets compare for this use. Features change over time, so check each wallet\'s official site.\n\n### MetaMask\n\nThe most widely supported browser wallet. It works with almost every Ethereum-compatible site, supports Base, and offers mobile apps and hardware wallet connections. It is the wallet most crypto casino guides, including our [MetaMask casino guide](/guides/metamask-casino), are written for.\n\n### Rabby\n\nA browser wallet focused on security, with detailed transaction previews and automatic network switching. Popular with users who interact with many sites.\n\n### Coinbase Wallet\n\nA self-custody wallet from Coinbase, separate from a Coinbase exchange account. It has strong Base support, which suits Base-based sites.\n\n### Hardware wallets\n\nLedger and Trezor devices can be connected to MetaMask or Rabby. Best for savings and for anyone holding more than they would be comfortable losing.\n\n### If you want to pay with Bitcoin\n\nMetaMask, Rabby and Coinbase Wallet\'s default accounts are Ethereum-style wallets. They hold ETH and tokens such as USDC on networks like Base, not native bitcoin on the Bitcoin network. "Best bitcoin wallet for gambling" is therefore a different choice: you need a wallet that sends on-chain BTC, such as a hardware wallet with its companion app or a Bitcoin-only desktop or mobile wallet. On PVPspinArena a Bitcoin deposit starts on the wallet page as an invoice for a dollar amount. You pay that invoice from your Bitcoin wallet and the balance is credited in US dollars. See [does MetaMask support Bitcoin](/guides/does-metamask-support-bitcoin) and [Bitcoin fees](/guides/bitcoin-fees) before you send.\n\n### What to avoid\n\n- Wallets from unknown developers or unofficial app store listings.\n- "Wallets" that ask for your recovery phrase to import into a website.\n- Browser extensions with very few users or reviews.',
+      body: 'Here is how some widely used self-custody wallets compare for this use. Features change over time, so check each wallet\'s official site.\n\n### MetaMask\n\nThe most widely supported browser wallet. It works with almost every Ethereum-compatible site, supports Base, and has mobile apps and hardware wallet connections. On PVPspinArena you can link it as a browser extension, or from the mobile app by scanning a QR code when no extension is installed. Our [MetaMask casino guide](/guides/metamask-casino) walks through it.\n\n### Coinbase Wallet\n\nA self-custody wallet from Coinbase, separate from a Coinbase exchange account, with strong Base support. PVPspinArena links its browser extension; the mobile app on its own is not offered as a link option.\n\n### Rabby and other browser wallets\n\nRabby is a security-focused browser wallet with detailed transaction previews and automatic network switching. Many sites accept it, but PVPspinArena\'s link buttons are for MetaMask and Coinbase Wallet, so check before you fund a Rabby account for play here.\n\n### Hardware wallets\n\nLedger and Trezor devices can be connected to MetaMask, which then shows the interface while the device signs. That works for linking too: the verification message is signed on the device. Best for savings and for anyone holding more than they would be comfortable losing.\n\n### If you want to pay with Bitcoin\n\nMetaMask, Rabby and Coinbase Wallet\'s default accounts are Ethereum-style wallets. They hold ETH and tokens such as USDC on networks like Base, not native bitcoin on the Bitcoin network. "Best bitcoin wallet for gambling" is therefore a different choice: you need a wallet that sends on-chain BTC, such as a hardware wallet with its companion app or a Bitcoin-only desktop or mobile wallet. On PVPspinArena a Bitcoin deposit starts on the wallet page as an invoice for a dollar amount. You pay that invoice from your Bitcoin wallet and the balance is credited in US dollars. See [does MetaMask support Bitcoin](/guides/does-metamask-support-bitcoin) and [Bitcoin fees](/guides/bitcoin-fees) before you send.\n\n### What to avoid\n\n- Wallets from unknown developers or unofficial app store listings.\n- "Wallets" that ask for your recovery phrase to import into a website.\n- Browser extensions with very few users or reviews.',
     },
     {
       id: "setup",
@@ -74,7 +75,7 @@ export const guide: Guide = {
     {
       id: "summary",
       title: "Summary",
-      body: "The best crypto wallet for gambling is a reputable self-custody wallet that supports the site's network, shows clear transaction previews and lets you keep a separate gaming account. MetaMask, Rabby and Coinbase Wallet are common choices, and a hardware wallet is the safest home for savings.\n\nUse an exchange to buy crypto, then move only your gaming budget to a dedicated wallet account on the right network, with a little ETH for fees. Verify that account with the site and deposit from it.\n\nProtect your recovery phrase, read every signature, reject unexpected approvals and bookmark the sites you use. With that setup, your wallet stays under your control while you play.\n\nMore crypto payments reading lives in our [Crypto payments guides](/guides/topics/crypto-payments).\n\nA newer roundup is [the best crypto wallet for gambling in 2026](/guides/best-crypto-wallet-for-gambling). One common mobile signer that is not MetaMask is [Trust Wallet](/guides/trust-wallet-casino). A mobile Ethereum wallet in that same class is the [Rainbow wallet review](/guides/rainbow-wallet-review).",
+      body: "The best crypto wallet for gambling is a reputable self-custody wallet that the site supports, works on the site's network, shows clear transaction previews and lets you keep a separate gaming account. On PVPspinArena that is MetaMask or the Coinbase Wallet extension, and a hardware wallet is the safest home for savings.\n\nUse an exchange to buy crypto, then move only your gaming budget to a dedicated wallet account on the right network, with a little ETH for fees. Link that account to the site and deposit from it.\n\nProtect your recovery phrase, read every signature, reject unexpected approvals and bookmark the sites you use. With that setup, your wallet stays under your control while you play.\n\nMore crypto payments reading lives in our [Crypto payments guides](/guides/topics/crypto-payments).\n\nIf you already use a different wallet, [Trust Wallet](/guides/trust-wallet-casino) and the [Rainbow wallet review](/guides/rainbow-wallet-review) cover two common mobile ones and what they mean for play here.",
     },
   ],
   faqs: [
@@ -96,7 +97,7 @@ export const guide: Guide = {
     },
     {
       q: "Which wallets work with PVPspinArena?",
-      a: "Any wallet that supports Base mainnet and standard message signing, such as MetaMask. You verify it on your profile and deposit USDC or ETH from it.",
+      a: "For USDC and ETH on Base, MetaMask (the browser extension, or the mobile app by QR code) and the Coinbase Wallet browser extension. You link it by signing a message and deposit from it. For Bitcoin, any wallet that sends on-chain BTC can pay the deposit invoice.",
     },
   ],
   sources: [
@@ -121,5 +122,5 @@ export const guide: Guide = {
     "how-to-create-a-crypto-wallet",
     "what-is-a-hardware-wallet",
   ],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

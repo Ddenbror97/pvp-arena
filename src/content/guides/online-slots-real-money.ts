@@ -29,7 +29,7 @@ export const guide: Guide = {
       title: "What “real money” adds to a slot",
       body: `The reels do not become wiser because the balance is dollars. Online slots real money are the same class of RNG game described in [how do online slots work](/guides/how-do-slot-machines-work): a random stop, a paytable, a published RTP if you open the info panel. The new fact is that a losing spin spends money you could have used elsewhere.
 
-This page sits in the [slots topic](/guides/topics/slots) and is for adults 18+. If you want play-for-fun credits with no cashier, use the [free slots](/guides/free-slots) pillar. If you want the button-by-button tutorial, use [how to play online slots](/guides/how-to-play-slots).
+This page sits in the [slots topic](/guides/topics/slots) and is for adults 18+. If you want play-for-fun credits with no cashier, use the free slots pillar. If you want the button-by-button tutorial, use [how to play online slots](/guides/how-to-play-slots).
 
 ### What you are buying
 
@@ -95,7 +95,7 @@ A 100% match that must be wagered 35 times on slots is a homework assignment. $5
 
 Hitting a feature above a bonus max-bet can void the lot. A max cashout caps the upside you thought you bought. Neither rule is printed on the reel symbols.
 
-If the bonus is the only reason the deposit happened, price the turnover first. [Bonus buy slots](/guides/bonus-buy-slots) are a second, faster way to apply the same family of edge to a larger stake.
+If the bonus is the only reason the deposit happened, price the turnover first. Bonus buy slots are a second, faster way to apply the same family of edge to a larger stake.
 
 ### Crypto and card are the same leak
 
@@ -121,7 +121,7 @@ On PVPspinArena, a $20 ticket in a $200 Jackpot pot is 10%. You can write that b
 
 You must be 18+ (or older where your law says so). If the site will take a deposit from a teenager, that is a reason to leave, not a bargain.
 
-A streamer shouting “real money slots” is still an affiliate hour. The [Twitch slots ban](/guides/twitch-slots-ban) is the distribution history. A facecam is not a fairness check. For hashed results on this site, use [Fairness](/fairness) on Six-max poker, Jackpot, Coinflip, Roulette, and P2P Slott — not as a slot substitute, as a different product.`,
+A streamer shouting “real money slots” is still an affiliate hour. The [Twitch slots ban](/guides/twitch-slots-ban) is the distribution history. A facecam is not a fairness check. For hashed results on this site, use [Fairness](/fairness) on Jackpot, Coinflip, Roulette and P2P Slott. It is a different product, not a slot substitute.`,
     },
     {
       id: "checklist",
@@ -201,13 +201,6 @@ Use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-excl
       url: "https://www.gamblingcommission.gov.uk/",
     },
   ],
-  related: [
-    "free-slots",
-    "how-to-play-slots",
-    "crypto-slots",
-    "rtp-explained",
-    "slot-machine-odds",
-    "bonus-buy-slots",
-  ],
-  updated: "2026-10-21",
+  related: ["how-to-play-slots", "crypto-slots", "rtp-explained", "slot-machine-odds"],
+  updated: "2026-11-29",
 };

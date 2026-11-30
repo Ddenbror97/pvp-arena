@@ -96,7 +96,7 @@ You are not expected to audit source code. You are expected to notice when there
 
 This table is a refusal list, not a build guide. It will not tell you how a client should shuffle. It tells you when you lack the facts a player needs.
 
-[Provably fair games](/guides/provably-fair-games) describe a commit-and-reveal style used on some crypto games. A poker site that never mentions anything like it, and also never names a conventional provider, has given you no story you can check. Silence is not the same as a proof. The [fairness](/fairness) page on this site explains Jackpot, Coinflip, six-max poker, Roulette, and P2P Slott. It is not a certificate for someone else's poker client.`,
+[Provably fair games](/guides/provably-fair-games) describe a commit-and-reveal style used on some crypto games. A poker site that never mentions anything like it, and also never names a conventional provider, has given you no story you can check. Silence is not the same as a proof. The [fairness](/fairness) page on this site explains how the poker deck is shuffled, and any finished hand can be verified from the table's Hands tab. It is not a certificate for someone else's poker client.`,
     },
     {
       id: "lobby",
@@ -181,5 +181,5 @@ Rigged poker sites are a trust problem you can often see from the footer, the ca
     },
   ],
   related: ["collusion-in-poker", "chip-dumping", "fake-casino-sites", "are-online-casinos-rigged"],
-  updated: "2026-11-26",
+  updated: "2026-11-29",
 };

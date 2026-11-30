@@ -31,7 +31,7 @@ export const guide: Guide = {
     {
       id: "section-3",
       title: "Separate competition from game mechanics",
-      body: "[RTP explained](/guides/rtp-explained) concerns the underlying wagers. [Slot volatility](/guides/slot-volatility) affects score swings; [bonus buys](/guides/bonus-buy-slots) can change a permitted entry’s exposure. More formats are in the [Slots topic](/guides/topics/slots). The competition rules must specify eligible games, ties, cancelled rounds and refunds.",
+      body: "[RTP explained](/guides/rtp-explained) concerns the underlying wagers. [Slot volatility](/guides/slot-volatility) affects score swings; bonus buys can change a permitted entry’s exposure. More formats are in the [Slots topic](/guides/topics/slots). The competition rules must specify eligible games, ties, cancelled rounds and refunds.",
     },
     {
       id: "section-4",

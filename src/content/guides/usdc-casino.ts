@@ -96,11 +96,11 @@ A well-run USDC casino should tell you each of these clearly. Be wary of hidden 
       title: "Worked example: from exchange to first game",
       body: `Suppose you hold USDC on an exchange and want to play a $2.00 Coinflip.
 
-You connect MetaMask on your PVPspinArena profile and sign the verification message. In your exchange you withdraw 20 USDC, choosing Base as the network and pasting your MetaMask address. It arrives in MetaMask a few minutes later.
+You connect MetaMask on your PVPspinArena profile and sign the verification message. In your exchange you withdraw 40 USDC, choosing Base as the network and pasting your MetaMask address. It arrives in MetaMask a few minutes later.
 
-From MetaMask you send the 20 USDC on Base with the wallet-page send button. You pay a network fee of a few cents in ETH. Within about a minute of confirmation, $20.00 appears in the header and a notice says the deposit was added.
+From MetaMask you send the 40 USDC on Base with the wallet-page send button. You pay a network fee of a few cents in ETH. Within about a minute of confirmation, $40.00 appears in the header and a notice says the deposit was added.
 
-You open [Coinflip](/coinflip), create a $2.00 game and pick a side. When someone joins, the result is decided by the committed seed. Later you withdraw $15.00 to MetaMask. Because it is your only withdrawal that day and under $250, it goes out without manual review, and it is marked as finished once the block is safe and both providers agree.`,
+You open [Coinflip](/coinflip) and play ten $2.00 games over the evening; each result is decided by the committed seed. That is $20 wagered, half of what you deposited, which is what the site asks for before a cash-out. You finish on $31 and withdraw $25 to MetaMask. It is above the $20 minimum, your only withdrawal that day and under $250, so it goes out without manual review, and it is marked as finished once the block is safe and both providers agree.`,
     },
     {
       id: "security",

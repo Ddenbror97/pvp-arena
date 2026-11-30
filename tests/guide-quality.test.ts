@@ -19,8 +19,6 @@ const REMEDIATED = [
   "gasless-transactions",
   "account-abstraction-wallet",
   "ton-wallet",
-  "penny-slots-online",
-  "high-limit-slots",
   "heads-up-poker-strategy",
 ] as const;
 

@@ -70,7 +70,7 @@ A 10× line pay on a $0.05 line stake is $0.50. If the total bet was $1 (20 line
       title: "Ways, Megaways-style engines and clusters",
       body: `Studios got tired of drawing 50 lines. **Ways** pay when matching symbols sit on adjacent reels from the left, any row. 3×3×3×3×3 = 243 ways. A variable-ways engine changes the reel height each spin, so the ways count moves.
 
-**Clusters** pay groups of matching symbols touching, then often collapse and drop new symbols (avalanche). The full version of that scoreboard is [cluster pays slots](/guides/cluster-pays-slots). Each cascade is another evaluation, sometimes another RNG draw.
+**Clusters** pay groups of matching symbols touching, then often collapse and drop new symbols (avalanche). Each cascade is another evaluation, sometimes another RNG draw.
 
 ### What changes
 
@@ -90,7 +90,7 @@ A 243-way 96% game is a 4% edge on the total stake. “More ways to win” is a 
 
 ### Variable ways are not a weather report
 
-A 117,649-way spin (7-high reels) looks “hotter” than a 243-way spin on the same title. It is a different grid height drawn by the same generator family. More cells can mean more small adjacencies. It does not mean the title owes you a feature. Do not raise stake because the last spin showed tall reels. The next height is a new draw. [Online slots real money](/guides/online-slots-real-money) is where that raise hits cash. [Free slots](/guides/free-slots) is where you can watch heights move without a cashier.`,
+A 117,649-way spin (7-high reels) looks “hotter” than a 243-way spin on the same title. It is a different grid height drawn by the same generator family. More cells can mean more small adjacencies. It does not mean the title owes you a feature. Do not raise stake because the last spin showed tall reels. The next height is a new draw. [Online slots real money](/guides/online-slots-real-money) is where that raise hits cash. Free slots is where you can watch heights move without a cashier.`,
     },
     {
       id: "lines-off",
@@ -106,14 +106,12 @@ A 117,649-way spin (7-high reels) looks “hotter” than a 243-way spin on the 
 
 Unless the help file says a 5-line bet has the same RTP as a 20-line bet, assume the published figure is for the full configuration. If the total is too high, lower the coin.
 
-[Free slots](/guides/free-slots) demos are a decent place to test whether a title even *allows* fewer lines before you fund it.
-
 A second habit: after you set the total, say it once — “this spin is one dollar,” not “this spin is five cents.” The coin is a costume. The total is the bet. If you cannot say the total without flinching, the coin is too high, not the line count. That flinch should stop the session setup, not the tenth spin after the lights have started arguing.`,
     },
     {
       id: "features",
       title: "How features sit on top of lines",
-      body: `Free spins usually inherit your triggering stake and line set. A hold-and-spin pays locked prizes as multiples of that stake. A [bonus buy](/guides/bonus-buy-slots) is a lump-sum stake that jumps to that state.
+      body: `Free spins usually inherit your triggering stake and line set. A hold-and-spin pays locked prizes as multiples of that stake. A bonus buy is a lump-sum stake that jumps to that state.
 
 ### Scatter versus line
 
@@ -127,7 +125,7 @@ A jackpot symbol “line” is often a dedicated combination with a tiny weight,
 
 A title pays the progressive only on 20 lines at $0.10 coin — a $2 spin. You had been happy at $0.40 total. To “be in” the meter you just multiplied turnover by five. At 96% RTP, 100 qualifying spins cost $200 of action and about $8 expected, versus $40 of action and $1.60 expected at the old stake. The extra $6.40 is the price of a ticket whose p you still cannot write. If the meter is the only reason the stake jumped, you bought lighting.
 
-[Bonus buy slots](/guides/bonus-buy-slots) can have the same qualifier problem: the bought feature may exclude the progressive entirely. Read that sentence in the help file before you pay 80× to skip a wait that was never the jackpot wait.`,
+Bonus buy slots can have the same qualifier problem: the bought feature may exclude the progressive entirely. Read that sentence in the help file before you pay 80× to skip a wait that was never the jackpot wait.`,
     },
     {
       id: "not-here",
@@ -216,7 +214,6 @@ Use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-excl
     },
   ],
   related: [
-    "free-slots",
     "how-to-play-slots",
     "slot-volatility",
     "slot-machine-odds",

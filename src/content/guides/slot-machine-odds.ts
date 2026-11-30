@@ -117,9 +117,7 @@ If you play slots elsewhere, take the RTP as a cost rate and the volatility as a
 
 ### What a “97% slot” still costs
 
-Ninety-seven percent sounds almost even. On $3 spins × 200 autoplay it is $600 wagered and about $18 expected. That is a restaurant bill for a feature you may not see. High volatility can hide that bill behind one screenshot or double it in a dry clip. The word “almost even” is how people skip the multiplication. Do the multiplication, then decide whether the hour is worth the expected tab plus the chance of a worse tab.
-
-Named titles do not share one return. The candy cluster paytable, [variable-ways reels](/guides/megaways-slots) and Bonanza reactions each say the RTP cell is unpublished.`,
+Ninety-seven percent sounds almost even. On $3 spins × 200 autoplay it is $600 wagered and about $18 expected. That is a restaurant bill for a feature you may not see. High volatility can hide that bill behind one screenshot or double it in a dry clip. The word “almost even” is how people skip the multiplication. Do the multiplication, then decide whether the hour is worth the expected tab plus the chance of a worse tab.`,
     },
     {
       id: "mechanics",
@@ -146,18 +144,14 @@ $0.20 × 20 lines = $4 per spin. 100 spins = $400 wagered. At 96% RTP the expect
 
 A studio may say a bonus lands about every 250 spins on the medium-volatility build. That is a mean. The waiting time is often roughly geometric, so a 250-spin mean still puts a large pile of probability on waits of 400, 500 or more. Sitting to “finish the cycle” assumes a cycle. There is not one. There is a constant hazard that does not rise because you have already paid 249 spins. Leave when the budget says leave. The next player does not inherit your 249.
 
-If a help file lists both average bonus interval and average bonus win, you can sanity-check a slice of RTP: (1 / interval) × average bonus win, as a fraction of stake. If that slice is 40% of a 96% RTP, the base game is carrying 56%. Dry base-game hours are then the expected diet, not a broken machine.
-
-A feature that locks symbols is a category, not a single RTP. [The hold-and-respin category](/guides/hold-and-win-slots) keeps that distinction.`,
+If a help file lists both average bonus interval and average bonus win, you can sanity-check a slice of RTP: (1 / interval) × average bonus win, as a fraction of stake. If that slice is 40% of a 96% RTP, the base game is carrying 56%. Dry base-game hours are then the expected diet, not a broken machine.`,
     },
     {
       id: "summary",
       title: "Summary",
       body: `Slot machine odds are RTP, hit rate and volatility sitting on a hidden weighted strip. RTP is the cost per dollar spun. Hit rate counts tiny pays. Volatility explains why two 96% games feel unrelated and why one spin is silence. Progressives add a long-shot prize funded by a skim.
 
-PVPspinArena's slot game is P2P Slott, a 1v1 duel. Use this page to stop treating a session as a measurement, and use [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott) when you want the sample space printed next to the bet.
-
-See also [loose slots](/guides/loose-slots).`,
+PVPspinArena's slot game is P2P Slott, a 1v1 duel. Use this page to stop treating a session as a measurement, and use [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), [Roulette](/roulette), or [P2P Slott](/slott) when you want the sample space printed next to the bet.`,
     },
   ],
   faqs: [
@@ -200,9 +194,6 @@ See also [loose slots](/guides/loose-slots).`,
     "dice-roll-probability",
     "mines-game-casino",
     "limbo-game-strategy",
-    "loose-slots",
-    "megaways-slots",
-    "hold-and-win-slots",
   ],
   updated: "2026-10-21",
 };

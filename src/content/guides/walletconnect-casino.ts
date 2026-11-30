@@ -15,7 +15,7 @@ export const guide: Guide = {
     "How Wallet Connect works at a casino: QR pairing, what a signature can and cannot do, phishing prompts, and safer ways to verify a wallet.",
   h1: "Wallet Connect at a casino: pair, sign and avoid fake prompts",
   answer:
-    "Wallet Connect is a pairing protocol. A desktop site shows a QR code, your mobile wallet scans it and the two sides can request signatures or transactions without you typing a seed phrase. At a casino that is useful for proving an address and sending a deposit from your phone. It is also a favourite phishing channel: a copied QR or a hostile session can still ask you to sign a spend. PVPspinArena only needs a readable message signature, then a normal transfer on Base.",
+    "Wallet Connect is a pairing protocol. A desktop site shows a QR code, your mobile wallet scans it and the two sides can request signatures or transactions without you typing a seed phrase. At a casino that is useful for proving an address and sending a deposit from your phone. It is also a favourite phishing channel: a copied QR or a hostile session can still ask you to sign a spend. PVPspinArena does not use Wallet Connect: it links MetaMask (the browser extension, or the MetaMask mobile app by scanning a QR code) or the Coinbase Wallet browser extension, with a readable message signature, and deposits are a normal transfer on Base.",
   facts: [
     "Wallet Connect pairs a site with a wallet; it is not a wallet and it does not hold keys.",
     "Scanning a QR shares a session so the site can send requests to your wallet app.",
@@ -66,9 +66,9 @@ Some wallets show “WalletConnect” and “Wallet Connect” in the same menu 
 
 ### On PVPspinArena
 
-After the session exists, the site asks you to sign a short verification message. Approve that in the wallet. Then disconnect if you like; you do not need a live session sitting open to keep the address verified. Deposits still come from a send you start yourself on Base.
+PVPspinArena has no Wallet Connect button. Its link options are the MetaMask browser extension, the Coinbase Wallet browser extension and, on a computer with no extension, a QR code from MetaMask itself that you scan with the MetaMask mobile app. That QR link works like the steps above: check the site name in the app, sign the short verification message, and send deposits yourself on Base. You do not need to keep the connection open afterwards; the linked address stays on your account.
 
-If the QR expires, start again from the site. Do not reuse a screenshot of an old code.
+If a QR code expires, start again from the site. Do not reuse a screenshot of an old code.
 
 See [how it works](/how-it-works) for why the site wants a verified sender at all: deposits are matched to that address, not to a session id.
 
@@ -131,7 +131,7 @@ Another pattern is a session that stays alive for weeks. You verify once, forget
     {
       id: "pvp-use",
       title: "Using Wallet Connect with PVPspinArena",
-      body: `PVPspinArena runs six-max poker, Jackpot, Coinflip, Roulette, P2P Slott, 8-ball pool and the PvPStrike shooter. It accepts on-chain Bitcoin, and USDC and ETH on Base. Wallet Connect is optional plumbing. You can also use a browser extension on the same machine.
+      body: `PVPspinArena runs six-max poker, Jackpot, Coinflip, Roulette, P2P Slott, 8-ball pool and the PvPStrike shooter. It accepts on-chain Bitcoin, and USDC and ETH on Base. Wallet Connect is not one of its link options: you link MetaMask (the browser extension, or the MetaMask mobile app by scanning a QR code) or the Coinbase Wallet browser extension.
 
 What the site needs:
 
@@ -152,11 +152,11 @@ When a withdrawal later lands in the wallet, Wallet Connect is not involved. The
     {
       id: "worked-example",
       title: "Worked example: first verify on a laptop",
-      body: `You are on a laptop without MetaMask installed. Your USDC is in a mobile wallet.
+      body: `You are on a laptop without MetaMask installed, and your USDC is in MetaMask on your phone. (If it is in another mobile wallet, first send it on Base to your MetaMask address: deposits have to come from the address you link.)
 
-1. Bookmark pvpspinarena and sign in.
-2. Open profile, choose verify wallet, pick Wallet Connect.
-3. Scan the QR with the official scanner in your wallet app.
+1. Open PVPspinArena from a bookmark and sign in.
+2. On the wallet page, choose MetaMask. With no extension installed, the site shows MetaMask's QR code.
+3. Scan it with the scanner in the MetaMask mobile app.
 4. Confirm the pairing URL matches the tab.
 5. Sign the verification message only. If the next screen is an approval, reject and leave.
 6. Disconnect the session in the wallet if you want the pairing gone.
@@ -168,7 +168,7 @@ That is the whole how-to. No seed words, no token allowance, no “sync.”`,
     {
       id: "summary",
       title: "Summary",
-      body: `Wallet Connect is a pairing layer, not a bank. Use it to keep keys on your phone and still verify a desktop session. Read every request as if a stranger handed you a contract. PVPspinArena only needs a message signature and a Base transfer. Scan QRs you started, disconnect leftovers and never treat a Wallet Connect prompt as proof that a site is honest.
+      body: `Wallet Connect is a pairing layer, not a bank. Use it to keep keys on your phone and still sign in a desktop session. On PVPspinArena the same job is done by MetaMask's own QR link. Read every request as if a stranger handed you a contract. PVPspinArena only needs a message signature and a Base transfer. Scan QR codes you started, disconnect leftovers and never treat a Wallet Connect prompt as proof that a site is honest.
 
 These checks belong with the rest of [crypto payments](/guides/topics/crypto-payments): the protocol is only as safe as the prompt you approve.`,
     },
@@ -188,7 +188,7 @@ These checks belong with the rest of [crypto payments](/guides/topics/crypto-pay
     },
     {
       q: "The QR code expired. What now?",
-      a: "Open Wallet Connect again from the real site and scan a fresh code. Do not use a photo of an old QR.",
+      a: "Start again from the real site and scan a fresh code. Do not use a photo of an old one.",
     },
     {
       q: "Should I leave Wallet Connect connected after I verify?",

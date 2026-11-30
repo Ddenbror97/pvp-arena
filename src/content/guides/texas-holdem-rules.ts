@@ -143,7 +143,7 @@ Nothing in that sequence was GTO. It was legal order. [Texas holdem strategy](/g
       title: "Summary: Hold'em is an order of streets, not a paytable",
       body: `How to play Texas Holdem: two hole cards, blinds, preflop action, three flop cards, turn, river, then showdown or an earlier fold. No-limit sizes sit on top of that order. Rake sits on top of the pot.
 
-PVPspinArena does not run this loop. Verify a hashed PvP result on [fairness](/fairness) if you play here; that check is for Coinflip, Roulette, P2P Slott, six-max poker, and Jackpot, not for a flop. If Hold'em or any other game is already costing more than a planned budget, use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). Adults 18+ only.
+PVPspinArena does not run this loop. If you play here, you can verify a finished hand from the Hands tab at the table: your browser checks the committed seed and every player's reveal, and rebuilds the shuffle card by card. If Hold'em or any other game is already costing more than a planned budget, use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion). Adults 18+ only.
 
 A full deck is the game above. [The 36-card deck](/guides/short-deck-poker) drops twos through fives and is not dealt on these tables.`,
     },

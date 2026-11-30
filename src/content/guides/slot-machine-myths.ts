@@ -116,7 +116,7 @@ The same error runs in reverse after a large prize. Players leave because the ma
 
 A dry spell can mean the game is volatile and the prizes are spaced far apart. It can mean you are looking at a small sample of an ordinary game. It can mean the published return is modest and the hour was simply a bad draw from that return. It cannot mean the machine has noticed the gap and will repair it for you.
 
-Watching the previous player does not supply the symbol weights or a schedule. [Loose slots](/guides/loose-slots) is the page for what a higher theoretical return can honestly mean, and for why floor position is not a map of a box that is ready. A dry candle is not a shortcut to that page.
+Watching the previous player does not supply the symbol weights or a schedule.
 
 Nothing in the last hundred spins is a balance the game must restore. The spin in front of you is a new draw.`,
     },
@@ -135,7 +135,7 @@ Decide the money per spin before you sit, and decide the stop before the first r
 - **Cap the visit.** More spins buy more exposure. They do not collect a debt the game owes you.
 - **Leave on the stop you set.** A late change of plan is usually the myth arriving in the middle of the session.
 
-This site does not offer house-banked slot cabinets, so there is no bank here to call hot or owed. P2P Slott is a 1v1 duel. Know the price of the bet, and do not invent a pattern the last few results cannot support. A checklist that starts from printed return, variance, and stake, and refuses a due machine, is [best slot machines to play](/guides/best-slot-machines-to-play).
+This site does not offer house-banked slot cabinets, so there is no bank here to call hot or owed. P2P Slott is a 1v1 duel. Know the price of the bet, and do not invent a pattern the last few results cannot support. A checklist that starts from printed return, variance, and stake, and refuses a due machine, is best slot machines to play.
 
 These stories use words players already say out loud. They are still stories about a sample, and no version of them beats the edge.`,
     },
@@ -175,6 +175,6 @@ These stories use words players already say out loud. They are still stories abo
       url: "https://doi.org/10.1016/j.neuron.2008.12.031",
     },
   ],
-  related: ["how-to-win-at-slots", "loose-slots", "best-slot-machines-to-play", "gamblers-fallacy"],
+  related: ["how-to-win-at-slots", "gamblers-fallacy"],
   updated: "2026-09-29",
 };

@@ -25,7 +25,7 @@ export const guide: Guide = {
       title: "The play loop in one page",
       body: `How to play online slots does not require a strategy notebook. It requires a stake, a button and the honesty that the result is already a priced house bet.
 
-This [slots topic](/guides/topics/slots) tutorial is for adults 18+. If you only want play-for-fun credits, start with [free slots](/guides/free-slots). If you will fund a cashier, read [online slots real money](/guides/online-slots-real-money) first so the deposit is a budget, not a dare.
+This [slots topic](/guides/topics/slots) tutorial is for adults 18+. If you will fund a cashier, read [online slots real money](/guides/online-slots-real-money) first so the deposit is a budget, not a dare.
 
 ### The steps
 
@@ -89,7 +89,7 @@ You pick one stake. The engine pays left-to-right (or clustered) symbol counts i
 
 If the full line set is too expensive, drop the coin size. Turning lines off can void features and rarely improves RTP. Read the help file; if it is silent, keep all lines and lower the coin.
 
-A [bonus buy](/guides/bonus-buy-slots) is a different, larger stake. Do not treat it as “the same game, faster” until you have read that buy’s own RTP. A rising jackpot tile is not a line you can price from the glass — see [progressive jackpot odds](/guides/progressive-jackpot-odds). Paying later in bitcoin does not change the stake math; [crypto slots](/guides/crypto-slots) is the cashier chapter.`,
+A bonus buy is a different, larger stake. Do not treat it as “the same game, faster” until you have read that buy’s own RTP. A rising jackpot tile is not a line you can price from the glass — see [progressive jackpot odds](/guides/progressive-jackpot-odds). Paying later in bitcoin does not change the stake math; [crypto slots](/guides/crypto-slots) is the cashier chapter.`,
     },
     {
       id: "spin",
@@ -169,7 +169,7 @@ Feature intervals are means. A 250-spin average still produces 400-spin waits. C
 
 ### Demo hot, cash cold
 
-A [free slots](/guides/free-slots) hour that paid well does not transfer. If you then open the cash build at a higher stake “because you understand it now,” you understood the buttons, not the next draw. [How to win online slots](/guides/how-to-win-at-slots) is the follow-up if that sentence is hard to sit with.
+A free slots hour that paid well does not transfer. If you then open the cash build at a higher stake “because you understand it now,” you understood the buttons, not the next draw. [How to win online slots](/guides/how-to-win-at-slots) is the follow-up if that sentence is hard to sit with.
 
 ### Illustration, not a live paytable
 
@@ -177,7 +177,7 @@ You plan 100 spins at $0.50 = $50 wagered. At 96% RTP the expected leak is $2. Y
 
 ### Bonus buy as a shortcut tutorial
 
-A buy teaches the feature length in one click and charges a multiple of stake for the lesson. If you have not read [bonus buy slots](/guides/bonus-buy-slots), do not use the buy as a how-to tool with real money. Use a demo buy or wait in play-for-fun.`,
+A buy teaches the feature length in one click and charges a multiple of stake for the lesson. If you have not read bonus buy slots, do not use the buy as a how-to tool with real money. Use a demo buy or wait in play-for-fun.`,
     },
     {
       id: "when-to-stop",
@@ -186,7 +186,7 @@ A buy teaches the feature length in one click and charges a multiple of stake fo
 
 Use [how to stop gambling](/guides/how-to-stop-gambling) and [gambling self-exclusion](/guides/gambling-self-exclusion) if closing the lobby is already the hard step. [Responsible gambling](/responsible-gambling) lists limits and helplines. A how-to page is not a reason to keep spinning.
 
-The coin size is not the price. [Penny slots](/guides/penny-slots-online) can still spin several coins a press. [High limit slots](/guides/high-limit-slots) raise the unit and leave the edge where the paytable put it.`,
+The coin size is not the price. Penny slots can still spin several coins a press. High limit slots raise the unit and leave the edge where the paytable put it.`,
     },
   ],
   faqs: [
@@ -224,7 +224,6 @@ The coin size is not the price. [Penny slots](/guides/penny-slots-online) can st
     },
   ],
   related: [
-    "free-slots",
     "how-do-slot-machines-work",
     "slot-paylines-explained",
     "slot-volatility",

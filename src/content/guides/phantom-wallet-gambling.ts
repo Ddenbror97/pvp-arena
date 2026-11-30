@@ -15,12 +15,12 @@ export const guide: Guide = {
     "How to use a Phantom wallet for gambling deposits: Solana versus other networks, approvals, seed safety, and why PVPspinArena still needs USDC on Base.",
   h1: "Phantom wallet for gambling: Solana deposits and network traps",
   answer:
-    "A Phantom wallet is a self-custody app that began as a Solana wallet and now also supports Ethereum-style networks. You can use it to hold SOL, SPL tokens and, on some setups, EVM assets. For gambling, the hard part is the network: a Solana deposit will not credit a site that only watches Base. PVPspinArena accepts USDC and ETH on Base after you verify a wallet by signing a message, so Phantom on Solana is not a deposit path unless you first move value onto Base.",
+    "A Phantom wallet is a self-custody app that began as a Solana wallet and now also supports Ethereum-style networks. You can use it to hold SOL, SPL tokens and, on some setups, EVM assets. For gambling, the hard part is the network: a Solana deposit will not credit a site that only watches Base. PVPspinArena accepts USDC and ETH on Base from a linked MetaMask or Coinbase Wallet address, and on-chain Bitcoin by invoice, so Phantom on Solana is not a deposit path: the value has to reach Base and your linked wallet first.",
   facts: [
     "Phantom is a self-custody wallet: you hold the recovery phrase, not the casino.",
     "Phantom started on Solana and later added support for other networks, including EVM chains.",
     "A token with the same ticker on Solana is not the same asset as USDC on Base.",
-    "PVPspinArena credits USDC and ETH sent on Base from a wallet you verified by signing a message.",
+    "PVPspinArena credits USDC and ETH sent on Base from a MetaMask or Coinbase Wallet address you linked by signing a message.",
     "No legitimate casino, wallet or support chat will ever ask for your Phantom recovery phrase.",
   ],
   sections: [
@@ -43,7 +43,7 @@ That design is useful if you already live on Solana. The product name then becom
 - It does not let the site sweep your balance later.
 - It does not prove you sent a deposit from that address unless the site also matches the on-chain sender.
 
-PVPspinArena uses a signed message on an EVM wallet to verify the sender, then matches deposits to that address. If you only have Phantom set up for Solana, you still need a Base-capable wallet and USDC or ETH on Base before the [wallet page](/how-it-works#wallet) can credit you.
+PVPspinArena links MetaMask or the Coinbase Wallet extension with a signed message, then matches deposits to that address. So even with Phantom set up for Base, you need one of those two wallets, with USDC or ETH on Base in it, before the [wallet page](/how-it-works#wallet) can credit you.
 
 Players must be 18 or older. Treat Phantom as a payment tool, not as a way to hide play from yourself.`,
     },
@@ -123,20 +123,20 @@ A lost phrase is not something the casino can restore. The site only sees public
 2. **Decide the route.** Either sell or swap to a supported path on an exchange that can withdraw USDC on Base, or use a reputable bridge after you understand the fee and the destination token.
 3. **Get a Base address you control.** Install or open a Base-capable wallet such as MetaMask, add Base and copy that address. Do not paste a Base address into a Solana send screen.
 4. **Move a test amount.** Send a small USDC amount on Base to your own wallet first. Wait until a Base explorer shows success.
-5. **Verify on the site.** On your profile, connect the Base wallet and sign the verification message. No token approval.
-6. **Deposit from that same address.** Send USDC on Base to the address on the wallet page. Keep a little ETH on Base for gas.
+5. **Link on the site.** Connect MetaMask or the Coinbase Wallet extension and sign the verification message. No token approval. Send the Base USDC to that address.
+6. **Deposit from the linked address.** Send USDC on Base to the address on the wallet page. Keep a little ETH on Base for gas.
 7. **Only then send the rest.** After $2.00 credits, send the remaining $18.00 the same way.
 
 If step 2 uses a bridge, treat the bridge as a separate product with its own risk. Do not skip the test amount. A 40 USDC mistake on the wrong chain is much more expensive than a 1 USDC test.
 
-Once credited, balances on PVPspinArena are in US dollars. A later withdrawal goes back out as USDC on Base to the address you request, reviewed before sending once a day's withdrawals pass $250.`,
+Once credited, balances on PVPspinArena are in US dollars. A later withdrawal goes back out as USDC on Base to the wallet you linked, reviewed before sending once a day's withdrawals pass $250.`,
     },
     {
       id: "pvp-and-limits",
       title: "What PVPspinArena expects if you still use Phantom",
-      body: `PVPspinArena runs player-versus-player Coinflip, Roulette, P2P Slott, six-max poker, and Jackpot. It is not a Solana program you sign inside Phantom. Money in is a Base transfer. Money out is a Base transfer from the site’s payout wallet after checks.
+      body: `PVPspinArena runs Jackpot, Coinflip, P2P Slott, six-max poker, 8-ball pool and the PvPStrike shooter, plus a house-banked Roulette wheel. It is not a Solana program you sign inside Phantom. Money in is a Base transfer. Money out is a Base transfer from the site’s payout wallet after checks.
 
-If Phantom now shows Base in your build, you could in theory hold Base USDC there and send it, but only after you verify that exact address on the site. Many players find MetaMask or another EVM wallet clearer for Base because the network switch is explicit. Either way, the rules are the same:
+Recent Phantom versions can hold Base USDC, but Phantom is not one of PVPspinArena's link options, and deposits must come from the linked address. Send the Base USDC from Phantom to your linked MetaMask or Coinbase Wallet address, then deposit from there. Either way, the rules are the same:
 
 - Deposits must come from the verified sender on Base.
 - Verification is a message signature, not a token approval.

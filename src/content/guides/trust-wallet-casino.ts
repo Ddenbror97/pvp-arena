@@ -15,12 +15,12 @@ export const guide: Guide = {
     "How a Trust Wallet casino deposit works: networks, dapp browser risks, token approvals, and moving USDC onto Base without sending to the wrong chain.",
   h1: "Trust Wallet casinos: deposits, networks, dapps and approvals",
   answer:
-    "A Trust Wallet casino deposit is a normal on-chain send from a Trust Wallet you control, on the network the site actually watches. Trust Wallet holds many chains in one app, which is convenient and easy to mis-tap. For PVPspinArena you verify the EVM address by signing a message, then send USDC or ETH on Base from that same address. The dapp browser is optional and is the riskiest part of the app if you follow random links.",
+    "A Trust Wallet casino deposit is a normal on-chain send from a Trust Wallet you control, on the network the site actually watches. Trust Wallet holds many chains in one app, which is convenient and easy to mis-tap. PVPspinArena does not link Trust Wallet directly: it links MetaMask or the Coinbase Wallet browser extension. To play here with funds held in Trust Wallet, send USDC or ETH on Base to the MetaMask or Coinbase Wallet address you linked, then deposit from that address. The dapp browser is optional and is the riskiest part of the app if you follow random links.",
   facts: [
     "Trust Wallet is a self-custody mobile wallet that supports many networks in one interface.",
     "Each network has its own tokens; USDC on BNB Chain is not USDC on Base.",
     "The in-app dapp browser can open real sites and cloned sites with equal ease.",
-    "PVPspinArena verifies a wallet with a signed message and credits Base USDC or ETH from that sender.",
+    "PVPspinArena links MetaMask or the Coinbase Wallet extension and credits Base USDC or ETH sent from the linked address.",
     "Token approvals are not required for a simple send to a published deposit address.",
   ],
   sections: [
@@ -82,7 +82,7 @@ If Base ETH is zero, Trust Wallet may still let you build a USDC send and then f
 - Type or paste the real URL yourself the first time, then bookmark it inside the browser.
 - Compare the domain character by character. Extra hyphens and unicode lookalikes are common.
 - If a page immediately asks to approve USDC spending, leave. A [USDC casino](/guides/usdc-casino) deposit to an address does not need that.
-- Prefer WalletConnect from a desktop browser you already trust, if the phone browser feels noisy.
+- If the phone browser feels noisy, do the site's steps in a desktop browser you already trust.
 
 PVPspinArena verification is a message on your [profile](/how-it-works#wallet), not a contract you “enable” inside a random web view.
 
@@ -128,8 +128,8 @@ If you already approved a swap router last month, a new “update allowance” p
 1. Send the off-Base USDC to an exchange that supports that incoming network.
 2. Withdraw USDC on **Base** to your Trust Wallet Base address.
 3. Test $1, then the rest.
-4. Verify that Base address on PVPspinArena.
-5. Deposit to the site.
+4. Send it on Base from Trust Wallet to the MetaMask or Coinbase Wallet address you linked on PVPspinArena.
+5. Deposit to the site from that linked address.
 
 ### In-app swap or bridge path
 
@@ -149,14 +149,14 @@ If the exchange path is available, use it. You already accepted that venue’s i
 1. Do not paste the site address into the BNB USDC send screen.
 2. Withdraw or bridge to Base USDC in your Trust Wallet. Confirm on a Base explorer.
 3. Enable Base ETH if needed and fund a small gas amount.
-4. On the site, verify the Base EVM address shown in Trust Wallet by signing the message.
-5. Send 2 USDC on Base to the deposit address. Wait until $2.00 credits.
+4. On the site, link MetaMask or the Coinbase Wallet extension by signing the message, then send the USDC on Base from Trust Wallet to that linked address.
+5. From the linked wallet, send 2 USDC on Base to the deposit address. Wait until $2.00 credits.
 6. Send 18 USDC the same way.
 7. Play only with a budget you can lose. Later cash out on the site; the payout is a Base transaction, reviewed first once a day's withdrawals pass $250.
 
 If step 2 fails or the explorer still shows BNB Chain, stop. The casino cannot see that ledger.
 
-After a successful credit, you can join [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), or [Roulette](/roulette). Withdrawals leave from the site, not from a Trust Wallet “cash out” button. Request USDC on Base to an address you control. Expect a review when the day's withdrawals pass $250. Import USDC on Base in Trust Wallet if the incoming payout does not show automatically.`,
+After a successful credit, you can join [P2P Slott](/slott), [six-max poker](/poker), [Jackpot](/jackpot), [Coinflip](/coinflip), or [Roulette](/roulette). Withdrawals leave from the site, not from a Trust Wallet “cash out” button. USDC and ETH payouts go back to the wallet you linked. Expect a review when the day's withdrawals pass $250. Import USDC on Base in that wallet if the incoming payout does not show automatically.`,
     },
     {
       id: "summary",
@@ -169,7 +169,7 @@ If you remember only one Trust Wallet habit, make it this: read the network subt
   faqs: [
     {
       q: "Does Trust Wallet work with PVPspinArena?",
-      a: "Yes, if you verify the Base address with a signature and send USDC or ETH on Base from that address. Other Trust Wallet chains will not credit.",
+      a: "Not as a linked wallet. The site links MetaMask or the Coinbase Wallet browser extension. You can hold and move Base USDC in Trust Wallet, but the deposit has to come from the linked address, so send it there first. Other Trust Wallet chains will not credit.",
     },
     {
       q: "Why did my Trust Wallet USDC deposit not show up?",
@@ -177,7 +177,7 @@ If you remember only one Trust Wallet habit, make it this: read the network subt
     },
     {
       q: "Is the Trust Wallet dapp browser required?",
-      a: "No. You can use WalletConnect from a desktop browser or send from the wallet after copying the address on another device.",
+      a: "No. Many people only use Trust Wallet to hold and send funds, and do the site's steps in a desktop browser.",
     },
     {
       q: "Will the casino ask me to approve USDC in Trust Wallet?",

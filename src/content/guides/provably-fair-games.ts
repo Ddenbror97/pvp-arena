@@ -20,7 +20,7 @@ export const guide: Guide = {
     "The game formula turns the seed into an outcome anyone can recompute.",
     "Mapping numbers to outcomes must avoid bias, for example with rejection sampling.",
     "Provably fair proves the result was not changed, not that the game is profitable.",
-    "PVPspinArena Jackpot, Coinflip, Roulette, P2P Slott, and six-max poker can all be verified on the Fairness page.",
+    "PVPspinArena's Jackpot, Coinflip, Roulette and P2P Slott can all be verified on the Fairness page, and six-max poker hands from the table's Hands tab.",
   ],
   sections: [
     {
@@ -195,10 +195,10 @@ Changing your client seed does not change your odds. It simply removes one more 
     "hmac-sha256-provably-fair",
     "cs2-anti-cheat",
   ],
-  updated: "2026-10-31",
+  updated: "2026-11-29",
   cta: {
     title: "Verify a round yourself",
-    text: "Create a free account to play Roulette, P2P Slott, six-max poker, Jackpot, and Coinflip, and check any round on the Fairness page.",
+    text: "Create a free account to play Roulette, P2P Slott, Jackpot and Coinflip and check any round on the Fairness page; six-max poker hands are checked from the table's Hands tab.",
     primary: { to: "/auth", label: "Sign in" },
     secondary: { to: "/fairness", label: "Fairness" },
   },

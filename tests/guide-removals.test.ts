@@ -8,11 +8,12 @@ import { pruneGuideAssets } from "../scripts/emit-guide-assets";
 import removals from "../docs/seo/review-removals-2026-11-15.json";
 import removals2 from "../docs/seo/review-removals-2026-11-18.json";
 import removals3 from "../docs/seo/relevance-removals-2026-11-29.json";
+import removals4 from "../docs/seo/slot-removals-2026-11-29.json";
 import { GONE_GUIDES, GONE_TOPICS, MOVED_GUIDES, retiredGuideResponse } from "@/lib/guides/retired";
 import { publishedTopics } from "@/lib/guides/catalog";
 
 /** Removed since by the relevance pass (2026-11-29): no longer expected to be published. */
-const later = new Set<string>(removals3.removed);
+const later = new Set<string>([...removals3.removed, ...removals4.removed]);
 
 describe("retired review articles", () => {
   it("removes the agreed reviews without removing the retained selection or leaving references", () => {
@@ -78,7 +79,8 @@ describe("retired review articles", () => {
 
   it("removes the guides about products the site does not offer, with every link to them", () => {
     expect(removals3.removed).toHaveLength(461);
-    expect(GUIDES).toHaveLength(removals3.guidesAfter);
+    expect(removals4.guidesBefore).toBe(removals3.guidesAfter);
+    expect(GUIDES).toHaveLength(removals4.guidesAfter);
     const published = new Set(GUIDES.map((guide) => guide.slug));
     // Every place a guide names another: related lists, topic groups, the FPS plan, and links
     // in the text (a section id may share a removed guide's name; that is not a reference).
@@ -147,5 +149,24 @@ describe("retired review articles", () => {
     for (const [, topic, slug] of listed)
       expect((topic ? topics : published).has(slug), `${topic ?? ""}${slug}`).toBe(true);
     for (const t of topics) expect(llms.includes(`/guides/topics/${t})`), t).toBe(true);
+  });
+
+  it("removes the ten short guides about slot features the site does not have", () => {
+    expect(removals4.removed).toHaveLength(10);
+    const published = new Set(GUIDES.map((guide) => guide.slug));
+    const named = new Set<string>([
+      ...GUIDES.flatMap((guide) => guide.related),
+      ...Object.values(CLUSTER_GROUPS).flatMap((groups) => groups.flatMap((g) => g.slugs)),
+    ]);
+    const text = JSON.stringify(GUIDES);
+    for (const slug of removals4.removed) {
+      expect(published.has(slug), slug).toBe(false);
+      expect(named.has(slug), slug).toBe(false);
+      expect(text.includes(`/guides/${slug})`), `${slug} is still linked`).toBe(false);
+      expect(GONE_GUIDES.has(slug), slug).toBe(true);
+      expect(retiredGuideResponse(new URL(`https://pvpspinarena.com/guides/${slug}`))!.status).toBe(
+        410,
+      );
+    }
   });
 });
