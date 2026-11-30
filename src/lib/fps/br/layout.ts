@@ -2516,6 +2516,7 @@ function gridTown(
   if (!t) return;
   const y = poi.padHeight ?? 0;
   const taken: Array<[number, number, number, number]> = [];
+  const kitDesigns = new Set([...(pal.infill?.designs ?? []), ...(pal.more?.designs ?? [])]);
   const free = (x0: number, z0: number, x1: number, z1: number) =>
     !taken.some(([a, b, c, d]) => x0 < c && x1 > a && z0 < d && z1 > b);
   const put: Put = (model, x, z, turn, margin = 1.5, lift = 0) => {
@@ -2540,6 +2541,16 @@ function gridTown(
     // "make sure no … items standing in the air"); on a slope steeper than that, not at all.
     let py = y;
     const low = Math.min(...ground);
+    // Nor a building over ground that falls away from the pad by more than a step anywhere
+    // under it (a 1.5 m grid): it stood on nothing there, and its doors over that ground were
+    // out of reach without a jump (new-buildings collision audit 2026-11-29: a Cape Cod house
+    // and the corner pharmacy at Northfield's pad edge, their floors 0.42 to 0.95 m over the
+    // ground all round). 0.35 m is the movement's STEP_HEIGHT. (The town kit's designs only:
+    // they stand on a 0.15 m slab, no plinth or porch steps under it.)
+    if (kitDesigns.has(model) && Math.max(w, d) > 6)
+      for (let gx = x - w / 2; gx <= x + w / 2 + 1e-6; gx += w / Math.ceil(w / 1.5))
+        for (let gz = z - d / 2; gz <= z + d / 2 + 1e-6; gz += d / Math.ceil(d / 1.5))
+          if (ctx.heightAt(gx, gz) < y - 0.35) return false;
     if (Math.max(w, d) <= 6 && y - low > 0.05) {
       if (Math.max(...ground) - low > 0.35) return false;
       py = +low.toFixed(2);
@@ -9418,6 +9429,17 @@ function powerLines(out: Placement[], ctx: Context) {
   const { meta } = ctx;
   const buildings = pointGrid();
   for (const p of out) if (p.poi !== "nature") buildings.add(p.x, p.z);
+  // (New-buildings collision audit 2026-11-29: the test above is by a building's middle, so a
+  // pole could stand inside a large one whose middle is more than 14 m off: a transformer pole
+  // went up through all three storeys of Crossroads' school, 62 × 52 m, and five poles stood
+  // in Millhaven's warehouses. A pole is also kept a metre clear of every footprint.)
+  const placed = placementGrid(out);
+  const inFootprint = (x: number, z: number) =>
+    placed.some(x - 1, z - 1, x + 1, z + 1, (p) => {
+      if (p.poi === "nature" || p.poi === "power") return false;
+      const [w, d] = footAt(p.model, p.turn);
+      return Math.abs(p.x - x) < w / 2 + 1 && Math.abs(p.z - z) < d / 2 + 1;
+    });
   let salt = 5000;
   for (const road of meta.roads) {
     let length = 0;
@@ -9452,7 +9474,7 @@ function powerLines(out: Placement[], ctx: Context) {
         if (roadDistance(meta, x, z, 8) < 5) continue; // where another road crosses
         if (meta.pois.some((p) => p.padRadius && Math.hypot(p.x - x, p.z - z) < p.padRadius + 5))
           continue;
-        if (buildings.near(x, z, 14)) continue;
+        if (buildings.near(x, z, 14) || inFootprint(x, z)) continue;
         // Cross-arm (local x) across the road.
         const turn = (((Math.round(Math.atan2(dx, dz) / (Math.PI / 2)) % 4) + 4) %
           4) as Placement["turn"];
