@@ -66,6 +66,8 @@ function materialKey(m: THREE.MeshStandardMaterial, g: THREE.BufferGeometry) {
     !!g.attributes["normal"],
     !!g.attributes["color"] && m.vertexColors,
     !!m.map && !!g.attributes["uv"],
+    // (Colours with an alpha, a share of plain wall for the paint, keep it: one layout a batch.)
+    (g.attributes["color"] && m.vertexColors && g.attributes["color"].itemSize) || 0,
     // (After the fields buildBatches reads back.) Which atlas, and which shader of its own.
     m.map?.uuid ?? "",
     Object.hasOwn(m, "onBeforeCompile") ? m.customProgramCacheKey() : "",
@@ -102,13 +104,15 @@ function normalise(
   }
   if (withColor) {
     const s = g.attributes["color"] as THREE.BufferAttribute;
-    const col = new Float32Array(n * 3);
+    const size = s.itemSize === 4 ? 4 : 3;
+    const col = new Float32Array(n * size);
     for (let i = 0; i < n; i++) {
-      col[i * 3] = s.getX(i);
-      col[i * 3 + 1] = s.getY(i);
-      col[i * 3 + 2] = s.getZ(i);
+      col[i * size] = s.getX(i);
+      col[i * size + 1] = s.getY(i);
+      col[i * size + 2] = s.getZ(i);
+      if (size === 4) col[i * size + 3] = s.getW(i);
     }
-    out.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    out.setAttribute("color", new THREE.BufferAttribute(col, size));
   }
   if (withUv) {
     const s = g.attributes["uv"] as THREE.BufferAttribute;

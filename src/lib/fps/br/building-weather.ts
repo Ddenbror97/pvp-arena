@@ -27,8 +27,17 @@ export { districtAt, districtOf, DISTRICT_IDS, DISTRICTS } from "./districts";
  * of breaking up; the peeled patches are a threshold on a mask already filtered for the pixel.
  *
  * The mask is read once a pixel within 400 m, and a second time (its fine scale) within 45 m;
- * beyond, a building keeps its paint and its mean tone and costs no read. `lite` (the low
- * hardware tier) leaves the second read out: the same look with softer edges.
+ * beyond, a building keeps its paint and the wear's mean tone (WEAR_MEAN) and costs no read.
+ * `lite` (the low hardware tier) leaves the second read out: the same look with softer edges.
+ *
+ * (The mean tone is from 2026-11-30. Until then a building beyond 400 m was its fresh paint, and
+ * the wear came on over it between 400 and 240 m: under the parachute a town's roofs went
+ * green and its walls' feet dark as it came near, and the ruins' paving turned from bare stone
+ * to moss (owner: buildings "become painted, or progressively load as the player approaches";
+ * the ruins "paint when player fly over the forest"). The wear's patterns still come into
+ * focus over those metres, as any texture does, but about the tone the building had all along:
+ * each stain, drift and patch of moss is spread over the surface beforehand in the share the
+ * mask gives it.)
  */
 export const WEATHER = {
   /** The mask's side (px), and the metres one repeat covers at its two scales. */
@@ -187,6 +196,90 @@ export function repaints(id: string): boolean {
 /** The attribute a geometry carries for the patch: its placement's origin in its own space. */
 export const ORIGIN = "brOrigin";
 
+/**
+ * What the wear comes to over a whole wall or roof: the means, over the mask (maskPixels), of
+ * the weights the shader works out from it pixel by pixel. With these a surface too far to
+ * read the mask for takes the tone the wear averages to (`meanWear`).
+ * tests/br-one-look.test.ts works them out again from the mask, and checks the tone they give
+ * against the wear itself; `node scripts/br/map-audit/run.mjs wear-mean` prints them as they
+ * should stand, for when the mask or the wear changes.
+ */
+export const WEAR_MEAN = {
+  /** The patches' mask about its middle (R − 0.5). */
+  blotch: -0.0313,
+  /** Sun-bleached share (the drifts' low end), the drifts, and the streaks with their drifts. */
+  bleach: 0.1955,
+  drift: 0.3777,
+  streak: 0.1054,
+  /**
+   * The share of a coat that has peeled, and of the shadow line round the patches, by how far
+   * gone it is (0 … 1): `gone * (a + gone * (b + gone * c))` and `a + gone * (b + gone * c)`.
+   */
+  peel: [0.0164, -0.0034, 0.071],
+  rim: [0.0034, 0.0027, 0.0416],
+  /** What shows under the paint, in the grain it has there. */
+  under: 1.026,
+  /** The dirt line by height above the base (m): 1 − smoothstep(lo, hi, h). */
+  dirt: [-0.02, 0.88],
+  /** The mossed share by damp: `a + damp * (b + damp * c)`; and the moss's tone: `a + b * damp`. */
+  moss: [0.0471, 0.2767, 0.239],
+  mossTone: [1.1912, -0.0934],
+} as const;
+
+/**
+ * GLSL: the vec3 `c` (a surface in its paint) in the wear's mean tone. In scope: `lum` (c's),
+ * `sat` and `plain` (PLAIN_WALL), `wall` and `roof` (how upright; how much it faces the sky),
+ * `h` (m above the building's base), `age`, `damp`, and the building's `vBrWxPar`,
+ * `vBrWxSeed` (BuildingWeather.siteOf). The steps are the wear's own (createBuildingWeather),
+ * each with the mask's mean in the mask's place.
+ */
+export function meanWear(c: string): string {
+  const k = WEAR_MEAN,
+    n = (x: number) => x.toFixed(4);
+  // (Each step multiplied out: a mix of a colour with a multiple of itself is one multiply,
+  // a mix with a mix one mix. Every far wall of every building runs this.)
+  return `{
+                // Blotched; sun-bleached in drifts (paler, with less colour).
+                ${c} *= 1.0 + ${n(k.blotch * 0.26)} * (0.35 + age);
+                float mwBleach = ${n(k.bleach * 0.42)} * age * wall;
+                ${c} = ${c} * (1.0 - ${n(1 - 0.45 * 1.18)} * mwBleach) + mwBleach * (${n(0.55 * 1.18)} * lum + 0.012);
+                // Stained in drifts, and in streaks down the walls.
+                ${c} *= 1.0 - min(1.0, age * 1.2) * (${n(0.2 * k.drift)} + ${n(0.6 * k.streak)} * wall) * vec3(0.44, 0.5, 0.56);
+                // Peeled to what is under the paint, a shadow line round each patch.
+                float mwCoat = wall * smoothstep(0.02, 0.08, lum);
+                float mwGone = clamp(age * vBrWxSeed.z, 0.0, 1.0);
+                vec3 mwUnder = mix(vec3(0.46, 0.41, 0.33), vec3(0.2, 0.19, 0.17), smoothstep(0.22, 0.5, lum) * (1.0 - smoothstep(0.2, 0.45, sat)));
+                mwUnder = mix(mwUnder, vec3(0.27, 0.13, 0.09), vBrWxPar.w * plain) * ${n(k.under)};
+                ${c} = mix(
+                  ${c} * (1.0 - mwCoat * (${n(0.22 * k.rim[0])} + mwGone * (${n(0.22 * k.rim[1])} + mwGone * ${n(0.22 * k.rim[2])}))),
+                  mwUnder,
+                  mwCoat * mwGone * (${n(k.peel[0])} + mwGone * (${n(k.peel[1])} + mwGone * ${n(k.peel[2])})));
+                // Dirt splashed up from the ground; moss on the roofs and at the walls' feet.
+                ${c} = mix(${c}, vec3(0.1, 0.085, 0.065), (0.6 - 0.6 * smoothstep(${n(k.dirt[0])}, ${n(k.dirt[1])}, h)) * wall * (0.3 + 0.55 * age));
+                float mwMoss = (${n(k.moss[0])} + damp * (${n(k.moss[1])} + damp * ${n(k.moss[2])})) * damp * age * max(roof, wall * (1.0 - smoothstep(0.2, 2.2, h)));
+                ${c} = mix(${c}, vec3(0.085, 0.13, 0.05) * (${n(k.mossTone[0])} + ${n(k.mossTone[1])} * damp), mwMoss * 0.75);
+              }`;
+}
+
+/** GLSL: the uniforms the paint reads (`BuildingWeather.lend` supplies them). */
+export const PAINT_UNIFORMS = `uniform sampler2D uBrWxDistricts;
+            uniform sampler2D uBrWxPalette;`;
+/**
+ * GLSL: of a surface's colour `c` (a vec3) with `wall` (how upright it is, 0 to 1), how much
+ * is light and plain: plaster, siding, concrete. Brick, stone and wood keep theirs. Declares
+ * `lum`, `sat`, `plain`.
+ */
+export const PLAIN_WALL = `float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+              float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
+              float sat = (hi - lo) / max(hi, 0.001);
+              // Light and plain: plaster, siding, concrete. Brick, stone and wood keep theirs.
+              float plain = smoothstep(0.1, 0.26, lum) * (1.0 - smoothstep(0.2, 0.42, sat)) * wall;`;
+/**
+ * GLSL: `c` in its paint (`vBrWxPaint`), with the surface's own light and dark kept (half of
+ * it: a dark wall painted a dark colour was black).
+ */
+export const PAINT_WALL = `c = mix(c, vBrWxPaint.rgb * clamp(0.55 + 0.45 * lum / 0.5, 0.7, 1.25), plain * vBrWxPaint.a);`;
+
 export type BuildingWeather = {
   /** Whether a material can weather: opaque, not glowing, not glass or bare metal. */
   suits: (material: THREE.Material) => boolean;
@@ -205,6 +298,16 @@ export type BuildingWeather = {
   ) => void;
   /** Give a geometry its placement's origin (`local`: the mesh's matrix in its model). */
   place: (geometry: THREE.BufferGeometry, local: THREE.Matrix4) => void;
+  /**
+   * For a material that stands in for buildings without being one (the far proxies,
+   * far-buildings.ts): the paint's textures on its shader, and the GLSL (fragment shader, in
+   * a block) that works out the building standing at `at` (its origin in the world, a GLSL
+   * expression with .xz and .y) exactly as its own materials do: `vBrWxPaint` (its paint's
+   * colour, and in the alpha whether it is painted), `vBrWxPar` (its base's height, its age,
+   * its district's damp, brick under the paint) and `vBrWxSeed`.
+   */
+  lend: (shader: { uniforms: Record<string, unknown> }) => void;
+  siteOf: (at: string) => string;
   /** The mask, for the rooms' paint (interior-style.ts). */
   mask: { value: THREE.Texture };
   dispose: () => void;
@@ -238,8 +341,37 @@ export function createBuildingWeather(
   const size = meta.world.size;
   const inverse = new THREE.Matrix4(),
     origin = new THREE.Vector3();
+  /**
+   * The building standing at `at`. Independent picks from where it stands (to the half metre).
+   * Off the half-metre grid by a quarter: the layout places on a 1 cm grid, often on a whole or
+   * half metre, where floor() flips with the last bit of the interpolation and the paint and
+   * the wear speckled from pixel to pixel (a wall's frame-to-frame flicker 0.19 → 46 per mille
+   * while turning, 2026-11-29). At + 0.25 every 1 cm grid point is 0.01 or more from a step.
+   * Declares `s` and `s5` (the picks), `brD` (its district: age, palette row with brick and
+   * peel in the low bits `brLow`, share repainted, damp), `vBrWxPaint`, `vBrWxPar` and
+   * `vBrWxSeed`.
+   */
+  const siteOf = (at: string) => `vec2 brC = floor(${at}.xz * 2.0 + 0.25);
+              float s0 = fract(sin(dot(brC, vec2(12.9898, 78.233))) * 43758.5453);
+              vec4 s = fract(s0 * vec4(1.0, 57.31, 113.7, 271.9) + vec4(0.0, 0.37, 0.71, 0.13) * (s0 + 1.0));
+              float s5 = fract(s.x * 17.31 + s.w * 5.17);
+              vec4 brD = texture2D(uBrWxDistricts, ${at}.xz / ${f(size)} + 0.5);
+              float brLow = mod(floor(brD.g * 255.0 + 0.5), 8.0);
+              float brRow = floor(brD.g * 255.0 / 8.0 + 0.01);
+              // Its paint (each a little its own: sun-faded more or less, never fresh from the tin).
+              vec3 brPaint = texture2D(uBrWxPalette, vec2((floor(s.x * ${WEATHER.colours}.0) + 0.5) / ${WEATHER.colours}.0, (brRow + 0.5) / ${DISTRICT_IDS.length}.0)).rgb;
+              brPaint = mix(brPaint, vec3(dot(brPaint, vec3(0.2126, 0.7152, 0.0722))), 0.18) * (1.05 + 0.3 * s.y);
+              vec4 vBrWxPaint = vec4(brPaint, step(s.z, brD.b));
+              // Its base, its age about its district's, its district's damp, brick or plaster.
+              vec4 vBrWxPar = vec4(${at}.y, clamp(brD.r * (0.45 + 1.1 * s.w), 0.0, 1.0), brD.a, step(3.5, brLow));
+              vec3 vBrWxSeed = vec3(s.y * 7.0, s5 * 5.0, mod(brLow, 4.0) / 3.0 * (0.5 + s5));`;
   return {
     mask: uMask,
+    siteOf,
+    lend(shader) {
+      shader.uniforms["uBrWxDistricts"] = uDistricts;
+      shader.uniforms["uBrWxPalette"] = uPalette;
+    },
     suits(material) {
       const m = material as THREE.MeshStandardMaterial;
       return (
@@ -309,8 +441,7 @@ export function createBuildingWeather(
             "#include <common>",
             `#include <common>
             uniform sampler2D uBrWxMask;
-            uniform sampler2D uBrWxDistricts;
-            uniform sampler2D uBrWxPalette;
+            ${PAINT_UNIFORMS}
             varying vec3 vBrWxAt;`,
           )
           // After the surface's own colour is whole (its texture, its vertex colours, and the
@@ -320,28 +451,7 @@ export function createBuildingWeather(
             `{
               // The point in the world, from the view position the material carries.
               vec3 vBrWxPos = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz;
-              // Independent picks from where the building stands (to the half metre). Off the
-              // half-metre grid by a quarter: the layout places on a 1 cm grid, often on a
-              // whole or half metre, where floor() flips with the last bit of the interpolation
-              // and the paint and the wear speckled from pixel to pixel (a wall's frame-to-frame
-              // flicker 0.19 → 46 per mille while turning, 2026-11-29). At + 0.25 every 1 cm
-              // grid point is 0.01 or more from a step.
-              vec2 brC = floor(vBrWxAt.xz * 2.0 + 0.25);
-              float s0 = fract(sin(dot(brC, vec2(12.9898, 78.233))) * 43758.5453);
-              vec4 s = fract(s0 * vec4(1.0, 57.31, 113.7, 271.9) + vec4(0.0, 0.37, 0.71, 0.13) * (s0 + 1.0));
-              float s5 = fract(s.x * 17.31 + s.w * 5.17);
-              // Its district: age, palette row with brick and peel in the low bits, share
-              // repainted, damp.
-              vec4 brD = texture2D(uBrWxDistricts, vBrWxAt.xz / ${f(size)} + 0.5);
-              float brLow = mod(floor(brD.g * 255.0 + 0.5), 8.0);
-              float brRow = floor(brD.g * 255.0 / 8.0 + 0.01);
-              // Its paint (each a little its own: sun-faded more or less, never fresh from the tin).
-              vec3 brPaint = texture2D(uBrWxPalette, vec2((floor(s.x * ${WEATHER.colours}.0) + 0.5) / ${WEATHER.colours}.0, (brRow + 0.5) / ${DISTRICT_IDS.length}.0)).rgb;
-              brPaint = mix(brPaint, vec3(dot(brPaint, vec3(0.2126, 0.7152, 0.0722))), 0.18) * (1.05 + 0.3 * s.y);
-              vec4 vBrWxPaint = vec4(brPaint, step(s.z, brD.b));
-              // Its base, its age about its district's, its district's damp, brick or plaster.
-              vec4 vBrWxPar = vec4(vBrWxAt.y, clamp(brD.r * (0.45 + 1.1 * s.w), 0.0, 1.0), brD.a, step(3.5, brLow));
-              vec3 vBrWxSeed = vec3(s.y * 7.0, s5 * 5.0, mod(brLow, 4.0) / 3.0 * (0.5 + s5));
+              ${siteOf("vBrWxAt")}
               ${
                 own
                   ? ""
@@ -394,19 +504,17 @@ export function createBuildingWeather(
               vec2 bw = fwidth(vec2(uv.x / 0.24, uv.y / 0.075));`
               }
               vec3 c = diffuseColor.rgb;
-              float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-              float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
-              float sat = (hi - lo) / max(hi, 0.001);
-              // Light and plain: plaster, siding, concrete. Brick, stone and wood keep theirs.
-              float plain = smoothstep(0.1, 0.26, lum) * (1.0 - smoothstep(0.2, 0.42, sat)) * wall;
-              // Its paint, with the surface's own light and dark kept (half of it: a dark wall
-              // painted a dark colour was black).
-              ${own ? "" : "//"} c = mix(c, vBrWxPaint.rgb * clamp(0.55 + 0.45 * lum / 0.5, 0.7, 1.25), plain * vBrWxPaint.a);
+              ${PLAIN_WALL}
+              // Its paint.
+              ${own ? "" : "//"} ${PAINT_WALL}
               lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-              // The wear, where it shows: beyond, the wall keeps its paint and pays no more.
+              // The tone the wear comes to over the whole surface: what it is drawn in where
+              // the wear is too far to read, and what the wear's patterns come in about.
+              vec3 brMean = c;
+              if (worn < 1.0) ${meanWear("brMean")}
+              // The wear, where it shows: beyond, the wall keeps that tone and pays no more.
               ${wear ? "" : "/*"}
               if (worn > 0.0) {
-              vec3 fresh = c;
               // Blotched; sun-bleached in drifts (paler, with less colour).
               c *= 1.0 + (m.r - 0.5) * 0.26 * (0.35 + age);
               float drift = smoothstep(0.45, 0.8, m.a);
@@ -461,17 +569,16 @@ export function createBuildingWeather(
               float moss = smoothstep(0.62 - 0.25 * damp, 0.9 - 0.25 * damp, m.a * 0.6 + chips * 0.4) * damp * age;
               moss *= max(roof, wall * (1.0 - smoothstep(0.2, 2.2, h)));
               c = mix(c, vec3(0.085, 0.13, 0.05) * (0.7 + 0.6 * fineR), moss * 0.75);
-              c = mix(fresh, c, worn);
               }
               ${wear ? "" : "*/"}
-              diffuseColor.rgb = c;
+              diffuseColor.rgb = mix(brMean, c, worn);
             }
             #include <alphamap_fragment>`,
           );
       };
       const key = material.customProgramCacheKey;
       material.customProgramCacheKey = () =>
-        `${key.call(material)}|br-weather-v8-${lite ? "l" : "f"}${wear ? "w" : "p"}${own ? "" : "o"}`;
+        `${key.call(material)}|br-weather-v9-${lite ? "l" : "f"}${wear ? "w" : "p"}${own ? "" : "o"}`;
       material.needsUpdate = true;
     },
     dispose() {

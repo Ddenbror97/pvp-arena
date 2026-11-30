@@ -4,6 +4,7 @@ import { buildBatches } from "./props-batch";
 import { sharpenMaterials, worldAnisotropy, worldTextureScale } from "./texture-quality";
 import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
 import { ORIGIN, repaints, weathers, type BuildingWeather } from "./building-weather";
+import { drawGlassApart, finishGlass, glassOfAlpha, NO_GLASS, splitGlass } from "./facade-glass";
 import { applyWindowFrames, isWindowFrames } from "./window-frames";
 import {
   applyFloorFinish,
@@ -83,6 +84,15 @@ export const RINGS: Record<string, [number, number, number]> = {
   // Car parks hold dozens of cars within a few metres: full detail only up close.
   vehicle: [35, 160, 1000],
   structure: [140, 500, 2500],
+  // Ground laid as models (GROUND: East Works' concrete yard, 254 slabs 20 m square; the
+  // ruins' paving, 50): to the horizon. On the structures' ring a district's ground was not
+  // there past 2.5 km (1.75 km at the Medium and Low view distance) and came on under its
+  // buildings as the plane flew in: ten hectares of grass turning to concrete, the ruins'
+  // plaza from grass to stone (owner, 2026-11-30: "buildings that paint when player fly over
+  // the forest"). A slab's far LOD is 2 to 100 triangles in the far LODs' one draw call
+  // (6,000 for all of them), and it has no proxy to stand in for it (far-buildings.ts: a
+  // proxy is a block with a roof and walls).
+  ground: [140, 500, 100000],
   building: [220, 800, 4000],
   // Houses and outbuildings placed by the hundred in the towns (Northstar ≈ 700 buildings): full
   // detail only on the street you are in, cheap LODs (≈ 1/4 and 1/14 of LOD0) beyond. The
@@ -125,6 +135,11 @@ export const RINGS: Record<string, [number, number, number]> = {
 /** An undergrowth model whose far LOD is over this many triangles keeps the shorter ring. */
 const UNDERGROWTH_HEAVY = 1000;
 /**
+ * A structure this low (m) and at least this far across both ways is ground laid as a model:
+ * drawn on the `ground` ring.
+ */
+export const GROUND = { under: 0.5, across: 15 } as const;
+/**
  * Undergrowth thins out with distance, as the grass does: past `from` metres fewer and fewer
  * plants draw, down to `keep` of them at the far ring (the same plants for everyone, by their
  * index). A jungle floor 400 m off reads as plants from a third of them; drawn to 600 m in full it
@@ -162,7 +177,11 @@ export const FAR_HYSTERESIS = 1.04;
  */
 export const FAR_FACADE_FADE = { from: 3, to: 4 };
 
-/** A far LOD's material on the far atlas: its texture, fading to its vertex colours. */
+/**
+ * A far LOD's material on the far atlas: its texture, fading to its vertex colours, its glass
+ * drawn apart from its walls (facade-glass.ts: the atlas' alpha is each texel's share of glass,
+ * and the vertex colours' alpha what is not glass of the whole view, the fade's other end).
+ */
 function farFacadeMaterial(
   material: THREE.MeshStandardMaterial,
   atlas: THREE.Texture,
@@ -176,25 +195,37 @@ function farFacadeMaterial(
     h = size?.height ?? image?.height ?? 2048;
   const hasColour = material.vertexColors;
   material.onBeforeCompile = (shader) => {
-    if (!hasColour) return;
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        "#include <map_fragment>",
-        [
-          "#ifdef USE_MAP",
-          "  vec4 sampledDiffuseColor = texture2D( map, vMapUv );",
-          `  vec2 farTexel = vMapUv * vec2( ${w.toFixed(1)}, ${h.toFixed(1)} );`,
-          "  vec2 farDx = dFdx( farTexel ), farDy = dFdy( farTexel );",
-          "  float farLod = 0.5 * log2( max( dot( farDx, farDx ), dot( farDy, farDy ) ) + 1e-8 );",
-          `  sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, vColor.rgb, smoothstep( ${FAR_FACADE_FADE.from.toFixed(2)}, ${FAR_FACADE_FADE.to.toFixed(2)}, farLod ) );`,
-          "  diffuseColor *= sampledDiffuseColor;",
-          "#endif",
-        ].join("\n"),
-      )
-      // (The vertex colour is the fade's other end, not a tint.)
-      .replace("#include <color_fragment>", "");
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      [
+        "#ifdef USE_MAP",
+        "  vec4 sampledDiffuseColor = texture2D( map, vMapUv );",
+        `  float farGlass = ${glassOfAlpha("sampledDiffuseColor.a")};`,
+        ...(hasColour
+          ? [
+              `  vec2 farTexel = vMapUv * vec2( ${w.toFixed(1)}, ${h.toFixed(1)} );`,
+              "  vec2 farDx = dFdx( farTexel ), farDy = dFdy( farTexel );",
+              "  float farLod = 0.5 * log2( max( dot( farDx, farDx ), dot( farDy, farDy ) ) + 1e-8 );",
+              `  float farFade = smoothstep( ${FAR_FACADE_FADE.from.toFixed(2)}, ${FAR_FACADE_FADE.to.toFixed(2)}, farLod );`,
+              "  sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, vColor.rgb, farFade );",
+              "  #ifdef USE_COLOR_ALPHA",
+              "    farGlass = mix( farGlass, 1.0 - vColor.a, farFade );",
+              "  #endif",
+            ]
+          : []),
+        `  ${splitGlass("sampledDiffuseColor.rgb", "farGlass")}`,
+        "  diffuseColor.rgb *= brWall;",
+        "#else",
+        `  ${NO_GLASS}`,
+        "#endif",
+      ].join("\n"),
+    );
+    // (The vertex colour is the fade's other end, not a tint.)
+    if (hasColour)
+      shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "");
+    finishGlass(shader);
   };
-  material.customProgramCacheKey = () => `br-far-facade|${w}|${h}|${hasColour}`;
+  material.customProgramCacheKey = () => `br-far-facade-v2|${w}|${h}|${hasColour}`;
   material.needsUpdate = true;
 }
 
@@ -473,7 +504,11 @@ export function createProps(
     const cls =
       ring0 === "undergrowth" && (m.lods.at(-1)?.tris ?? 0) > UNDERGROWTH_HEAVY
         ? "undergrowth-heavy"
-        : ring0;
+        : ring0 === "structure" &&
+            m.size[1]! < GROUND.under &&
+            Math.min(m.size[0]!, m.size[2]!) >= GROUND.across
+          ? "ground"
+          : ring0;
     const ring = RINGS[cls] ?? RINGS["prop"]!;
     states.set(id, {
       id,
@@ -584,8 +619,12 @@ export function createProps(
     }
     gltf.scene.updateMatrixWorld(true);
     // The model's proxy beyond its far ring, cut from its far LOD (far-buildings.ts).
-    if (level === state.lods.length - 1 && FAR_CLASSES.has(state.cls))
-      farShapes.set(state.id, proxyShape(gltf.scene));
+    if (level === state.lods.length - 1 && FAR_CLASSES.has(state.cls)) {
+      const shape = proxyShape(gltf.scene);
+      // (Painted and aged as its placement is, where its far LOD is: below.)
+      if (shape) shape.weathered = weathers(state.id, state.cls) && repaints(state.id);
+      farShapes.set(state.id, shape);
+    }
     sharpenMaterials(gltf.scene);
     const meshes: THREE.InstancedMesh[] = [];
     const local: THREE.Matrix4[] = [];
@@ -655,11 +694,29 @@ export function createProps(
       // Mid-distance LODs mapped onto the shared facade atlas (build_facades.mjs).
       const facade = mesh.material as THREE.MeshStandardMaterial;
       if (!Array.isArray(mesh.material) && facade.name === "facade") {
-        if (facades) facade.map = facades;
+        if (facades) {
+          facade.map = facades;
+          drawGlassApart(facade, "atlas");
+        }
         // Without the atlas (its download failed): a neutral wall colour, not white.
         else facade.color.set(0x8a8a84);
         facade.needsUpdate = true;
       }
+      // A middle LOD's faces recoloured from the near LOD's picture (match_mid_lods.mjs): the
+      // share of each that is not glass is in its colour's alpha.
+      if (
+        level > 0 &&
+        !Array.isArray(mesh.material) &&
+        facade.isMeshStandardMaterial &&
+        facade.name !== "facade" &&
+        facade.name !== "facade-far" &&
+        facade.vertexColors &&
+        !facade.map &&
+        !facade.transparent &&
+        facade.alphaTest <= 0 &&
+        mesh.geometry.getAttribute("color")?.itemSize === 4
+      )
+        drawGlassApart(facade, "vertex");
       // The buildings' far LODs on theirs. (Without it they draw in their vertex colours:
       // each wall's mean, the look they fade to anyway.)
       if (!Array.isArray(mesh.material) && facade.name === "facade-far" && farFacades)
@@ -673,11 +730,12 @@ export function createProps(
         weather.suits(mesh.material)
       ) {
         weather.place(mesh.geometry, mesh.matrixWorld);
-        // (The far LOD the paint alone: its wear would be under a pixel.)
-        // (A garden wall's sections are a dozen triangles: worn at every LOD, so no step
-        // where the wear would end.)
+        // (The far LOD its paint and the tone its wear comes to, without the wear's
+        // patterns: they would be under a pixel, and are not read. A garden wall's sections
+        // are a dozen triangles: worn at every LOD. And a block that goes to its far LOD
+        // early from the air (AIR_FLAT: 300 m) is worn there too: the patterns reach 400 m.)
         weather.apply(mesh.material as THREE.MeshStandardMaterial, {
-          wear: level < state.lods.length - 1 || !repaints(state.id),
+          wear: level < state.lods.length - 1 || !repaints(state.id) || state.airFar,
           own: repaints(state.id),
         });
       }
@@ -767,7 +825,7 @@ export function createProps(
   ).then(() => {
     if (stopped) return;
     // Every building beyond its far ring, as one mesh (the far LODs are all in by now).
-    farBuildings = createFarBuildings(placements, (id) => farShapes.get(id));
+    farBuildings = createFarBuildings(placements, (id) => farShapes.get(id), weather);
     // What a pass already draws keeps its proxy folded from the first frame.
     for (let i = 0; i < placements.length; i++)
       farBuildings.setDrawn(i, states.get(placements[i]!.model)!.level[slot[i]!]! >= 0);

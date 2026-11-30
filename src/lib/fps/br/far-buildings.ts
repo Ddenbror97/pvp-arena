@@ -1,4 +1,12 @@
 import * as THREE from "three";
+import {
+  meanWear,
+  PAINT_UNIFORMS,
+  PAINT_WALL,
+  PLAIN_WALL,
+  type BuildingWeather,
+} from "./building-weather";
+import { finishGlass, splitGlass } from "./facade-glass";
 import type { Placement } from "./layout";
 
 /**
@@ -11,7 +19,12 @@ import type { Placement } from "./layout";
  *  - The proxy is cut from the model's own far LOD: its footprint as a small grid whose corners
  *    take the height of the roof above them, with walls down to the ground round the edge. A
  *    gabled house keeps its ridge, a tower its height, a hall its long flat roof; roof and
- *    walls take the far LOD's own mean colours.
+ *    walls take the far LOD's own mean colours, and are drawn as the far LOD draws them: the
+ *    share of them that is glass apart from the wall (facade-glass.ts), and the wall in its
+ *    placement's paint and the tone of its wear (building-weather.ts). (Until 2026-11-30 a
+ *    proxy was its mean colour lit as one plain wall, in no paint: where the far LOD took
+ *    over, a street of houses changed colour and a tower's sunlit side went dark. Owner:
+ *    "buildings … painted … as the player approaches".)
  *  - It stands exactly where the placement does (the same position and quarter turn), and is
  *    drawn only while the model itself is not: the props' LOD pass marks each placement it
  *    draws (`setDrawn`), and the vertex shader folds a marked building's proxy into a point. One
@@ -54,6 +67,11 @@ export type ProxyShape = {
   heights: Float32Array;
   roof: [number, number, number];
   wall: [number, number, number];
+  /** The share of the roof and of the walls that is glass (the far LOD's vertex alpha). */
+  roofGlass: number;
+  wallGlass: number;
+  /** Whether it is painted and aged as its placement is (set by who knows the model). */
+  weathered?: boolean;
 };
 
 const FINE = 4;
@@ -62,6 +80,8 @@ const FINE = 4;
 export function proxyShape(scene: THREE.Object3D): ProxyShape | null {
   const tris: number[] = [];
   const cols: number[] = [];
+  /** Per vertex, the share that is glass (a four-part colour's alpha is what is not). */
+  const glass: number[] = [];
   const v = new THREE.Vector3(),
     c = new THREE.Color();
   const bounds = new THREE.Box3();
@@ -82,6 +102,7 @@ export function proxyShape(scene: THREE.Object3D): ProxyShape | null {
       bounds.expandByPoint(v);
       if (col) cols.push(col.getX(k) * base.r, col.getY(k) * base.g, col.getZ(k) * base.b);
       else cols.push(base.r, base.g, base.b);
+      glass.push(col && col.itemSize === 4 ? 1 - col.getW(k) : 0);
     }
   });
   if (tris.length < 9) return null;
@@ -96,8 +117,9 @@ export function proxyShape(scene: THREE.Object3D): ProxyShape | null {
   const fx = nx * FINE,
     fz = nz * FINE;
   const top = new Float32Array(fx * fz).fill(-Infinity);
-  const roof = [0, 0, 0, 0],
-    wall = [0, 0, 0, 0];
+  // (Sums by area: red, green, blue, the area, the glass.)
+  const roof = [0, 0, 0, 0, 0],
+    wall = [0, 0, 0, 0, 0];
   for (let t = 0; t < tris.length; t += 9) {
     const ax = tris[t]!,
       ay = tris[t + 1]!,
@@ -125,6 +147,7 @@ export function proxyShape(scene: THREE.Object3D): ProxyShape | null {
     for (let k = 0; k < 3; k++)
       into[k]! += ((cols[t + k]! + cols[t + 3 + k]! + cols[t + 6 + k]!) / 3) * area;
     into[3]! += area;
+    into[4]! += ((glass[t / 3]! + glass[t / 3 + 1]! + glass[t / 3 + 2]!) / 3) * area;
     if (up < 0.15) continue;
     // The highest surface over each fine cell's centre (and under each corner, for slivers).
     const gx = (x: number) => ((x - bounds.min.x) / sx) * fx,
@@ -169,6 +192,8 @@ export function proxyShape(scene: THREE.Object3D): ProxyShape | null {
   if (tube) {
     top.fill(bounds.max.y);
     for (let k = 0; k < 4; k++) roof[k] = wall[k]!;
+    // (Its lid is under the storey above: no glass of its own.)
+    roof[4] = 0;
   } else if (covered / top.length < FAR_BUILDINGS.minCover || roof[3]! <= 0) return null;
   // Each grid corner: the highest roof in the fine cells that touch it.
   const heights = new Float32Array((nx + 1) * (nz + 1));
@@ -193,6 +218,8 @@ export function proxyShape(scene: THREE.Object3D): ProxyShape | null {
     heights,
     roof: roofColour,
     wall: wall[3]! > 0 ? mean(wall) : roofColour,
+    roofGlass: roof[4]! / roof[3]!,
+    wallGlass: wall[3]! > 0 ? wall[4]! / wall[3]! : 0,
   };
 }
 
@@ -212,11 +239,13 @@ export type FarBuildings = {
 
 /**
  * One mesh of every placement's proxy. `shape(model)`: its proxy or null. Every proxy shows
- * until its placement is marked drawn (`setDrawn`).
+ * until its placement is marked drawn (`setDrawn`). `weather`: the buildings' paint and wear,
+ * for the proxies whose models take them (`ProxyShape.weathered`).
  */
 export function createFarBuildings(
   placements: readonly Placement[],
   shape: (model: string) => ProxyShape | null | undefined,
+  weather: BuildingWeather | null = null,
 ): FarBuildings {
   let vertices = 0,
     indices = 0,
@@ -251,7 +280,15 @@ export function createFarBuildings(
       cos = Math.cos(a),
       sin = Math.sin(a);
     const [x0, y0, z0, sx, sz] = s.box;
-    const push = (lx: number, ly: number, lz: number, c: [number, number, number]) => {
+    // (With its number: half a step more where it is painted and aged as its placement is.)
+    const tag = id + (weather && s.weathered ? 0.5 : 0);
+    const push = (
+      lx: number,
+      ly: number,
+      lz: number,
+      c: [number, number, number],
+      glass: number,
+    ) => {
       // three.js rotation about +y: x' = x cos a + z sin a, z' = −x sin a + z cos a.
       position[vn * 3] = p.x + lx * cos + lz * sin;
       position[vn * 3 + 1] = p.y + ly;
@@ -259,11 +296,12 @@ export function createFarBuildings(
       site[vn * 4] = p.x;
       site[vn * 4 + 1] = p.y;
       site[vn * 4 + 2] = p.z;
-      site[vn * 4 + 3] = id;
+      site[vn * 4 + 3] = tag;
       colour[vn * 4] = byte(c[0]);
       colour[vn * 4 + 1] = byte(c[1]);
       colour[vn * 4 + 2] = byte(c[2]);
-      colour[vn * 4 + 3] = 255;
+      // (What is not glass, as in the far LOD's own colours.)
+      colour[vn * 4 + 3] = Math.round(255 * (1 - Math.min(1, Math.max(0, glass))));
       return vn++;
     };
     const at = (i: number, j: number) => [x0 + (i / s.nx) * sx, z0 + (j / s.nz) * sz] as const;
@@ -273,7 +311,7 @@ export function createFarBuildings(
     for (let j = 0; j <= s.nz; j++)
       for (let i = 0; i <= s.nx; i++) {
         const [x, z] = at(i, j);
-        push(x, h(i, j), z, s.roof);
+        push(x, h(i, j), z, s.roof, s.roofGlass);
       }
     for (let j = 0; j < s.nz; j++)
       for (let i = 0; i < s.nx; i++) {
@@ -290,10 +328,10 @@ export function createFarBuildings(
       const [xa, za] = at(i0, j0),
         [xb, zb] = at(i1, j1);
       const low = y0 - FAR_BUILDINGS.skirt;
-      const ta = push(xa, h(i0, j0), za, s.wall),
-        tb = push(xb, h(i1, j1), zb, s.wall),
-        ba = push(xa, low, za, s.wall),
-        bb = push(xb, low, zb, s.wall);
+      const ta = push(xa, h(i0, j0), za, s.wall, s.wallGlass),
+        tb = push(xb, h(i1, j1), zb, s.wall, s.wallGlass),
+        ba = push(xa, low, za, s.wall, s.wallGlass),
+        bb = push(xb, low, zb, s.wall, s.wallGlass);
       index[ix++] = ta;
       index[ix++] = tb;
       index[ix++] = bb;
@@ -331,33 +369,68 @@ export function createFarBuildings(
   material.name = "far-buildings";
   material.onBeforeCompile = (shader) => {
     shader.uniforms["uShown"] = shown;
+    weather?.lend(shader);
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
         `#include <common>
-        attribute vec4 aSite; // the placement (x, y, z) and its proxy's number
-        attribute vec4 aTint;
+        attribute vec4 aSite; // the placement (x, y, z) and its proxy's number (+ 0.5: weathered)
+        attribute vec4 aTint; // its colour (square roots) and how much of it is not glass
         uniform highp sampler2D uShown;
-        varying vec3 vFarTint;`,
+        varying vec4 vFarTint;
+        varying vec4 vFarSite;`,
       )
       .replace(
         "#include <begin_vertex>",
         `vec3 transformed = position;
-        vFarTint = aTint.rgb * aTint.rgb;
+        vFarTint = vec4(aTint.rgb * aTint.rgb, 1.0 - aTint.a);
+        vFarSite = vec4(aSite.xyz, step(0.25, fract(aSite.w)));
         // While the model itself is drawn (props-renderer.ts marks it), this proxy folds into a
         // point.
-        int farId = int(aSite.w + 0.5);
+        int farId = int(aSite.w + 0.25);
         if (texelFetch(uShown, ivec2(farId % ${WIDE}, farId / ${WIDE}), 0).r < 0.5)
           transformed = aSite.xyz;`,
       );
+    // Its colour as the far LOD draws it: the glass apart from the wall, and the wall in the
+    // paint and the wear's tone of the building that stands there (worked out per pixel, as
+    // theirs is: a proxy covers a few pixels, and a folded one none).
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vFarTint;")
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec4 vFarTint;
+        varying vec4 vFarSite;
+        ${weather ? PAINT_UNIFORMS : ""}`,
+      )
       .replace(
         "#include <color_fragment>",
-        "#include <color_fragment>\ndiffuseColor.rgb *= vFarTint;",
+        `#include <color_fragment>
+        ${splitGlass("vFarTint.rgb", "vFarTint.a")}
+        {
+          vec3 c = brWall;
+          ${
+            weather
+              ? `if (vFarSite.w > 0.5) {
+            vec3 farAt = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz;
+            // (The surface's facing from the surface itself, toward the eye: the weather's.)
+            vec3 farN = normalize(cross(dFdx(farAt), dFdy(farAt)));
+            float wall = 1.0 - smoothstep(0.35, 0.6, abs(farN.y));
+            float roof = smoothstep(0.35, 0.6, farN.y);
+            ${weather.siteOf("vFarSite")}
+            ${PLAIN_WALL}
+            ${PAINT_WALL}
+            lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            float h = farAt.y - vBrWxPar.x, age = vBrWxPar.y, damp = vBrWxPar.z;
+            ${meanWear("c")}
+          }`
+              : ""
+          }
+          diffuseColor.rgb *= c;
+        }`,
       );
+    finishGlass(shader);
   };
-  material.customProgramCacheKey = () => "br-far-buildings-shown";
+  material.customProgramCacheKey = () => `br-far-buildings-shown-v2${weather ? "-weathered" : ""}`;
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = "br-far-buildings";
   mesh.frustumCulled = false;

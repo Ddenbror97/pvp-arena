@@ -133,8 +133,12 @@ describe("the buildings' windows are breakable glass", () => {
         // faces, the frames' added.)
         // (Or fix-v1, 2026-11-29: a part moved, move_parts.mjs, or faces added or set on a line,
         // the garage's fix_garage_kerbs.mjs and add_garage_walls.mjs.)
+        // (Or, 2026-11-30, a middle LOD made one look with the near one: its own triangles in
+        // the colours the near LOD shows there, looks-v1, with a tower storey's room walls
+        // added.)
         const patched = (l: unknown) =>
-          /\.(gaps-v1|polish-v1|dress-v1|fix-v1)\.lod\d\.glb$/.test((l as { file: string }).file);
+          /\.(gaps-v1|polish-v1|dress-v1|fix-v1)\.lod\d\.glb$/.test((l as { file: string }).file) ||
+          /\.looks-v1\.lod1\.glb$/.test((l as { file: string }).file);
         for (const [i, l] of now.lods.entries())
           if (lifted(l))
             expect((l as { tris: number }).tris, id).toBe((was.lods[i] as { tris: number }).tris);

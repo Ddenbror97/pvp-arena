@@ -32,13 +32,16 @@ const manifest = JSON.parse(fs.readFileSync(pub(WORLD_ASSETS.models), "utf8")) a
   models: Record<string, Entry>;
 };
 const layout = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v7.json"), "utf8"),
+  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v8.json"), "utf8"),
 ) as {
   width: number;
   height: number;
   gutter: number;
   glass?: string;
-  models: Record<string, { rects: number[][]; means: number[][]; lod: string; panes?: number[] }>;
+  models: Record<
+    string,
+    { rects: number[][]; means: number[][]; glass: number[]; lod: string; panes?: number[] }
+  >;
 };
 const far = Object.entries(manifest.models).filter(([, m]) => m.lods.at(-1)!.farFacade);
 const glbJson = (file: string) => {
@@ -192,6 +195,11 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // floors split round it, a few more triangles.
         else if (/\.shaft-v1\.lod\d\.glb$/.test(l.file))
           expect(Math.abs(l.tris - was.tris), id).toBeLessThan(80);
+        // (2026-11-30, one look at every distance. looks-v1: a middle LOD's own triangles in
+        // the colours the near LOD shows there, match_mid_lods.mjs, and on the towers'
+        // storeys the rooms' walls it had left out: as many triangles or more.)
+        else if (/\.looks-v1\.lod1\.glb$/.test(l.file))
+          expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         else expect(l, id).toEqual(was);
       }
     }
@@ -248,8 +256,17 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         expect(py, id).toBeLessThanOrEqual(y + h - layout.gutter + 0.5);
         for (let c = 0; c < 3; c++)
           expect(Math.abs(col.getComponent(i, c) - m.means[vi]![c]!), id).toBeLessThan(0.006);
+        // And with it how much of the view is not glass (facade-glass.ts draws the rest as
+        // glass where the atlas has faded to this colour).
+        expect(col.itemSize, id).toBe(4);
+        expect(Math.abs(col.getW(i) - (1 - m.glass[vi]!)), id).toBeLessThan(0.006);
       }
     }
+    // A tower's storey is a quarter to a third glass on its long sides, and none on top.
+    const storey = layout.models["condo-floor"]!.glass;
+    expect(Math.max(...storey.slice(0, 4))).toBeGreaterThan(0.2);
+    expect(Math.max(...storey.slice(0, 4))).toBeLessThan(0.6);
+    expect(storey[4]).toBe(0);
     // A wall with windows averages darker than its paint, lighter than its glass.
     const block = layout.models["bauhaus-block"]!.means[2]!;
     expect(block[0]).toBeGreaterThan(0.45);

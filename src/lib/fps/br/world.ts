@@ -351,7 +351,23 @@ export const WORLD_ASSETS = {
   // 2.2 to 3.5 m). The rebuild differs from shop-v1 by the rails alone (their 120 and 204
   // triangles, carried into the published near LODs by carry_rebuild.mjs; LOD1 and the far LOD
   // unchanged) and by their five collision boxes (build_collision.mjs).
-  models: "/fps/br/models/models.rails-v1.json",
+  // far-flat-v1 (2026-11-30, owner: buildings "become painted, or progressively load as the
+  // player approaches"; "remember buildings have diffrent colors inside/outside"; at the ruins
+  // "ligher green threes that flimmer/change form and buildings that paint"): rails-v1 with a
+  // building's three LODs made one look. Nothing loaded late: each LOD was its own picture of
+  // the building, and it changed colour at every ring. The same world (placements and
+  // collision are rails-v1's); only LOD1 and far LOD files and the two atlases differ:
+  //  - far-facades-v8: the far atlas photographed again, of the near LOD as the game itself
+  //    draws it (rooms painted, panes in), with each texel's share of glass in the alpha
+  //    (scripts/br/facades; facade-glass.ts draws that share as glass, the rest as wall);
+  //  - facades-v3: the middle atlas photographed again alike (the 52 buildings it had, on the
+  //    layout it had: their middle LOD files are unchanged);
+  //  - looks-v1: every other building's middle LOD in the colours the near LOD shows where its
+  //    faces lie (match_mid_lods.mjs: 249 files, the towers' storeys with their rooms' walls);
+  //  - far-flat-v1: the ruins' paving and seven tall plants' far LODs cut from their middle
+  //    LODs' own surfaces (flatten_far_lods.mjs: the paving's gaps, the leaves their textures
+  //    cut out), 74,000 triangles fewer among them.
+  models: "/fps/br/models/models.far-flat-v1.json",
   collision: "/fps/br/models/collision.rails-v1.json",
 } as const;
 
