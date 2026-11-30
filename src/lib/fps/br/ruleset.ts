@@ -44,6 +44,8 @@
  * more-v2), furnished, with their loot, predicted by the client; 31 (2026-11-29): the Desert
  * Eagle can equip a silencer, changing shot audibility and the fitted muzzle on both sides;
  * 32 (2026-11-29): world fix-v1 (props that are groups of things collide as what is drawn,
- * predicted by the client), every door closed at the start, softer landings for vehicles.
+ * predicted by the client), every door closed at the start, softer landings for vehicles;
+ * 33 (2026-11-29): world slits-v2 (53 town-kit designs with their wall slits closed and the
+ * school rebuilt, collision and loot predicted by the client).
  */
-export const BR_RULESET_VERSION = 32;
+export const BR_RULESET_VERSION = 33;

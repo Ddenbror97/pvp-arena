@@ -94,6 +94,13 @@ const FILL: Record<string, Partial<Record<SlotKind, string[]>>> = {
     shelving: ["furn-rack"],
     small: ["furn-cupboard", "furn-fridge", "furn-bookcase"],
   },
+  // The school (own build, 2026-11-29): tables with their chairs, lockers, bookcases.
+  school: {
+    wide: ["table"],
+    cabinet: ["furn-lockers"],
+    shelving: ["furn-bookcase"],
+    small: ["furn-bookcase", "furn-cupboard"],
+  },
   // Rustic: a farmhouse table, a cupboard and a stove.
   rustic: {
     wide: ["table", "furn-sofa", "table"],
@@ -115,6 +122,18 @@ const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[]; per?: number
   modern: { ground: ["wide", "small", "cabinet", "small"], upper: ["bed", "cabinet", "small"] },
   heritage: { ground: ["wide", "cabinet", "small", "small"], upper: ["bed", "cabinet", "small"] },
   rustic: { ground: ["wide", "small", "small", "cabinet"], upper: ["bed", "cabinet", "small"] },
+  // (A school's floor is seven classrooms: up to 10 pieces a storey.)
+  school: {
+    ground: Array.from(
+      { length: 10 },
+      (_, i) => (["wide", "cabinet", "wide", "small"] as const)[i % 4]!,
+    ),
+    upper: Array.from(
+      { length: 10 },
+      (_, i) => (["wide", "wide", "cabinet", "small"] as const)[i % 4]!,
+    ),
+    per: 10,
+  },
   // (A mall's floor is fifty shops' worth: up to 24 pieces a storey, its wish list round again.)
   store: {
     ground: Array.from(
@@ -129,7 +148,10 @@ const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[]; per?: number
   },
 };
 /** Models furnished as another kind than their rooms are painted (interior-style.ts). */
-export const FURNISH_AS: Record<string, string> = { "la-shopping-mall": "store" };
+export const FURNISH_AS: Record<string, string> = {
+  "la-shopping-mall": "store",
+  school: "school",
+};
 export const FURNISHED_KINDS = Object.keys(PLAN);
 /** Pieces a storey at most; arrangements a model; share of storeys left empty. */
 const PER_STOREY = 3;

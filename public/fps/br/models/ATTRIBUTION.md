@@ -901,7 +901,6 @@ Third-party models used in the Battle Royale map, all under CC BY 4.0 (https://c
 - `sat-dish`: "Satellite Comms" by Duane's Mind (https://sketchfab.com/3d-models/satellite-comms-4be56951da39429a963ee12140bbff57), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `sawmill`: "Low Poly Sawmill" by REDIZIT (https://sketchfab.com/3d-models/low-poly-sawmill-12fca67ff61f41ce8d3c390143fc5fc3), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `scarecrow`: "Scarecrow" by Baardus (https://sketchfab.com/3d-models/scarecrow-dd66376c24f246f28b10a67f047b8d6a), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
-- `school`: "school building" by swjeta (https://sketchfab.com/3d-models/school-building-d34ac09a3ca544df999485c4b311abcc), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `school-bus`: "Abandoned School Bus - Rusty Low Poly bus" by nyronix (https://sketchfab.com/3d-models/abandoned-school-bus-rusty-low-poly-bus-3711f6512b5d4a8fb15c6a6a1ffb1dfc), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.
 - `schoolhouse`: "Schoolhouse" by PvPSpinArena (art/blender/br/build_locations.mjs), licensed under Original work (procedural). Simplified, rescaled and re-textured for the game.
 - `score-hut`: "Cricket Scoreboard" by sixpence (https://sketchfab.com/3d-models/cricket-scoreboard-2c0b204bed9c44e39e5c97f8dd63583f), licensed under CC BY 4.0. Simplified, rescaled and re-textured for the game.

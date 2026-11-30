@@ -3649,8 +3649,8 @@ const MAILBOX = new Set([
 /** A school (Erangel's school): the building on the block's north half, a basketball court
  * with bleachers to the south, school buses at the kerb (2026-11-08 audit). */
 const schoolBlock: Feature["build"] = (b, put) => {
-  if (put("school", b.cx, b.z0 + 30, 0, 2))
-    for (const dx of [-20, 0, 20]) put("ac-units", b.cx + dx, b.z0 + 30 + 21, 0, 0, 10.55);
+  // (The school rebuilt in the town kit, 2026-11-29: its roof plant is its own.)
+  put("school", b.cx, b.z0 + 30, 0, 2);
   put("basketball-hoop", b.cx - 14, b.z1 - 22, 1, 0.3);
   put("basketball-hoop", b.cx + 14, b.z1 - 22, 3, 0.3);
   put("bleacher", b.cx - 4, b.z1 - 9, 2, 0.5);
