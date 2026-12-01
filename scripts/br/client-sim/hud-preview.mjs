@@ -21,6 +21,8 @@ const js = (
     jsx: "automatic",
     define: { "process.env.NODE_ENV": '"production"' },
     alias: { "@": path.join(ROOT, "src") },
+    // (Components import their own stylesheets; the page takes duel.css and br.css below.)
+    loader: { ".css": "empty" },
     logLevel: "error",
   })
 ).outputFiles[0].text;
