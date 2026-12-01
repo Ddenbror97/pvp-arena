@@ -38,7 +38,7 @@ await page.evaluate(() => window.ready);
 const shots = JSON.parse(process.argv[2]);
 let i = 0;
 for (const s of shots) {
-  const r = await page.evaluate((o) => window.show(o), s);
+  const r = await page.evaluate((o) => (o.firstPerson ? window.firstPerson(o) : window.show(o)), s);
   await page.locator("canvas").screenshot({ path: `${process.argv[3] ?? "skin-shot"}-${i++}.png` });
   console.log(JSON.stringify(r));
 }

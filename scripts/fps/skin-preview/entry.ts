@@ -7,6 +7,8 @@ import { loadDeathClip } from "@/lib/fps/death-clip";
 import { loadProneClip } from "@/lib/fps/prone-clip";
 import { fitCharacterGear } from "@/lib/fps/br/character-gear";
 import { CHARACTER_SKIN_IDS, type CharacterSkinId } from "@/lib/fps/character-skins";
+import { setFirstPersonSkin } from "@/lib/fps/first-person-skin";
+import { AK_VIEWMODEL, M4_VIEWMODEL, createAuthoredViewmodel } from "@/lib/fps/authored-viewmodel";
 
 /**
  * Character skin preview (art/blender/skins, character-skins.ts): the game's own characters,
@@ -262,6 +264,12 @@ declare global {
       row?: CharacterSkinId[];
       zoom?: number;
     }) => Promise<{ tris: number; calls: number }>;
+    /** Your own first-person gun and arms (the AK: Terrorist sleeves, the M4: Police) in a skin. */
+    firstPerson: (o: {
+      gun: "ak" | "m4";
+      skin: CharacterSkinId;
+      light?: Light;
+    }) => Promise<unknown>;
     bench: (o: {
       seat: "A" | "B" | "mixed";
       skin: CharacterSkinId;
@@ -371,6 +379,34 @@ window.bench = async ({ seat, skin, n, seconds }) => {
     firstFrameMs: firstFrame,
     ...info,
   };
+};
+
+const fpCam = new THREE.PerspectiveCamera(60, W / H, 0.01, 100);
+fpCam.layers.enableAll();
+for (const l of [hemi, sun, lamp]) l.layers.enableAll();
+const fpViews = new Map<string, ReturnType<typeof createAuthoredViewmodel>>();
+window.firstPerson = async ({ gun, skin, light: l = "day" }) => {
+  light(l);
+  for (const a of actors.values()) a.root.removeFromParent();
+  scene.add(fpCam);
+  for (const v of fpViews.values()) v.root.visible = false;
+  let view = fpViews.get(gun);
+  if (!view) {
+    const holder = new THREE.Group();
+    // Where the 1v1 renderer holds the first-person weapon (renderer.ts weaponGroup).
+    holder.position.set(0.24, -0.3, -0.48);
+    fpCam.add(holder);
+    view = createAuthoredViewmodel(holder, true, gun === "m4" ? M4_VIEWMODEL : AK_VIEWMODEL);
+    fpViews.set(gun, view);
+    await view.ready;
+  }
+  view.root.visible = true;
+  setFirstPersonSkin(skin);
+  fpCam.position.set(0, 1.6, 0);
+  fpCam.rotation.set(0, 0, 0);
+  fpCam.updateMatrixWorld(true);
+  renderer.render(scene, fpCam);
+  return { gun, skin };
 };
 
 // Interactive panel (?ui): pick and look round.
