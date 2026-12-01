@@ -9,6 +9,7 @@ import { DETAIL_SIZE, detailNoiseBytes } from "./ground-noise";
 import { GROUND_LAYERS, LAYER_TARGET, PALETTE_PULL } from "./ground-style";
 export { GROUND_LAYERS } from "./ground-style";
 import { Heightfield } from "./heightfield";
+import { S, SEG } from "./mine";
 import { buildMinMax, lodRanges, selectPatches, type LodConfig } from "./terrain-lod";
 import { sinkAtlas, sinkLevels, wetCoverage, wetLevels } from "./shore-sink";
 import { LAND_COVER, WORLD_HALF, WORLD_SIZE, type WorldMeta } from "./world";
@@ -472,6 +473,39 @@ export function bakeRelief(hf: Heightfield, stride: number) {
     }
   }
   return { data, width: w, height: h };
+}
+
+/**
+ * The mine's open segments (mine.ts layout, SEG numbers each) as the terrain's hole uniforms
+ * (ax az bx bz / ya yb wa wb / ha hb ka kb, four each) and their plan boxes (x0, z0, x1, z1).
+ * Read by mine.ts's own layout (`S`, `SEG`): read 16 to a segment after the collision audit
+ * made it 22 (2026-12-01), every segment after the first was garbage, and the cut took away
+ * kilometres of ground round the mine (the white patches seen from the plane).
+ */
+export function mineHoleData(segs: Float64Array, max: number) {
+  const count = Math.min(max, Math.floor(segs.length / SEG));
+  const a = new Float32Array(count * 4),
+    b = new Float32Array(count * 4),
+    c = new Float32Array(count * 4),
+    boxes = new Float64Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    const o = i * SEG,
+      g = (k: number) => segs[o + k]!;
+    a.set([g(S.ax), g(S.az), g(S.bx), g(S.bz)], i * 4);
+    b.set([g(S.ya), g(S.yb), g(S.wa), g(S.wb)], i * 4);
+    c.set([g(S.ha), g(S.hb), g(S.ka), g(S.kb)], i * 4);
+    const w = Math.max(g(S.wa), g(S.wb));
+    boxes.set(
+      [
+        Math.min(g(S.ax), g(S.bx)) - w,
+        Math.min(g(S.az), g(S.bz)) - w,
+        Math.max(g(S.ax), g(S.bx)) + w,
+        Math.max(g(S.az), g(S.bz)) + w,
+      ],
+      i * 4,
+    );
+  }
+  return { count, a, b, c, boxes };
 }
 
 export function createTerrain(
@@ -1337,26 +1371,14 @@ export function createTerrain(
       uniforms.uGroundOn.value = 1;
     },
     setMineHoles(segs) {
-      const n = Math.min(HOLES, segs.length / 16);
-      const boxes: number[] = [];
-      for (let i = 0; i < n; i++) {
-        const o = i * 16;
-        const [ax, az, bx, bz, ya, yb, wa, wb, ha, hb, ka, kb] = Array.from(
-          segs.subarray(o, o + 12),
-        );
-        holeUniforms.uHoleA.value[i]!.set(ax!, az!, bx!, bz!);
-        holeUniforms.uHoleB.value[i]!.set(ya!, yb!, wa!, wb!);
-        holeUniforms.uHoleC.value[i]!.set(ha!, hb!, ka!, kb!);
-        const w = Math.max(wa!, wb!);
-        boxes.push(
-          Math.min(ax!, bx!) - w,
-          Math.min(az!, bz!) - w,
-          Math.max(ax!, bx!) + w,
-          Math.max(az!, bz!) + w,
-        );
+      const holes = mineHoleData(segs, HOLES);
+      for (let i = 0; i < holes.count; i++) {
+        holeUniforms.uHoleA.value[i]!.fromArray(holes.a, i * 4);
+        holeUniforms.uHoleB.value[i]!.fromArray(holes.b, i * 4);
+        holeUniforms.uHoleC.value[i]!.fromArray(holes.c, i * 4);
       }
-      holeUniforms.uHoleCount.value = n;
-      holeBoxes = new Float64Array(boxes);
+      holeUniforms.uHoleCount.value = holes.count;
+      holeBoxes = holes.boxes;
     },
     groundLayer(id) {
       if (!uniforms.uGroundOn.value && uniforms.uGroundA.value.image.depth <= 1) return null;
