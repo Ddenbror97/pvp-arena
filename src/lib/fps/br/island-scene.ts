@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import {
+  markTierSized,
   shrinkImageTexture,
   shrinkModelTextures,
   worldAnisotropy,
@@ -139,12 +140,13 @@ export async function loadIslandScene(
   /** Download `href` (absolute), by the same cancellable, retrying, slot-limited path. */
   // (The shared characters' and weapons' files loaded through this loader, the world rifles
   // on the ground for one, are listed by the other modes' list: asset-cache.ts.)
-  const download = async (href: string, restoring: string) =>
+  const download = async (href: string, restoring: string, urgent = false) =>
     downloadBrAsset(
       href,
       signal,
       () => progress(0, restoring),
       brAssetHash(await hashes, href) ?? fpsAssetHash(await fpsAssetHashes(), href),
+      urgent,
     );
   const get = async (path: string) => {
     const data = await download(url(path), "Restoring asset download");
@@ -178,8 +180,14 @@ export async function loadIslandScene(
   const island = buildIsland(hf, cover, meta, collision);
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
-  const textureShare = createTextureShare();
-  // An image an earlier file brought is not decoded again (shared-textures.ts).
+  // An image an earlier file brought is not decoded again (shared-textures.ts). Pictures kept
+  // as files of their own (art/blender/br/external_textures.mjs) are downloaded once, by the
+  // same path as the models, and at half size where this tier would halve them anyway.
+  const textureShare = createTextureShare({
+    download: (href) => download(href, "Restoring texture download", true),
+    half: () => worldTextureScale() < 1,
+    tierSized: markTierSized,
+  });
   loader.register((parser) => textureShare.plugin(parser as unknown as ImageParser));
   // Fetch through the same cancellable/retrying path for buildings, weapons and gear.
   // Parsing stays on this configured GLTFLoader (Meshopt/plugins/resource resolution).

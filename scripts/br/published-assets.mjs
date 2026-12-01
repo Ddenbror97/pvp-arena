@@ -34,6 +34,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readGlb } from "../../art/blender/br/external_textures.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const PUBLIC = path.join(REPO, "public");
@@ -105,6 +106,16 @@ const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The file's name as a whole word of a path or a string (`lighthouse.x` does not name `house.x`). */
 const inText = (name) => new RegExp(`(^|[/"'\`\\s(,:=])${escaped(name)}`, "m").test(text);
 
+// The pictures a published model file names (art/blender/br/external_textures.mjs: its images
+// are files of their own under fps/br/textures, the half-size copies in their `extras.low`).
+function glbPictures(file) {
+  const { json } = readGlb(fs.readFileSync(path.join(PUBLIC, file)));
+  const dir = path.posix.dirname("/" + file);
+  for (const im of json.images ?? [])
+    for (const uri of [im.uri, im.extras?.low])
+      if (typeof uri === "string" && !uri.startsWith("data:"))
+        named.add(path.posix.normalize(path.posix.join(dir, uri)));
+}
 const kinds = { superseded: [], "base only": [], unnamed: [] };
 const tracked = execFileSync("git", ["ls-files", "public/fps/br"], {
   cwd: REPO,
@@ -115,6 +126,8 @@ const tracked = execFileSync("git", ["ls-files", "public/fps/br"], {
   .split("\n")
   // (A file removed but not yet committed is still tracked.)
   .filter((f) => fs.existsSync(path.join(REPO, f)));
+for (const published of tracked)
+  if (published.endsWith(".glb")) glbPictures(published.slice("public/".length));
 for (const published of tracked) {
   const file = published.slice("public/".length);
   if (named.has("/" + file)) continue;

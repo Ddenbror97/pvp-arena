@@ -374,3 +374,40 @@ describe("stored copies of the island's files, checked by content", () => {
     }
   });
 });
+
+it("an urgent download goes ahead of those waiting, urgent ones in the order they asked", async () => {
+  const finish: Array<() => void> = [];
+  const started: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      (url: string) =>
+        new Promise<Response>((resolve) => {
+          started.push(url);
+          finish.push(() => resolve(new Response("ok")));
+        }),
+    ),
+  );
+  const signal = new AbortController().signal;
+  const full = Array.from({ length: MAX_PARALLEL_DOWNLOADS }, (_, i) =>
+    downloadBrAsset(`/busy-${i}.glb`, signal),
+  );
+  const later = [downloadBrAsset("/model-a.glb", signal), downloadBrAsset("/model-b.glb", signal)];
+  const urgent = [
+    downloadBrAsset("/textures/1.webp", signal, undefined, null, true),
+    downloadBrAsset("/textures/2.webp", signal, undefined, null, true),
+  ];
+  await new Promise((r) => setTimeout(r, 0));
+  started.length = 0;
+  while (started.length < 4) {
+    finish.shift()?.();
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  expect(started).toEqual(["/textures/1.webp", "/textures/2.webp", "/model-a.glb", "/model-b.glb"]);
+  for (const f of finish.splice(0)) f();
+  while (finish.length || started.length < 4) {
+    for (const f of finish.splice(0)) f();
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  await Promise.all([...full, ...later, ...urgent]);
+});

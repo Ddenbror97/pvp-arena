@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { embed } from "./external_textures.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 export const PUBLISHED = path.join(REPO, "public");
@@ -93,7 +94,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     moved++;
     bytes += fs.statSync(from).size;
     if (dry) console.log(name);
-    else execFileSync("git", ["mv", from, path.join(BASE_STORE, name)], { cwd: REPO });
+    else {
+      execFileSync("git", ["mv", from, path.join(BASE_STORE, name)], { cwd: REPO });
+      // Its pictures back inside (external_textures.mjs took them out to public/fps/br/textures,
+      // which the store's tools do not read beside it).
+      const stored = path.join(BASE_STORE, name);
+      if (name.endsWith(".glb")) {
+        const whole = embed(fs.readFileSync(stored), dir);
+        if (whole) fs.writeFileSync(stored, whole);
+      }
+    }
   }
   console.log(
     `${dry ? "would move" : "moved"} ${moved} files, ${(bytes / 1e6).toFixed(1)} MB, to art/br/models-base`,

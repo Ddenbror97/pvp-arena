@@ -37,11 +37,42 @@ type ParsedGltf = {
 
 /** The parts of GLTFLoader's parser the decode-time sharing uses (one parser per file). */
 export type ImageParser = {
-  json: { images?: Array<{ bufferView?: number }> };
+  json: {
+    images?: Array<{
+      bufferView?: number;
+      uri?: string;
+      mimeType?: string;
+      extras?: { low?: unknown };
+    }>;
+  };
+  /** The model file's folder (GLTFLoader resolves an image's `uri` against it). */
+  options?: { path?: string };
   sourceCache: Record<number, Promise<THREE.Texture> | undefined>;
   loadImageSource(sourceIndex: number, loader: unknown): Promise<THREE.Texture>;
   getDependency(type: "bufferView", index: number): Promise<ArrayBuffer>;
 };
+
+/**
+ * Pictures kept as files of their own (art/blender/br/external_textures.mjs: a model file names
+ * each by `uri`, `../textures/<content hash>.<ext>`, and a half-size copy in `extras.low`).
+ */
+export type ExternalPictures = {
+  /** The file's bytes (the island's downloads: fingerprinted, retried, slot-limited). */
+  download(href: string): Promise<ArrayBuffer>;
+  /** Whether this tier uploads world textures at half size (texture-quality.ts). */
+  half(): boolean;
+  /** A picture that already is at this tier's size: not to be halved again. */
+  tierSized(image: unknown): void;
+};
+
+/** `uri` against the model file's folder, or null when there is nothing absolute to go by. */
+function resolvePicture(uri: string, base: string | undefined) {
+  try {
+    return new URL(uri, base).href;
+  } catch {
+    return null;
+  }
+}
 
 export type TextureShare = {
   /**
@@ -70,7 +101,7 @@ export type TextureShare = {
 
 const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
 
-export function createTextureShare(): TextureShare {
+export function createTextureShare(external: ExternalPictures | null = null): TextureShare {
   /** Image bytes' digest → the source every texture of that image uses. */
   const sources = new Map<string, THREE.Texture["source"]>();
   const kept = new Set<THREE.Texture["source"]>();
@@ -89,11 +120,84 @@ export function createTextureShare(): TextureShare {
   const decoded = new Map<string, Promise<THREE.Texture>>();
   let skipped = 0;
 
+  /**
+   * A picture file's texture: the first model file to name it downloads and decodes it, by
+   * GLTFLoader's own path (an object URL of the bytes in place of the `uri`, as it does for a
+   * picture inside the file); every other file gets a copy of that texture (the same source).
+   */
+  function picture(
+    parser: ImageParser,
+    own: ImageParser["loadImageSource"],
+    loader: unknown,
+    sourceIndex: number,
+    def: NonNullable<ImageParser["json"]["images"]>[number],
+    href: string,
+    half: boolean,
+  ): Promise<THREE.Texture> {
+    const key = `file:${href}`;
+    const first = decoded.get(key);
+    const texture: Promise<THREE.Texture> = first
+      ? first.then((t) => {
+          skipped++;
+          return t.clone();
+        })
+      : external!.download(href).then((data) => {
+          const blob = URL.createObjectURL(new Blob([data], { type: def.mimeType ?? "" }));
+          const uri = def.uri!;
+          // (GLTFLoader reads the uri at once, synchronously, and the cache entry first.)
+          def.uri = blob;
+          delete parser.sourceCache[sourceIndex];
+          let decoding: Promise<THREE.Texture>;
+          try {
+            decoding = own(sourceIndex, loader);
+          } finally {
+            def.uri = uri;
+            parser.sourceCache[sourceIndex] = texture;
+          }
+          return decoding.then(
+            (t) => {
+              URL.revokeObjectURL(blob);
+              if (half) external!.tierSized(t.image);
+              return t;
+            },
+            (error: unknown) => {
+              URL.revokeObjectURL(blob);
+              throw error;
+            },
+          );
+        });
+    if (!first) {
+      decoded.set(key, texture);
+      texture.catch(() => {
+        if (decoded.get(key) === texture) decoded.delete(key);
+      });
+    }
+    // The file's later uses of this image clone what it got here.
+    parser.sourceCache[sourceIndex] = texture;
+    return texture;
+  }
+
   return {
     plugin(parser) {
       const own = parser.loadImageSource.bind(parser);
       parser.loadImageSource = (sourceIndex, loader) => {
-        const view = parser.json.images?.[sourceIndex]?.bufferView;
+        const def = parser.json.images?.[sourceIndex];
+        // A picture in a file of its own: downloaded once for every model file that names it,
+        // through the island's downloads, and the half-size copy on a tier that halves.
+        if (
+          external &&
+          def?.uri &&
+          !def.uri.startsWith("data:") &&
+          parser.sourceCache[sourceIndex] === undefined
+        ) {
+          const half = external.half() && typeof def.extras?.low === "string";
+          const href = resolvePicture(
+            half ? (def.extras!.low as string) : def.uri,
+            parser.options?.path,
+          );
+          if (href) return picture(parser, own, loader, sourceIndex, def, href, half);
+        }
+        const view = def?.bufferView;
         // (An image the file already asked for: GLTFLoader's own cache makes the copy.)
         if (!subtle || view === undefined || parser.sourceCache[sourceIndex] !== undefined)
           return own(sourceIndex, loader);
