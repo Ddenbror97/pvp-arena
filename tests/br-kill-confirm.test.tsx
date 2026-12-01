@@ -104,7 +104,6 @@ describe("BR counters", () => {
             jumpOpen: true,
             countdown: 4,
             alive: 100,
-            aboard: 87,
           } as unknown as BrHud
         }
       />,
