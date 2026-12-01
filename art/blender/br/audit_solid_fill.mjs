@@ -14,6 +14,14 @@
  *
  *   node art/blender/br/audit_solid_fill.mjs [--write=art/br/collision-patch-fill-v1.json]
  *     [--base=more-v2] [--version=fix-v1] [--footprint=0.7] [--volume=0.45] [--min=0.4]
+ *
+ * --ids=a,b (owner, 2026-12-01: "creates still have the invisible wall that be shoot on"): those
+ * models' collision, whatever it is (a voxel build's 30 cm cells round a pile of crates: rows of
+ * boxes standing in the gaps between them and up to 30 cm proud of every face), becomes the
+ * columns of what is drawn on a --cell grid (default 10 cm), every box replaced.
+ * --models=<rev> reads the models manifest of another revision than the collision's (--base).
+ * --solid=a,b: of those, the ones whose columns all stand on the floor (a tarp over a pile, its
+ * crates not drawn under it: solid to the ground, not a sheet at the tarp's height).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -49,8 +57,13 @@ const KEEP = new Set([
   "tetrapod",
   "tent-canvas",
 ]);
+const IDS = arg("ids", "") ? arg("ids", "").split(",") : null;
+const ID_CELL = Number(arg("cell", "0.1"));
+const SOLID = new Set(arg("solid", "").split(","));
 const dir = "public/fps/br/models";
-const manifest = JSON.parse(fs.readFileSync(path.join(dir, `models.${BASE}.json`), "utf8"));
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(dir, `models.${arg("models", BASE)}.json`), "utf8"),
+);
 const collision = JSON.parse(fs.readFileSync(path.join(dir, `collision.${BASE}.json`), "utf8"));
 for (const id of collision.seeThrough ?? []) KEEP.add(id);
 await MeshoptDecoder.ready;
@@ -122,7 +135,7 @@ function columns(tris, box, CELL) {
 }
 
 /** Filled cells as boxes: equal (rounded) bottom and top merged along x, then z. */
-function mergeColumns({ nx, nz, top, bottom }, box, CELL) {
+function mergeColumns({ nx, nz, top, bottom }, box, CELL, floor = false) {
   const [x0, , z0] = box;
   const q = (v) => Math.round(v / STEP) * STEP;
   const lo = new Float32Array(nx * nz),
@@ -131,7 +144,7 @@ function mergeColumns({ nx, nz, top, bottom }, box, CELL) {
     if (top[k] === -Infinity) continue;
     // A column stands on the box's floor unless the mesh's lowest point there is well above it
     // (an overhang: the open lid, a shelf): then it starts there.
-    lo[k] = bottom[k] - box[1] > 0.25 ? q(bottom[k]) : box[1];
+    lo[k] = !floor && bottom[k] - box[1] > 0.25 ? q(bottom[k]) : box[1];
     hi[k] = Math.max(lo[k] + STEP, q(top[k]) + (q(top[k]) < top[k] ? STEP : 0));
   }
   const used = new Uint8Array(nx * nz);
@@ -166,7 +179,44 @@ function mergeColumns({ nx, nz, top, bottom }, box, CELL) {
 }
 
 const rows = [];
-const spec = { base: BASE, version: VERSION, revision: VERSION, models: {} };
+const spec = {
+  base: BASE,
+  ...(arg("models", "") ? { modelsBase: arg("models", "") } : {}),
+  version: VERSION,
+  revision: VERSION,
+  models: {},
+};
+if (IDS) {
+  for (const id of IDS) {
+    const boxes = collision.models[id];
+    const disk = modelFile(manifest.models[id].lods[0].file);
+    const tris = await triangles(disk);
+    // Round the mesh (on the ground: nothing under the floor).
+    const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (const t of tris)
+      for (const p of t)
+        for (let k = 0; k < 3; k++) {
+          box[k] = Math.min(box[k], p[k]);
+          box[k + 3] = Math.max(box[k + 3], p[k]);
+        }
+    box[1] = Math.max(0, box[1]);
+    const replacement = mergeColumns(columns(tris, box, ID_CELL), box, ID_CELL, SOLID.has(id));
+    spec.models[id] = boxes.map((b, i) => ({
+      replace: b,
+      with: i === 0 ? replacement : [],
+      ...(i === 0
+        ? { why: `${boxes.length} boxes round a pile: the columns of what is drawn (${ID_CELL} m)` }
+        : {}),
+    }));
+    console.log(`${id.padEnd(28)} ${boxes.length} boxes → ${replacement.length}`);
+  }
+  const out = arg("write", "");
+  if (out) {
+    fs.writeFileSync(out, JSON.stringify(spec, null, 1));
+    console.log("wrote", out);
+  }
+  process.exit(0);
+}
 for (const [id, boxes] of Object.entries(collision.models)) {
   if (!Array.isArray(boxes) || boxes.length !== 1) continue;
   const box = boxes[0];

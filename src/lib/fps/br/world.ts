@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "glass-v1",
+  revision: "crates-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -419,8 +419,15 @@ export const WORLD_ASSETS = {
   // (art/blender/br/room_surfaces.mjs): their ceilings in the facade's paint and concrete, some
   // walls in its render, stood in the full sun while the rooms round them were in shade
   // (interior-style.ts applyRoomShade).
-  models: "/fps/br/models/models.rooms-v2.json",
-  collision: "/fps/br/models/collision.glass-v1.json",
+  // crates-v1 (2026-12-01, owner: "creates still have the invisible wall that be shoot on"):
+  // rooms-v2's models with glass-v1's collision but four piles of crates' (the military base's
+  // ammunition stacks, the ruins' crates and barrels, the wooden boxes, the harbour's crates
+  // under a tarp) as the columns of what is drawn on a 10 cm grid
+  // (art/blender/br/audit_solid_fill.mjs --ids, art/br/collision-patch-crates-v1.json): the voxel
+  // build's 30 cm cells had left rows of boxes in the gaps between the crates and up to 30 cm
+  // proud of their faces, where shots stopped in the air.
+  models: "/fps/br/models/models.crates-v1.json",
+  collision: "/fps/br/models/collision.crates-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

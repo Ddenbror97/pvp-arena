@@ -176,6 +176,13 @@ type Motion = {
         foot: [number, number, number];
         handL: [number, number, number];
         handR: [number, number, number];
+        /**
+         * Hands closed round a bar (a motorbike's grips; owner, 2026-12-01: "hands not grippen
+         * motorbike"): the way the fingers point from the wrist and the way the backs of the
+         * hands face (root space). `handL`/`handR` are then the grips' centres, held in the
+         * fists, not the wrists.
+         */
+        grip?: { fingers: [number, number, number]; back: [number, number, number] };
       }
     | undefined;
 };
@@ -1112,6 +1119,20 @@ export function createCharacter(
     knifeZ = new THREE.Vector3(),
     knifeTurn = new THREE.Quaternion(),
     knifeM = new THREE.Matrix4();
+  /**
+   * A seated hand's basis round its grip (as the knife's: x along the hand, the left's fingers'
+   * way and the right's against them, y the back of the hand, z to the thumb), root space.
+   */
+  const gripBasis = (
+    grip: { fingers: [number, number, number]; back: [number, number, number] },
+    right: boolean,
+  ) => {
+    knifeX.fromArray(grip.fingers).normalize();
+    knifeY.fromArray(grip.back);
+    knifeY.addScaledVector(knifeX, -knifeY.dot(knifeX)).normalize();
+    if (right) knifeX.negate();
+    knifeZ.crossVectors(knifeX, knifeY);
+  };
   /** The view drawn for a carried gun id (the two rifles share the operator's and the other). */
   const viewFor = (id: CarryGun) =>
     id === "awp"
@@ -2399,7 +2420,19 @@ export function createCharacter(
         target.add(cv);
         if (motion.seated) {
           const h = side === "Left" ? motion.seated.handL : motion.seated.handR;
-          root.localToWorld(target.set(h[0], h[1], h[2]));
+          target.set(h[0], h[1], h[2]);
+          if (motion.seated.grip) {
+            // The grip in the fist, so the wrist sits behind it: back along the hand, away
+            // from the thumb, out of the palm (the fist's centre from the wrist, KNIFE_HOLD).
+            const right = side === "Right";
+            gripBasis(motion.seated.grip, right);
+            const [along, thumb, palm] = KNIFE_HOLD.ring;
+            target
+              .addScaledVector(knifeX, (right ? 1 : -1) * along * HAND_SCALE)
+              .addScaledVector(knifeZ, -thumb * HAND_SCALE)
+              .addScaledVector(knifeY, palm * HAND_SCALE);
+          }
+          root.localToWorld(target);
         } else if (motion.zip) {
           // Both hands on the handle (IK holds them there whatever the swing); reaching, they rise
           // from the sides of the chest to it.
@@ -2490,6 +2523,17 @@ export function createCharacter(
             knifeM.makeBasis(knifeY, knifeZ, knifeUp);
             knife.quaternion.setFromRotationMatrix(knifeM);
           }
+        } else if (motion.seated?.grip) {
+          // Round the grip: palms down over the bar, the knuckles along it, thumbs inward.
+          const hand = bones.get(side + "Hand")!;
+          gripBasis(motion.seated.grip, side === "Right");
+          rotation(root, worldQ);
+          knifeM.makeBasis(knifeX, knifeY, knifeZ);
+          twistQ.setFromRotationMatrix(knifeM);
+          worldQ.multiply(twistQ).multiply(knuckles[side]);
+          rotation(hand.parent!, parentQ).invert();
+          hand.quaternion.copy(parentQ.multiply(worldQ));
+          hand.updateWorldMatrix(false, true);
         } else if (
           !holdingKnife &&
           !holdingNade &&
@@ -2510,7 +2554,9 @@ export function createCharacter(
         }
       }
       if (!holdingKnife && !holdingNade)
-        for (const pose of gripPoses) pose.bone.quaternion.copy(pose.q); // fists (gun or toggle)
+        // Fists (gun or toggle); closed right round a motorbike's grips.
+        for (const pose of gripPoses)
+          pose.bone.quaternion.copy(motion.seated?.grip ? pose.fist : pose.q);
       else if (holdingKnife)
         // The knife hand closed round the handle (an open hand read as empty), the other a
         // loose guard.

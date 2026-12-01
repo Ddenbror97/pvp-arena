@@ -6,14 +6,18 @@
  * with the new revision (its meshes are unchanged).
  *
  *   node art/blender/br/patch_collision.mjs art/br/collision-patch-v21.json
- *   (spec: { base, version, revision?, models: { id: [{ replace, with, why } | { add, why }] } })
+ *   (spec: { base, modelsBase?, version, revision?, models: { id: [{ replace, with, why } | { add, why }] } })
  */
 import fs from "node:fs";
 import path from "node:path";
 
 const spec = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const dir = "public/fps/br/models";
-const manifest = JSON.parse(fs.readFileSync(path.join(dir, `models.${spec.base}.json`), "utf8"));
+// `modelsBase`: the models manifest's revision when it moved on without the collision (a
+// rendering-only revision on top of the base's world).
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(dir, `models.${spec.modelsBase ?? spec.base}.json`), "utf8"),
+);
 const collision = JSON.parse(
   fs.readFileSync(path.join(dir, `collision.${spec.base}.json`), "utf8"),
 );
@@ -34,7 +38,7 @@ for (const [model, edits] of Object.entries(spec.models)) {
     const i = boxes.findIndex((b) => same(b, replace));
     if (i < 0) throw new Error(`${model}: box ${JSON.stringify(replace)} not found`);
     boxes.splice(i, 1, ...replacement);
-    console.log(model, "replaced 1 box with", replacement.length, "-", why);
+    console.log(model, "replaced 1 box with", replacement.length, "-", why ?? "");
   }
 }
 fs.writeFileSync(path.join(dir, `models.${spec.version}.json`), JSON.stringify(manifest));
