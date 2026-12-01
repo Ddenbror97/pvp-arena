@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { mineAir, mineCreak, mineDrip, mineHum, mineImpulse } from "../src/lib/fps/br/mine-audio";
+import { existsSync, statSync } from "node:fs";
+import {
+  MINE_SOUND,
+  mineAir,
+  mineCreak,
+  mineDrip,
+  mineHum,
+  mineImpulse,
+} from "../src/lib/fps/br/mine-audio";
 
 /** Iron Peak Mines' synthesised sound (owner's spec §11): seamless loops, sane levels. */
 const RATE = 48000;
@@ -47,5 +55,15 @@ describe("Iron Peak Mines' sound", () => {
     }
     expect(rms(drips[0]!)).not.toBeCloseTo(rms(drips[1]!), 6);
     expect(rms(creaks[0]!)).not.toBeCloseTo(rms(creaks[2]!), 6);
+  });
+
+  it("the tunnels' recording is there, and engines are quieter underground but not silent", () => {
+    const f = "public/fps/audio/br-mine-loop-v1.mp3";
+    expect(existsSync(f)).toBe(true);
+    // 60.5 s at 80 kb/s: about 600 KB (not the 19 MB original).
+    expect(statSync(f).size).toBeLessThan(800_000);
+    expect(MINE_SOUND.ambience).toBeGreaterThan(0);
+    expect(MINE_SOUND.engineDuck).toBeGreaterThan(0.3);
+    expect(MINE_SOUND.engineDuck).toBeLessThan(0.8);
   });
 });
