@@ -19,8 +19,30 @@ import {
   straightPartners,
 } from "./slants";
 import { forEachTrunkNear, type VegetationWorld } from "./vegetation";
-import { mineBlocked, mineGround, mineNear, mineRay, rockNormal, type MineVoids } from "./mine";
+import {
+  mineBlocked,
+  mineGround,
+  mineNear,
+  mineRay,
+  rockNormal,
+  voidFloor,
+  type MineVoids,
+} from "./mine";
 import { WORLD_HALF } from "./world";
+
+/** A drop in the mine's floor under a hull's centre deeper than this looks under its edge. */
+const MINE_EDGE_DROP = 0.5;
+/** Where (in radii) round a hull's centre the mine's floor is looked for at a drop. */
+const MINE_EDGE: ReadonlyArray<readonly [number, number]> = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+];
 
 /**
  * The solid world of Project Island for movement, bullets and sight lines, shared by the server
@@ -703,6 +725,15 @@ export class StaticWorld {
   supportAt(x: number, z: number, radius: number, maxY: number): number {
     // The terrain, or underground the mine's floor (mine.ts): never the mountain over the head.
     let top = this.mine ? mineGround(this.mine, this.hf, x, z, maxY) : this.hf.heightAt(x, z);
+    // Over a drop in the mine's floor (the old shaft's collar): the mine's floor under the
+    // hull's edge, as a box's top under it holds it. Taken at the centre alone, a body fell as
+    // its centre passed the edge and went down the hole with its side in the rock round it
+    // (mine collision audit 2026-11-30). (Void floors only: the terrain is the centre's.)
+    if (this.mine && top < maxY - MINE_EDGE_DROP && mineNear(this.mine, x, z, radius, top, maxY))
+      for (const [ex, ez] of MINE_EDGE) {
+        const g = voidFloor(this.mine, this.hf, x + ex * radius, z + ez * radius, maxY + 1e-6);
+        if (g > top) top = g;
+      }
     const x0 = x - radius,
       x1 = x + radius,
       z0 = z - radius,

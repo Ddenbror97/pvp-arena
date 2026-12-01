@@ -17,7 +17,7 @@ import type { Heightfield } from "./heightfield";
  */
 
 /** Floats per void segment. */
-export const SEG = 16;
+export const SEG = 22;
 export const S = {
   ax: 0,
   az: 1,
@@ -41,6 +41,18 @@ export const S = {
   len: 14,
   /** The visibility sector the segment belongs to (mine-layout.ts). */
   sector: 15,
+  /**
+   * The floor's rise per metre in the round caps off A (back along the axis) and off B: the
+   * neighbouring segment's slope in a tunnel, so the floor goes on as the tunnel does (its own
+   * at a tunnel's ends).
+   */
+  sa: 16,
+  sb: 17,
+  /** The directions those slopes run in: the previous segment's (off A) and the next's (off B). */
+  pax: 18,
+  paz: 19,
+  nbx: 20,
+  nbz: 21,
 } as const;
 
 /** Grid cell (m) of the segment index. */
@@ -80,6 +92,12 @@ export type VoidSegment = {
   ka: number;
   kb: number;
   sector: number;
+  /** The floor's rise per metre in the caps off A and off B (default: the segment's own). */
+  sa?: number;
+  sb?: number;
+  /** The directions (unit, on the plan) those rises are along (default: the segment's own). */
+  pa?: [number, number];
+  nb?: [number, number];
 };
 
 export function buildMineVoids(list: VoidSegment[]): MineVoids {
@@ -112,6 +130,15 @@ export function buildMineVoids(list: VoidSegment[]): MineVoids {
     segs[o + S.uz] = len > 1e-9 ? dz / len : 0;
     segs[o + S.len] = len;
     segs[o + S.sector] = v.sector;
+    const own = len > 1e-9 ? (v.yb - v.ya) / len : 0;
+    segs[o + S.sa] = v.sa ?? own;
+    segs[o + S.sb] = v.sb ?? own;
+    const [pax, paz] = v.pa ?? [segs[o + S.ux]!, segs[o + S.uz]!],
+      [nbx, nbz] = v.nb ?? [segs[o + S.ux]!, segs[o + S.uz]!];
+    segs[o + S.pax] = pax;
+    segs[o + S.paz] = paz;
+    segs[o + S.nbx] = nbx;
+    segs[o + S.nbz] = nbz;
     const w = Math.max(v.wa, v.wb);
     x0 = Math.min(x0, v.ax - w, v.bx - w);
     z0 = Math.min(z0, v.az - w, v.bz - w);
@@ -163,7 +190,22 @@ export function buildMineVoids(list: VoidSegment[]): MineVoids {
       cellHigh[k] = hi;
     }
   });
-  return { segs, count: n, x0, z0, x1, z1, y0, y1, cols, rows, start, items, cellLow, cellHigh };
+  return {
+    segs,
+    count: n,
+    x0,
+    z0,
+    x1,
+    z1,
+    y0,
+    y1,
+    cols,
+    rows,
+    start,
+    items,
+    cellLow,
+    cellHigh,
+  };
 }
 
 /** Whether a segment's stadium (half width `w`) reaches the square cell at (cx, cz). */
@@ -207,12 +249,30 @@ function place(segs: Float64Array, o: number, x: number, z: number) {
 }
 
 /**
- * Floor of segment `o` at the unclamped fraction f: in a round cap past an end the slope runs
- * on (a level cap at the end of a rising segment would hold the floor flat for a cap's width
- * where the next segment already climbs: a step at the cap's edge).
+ * Floor of segment `o` at the unclamped fraction f. In a round cap past an end the floor goes on
+ * at the neighbouring segment's slope (S.sa, S.sb): a level cap at the end of a rising segment
+ * held the floor flat for a cap's width where the next segment already climbed (a step at the
+ * cap's edge), and a cap going on at its own slope where the next climbed faster left a pit as
+ * deep as the slope's change times the width (mine collision audit 2026-11-30: 0.2–0.3 m at the
+ * inclines' bends).
  */
-const floorAt = (segs: Float64Array, o: number, f: number) =>
-  segs[o + S.ya]! + (segs[o + S.yb]! - segs[o + S.ya]!) * f;
+export function floorAt(segs: Float64Array, o: number, f: number, x: number, z: number) {
+  // (Measured along the neighbour's own direction: at a bend the cap's floor is the next
+  // segment's floor across the whole width, not only on the line.)
+  if (f < 0)
+    return (
+      segs[o + S.ya]! +
+      segs[o + S.sa]! *
+        ((x - segs[o + S.ax]!) * segs[o + S.pax]! + (z - segs[o + S.az]!) * segs[o + S.paz]!)
+    );
+  if (f > 1)
+    return (
+      segs[o + S.yb]! +
+      segs[o + S.sb]! *
+        ((x - segs[o + S.bx]!) * segs[o + S.nbx]! + (z - segs[o + S.bz]!) * segs[o + S.nbz]!)
+    );
+  return segs[o + S.ya]! + (segs[o + S.yb]! - segs[o + S.ya]!) * f;
+}
 const widthAt = (segs: Float64Array, o: number, t: number) =>
   segs[o + S.wa]! + (segs[o + S.wb]! - segs[o + S.wa]!) * t;
 
@@ -245,7 +305,7 @@ export function inVoid(m: MineVoids, x: number, y: number, z: number): boolean {
     place(segs, o, x, z);
     const w = widthAt(segs, o, AT.t);
     if (AT.d >= w) continue;
-    const f = floorAt(segs, o, AT.f);
+    const f = floorAt(segs, o, AT.f, x, z);
     if (y < f) continue;
     if (y < f + roofAt(segs, o, AT.t, AT.d, w)) return true;
   }
@@ -262,7 +322,7 @@ export function voidSector(m: MineVoids, x: number, y: number, z: number): numbe
     place(segs, o, x, z);
     const w = widthAt(segs, o, AT.t);
     if (AT.d >= w) continue;
-    const f = floorAt(segs, o, AT.f);
+    const f = floorAt(segs, o, AT.f, x, z);
     if (y >= f && y < f + roofAt(segs, o, AT.t, AT.d, w)) return segs[o + S.sector]!;
   }
   return -1;
@@ -314,12 +374,24 @@ export function voidFloor(
     const o = m.items[j]! * SEG;
     place(segs, o, x, z);
     if (AT.d >= widthAt(segs, o, AT.t)) continue;
-    const f = floorAt(segs, o, AT.f);
+    const f = floorAt(segs, o, AT.f, x, z);
     if (f > maxY || f <= best) continue;
     if (f - UNDER < terrain && !inVoid(m, x, f - UNDER, z)) best = f;
   }
   return best;
 }
+
+/**
+ * Under the terrain by more than this (m), a point in no void is in the mountain's rock (on its
+ * surface a step reaches at most a cliff's foot, never this far under the ground's top).
+ */
+const DEEP = 2.5;
+
+/** Where a floor beside a point is looked for (half a metre round it). */
+const BESIDE: ReadonlyArray<readonly [number, number]> = Array.from({ length: 8 }, (_, k) => [
+  Math.cos((k * Math.PI) / 4) * 0.5,
+  Math.sin((k * Math.PI) / 4) * 0.5,
+]);
 
 /**
  * The ground under a body at (x, z) whose step reaches `maxY`, as StaticWorld.supportAt starts
@@ -338,20 +410,195 @@ export function mineGround(m: MineVoids, hf: Heightfield, x: number, z: number, 
     !hole &&
     top > maxY + 1e-6 &&
     (inVoid(m, x, maxY - 0.05, z) || inVoid(m, x, maxY + 0.05, z) || inVoid(m, x, maxY + 0.5, z));
-  if (!hole && !under) return top;
+  if (!hole && !under) {
+    // Deep under the terrain yet in no void: a body pressed a few centimetres into the rock at
+    // the mine's edge. Its ground is the floor beside it, never the mountain's top over it (that
+    // took it up through the rock to the surface in one step: mine collision audit 2026-11-30).
+    if (top > maxY + 1) {
+      let beside = -Infinity;
+      for (const [dx, dz] of BESIDE) {
+        const f = voidFloor(m, hf, x + dx, z + dz, maxY + 1e-6);
+        if (f > beside) beside = f;
+      }
+      if (beside > -Infinity) return beside;
+      // Deep in the rock with no floor beside: no ground at all (a search for a free spot,
+      // movement.ts unstick, took the mountain's top 130 m up as one).
+      if (top > maxY + DEEP) return -Infinity;
+    }
+    return top;
+  }
   const f = voidFloor(m, hf, x, z, maxY + 1e-6);
   // Underground with the floor just over the feet (a rounding of the slope between two
-  // segments): that floor, not a fall through the rock.
-  return f > -Infinity || hole ? f : voidFloor(m, hf, x, z, maxY + 0.6);
+  // segments), or at a portal's mouth (the terrain a few centimetres under the floor there: a
+  // jump in came down under it, and fell on through the rock, mine collision audit
+  // 2026-11-30): that floor, not a fall through the rock.
+  return f > -Infinity ? f : voidFloor(m, hf, x, z, maxY + 0.6);
 }
 
 /** Sample heights over the feet for the hull's rock test (from over a step to the head). */
 const KNEE = 0.45;
 
 /**
+ * The hull's sides in plan, on a square of half width 1, in order round it: the corners and the
+ * sides' middles. Only the corners and the centre were tested: a rock edge between two voids (a
+ * jamb where a drift meets a room, the fin between two caps, a bend's inner corner) slipped in
+ * between them, and a body stood a few centimetres into the rock, then jammed there (mine
+ * collision audit 2026-11-30, the junction's east end). Between two neighbouring points in
+ * different voids the side itself is followed (sideFree); in one void it is free (a void is
+ * convex at a height).
+ */
+const RING: ReadonlyArray<readonly [number, number]> = [
+  [-1, -1],
+  [0, -1],
+  [1, -1],
+  [1, 0],
+  [1, 1],
+  [0, 1],
+  [-1, 1],
+  [-1, 0],
+];
+
+/** Whether segment `o`'s void holds (x, y, z). */
+function inSegment(segs: Float64Array, o: number, x: number, y: number, z: number) {
+  place(segs, o, x, z);
+  const w = widthAt(segs, o, AT.t);
+  if (AT.d >= w) return false;
+  const f = floorAt(segs, o, AT.f, x, z);
+  return y >= f && y < f + roofAt(segs, o, AT.t, AT.d, w);
+}
+
+/** The most voids a hull point is counted in (more overlap nowhere in the layout). */
+const MAX_HERE = 8;
+
+/** The voids (segment offsets) holding (x, y, z), written to `out` from `at`; their count. */
+function voidsAt(
+  m: MineVoids,
+  x: number,
+  y: number,
+  z: number,
+  out: Int32Array,
+  at: number,
+): number {
+  const k = cellOf(m, x, z);
+  if (k < 0 || !(y >= m.cellLow[k]! && y <= m.cellHigh[k]!)) return 0;
+  const segs = m.segs;
+  let n = 0;
+  for (let j = m.start[k]!, e = m.start[k + 1]!; j < e && n < MAX_HERE; j++) {
+    const o = m.items[j]! * SEG;
+    if (inSegment(segs, o, x, y, z)) out[at + n++] = o;
+  }
+  return n;
+}
+
+/** Scratch: each ring point's first void at one height, the terrain over each, and voids. */
+const RING_FIRST = new Int32Array(RING.length);
+const RING_TOP = new Float64Array(RING.length);
+const SIDE_START = new Int32Array(MAX_HERE);
+const SIDE_VOIDS = new Int32Array(MAX_HERE);
+
+/** Bisection rounds for where a side leaves a void (3 mm on a body's 35 cm), and the step past it. */
+const SIDE_ROUNDS = 7;
+const SIDE_GAP = 0.004;
+/** The step along a side through open air (a hull across a portal's mouth). */
+const SIDE_AIR = 0.01;
+
+/**
+ * Whether the plan line from (ax, az) to (bx, bz) at height y meets no rock: from void to void
+ * along it (each void's way out found by bisection, a void being convex along a line), rock
+ * being a gap between them under the terrain. `first` holds the voids at its start (`n`).
+ */
+function sideFree(
+  m: MineVoids,
+  hf: Heightfield,
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+  y: number,
+  first: Int32Array,
+  firstAt: number,
+  n: number,
+) {
+  const segs = m.segs;
+  const dx = bx - ax,
+    dz = bz - az;
+  const len = Math.hypot(dx, dz);
+  if (len < 1e-9) return true;
+  let u = 0;
+  let here = first,
+    at = firstAt;
+  for (let guard = 0; guard < 40; guard++) {
+    if (n === 0) {
+      const x = ax + dx * u,
+        z = az + dz * u;
+      // In no void: rock under the terrain, open air over it (on along the side).
+      if (y < hf.heightAt(x, z)) return false;
+      u += SIDE_AIR / len;
+    } else {
+      let far = u;
+      for (let i = 0; i < n; i++) {
+        const o = here[at + i]!;
+        // (The side's end in the same void: all of it between, the void being convex.)
+        if (inSegment(segs, o, bx, y, bz)) return true;
+        let lo = u,
+          hi = 1;
+        for (let r = 0; r < SIDE_ROUNDS; r++) {
+          const c = (lo + hi) / 2;
+          if (inSegment(segs, o, ax + dx * c, y, az + dz * c)) lo = c;
+          else hi = c;
+        }
+        if (lo > far) far = lo;
+      }
+      u = far + SIDE_GAP / len;
+    }
+    if (u >= 1) return true;
+    here = SIDE_VOIDS;
+    at = 0;
+    n = voidsAt(m, ax + dx * u, y, az + dz * u, SIDE_VOIDS, 0);
+  }
+  return true;
+}
+
+/**
+ * Whether one void holds the whole hull (the circle round its square, from `lo` to `hi`): its
+ * plan, its floor (with the slope across the hull) and its arched roof at the hull's farthest
+ * reach. Most of a body's steps in the mine are this (off the walls): one test, no samples.
+ */
+function hullInOneVoid(m: MineVoids, x: number, z: number, lo: number, hi: number, radius: number) {
+  const k = cellOf(m, x, z);
+  if (k < 0) return false;
+  const reach = radius * Math.SQRT2;
+  const segs = m.segs;
+  for (let j = m.start[k]!, e = m.start[k + 1]!; j < e; j++) {
+    const o = m.items[j]! * SEG;
+    place(segs, o, x, z);
+    const len = segs[o + S.len]!;
+    // The narrower end within the hull's reach along the axis (a taper).
+    const dt = len > 0 ? reach / len : 0;
+    const w = Math.min(
+      widthAt(segs, o, Math.max(0, AT.t - dt)),
+      widthAt(segs, o, Math.min(1, AT.t + dt)),
+    );
+    const d = AT.d + reach;
+    if (d >= w) continue;
+    const slope = Math.max(
+      len > 0 ? Math.abs(segs[o + S.yb]! - segs[o + S.ya]!) / len : 0,
+      Math.abs(segs[o + S.sa]!),
+      Math.abs(segs[o + S.sb]!),
+    );
+    const f = floorAt(segs, o, AT.f, x, z);
+    if (lo < f + slope * reach) continue;
+    if (hi < f - slope * reach + roofAt(segs, o, AT.t, d, w) - 0.01) return true;
+  }
+  return false;
+}
+
+/**
  * Whether a hull (a square of half width `radius` from `y` to `y + height`) in the mine overlaps
- * rock: its corners and centre at the knee, the middle and the head. The floor is left to
- * `mineGround` (as the terrain's is to supportAt): a slope must not snag the feet. A hull not
+ * rock: one void holding all of it is free (hullInOneVoid); otherwise its centre and eight
+ * points round its sides (RING), and the sides between points in different voids, at the knee,
+ * the middle and the head. The floor is left
+ * to `mineGround` (as the terrain's is to supportAt): a slope must not snag the feet. A hull not
  * in the mine (its centre neither in a void nor under the terrain) is the terrain's business.
  */
 export function mineBlocked(
@@ -370,14 +617,68 @@ export function mineBlocked(
   const inside =
     inVoid(m, x, knee, z) || inVoid(m, x, head, z) || (knee < ground && inVoid(m, x, y + 0.05, z));
   if (!inside && !(knee < ground - 0.5)) return false;
+  if (inside && hullInOneVoid(m, x, z, knee, head, radius)) return false;
   const mid = (knee + head) / 2;
-  for (const sy of [knee, mid, head])
-    for (let i = 0; i < 5; i++) {
-      const sx = i === 4 ? x : x + (i & 1 ? radius : -radius),
-        sz = i === 4 ? z : z + (i & 2 ? radius : -radius);
-      if (inRock(m, hf, sx, sy, sz)) return true;
+  // (Rock is under the terrain only: one height lookup a column.) Each point is tried first
+  // against the void that held the last (most of a hull is in the one its centre is in).
+  let hint = -1;
+  for (const sy of SAMPLE_Y(knee, mid, head)) {
+    hint = firstVoid(m, x, sy, z, hint);
+    if (hint < 0 && sy < ground) return true;
+  }
+  for (let i = 0; i < RING.length; i++)
+    RING_TOP[i] = hf.heightAt(x + RING[i]![0] * radius, z + RING[i]![1] * radius);
+  const segs = m.segs;
+  for (const sy of SAMPLE_Y(knee, mid, head)) {
+    // Each point: the first void holding it (-1: none), rock if none under the terrain.
+    for (let i = 0; i < RING.length; i++) {
+      const o = firstVoid(m, x + RING[i]![0] * radius, sy, z + RING[i]![1] * radius, hint);
+      RING_FIRST[i] = o;
+      if (o < 0) {
+        if (sy < RING_TOP[i]!) return true;
+      } else hint = o;
     }
+    // Between two neighbouring points in no common void: along the side (a rock edge between
+    // two voids reaches in there, or a bend's inner corner). One void is convex at a height:
+    // between two points in it there is no rock.
+    for (let i = 0; i < RING.length; i++) {
+      const j = (i + 1) % RING.length;
+      const a = RING_FIRST[i]!,
+        b = RING_FIRST[j]!;
+      const ax = x + RING[i]![0] * radius,
+        az = z + RING[i]![1] * radius,
+        bx = x + RING[j]![0] * radius,
+        bz = z + RING[j]![1] * radius;
+      if (a === b) continue;
+      if (a >= 0 && inSegment(segs, a, bx, sy, bz)) continue;
+      if (b >= 0 && inSegment(segs, b, ax, sy, az)) continue;
+      const n = voidsAt(m, ax, sy, az, SIDE_START, 0);
+      if (!sideFree(m, hf, ax, az, bx, bz, sy, SIDE_START, 0, n)) return true;
+    }
+  }
   return false;
+}
+
+/** The three heights a hull is sampled at (one scratch array: no garbage a call). */
+const SAMPLE = [0, 0, 0];
+function SAMPLE_Y(knee: number, mid: number, head: number) {
+  SAMPLE[0] = knee;
+  SAMPLE[1] = mid;
+  SAMPLE[2] = head;
+  return SAMPLE;
+}
+
+/** A void (segment offset) holding (x, y, z), or -1: `hint`'s first if it does. */
+function firstVoid(m: MineVoids, x: number, y: number, z: number, hint = -1): number {
+  if (hint >= 0 && inSegment(m.segs, hint, x, y, z)) return hint;
+  const k = cellOf(m, x, z);
+  if (k < 0 || !(y >= m.cellLow[k]! && y <= m.cellHigh[k]!)) return -1;
+  const segs = m.segs;
+  for (let j = m.start[k]!, e = m.start[k + 1]!; j < e; j++) {
+    const o = m.items[j]! * SEG;
+    if (inSegment(segs, o, x, y, z)) return o;
+  }
+  return -1;
 }
 
 /** March step (m) through a void, and the bisection's rounds at the rock. */
@@ -471,7 +772,7 @@ export function rockNormal(
     const t = AT.t,
       d = AT.d,
       w = widthAt(segs, o, t),
-      f = floorAt(segs, o, AT.f);
+      f = floorAt(segs, o, AT.f, x, z);
     // How far outside (or inside) this void's floor, wall and arch the point is.
     const below = f - y;
     const side = d - w;

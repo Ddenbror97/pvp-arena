@@ -5,7 +5,7 @@ import { decodeHeightfield, type Heightfield } from "@/lib/fps/br/heightfield";
 import { buildIsland } from "@/lib/fps/br/island";
 import { decodeLandCover } from "@/lib/fps/br/landcover";
 import { stepBody, type BrBody } from "@/lib/fps/br/movement";
-import { inRock, inVoid, voidSector } from "@/lib/fps/br/mine";
+import { inRock, inVoid, S, SEG, voidSector } from "@/lib/fps/br/mine";
 import {
   MINE_PORTALS,
   MINE_SECTORS,
@@ -16,7 +16,7 @@ import {
 import type { CollisionData, StaticWorld } from "@/lib/fps/br/static-world";
 import { C_SHAFT, MAIN_HALL_GALLERY, mineLadders } from "@/lib/fps/br/mine-structures";
 import { ladders } from "@/lib/fps/br/ladders";
-import { PLAYER_RADIUS } from "@/lib/fps/map";
+import { EYE_HEIGHT, PLAYER_RADIUS } from "@/lib/fps/map";
 import { TICK_MS } from "@/lib/fps/simulation";
 
 const buffer = (path: string) => {
@@ -99,7 +99,7 @@ describe("Iron Peak Mines: the layout", () => {
   it("puts every segment in a known sector", () => {
     const m = islandMine();
     for (let i = 0; i < m.count; i++) {
-      const s = m.segs[i * 16 + 15]!;
+      const s = m.segs[i * SEG + S.sector]!;
       expect(MINE_SECTORS[s]).toBeDefined();
     }
   });
@@ -325,9 +325,9 @@ describe("Iron Peak Mines: built parts", () => {
     walk(b, [
       [x, z + 2.4],
       [x, z + 4],
-      [x, z + 9],
+      [x, z + 11],
     ]);
-    // Out on the mountainside by the headhouse.
+    // Out on the mountainside by the headhouse, past the steps down from its door.
     expect(b.y).toBeCloseTo(hf.heightAt(b.x, b.z), 1);
     expect(b.y).toBeGreaterThan(155);
   });
@@ -349,6 +349,148 @@ describe("Iron Peak Mines: built parts", () => {
     expect(world.supportAt(l.exit.x, l.exit.z, PLAYER_RADIUS, l.top + 0.35)).toBeCloseTo(l.top, 3);
     // The hole is railed round (a body cannot walk into it but at the ladder).
     expect(world.blocked(607, 130 + 1e-4, -3623 + 2.3, 1.8, PLAYER_RADIUS)).toBe(true);
+  });
+
+  it("never lets a body into a rock edge between two voids (the junction's east end)", () => {
+    // (Mine collision audit 2026-11-30: the hull was tested at its corners and centre only; the
+    // edge where the maintenance way meets the junction's round end slipped in between them, a
+    // sprint along the wall stood the body a few centimetres into it and jammed it there.)
+    // (More than 1 cm in: the rock test follows the hull's sides to a few millimetres.)
+    const inside = (b: BrBody) =>
+      world.blocked(b.x, b.y + 0.36, b.z, EYE_HEIGHT + 0.2 - 0.36, PLAYER_RADIUS - 0.01);
+    for (const [x, z, yaw] of [
+      [1002.29, -3714.21, 5.763],
+      [999.4, -3698.7, 0.8],
+      [1001.9, -3699.0, 2.4],
+      [1001.6, -3701.5, 3.9],
+    ] as const)
+      for (let k = 0; k < 24; k++) {
+        const b = stand(x, z, 95.5);
+        const heading = yaw + (k * Math.PI) / 12;
+        for (let i = 0; i < 45; i++) {
+          stepBody(world, b, { forward: 1, strafe: 0, yaw: heading, sprint: true }, TICK_MS);
+          expect(inside(b), `${x}, ${z} at ${heading.toFixed(2)}, tick ${i}`).toBe(false);
+        }
+      }
+  });
+
+  it("has no ledge in its floors where voids meet (a step a body takes in one tick)", async () => {
+    // (Mine collision audit 2026-11-30: a tunnel climbing into a room left its own floor as a
+    // groove along its sides through the room's round end, up to 0.96 m deep at the upper
+    // mine and 0.98 m where T10 meets the ventilation room; a bend of an incline left a pit as
+    // deep as the slope's change times the width.)
+    const { floorAt, mineGround } = await import("@/lib/fps/br/mine");
+    const m = islandMine();
+    const G = 0.5;
+    const ledges: string[] = [];
+    for (let s = 0; s < m.count; s++) {
+      const o = s * SEG;
+      const len = m.segs[o + S.len]!;
+      if (len < 0.1) continue;
+      const w = Math.max(m.segs[o + S.wa]!, m.segs[o + S.wb]!);
+      const ux = m.segs[o + S.ux]!,
+        uz = m.segs[o + S.uz]!;
+      // (An incline rises by its slope over a grid step: a ledge is a step beyond the
+      // steepest floor here, its own or its neighbours'.)
+      const slope = Math.max(
+        Math.abs((m.segs[o + S.yb]! - m.segs[o + S.ya]!) / len),
+        Math.abs(m.segs[o + S.sa]!),
+        Math.abs(m.segs[o + S.sb]!),
+      );
+      const most = 0.12 + slope * G;
+      const at = (d: number, a: number) =>
+        [m.segs[o + S.ax]! + ux * d - uz * a, m.segs[o + S.az]! + uz * d + ux * a] as const;
+      // (A void floor only: at a portal's mouth the terrain meets the floor at its own slope.)
+      const floorOf = (x: number, z: number, maxY: number) => {
+        const g = mineGround(m, hf, x, z, maxY);
+        return Math.abs(g - hf.heightAt(x, z)) < 1e-6 ? NaN : g;
+      };
+      // (The round ends too: a drift climbing into a room's end left a trench in its floor.)
+      const e = w - PLAYER_RADIUS - 0.1;
+      for (let d = -e; d + G < len + e; d += G)
+        for (let a = -e; a + G <= e; a += G) {
+          if (d < 0 ? Math.hypot(d, a) > e : d + G > len ? Math.hypot(d + G - len, a) > e : false)
+            continue;
+          const [x, z] = at(d, a);
+          const floor = floorAt(m.segs, o, d / len, x, z);
+          const here = floorOf(x, z, floor + 0.6);
+          if (!(Math.abs(here - floor) < 1)) continue;
+          for (const [x2, z2] of [at(d + G, a), at(d, a + G)]) {
+            const there = floorOf(x2, z2, floor + 0.6);
+            if (Math.abs(there - floor) < 1 && Math.abs(there - here) > most)
+              ledges.push(`${(there - here).toFixed(2)} m at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+          }
+        }
+    }
+    expect(ledges.slice(0, 10)).toEqual([]);
+  });
+
+  it("never sends a body pressed into the rock up through the mountain", () => {
+    // (Its centre a little into the rock at the mine's edge: its ground was the mountain's top
+    // over it, and the next step took it there, 130 m up.)
+    const t = MINE_TUNNELS.find((x) => x.id === "t1-mid")!;
+    const line = tunnelLine(t);
+    for (const i of [3, 20, 40]) {
+      const [x, z, floor, w] = line[i]!;
+      const [nx, nz] = [line[i + 1]![1] - z, x - line[i + 1]![0]];
+      const l = Math.hypot(nx, nz);
+      for (const into of [0.03, 0.1, 0.2]) {
+        const px = x + (nx / l) * (w + into),
+          pz = z + (nz / l) * (w + into);
+        const y = world.supportAt(px, pz, PLAYER_RADIUS, floor + 0.35);
+        expect(Math.abs(y - floor)).toBeLessThan(0.3);
+        const b: BrBody = { x: px, y: floor, z: pz, velocityY: 0, grounded: true, crouched: false };
+        for (let k = 0; k < 20; k++)
+          stepBody(world, b, { forward: 1, strafe: 0, yaw: k * 0.7, sprint: true }, TICK_MS);
+        expect(b.y).toBeLessThan(floor + 1);
+        expect(b.y).toBeGreaterThan(floor - 1);
+      }
+    }
+  });
+
+  it("lands a body jumping in at a portal on the floor, never through the rock", () => {
+    // (Mine collision audit 2026-11-30: the terrain at the quarry's mouth lies a few centimetres
+    // under the drift's floor; a jump in came down under the floor there and fell on through
+    // the rock, as far as the sweep went.)
+    for (const p of MINE_PORTALS.filter((q) => q.id !== "C")) {
+      const [dx, dz] = p.dir;
+      for (const off of [-1.2, 0, 1.2]) {
+        const sx = p.x - dx * 25 - dz * off,
+          sz = p.z - dz * 25 + dx * off;
+        const b = stand(sx, sz, hf.heightAt(sx, sz) + 2);
+        const yaw = Math.atan2(-dx, -dz);
+        let lowest = Infinity;
+        for (let i = 0; i < 300; i++) {
+          stepBody(
+            world,
+            b,
+            { forward: 1, strafe: 0, yaw, sprint: true, jump: i % 30 === 5 },
+            TICK_MS,
+          );
+          // Past the mouth: never under the drift's floor.
+          if ((b.x - p.x) * dx + (b.z - p.z) * dz > 1) lowest = Math.min(lowest, b.y - p.floor);
+        }
+        expect(lowest, `${p.id} at ${off}`).toBeGreaterThan(-1);
+      }
+    }
+  });
+
+  it("holds a body on the old shaft's collar until its whole footprint is over the hole", () => {
+    // (Its centre past the hole's edge, the rest of it on the floor: it stands, as on a box's
+    // edge. It fell as its centre passed the edge, its side in the rock round the hole.)
+    const l = mineLadders()[0]!;
+    const cx = l.x,
+      cz = l.z - 0.2 + 1.8;
+    for (const a of [0.3, 1.2, 2.5, 4]) {
+      const r = 1.8 - 0.15;
+      const x = cx + Math.cos(a) * r,
+        z = cz + Math.sin(a) * r;
+      expect(world.supportAt(x, z, PLAYER_RADIUS, 130.35)).toBeCloseTo(130, 3);
+      // Over the hole by the whole footprint: down it goes.
+      const x2 = cx + Math.cos(a) * 1.2,
+        z2 = cz + Math.sin(a) * 1.2;
+      expect(world.supportAt(x2, z2, PLAYER_RADIUS, 130.35)).toBeLessThan(100);
+    }
   });
 
   it("lets a body between the portals' bollards and no vehicle", () => {
@@ -402,7 +544,6 @@ describe("Iron Peak Mines: visibility sectors", () => {
     // (The gap capture at the personnel room: T10 meets both the personnel and the storage
     // rooms, one sector; one opening a pair of sectors left the personnel room undrawn.)
     const { mineSectorGraph } = await import("@/lib/fps/br/mine-sectors");
-    const { S, SEG } = await import("@/lib/fps/br/mine");
     const m = islandMine();
     const g = mineSectorGraph(m);
     const segs = m.segs;
