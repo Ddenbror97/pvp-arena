@@ -167,6 +167,18 @@ const REBUILD_M = 4;
 const REBUILD_S = 0.2;
 const REBUILD_MAX = 10;
 /**
+ * A kind's instance buffers hold this many clumps to begin with, and a buffer that runs short
+ * is replaced by one of GROW times what the rebuild needed. Every replacement is a new geometry
+ * (see `rebuild`): the old one disposed, a new buffer allocated and uploaded whole, and its
+ * vertex arrays made again for the next draw. Until 2026-12-01 the buffers started at 256 and
+ * grew by 1.4, so a kind that needs a few thousand clumps was replaced six to ten times over the
+ * first turns at a place, and disposing the old geometries was two thirds of the rebuilds'
+ * script time there (CPU profile, open field, four quick turns soon after arriving). Now a
+ * kind is replaced once at the most for that.
+ */
+const START_CAPACITY = 4096;
+const GROW = 2;
+/**
  * `prepare` scatters this much further out (m) than the ground the arriving frame must have: the
  * watched player moves on while it runs (two cells; a car at 30 m/s for half a second).
  */
@@ -357,11 +369,30 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
   // the instance attributes (grown as needed).
   type Kind = {
     mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.MeshStandardMaterial>;
-    pose: THREE.InstancedBufferAttribute;
-    shape: THREE.InstancedBufferAttribute;
-    tint: THREE.InstancedBufferAttribute;
+    /** The instances, in the cells' own layout (see `instanceBuffer`). */
+    data: THREE.InstancedInterleavedBuffer;
     capacity: number;
     triangles: number;
+  };
+  /**
+   * A kind's instances: ONE buffer laid out as the cells keep them (grass-scatter.ts,
+   * INSTANCE_FLOATS a clump: position and turn, then scale, lean and thinning number, then
+   * tint), read as the three attributes the shader declares. So a rebuild copies each cell's
+   * list whole and uploads one buffer per kind. (Until 2026-12-01 the three attributes were
+   * three buffers, filled a number at a time: on a route at speed, where the buffers are rebuilt
+   * every 10 m, that copy was a fifth of the grass's script time; CPU profile, 45 m/s from
+   * Downtown to Crossroads.)
+   */
+  const instanceBuffer = (g: THREE.InstancedBufferGeometry, capacity: number) => {
+    const data = new THREE.InstancedInterleavedBuffer(
+      new Float32Array(capacity * INSTANCE_FLOATS),
+      INSTANCE_FLOATS,
+    );
+    data.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute("iPose", new THREE.InterleavedBufferAttribute(data, 4, 0));
+    g.setAttribute("iShape", new THREE.InterleavedBufferAttribute(data, 4, 4));
+    g.setAttribute("iTint", new THREE.InterleavedBufferAttribute(data, 3, 8));
+    return data;
   };
   const kinds: Kind[] = kit.clumps.map((c, k) => {
     const g = new THREE.InstancedBufferGeometry();
@@ -381,18 +412,8 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
     g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     g.setAttribute("aH", new THREE.BufferAttribute(h, 1));
     g.setIndex(new THREE.BufferAttribute(kit.indices.slice(c.index, c.index + c.indices), 1));
-    const make = (n: number, size: number) => {
-      const a = new THREE.InstancedBufferAttribute(new Float32Array(n * size), size);
-      a.setUsage(THREE.DynamicDrawUsage);
-      return a;
-    };
-    const capacity = 256;
-    const pose = make(capacity, 4),
-      shape = make(capacity, 4),
-      tint = make(capacity, 3);
-    g.setAttribute("iPose", pose);
-    g.setAttribute("iShape", shape);
-    g.setAttribute("iTint", tint);
+    const capacity = START_CAPACITY;
+    const data = instanceBuffer(g, capacity);
     g.instanceCount = 0;
     const mesh = new THREE.Mesh(g, material);
     mesh.name = `grass-${k}-${c.family}`;
@@ -400,7 +421,7 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
     mesh.matrixAutoUpdate = false;
     mesh.visible = false;
     root.add(mesh);
-    return { mesh, pose, shape, tint, capacity, triangles: c.indices / 3 };
+    return { mesh, data, capacity, triangles: c.indices / 3 };
   });
 
   /**
@@ -457,12 +478,13 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
       const data = new Float32Array(base + l.length);
       // (What it had is numbered below everything a refinement adds.)
       if (have) data.set(have.data);
-      order.forEach((from, to) =>
-        data.set(
-          l.subarray(from * INSTANCE_FLOATS, (from + 1) * INSTANCE_FLOATS),
-          base + to * INSTANCE_FLOATS,
-        ),
-      );
+      // A number at a time. (Until 2026-12-01 each clump went through a view of its own,
+      // `subarray`: with the sort above, a tenth of the grass's script on a route at speed.)
+      for (let to = 0; to < n; to++) {
+        const s = order[to]! * INSTANCE_FLOATS,
+          d = base + to * INSTANCE_FLOATS;
+        for (let k = 0; k < INSTANCE_FLOATS; k++) data[d + k] = l[s + k]!;
+      }
       if (have) have.data = data;
       else cell.parts.push({ kind, data });
       const box = cell.box;
@@ -588,7 +610,7 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
     kinds.forEach((kind, k) => {
       const h = heads[k]!;
       if (h.total > kind.capacity) {
-        kind.capacity = Math.ceil(h.total * 1.4);
+        kind.capacity = Math.ceil(h.total * GROW);
         // A new geometry, never larger attributes on the old one: three.js notes how many
         // instances a geometry's attributes held when it was first drawn and never draws more
         // from it (WebGLBindingStates `_maxInstanceCount`, as vegetation-renderer.ts found for
@@ -599,53 +621,25 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
         g.index = old.index;
         for (const [name, attr] of Object.entries(old.attributes))
           if (!name.startsWith("i")) g.setAttribute(name, attr);
-        for (const [name, size] of [
-          ["iPose", 4],
-          ["iShape", 4],
-          ["iTint", 3],
-        ] as const) {
-          const a = new THREE.InstancedBufferAttribute(
-            new Float32Array(kind.capacity * size),
-            size,
-          );
-          a.setUsage(THREE.DynamicDrawUsage);
-          g.setAttribute(name, a);
-          if (name === "iPose") kind.pose = a;
-          else if (name === "iShape") kind.shape = a;
-          else kind.tint = a;
-        }
+        kind.data = instanceBuffer(g, kind.capacity);
         g.boundingSphere = old.boundingSphere;
         g.boundingBox = old.boundingBox;
         kind.mesh.geometry = g;
         old.dispose();
       }
-      let m = 0;
-      const pose = kind.pose.array as Float32Array,
-        shape = kind.shape.array as Float32Array,
-        tint = kind.tint.array as Float32Array;
+      // Each list's head, whole: the buffer has the lists' own layout.
+      const out = kind.data.array as Float32Array;
+      let o = 0;
       for (let s = 0; s < h.data.length; s++) {
-        const l = h.data[s]!,
-          end = h.n[s]! * INSTANCE_FLOATS;
-        for (let o = 0; o < end; o += INSTANCE_FLOATS) {
-          pose[m * 4] = l[o]!;
-          pose[m * 4 + 1] = l[o + 1]!;
-          pose[m * 4 + 2] = l[o + 2]!;
-          pose[m * 4 + 3] = l[o + 3]!;
-          shape[m * 4] = l[o + 4]!;
-          shape[m * 4 + 1] = l[o + 5]!;
-          shape[m * 4 + 2] = l[o + 6]!;
-          shape[m * 4 + 3] = l[o + 7]!;
-          tint[m * 3] = l[o + 8]!;
-          tint[m * 3 + 1] = l[o + 9]!;
-          tint[m * 3 + 2] = l[o + 10]!;
-          m++;
-        }
+        const end = h.n[s]! * INSTANCE_FLOATS,
+          l = h.data[s]!;
+        out.set(end === l.length ? l : l.subarray(0, end), o);
+        o += end;
       }
-      for (const a of [kind.pose, kind.shape, kind.tint]) {
-        a.clearUpdateRanges();
-        a.addUpdateRange(0, m * a.itemSize);
-        a.needsUpdate = true;
-      }
+      const m = o / INSTANCE_FLOATS;
+      kind.data.clearUpdateRanges();
+      kind.data.addUpdateRange(0, o);
+      kind.data.needsUpdate = true;
       kind.mesh.geometry.instanceCount = m;
       kind.mesh.visible = m > 0;
       instances += m;
