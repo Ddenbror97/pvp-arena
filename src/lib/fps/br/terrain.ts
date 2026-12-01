@@ -1164,7 +1164,14 @@ export function createTerrain(
   holeAttr.setUsage(THREE.DynamicDrawUsage);
   holeGeometry.setAttribute("aPatch", holeAttr);
   holeGeometry.instanceCount = 0;
-  const holeMaterial = new THREE.MeshStandardMaterial({ roughness: 0.94, metalness: 0 });
+  // (Both faces: over a portal's mouth the ground over the bore's roof is thin, and from inside
+  // the mouth it was seen from below, where a one-sided surface is not drawn: the sky showed
+  // through the roof, the grass on it floating there. Owner, 2026-12-01.)
+  const holeMaterial = new THREE.MeshStandardMaterial({
+    roughness: 0.94,
+    metalness: 0,
+    side: THREE.DoubleSide,
+  });
   holeMaterial.onBeforeCompile = (shader) => {
     material.onBeforeCompile(shader, null as unknown as THREE.WebGLRenderer);
     Object.assign(shader.uniforms, holeUniforms);
@@ -1187,10 +1194,9 @@ export function createTerrain(
             float w = mix(b.z, b.w, t);
             if (d >= w) continue;
             float f = mix(b.x, b.y, free);
-            // (Ground within a hand's breadth over the floor is left: there it is only a skin
-            // over the floor at a cutting's mouth, and cutting it left ragged patches of floor
-            // in the grass: owner, 2026-12-01, "gaps and needs to be poolished".)
-            if (p.y < f + 0.15) continue;
+            // (Ground within 4 cm over the floor is left: a skin over the floor at a cutting's
+            // end, under the aprons there; cut, it left ragged patches: owner, 2026-12-01.)
+            if (p.y < f + 0.04) continue;
             float h = mix(c.x, c.y, t), k = min(mix(c.z, c.w, t), h);
             float q = d / w;
             if (p.y < f + k + (h - k) * sqrt(max(0.0, 1.0 - q * q))) return true;
@@ -1202,9 +1208,15 @@ export function createTerrain(
         "#include <clipping_planes_fragment>",
         `#include <clipping_planes_fragment>
         if (mineHole(vWorld)) discard;`,
+      )
+      .replace(
+        "#include <dithering_fragment>",
+        `// (Its underside, seen from inside a mouth: dark earth, not lit grass.)
+        if (!gl_FrontFacing) gl_FragColor.rgb *= 0.18;
+        #include <dithering_fragment>`,
       );
   };
-  holeMaterial.customProgramCacheKey = () => "br-terrain-v10-holes-2";
+  holeMaterial.customProgramCacheKey = () => "br-terrain-v10-holes-4";
   const holeMesh = new THREE.Mesh(holeGeometry, holeMaterial);
   holeMesh.name = "br-terrain-mine-holes";
   holeMesh.frustumCulled = false;

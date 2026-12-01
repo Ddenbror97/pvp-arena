@@ -242,7 +242,7 @@ export function mineField(ground: Ground): MineField {
 }
 
 /** Scratch: the nearest segment of the last `sdf` call and its floor there. */
-const NEAR = { seg: -1, floor: 0, side: 0, above: 0 };
+const NEAR = { seg: -1, floor: 0, side: 0, above: 0, crown: 0 };
 
 /**
  * The signed distance (approximate: exact along each of the floor, the wall and the arch) from
@@ -256,6 +256,7 @@ function sdf(F: Field, x: number, y: number, z: number): number {
   const k = r * F.cols + c;
   const segs = F.m.segs;
   let best = REACH;
+  let g: number | undefined;
   for (let j = F.start[k]!, e = F.start[k + 1]!; j < e; j++) {
     const s = F.items[j]!;
     const o = s * SEG;
@@ -277,13 +278,24 @@ function sdf(F: Field, x: number, y: number, z: number): number {
       kk = segs[o + S.ka]! + (segs[o + S.kb]! - segs[o + S.ka]!) * t;
     const q = d < w ? d / w : 1;
     const roof = fl + kk + (h - kk) * Math.sqrt(1 - q * q);
-    const v = Math.max(side, fl - y, y - roof);
+    let v = Math.max(side, fl - y, y - roof);
+    // In a portal's open cutting (the ground under the bore's crown there) the arch's shoulders
+    // are not drawn: the cutting's concrete walls go straight up from the floor, and the rock
+    // over the springing stood in front of them as pale sheets (owner, 2026-12-01). (Drawn
+    // only: the collision keeps them, behind the walls' faces.) Per segment, so the union
+    // stays whole; eased in as the ground comes down under the crown.
+    if (F.cut[s] && side < 0 && y > fl + kk) {
+      g ??= F.ground.heightAt(x, z);
+      const k = smooth(fl + h, fl + h - 0.8, g);
+      if (k > 0) v += (Math.min(v, Math.max(side, fl - y)) - v) * k;
+    }
     if (v < best) {
       best = v;
       NEAR.seg = s;
       NEAR.floor = fl;
       NEAR.side = side;
       NEAR.above = y - fl - kk;
+      NEAR.crown = fl + h;
     }
   }
   return best;
@@ -307,9 +319,14 @@ function carveAt(F: Field, s: number, x: number, y: number, z: number, floor: nu
   // stood in front of the walls' faces as a pale sloping sheet.
   if (F.cut[s]) {
     const g = F.ground.heightAt(x, z);
-    return (
-      (Math.max(0.04, off) + 0.7 * smooth(g - 1.6, g - 0.5, y)) * wall + (1 - wall) * 0.01 * fine
-    );
+    // (The walls only, under the arch's springing; the roof carved little, 0.15 m at most:
+    // carved up, the roof over a mouth where the ground over it is thin had no rock left, and
+    // the sky showed through it from inside, owner 2026-12-01.)
+    const c =
+      NEAR.above < 0
+        ? Math.max(0.04, off) + 0.7 * smooth(g - 1.6, g - 0.5, y)
+        : Math.min(Math.max(0.04, off), 0.15);
+    return c * wall + (1 - wall) * 0.01 * fine;
   }
   return Math.max(-SURFACE.intrude, off) * wall + (1 - wall) * 0.01 * fine;
 }
@@ -329,7 +346,9 @@ function solid(F: Field, x: number, y: number, z: number) {
   const d = sdf(F, x, y, z);
   const s = NEAR.seg;
   const vis = s >= 0 ? d - carveAt(F, s, x, y, z, NEAR.floor) : d;
-  return Math.min(F.ground.heightAt(x, z) + lipAt(x, z) - y, vis);
+  const g = F.ground.heightAt(x, z);
+  const top = g + lipAt(x, z);
+  return Math.min(top - y, vis);
 }
 
 /** Whether an air point is in a void (the faces toward it are drawn), not the open sky. */
