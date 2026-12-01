@@ -48,6 +48,8 @@ const swapIn = (src, a, b, what) => {
   if (!src.includes(a)) throw new Error(`${what} changed: ${a}`);
   return src.replace(a, b);
 };
+/** A swap for code that only newer trees have (a bundle of an older tree is built without). */
+const swapIfThere = (src, a, b) => (src.includes(a) ? src.replace(a, b) : src);
 /** The three changes above, made as the game's files are read. */
 const lab = {
   name: "perf-lab",
@@ -82,6 +84,62 @@ const lab = {
         "  update(ms: number, gpuMs: number | null): boolean {",
         `  update(ms: number, gpuMs: number | null): boolean {\n    ${FIXED}`,
         "render-budget.ts",
+      ),
+    }));
+    // Switches for measuring one change apart from the others (`window.__labOff = { share:
+    // true, order: true, cut: true }` before the import; `window.__labBatchMax`;
+    // `__labCut`, `__labDrawOrder` while it runs): final audit 2026-12-01.
+    b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]props-renderer\.ts$/ }, (args) => ({
+      loader: "ts",
+      contents: swapIfThere(
+        swapIfThere(
+          swapIfThere(
+            fs.readFileSync(args.path, "utf8"),
+            "const material = level > 0 ? materialShare.share(own, mesh.geometry) : own;",
+            "const material = level > 0 && !(globalThis as { __labOff?: { share?: boolean } }).__labOff?.share ? materialShare.share(own, mesh.geometry) : own;",
+          ),
+          "export const BATCH_MAX_PLACEMENTS = 32;",
+          "export const BATCH_MAX_PLACEMENTS = (globalThis as { __labBatchMax?: number }).__labBatchMax ?? 32;",
+        ),
+        // The view cut (view-guard.ts): `__labCut.off()` / `.on()` while the match runs, or
+        // `__labOff.cut` before the import; `.stats()`: times stood and LODs cut again.
+        "const guard = createViewGuard();",
+        `const guard = createViewGuard();
+  (globalThis as { __labCut?: unknown }).__labCut = {
+    on: () => guard.enable(true),
+    off: () => guard.enable(false),
+    stats: () => ({ stood: guard.stood(), cuts }),
+  };
+  if ((globalThis as { __labOff?: { cut?: boolean } }).__labOff?.cut) guard.enable(false);`,
+      ),
+    }));
+    // The grass cut to the view (grass.ts): `__labGrass.off()` / `.on()` while the match runs
+    // (off: the cone it was kept in before), or `__labOff.grass` before the import.
+    b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]grass\.ts$/ }, (args) => ({
+      loader: "ts",
+      contents: swapIfThere(
+        fs.readFileSync(args.path, "utf8"),
+        "  const setViewCut = (on: boolean) => {",
+        `  (globalThis as { __labGrass?: unknown }).__labGrass = {
+    on: () => setViewCut(true),
+    off: () => setViewCut(false),
+    stats: () => ({ rebuilds, instances }),
+  };
+  if ((globalThis as { __labOff?: { grass?: boolean } }).__labOff?.grass) cut = false;
+  const setViewCut = (on: boolean) => {`,
+      ),
+    }));
+    b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]br-arena\.ts$/ }, (args) => ({
+      loader: "ts",
+      contents: swapIfThere(
+        fs.readFileSync(args.path, "utf8"),
+        "const drawOrder = orderOpaqueByProgram(renderer);",
+        `const drawOrder = orderOpaqueByProgram(renderer);
+  (globalThis as { __labDrawOrder?: unknown }).__labDrawOrder = {
+    on: () => void orderOpaqueByProgram(renderer),
+    off: () => renderer.setOpaqueSort(null as never),
+  };
+  if ((globalThis as { __labOff?: { order?: boolean } }).__labOff?.order) renderer.setOpaqueSort(null as never);`,
       ),
     }));
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]tactical-map\.ts$/ }, (args) => ({

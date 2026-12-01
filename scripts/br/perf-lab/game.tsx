@@ -11,10 +11,20 @@ import "./patches";
 import "../client-sim/ui";
 import { ITEMS } from "@/lib/fps/br/items";
 import { pickUp } from "@/lib/fps/br/inventory";
+import { MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "@/lib/fps/br/mine-layout";
 import { CELL_SIZE, CELLS, cellTrees, TREE_STRIDE } from "@/lib/fps/br/vegetation";
 import { WORLD_HALF } from "@/lib/fps/br/world";
 
-type Rec = { start(): void; stop(): Record<string, unknown>; total: number; last: number };
+type RecFrame = { t: number; cb: number; calls: number; tris: number };
+type Rec = {
+  start(): void;
+  stop(): Record<string, unknown>;
+  total: number;
+  last: number;
+  frames: RecFrame[];
+  gpu: number[];
+  gpuAt: number[];
+};
 type G = typeof globalThis & {
   __labRec: Rec;
   __labT0: number;
@@ -44,6 +54,36 @@ const arena = () => window.sim.arena;
 const hud = () => window.ui.hud();
 const phase = () => hud()?.myPhase ?? "?";
 
+const glTotals = () =>
+  (
+    globalThis as unknown as {
+      __labGl: { totals(): { programs: number; uploads: number; uploadMB: number } };
+    }
+  ).__labGl.totals();
+const deadNow = () => {
+  try {
+    const { state, me } = sim().internals!();
+    return state.seats[me]!.dead;
+  } catch {
+    return false;
+  }
+};
+/**
+ * You cannot be hurt: your health reads full whatever is taken from it. (`?immortal=1` tops it
+ * up after every step, which a single shot of 100 or more gets past: the first run of the
+ * final audit was shot dead at Northstar and measured a bot's view from there on.)
+ */
+function invulnerable() {
+  const { state, me } = sim().internals!();
+  const kit = state.seats[me]!.kit as { hp: number };
+  if (Object.getOwnPropertyDescriptor(kit, "hp")?.get) return;
+  Object.defineProperty(kit, "hp", {
+    get: () => 100,
+    set: () => {},
+    configurable: true,
+    enumerable: true,
+  });
+}
 /** Arena and renderer state worth keeping next to each measurement. */
 function snapshot() {
   const d = arena().debug() as Record<string, unknown> & {
@@ -62,6 +102,12 @@ function snapshot() {
     fullActors: d.fullActors,
     standIns: d.standIns,
     phase: phase(),
+    // Where the view is, and whether you are still alive (a dead player watches someone else:
+    // every measurement after that is of another place).
+    cam: (d.camera as number[]).map((v) => Math.round(v)),
+    dead: deadNow(),
+    // What the page has asked the GPU to hold so far (patches.ts ledger).
+    gl: (globalThis as unknown as { __labGl: { totals(): unknown } }).__labGl.totals(),
   };
 }
 
@@ -70,6 +116,7 @@ async function measure(name: string, ms: number, during?: (p: number) => void) {
   log(`measure ${name} (${phase()})`);
   const rec = L.__labRec;
   const before = rec.total;
+  const gl0 = glTotals();
   rec.start();
   const t0 = performance.now();
   while (performance.now() - t0 < ms) {
@@ -77,7 +124,19 @@ async function measure(name: string, ms: number, during?: (p: number) => void) {
     await wait(16);
   }
   const r = rec.stop();
-  const result = { ...r, ...snapshot(), framesSeen: rec.total - before };
+  const gl1 = glTotals();
+  const result = {
+    ...r,
+    ...snapshot(),
+    framesSeen: rec.total - before,
+    // Shader programs linked while measuring (a stall in play), and what went up to the GPU:
+    // [uploads, MB] a second.
+    links: gl1.programs - gl0.programs,
+    uploads: [
+      Math.round(((gl1.uploads - gl0.uploads) * 1000) / ms),
+      +(((gl1.uploadMB - gl0.uploadMB) * 1000) / ms).toFixed(1),
+    ],
+  };
   (out.results as Record<string, unknown>)[name] = result;
   return result;
 }
@@ -225,6 +284,273 @@ const PLACES: Record<string, [number, number, boolean?]> = {
   field: [1700, -2700],
 };
 
+// ── The final GPU audit (2026-12-01): the brief's locations by camera direction, movement,
+// routes between the locations, and the frame's cost part by part. ──────────────────────────
+
+type At = { x: number; z: number; y?: number; roof?: boolean; exact?: boolean };
+/** Stand at a place: on open ground near it, under a roof near it, or exactly there. */
+async function stand(at: At, settle = 2500) {
+  let s: { x: number; y: number; z: number };
+  if (at.y !== undefined) s = sim().place!(at.x, at.z, at.y + 0.05);
+  else if (at.exact)
+    s = sim().place!(at.x, at.z, undefined, inside().hf.heightAt(at.x, at.z) + 1.2);
+  else {
+    const p = spot(at.x, at.z, at.roof);
+    s = sim().place!(p.x, p.z, p.y + 0.05, p.y + 1);
+  }
+  await wait(settle);
+  return s;
+}
+const DIRS4 = ["N", "E", "S", "W"],
+  DIRS8 = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+/** Yaw looking along (dx, dz): the view's forward is (−sin yaw, −cos yaw); north is −z. */
+const yawTo = (dx: number, dz: number) => Math.atan2(-dx, -dz);
+/** A place measured in `dirs` camera directions (a small sway in each, so the view moves). */
+async function probe(
+  name: string,
+  at: At,
+  o: { ms?: number; dirs?: number; pitch?: number; settle?: number } = {},
+) {
+  const s = await stand(at, o.settle);
+  const n = o.dirs ?? 4,
+    pitch = o.pitch ?? -0.04;
+  const labels = n === 4 ? DIRS4 : n === 8 ? DIRS8 : null;
+  for (let k = 0; k < n; k++) {
+    const yaw = -(k / n) * Math.PI * 2;
+    arena().look(yaw, pitch);
+    await wait(500);
+    const r = await measure(`${name}@${labels?.[k] ?? k}`, o.ms ?? 2000, sweep(yaw, 0.3, pitch));
+    (r as Record<string, unknown>).at = [Math.round(s.x), Math.round(s.z), Math.round(s.y)];
+  }
+  return s;
+}
+/** Movement at a place: a walk, a sprint with jumps, and a fast spin (360° a second). */
+async function motion(name: string, at: At) {
+  const s = await stand(at, 1500);
+  const yaw = openYaw(s.x, s.z, s.y);
+  arena().look(yaw, -0.04);
+  key("KeyW", true);
+  await measure(`${name}-walk`, 3000);
+  key("ShiftLeft", true);
+  const jumps = setInterval(() => void hold("Space", 80), 700);
+  await measure(`${name}-sprint-jump`, 4000);
+  clearInterval(jumps);
+  key("ShiftLeft", false);
+  key("KeyW", false);
+  await measure(`${name}-spin`, 3000, pan(-0.04, 3, yaw));
+}
+/**
+ * A route: the player carried along the ground (or the given floors) at `speed` m/s, looking
+ * ahead, every second of it measured apart. For finding costly stretches between the places.
+ * Rows: [seconds, x, z, fps, longest frame ms, GPU ms, script ms, draw calls, M triangles].
+ */
+async function travel(
+  name: string,
+  pts: Array<[number, number, number?]>,
+  speed = 30,
+  o: { pitch?: number; bucketMs?: number } = {},
+) {
+  const { hf } = inside();
+  const seg: number[] = [];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]);
+    seg.push(d);
+    total += d;
+  }
+  const put = (dist: number) => {
+    let i = 0,
+      d = dist;
+    while (i < seg.length - 1 && d > seg[i]!) d -= seg[i++]!;
+    const a = pts[i]!,
+      b = pts[i + 1]!,
+      f = seg[i] ? Math.min(1, d / seg[i]!) : 0;
+    const x = a[0] + (b[0] - a[0]) * f,
+      z = a[1] + (b[1] - a[1]) * f;
+    if (a[2] !== undefined && b[2] !== undefined)
+      sim().place!(x, z, a[2] + (b[2] - a[2]) * f + 0.05);
+    else sim().place!(x, z, undefined, hf.heightAt(x, z) + 1.5);
+    arena().look(yawTo(b[0] - a[0], b[1] - a[1]), o.pitch ?? -0.04);
+    return [x, z] as const;
+  };
+  put(0);
+  await wait(2500);
+  log(`travel ${name}: ${Math.round(total)} m at ${speed} m/s`);
+  const rec = L.__labRec;
+  const pos: Array<[number, number, number]> = [];
+  rec.start();
+  const t0 = performance.now();
+  let last = t0,
+    dist = 0;
+  while (dist < total) {
+    const now = performance.now();
+    dist = Math.min(total, dist + (speed * (now - last)) / 1000);
+    last = now;
+    const [x, z] = put(dist);
+    pos.push([now, x, z]);
+    await wait(16);
+  }
+  const summary = rec.stop();
+  const frames = rec.frames.filter((f) => f.calls > 0);
+  const med = (a: number[]) => (a.length ? [...a].sort((x, y) => x - y)[a.length >> 1]! : 0);
+  const bucket = o.bucketMs ?? 1000;
+  const rows: number[][] = [];
+  for (let b0 = t0; b0 < last; b0 += bucket) {
+    const fs = frames.filter((f) => f.t >= b0 && f.t < b0 + bucket);
+    if (fs.length < 2) continue;
+    const iv = fs.slice(1).map((f, i) => f.t - fs[i]!.t);
+    const gpu = rec.gpu.filter((_, i) => rec.gpuAt[i]! >= b0 && rec.gpuAt[i]! < b0 + bucket);
+    const p = pos.find((q) => q[0] >= b0 + bucket / 2) ?? pos[pos.length - 1]!;
+    rows.push([
+      Math.round((b0 - t0) / 1000),
+      Math.round(p[1]),
+      Math.round(p[2]),
+      Math.round(((fs.length - 1) * 1000) / (fs[fs.length - 1]!.t - fs[0]!.t)),
+      +Math.max(...iv).toFixed(1),
+      +med(gpu).toFixed(1),
+      +med(fs.map((f) => f.cb)).toFixed(1),
+      med(fs.map((f) => f.calls)),
+      +(med(fs.map((f) => f.tris)) / 1e6).toFixed(2),
+    ]);
+  }
+  const result = { ...summary, ...snapshot(), meters: Math.round(total), speed, rows };
+  (out.results as Record<string, unknown>)[name] = result;
+  return result;
+}
+
+type Obj = {
+  name: string;
+  type: string;
+  visible: boolean;
+  children: Obj[];
+  isMesh?: boolean;
+  traverse(f: (o: Obj) => void): void;
+};
+const sceneRoot = () => (arena().debug() as unknown as { scene: Obj }).scene;
+/** The scene's top-level parts (and their named children): [index, name, visible, meshes]. */
+function parts(depth = 1) {
+  const rows: Array<[string, string, number, number]> = [];
+  const walk = (o: Obj, path: string, d: number) => {
+    o.children.forEach((c, i) => {
+      let meshes = 0;
+      c.traverse((x) => {
+        if (x.isMesh && x.visible) meshes++;
+      });
+      const id = `${path}${i}`;
+      rows.push([id, c.name || c.type, c.visible ? 1 : 0, meshes]);
+      if (d < depth && c.children.length && c.children.length < 40) walk(c, `${id}.`, d + 1);
+    });
+  };
+  walk(sceneRoot(), "", 1);
+  return rows;
+}
+/** Objects within two levels of the scene whose name matches (a part of the picture). */
+function pick(match: RegExp) {
+  const hit: Obj[] = [];
+  for (const c of sceneRoot().children) {
+    if (match.test(c.name || c.type)) hit.push(c);
+    else for (const g of c.children) if (match.test(g.name || g.type)) hit.push(g);
+  }
+  return hit;
+}
+/**
+ * The frame's cost part by part at one place: a full turn with everything drawn, then the same
+ * turn with one part hidden at a time (the baseline again after every third), and optionally
+ * each part alone. `groups`: label → name pattern.
+ */
+async function breakdown(
+  name: string,
+  at: At | null,
+  groups: Record<string, string>,
+  o: { ms?: number; alone?: boolean } = {},
+) {
+  const s = at ? await stand(at) : null;
+  const yaw = s ? openYaw(s.x, s.z, s.y) : 0;
+  const ms = o.ms ?? 4000;
+  let k = 0;
+  const base = async () => void (await measure(`${name}|all-${k++}`, ms, pan(-0.04, 1, yaw)));
+  await base();
+  let n = 0;
+  for (const [label, pattern] of Object.entries(groups)) {
+    const objs = pick(new RegExp(pattern));
+    const was = objs.map((x) => x.visible);
+    for (const x of objs) x.visible = false;
+    await wait(300);
+    const r = await measure(`${name}|no-${label}`, ms, pan(-0.04, 1, yaw));
+    (r as Record<string, unknown>).hidden = objs.length;
+    objs.forEach((x, i) => (x.visible = was[i]!));
+    if (++n % 3 === 0) await base();
+  }
+  if (o.alone) {
+    const top = sceneRoot().children;
+    const was = top.map((x) => x.visible);
+    for (const [label, pattern] of Object.entries({ ...groups, nothing: "^$" })) {
+      const keep = new Set(pick(new RegExp(pattern)));
+      for (const c of top) {
+        const inside2 = c.children.some((g) => keep.has(g));
+        c.visible = keep.has(c) || inside2;
+        if (inside2) for (const g of c.children) g.visible = keep.has(g);
+      }
+      await wait(300);
+      await measure(`${name}|only-${label}`, ms, pan(-0.04, 1, yaw));
+      for (const c of top) for (const g of c.children) g.visible = true;
+    }
+    top.forEach((x, i) => (x.visible = was[i]!));
+  }
+  await base();
+}
+
+/** The results as rows of text (one line each), for reading out of the page. */
+const COLS = [
+  "fps", "low1", "low01", "medianMs", "p99Ms", "maxMs", "sdMs", "uneven", "scriptMs", "scriptP99",
+  "gpuMs", "gpuP95", "drawCalls", "multiDraws", "mtris", "over33", "over50", "longTasks",
+  "longTaskMax", "heapMaxMB", "serverMsPerSec",
+]; // prettier-ignore
+function table(match = "", cols = COLS) {
+  const re = new RegExp(match);
+  const rows = Object.entries(out.results as Record<string, Record<string, unknown>>)
+    .filter(([n]) => re.test(n))
+    .map(([n, r]) => {
+      const w = Object.keys((r.widths as Record<string, number>) ?? {});
+      return [n, ...cols.map((c) => r[c] ?? ""), w.join("/")].join(",");
+    });
+  return ["name," + cols.join(",") + ",widths", ...rows].join("\n");
+}
+
+/** The densest 80 m of a location's placements (its busiest block). */
+function densest(poi: string): At | null {
+  const { island } = inside();
+  const cells = new Map<string, { n: number; x: number; z: number }>();
+  for (const p of island.layout) {
+    if (p.poi !== poi) continue;
+    const k = `${Math.floor(p.x / 80)}:${Math.floor(p.z / 80)}`;
+    const c = cells.get(k) ?? { n: 0, x: 0, z: 0 };
+    c.n++;
+    c.x += p.x;
+    c.z += p.z;
+    cells.set(k, c);
+  }
+  let best: { n: number; x: number; z: number } | null = null;
+  for (const c of cells.values()) if (!best || c.n > best.n) best = c;
+  return best ? { x: best.x / best.n, z: best.z / best.n } : null;
+}
+const model = (name: string): At | null => {
+  const p = inside().island.layout.find((q) => q.model === name);
+  return p ? { x: p.x, z: p.z } : null;
+};
+/** The mine's places: a point of a tunnel's line (0–1 along it) on its own floor. */
+function mineAt(id: string, f = 0.5): At {
+  const line = tunnelLine(MINE_TUNNELS.find((t) => t.id === id)!);
+  const p = line[Math.min(line.length - 1, Math.floor(f * (line.length - 1)))]!;
+  return { x: p[0], z: p[1], y: p[2] };
+}
+const mineRoute = (ids: string[]) =>
+  ids.flatMap((id) =>
+    tunnelLine(MINE_TUNNELS.find((t) => t.id === id)!).map(
+      (p) => [p[0], p[1], p[2]] as [number, number, number],
+    ),
+  );
+
 const SCENARIOS: Record<string, () => Promise<void>> = {
   async warmup() {
     await measure("warmup-airfield", 8000, pan(-0.05, 0.5));
@@ -334,6 +660,152 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     await measure("zipline", 7000);
   },
   /**
+   * The audit's locations (the brief's eight groups) by camera direction, with movement at
+   * the main ones; the island's other locations as one full turn each.
+   */
+  async audit() {
+    const f = forest();
+    const { island, hf } = inside();
+    const v = island.vegetation;
+    // A second stand far from the first, the forest's edge (the densest cell's emptiest
+    // neighbour), and open fields.
+    let f2 = { n: 0, x: 0, z: 0 },
+      edge = { n: Infinity, x: f.x, z: f.z };
+    for (let cj = 0; cj < CELLS; cj++)
+      for (let ci = 0; ci < CELLS; ci++) {
+        const n = cellTrees(v, ci, cj).length / TREE_STRIDE;
+        const x = (ci + 0.5) * CELL_SIZE - WORLD_HALF,
+          z = (cj + 0.5) * CELL_SIZE - WORLD_HALF;
+        const d = Math.hypot(x - f.x, z - f.z);
+        if (d > 2000 && n > f2.n) f2 = { n, x, z };
+        if (d > 0 && d < CELL_SIZE * 2.5 && n < edge.n && hf.heightAt(x, z) > 2) edge = { n, x, z };
+      }
+    log(
+      `forest ${f.n} at ${f.x.toFixed(0)},${f.z.toFixed(0)}; second ${f2.n} at ${f2.x.toFixed(0)},${f2.z.toFixed(0)}; edge ${edge.n} at ${edge.x.toFixed(0)},${edge.z.toFixed(0)}`,
+    );
+    const mall = model("la-shopping-mall");
+    const places: Array<[string, At | null, boolean?]> = [
+      // 1. Forest and open fields
+      ["forest-deep", { x: f.x, z: f.z }, true],
+      ["forest-second", { x: f2.x, z: f2.z }],
+      ["forest-edge", { x: (f.x + edge.x) / 2, z: (f.z + edge.z) / 2 }],
+      ["field", { x: 1700, z: -2700 }, true],
+      ["field-northfield", { x: 1500, z: -2050 }],
+      // 2. Downtown, La Shopping and the streets between
+      ["la-shopping", { x: 1335, z: 969 }, true],
+      ["la-shopping-dense", densest("southgate")],
+      ["la-shopping-mall-inside", mall ? { ...mall, roof: true } : null],
+      ["street-downtown-shopping", { x: 1318, z: 700 }],
+      ["downtown", { x: 1300, z: 420 }, true],
+      ["downtown-dense", densest("downtown")],
+      ["downtown-north", { x: 1300, z: 180 }],
+      // 3. Crossroads
+      ["crossroads", { x: 17, z: -1280 }, true],
+      ["crossroads-dense", densest("crossroads")],
+      // 4. Millhaven
+      ["millhaven", { x: -2415, z: -1856 }, true],
+      ["millhaven-dense", densest("millhaven")],
+      // 5. Northstar Town
+      ["northstar", { x: -3229, z: -3568 }, true],
+      ["northstar-dense", densest("northstar-town")],
+      // 6. Underground: Iron Peak Mines
+      ["mine-rail-tunnel", mineAt("t1-mid"), true],
+      ["mine-junction", mineAt("junction")],
+      ["mine-main-hall", mineAt("main-hall")],
+      ["mine-workshop", mineAt("workshop")],
+      [
+        "mine-portal-outside",
+        {
+          x: MINE_PORTALS[0]!.x - MINE_PORTALS[0]!.dir[0] * 30,
+          z: MINE_PORTALS[0]!.z - MINE_PORTALS[0]!.dir[1] * 30,
+        },
+      ],
+      // 7. Superstore
+      ["superstore-outside", { x: 441, z: 3848 + 110 }],
+      ["superstore-inside", { x: 441, z: 3848, roof: true }, true],
+      ["superstore-aisles", { x: 441 + 28, z: 3848 - 18, roof: true }],
+      // 8. Southern Military Base
+      ["military-base", { x: 1119, z: 1602 }, true],
+      ["military-dense", densest("southern-military-base")],
+      ["military-flightline", { x: 1119, z: 1602 + 330 }],
+    ];
+    for (const [name, at, moves] of places) {
+      if (!at) {
+        log(`${name}: no such place`);
+        continue;
+      }
+      await probe(name, at);
+      if (moves) await motion(name, at);
+    }
+    for (const [name, [x, z]] of Object.entries(PLACES)) {
+      if (/downtown|military|northstar|millhaven|crossroads|superstore|field/.test(name)) continue;
+      const at = await goTo(x, z);
+      await measure(`${name}-look`, 5000, pan(-0.04, 1, at.yaw));
+    }
+  },
+  /** Routes between the locations, a second at a time (travel above). */
+  async routes() {
+    const f = forest();
+    const mall = model("la-shopping-mall") ?? { x: 1335, z: 969 };
+    await travel("route-downtown-shopping", [[1300, 150], [1300, 420], [1318, 700], [1335, 969], [1335, 1200]], 25); // prettier-ignore
+    await travel(
+      "route-shopping-military",
+      [
+        [1335, 1200],
+        [1119, 1602],
+        [1119, 1950],
+      ],
+      30,
+    );
+    await travel("route-into-mall", [[mall.x, mall.z - 120], [mall.x, mall.z], [mall.x, mall.z + 120]], 8); // prettier-ignore
+    await travel(
+      "route-downtown-crossroads",
+      [
+        [1300, 150],
+        [650, -560],
+        [17, -1280],
+      ],
+      45,
+    );
+    await travel(
+      "route-crossroads-millhaven",
+      [
+        [17, -1280],
+        [-1200, -1560],
+        [-2415, -1856],
+      ],
+      45,
+    );
+    await travel(
+      "route-millhaven-northstar",
+      [
+        [-2415, -1856],
+        [-2820, -2700],
+        [-3229, -3568],
+      ],
+      45,
+    );
+    await travel(
+      "route-forest",
+      [
+        [f.x - 600, f.z],
+        [f.x, f.z],
+        [f.x + 600, f.z],
+      ],
+      30,
+    );
+    await travel(
+      "route-into-superstore",
+      [
+        [441, 3848 + 150],
+        [441, 3848],
+        [441, 3848 - 150],
+      ],
+      8,
+    );
+    await travel("route-mine", mineRoute(["t1-east", "t1-mid", "t1-valley", "t1-west"]), 20);
+  },
+  /**
    * Late game: the match played on (open the page with &zone=0.05 to run the zone 20× faster)
    * until 30 or fewer are left or four minutes pass, then you in the middle of the circle with
    * the survivors around: a look round, a run and a firefight.
@@ -417,21 +889,51 @@ async function suite() {
   };
   out.results = {};
   out.status = "running";
+  invulnerable();
+  setInterval(invulnerable, 1000);
   await wait(3000);
   // (The late game plays the match on for minutes: asked for by name.)
-  const plan = L.__labPlan ?? Object.keys(SCENARIOS).filter((n) => n !== "late");
+  // (And the audit's own scenarios: `__labPlan` names them.)
+  const plan =
+    L.__labPlan ?? Object.keys(SCENARIOS).filter((n) => !["late", "audit", "routes"].includes(n));
   for (const name of plan) {
     try {
       await SCENARIOS[name]!();
     } catch (e) {
       log(`${name} failed: ${String(e)}`);
     }
+    if (deadNow()) log(`DEAD after ${name}: what follows is not your view`);
   }
   out.end = snapshot();
   out.status = "done";
   log("done");
 }
-L.labGame = { suite, measure, goTo, crowdHere, SCENARIOS, PLACES };
+L.labGame = {
+  suite,
+  measure,
+  goTo,
+  crowdHere,
+  SCENARIOS,
+  PLACES,
+  // The audit's tools, for use from the page once the suite is done.
+  stand,
+  probe,
+  motion,
+  travel,
+  parts,
+  pick,
+  breakdown,
+  table,
+  densest,
+  mineAt,
+  pan,
+  sweep,
+  snapshot,
+  wait,
+  key,
+  hold,
+  mouse,
+};
 void suite().catch((e) => {
   out.status = `error: ${String(e)}`;
 });

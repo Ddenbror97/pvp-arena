@@ -4,6 +4,7 @@
  * Used headless by capture.mjs (fixed viewpoints, screenshots, draw statistics) and as a static
  * page for real-GPU checks: WASD + mouse to fly, F toggles walking on the ground.
  */
+import { orderOpaqueByProgram } from "../../../src/lib/fps/br/draw-order";
 import { GRASS_RANGE } from "@/lib/fps/br/grass";
 import * as THREE from "three";
 import { stepBody, type BrBody } from "../../../src/lib/fps/br/movement";
@@ -57,6 +58,8 @@ declare global {
       loseContext: () => Promise<{ recovered: boolean; stats: Record<string, number> }>;
       /** Render scale override (fairness check: what is drawn must not depend on it). */
       setPixelRatio: (ratio: number) => void;
+      /** Buildings and props cut to the view (view-guard.ts), or all round the camera (off). */
+      setViewCut: (on: boolean) => void;
       /** The island's collision world and panes (for probes: a grenade's arc drawn over it). */
       island: () => IslandScene["island"];
       /**
@@ -98,6 +101,10 @@ const renderer = new THREE.WebGLRenderer({
   stencil: true,
 });
 setTextureQuality(renderer, tier);
+// Opaque draws by program, as the game orders them (draw-order.ts); ?order=material: three's
+// own order, to compare pictures and draw statistics against.
+if (new URLSearchParams(location.search).get("order") !== "material")
+  orderOpaqueByProgram(renderer);
 // The low tier's anti-aliasing as the game picks it (br-arena.ts lowTierAa): FXAA in the
 // present pass, or ?aa=msaa2 / msaa4 / off for comparisons.
 const aaParam = new URLSearchParams(location.search).get("aa");
@@ -163,6 +170,9 @@ const ready = (async () => {
   const t0 = performance.now();
   // The same island the match draws and the server collides against (island-scene.ts).
   islandScene = await loadIslandScene(base);
+  // Buildings and props all round the camera, as before the view cut (view-guard.ts): ?cut=off,
+  // to compare pictures and draw statistics against.
+  if (new URLSearchParams(location.search).get("cut") === "off") islandScene.setViewCut(false);
   // Captures show the ground textures (?flat=1: the zone colours only).
   await islandScene.groundReady;
   if (new URLSearchParams(location.search).has("flat")) islandScene.setGroundRange(0);
@@ -428,6 +438,9 @@ window.explorer = {
   setPixelRatio(ratio) {
     pixelRatioOverride = ratio;
     resize();
+  },
+  setViewCut(on) {
+    islandScene.setViewCut(on);
   },
   async loseContext() {
     await ready;

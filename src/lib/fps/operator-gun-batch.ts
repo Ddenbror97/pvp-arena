@@ -20,16 +20,31 @@ const shown = (object: THREE.Object3D | null) => {
   for (; object; object = object.parent) if (!object.visible) return false;
   return true;
 };
+/** Shown from `object` up to (not including) `stop`. */
+const shownBelow = (object: THREE.Object3D | null, stop: THREE.Object3D) => {
+  for (; object && object !== stop; object = object.parent) if (!object.visible) return false;
+  return true;
+};
 
 export function createOperatorGunBatch(scene: THREE.Scene, capacity: number) {
-  type Batch = { instances: THREE.InstancedMesh; parts: THREE.Mesh[] };
+  /** `guns[i]`: which gun (its index in `roots`) `parts[i]` belongs to. */
+  type Batch = { instances: THREE.InstancedMesh; parts: THREE.Mesh[]; guns: number[] };
   const batches = new Map<string, Batch>();
   const taken = new WeakSet<THREE.Object3D>();
+  /**
+   * Every gun batched, and whether it and everything above it is shown this frame: worked out
+   * once per gun, not once per part (a gun is 6 to 11 parts under one root, and a match holds
+   * every operator's every gun: walking each part's whole chain of parents was 3 % of the
+   * frame's script time, performance audit 2026-12-01).
+   */
+  const roots: THREE.Object3D[] = [];
+  let rootShown = new Uint8Array(0);
   return {
     /** Batch the meshes of one operator's gun (a loaded world model's root). Once per gun. */
     add(gun: THREE.Object3D) {
       if (taken.has(gun)) return;
       taken.add(gun);
+      const root = roots.push(gun) - 1;
       gun.traverse((object) => {
         const part = object as THREE.Mesh;
         if (!part.isMesh || (part as THREE.SkinnedMesh).isSkinnedMesh) return;
@@ -50,10 +65,11 @@ export function createOperatorGunBatch(scene: THREE.Scene, capacity: number) {
           instances.receiveShadow = part.receiveShadow;
           instances.count = 0;
           scene.add(instances);
-          batches.set(key, (batch = { instances, parts: [] }));
+          batches.set(key, (batch = { instances, parts: [], guns: [] }));
         }
         if (batch.parts.length >= capacity) return;
         batch.parts.push(part);
+        batch.guns.push(root);
         part.layers.set(UNDRAWN);
       });
     },
@@ -66,9 +82,16 @@ export function createOperatorGunBatch(scene: THREE.Scene, capacity: number) {
     },
     /** After the operators are posed and their world matrices are current. */
     update() {
-      for (const { instances, parts } of batches.values()) {
+      if (rootShown.length < roots.length) rootShown = new Uint8Array(roots.length);
+      for (let i = 0; i < roots.length; i++) rootShown[i] = shown(roots[i]!) ? 1 : 0;
+      for (const { instances, parts, guns } of batches.values()) {
         let count = 0;
-        for (const part of parts) if (shown(part)) instances.setMatrixAt(count++, part.matrixWorld);
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i]!,
+            gun = guns[i]!;
+          if (rootShown[gun] && shownBelow(part, roots[gun]!))
+            instances.setMatrixAt(count++, part.matrixWorld);
+        }
         instances.count = count;
         instances.visible = count > 0;
         if (count) instances.instanceMatrix.needsUpdate = true;

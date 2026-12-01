@@ -606,7 +606,20 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       }
       viewCamera.position.copy(camera.position);
       viewCamera.quaternion.copy(camera.quaternion);
-      viewCamera.updateMatrixWorld();
+      // The world matrices of what is shown only. three's updateMatrixWorld recomposes hidden
+      // branches too, and everything rides on this camera: the other six guns, the grenade
+      // hands, the knife and the Painkillers were all recomposed every frame (performance
+      // audit 2026-12-01: 4 % of the frame's script time for parts nobody sees). A part that
+      // is shown again is recomposed here before it is next drawn.
+      viewCamera.updateWorldMatrix(false, false);
+      for (const child of viewCamera.children) {
+        if (!child.visible) continue;
+        if (child !== group) child.updateMatrixWorld(true);
+        else {
+          group.updateWorldMatrix(false, false);
+          for (const view of group.children) if (view.visible) view.updateMatrixWorld(true);
+        }
+      }
       renderer.autoClear = false;
       renderer.clearDepth();
       renderer.render(viewScene, viewCamera);
