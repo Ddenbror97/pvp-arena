@@ -2,7 +2,7 @@ import { groundRocks, visibleFloor } from "./rock-ground";
 import { furnish } from "./furnish";
 import { clearLotDoorways } from "./lot-clear";
 import { zipClearings, zipStationBoxes } from "./zipline";
-import { islandMine } from "./mine-layout";
+import { islandMine, mineClearings, MINE_PORTALS } from "./mine-layout";
 import { mineBoxes } from "./mine-structures";
 import { bridgeBoxes, bridgeDecks } from "./bridges";
 import { islandDoors, modelDoors, primeModelDoors, type DoorSet, type ModelDoor } from "./doors";
@@ -105,7 +105,7 @@ export function* buildIslandSteps(
       ),
       collision,
     );
-    placed = [...laid, ...furnish(laid)];
+    placed = [...laid, ...furnish(laid)].filter((p) => !inPortal(p));
   }
   // Trees the layout planted (town yards) belong to the vegetation, not the props.
   const layout = placed.filter((p) => !PLANTED[p.model]);
@@ -120,6 +120,7 @@ export function* buildIslandSteps(
     ...buildingClearings(layout, collision),
     ...zipClearings(),
     ...ropeClearings(),
+    ...mineClearings(),
   ];
   const vegetation = vegetationWorld(hf, cover, meta, clearings, planted);
   yield;
@@ -215,4 +216,17 @@ export function buildingClearings(
     out.push([p.x + (x0 + x1) / 2, p.z + (z0 + z1) / 2, r + 2]);
   }
   return out;
+}
+
+/**
+ * A loose rock or bush the layout put in a mine portal's cutting (it would stand on the
+ * terrain the renderer cuts away there): left out.
+ */
+function inPortal(p: Placement) {
+  if (!/^(rock|bush|boulder|big-boulder|river-rock|stump|log)/.test(p.model)) return false;
+  return MINE_PORTALS.some((q) =>
+    q.id === "C"
+      ? Math.hypot(p.x - q.x, p.z - q.z) < 7
+      : Math.hypot(p.x - (q.x + q.dir[0] * 10), p.z - (q.z + q.dir[1] * 10)) < 16,
+  );
 }

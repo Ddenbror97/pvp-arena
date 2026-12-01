@@ -143,6 +143,8 @@ export function createNadeRenderer(
   const m = new THREE.Matrix4(),
     c = new THREE.Color();
   return {
+    /** The blast's flash and the fire's flicker (the mine's rock follows it: mine-renderer). */
+    light: flash,
     /** A throw: the start the server used, and its server time. */
     thrown(
       id: number,

@@ -123,6 +123,8 @@ export default defineConfig({
             execFileSync(process.execPath, ["scripts/br/bake-server-world.mjs"], {
               stdio: "inherit",
             });
+          // Iron Peak Mines' rock (a cached bake): the client streams it, in development too.
+          execFileSync(process.execPath, ["scripts/br/bake-mine.mjs"], { stdio: "inherit" });
           emitBrAssetHashes(command === "build");
           // And the other modes' files (src/lib/fps/asset-cache.ts), the same way.
           emitFpsAssetHashes(command === "build");

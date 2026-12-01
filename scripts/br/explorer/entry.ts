@@ -135,7 +135,8 @@ let pixelRatioOverride: number | null = null;
 const scene = new THREE.Scene();
 (window as unknown as { brScene: THREE.Scene }).brScene = scene;
 const camera = new THREE.PerspectiveCamera(70, 1, 0.5, 14000);
-scene.add(new THREE.HemisphereLight(0xc9dcf0, 0x5a5040, 1.15));
+const hemisphere = new THREE.HemisphereLight(0xc9dcf0, 0x5a5040, 1.15);
+scene.add(hemisphere);
 const sun = new THREE.DirectionalLight(0xfff0d8, 2.4);
 sun.position.set(-0.55, 0.62, 0.45).multiplyScalar(1000);
 scene.add(sun);
@@ -483,7 +484,15 @@ window.explorer = {
     camera.lookAt(look[0]!, look[1]!, look[2]!);
     camera.updateMatrixWorld();
     // Every LOD is preloaded behind the loading screen (island-scene.ts): select and draw.
+    // The mine's rock is streamed in the game: all of it here.
+    await islandScene.prepareMine();
     islandScene.update(camera, true);
+    // As the arena does (br-arena.ts applyMineView): the sky and the daylight underground.
+    const mv = islandScene.mineView();
+    atmosphere.root.visible = mv.outdoor;
+    scene.background = mv.outdoor ? atmosphere.haze : new THREE.Color(0.012, 0.013, 0.016);
+    hemisphere.intensity = 1.15 * (0.32 + 0.68 * mv.daylight);
+    sun.intensity = 2.4 * mv.daylight;
     // (The panes follow their buildings' LODs every few frames: enough of them for this view.)
     for (let i = 0; i < 4; i++) panesFx?.update(4);
     doorsFx?.update(16, performance.now() + 1e6, camera.position);

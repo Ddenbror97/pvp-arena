@@ -631,3 +631,10 @@ let built: MineVoids | null = null;
 export function islandMine(): MineVoids {
   return (built ??= buildMineVoids(mineSegments()));
 }
+
+/** Tree-free circles (x, z, r) round the portals (vegetation clearings). */
+export function mineClearings(): Array<[number, number, number]> {
+  return MINE_PORTALS.map((p) =>
+    p.id === "C" ? [p.x, p.z, 9] : [p.x + p.dir[0] * 6, p.z + p.dir[1] * 6, 15],
+  );
+}

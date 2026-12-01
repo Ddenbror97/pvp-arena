@@ -71,3 +71,6 @@ public/build.json
 
 # Deployment-generated server collision tables
 public/fps/br/server/
+
+# Iron Peak Mines rock, baked from the source (scripts/br/bake-mine.mjs)
+public/fps/br/mine/

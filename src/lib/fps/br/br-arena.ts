@@ -873,7 +873,8 @@ export function createBrArena(
   const overlay = new DevOverlay(host, false);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.1, 14000);
-  scene.add(new THREE.HemisphereLight(0xc9dcf0, 0x5a5040, 1.15));
+  const hemisphere = new THREE.HemisphereLight(0xc9dcf0, 0x5a5040, 1.15);
+  scene.add(hemisphere);
   // The sun (sun.ts): the light, the sky and the water's mirror image all follow it.
   const sunNow = sunLook();
   const sun = new THREE.DirectionalLight(sunNow.light, sunNow.intensity);
@@ -884,6 +885,20 @@ export function createBrArena(
   scene.add(atmosphere.root);
   scene.background = atmosphere.haze;
   scene.fog = new THREE.Fog(atmosphere.haze, 1800, 9500);
+  /**
+   * Iron Peak Mines (mine-renderer.ts): with no way out in view the sky is not drawn, and the
+   * daylight on bodies, guns and loot fades with the distance from the portals (the rock's own
+   * light is baked; the lamps' warmth stays as a low fill).
+   */
+  const mineDark = new THREE.Color(0.012, 0.013, 0.016);
+  const applyMineView = () => {
+    const v = island?.mineView();
+    if (!v) return;
+    atmosphere.root.visible = v.outdoor;
+    scene.background = v.outdoor ? atmosphere.haze : mineDark;
+    hemisphere.intensity = 1.15 * (0.32 + 0.68 * v.daylight);
+    sun.intensity = sunNow.intensity * v.daylight;
+  };
   // As in 1v1/5v5, do not repeat a whole-scene walk in every render pass.
   scene.updateMatrixWorld(true);
   scene.matrixWorldAutoUpdate = false;
@@ -1772,6 +1787,8 @@ export function createBrArena(
     island = loaded;
     scene.add(island.root);
     island.root.updateMatrixWorld(true);
+    // The mine's rock takes a grenade's flash and fire from the grenades' light.
+    island.setMineFlash(nadeFx.light);
     // On the reversed-Z path (the default where supported), the draw order its early depth
     // test needs.
     // (The sky stays last: a group's order comes before its meshes' own.)
@@ -3603,6 +3620,7 @@ export function createBrArena(
         setGroundFootprint(camera, drawSize.x, drawSize.y);
         island.update(camera);
         paneFx?.follow();
+        applyMineView();
         updateSceneRoots(scene, island.root);
         renderer.render(scene, camera);
         sharpenScene();
@@ -6055,6 +6073,7 @@ export function createBrArena(
     const { selectMs } = island.update(camera);
     // The windows of the buildings that just changed LOD, in this frame (pane-renderer.ts).
     paneFx?.follow();
+    applyMineView();
     // Vehicles: the full model near, the far model beyond, for the camera as it is now.
     vehiclesFx?.present(camera, car?.id ?? -1, BASE_FOV);
     island.warm(renderer);

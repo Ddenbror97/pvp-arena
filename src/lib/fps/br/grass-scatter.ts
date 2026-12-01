@@ -266,7 +266,11 @@ export function createGrassScatter(world: GrassWorld, clumps: readonly ClumpInfo
           if (onRoad(x, z) || onLot(x, z)) continue;
           // (A little wider than a clump's foot: its position is stored as 32-bit floats, and a
           // clump right at a wall's foot otherwise rounds onto it: Forgotten Ruins' terrace.)
-          if (world.supportAt && world.supportAt(x, z, 0.15, y + 6) > y + 0.06) continue;
+          // (And none where the ground is a hole: a mine portal's cutting, mine.ts.)
+          if (world.supportAt) {
+            const top = world.supportAt(x, z, 0.15, y + 6);
+            if (top > y + 0.06 || top < y - 0.3) continue;
+          }
           // Nor through a floor laid flush with the ground or under it (a hangar's, a depot's,
           // a cottage's on a slope: 2026-11-22, grass standing in rooms).
           if (world.topBetween && world.topBetween(x, z, 0.15, y - 1.5, y + 0.06)) continue;

@@ -555,3 +555,35 @@ export function mineSweep(
   }
   return a;
 }
+
+/**
+ * The segments whose void meets the terrain's surface: the portals' cuttings and the service
+ * shaft's collar, where the terrain is a hole (the renderer cuts it there: terrain.ts).
+ */
+export function openSegments(m: MineVoids, hf: Heightfield): number[] {
+  const out: number[] = [];
+  const segs = m.segs;
+  for (let i = 0; i < m.count; i++) {
+    const o = i * SEG;
+    const w = Math.max(segs[o + S.wa]!, segs[o + S.wb]!);
+    let hit = false;
+    for (let a = 0; a <= 1 && !hit; a += 0.0625)
+      for (let s = -1; s <= 1 && !hit; s += 0.125) {
+        const x =
+          segs[o + S.ax]! + (segs[o + S.bx]! - segs[o + S.ax]!) * a - segs[o + S.uz]! * s * w;
+        const z =
+          segs[o + S.az]! + (segs[o + S.bz]! - segs[o + S.az]!) * a + segs[o + S.ux]! * s * w;
+        if (inVoid(m, x, hf.heightAt(x, z) - 0.05, z)) hit = true;
+      }
+    // A shaft (no length) samples its disc.
+    if (!hit && segs[o + S.len]! === 0)
+      for (let r = 0; r <= w && !hit; r += 0.4)
+        for (let k = 0; k < 16 && !hit; k++) {
+          const x = segs[o + S.ax]! + Math.cos((k / 16) * Math.PI * 2) * r,
+            z = segs[o + S.az]! + Math.sin((k / 16) * Math.PI * 2) * r;
+          if (inVoid(m, x, hf.heightAt(x, z) - 0.05, z)) hit = true;
+        }
+    if (hit) out.push(i);
+  }
+  return out;
+}

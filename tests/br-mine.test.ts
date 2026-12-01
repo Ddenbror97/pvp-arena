@@ -355,3 +355,32 @@ describe("Iron Peak Mines: built parts", () => {
     }
   });
 });
+
+describe("Iron Peak Mines: visibility sectors", () => {
+  it("connects every sector, by openings, to a way out", async () => {
+    const { mineSectorGraph } = await import("@/lib/fps/br/mine-sectors");
+    const t0 = performance.now();
+    const g = mineSectorGraph(islandMine());
+    expect(performance.now() - t0).toBeLessThan(400);
+    // From the open sectors, every sector is reached through the openings.
+    const seen = new Set<number>(g.open);
+    const queue = [...g.open];
+    while (queue.length) {
+      const s = queue.pop()!;
+      for (const o of g.bySector[s]!) {
+        const t = o.a === s ? o.b : o.a;
+        if (!seen.has(t)) {
+          seen.add(t);
+          queue.push(t);
+        }
+      }
+    }
+    expect([...MINE_SECTORS].filter((_, i) => !seen.has(i))).toEqual([]);
+    // No opening between the levels where they only pass over each other (T4 under T9).
+    const t4 = MINE_SECTORS.indexOf("t4"),
+      t9 = MINE_SECTORS.indexOf("t9");
+    expect(g.openings.some((o) => (o.a === t4 && o.b === t9) || (o.a === t9 && o.b === t4))).toBe(
+      false,
+    );
+  });
+});

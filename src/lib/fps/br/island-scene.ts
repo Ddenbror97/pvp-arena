@@ -26,6 +26,10 @@ import type { CollisionData } from "./static-world";
 import { createFloorPatches } from "./floor-patches";
 import { createPowerLines, createStructures } from "./structures-renderer";
 import { createTerrain, GROUND } from "./terrain";
+import { createMineScene, type MineView } from "./mine-renderer";
+import { inVoid, openSegments, SEG, voidFloor, voidSector } from "./mine";
+import { MINE_SECTORS } from "./mine-layout";
+import { GROUND_LAYERS } from "./ground-style";
 import { createVegetation, TREE_MODELS, VEGETATION_VIEW } from "./vegetation-renderer";
 import { bakeTreeCover, FAR_FOREST, treeCoverTexture } from "./far-forest";
 import { createGrass, GRASS_ASSETS, GRASS_RANGE, parseGrassKit, type GrassControls } from "./grass";
@@ -54,6 +58,15 @@ export type IslandScene = {
   doorLook: DoorLook | null;
   /** Per frame; `full` finishes the props' LOD pass at once (still captures, teleports). */
   update(camera: THREE.PerspectiveCamera, full?: boolean): { selectMs: number };
+  /**
+   * Iron Peak Mines as the last update saw the camera (mine-renderer.ts): underground with no
+   * way out in view the island outside is neither drawn nor updated.
+   */
+  mineView(): MineView;
+  /** Load all of the mine's rock now (still captures, tests). */
+  prepareMine(): Promise<void>;
+  /** The grenades' light, for the mine's rock (mine-renderer.ts setFlashLight). */
+  setMineFlash(light: THREE.PointLight | null): void;
   /** Ground textures shown within this distance (m); the render budget shortens it. */
   setGroundRange(m: number): void;
   /** Lite ground shading (terrain.ts setGroundLite): the budget's first step on slow GPUs. */
@@ -260,6 +273,26 @@ export async function loadIslandScene(
     terrain.setFarForest(treeCover, treeRing(VEGETATION_VIEW.viewDistance));
     vegetation.setFarFade(FAR_FOREST.full);
   }
+  // Iron Peak Mines (mine-renderer.ts): the rock streams in near the camera; the terrain is cut
+  // away over the portals.
+  const mineVoids = island.solid.mine;
+  const mine = mineVoids
+    ? createMineScene(
+        mineVoids,
+        (x, z) => hf.heightAt(x, z),
+        url("/fps/br/mine/mine.json"),
+        (href) => download(href, "Restoring asset download"),
+      )
+    : null;
+  if (mine && mineVoids) {
+    root.add(mine.root);
+    const open = openSegments(mineVoids, hf);
+    const segs = new Float64Array(open.length * SEG);
+    open.forEach((i, k) => segs.set(mineVoids.segs.subarray(i * SEG, i * SEG + SEG), k * SEG));
+    terrain.setMineHoles(segs);
+  }
+  let mineView: MineView = { inside: false, sector: null, outdoor: true, daylight: 1 };
+  const outdoorRoots: THREE.Object3D[] = [];
   const lots = pavedLots(island.layout, meta);
   const structures = createStructures(meta, hf, lots);
   // Ground grass (grass.ts): optional, the ground stays as it was if the kit fails to load.
@@ -274,6 +307,15 @@ export async function loadIslandScene(
     (id) => fixed.models[id]?.class === "building",
   );
   root.add(structures.root, lines.root, floorPatches.root);
+  outdoorRoots.push(
+    terrain.root,
+    water.root,
+    vegetation.root,
+    structures.root,
+    lines.root,
+    floorPatches.root,
+  );
+  if (grass) outdoorRoots.push(grass.root);
   progress(0.55, "Loading buildings");
   // The mid-distance buildings' shared facade atlas (image rows as the UVs were written:
   // top-down). If it fails, those LODs fall back to a plain wall colour.
@@ -313,6 +355,7 @@ export async function loadIslandScene(
     ground: (x, z) => hf.heightAt(x, z),
   });
   root.add(props.root);
+  outdoorRoots.push(props.root);
   await props.ready;
   // Fitted building doors: their atlas and per-doorway shapes (a plain panel if this fails).
   const doorLook = await Promise.all([
@@ -337,7 +380,18 @@ export async function loadIslandScene(
   let groundRange: number = GROUND.range;
   const groundReady = terrain
     .loadGround(url("/fps/br/ground/"), meta.runways ?? [])
-    .then(() => structures.setGround(terrain.groundLayer("asphalt"), groundRange))
+    .then(() => {
+      structures.setGround(terrain.groundLayer("asphalt"), groundRange);
+      const rock = terrain.groundLayer("rock");
+      if (rock)
+        mine?.setGround({
+          albedo: rock.albedo,
+          rock: rock.layer,
+          gravel: GROUND_LAYERS.indexOf("gravel"),
+          mud: GROUND_LAYERS.indexOf("mud"),
+          concrete: GROUND_LAYERS.indexOf("concrete"),
+        });
+    })
     .catch(() => {});
   return {
     root,
@@ -349,12 +403,24 @@ export async function loadIslandScene(
     doorLook,
     update(camera, full = false) {
       const a = performance.now();
-      terrain.update(camera);
-      floorPatches.update(camera);
-      vegetation.update(camera);
-      grass?.update(camera, terrain.surfaceTexture(), full);
-      props.update(camera, full);
+      // The mine first: underground with no way out in view, nothing outside is drawn or
+      // updated (owner's spec §14.2).
+      if (mine) mineView = mine.update(camera);
+      const outdoor = mineView.outdoor;
+      for (const r of outdoorRoots) r.visible = outdoor;
+      if (outdoor) {
+        terrain.update(camera);
+        floorPatches.update(camera);
+        vegetation.update(camera);
+        grass?.update(camera, terrain.surfaceTexture(), full);
+        props.update(camera, full);
+      }
       return { selectMs: performance.now() - a };
+    },
+    mineView: () => mineView,
+    setMineFlash: (light) => mine?.setFlashLight(light),
+    prepareMine: async () => {
+      await mine?.loadAll();
     },
     setGroundLite(on) {
       terrain.setGroundLite(on);
@@ -375,7 +441,19 @@ export async function loadIslandScene(
       const level = props.levelOf(index);
       return level === 0 || level === 1;
     },
-    footstepSurface: createBrFootstepSurface(hf, cover, island.layout, collision, meta),
+    footstepSurface: (() => {
+      const outside = createBrFootstepSurface(hf, cover, island.layout, collision, meta);
+      const flooded = MINE_SECTORS.indexOf("flooded");
+      return (x: number, y: number, z: number) => {
+        const m = island.solid.mine;
+        if (!m || !inVoid(m, x, y + 0.3, z)) return outside(x, y, z);
+        // On steel (a gallery, a stair, a grating: a box under the feet), on the rock's gravel
+        // and mud, or the lined rooms' concrete.
+        const floor = island.solid.supportAt(x, z, 0.2, y + 0.1);
+        if (floor > voidFloor(m, hf, x, z, y + 0.1) + 0.05) return "metal";
+        return voidSector(m, x, y + 0.3, z) === flooded ? "dirt" : "concrete";
+      };
+    })(),
     setGrassRange(m) {
       grass?.setRange(m);
     },
@@ -416,6 +494,7 @@ export async function loadIslandScene(
         farBuildings: p.farBuildings,
         farTriangles: p.farTriangles,
         propTop: JSON.stringify(p.top),
+        ...(mine?.stats() ?? {}),
         ...(() => {
           const g = grass?.stats();
           return g ? { grass: g.instances, grassDraws: g.draws, grassTriangles: g.triangles } : {};
@@ -423,6 +502,7 @@ export async function loadIslandScene(
       };
     },
     dispose() {
+      mine?.dispose();
       terrain.dispose();
       water.dispose();
       vegetation.dispose();
