@@ -13,6 +13,7 @@ import {
   stepLadder,
 } from "@/lib/fps/br/ladders";
 import { ROPES } from "@/lib/fps/br/rope";
+import { mineLadders } from "@/lib/fps/br/mine-structures";
 import type { CollisionData } from "@/lib/fps/br/static-world";
 import { WORLD_ASSETS, type WorldMeta } from "@/lib/fps/br/world";
 import { TICK_MS } from "@/lib/fps/simulation";
@@ -47,7 +48,10 @@ describe("the strait's bridgehead towers", () => {
     const masts = island.layout.filter((p) => p.model === "radio-mast").length;
     // And Blackwater Prison's guard posts (2026-11-14).
     const posts = island.layout.filter((p) => p.model === "bw-post").length;
-    expect(list).toHaveLength(1 + ROPES.length + masts + towers.length + posts);
+    // And Iron Peak Mines' old shaft (2026-11-30).
+    expect(list).toHaveLength(
+      1 + ROPES.length + masts + towers.length + posts + mineLadders().length,
+    );
     list.forEach((l, i) => expect(l.id).toBe(i));
     for (const [k, p] of towers.entries()) {
       const l = list.filter((q) => Math.hypot(q.x - p.x, q.z - p.z) < 3)[0]!;
