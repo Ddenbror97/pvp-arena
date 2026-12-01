@@ -9,6 +9,7 @@ import { applyWindowFrames, isWindowFrames } from "./window-frames";
 import {
   applyFloorFinish,
   applyInteriorStyle,
+  applyRoomShade,
   roomShade,
   type RoomShade,
   floorLevels,
@@ -718,6 +719,22 @@ export function createProps(
       // Window frames that fade out with distance (window-frames.ts: dress_generic.mjs's bars).
       if (level === 0 && !Array.isArray(mesh.material) && isWindowFrames(mesh.material))
         applyWindowFrames(mesh.material);
+      // A room's surfaces in the building's other materials, in the rooms' shade from outside
+      // (interior-style.ts applyRoomShade: the faces room_surfaces.mjs marked).
+      if (
+        style &&
+        level === 0 &&
+        mesh.geometry.getAttribute("_room") &&
+        !Array.isArray(mesh.material) &&
+        (mesh.material as THREE.MeshStandardMaterial).isMeshStandardMaterial
+      ) {
+        shade ??= roomShade(gltf.scene, SHADE_RING[state.cls] ?? 0);
+        applyRoomShade(
+          mesh.material as THREE.MeshStandardMaterial,
+          shade,
+          mesh.matrixWorld.clone().invert(),
+        );
+      }
       // Mid-distance LODs mapped onto the shared facade atlas (build_facades.mjs).
       const facade = mesh.material as THREE.MeshStandardMaterial;
       if (!Array.isArray(mesh.material) && facade.name === "facade") {

@@ -197,7 +197,12 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // fix_garage_kerbs.mjs and add_garage_walls.mjs, a few more.)
         // (rails-v1, 2026-11-30: La Shopping's mall and garage rebuilt with five rails at their
         // open stair heads and ramp hole, carry_rebuild.mjs: the rails' triangles more.)
-        else if (/\.(gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1)\.lod\d\.glb$/.test(l.file))
+        // (rooms-v2, 2026-12-01: the dressed buildings' room faces in outside materials marked
+        // to be shaded from outside, room_surfaces.mjs: the same triangles on their own
+        // vertices.)
+        else if (
+          /\.(gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|rooms-v2)\.lod\d\.glb$/.test(l.file)
+        )
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // The lift shaft cut out of the lobbies' floors and the pool decks (shaft-v1): the
         // floors split round it, a few more triangles.
@@ -205,8 +210,10 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
           expect(Math.abs(l.tris - was.tris), id).toBeLessThan(80);
         // (2026-11-30, one look at every distance. looks-v1: a middle LOD's own triangles in
         // the colours the near LOD shows there, match_mid_lods.mjs, and on the towers'
-        // storeys the rooms' walls it had left out: as many triangles or more.)
-        else if (/\.looks-v[12]\.lod1\.glb$/.test(l.file))
+        // storeys the rooms' walls it had left out: as many triangles or more. looks-v3: the
+        // La Shopping mall's entrances and the floor under its skylight recoloured the same
+        // way, la_mall_mid.mjs: the same triangles.)
+        else if (/\.looks-v[123]\.lod1\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // (corners-v1: a near LOD's slots at its outside corners closed, close_corners.mjs: the
         // same faces and a strip a slot.)
