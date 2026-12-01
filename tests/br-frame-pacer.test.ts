@@ -339,6 +339,26 @@ describe("frame pacing", () => {
     expect(Math.max(...after, 3)).toBe(3);
   });
 
+  it("does not keep a place waiting for the failed tries of another", () => {
+    // As the pacer's log on the owner's Intel UHD had it: every 2nd refresh tried, and failed,
+    // again and again where the timers read 10.5 ms and a frame costs 15; then ten seconds
+    // entering a mall whose frames cost 30 where the timers read 14 (slowed: right); then a
+    // route at 17 ms a frame, where every 3rd refresh holds.
+    const pacer = new FramePacer();
+    const cost = (at: number) => (at < 200_000 ? 15 : at < 210_000 ? 30 : 17);
+    const gpu = (c: number) => (c === 15 ? 10.5 : c === 30 ? 14 : c);
+    const r = run(pacer, { refresh: HZ144, cost, gpu }, 250);
+    const at = (ms: number) => r.beats.filter((b) => b[0] <= ms).at(-1)![1];
+    // (Tried, and less and less often: the wait for every 2nd grows.)
+    const tries = r.beats.filter((b) => b[1] === 2 && b[0] < 200_000).map((b) => b[0]);
+    expect(tries.length).toBeGreaterThan(2);
+    expect(tries.length).toBeLessThan(8);
+    expect(at(209_000)).toBeGreaterThanOrEqual(4);
+    // Every 3rd again within twenty seconds of leaving the mall (it waited 160 s), and kept.
+    expect(at(230_000)).toBe(3);
+    expect(r.share(r.lasted(20), 3)).toBe(1);
+  });
+
   it("works without a GPU timer: a try now and then", () => {
     const pacer = new FramePacer();
     const cost = (at: number) => (at < 30_000 ? 24 : 12);

@@ -46,8 +46,9 @@
  *    A beat just taken is left to settle first (`settle`), and then needs two windows of late
  *    frames like any other.
  *  - The wait after a try that failed, doubled each time up to 160 s, held wherever the player
- *    went next. It is for the place the try failed in: where the cost is clearly lower than
- *    it was there (`lighter`), a faster beat is tried without waiting.
+ *    went next, and for every beat. It is for the beat that failed and the place it failed
+ *    in: where the cost is clearly lower than it was there (`lighter`), that beat is tried
+ *    without waiting, and any other slowing waits only `hold`.
  *  - The beat it fell back to after a failed try was judged as the try for the rest of
  *    `trial`: one failed try could cascade a beat or two slower, doubling the wait each time.
  *    The try is over once it is given up (and a faster beat is tried only where the cost fits
@@ -115,9 +116,13 @@ export const PACE = {
   /** No beat slower than this (ms a frame): under 29 fps pacing is not what is wrong. */
   slowest: 35,
   /**
-   * After the beat was slowed: no faster one is tried for this long (ms). Doubled, up to
-   * `holdMax`, each time a faster beat is tried and does not hold (slowed again within
-   * `trial` ms); back to this once a faster beat has held for `settled`.
+   * After the beat was slowed: no faster one is tried for this long (ms). A beat whose try
+   * did not hold (slowed again within `trial` ms) is not tried again for twice that, doubled
+   * with each failure there up to `holdMax`, and back to this once it has held for `settled`.
+   * (Until 2026-12-01 the doubled wait was one for all beats and all places: on the owner's
+   * Intel UHD a dozen failed tries at every 2nd refresh made it 160 s, and a slowing on
+   * entering the mall then held every 5th refresh, 29 fps, through the next two routes,
+   * where every 3rd and 4th fitted.)
    */
   hold: 10_000,
   holdMax: 160_000,
@@ -168,9 +173,18 @@ export class FramePacer {
   private slipping = 0;
   private slipMean = 0;
   private holdUntil = -Infinity;
-  private holdMs: number = PACE.hold;
   private slowedAt = -Infinity;
   private fasterAt = -Infinity;
+  /**
+   * Per beat (refreshes a frame): no new try at it before this time (ms), unless the cost is
+   * clearly under what it was when a try at it failed; the wait, doubled with each failure
+   * at that beat; and that cost. A failed try at every 2nd says nothing of every 3rd or 4th.
+   */
+  private retryAt: number[] = [];
+  private retryMs: number[] = [];
+  private failCost: number[] = [];
+  /** The cost when the beat now held was tried (the failure's cost, if it fails). */
+  private triedCost = 0;
   /** A beat just taken up is judged from here on. */
   private settleUntil = -Infinity;
   /** The frame's cost (ms), smoothed (null: not measured), and what it was when last slowed. */
@@ -188,7 +202,7 @@ export class FramePacer {
     this.took.length = 0;
     this.roomRun = this.slipping = 0;
     this.holdUntil = this.slowedAt = this.fasterAt = this.settleUntil = -Infinity;
-    this.holdMs = PACE.hold;
+    this.retryAt.length = this.retryMs.length = this.failCost.length = 0;
     this.cost = null;
     this.heldCost = 0;
     this.reason = "";
@@ -264,6 +278,16 @@ export class FramePacer {
       this.roomRun = 0;
       return;
     }
+    // A beat whose last try failed waits its turn, unless this place is clearly lighter than
+    // the one it failed in.
+    const next = this.n - 1;
+    if (
+      now < (this.retryAt[next] ?? -Infinity) &&
+      (cost === null || cost > (this.failCost[next] ?? Infinity) * PACE.lighter)
+    ) {
+      this.roomRun = 0;
+      return;
+    }
     if (cost === null) {
       // Not measured: a try now and then.
       if (now - this.slowedAt > PACE.probe) this.faster(now, "a try");
@@ -290,6 +314,7 @@ export class FramePacer {
     this.took.length = 0;
     this.roomRun = this.slipping = 0;
     this.fasterAt = now;
+    this.triedCost = this.cost ?? 0;
     this.settleUntil = now + PACE.settle;
     this.reason = this.n === 1 ? `every refresh (${why})` : `every ${this.n} refreshes (${why})`;
   }
@@ -310,9 +335,12 @@ export class FramePacer {
     took.length = 0;
     if (share <= (this.n === 1 ? PACE.late : PACE.slip)) {
       this.slipping = 0;
-      // Kept. A faster beat that has held this long was right: the next try need not wait.
-      if (this.fasterAt > this.slowedAt && now - this.fasterAt > PACE.settled)
-        this.holdMs = PACE.hold;
+      // Kept. A faster beat that has held this long was right: a later try at it need not
+      // wait.
+      if (this.fasterAt > this.slowedAt && now - this.fasterAt > PACE.settled) {
+        this.retryMs[this.n] = PACE.hold;
+        this.failCost[this.n] = Infinity;
+      }
       return;
     }
     // Frames come late. A beat is slowed only when it is missed two windows running, or by
@@ -349,12 +377,20 @@ export class FramePacer {
     const want = Math.min(slowest, Math.max(this.n + 1, jump ? Math.ceil(speed - 0.25) : 0));
     if (want <= this.n || speed / want < PACE.keep) return;
     if (this.n === 1 && speed < PACE.from) return;
+    // A failed try: the next at that beat waits, twice as long as the last (and not where
+    // the cost is what it was here).
+    if (tried) {
+      const b = this.n;
+      this.retryMs[b] = Math.min(PACE.holdMax, (this.retryMs[b] ?? PACE.hold) * 2);
+      this.retryAt[b] = now + this.retryMs[b]!;
+      this.failCost[b] = this.triedCost;
+    }
     this.n = want;
     this.slipping = 0;
     this.slowedAt = now;
-    this.holdUntil = now + this.holdMs;
+    // Any slowing: a short wait before a faster beat (for this place: see `drawn`).
+    this.holdUntil = now + PACE.hold;
     this.heldCost = this.cost ?? 0;
-    if (tried) this.holdMs = Math.min(PACE.holdMax, this.holdMs * 2);
     // The try is over: the beat it falls back to is held, and judged as any held beat. (Taken
     // for the try for the rest of `trial`, one failed try at every 2nd on the owner's Intel
     // UHD cascaded to every 4th and 5th in six seconds, the wait doubling at each step.)
