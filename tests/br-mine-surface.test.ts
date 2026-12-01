@@ -108,3 +108,54 @@ describe("Iron Peak Mines: the rock's surface", () => {
     expect(intrude / verts).toBeLessThan(0.01);
   });
 });
+
+describe("Iron Peak Mines: no gaps in the rock", () => {
+  it("is one closed surface but at the portals' rims (chunks meet edge to edge)", () => {
+    // Every chunk's triangles by vertex position (chunks share their border vertices exactly):
+    // an edge used once is an open edge, a crack the background shows through.
+    const key = (P: Float32Array, v: number) =>
+      `${Math.round(P[v * 3]! * 1000)},${Math.round(P[v * 3 + 1]! * 1000)},${Math.round(P[v * 3 + 2]! * 1000)}`;
+    const edges = new Map<string, number>();
+    const where = new Map<string, [number, number, number]>();
+    for (const c of baked) {
+      const P = c.positions,
+        I = c.indices;
+      for (let t = 0; t < I.length; t += 3)
+        for (let e = 0; e < 3; e++) {
+          const a = key(P, I[t + e]!),
+            b = key(P, I[t + ((e + 1) % 3)]!);
+          const k = a < b ? `${a}|${b}` : `${b}|${a}`;
+          edges.set(k, (edges.get(k) ?? 0) + 1);
+          const v = I[t + e]!;
+          where.set(k, [P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!]);
+        }
+    }
+    let open = 0,
+      rim = 0,
+      over = 0;
+    const cracks: string[] = [];
+    const overAt: string[] = [];
+    for (const [k, n] of edges) {
+      if (n === 2) continue;
+      if (n > 2) {
+        over++;
+        if (overAt.length < 12) {
+          const [x, y, z] = where.get(k)!;
+          overAt.push(`${n}x (${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)})`);
+        }
+        continue;
+      }
+      open++;
+      const [x, y, z] = where.get(k)!;
+      // Expected: the rock's top edge over the terrain round a portal (the lip).
+      if (y > hf.heightAt(x, z) - 0.2) rim++;
+      else if (cracks.length < 20)
+        cracks.push(`(${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)})`);
+    }
+    console.log(JSON.stringify({ edges: edges.size, open, rim, cracks: open - rim, over, overAt }));
+    expect(cracks).toEqual([]);
+    // Edges shared by four faces: pinches where a floor meets a crossing void's wall exactly on
+    // a grid line (at the junctions). Closed, not a gap; a few dozen.
+    expect(over).toBeLessThan(200);
+  });
+});

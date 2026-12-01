@@ -1,0 +1,1496 @@
+{
+ "_comment": "Iron Peak Mines downloads (GLB from Sketchfab, by the owner, 2026-11-30): merged into inventory.json's assets by process_assets.mjs. `glb.path` is where the file was on the machine that processed it.",
+ "assets": [
+  {
+   "key": "sf:0b391322171c449fa0eb9092416fd2a6",
+   "title": "Mine cart Rusted",
+   "author": "Gustavo Simas",
+   "source": "https://sketchfab.com/3d-models/mine-cart-rusted-0b391322171c449fa0eb9092416fd2a6",
+   "uid": "0b391322171c449fa0eb9092416fd2a6",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/mine_cart_rusted.glb",
+    "sha256": "c29ded405e604d84c9d40cc8aed2b8c7c24e89e9c4d846455ff57336f95b51cc",
+    "size": 20492980,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 1
+  },
+  {
+   "key": "sf:3912b1c58fab411f8f5d1f12efb4fa3a",
+   "title": "Mining trolley",
+   "author": "Shannen Art",
+   "source": "https://sketchfab.com/3d-models/mining-trolley-3912b1c58fab411f8f5d1f12efb4fa3a",
+   "uid": "3912b1c58fab411f8f5d1f12efb4fa3a",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/mining_trolley.glb",
+    "sha256": "f20b1ee7b02fc9c0af23b030920be00c4583b15550e57ce48af556d863443df9",
+    "size": 18812916,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 2
+  },
+  {
+   "key": "sf:1102bfd8b5144ce98f6eab294fd3a77a",
+   "title": "Mine Cart |  | 3December 2022",
+   "author": "watermelon256",
+   "source": "https://sketchfab.com/3d-models/mine-cart-3december-2022-1102bfd8b5144ce98f6eab294fd3a77a",
+   "uid": "1102bfd8b5144ce98f6eab294fd3a77a",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/mine_cart__3december_2022.glb",
+    "sha256": "1775ff204c130c0f4274ee3e50cb89ccd90472c5b89a2f066e05a62a0b025f77",
+    "size": 22117100,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 3
+  },
+  {
+   "key": "sf:9863ce9aa4c449758a304a92dbb03d6f",
+   "title": "Narrow gauge electric locomotive",
+   "author": "Lyskilde",
+   "source": "https://sketchfab.com/3d-models/narrow-gauge-electric-locomotive-9863ce9aa4c449758a304a92dbb03d6f",
+   "uid": "9863ce9aa4c449758a304a92dbb03d6f",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/narrow_gauge_electric_locomotive.glb",
+    "sha256": "ac2765325d7162063500d78ef1e4adae7bed3a9c7d981a755a4ca6b1a67ab73c",
+    "size": 113382600,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 4
+  },
+  {
+   "key": "sf:4c2803efa7eb4a21bc66df35e7cbd24a",
+   "title": "abandoned railroad",
+   "author": "gav",
+   "source": "https://sketchfab.com/3d-models/abandoned-railroad-4c2803efa7eb4a21bc66df35e7cbd24a",
+   "uid": "4c2803efa7eb4a21bc66df35e7cbd24a",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/abandoned_railroad.glb",
+    "sha256": "f8664ef85f216d830eaf61479c08f2bc08f4a14d1ab440f1995cd4b8ca836f20",
+    "size": 41205016,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 5
+  },
+  {
+   "key": "sf:f4f2e2d5cbda44ae8f059a267b459269",
+   "title": "Locomotive Headlamp",
+   "author": "Scottish Maritime Museum",
+   "source": "https://sketchfab.com/3d-models/locomotive-headlamp-f4f2e2d5cbda44ae8f059a267b459269",
+   "uid": "f4f2e2d5cbda44ae8f059a267b459269",
+   "licence": {
+    "label": "CC0 1.0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "verdict": "OK",
+    "reason": "CC0"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/locomotive_headlamp.glb",
+    "sha256": "5bd64767f1a1385bb847fb7c22bd63ec3db8e7fa49b1788e8fc14d8aa153ca7e",
+    "size": 23566140,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 8
+  },
+  {
+   "key": "sf:3b71d10ba0f94fca918e13596539dd12",
+   "title": "Earthworks Conveyor Belt from the 1950s",
+   "author": "Pixie3D",
+   "source": "https://sketchfab.com/3d-models/earthworks-conveyor-belt-from-the-1950s-3b71d10ba0f94fca918e13596539dd12",
+   "uid": "3b71d10ba0f94fca918e13596539dd12",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/earthworks_conveyor_belt_from_the_1950s.glb",
+    "sha256": "3b230e746415275ebffac4a81ec729b8e576e44003c201ba10e2cfd8377674f0",
+    "size": 9825160,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 9
+  },
+  {
+   "key": "sf:96ecf7162c384b46a8d82029a4f3d35e",
+   "title": "Rusted Coveyor belt",
+   "author": "Joel_Bracewell",
+   "source": "https://sketchfab.com/3d-models/rusted-coveyor-belt-96ecf7162c384b46a8d82029a4f3d35e",
+   "uid": "96ecf7162c384b46a8d82029a4f3d35e",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/rusted_coveyor_belt.glb",
+    "sha256": "ad83a9a89641dbc86cb345c7eb7e6c13f73a0a23081437f20825d53eadfdecdf",
+    "size": 70241916,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 10
+  },
+  {
+   "key": "sf:f0d68dbbcdbb4e59bc8e690a58dee7af",
+   "title": "Chatham Dockyard Winch 2",
+   "author": "artfletch",
+   "source": "https://sketchfab.com/3d-models/chatham-dockyard-winch-2-f0d68dbbcdbb4e59bc8e690a58dee7af",
+   "uid": "f0d68dbbcdbb4e59bc8e690a58dee7af",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/chatham_dockyard_winch_2.glb",
+    "sha256": "7076d85d60bfd3a9b63b7f05a5be14410a3cbad800abe5a70d657c51fdb5c8bc",
+    "size": 12576600,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 11
+  },
+  {
+   "key": "sf:de8c4164d41742b395f78c20231d18b8",
+   "title": "Gantry crane",
+   "author": "Randonavt",
+   "source": "https://sketchfab.com/3d-models/gantry-crane-de8c4164d41742b395f78c20231d18b8",
+   "uid": "de8c4164d41742b395f78c20231d18b8",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/gantry_crane.glb",
+    "sha256": "8a4e1c3dff94cf0117c8b7ce4984ee94fb4faede2562a4a0d73d6b45d2699c4d",
+    "size": 2812452,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 12
+  },
+  {
+   "key": "sf:aa24514472304f578e980366f1d4a180",
+   "title": "Jackhammer (old model upload)",
+   "author": "Arling",
+   "source": "https://sketchfab.com/3d-models/jackhammer-old-model-upload-aa24514472304f578e980366f1d4a180",
+   "uid": "aa24514472304f578e980366f1d4a180",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/jackhammer_old_model_upload.glb",
+    "sha256": "9bb46c036d482d5dd0fe5ad8c6277581e156ce7ad2e755685aab4274517c751d",
+    "size": 50889732,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 13
+  },
+  {
+   "key": "sf:e0401b9109d9480dabedcefba5d7c1f2",
+   "title": "Air compressor",
+   "author": "TheAlex",
+   "source": "https://sketchfab.com/3d-models/air-compressor-e0401b9109d9480dabedcefba5d7c1f2",
+   "uid": "e0401b9109d9480dabedcefba5d7c1f2",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/air_compressor.glb",
+    "sha256": "5426a7c149904336d9ef4fe16217a2cddc62598185a9176f723d7b60d6620fce",
+    "size": 17347964,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 14
+  },
+  {
+   "key": "sf:41c1a132baf544fa9ffd668bb056f52e",
+   "title": "Old Water Pressure Booster Pump",
+   "author": "Dasamura",
+   "source": "https://sketchfab.com/3d-models/old-water-pressure-booster-pump-41c1a132baf544fa9ffd668bb056f52e",
+   "uid": "41c1a132baf544fa9ffd668bb056f52e",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/old_water_pressure_booster_pump.glb",
+    "sha256": "82b248462b3acda3122a870ab012a7992fa224c767d2aa68e6ff84d67fa44101",
+    "size": 53403540,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 15
+  },
+  {
+   "key": "sf:293315f6b5834985bdcf844d40891a97",
+   "title": "Water Motor Pump",
+   "author": "Francesco Coldesina",
+   "source": "https://sketchfab.com/3d-models/water-motor-pump-293315f6b5834985bdcf844d40891a97",
+   "uid": "293315f6b5834985bdcf844d40891a97",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/water_motor_pump.glb",
+    "sha256": "12fa1ba8ab7296f04aaee16fbb8faa04ac477882f54babc7cac36171cc0f632f",
+    "size": 3422968,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 16
+  },
+  {
+   "key": "sf:cfe42bf12d1b475a9d3ef065022cf9a9",
+   "title": "industrial damaged fan",
+   "author": "Javaad",
+   "source": "https://sketchfab.com/3d-models/industrial-damaged-fan-cfe42bf12d1b475a9d3ef065022cf9a9",
+   "uid": "cfe42bf12d1b475a9d3ef065022cf9a9",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/industrial_damaged_fan.glb",
+    "sha256": "535d017637614cec939b8672f0dddc2e53c2c9da005583b74ecd6c48e48a103a",
+    "size": 87938696,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 17
+  },
+  {
+   "key": "sf:94889355601e4dbb90b14d460407ac96",
+   "title": "Old rusted hangar pipes",
+   "author": "Mouad Hsaine",
+   "source": "https://sketchfab.com/3d-models/old-rusted-hangar-pipes-94889355601e4dbb90b14d460407ac96",
+   "uid": "94889355601e4dbb90b14d460407ac96",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch1/old_rusted_hangar_pipes.glb",
+    "sha256": "055483f972a688721defc022c0291e6435a0d55ab9b5f2fe1053f8e1c3e303ee",
+    "size": 7138724,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 20
+  },
+  {
+   "key": "sf:eb02715ec08441129c43e2b9e79215e8",
+   "title": "Old rusty pipeline",
+   "author": "Samuel Lee",
+   "source": "https://sketchfab.com/3d-models/old-rusty-pipeline-eb02715ec08441129c43e2b9e79215e8",
+   "uid": "eb02715ec08441129c43e2b9e79215e8",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/old_rusty_pipeline.glb",
+    "sha256": "35e8a270e838a87c12e8cf41d1a516b62e078a9fcc330122e200cc86446ba7ad",
+    "size": 47740420,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 21
+  },
+  {
+   "key": "sf:9883eac239314cb6abb1583e0e200c29",
+   "title": "Old Pipe Valve",
+   "author": "lpfeffer",
+   "source": "https://sketchfab.com/3d-models/old-pipe-valve-9883eac239314cb6abb1583e0e200c29",
+   "uid": "9883eac239314cb6abb1583e0e200c29",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/old_pipe_valve.glb",
+    "sha256": "d66e2678a773835cb59cd4278d74d58ee9dba03d1a55fc2fcc5463ba1f3368d0",
+    "size": 14288956,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 22
+  },
+  {
+   "key": "sf:aac2770d7c524c50a237d105111e4e5f",
+   "title": "Old diesel generator",
+   "author": "\u041er\u0440\u043d\u0434\u043f \u042f\u0422G",
+   "source": "https://sketchfab.com/3d-models/old-diesel-generator-aac2770d7c524c50a237d105111e4e5f",
+   "uid": "aac2770d7c524c50a237d105111e4e5f",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/old_diesel_generator.glb",
+    "sha256": "f27cc000a83f95a9685bb97410dc897f21191674dc8f47f7b3862b4a6948f9cd",
+    "size": 56928616,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 23
+  },
+  {
+   "key": "sf:5bddb9b303ad4c448421aea21a1f6311",
+   "title": "Big ol generator",
+   "author": "tboiston",
+   "source": "https://sketchfab.com/3d-models/big-ol-generator-5bddb9b303ad4c448421aea21a1f6311",
+   "uid": "5bddb9b303ad4c448421aea21a1f6311",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/big_ol_generator.glb",
+    "sha256": "7e48ce3515d2b28150223fbc069dde35173ddcde1213a8f4d7514969b001f0ac",
+    "size": 35414128,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 24
+  },
+  {
+   "key": "sf:13124cf4ef264a2eabe79b92679d6d49",
+   "title": "Old Soviet Transformer Low-Poly",
+   "author": "MrUnity",
+   "source": "https://sketchfab.com/3d-models/old-soviet-transformer-low-poly-13124cf4ef264a2eabe79b92679d6d49",
+   "uid": "13124cf4ef264a2eabe79b92679d6d49",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/old_soviet_transformer_low-poly.glb",
+    "sha256": "a3e1b33f1d8737e33fe7450f165fbb60b250055dfbe5fe3d2b506ebe73ad477b",
+    "size": 31373668,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 25
+  },
+  {
+   "key": "sf:20defba0caf04a5d9e589bf5a1ac4adf",
+   "title": "Rusty Abandoned Electrical Panel Game Ready(UE5)",
+   "author": "olegolegperepelica",
+   "source": "https://sketchfab.com/3d-models/rusty-abandoned-electrical-panel-game-ready-ue5-20defba0caf04a5d9e589bf5a1ac4adf",
+   "uid": "20defba0caf04a5d9e589bf5a1ac4adf",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/rusty_abandoned_electrical_panel_game_readyue5.glb",
+    "sha256": "5097466ab007ee3270873eb44d38fa9df299bbf023cbf84464160518d818e991",
+    "size": 45317376,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 26
+  },
+  {
+   "key": "sf:5dd2ce8a5baf4efca7179ed821084a21",
+   "title": "Electrical Distribution Cabinet",
+   "author": "Arsen Ismailov",
+   "source": "https://sketchfab.com/3d-models/electrical-distribution-cabinet-5dd2ce8a5baf4efca7179ed821084a21",
+   "uid": "5dd2ce8a5baf4efca7179ed821084a21",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/electrical_distribution_cabinet.glb",
+    "sha256": "2fce94a74d39f3dd525531884509fe5e59abf6c10cc69ce3d541b2ca8d3d7a10",
+    "size": 67511160,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 27
+  },
+  {
+   "key": "sf:c3f198e379a2430cb35c6ded2bfe6fcb",
+   "title": "Switchboard USSR",
+   "author": "AlexJJ",
+   "source": "https://sketchfab.com/3d-models/switchboard-ussr-c3f198e379a2430cb35c6ded2bfe6fcb",
+   "uid": "c3f198e379a2430cb35c6ded2bfe6fcb",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/switchboard_ussr.glb",
+    "sha256": "28cbc7c971ce6fe1b72fff2d9a36224da5a753b7ce047798c138d7018c2c4de9",
+    "size": 135567896,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 28
+  },
+  {
+   "key": "sf:4109ae3e180d4ed8b3427fe6a97d58b6",
+   "title": "Freebie - Game Art: Vintage Fuse Box",
+   "author": "Alex Filip",
+   "source": "https://sketchfab.com/3d-models/freebie-game-art-vintage-fuse-box-4109ae3e180d4ed8b3427fe6a97d58b6",
+   "uid": "4109ae3e180d4ed8b3427fe6a97d58b6",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/freebie_-_game_art_vintage_fuse_box.glb",
+    "sha256": "60e671c5a8c7c1052975c6a2fddf58641cfd2fbfad202d1280c76ccfb9a910a1",
+    "size": 35074184,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 29
+  },
+  {
+   "key": "sf:2600e23555cb48d1879fc1275b314833",
+   "title": "Electrical Box 01 - gray and rusty (Proops)",
+   "author": "ALTEREGO (v.a.c.u.u.m.)",
+   "source": "https://sketchfab.com/3d-models/electrical-box-01-gray-and-rusty-proops-2600e23555cb48d1879fc1275b314833",
+   "uid": "2600e23555cb48d1879fc1275b314833",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/electrical_box_01_-_gray_and_rusty_proops.glb",
+    "sha256": "3c757be133f0e01abdd06c740a7b82b9b77d1734c2a50e266efa69db3ea2a762",
+    "size": 1243900,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 30
+  },
+  {
+   "key": "sf:de6d3cb59d0e4ef99103523ae22fbd88",
+   "title": "Free Wooden Scaffolding Set",
+   "author": "Just8",
+   "source": "https://sketchfab.com/3d-models/free-wooden-scaffolding-set-de6d3cb59d0e4ef99103523ae22fbd88",
+   "uid": "de6d3cb59d0e4ef99103523ae22fbd88",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/free_wooden_scaffolding_set.glb",
+    "sha256": "35699d9f1cd31f11e615c1e1c18f447599ba68c3fb5a3ecf07ef043540fae7d1",
+    "size": 62832912,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 32
+  },
+  {
+   "key": "sf:c1f03864ec72449c8968f0630c287c8d",
+   "title": "Realistic Metal Scaffolding",
+   "author": "Jungle Jim",
+   "source": "https://sketchfab.com/3d-models/realistic-metal-scaffolding-c1f03864ec72449c8968f0630c287c8d",
+   "uid": "c1f03864ec72449c8968f0630c287c8d",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/realistic_metal_scaffolding.glb",
+    "sha256": "5c6a7481a205da5ccc7a960a4a3d974bebadf7382dd8ae7904f6347d1f1e872a",
+    "size": 4567900,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 33
+  },
+  {
+   "key": "sf:d2230c5644234b3781cd7b2a6cec9638",
+   "title": "Scaffold Stairs Steel construction",
+   "author": "dchant design",
+   "source": "https://sketchfab.com/3d-models/scaffold-stairs-steel-construction-d2230c5644234b3781cd7b2a6cec9638",
+   "uid": "d2230c5644234b3781cd7b2a6cec9638",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/scaffold_stairs_steel_construction.glb",
+    "sha256": "ab17c06e6ca9f6720b7380f4107f51d96c9d209f0f3bba704ef186b3ecc6bdea",
+    "size": 8424460,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 34
+  },
+  {
+   "key": "sf:8bf0e725e33a4e6d90f6803610118eaa",
+   "title": "Rusty Railing",
+   "author": "tomrevill",
+   "source": "https://sketchfab.com/3d-models/rusty-railing-8bf0e725e33a4e6d90f6803610118eaa",
+   "uid": "8bf0e725e33a4e6d90f6803610118eaa",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/rusty_railing.glb",
+    "sha256": "2c128d7f118e3775c1b3b4061e8c6e1e1db41e7515452a4632c03b2aa00e2ad7",
+    "size": 13146872,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 36
+  },
+  {
+   "key": "sf:bfad372c25cc46908d763eba3a11d3fa",
+   "title": "Metal Stairs",
+   "author": "@blue.blender.print",
+   "source": "https://sketchfab.com/3d-models/metal-stairs-bfad372c25cc46908d763eba3a11d3fa",
+   "uid": "bfad372c25cc46908d763eba3a11d3fa",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/metal_stairs.glb",
+    "sha256": "602c51aa043c54cf1739842f548053a96cc8ba3f15ac436ffab67bc8b76b9227",
+    "size": 81086652,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 38
+  },
+  {
+   "key": "sf:5e818740606642c0885b32bda78cd479",
+   "title": "Old Wooden Ladder",
+   "author": "CurlyFryWhy",
+   "source": "https://sketchfab.com/3d-models/old-wooden-ladder-5e818740606642c0885b32bda78cd479",
+   "uid": "5e818740606642c0885b32bda78cd479",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/old_wooden_ladder.glb",
+    "sha256": "31af4575415282e6c6214039f4ef535927f3a9ca32694527a2795e5495c807b7",
+    "size": 11398388,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 39
+  },
+  {
+   "key": "sf:9fbc30ba31a546fe9370e6de2dcc0707",
+   "title": "Old Work Bench",
+   "author": "Oliver Triplett",
+   "source": "https://sketchfab.com/3d-models/old-work-bench-9fbc30ba31a546fe9370e6de2dcc0707",
+   "uid": "9fbc30ba31a546fe9370e6de2dcc0707",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch2/old_work_bench.glb",
+    "sha256": "f0e8d3b04870087da817574e636466ab4ec98ed4d37a9a928cebee9b35d8a755",
+    "size": 46296032,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 40
+  },
+  {
+   "key": "sf:9e6909f238f44f85b259f9959ada6aa8",
+   "title": "Workbench & Vice",
+   "author": "lukewest",
+   "source": "https://sketchfab.com/3d-models/workbench-vice-9e6909f238f44f85b259f9959ada6aa8",
+   "uid": "9e6909f238f44f85b259f9959ada6aa8",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/workbench__vice.glb",
+    "sha256": "b8b03f5e4c103c514a51326fd4a6b3205807fdfe48e8b8abd611bfac152ab91c",
+    "size": 80405468,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 41
+  },
+  {
+   "key": "sf:1251991c4d804ce6ae93d9bf53e723df",
+   "title": "Old Tool Storage Drawer Cabinet",
+   "author": "jimbogies",
+   "source": "https://sketchfab.com/3d-models/old-tool-storage-drawer-cabinet-1251991c4d804ce6ae93d9bf53e723df",
+   "uid": "1251991c4d804ce6ae93d9bf53e723df",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/old_tool_storage_drawer_cabinet.glb",
+    "sha256": "7e60a0cf6a7e2277fde04758cf1a6ded997567d9981f0ebf2f4a46570f2dbed8",
+    "size": 34577868,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 42
+  },
+  {
+   "key": "sf:5037b5bea4bf4bd7bf53d581d478bd90",
+   "title": "Industrial Toolbox",
+   "author": "LuddePudde",
+   "source": "https://sketchfab.com/3d-models/industrial-toolbox-5037b5bea4bf4bd7bf53d581d478bd90",
+   "uid": "5037b5bea4bf4bd7bf53d581d478bd90",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/industrial_toolbox.glb",
+    "sha256": "84580ac4f1d2cf5a008f5fc85ab5698ba6e01ac8b290803c215644db84fa320c",
+    "size": 38319844,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 43
+  },
+  {
+   "key": "sf:ccc250d7e54e4e4399ca3a8c2b477020",
+   "title": "Rusty Metal Warehouse Shelving",
+   "author": "jimbogies",
+   "source": "https://sketchfab.com/3d-models/rusty-metal-warehouse-shelving-ccc250d7e54e4e4399ca3a8c2b477020",
+   "uid": "ccc250d7e54e4e4399ca3a8c2b477020",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/rusty_metal_warehouse_shelving.glb",
+    "sha256": "18c2b23b1724ba6e693bcce8d64ac47ca5e0dfb4fce9b418b9ea78429d88f06a",
+    "size": 18583424,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 44
+  },
+  {
+   "key": "sf:4433c02e5d224bf998617ec8f282aa11",
+   "title": "Worn Warehouse Shelf",
+   "author": "Arsen Ismailov",
+   "source": "https://sketchfab.com/3d-models/worn-warehouse-shelf-4433c02e5d224bf998617ec8f282aa11",
+   "uid": "4433c02e5d224bf998617ec8f282aa11",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/worn_warehouse_shelf.glb",
+    "sha256": "9f86f787cfa6ce034beec0f33e40bbeef30b3b969b9ba2ab51da115767f8c91f",
+    "size": 14045880,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 45
+  },
+  {
+   "key": "sf:9797ff34c99a43be86d27868b3f9cb6d",
+   "title": "Old Locker",
+   "author": "Jay Mandal",
+   "source": "https://sketchfab.com/3d-models/old-locker-9797ff34c99a43be86d27868b3f9cb6d",
+   "uid": "9797ff34c99a43be86d27868b3f9cb6d",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/old_locker.glb",
+    "sha256": "c1abfda482e70b21c05bf90fc60bb352e50e0bf857c39c75200c9e398c54888a",
+    "size": 80300416,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 46
+  },
+  {
+   "key": "sf:ed00cf5ea92741eab1d9ce1371681618",
+   "title": "Locker",
+   "author": "Lo\u00efc",
+   "source": "https://sketchfab.com/3d-models/locker-ed00cf5ea92741eab1d9ce1371681618",
+   "uid": "ed00cf5ea92741eab1d9ce1371681618",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/locker.glb",
+    "sha256": "8de7c7b1cd6377a7b19b6ed50b898e30cc256711a218cb8a695b8d47e4147e91",
+    "size": 12526580,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 47
+  },
+  {
+   "key": "sf:636b1ae89d9449b8bcd670adbb7eb173",
+   "title": "Rusty Folding Chairs",
+   "author": "Oliver Triplett",
+   "source": "https://sketchfab.com/3d-models/rusty-folding-chairs-636b1ae89d9449b8bcd670adbb7eb173",
+   "uid": "636b1ae89d9449b8bcd670adbb7eb173",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/rusty_folding_chairs.glb",
+    "sha256": "0659a4b02a40f65952914a51cd431c36b49d04fe89d9e381a28d54d97ec4c4fd",
+    "size": 25745632,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 48
+  },
+  {
+   "key": "sf:0fd3316e52a54c9a9f817a77d25fe618",
+   "title": "1960's era wall-mounted emergency phone",
+   "author": "ecto",
+   "source": "https://sketchfab.com/3d-models/1960-s-era-wall-mounted-emergency-phone-0fd3316e52a54c9a9f817a77d25fe618",
+   "uid": "0fd3316e52a54c9a9f817a77d25fe618",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/1960s_era_wall-mounted_emergency_phone.glb",
+    "sha256": "8966c6ffaff09728484e63f5a2d7694a462e3b4ad01e1b4140846b8761fc158d",
+    "size": 7356112,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 49
+  },
+  {
+   "key": "sf:4f27c0f45c704cdb9858c073fe961ade",
+   "title": "Soviet first aid kit (free download)",
+   "author": "cglib.team",
+   "source": "https://sketchfab.com/3d-models/soviet-first-aid-kit-free-download-4f27c0f45c704cdb9858c073fe961ade",
+   "uid": "4f27c0f45c704cdb9858c073fe961ade",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/soviet_first_aid_kit_free_download.glb",
+    "sha256": "d9a1f52e0b22640a5c9bea972d9f8e4efd7dddaf64c37c965a3db76f3337a439",
+    "size": 38509452,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 50
+  },
+  {
+   "key": "sf:b557249907154c2cad05576a30390be9",
+   "title": "Miners helmet with carbide lamp",
+   "author": "Shannen Art",
+   "source": "https://sketchfab.com/3d-models/miners-helmet-with-carbide-lamp-b557249907154c2cad05576a30390be9",
+   "uid": "b557249907154c2cad05576a30390be9",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/miners_helmet_with_carbide_lamp.glb",
+    "sha256": "03797b955036bdcfa29015164d6e2218b1fc9d3232deece39a2dbb45572effe4",
+    "size": 23651716,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 51
+  },
+  {
+   "key": "sf:10edb2bd02444f3a8a3067b9da7ac2d5",
+   "title": "Hard Hat Scan MEDPOLY",
+   "author": "sixonetwo",
+   "source": "https://sketchfab.com/3d-models/hard-hat-scan-medpoly-10edb2bd02444f3a8a3067b9da7ac2d5",
+   "uid": "10edb2bd02444f3a8a3067b9da7ac2d5",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/hard_hat_scan_medpoly.glb",
+    "sha256": "69c7f14344718a8ec96d6ce832e870a236dff60e44e430448acff9cc98437c6a",
+    "size": 23657840,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 52
+  },
+  {
+   "key": "sf:6b3848ec358e458c8807e51bbe0bf0b4",
+   "title": "Cage Lamp",
+   "author": "RomanGurd",
+   "source": "https://sketchfab.com/3d-models/cage-lamp-6b3848ec358e458c8807e51bbe0bf0b4",
+   "uid": "6b3848ec358e458c8807e51bbe0bf0b4",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/cage_lamp.glb",
+    "sha256": "ce2528dc9a40476c90ebe27f56cfb81c57bf4fd8a51a6ea65082b2b720e99108",
+    "size": 57378020,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 54
+  },
+  {
+   "key": "sf:b63c31b9c6a04284b665af8a0a93d456",
+   "title": "1930s Heavy Industrial Wall Lamps",
+   "author": "Mad_Lobster_Workshop",
+   "source": "https://sketchfab.com/3d-models/1930s-heavy-industrial-wall-lamps-b63c31b9c6a04284b665af8a0a93d456",
+   "uid": "b63c31b9c6a04284b665af8a0a93d456",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/1930s_heavy_industrial_wall_lamps.glb",
+    "sha256": "4e37958541259de84c71bfb34385fb0fcd1895990e4f16770a554acdf3729ea7",
+    "size": 174689804,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 55
+  },
+  {
+   "key": "sf:0a84b3898bcc4ec4be6aa0f5b638fcbe",
+   "title": "Industrial Hanging Ceiling Lights Type B",
+   "author": "Mad_Lobster_Workshop",
+   "source": "https://sketchfab.com/3d-models/industrial-hanging-ceiling-lights-type-b-0a84b3898bcc4ec4be6aa0f5b638fcbe",
+   "uid": "0a84b3898bcc4ec4be6aa0f5b638fcbe",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/industrial_hanging_ceiling_lights_type_b.glb",
+    "sha256": "b5575802e12706be582022df65e2417586ad29477a5a387db85a365c8e1711e4",
+    "size": 164498244,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 56
+  },
+  {
+   "key": "sf:ff0abe17dc64498191bb41c905d00ab0",
+   "title": "Industrial Work Light",
+   "author": "denis_cliofas",
+   "source": "https://sketchfab.com/3d-models/industrial-work-light-ff0abe17dc64498191bb41c905d00ab0",
+   "uid": "ff0abe17dc64498191bb41c905d00ab0",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/industrial_work_light.glb",
+    "sha256": "307e8d90d2ceae9d99706e2ca8e51df620e86fb77bbb9caff51aa1cbf2e6f1b7",
+    "size": 64786088,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 57
+  },
+  {
+   "key": "sf:5d29d2370ec846a2a461de351bba8872",
+   "title": "Weathered Fluorescent Light/Lamp - 4096px\u00b2",
+   "author": "Mark Peters",
+   "source": "https://sketchfab.com/3d-models/weathered-fluorescent-light-lamp-4096px2-5d29d2370ec846a2a461de351bba8872",
+   "uid": "5d29d2370ec846a2a461de351bba8872",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/weathered_fluorescent_lightlamp_-_4096px2.glb",
+    "sha256": "e19854441afb70b5989ae18a5fbc245dfb8713e4e5ac67d239d51e770ec2af21",
+    "size": 52864692,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 58
+  },
+  {
+   "key": "sf:643da293172e4d84b504d3d99f8e0df8",
+   "title": "Safety Flame Lamp from the Shale Oil Museum",
+   "author": "Scottish Maritime Museum",
+   "source": "https://sketchfab.com/3d-models/safety-flame-lamp-from-the-shale-oil-museum-643da293172e4d84b504d3d99f8e0df8",
+   "uid": "643da293172e4d84b504d3d99f8e0df8",
+   "licence": {
+    "label": "CC0 1.0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "verdict": "OK",
+    "reason": "CC0"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/safety_flame_lamp_from_the_shale_oil_museum.glb",
+    "sha256": "833e48e636929e4ea8fbcb60439221147c1c1dcbd0cc7516a3ec3e1a34fef3a5",
+    "size": 25914508,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 59
+  },
+  {
+   "key": "sf:f98003d19cd247f8aa4daad50c28512a",
+   "title": "Oil Drums",
+   "author": "Oliver Triplett",
+   "source": "https://sketchfab.com/3d-models/oil-drums-f98003d19cd247f8aa4daad50c28512a",
+   "uid": "f98003d19cd247f8aa4daad50c28512a",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch3/oil_drums.glb",
+    "sha256": "08f432a302220b90ff4dbd9b669d048ec98b64ffba133dd4966d68e9f0e28f9d",
+    "size": 48446204,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 60
+  },
+  {
+   "key": "sf:20f1ebee339a4b46b9e547782e2aaba9",
+   "title": "Old tin barrel",
+   "author": "3dhdscan",
+   "source": "https://sketchfab.com/3d-models/old-tin-barrel-20f1ebee339a4b46b9e547782e2aaba9",
+   "uid": "20f1ebee339a4b46b9e547782e2aaba9",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/old_tin_barrel.glb",
+    "sha256": "4e67511c8ddc84e76e76c3188ceb5deeef0739ef530b97b05897f0b571eb1b99",
+    "size": 47265004,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 61
+  },
+  {
+   "key": "sf:86b334cc0ad64a68b9f9522947c2eb08",
+   "title": "Simple Wooden Crates Type A",
+   "author": "Mad_Lobster_Workshop",
+   "source": "https://sketchfab.com/3d-models/simple-wooden-crates-type-a-86b334cc0ad64a68b9f9522947c2eb08",
+   "uid": "86b334cc0ad64a68b9f9522947c2eb08",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/simple_wooden_crates_type_a.glb",
+    "sha256": "c2316471c2dbca5da5bfe83667f1e200ae4f32925ed3b7c397a159cd2f6a542d",
+    "size": 59952452,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 62
+  },
+  {
+   "key": "sf:3fe5661771c94c10a42ba56c429676ed",
+   "title": "Secure Box Crates Type A",
+   "author": "Mad_Lobster_Workshop",
+   "source": "https://sketchfab.com/3d-models/secure-box-crates-type-a-3fe5661771c94c10a42ba56c429676ed",
+   "uid": "3fe5661771c94c10a42ba56c429676ed",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/secure_box_crates_type_a.glb",
+    "sha256": "055abfac83eb706b697cdbfd496b55ed1f3bbd967f594d7b46e236b3e1030597",
+    "size": 173678724,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 63
+  },
+  {
+   "key": "sf:ee1dc525a33d499bbad75c4e110050cd",
+   "title": "Construction Pallet - Photoscan (Optimized)",
+   "author": "Coozy",
+   "source": "https://sketchfab.com/3d-models/construction-pallet-photoscan-optimized-ee1dc525a33d499bbad75c4e110050cd",
+   "uid": "ee1dc525a33d499bbad75c4e110050cd",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/construction_pallet_-_photoscan_optimized.glb",
+    "sha256": "a0a202399eafff3bc6c18cee555a721ea341a17faea3626f541336ac118298b9",
+    "size": 12088432,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 64
+  },
+  {
+   "key": "sf:63476db1a763402c94a8acfc92dc98e0",
+   "title": "Gas Cylinder",
+   "author": "Alexander Troianovskyi",
+   "source": "https://sketchfab.com/3d-models/gas-cylinder-63476db1a763402c94a8acfc92dc98e0",
+   "uid": "63476db1a763402c94a8acfc92dc98e0",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/gas_cylinder.glb",
+    "sha256": "4c81bdaac70539a4947c7fba99ed345f7b8c43bf7fe5f20aec3e04bc349a1653",
+    "size": 34837108,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 65
+  },
+  {
+   "key": "sf:4af08e1e8f594444ad79765332f299bb",
+   "title": "Rusty Cash box",
+   "author": "gorzi",
+   "source": "https://sketchfab.com/3d-models/rusty-cash-box-4af08e1e8f594444ad79765332f299bb",
+   "uid": "4af08e1e8f594444ad79765332f299bb",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/rusty_cash_box.glb",
+    "sha256": "40f699f928217cb21020e411358a3f36786e7fb27b0e383c4bd64a18612ee0c9",
+    "size": 34511416,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 66
+  },
+  {
+   "key": "sf:819687653df14a4a9acb267212093d1a",
+   "title": "Cave LP (9k) FREE DOWNLOAD",
+   "author": "Fred Drabble",
+   "source": "https://sketchfab.com/3d-models/cave-lp-9k-free-download-819687653df14a4a9acb267212093d1a",
+   "uid": "819687653df14a4a9acb267212093d1a",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/cave_lp_9k_free_download.glb",
+    "sha256": "d95b1023c84aff5be862b42654f550c2aef525f81eff1a77e90d8f54bbf17ea1",
+    "size": 40922904,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 67
+  },
+  {
+   "key": "sf:99722d3797f4450e83aed57ee20bb119",
+   "title": "Rock layering 1",
+   "author": "3dhdscan",
+   "source": "https://sketchfab.com/3d-models/rock-layering-1-99722d3797f4450e83aed57ee20bb119",
+   "uid": "99722d3797f4450e83aed57ee20bb119",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/rock_layering_1.glb",
+    "sha256": "8bb31128fc031af0577a330cbfbe51d6b8e80326de8368a6947107c55ef0f8df",
+    "size": 47972432,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 69
+  },
+  {
+   "key": "sf:4118802ad14243d59f34c2be3fa77cd4",
+   "title": "Str\u00e1nsk\u00e1 rock 1",
+   "author": "3dhdscan",
+   "source": "https://sketchfab.com/3d-models/stranska-rock-1-4118802ad14243d59f34c2be3fa77cd4",
+   "uid": "4118802ad14243d59f34c2be3fa77cd4",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/stranska_rock_1.glb",
+    "sha256": "57967f81e3581393ae6d1af98bec188c2d33b793d79172815ff873148842b770",
+    "size": 46261672,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 70
+  },
+  {
+   "key": "sf:587dc66ec17e4c3da88bc2714b23452f",
+   "title": "Projet Aaron - Rock Wall collection",
+   "author": "Meleagors",
+   "source": "https://sketchfab.com/3d-models/projet-aaron-rock-wall-collection-587dc66ec17e4c3da88bc2714b23452f",
+   "uid": "587dc66ec17e4c3da88bc2714b23452f",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/projet_aaron_-_rock_wall_collection.glb",
+    "sha256": "7eb846727c1d4ffe496fc182617f2863fbd782ef908af7bd8e38a4b33b9aef8a",
+    "size": 174149644,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 71
+  },
+  {
+   "key": "sf:5986d1487d9443b883d67b121c2c903c",
+   "title": "Rubble Pile - Photoscan (Optimized)",
+   "author": "Coozy",
+   "source": "https://sketchfab.com/3d-models/rubble-pile-photoscan-optimized-5986d1487d9443b883d67b121c2c903c",
+   "uid": "5986d1487d9443b883d67b121c2c903c",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/rubble_pile_-_photoscan_optimized.glb",
+    "sha256": "f7b2cb0230acc08daef465e6ad60d79cbe005a6e4ef8c80baca1ca79f407d2c1",
+    "size": 25271740,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 72
+  },
+  {
+   "key": "sf:0d654a6e33624665ad20c5191f5d9d95",
+   "title": "Set of 4 Concrete rubble chunks",
+   "author": "matousekfoto",
+   "source": "https://sketchfab.com/3d-models/set-of-4-concrete-rubble-chunks-0d654a6e33624665ad20c5191f5d9d95",
+   "uid": "0d654a6e33624665ad20c5191f5d9d95",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/set_of_4_concrete_rubble_chunks.glb",
+    "sha256": "d17d65af517f99a5532562e5478aff43ca0a766bad47ea7e8aa31708a2cc74dd",
+    "size": 44376540,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 73
+  },
+  {
+   "key": "sf:2d01ca3fd8fb4e96bf591110389a128c",
+   "title": "Cracked Concrete Old 3D Scan",
+   "author": "grafi",
+   "source": "https://sketchfab.com/3d-models/cracked-concrete-old-3d-scan-2d01ca3fd8fb4e96bf591110389a128c",
+   "uid": "2d01ca3fd8fb4e96bf591110389a128c",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/cracked_concrete_old_3d_scan.glb",
+    "sha256": "ce4f1af63dbc34e6bdb2975f2092fff8260bb27c9d00ed4066ffbce369f313c4",
+    "size": 56575580,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 74
+  },
+  {
+   "key": "sf:659a7206daec4a968c35a71bbb4768aa",
+   "title": "PBR Debris trash wood planks  Pile Factory Scan",
+   "author": "Pers Scans",
+   "source": "https://sketchfab.com/3d-models/pbr-debris-trash-wood-planks-pile-factory-scan-659a7206daec4a968c35a71bbb4768aa",
+   "uid": "659a7206daec4a968c35a71bbb4768aa",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/pbr_debris_trash_wood_planks__pile_factory_scan.glb",
+    "sha256": "6300f156e5fc2a639e786e165020b2d810a1bb96c626b8fbf0d48f270f8090fa",
+    "size": 21497808,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 75
+  },
+  {
+   "key": "sf:9fdcc98d94294d1fa91c98b9e44b44dd",
+   "title": "Stalactite with a touch of moss",
+   "author": "MaJarGraphics",
+   "source": "https://sketchfab.com/3d-models/stalactite-with-a-touch-of-moss-9fdcc98d94294d1fa91c98b9e44b44dd",
+   "uid": "9fdcc98d94294d1fa91c98b9e44b44dd",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/stalactite_with_a_touch_of_moss.glb",
+    "sha256": "246324dc19d21493d2fa891b81f7a9e4cbaea5738b4fa81c46e2c4324c7b85ca",
+    "size": 11682180,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 76
+  },
+  {
+   "key": "sf:b45a40fd145c4b9ba7bc5351d344db17",
+   "title": "Rocks Set Stone Collection Scan",
+   "author": "Pers Scans",
+   "source": "https://sketchfab.com/3d-models/rocks-set-stone-collection-scan-b45a40fd145c4b9ba7bc5351d344db17",
+   "uid": "b45a40fd145c4b9ba7bc5351d344db17",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/rocks_set_stone_collection_scan.glb",
+    "sha256": "2fc73a1081b39c645360091121e72237bb110b9f29dabab1efa149e733379615",
+    "size": 59494252,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 77
+  },
+  {
+   "key": "sf:184293c4ef6f49daa06ea2654a40b6ed",
+   "title": "Rock Mountain with cave (realistic version)",
+   "author": "Jungle Jim",
+   "source": "https://sketchfab.com/3d-models/rock-mountain-with-cave-realistic-version-184293c4ef6f49daa06ea2654a40b6ed",
+   "uid": "184293c4ef6f49daa06ea2654a40b6ed",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/rock_mountain_with_cave_realistic_85k_by_jj_fbx.glb",
+    "sha256": "c2f744130cbffd9bb6ce4043ec973dcb2204c02f7aff644aea58f0526d87c8fc",
+    "size": 82892588,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 78
+  },
+  {
+   "key": "sf:a602f52789fb4bc1a46cc1d0633def60",
+   "title": "Old metal bunker door",
+   "author": "rakutin",
+   "source": "https://sketchfab.com/3d-models/old-metal-bunker-door-a602f52789fb4bc1a46cc1d0633def60",
+   "uid": "a602f52789fb4bc1a46cc1d0633def60",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/old_metal_bunker_door.glb",
+    "sha256": "d1ad9653fec158d102808fa4f4ebb1142aa57f1862888cf0ee3d8770492a493b",
+    "size": 45784120,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 79
+  },
+  {
+   "key": "sf:59a45c1917aa4d1c9cc5d8f9ae01c58b",
+   "title": "Rusty old gate",
+   "author": "Ret.ouchs",
+   "source": "https://sketchfab.com/3d-models/rusty-old-gate-59a45c1917aa4d1c9cc5d8f9ae01c58b",
+   "uid": "59a45c1917aa4d1c9cc5d8f9ae01c58b",
+   "licence": {
+    "label": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/",
+    "verdict": "OK",
+    "reason": "CC BY"
+   },
+   "glb": {
+    "path": "/home/claude/mine-assets/batch4/rusty_old_gate.glb",
+    "sha256": "f60d1f5ccb03d4ef91250b2bf4a003abcbb9a27e66e04304d48fbdd2c9cff16b",
+    "size": 55633104,
+    "batch": "2026-11-30"
+   },
+   "batch": "2026-11-30",
+   "list_match": 80
+  }
+ ]
+}

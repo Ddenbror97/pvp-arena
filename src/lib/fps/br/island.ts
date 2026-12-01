@@ -4,6 +4,7 @@ import { clearLotDoorways } from "./lot-clear";
 import { zipClearings, zipStationBoxes } from "./zipline";
 import { islandMine, mineClearings, MINE_PORTALS } from "./mine-layout";
 import { mineBoxes } from "./mine-structures";
+import { minePropBoxes } from "./mine-props";
 import { bridgeBoxes, bridgeDecks } from "./bridges";
 import { islandDoors, modelDoors, primeModelDoors, type DoorSet, type ModelDoor } from "./doors";
 import type { Heightfield } from "./heightfield";
@@ -140,6 +141,7 @@ export function* buildIslandSteps(
           ...zipStationBoxes((x, z) => hf.heightAt(x, z)),
           // Iron Peak Mines' stairs, galleries, railings and portal bollards.
           ...mineBoxes((x, z) => hf.heightAt(x, z)),
+          ...minePropBoxes((x, z) => hf.heightAt(x, z)),
         ],
         fill!.shot,
         fill!.body,

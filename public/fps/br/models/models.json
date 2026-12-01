@@ -27080,6 +27080,3786 @@
     }
    ]
   },
+  "ipm-barrel": {
+   "title": "Old tin barrel",
+   "author": "3dhdscan",
+   "source": "https://sketchfab.com/3d-models/old-tin-barrel-20f1ebee339a4b46b9e547782e2aaba9",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "old tin barrels",
+   "scale": 0.960336,
+   "sourceTris": 11328,
+   "size": [
+    1.29,
+    0.9,
+    0.9
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-barrel.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 77,
+     "size": [
+      1.29,
+      0.9,
+      0.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-barrel.lod1.glb",
+     "tris": 874,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 25,
+     "size": [
+      1.29,
+      0.9,
+      0.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-barrel.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.29,
+      0.9,
+      0.9
+     ]
+    }
+   ]
+  },
+  "ipm-booster-pump": {
+   "title": "Old Water Pressure Booster Pump",
+   "author": "Dasamura",
+   "source": "https://sketchfab.com/3d-models/old-water-pressure-booster-pump-41c1a132baf544fa9ffd668bb056f52e",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "water pressure booster pump",
+   "scale": 1.244446,
+   "sourceTris": 39631,
+   "size": [
+    1.05,
+    1.01,
+    1.1
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-booster-pump.lod0.glb",
+     "tris": 2492,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 81,
+     "size": [
+      1.05,
+      1.01,
+      1.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-booster-pump.lod1.glb",
+     "tris": 873,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 33,
+     "size": [
+      1.05,
+      1.01,
+      1.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-booster-pump.lod2.glb",
+     "tris": 873,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 33,
+     "size": [
+      1.05,
+      1.01,
+      1.1
+     ]
+    }
+   ]
+  },
+  "ipm-bunker-door": {
+   "title": "Old metal bunker door",
+   "author": "rakutin",
+   "source": "https://sketchfab.com/3d-models/old-metal-bunker-door-a602f52789fb4bc1a46cc1d0633def60",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "old metal bunker door",
+   "scale": 0.008462,
+   "sourceTris": 14188,
+   "size": [
+    1.35,
+    2.2,
+    1.19
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-bunker-door.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 63,
+     "size": [
+      1.35,
+      2.2,
+      1.19
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-bunker-door.lod1.glb",
+     "tris": 941,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 28,
+     "size": [
+      1.35,
+      2.2,
+      1.19
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-bunker-door.lod2.glb",
+     "tris": 238,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.35,
+      2.2,
+      1.19
+     ]
+    }
+   ]
+  },
+  "ipm-cage-lamp": {
+   "title": "Cage Lamp",
+   "author": "RomanGurd",
+   "source": "https://sketchfab.com/3d-models/cage-lamp-6b3848ec358e458c8807e51bbe0bf0b4",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "cage lamp",
+   "scale": 0.006793,
+   "sourceTris": 27956,
+   "size": [
+    0.17,
+    0.34,
+    0.17
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-cage-lamp.lod0.glb",
+     "tris": 599,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 31,
+     "size": [
+      0.17,
+      0.34,
+      0.17
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cage-lamp.lod1.glb",
+     "tris": 599,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 31,
+     "size": [
+      0.17,
+      0.34,
+      0.17
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cage-lamp.lod2.glb",
+     "tris": 599,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 31,
+     "size": [
+      0.17,
+      0.34,
+      0.17
+     ]
+    }
+   ]
+  },
+  "ipm-cart": {
+   "title": "Mine cart Rusted",
+   "author": "Gustavo Simas",
+   "source": "https://sketchfab.com/3d-models/mine-cart-rusted-0b391322171c449fa0eb9092416fd2a6",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "rusted ore cart on the rails",
+   "scale": 0.8,
+   "sourceTris": 7462,
+   "size": [
+    0.76,
+    0.68,
+    1.6
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-cart.lod0.glb",
+     "tris": 2497,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 82,
+     "size": [
+      0.76,
+      0.68,
+      1.6
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cart.lod1.glb",
+     "tris": 869,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 30,
+     "size": [
+      0.76,
+      0.68,
+      1.6
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cart.lod2.glb",
+     "tris": 249,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.76,
+      0.68,
+      1.6
+     ]
+    }
+   ]
+  },
+  "ipm-cart-b": {
+   "title": "Mine Cart |  | 3December 2022",
+   "author": "watermelon256",
+   "source": "https://sketchfab.com/3d-models/mine-cart-3december-2022-1102bfd8b5144ce98f6eab294fd3a77a",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "ore cart (excluding its scene)",
+   "scale": 0.134215,
+   "sourceTris": 15876,
+   "size": [
+    0.99,
+    0.77,
+    1.5
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-cart-b.lod0.glb",
+     "tris": 2496,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 78,
+     "size": [
+      0.99,
+      0.77,
+      1.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cart-b.lod1.glb",
+     "tris": 873,
+     "draws": 2,
+     "textureMB": 0.17,
+     "kB": 32,
+     "size": [
+      0.99,
+      0.77,
+      1.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cart-b.lod2.glb",
+     "tris": 839,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      0.99,
+      0.77,
+      1.5
+     ]
+    }
+   ]
+  },
+  "ipm-cashbox": {
+   "title": "Rusty Cash box",
+   "author": "gorzi",
+   "source": "https://sketchfab.com/3d-models/rusty-cash-box-4af08e1e8f594444ad79765332f299bb",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "rusty cash box",
+   "scale": 0.001004,
+   "sourceTris": 3218,
+   "size": [
+    0.4,
+    0.12,
+    0.21
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-cashbox.lod0.glb",
+     "tris": 600,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 16,
+     "size": [
+      0.4,
+      0.12,
+      0.21
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cashbox.lod1.glb",
+     "tris": 210,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 8,
+     "size": [
+      0.4,
+      0.12,
+      0.21
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cashbox.lod2.glb",
+     "tris": 149,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.4,
+      0.12,
+      0.21
+     ]
+    }
+   ]
+  },
+  "ipm-cave-rock": {
+   "title": "Cave LP (9k) FREE DOWNLOAD",
+   "author": "Fred Drabble",
+   "source": "https://sketchfab.com/3d-models/cave-lp-9k-free-download-819687653df14a4a9acb267212093d1a",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "cave rock formation",
+   "scale": 0.854201,
+   "sourceTris": 18373,
+   "size": [
+    2.56,
+    2.66,
+    5
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-cave-rock.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 43,
+     "size": [
+      2.56,
+      2.66,
+      5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cave-rock.lod1.glb",
+     "tris": 875,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 16,
+     "size": [
+      2.56,
+      2.66,
+      5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cave-rock.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.56,
+      2.66,
+      5
+     ]
+    }
+   ]
+  },
+  "ipm-chairs": {
+   "title": "Rusty Folding Chairs",
+   "author": "Oliver Triplett",
+   "source": "https://sketchfab.com/3d-models/rusty-folding-chairs-636b1ae89d9449b8bcd670adbb7eb173",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "folding chairs",
+   "scale": 0.008405,
+   "sourceTris": 6370,
+   "size": [
+    1.4,
+    0.66,
+    1.02
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-chairs.lod0.glb",
+     "tris": 600,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 12,
+     "size": [
+      1.4,
+      0.66,
+      1.02
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-chairs.lod1.glb",
+     "tris": 308,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 8,
+     "size": [
+      1.4,
+      0.66,
+      1.02
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-chairs.lod2.glb",
+     "tris": 52,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.4,
+      0.66,
+      1.02
+     ]
+    }
+   ]
+  },
+  "ipm-compressor": {
+   "title": "Air compressor",
+   "author": "TheAlex",
+   "source": "https://sketchfab.com/3d-models/air-compressor-e0401b9109d9480dabedcefba5d7c1f2",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "air compressor",
+   "scale": 0.030376,
+   "sourceTris": 18212,
+   "size": [
+    1.32,
+    2.03,
+    2.3
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-compressor.lod0.glb",
+     "tris": 5997,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 100,
+     "size": [
+      1.32,
+      2.03,
+      2.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-compressor.lod1.glb",
+     "tris": 2098,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 42,
+     "size": [
+      1.32,
+      2.03,
+      2.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-compressor.lod2.glb",
+     "tris": 599,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      1.32,
+      2.03,
+      2.3
+     ]
+    }
+   ]
+  },
+  "ipm-concrete-rubble": {
+   "title": "Set of 4 Concrete rubble chunks",
+   "author": "matousekfoto",
+   "source": "https://sketchfab.com/3d-models/set-of-4-concrete-rubble-chunks-0d654a6e33624665ad20c5191f5d9d95",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "concrete rubble",
+   "scale": 0.971035,
+   "sourceTris": 132998,
+   "size": [
+    1.56,
+    0.52,
+    1.7
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-concrete-rubble.lod0.glb",
+     "tris": 2499,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 12,
+     "size": [
+      1.56,
+      0.52,
+      1.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-concrete-rubble.lod1.glb",
+     "tris": 875,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 6,
+     "size": [
+      1.56,
+      0.52,
+      1.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-concrete-rubble.lod2.glb",
+     "tris": 249,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      1.56,
+      0.52,
+      1.7
+     ]
+    }
+   ]
+  },
+  "ipm-conveyor-b": {
+   "title": "Rusted Coveyor belt",
+   "author": "Joel_Bracewell",
+   "source": "https://sketchfab.com/3d-models/rusted-coveyor-belt-96ecf7162c384b46a8d82029a4f3d35e",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "rusted conveyor belt",
+   "scale": 0.01696,
+   "sourceTris": 4728,
+   "size": [
+    6,
+    1.81,
+    2.09
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-conveyor-b.lod0.glb",
+     "tris": 4728,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 110,
+     "size": [
+      6,
+      1.81,
+      2.09
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-conveyor-b.lod1.glb",
+     "tris": 2100,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 46,
+     "size": [
+      6,
+      1.81,
+      2.09
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-conveyor-b.lod2.glb",
+     "tris": 600,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      6,
+      1.81,
+      2.09
+     ]
+    }
+   ]
+  },
+  "ipm-cracked-slab": {
+   "title": "Cracked Concrete Old 3D Scan",
+   "author": "grafi",
+   "source": "https://sketchfab.com/3d-models/cracked-concrete-old-3d-scan-2d01ca3fd8fb4e96bf591110389a128c",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "cracked concrete slab",
+   "scale": 0.978578,
+   "sourceTris": 36302,
+   "size": [
+    2.98,
+    0.25,
+    3.5
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-cracked-slab.lod0.glb",
+     "tris": 2495,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 101,
+     "size": [
+      2.98,
+      0.25,
+      3.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cracked-slab.lod1.glb",
+     "tris": 946,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 35,
+     "size": [
+      2.98,
+      0.25,
+      3.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-cracked-slab.lod2.glb",
+     "tris": 249,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.98,
+      0.25,
+      3.5
+     ]
+    }
+   ]
+  },
+  "ipm-crane": {
+   "title": "Gantry crane",
+   "author": "Randonavt",
+   "source": "https://sketchfab.com/3d-models/gantry-crane-de8c4164d41742b395f78c20231d18b8",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "gantry crane over the main hall",
+   "scale": 0.468043,
+   "sourceTris": 22427,
+   "size": [
+    12,
+    5.54,
+    7.08
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-crane.lod0.glb",
+     "tris": 5994,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 105,
+     "size": [
+      12,
+      5.54,
+      7.08
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-crane.lod1.glb",
+     "tris": 2088,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 48,
+     "size": [
+      12,
+      5.54,
+      7.08
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-crane.lod2.glb",
+     "tris": 604,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      12,
+      5.54,
+      7.08
+     ]
+    }
+   ]
+  },
+  "ipm-crates": {
+   "title": "Simple Wooden Crates Type A",
+   "author": "Mad_Lobster_Workshop",
+   "source": "https://sketchfab.com/3d-models/simple-wooden-crates-type-a-86b334cc0ad64a68b9f9522947c2eb08",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "wooden crates",
+   "scale": 1.526145,
+   "sourceTris": 2328,
+   "size": [
+    0.8,
+    0.53,
+    0.56
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-crates.lod0.glb",
+     "tris": 2328,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 51,
+     "size": [
+      0.8,
+      0.53,
+      0.56
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-crates.lod1.glb",
+     "tris": 874,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 20,
+     "size": [
+      0.8,
+      0.53,
+      0.56
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-crates.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.8,
+      0.53,
+      0.56
+     ]
+    }
+   ]
+  },
+  "ipm-diesel": {
+   "title": "Old diesel generator",
+   "author": "Оrрндп ЯТG",
+   "source": "https://sketchfab.com/3d-models/old-diesel-generator-aac2770d7c524c50a237d105111e4e5f",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "old diesel generator",
+   "scale": 1.986335,
+   "sourceTris": 52345,
+   "size": [
+    1.81,
+    2.01,
+    2.4
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-diesel.lod0.glb",
+     "tris": 5941,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 132,
+     "size": [
+      1.81,
+      2.01,
+      2.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-diesel.lod1.glb",
+     "tris": 2276,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 60,
+     "size": [
+      1.81,
+      2.01,
+      2.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-diesel.lod2.glb",
+     "tris": 585,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      1.81,
+      2.01,
+      2.4
+     ]
+    }
+   ]
+  },
+  "ipm-distribution": {
+   "title": "Electrical Distribution Cabinet",
+   "author": "Arsen Ismailov",
+   "source": "https://sketchfab.com/3d-models/electrical-distribution-cabinet-5dd2ce8a5baf4efca7179ed821084a21",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "electrical distribution cabinet",
+   "scale": 0.533333,
+   "sourceTris": 50872,
+   "size": [
+    0.54,
+    1.6,
+    3.2
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-distribution.lod0.glb",
+     "tris": 5997,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 144,
+     "size": [
+      0.54,
+      1.6,
+      3.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-distribution.lod1.glb",
+     "tris": 2165,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 58,
+     "size": [
+      0.54,
+      1.6,
+      3.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-distribution.lod2.glb",
+     "tris": 263,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.54,
+      1.6,
+      3.2
+     ]
+    }
+   ]
+  },
+  "ipm-drawers": {
+   "title": "Old Tool Storage Drawer Cabinet",
+   "author": "jimbogies",
+   "source": "https://sketchfab.com/3d-models/old-tool-storage-drawer-cabinet-1251991c4d804ce6ae93d9bf53e723df",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "tool drawer cabinet",
+   "scale": 0.014328,
+   "sourceTris": 47024,
+   "size": [
+    0.98,
+    1,
+    0.56
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-drawers.lod0.glb",
+     "tris": 2214,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 42,
+     "size": [
+      0.98,
+      1,
+      0.56
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-drawers.lod1.glb",
+     "tris": 770,
+     "draws": 2,
+     "textureMB": 0.17,
+     "kB": 18,
+     "size": [
+      0.98,
+      1,
+      0.56
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-drawers.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.98,
+      1,
+      0.56
+     ]
+    }
+   ]
+  },
+  "ipm-drums": {
+   "title": "Oil Drums",
+   "author": "Oliver Triplett",
+   "source": "https://sketchfab.com/3d-models/oil-drums-f98003d19cd247f8aa4daad50c28512a",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "oil drums",
+   "scale": 0.831066,
+   "sourceTris": 7324,
+   "size": [
+    1.5,
+    0.9,
+    1.44
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-drums.lod0.glb",
+     "tris": 2497,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 64,
+     "size": [
+      1.5,
+      0.9,
+      1.44
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-drums.lod1.glb",
+     "tris": 873,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 24,
+     "size": [
+      1.5,
+      0.9,
+      1.44
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-drums.lod2.glb",
+     "tris": 152,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.5,
+      0.9,
+      1.44
+     ]
+    }
+   ]
+  },
+  "ipm-elecbox": {
+   "title": "Electrical Box 01 - gray and rusty (Proops)",
+   "author": "ALTEREGO (v.a.c.u.u.m.)",
+   "source": "https://sketchfab.com/3d-models/electrical-box-01-gray-and-rusty-proops-2600e23555cb48d1879fc1275b314833",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "electrical box",
+   "scale": 0.801668,
+   "sourceTris": 10000,
+   "size": [
+    0.52,
+    1.6,
+    0.92
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-elecbox.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 56,
+     "size": [
+      0.52,
+      1.6,
+      0.92
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-elecbox.lod1.glb",
+     "tris": 874,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 23,
+     "size": [
+      0.52,
+      1.6,
+      0.92
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-elecbox.lod2.glb",
+     "tris": 270,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.52,
+      1.6,
+      0.92
+     ]
+    }
+   ]
+  },
+  "ipm-fan": {
+   "title": "industrial damaged fan",
+   "author": "Javaad",
+   "source": "https://sketchfab.com/3d-models/industrial-damaged-fan-cfe42bf12d1b475a9d3ef065022cf9a9",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "big ventilation fan",
+   "scale": 0.601178,
+   "sourceTris": 19648,
+   "size": [
+    3.4,
+    3.36,
+    2.22
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-fan.lod0.glb",
+     "tris": 8979,
+     "draws": 2,
+     "textureMB": 2.67,
+     "kB": 243,
+     "size": [
+      3.4,
+      3.36,
+      2.22
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-fan.lod1.glb",
+     "tris": 1704,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 9,
+     "size": [
+      3.4,
+      3.36,
+      2.22
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-fan.lod2.glb",
+     "tris": 1418,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 8,
+     "size": [
+      3.4,
+      3.36,
+      2.22
+     ]
+    }
+   ]
+  },
+  "ipm-firstaid": {
+   "title": "Soviet first aid kit (free download)",
+   "author": "cglib.team",
+   "source": "https://sketchfab.com/3d-models/soviet-first-aid-kit-free-download-4f27c0f45c704cdb9858c073fe961ade",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "first aid kit",
+   "scale": 0.010002,
+   "sourceTris": 2104,
+   "size": [
+    0.42,
+    0.18,
+    0.28
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-firstaid.lod0.glb",
+     "tris": 600,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 22,
+     "size": [
+      0.42,
+      0.18,
+      0.28
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-firstaid.lod1.glb",
+     "tris": 210,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 11,
+     "size": [
+      0.42,
+      0.18,
+      0.28
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-firstaid.lod2.glb",
+     "tris": 60,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      0.42,
+      0.18,
+      0.28
+     ]
+    }
+   ]
+  },
+  "ipm-flame-lamp": {
+   "title": "Safety Flame Lamp from the Shale Oil Museum",
+   "author": "Scottish Maritime Museum",
+   "source": "https://sketchfab.com/3d-models/safety-flame-lamp-from-the-shale-oil-museum-643da293172e4d84b504d3d99f8e0df8",
+   "licence": "CC0 1.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "safety flame lamp",
+   "scale": 1.015618,
+   "sourceTris": 25514,
+   "size": [
+    0.1,
+    0.28,
+    0.14
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-flame-lamp.lod0.glb",
+     "tris": 599,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 26,
+     "size": [
+      0.1,
+      0.28,
+      0.14
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-flame-lamp.lod1.glb",
+     "tris": 284,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.1,
+      0.28,
+      0.14
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-flame-lamp.lod2.glb",
+     "tris": 284,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.1,
+      0.28,
+      0.14
+     ]
+    }
+   ]
+  },
+  "ipm-fluorescent": {
+   "title": "Weathered Fluorescent Light/Lamp - 4096px²",
+   "author": "Mark Peters",
+   "source": "https://sketchfab.com/3d-models/weathered-fluorescent-light-lamp-4096px2-5d29d2370ec846a2a461de351bba8872",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "fluorescent lamp",
+   "scale": 0.995223,
+   "sourceTris": 6217,
+   "size": [
+    0.13,
+    0.09,
+    1.25
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-fluorescent.lod0.glb",
+     "tris": 600,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      0.13,
+      0.09,
+      1.25
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-fluorescent.lod1.glb",
+     "tris": 392,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.13,
+      0.09,
+      1.25
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-fluorescent.lod2.glb",
+     "tris": 392,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.13,
+      0.09,
+      1.25
+     ]
+    }
+   ]
+  },
+  "ipm-fusebox": {
+   "title": "Freebie - Game Art: Vintage Fuse Box",
+   "author": "Alex Filip",
+   "source": "https://sketchfab.com/3d-models/freebie-game-art-vintage-fuse-box-4109ae3e180d4ed8b3427fe6a97d58b6",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "fuse box",
+   "scale": 0.005714,
+   "sourceTris": 3950,
+   "size": [
+    0.46,
+    0.6,
+    0.61
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-fusebox.lod0.glb",
+     "tris": 599,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 20,
+     "size": [
+      0.46,
+      0.6,
+      0.61
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-fusebox.lod1.glb",
+     "tris": 234,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 10,
+     "size": [
+      0.46,
+      0.6,
+      0.61
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-fusebox.lod2.glb",
+     "tris": 60,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      0.46,
+      0.6,
+      0.61
+     ]
+    }
+   ]
+  },
+  "ipm-gas": {
+   "title": "Gas Cylinder",
+   "author": "Alexander Troianovskyi",
+   "source": "https://sketchfab.com/3d-models/gas-cylinder-63476db1a763402c94a8acfc92dc98e0",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "gas cylinder",
+   "scale": 0.997091,
+   "sourceTris": 4402,
+   "size": [
+    0.23,
+    1.2,
+    0.23
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-gas.lod0.glb",
+     "tris": 640,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 9,
+     "size": [
+      0.23,
+      1.2,
+      0.23
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-gas.lod1.glb",
+     "tris": 210,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      0.23,
+      1.2,
+      0.23
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-gas.lod2.glb",
+     "tris": 60,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      0.23,
+      1.2,
+      0.23
+     ]
+    }
+   ]
+  },
+  "ipm-gate": {
+   "title": "Rusty old gate",
+   "author": "Ret.ouchs",
+   "source": "https://sketchfab.com/3d-models/rusty-old-gate-59a45c1917aa4d1c9cc5d8f9ae01c58b",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "rusty old gate",
+   "scale": 1.012497,
+   "sourceTris": 10980,
+   "size": [
+    2.8,
+    2.15,
+    0.63
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-gate.lod0.glb",
+     "tris": 2466,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 109,
+     "size": [
+      2.8,
+      2.15,
+      0.63
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-gate.lod1.glb",
+     "tris": 980,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 43,
+     "size": [
+      2.8,
+      2.15,
+      0.63
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-gate.lod2.glb",
+     "tris": 232,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.8,
+      2.15,
+      0.63
+     ]
+    }
+   ]
+  },
+  "ipm-generator": {
+   "title": "Big ol generator",
+   "author": "tboiston",
+   "source": "https://sketchfab.com/3d-models/big-ol-generator-5bddb9b303ad4c448421aea21a1f6311",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "big generator",
+   "scale": 0.006859,
+   "sourceTris": 6690,
+   "size": [
+    1.06,
+    1.78,
+    3.2
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-generator.lod0.glb",
+     "tris": 5994,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 93,
+     "size": [
+      1.06,
+      1.78,
+      3.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-generator.lod1.glb",
+     "tris": 2100,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 41,
+     "size": [
+      1.06,
+      1.78,
+      3.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-generator.lod2.glb",
+     "tris": 600,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      1.06,
+      1.78,
+      3.2
+     ]
+    }
+   ]
+  },
+  "ipm-hanging-lights": {
+   "title": "Industrial Hanging Ceiling Lights Type B",
+   "author": "Mad_Lobster_Workshop",
+   "source": "https://sketchfab.com/3d-models/industrial-hanging-ceiling-lights-type-b-0a84b3898bcc4ec4be6aa0f5b638fcbe",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "hanging ceiling lights",
+   "scale": 0.52688,
+   "sourceTris": 37122,
+   "size": [
+    1.5,
+    0.5,
+    0.18
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-hanging-lights.lod0.glb",
+     "tris": 1103,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 6,
+     "size": [
+      1.5,
+      0.5,
+      0.18
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-hanging-lights.lod1.glb",
+     "tris": 1103,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 6,
+     "size": [
+      1.5,
+      0.5,
+      0.18
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-hanging-lights.lod2.glb",
+     "tris": 1103,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 6,
+     "size": [
+      1.5,
+      0.5,
+      0.18
+     ]
+    }
+   ]
+  },
+  "ipm-hardhat": {
+   "title": "Hard Hat Scan MEDPOLY",
+   "author": "sixonetwo",
+   "source": "https://sketchfab.com/3d-models/hard-hat-scan-medpoly-10edb2bd02444f3a8a3067b9da7ac2d5",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "hard hat",
+   "scale": 0.117266,
+   "sourceTris": 11488,
+   "size": [
+    0.21,
+    0.22,
+    0.32
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-hardhat.lod0.glb",
+     "tris": 600,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 34,
+     "size": [
+      0.21,
+      0.22,
+      0.32
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-hardhat.lod1.glb",
+     "tris": 208,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.21,
+      0.22,
+      0.32
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-hardhat.lod2.glb",
+     "tris": 58,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      0.21,
+      0.22,
+      0.32
+     ]
+    }
+   ]
+  },
+  "ipm-headlamp": {
+   "title": "Locomotive Headlamp",
+   "author": "Scottish Maritime Museum",
+   "source": "https://sketchfab.com/3d-models/locomotive-headlamp-f4f2e2d5cbda44ae8f059a267b459269",
+   "licence": "CC0 1.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "locomotive headlamp",
+   "scale": 0.967862,
+   "sourceTris": 23593,
+   "size": [
+    0.16,
+    0.36,
+    0.19
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-headlamp.lod0.glb",
+     "tris": 622,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 25,
+     "size": [
+      0.16,
+      0.36,
+      0.19
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-headlamp.lod1.glb",
+     "tris": 287,
+     "draws": 1,
+     "textureMB": 0.08,
+     "kB": 13,
+     "size": [
+      0.16,
+      0.36,
+      0.19
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-headlamp.lod2.glb",
+     "tris": 60,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      0.16,
+      0.36,
+      0.19
+     ]
+    }
+   ]
+  },
+  "ipm-helmet": {
+   "title": "Miners helmet with carbide lamp",
+   "author": "Shannen Art",
+   "source": "https://sketchfab.com/3d-models/miners-helmet-with-carbide-lamp-b557249907154c2cad05576a30390be9",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "miner helmet with carbide lamp",
+   "scale": 0.104887,
+   "sourceTris": 38895,
+   "size": [
+    0.24,
+    0.12,
+    0.32
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-helmet.lod0.glb",
+     "tris": 598,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 8,
+     "size": [
+      0.24,
+      0.12,
+      0.32
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-helmet.lod1.glb",
+     "tris": 210,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      0.24,
+      0.12,
+      0.32
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-helmet.lod2.glb",
+     "tris": 210,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      0.24,
+      0.12,
+      0.32
+     ]
+    }
+   ]
+  },
+  "ipm-jackhammer": {
+   "title": "Jackhammer (old model upload)",
+   "author": "Arling",
+   "source": "https://sketchfab.com/3d-models/jackhammer-old-model-upload-aa24514472304f578e980366f1d4a180",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "pneumatic jackhammer",
+   "scale": 0.473897,
+   "sourceTris": 6517,
+   "size": [
+    0.36,
+    0.95,
+    0.33
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-jackhammer.lod0.glb",
+     "tris": 596,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      0.36,
+      0.95,
+      0.33
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-jackhammer.lod1.glb",
+     "tris": 207,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.36,
+      0.95,
+      0.33
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-jackhammer.lod2.glb",
+     "tris": 118,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.36,
+      0.95,
+      0.33
+     ]
+    }
+   ]
+  },
+  "ipm-ladder": {
+   "title": "Old Wooden Ladder",
+   "author": "CurlyFryWhy",
+   "source": "https://sketchfab.com/3d-models/old-wooden-ladder-5e818740606642c0885b32bda78cd479",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "old wooden ladder",
+   "scale": 0.135319,
+   "sourceTris": 3140,
+   "size": [
+    1.61,
+    3,
+    1.93
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-ladder.lod0.glb",
+     "tris": 622,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 11,
+     "size": [
+      1.61,
+      3,
+      1.93
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-ladder.lod1.glb",
+     "tris": 210,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.61,
+      3,
+      1.93
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-ladder.lod2.glb",
+     "tris": 32,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      1.61,
+      3,
+      1.93
+     ]
+    }
+   ]
+  },
+  "ipm-locker": {
+   "title": "Locker",
+   "author": "Loïc",
+   "source": "https://sketchfab.com/3d-models/locker-ed00cf5ea92741eab1d9ce1371681618",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "locker",
+   "scale": 0.95,
+   "sourceTris": 10302,
+   "size": [
+    1.52,
+    1.9,
+    0.85
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-locker.lod0.glb",
+     "tris": 2498,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 67,
+     "size": [
+      1.52,
+      1.9,
+      0.85
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-locker.lod1.glb",
+     "tris": 834,
+     "draws": 2,
+     "textureMB": 0.17,
+     "kB": 28,
+     "size": [
+      1.52,
+      1.9,
+      0.85
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-locker.lod2.glb",
+     "tris": 198,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.52,
+      1.9,
+      0.85
+     ]
+    }
+   ]
+  },
+  "ipm-locker-old": {
+   "title": "Old Locker",
+   "author": "Jay Mandal",
+   "source": "https://sketchfab.com/3d-models/old-locker-9797ff34c99a43be86d27868b3f9cb6d",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "old lockers",
+   "scale": 0.0095,
+   "sourceTris": 35084,
+   "size": [
+    2.85,
+    1.9,
+    0.9
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-locker-old.lod0.glb",
+     "tris": 2498,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 33,
+     "size": [
+      2.85,
+      1.9,
+      0.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-locker-old.lod1.glb",
+     "tris": 923,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 15,
+     "size": [
+      2.85,
+      1.9,
+      0.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-locker-old.lod2.glb",
+     "tris": 4983,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 18,
+     "size": [
+      2.85,
+      1.9,
+      0.9
+     ]
+    }
+   ]
+  },
+  "ipm-loco": {
+   "title": "Narrow gauge electric locomotive",
+   "author": "Lyskilde",
+   "source": "https://sketchfab.com/3d-models/narrow-gauge-electric-locomotive-9863ce9aa4c449758a304a92dbb03d6f",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "narrow-gauge electric locomotive",
+   "scale": 0.006112,
+   "sourceTris": 27374,
+   "size": [
+    3.6,
+    2.4,
+    0.96
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-loco.lod0.glb",
+     "tris": 5969,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 162,
+     "size": [
+      3.6,
+      2.4,
+      0.96
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-loco.lod1.glb",
+     "tris": 2617,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 76,
+     "size": [
+      3.6,
+      2.4,
+      0.96
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-loco.lod2.glb",
+     "tris": 589,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      3.6,
+      2.4,
+      0.96
+     ]
+    }
+   ]
+  },
+  "ipm-metal-stairs": {
+   "title": "Metal Stairs",
+   "author": "@blue.blender.print",
+   "source": "https://sketchfab.com/3d-models/metal-stairs-bfad372c25cc46908d763eba3a11d3fa",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "metal stairs",
+   "scale": 1,
+   "sourceTris": 1416,
+   "size": [
+    2.35,
+    2,
+    1
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-metal-stairs.lod0.glb",
+     "tris": 1416,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 84,
+     "size": [
+      2.35,
+      2,
+      1
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-metal-stairs.lod1.glb",
+     "tris": 874,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 34,
+     "size": [
+      2.35,
+      2,
+      1
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-metal-stairs.lod2.glb",
+     "tris": 280,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.35,
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  "ipm-motor-pump": {
+   "title": "Water Motor Pump",
+   "author": "Francesco Coldesina",
+   "source": "https://sketchfab.com/3d-models/water-motor-pump-293315f6b5834985bdcf844d40891a97",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "water motor pump",
+   "scale": 0.040138,
+   "sourceTris": 28899,
+   "size": [
+    1.6,
+    1.13,
+    0.85
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-motor-pump.lod0.glb",
+     "tris": 2487,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 57,
+     "size": [
+      1.6,
+      1.13,
+      0.85
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-motor-pump.lod1.glb",
+     "tris": 859,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 6,
+     "size": [
+      1.6,
+      1.13,
+      0.85
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-motor-pump.lod2.glb",
+     "tris": 800,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 6,
+     "size": [
+      1.6,
+      1.13,
+      0.85
+     ]
+    }
+   ]
+  },
+  "ipm-pallet": {
+   "title": "Construction Pallet - Photoscan (Optimized)",
+   "author": "Coozy",
+   "source": "https://sketchfab.com/3d-models/construction-pallet-photoscan-optimized-ee1dc525a33d499bbad75c4e110050cd",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "pallet",
+   "scale": 1.7688,
+   "sourceTris": 91444,
+   "size": [
+    1.2,
+    0.69,
+    1.09
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-pallet.lod0.glb",
+     "tris": 597,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      1.2,
+      0.69,
+      1.09
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-pallet.lod1.glb",
+     "tris": 207,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.2,
+      0.69,
+      1.09
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-pallet.lod2.glb",
+     "tris": 61,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.2,
+      0.69,
+      1.09
+     ]
+    }
+   ]
+  },
+  "ipm-panel": {
+   "title": "Rusty Abandoned Electrical Panel Game Ready(UE5)",
+   "author": "olegolegperepelica",
+   "source": "https://sketchfab.com/3d-models/rusty-abandoned-electrical-panel-game-ready-ue5-20defba0caf04a5d9e589bf5a1ac4adf",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "rusty electrical panel",
+   "scale": 0.997957,
+   "sourceTris": 17982,
+   "size": [
+    1.21,
+    1.2,
+    1.24
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-panel.lod0.glb",
+     "tris": 2459,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 63,
+     "size": [
+      1.21,
+      1.2,
+      1.24
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-panel.lod1.glb",
+     "tris": 873,
+     "draws": 2,
+     "textureMB": 0.17,
+     "kB": 25,
+     "size": [
+      1.21,
+      1.2,
+      1.24
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-panel.lod2.glb",
+     "tris": 249,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      1.21,
+      1.2,
+      1.24
+     ]
+    }
+   ]
+  },
+  "ipm-phone": {
+   "title": "1960's era wall-mounted emergency phone",
+   "author": "ecto",
+   "source": "https://sketchfab.com/3d-models/1960-s-era-wall-mounted-emergency-phone-0fd3316e52a54c9a9f817a77d25fe618",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "emergency phone",
+   "scale": 0.742324,
+   "sourceTris": 2748,
+   "size": [
+    0.34,
+    0.45,
+    0.12
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-phone.lod0.glb",
+     "tris": 948,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 28,
+     "size": [
+      0.34,
+      0.45,
+      0.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-phone.lod1.glb",
+     "tris": 206,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.34,
+      0.45,
+      0.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-phone.lod2.glb",
+     "tris": 60,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      0.34,
+      0.45,
+      0.12
+     ]
+    }
+   ]
+  },
+  "ipm-pipeline": {
+   "title": "Old rusty pipeline",
+   "author": "Samuel Lee",
+   "source": "https://sketchfab.com/3d-models/old-rusty-pipeline-eb02715ec08441129c43e2b9e79215e8",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "rusty pipeline piece",
+   "scale": 1.035079,
+   "sourceTris": 70856,
+   "size": [
+    0.69,
+    0.57,
+    2
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-pipeline.lod0.glb",
+     "tris": 2498,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 71,
+     "size": [
+      0.69,
+      0.57,
+      2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-pipeline.lod1.glb",
+     "tris": 938,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 28,
+     "size": [
+      0.69,
+      0.57,
+      2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-pipeline.lod2.glb",
+     "tris": 10200,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 34,
+     "size": [
+      0.69,
+      0.57,
+      2
+     ]
+    }
+   ]
+  },
+  "ipm-pipes": {
+   "title": "Old rusted hangar pipes",
+   "author": "Mouad Hsaine",
+   "source": "https://sketchfab.com/3d-models/old-rusted-hangar-pipes-94889355601e4dbb90b14d460407ac96",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "rusted pipe run",
+   "scale": 0.015346,
+   "sourceTris": 45768,
+   "size": [
+    6,
+    2.14,
+    4.37
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-pipes.lod0.glb",
+     "tris": 4704,
+     "draws": 2,
+     "textureMB": 0,
+     "kB": 68,
+     "size": [
+      6,
+      2.14,
+      4.37
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-pipes.lod1.glb",
+     "tris": 4704,
+     "draws": 2,
+     "textureMB": 0,
+     "kB": 68,
+     "size": [
+      6,
+      2.14,
+      4.37
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-pipes.lod2.glb",
+     "tris": 38046,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 126,
+     "size": [
+      6,
+      2.14,
+      4.37
+     ]
+    }
+   ]
+  },
+  "ipm-planks": {
+   "title": "PBR Debris trash wood planks  Pile Factory Scan",
+   "author": "Pers Scans",
+   "source": "https://sketchfab.com/3d-models/pbr-debris-trash-wood-planks-pile-factory-scan-659a7206daec4a968c35a71bbb4768aa",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "debris of wood planks",
+   "scale": 1.008314,
+   "sourceTris": 19985,
+   "size": [
+    3.9,
+    0.19,
+    2.5
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-planks.lod0.glb",
+     "tris": 2473,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 56,
+     "size": [
+      3.9,
+      0.19,
+      2.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-planks.lod1.glb",
+     "tris": 905,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 22,
+     "size": [
+      3.9,
+      0.19,
+      2.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-planks.lod2.glb",
+     "tris": 246,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      3.9,
+      0.19,
+      2.5
+     ]
+    }
+   ]
+  },
+  "ipm-railing": {
+   "title": "Rusty Railing",
+   "author": "tomrevill",
+   "source": "https://sketchfab.com/3d-models/rusty-railing-8bf0e725e33a4e6d90f6803610118eaa",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "rusty railing",
+   "scale": 1,
+   "sourceTris": 2320,
+   "size": [
+    2,
+    0.6,
+    0.07
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-railing.lod0.glb",
+     "tris": 600,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 8,
+     "size": [
+      2,
+      0.6,
+      0.07
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-railing.lod1.glb",
+     "tris": 205,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      2,
+      0.6,
+      0.07
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-railing.lod2.glb",
+     "tris": 57,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      2,
+      0.6,
+      0.07
+     ]
+    }
+   ]
+  },
+  "ipm-rails-old": {
+   "title": "abandoned railroad",
+   "author": "gav",
+   "source": "https://sketchfab.com/3d-models/abandoned-railroad-4c2803efa7eb4a21bc66df35e7cbd24a",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "broken old rail section",
+   "scale": 0.999686,
+   "sourceTris": 5400,
+   "size": [
+    4,
+    0.4,
+    2.81
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-rails-old.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 64,
+     "size": [
+      4,
+      0.4,
+      2.81
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rails-old.lod1.glb",
+     "tris": 875,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 27,
+     "size": [
+      4,
+      0.4,
+      2.81
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rails-old.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      4,
+      0.4,
+      2.81
+     ]
+    }
+   ]
+  },
+  "ipm-rock-b": {
+   "title": "Stránská rock 1",
+   "author": "3dhdscan",
+   "source": "https://sketchfab.com/3d-models/stranska-rock-1-4118802ad14243d59f34c2be3fa77cd4",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "rock",
+   "scale": 0.087894,
+   "sourceTris": 84283,
+   "size": [
+    3.82,
+    1.67,
+    6
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-rock-b.lod0.glb",
+     "tris": 2499,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 90,
+     "size": [
+      3.82,
+      1.67,
+      6
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rock-b.lod1.glb",
+     "tris": 874,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 34,
+     "size": [
+      3.82,
+      1.67,
+      6
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rock-b.lod2.glb",
+     "tris": 273,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      3.82,
+      1.67,
+      6
+     ]
+    }
+   ]
+  },
+  "ipm-rock-cave": {
+   "title": "Rock Mountain with cave (realistic version)",
+   "author": "Jungle Jim",
+   "source": "https://sketchfab.com/3d-models/rock-mountain-with-cave-realistic-version-184293c4ef6f49daa06ea2654a40b6ed",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "rock with a cave",
+   "scale": 11.139651,
+   "sourceTris": 85304,
+   "size": [
+    9.94,
+    8.36,
+    10
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-rock-cave.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 104,
+     "size": [
+      9.94,
+      8.36,
+      10
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rock-cave.lod1.glb",
+     "tris": 874,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 34,
+     "size": [
+      9.94,
+      8.36,
+      10
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rock-cave.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      9.94,
+      8.36,
+      10
+     ]
+    }
+   ]
+  },
+  "ipm-rock-layers": {
+   "title": "Rock layering 1",
+   "author": "3dhdscan",
+   "source": "https://sketchfab.com/3d-models/rock-layering-1-99722d3797f4450e83aed57ee20bb119",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "layered rock",
+   "scale": 0.066039,
+   "sourceTris": 69861,
+   "size": [
+    8,
+    2.34,
+    1.48
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-rock-layers.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 99,
+     "size": [
+      8,
+      2.34,
+      1.48
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rock-layers.lod1.glb",
+     "tris": 875,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 32,
+     "size": [
+      8,
+      2.34,
+      1.48
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rock-layers.lod2.glb",
+     "tris": 249,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      8,
+      2.34,
+      1.48
+     ]
+    }
+   ]
+  },
+  "ipm-rock-wall": {
+   "title": "Projet Aaron - Rock Wall collection",
+   "author": "Meleagors",
+   "source": "https://sketchfab.com/3d-models/projet-aaron-rock-wall-collection-587dc66ec17e4c3da88bc2714b23452f",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "rock wall pieces",
+   "scale": 0.459645,
+   "sourceTris": 27369,
+   "size": [
+    2.57,
+    0.98,
+    5
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-rock-wall.lod0.glb",
+     "tris": 2499,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 22,
+     "size": [
+      2.57,
+      0.98,
+      5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rock-wall.lod1.glb",
+     "tris": 875,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 10,
+     "size": [
+      2.57,
+      0.98,
+      5
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rock-wall.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.57,
+      0.98,
+      5
+     ]
+    }
+   ]
+  },
+  "ipm-rocks": {
+   "title": "Rocks Set Stone Collection Scan",
+   "author": "Pers Scans",
+   "source": "https://sketchfab.com/3d-models/rocks-set-stone-collection-scan-b45a40fd145c4b9ba7bc5351d344db17",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "loose rocks",
+   "scale": 0.71365,
+   "sourceTris": 1194,
+   "size": [
+    0.85,
+    0.72,
+    1.2
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-rocks.lod0.glb",
+     "tris": 1194,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 55,
+     "size": [
+      0.85,
+      0.72,
+      1.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rocks.lod1.glb",
+     "tris": 875,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 19,
+     "size": [
+      0.85,
+      0.72,
+      1.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rocks.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.85,
+      0.72,
+      1.2
+     ]
+    }
+   ]
+  },
+  "ipm-rubble": {
+   "title": "Rubble Pile - Photoscan (Optimized)",
+   "author": "Coozy",
+   "source": "https://sketchfab.com/3d-models/rubble-pile-photoscan-optimized-5986d1487d9443b883d67b121c2c903c",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "rubble pile",
+   "scale": 0.949553,
+   "sourceTris": 60545,
+   "size": [
+    2.94,
+    0.93,
+    3
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-rubble.lod0.glb",
+     "tris": 2564,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 14,
+     "size": [
+      2.94,
+      0.93,
+      3
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rubble.lod1.glb",
+     "tris": 870,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 7,
+     "size": [
+      2.94,
+      0.93,
+      3
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-rubble.lod2.glb",
+     "tris": 248,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      2.94,
+      0.93,
+      3
+     ]
+    }
+   ]
+  },
+  "ipm-scaffold": {
+   "title": "Realistic Metal Scaffolding",
+   "author": "Jungle Jim",
+   "source": "https://sketchfab.com/3d-models/realistic-metal-scaffolding-c1f03864ec72449c8968f0630c287c8d",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "metal scaffolding",
+   "scale": 0.760708,
+   "sourceTris": 28028,
+   "size": [
+    6,
+    4.94,
+    0.65
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-scaffold.lod0.glb",
+     "tris": 5994,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 112,
+     "size": [
+      6,
+      4.94,
+      0.65
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-scaffold.lod1.glb",
+     "tris": 2086,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 46,
+     "size": [
+      6,
+      4.94,
+      0.65
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-scaffold.lod2.glb",
+     "tris": 760,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      6,
+      4.94,
+      0.65
+     ]
+    }
+   ]
+  },
+  "ipm-scaffold-wood": {
+   "title": "Free Wooden Scaffolding Set",
+   "author": "Just8",
+   "source": "https://sketchfab.com/3d-models/free-wooden-scaffolding-set-de6d3cb59d0e4ef99103523ae22fbd88",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "timber scaffolding",
+   "scale": 1.01428,
+   "sourceTris": 47840,
+   "size": [
+    1.03,
+    2.5,
+    7.68
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-scaffold-wood.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 86,
+     "size": [
+      1.03,
+      2.5,
+      7.68
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-scaffold-wood.lod1.glb",
+     "tris": 864,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 32,
+     "size": [
+      1.03,
+      2.5,
+      7.68
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-scaffold-wood.lod2.glb",
+     "tris": 248,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      1.03,
+      2.5,
+      7.68
+     ]
+    }
+   ]
+  },
+  "ipm-secure-crates": {
+   "title": "Secure Box Crates Type A",
+   "author": "Mad_Lobster_Workshop",
+   "source": "https://sketchfab.com/3d-models/secure-box-crates-type-a-3fe5661771c94c10a42ba56c429676ed",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "secure box crates",
+   "scale": 1.008176,
+   "sourceTris": 8730,
+   "size": [
+    1.29,
+    0.65,
+    1.3
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-secure-crates.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 75,
+     "size": [
+      1.29,
+      0.65,
+      1.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-secure-crates.lod1.glb",
+     "tris": 875,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 28,
+     "size": [
+      1.29,
+      0.65,
+      1.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-secure-crates.lod2.glb",
+     "tris": 396,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      1.29,
+      0.65,
+      1.3
+     ]
+    }
+   ]
+  },
+  "ipm-shelf": {
+   "title": "Worn Warehouse Shelf",
+   "author": "Arsen Ismailov",
+   "source": "https://sketchfab.com/3d-models/worn-warehouse-shelf-4433c02e5d224bf998617ec8f282aa11",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "worn shelf",
+   "scale": 0.491833,
+   "sourceTris": 2010,
+   "size": [
+    2.5,
+    1.8,
+    2.15
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-shelf.lod0.glb",
+     "tris": 2010,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 87,
+     "size": [
+      2.5,
+      1.8,
+      2.15
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-shelf.lod1.glb",
+     "tris": 964,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 30,
+     "size": [
+      2.5,
+      1.8,
+      2.15
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-shelf.lod2.glb",
+     "tris": 248,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      2.5,
+      1.8,
+      2.15
+     ]
+    }
+   ]
+  },
+  "ipm-shelving": {
+   "title": "Rusty Metal Warehouse Shelving",
+   "author": "jimbogies",
+   "source": "https://sketchfab.com/3d-models/rusty-metal-warehouse-shelving-ccc250d7e54e4e4399ca3a8c2b477020",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "rusty warehouse shelving",
+   "scale": 0.017244,
+   "sourceTris": 57418,
+   "size": [
+    3,
+    3.28,
+    0.9
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-shelving.lod0.glb",
+     "tris": 2420,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 63,
+     "size": [
+      3,
+      3.28,
+      0.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-shelving.lod1.glb",
+     "tris": 722,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 28,
+     "size": [
+      3,
+      3.28,
+      0.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-shelving.lod2.glb",
+     "tris": 4516,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 17,
+     "size": [
+      3,
+      3.28,
+      0.9
+     ]
+    }
+   ]
+  },
+  "ipm-stair-scaffold": {
+   "title": "Scaffold Stairs Steel construction",
+   "author": "dchant design",
+   "source": "https://sketchfab.com/3d-models/scaffold-stairs-steel-construction-d2230c5644234b3781cd7b2a6cec9638",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "scaffold stair tower",
+   "scale": 0.113887,
+   "sourceTris": 79372,
+   "size": [
+    3.52,
+    4,
+    1.24
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-stair-scaffold.lod0.glb",
+     "tris": 5986,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 96,
+     "size": [
+      3.52,
+      4,
+      1.24
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-stair-scaffold.lod1.glb",
+     "tris": 2098,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 47,
+     "size": [
+      3.52,
+      4,
+      1.24
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-stair-scaffold.lod2.glb",
+     "tris": 1938,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 8,
+     "size": [
+      3.52,
+      4,
+      1.24
+     ]
+    }
+   ]
+  },
+  "ipm-stalactite": {
+   "title": "Stalactite with a touch of moss",
+   "author": "MaJarGraphics",
+   "source": "https://sketchfab.com/3d-models/stalactite-with-a-touch-of-moss-9fdcc98d94294d1fa91c98b9e44b44dd",
+   "licence": "CC BY 4.0",
+   "class": "mine-rock",
+   "ring": "mine-rock",
+   "use": "stalactite",
+   "scale": 0.805964,
+   "sourceTris": 27990,
+   "size": [
+    1.79,
+    2.4,
+    1.64
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-stalactite.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 79,
+     "size": [
+      1.79,
+      2.4,
+      1.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-stalactite.lod1.glb",
+     "tris": 874,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 27,
+     "size": [
+      1.79,
+      2.4,
+      1.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-stalactite.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.79,
+      2.4,
+      1.64
+     ]
+    }
+   ]
+  },
+  "ipm-switchboard": {
+   "title": "Switchboard USSR",
+   "author": "AlexJJ",
+   "source": "https://sketchfab.com/3d-models/switchboard-ussr-c3f198e379a2430cb35c6ded2bfe6fcb",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "switchboard",
+   "scale": 1.938287,
+   "sourceTris": 8478,
+   "size": [
+    1.35,
+    1.8,
+    0.49
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-switchboard.lod0.glb",
+     "tris": 2499,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 66,
+     "size": [
+      1.35,
+      1.8,
+      0.49
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-switchboard.lod1.glb",
+     "tris": 861,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 30,
+     "size": [
+      1.35,
+      1.8,
+      0.49
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-switchboard.lod2.glb",
+     "tris": 232,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      1.35,
+      1.8,
+      0.49
+     ]
+    }
+   ]
+  },
+  "ipm-toolbox": {
+   "title": "Industrial Toolbox",
+   "author": "LuddePudde",
+   "source": "https://sketchfab.com/3d-models/industrial-toolbox-5037b5bea4bf4bd7bf53d581d478bd90",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "industrial toolbox",
+   "scale": 0.631125,
+   "sourceTris": 4572,
+   "size": [
+    0.65,
+    1,
+    1.26
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-toolbox.lod0.glb",
+     "tris": 421,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 20,
+     "size": [
+      0.65,
+      1,
+      1.26
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-toolbox.lod1.glb",
+     "tris": 160,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.65,
+      1,
+      1.26
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-toolbox.lod2.glb",
+     "tris": 60,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      0.65,
+      1,
+      1.26
+     ]
+    }
+   ]
+  },
+  "ipm-transformer": {
+   "title": "Old Soviet Transformer Low-Poly",
+   "author": "MrUnity",
+   "source": "https://sketchfab.com/3d-models/old-soviet-transformer-low-poly-13124cf4ef264a2eabe79b92679d6d49",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "transformer cabinet",
+   "scale": 0.96361,
+   "sourceTris": 2594,
+   "size": [
+    0.95,
+    1.9,
+    0.42
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-transformer.lod0.glb",
+     "tris": 2499,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 57,
+     "size": [
+      0.95,
+      1.9,
+      0.42
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-transformer.lod1.glb",
+     "tris": 874,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 25,
+     "size": [
+      0.95,
+      1.9,
+      0.42
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-transformer.lod2.glb",
+     "tris": 256,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.95,
+      1.9,
+      0.42
+     ]
+    }
+   ]
+  },
+  "ipm-trolley": {
+   "title": "Mining trolley",
+   "author": "Shannen Art",
+   "source": "https://sketchfab.com/3d-models/mining-trolley-3912b1c58fab411f8f5d1f12efb4fa3a",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "mining trolley",
+   "scale": 0.467814,
+   "sourceTris": 62224,
+   "size": [
+    1.11,
+    1.5,
+    2.2
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-trolley.lod0.glb",
+     "tris": 2498,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 49,
+     "size": [
+      1.11,
+      1.5,
+      2.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-trolley.lod1.glb",
+     "tris": 872,
+     "draws": 2,
+     "textureMB": 0.17,
+     "kB": 21,
+     "size": [
+      1.11,
+      1.5,
+      2.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-trolley.lod2.glb",
+     "tris": 1578,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 7,
+     "size": [
+      1.11,
+      1.5,
+      2.2
+     ]
+    }
+   ]
+  },
+  "ipm-valve": {
+   "title": "Old Pipe Valve",
+   "author": "lpfeffer",
+   "source": "https://sketchfab.com/3d-models/old-pipe-valve-9883eac239314cb6abb1583e0e200c29",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "pipe valve",
+   "scale": 0.60962,
+   "sourceTris": 3144,
+   "size": [
+    1.2,
+    1.22,
+    0.61
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-valve.lod0.glb",
+     "tris": 2500,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 61,
+     "size": [
+      1.2,
+      1.22,
+      0.61
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-valve.lod1.glb",
+     "tris": 875,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 24,
+     "size": [
+      1.2,
+      1.22,
+      0.61
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-valve.lod2.glb",
+     "tris": 250,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.2,
+      1.22,
+      0.61
+     ]
+    }
+   ]
+  },
+  "ipm-vice-bench": {
+   "title": "Workbench & Vice",
+   "author": "lukewest",
+   "source": "https://sketchfab.com/3d-models/workbench-vice-9e6909f238f44f85b259f9959ada6aa8",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "workbench with vice",
+   "scale": 1.004047,
+   "sourceTris": 12831,
+   "size": [
+    1.8,
+    1.25,
+    1.12
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-vice-bench.lod0.glb",
+     "tris": 2496,
+     "draws": 2,
+     "textureMB": 0.67,
+     "kB": 68,
+     "size": [
+      1.8,
+      1.25,
+      1.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-vice-bench.lod1.glb",
+     "tris": 874,
+     "draws": 2,
+     "textureMB": 0.17,
+     "kB": 31,
+     "size": [
+      1.8,
+      1.25,
+      1.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-vice-bench.lod2.glb",
+     "tris": 244,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      1.8,
+      1.25,
+      1.12
+     ]
+    }
+   ]
+  },
+  "ipm-wall-lamps": {
+   "title": "1930s Heavy Industrial Wall Lamps",
+   "author": "Mad_Lobster_Workshop",
+   "source": "https://sketchfab.com/3d-models/1930s-heavy-industrial-wall-lamps-b63c31b9c6a04284b665af8a0a93d456",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "1930s wall lamps",
+   "scale": 0.742541,
+   "sourceTris": 21400,
+   "size": [
+    1.2,
+    0.24,
+    0.12
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-wall-lamps.lod0.glb",
+     "tris": 593,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      1.2,
+      0.24,
+      0.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-wall-lamps.lod1.glb",
+     "tris": 209,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.2,
+      0.24,
+      0.12
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-wall-lamps.lod2.glb",
+     "tris": 182,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      1.2,
+      0.24,
+      0.12
+     ]
+    }
+   ]
+  },
+  "ipm-winch": {
+   "title": "Chatham Dockyard Winch 2",
+   "author": "artfletch",
+   "source": "https://sketchfab.com/3d-models/chatham-dockyard-winch-2-f0d68dbbcdbb4e59bc8e690a58dee7af",
+   "licence": "CC BY 4.0",
+   "class": "mine-hero",
+   "ring": "mine-hero",
+   "use": "old dockyard winch (hoist)",
+   "scale": 0.278452,
+   "sourceTris": 99936,
+   "size": [
+    3.2,
+    1.85,
+    1.61
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-winch.lod0.glb",
+     "tris": 5986,
+     "draws": 1,
+     "textureMB": 1.33,
+     "kB": 136,
+     "size": [
+      3.2,
+      1.85,
+      1.61
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-winch.lod1.glb",
+     "tris": 2078,
+     "draws": 1,
+     "textureMB": 0.33,
+     "kB": 44,
+     "size": [
+      3.2,
+      1.85,
+      1.61
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-winch.lod2.glb",
+     "tris": 584,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      3.2,
+      1.85,
+      1.61
+     ]
+    }
+   ]
+  },
+  "ipm-work-light": {
+   "title": "Industrial Work Light",
+   "author": "denis_cliofas",
+   "source": "https://sketchfab.com/3d-models/industrial-work-light-ff0abe17dc64498191bb41c905d00ab0",
+   "licence": "CC BY 4.0",
+   "class": "mine-small",
+   "ring": "clutter",
+   "use": "work light on a stand",
+   "scale": 0.014472,
+   "sourceTris": 18984,
+   "size": [
+    1.04,
+    1.6,
+    2.29
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-work-light.lod0.glb",
+     "tris": 597,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 5,
+     "size": [
+      1.04,
+      1.6,
+      2.29
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-work-light.lod1.glb",
+     "tris": 537,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      1.04,
+      1.6,
+      2.29
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-work-light.lod2.glb",
+     "tris": 537,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 4,
+     "size": [
+      1.04,
+      1.6,
+      2.29
+     ]
+    }
+   ]
+  },
+  "ipm-workbench": {
+   "title": "Old Work Bench",
+   "author": "Oliver Triplett",
+   "source": "https://sketchfab.com/3d-models/old-work-bench-9fbc30ba31a546fe9370e6de2dcc0707",
+   "licence": "CC BY 4.0",
+   "class": "mine-prop",
+   "ring": "mine-prop",
+   "use": "old work bench with tools",
+   "scale": 0.882649,
+   "sourceTris": 24886,
+   "size": [
+    0.62,
+    1.89,
+    2.2
+   ],
+   "lods": [
+    {
+     "file": "/fps/br/models/ipm-workbench.lod0.glb",
+     "tris": 2476,
+     "draws": 2,
+     "textureMB": 1.33,
+     "kB": 85,
+     "size": [
+      0.62,
+      1.89,
+      2.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-workbench.lod1.glb",
+     "tris": 859,
+     "draws": 2,
+     "textureMB": 0.33,
+     "kB": 35,
+     "size": [
+      0.62,
+      1.89,
+      2.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/ipm-workbench.lod2.glb",
+     "tris": 253,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      0.62,
+      1.89,
+      2.2
+     ]
+    }
+   ]
+  },
   "island-counter": {
    "title": "Island counter",
    "author": "SillyPyxL",

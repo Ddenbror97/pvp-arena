@@ -162,9 +162,16 @@ function walk(
 }
 
 /** A tunnel's centre line as waypoints (every few metres), optionally reversed. */
-const along = (id: string, reverse = false): Array<[number, number]> => {
+const along = (id: string, reverse = false, off = 0): Array<[number, number]> => {
   const t = MINE_TUNNELS.find((x) => x.id === id)!;
-  const pts = tunnelLine(t).map(([x, z]) => [x, z] as [number, number]);
+  const line = tunnelLine(t);
+  // (`off`: that far left of the line, past the carts left on the rails.)
+  const pts = line.map(([x, z], i) => {
+    const a = line[Math.max(0, i - 1)]!,
+      b = line[Math.min(line.length - 1, i + 1)]!;
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [x - ((b[1] - a[1]) / l) * off, z + ((b[0] - a[0]) / l) * off] as [number, number];
+  });
   return reverse ? pts.reverse() : pts;
 };
 
@@ -176,12 +183,12 @@ describe("Iron Peak Mines: walking", () => {
       [2614, -3525],
       [2606, -3525],
       ...along("t1-q").slice(3),
-      ...along("t1-east"),
-      ...along("t1-mid"),
-      ...along("t1-valley"),
-      ...along("t1-west"),
+      ...along("t1-east", false, 2),
+      ...along("t1-mid", false, 2),
+      ...along("t1-valley", false, 2),
+      ...along("t1-west", false, 2),
       [985, -3705],
-      ...along("t2"),
+      ...along("t2", false, -1.6),
       [330, -3810],
     ]);
     // On the hall's floor, under 300 m of mountain, in the hall's sector.
@@ -238,14 +245,20 @@ describe("Iron Peak Mines: rock", () => {
       dz = z1 - z0;
     const l = Math.hypot(dx, dy, dz);
     expect(world.raycast(x0, y0 + 1.6, z0, dx, dy, dz, l)).toBeNull();
-    const far = world.raycast(x0, y0 + 1.6, z0, dx, dy, dz, 400);
+    // Sideways from the line: the wall, a little over the tunnel's half width away.
+    const sx = -dz / l,
+      sz = dx / l;
+    const far = world.raycast(x0, y0 + 1.6, z0, sx, 0, sz, 400);
     expect(far).not.toBeNull();
     expect(far!.rock).toBe(true);
+    expect(far!.distance).toBeGreaterThan(3.3);
+    expect(far!.distance).toBeLessThan(4.2);
     // The hit is on the rock face: in rock just past it, in the void just before.
-    const hx = x0 + (dx / l) * far!.distance,
-      hy = y0 + 1.6 + (dy / l) * far!.distance,
-      hz = z0 + (dz / l) * far!.distance;
-    expect(inRock(islandMine(), hf, hx + (dx / l) * 0.05, hy, hz + (dz / l) * 0.05)).toBe(true);
+    const hx = x0 + sx * far!.distance,
+      hy = y0 + 1.6,
+      hz = z0 + sz * far!.distance;
+    expect(inRock(islandMine(), hf, hx + sx * 0.05, hy, hz + sz * 0.05)).toBe(true);
+    expect(inRock(islandMine(), hf, hx - sx * 0.05, hy, hz - sz * 0.05)).toBe(false);
     // Straight up from a tunnel: the roof, a few metres over the head.
     const up = world.raycast(x0, y0 + 1.6, z0, 0, 1, 0, 500);
     expect(up!.distance).toBeLessThan(6);
@@ -383,5 +396,42 @@ describe("Iron Peak Mines: visibility sectors", () => {
     expect(g.openings.some((o) => (o.a === t4 && o.b === t9) || (o.a === t9 && o.b === t4))).toBe(
       false,
     );
+  });
+});
+
+describe("Iron Peak Mines: props", () => {
+  it("stand on the floor in the mine (or on the ground past a portal), none in the rock", async () => {
+    const { mineProps, MINE_MODEL_SIZE } = await import("@/lib/fps/br/mine-props");
+    const m = islandMine();
+    const props = mineProps((x, z) => hf.heightAt(x, z));
+    expect(props.length).toBeGreaterThan(90);
+    const bad: string[] = [];
+    for (const p of props) {
+      const outside = p.y > hf.heightAt(p.x, p.z) - 0.3;
+      const floor = outside ? hf.heightAt(p.x, p.z) : world.supportAt(p.x, p.z, 0.05, p.y + 0.2);
+      // Wall-hung ones (a phone, a fuse box) sit over the floor on purpose.
+      const hung = p.y - floor > 0.5;
+      if (!hung && Math.abs(p.y - floor) > 0.06)
+        bad.push(`${p.model} floats/sinks ${(p.y - floor).toFixed(2)}`);
+      if (!outside && !inVoid(m, p.x, p.y + 0.3, p.z)) bad.push(`${p.model} in rock`);
+      // Its footprint's corners in the mine too (not through a wall).
+      const [sx, , sz] = MINE_MODEL_SIZE[p.model]!;
+      // (Rock, rubble and debris are meant to be part buried in the walls.)
+      if (!outside && !/rock|rubble|planks|slab/.test(p.model))
+        for (const [a, b] of [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ]) {
+          const lx = (a! * sx) / 2,
+            lz = (b! * sz) / 2;
+          const x = p.x + lx * Math.cos(p.yaw) + lz * Math.sin(p.yaw),
+            z = p.z - lx * Math.sin(p.yaw) + lz * Math.cos(p.yaw);
+          if (!inVoid(m, x, p.y + 0.3, z) && p.y + 0.3 < hf.heightAt(x, z))
+            bad.push(`${p.model} at (${p.x.toFixed(1)}, ${p.z.toFixed(1)}) corner in rock`);
+        }
+    }
+    expect(bad).toEqual([]);
   });
 });

@@ -1,0 +1,865 @@
+{
+ "_comment": "Iron Peak Mines (2026-11-30): the owner's Sketchfab downloads (art/br/assets/mine-inventory.json), merged into kit.json's assets and budgets by process_assets.mjs. Ids are ipm-* (Iron Peak Mines; the island already has a mine-cart). See the project doc claude/iron-peak-mines-assets-2026-11-30.md.",
+ "budgets": {
+  "mine-hero": {
+   "tris": 6000,
+   "texture": 1024,
+   "draws": 2,
+   "textureMB": 4,
+   "detailMaps": false
+  },
+  "mine-prop": {
+   "tris": 2500,
+   "texture": 512,
+   "draws": 2,
+   "textureMB": 2,
+   "detailMaps": false
+  },
+  "mine-small": {
+   "tris": 600,
+   "texture": 256,
+   "draws": 1,
+   "textureMB": 0.5,
+   "detailMaps": false
+  },
+  "mine-rock": {
+   "tris": 2500,
+   "texture": 1024,
+   "draws": 1,
+   "textureMB": 4,
+   "detailMaps": false
+  }
+ },
+ "assets": [
+  {
+   "id": "ipm-cart",
+   "key": "sf:0b391322171c449fa0eb9092416fd2a6",
+   "class": "mine-prop",
+   "fit": {
+    "max": 1.6
+   },
+   "collision": "solid",
+   "use": "rusted ore cart on the rails",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-trolley",
+   "key": "sf:3912b1c58fab411f8f5d1f12efb4fa3a",
+   "class": "mine-prop",
+   "fit": {
+    "max": 2.2
+   },
+   "collision": "solid",
+   "use": "mining trolley",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-cart-b",
+   "key": "sf:1102bfd8b5144ce98f6eab294fd3a77a",
+   "class": "mine-prop",
+   "fit": {
+    "max": 1.5
+   },
+   "collision": "solid",
+   "use": "ore cart (excluding its scene)",
+   "ring": "mine-prop",
+   "exclude": [
+    "lowpoly.environment"
+   ],
+   "permissive": true
+  },
+  {
+   "id": "ipm-loco",
+   "key": "sf:9863ce9aa4c449758a304a92dbb03d6f",
+   "class": "mine-hero",
+   "fit": {
+    "max": 3.6
+   },
+   "collision": "solid",
+   "use": "narrow-gauge electric locomotive",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-rails-old",
+   "key": "sf:4c2803efa7eb4a21bc66df35e7cbd24a",
+   "class": "mine-prop",
+   "fit": {
+    "max": 4.0
+   },
+   "collision": "none",
+   "use": "broken old rail section",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-headlamp",
+   "key": "sf:f4f2e2d5cbda44ae8f059a267b459269",
+   "class": "mine-small",
+   "fit": {
+    "y": 0.36
+   },
+   "collision": "none",
+   "use": "locomotive headlamp",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-conveyor-b",
+   "key": "sf:96ecf7162c384b46a8d82029a4f3d35e",
+   "class": "mine-hero",
+   "fit": {
+    "max": 6.0
+   },
+   "collision": "solid",
+   "use": "rusted conveyor belt",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-winch",
+   "key": "sf:f0d68dbbcdbb4e59bc8e690a58dee7af",
+   "class": "mine-hero",
+   "fit": {
+    "max": 3.2
+   },
+   "collision": "solid",
+   "use": "old dockyard winch (hoist)",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-crane",
+   "key": "sf:de8c4164d41742b395f78c20231d18b8",
+   "class": "mine-hero",
+   "fit": {
+    "max": 12.0
+   },
+   "collision": "none",
+   "use": "gantry crane over the main hall",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-jackhammer",
+   "key": "sf:aa24514472304f578e980366f1d4a180",
+   "class": "mine-small",
+   "fit": {
+    "y": 0.95
+   },
+   "collision": "none",
+   "use": "pneumatic jackhammer",
+   "ring": "clutter",
+   "zUp": true
+  },
+  {
+   "id": "ipm-compressor",
+   "key": "sf:e0401b9109d9480dabedcefba5d7c1f2",
+   "class": "mine-hero",
+   "fit": {
+    "max": 2.3
+   },
+   "collision": "solid",
+   "use": "air compressor",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-booster-pump",
+   "key": "sf:41c1a132baf544fa9ffd668bb056f52e",
+   "class": "mine-prop",
+   "fit": {
+    "max": 1.1
+   },
+   "collision": "solid",
+   "use": "water pressure booster pump",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-motor-pump",
+   "key": "sf:293315f6b5834985bdcf844d40891a97",
+   "class": "mine-prop",
+   "fit": {
+    "max": 1.6
+   },
+   "collision": "solid",
+   "use": "water motor pump",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-fan",
+   "key": "sf:cfe42bf12d1b475a9d3ef065022cf9a9",
+   "class": "mine-hero",
+   "fit": {
+    "max": 3.4
+   },
+   "collision": "solid",
+   "use": "big ventilation fan",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-pipes",
+   "key": "sf:94889355601e4dbb90b14d460407ac96",
+   "class": "mine-prop",
+   "fit": {
+    "max": 6.0
+   },
+   "collision": "none",
+   "use": "rusted pipe run",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-pipeline",
+   "key": "sf:eb02715ec08441129c43e2b9e79215e8",
+   "class": "mine-prop",
+   "fit": {
+    "max": 2.0
+   },
+   "collision": "none",
+   "use": "rusty pipeline piece",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-valve",
+   "key": "sf:9883eac239314cb6abb1583e0e200c29",
+   "class": "mine-prop",
+   "fit": {
+    "max": 1.2
+   },
+   "collision": "solid",
+   "use": "pipe valve",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-diesel",
+   "key": "sf:aac2770d7c524c50a237d105111e4e5f",
+   "class": "mine-hero",
+   "fit": {
+    "max": 2.4
+   },
+   "collision": "solid",
+   "use": "old diesel generator",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-generator",
+   "key": "sf:5bddb9b303ad4c448421aea21a1f6311",
+   "class": "mine-hero",
+   "fit": {
+    "max": 3.2
+   },
+   "collision": "solid",
+   "use": "big generator",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-transformer",
+   "key": "sf:13124cf4ef264a2eabe79b92679d6d49",
+   "class": "mine-prop",
+   "fit": {
+    "y": 1.9
+   },
+   "collision": "solid",
+   "use": "transformer cabinet",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-panel",
+   "key": "sf:20defba0caf04a5d9e589bf5a1ac4adf",
+   "class": "mine-prop",
+   "fit": {
+    "y": 1.2
+   },
+   "collision": "solid",
+   "use": "rusty electrical panel",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-distribution",
+   "key": "sf:5dd2ce8a5baf4efca7179ed821084a21",
+   "class": "mine-hero",
+   "fit": {
+    "max": 3.2
+   },
+   "collision": "solid",
+   "use": "electrical distribution cabinet",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-switchboard",
+   "key": "sf:c3f198e379a2430cb35c6ded2bfe6fcb",
+   "class": "mine-prop",
+   "fit": {
+    "y": 1.8
+   },
+   "collision": "solid",
+   "use": "switchboard",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-fusebox",
+   "key": "sf:4109ae3e180d4ed8b3427fe6a97d58b6",
+   "class": "mine-small",
+   "fit": {
+    "y": 0.6
+   },
+   "collision": "none",
+   "use": "fuse box",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-elecbox",
+   "key": "sf:2600e23555cb48d1879fc1275b314833",
+   "class": "mine-prop",
+   "fit": {
+    "y": 1.6
+   },
+   "collision": "solid",
+   "use": "electrical box",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-scaffold-wood",
+   "key": "sf:de6d3cb59d0e4ef99103523ae22fbd88",
+   "class": "mine-prop",
+   "fit": {
+    "y": 2.5
+   },
+   "collision": "solid",
+   "use": "timber scaffolding",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-scaffold",
+   "key": "sf:c1f03864ec72449c8968f0630c287c8d",
+   "class": "mine-hero",
+   "fit": {
+    "max": 6.0
+   },
+   "collision": "solid",
+   "use": "metal scaffolding",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-stair-scaffold",
+   "key": "sf:d2230c5644234b3781cd7b2a6cec9638",
+   "class": "mine-hero",
+   "fit": {
+    "y": 4.0
+   },
+   "collision": "none",
+   "use": "scaffold stair tower",
+   "ring": "mine-hero",
+   "permissive": true
+  },
+  {
+   "id": "ipm-railing",
+   "key": "sf:8bf0e725e33a4e6d90f6803610118eaa",
+   "class": "mine-small",
+   "fit": {
+    "max": 2.0
+   },
+   "collision": "none",
+   "use": "rusty railing",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-metal-stairs",
+   "key": "sf:bfad372c25cc46908d763eba3a11d3fa",
+   "class": "mine-prop",
+   "fit": {
+    "y": 2.0
+   },
+   "collision": "none",
+   "use": "metal stairs",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-ladder",
+   "key": "sf:5e818740606642c0885b32bda78cd479",
+   "class": "mine-small",
+   "fit": {
+    "y": 3.0
+   },
+   "collision": "none",
+   "use": "old wooden ladder",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-workbench",
+   "key": "sf:9fbc30ba31a546fe9370e6de2dcc0707",
+   "class": "mine-prop",
+   "fit": {
+    "max": 2.2
+   },
+   "collision": "solid",
+   "use": "old work bench with tools",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-vice-bench",
+   "key": "sf:9e6909f238f44f85b259f9959ada6aa8",
+   "class": "mine-prop",
+   "fit": {
+    "max": 1.8
+   },
+   "collision": "solid",
+   "use": "workbench with vice",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-drawers",
+   "key": "sf:1251991c4d804ce6ae93d9bf53e723df",
+   "class": "mine-prop",
+   "fit": {
+    "y": 1.0
+   },
+   "collision": "solid",
+   "use": "tool drawer cabinet",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-toolbox",
+   "key": "sf:5037b5bea4bf4bd7bf53d581d478bd90",
+   "class": "mine-small",
+   "fit": {
+    "y": 1.0
+   },
+   "collision": "solid",
+   "use": "industrial toolbox",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-shelving",
+   "key": "sf:ccc250d7e54e4e4399ca3a8c2b477020",
+   "class": "mine-prop",
+   "fit": {
+    "max": 3.0
+   },
+   "collision": "solid",
+   "use": "rusty warehouse shelving",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-shelf",
+   "key": "sf:4433c02e5d224bf998617ec8f282aa11",
+   "class": "mine-prop",
+   "fit": {
+    "max": 2.5
+   },
+   "collision": "solid",
+   "use": "worn shelf",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-locker-old",
+   "key": "sf:9797ff34c99a43be86d27868b3f9cb6d",
+   "class": "mine-prop",
+   "fit": {
+    "y": 1.9
+   },
+   "collision": "solid",
+   "use": "old lockers",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-locker",
+   "key": "sf:ed00cf5ea92741eab1d9ce1371681618",
+   "class": "mine-prop",
+   "fit": {
+    "y": 1.9
+   },
+   "collision": "solid",
+   "use": "locker",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-chairs",
+   "key": "sf:636b1ae89d9449b8bcd670adbb7eb173",
+   "class": "mine-small",
+   "fit": {
+    "max": 1.4
+   },
+   "collision": "none",
+   "use": "folding chairs",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-phone",
+   "key": "sf:0fd3316e52a54c9a9f817a77d25fe618",
+   "class": "mine-small",
+   "fit": {
+    "y": 0.45
+   },
+   "collision": "none",
+   "use": "emergency phone",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-firstaid",
+   "key": "sf:4f27c0f45c704cdb9858c073fe961ade",
+   "class": "mine-small",
+   "fit": {
+    "max": 0.42
+   },
+   "collision": "none",
+   "use": "first aid kit",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-helmet",
+   "key": "sf:b557249907154c2cad05576a30390be9",
+   "class": "mine-small",
+   "fit": {
+    "max": 0.32
+   },
+   "collision": "none",
+   "use": "miner helmet with carbide lamp",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-hardhat",
+   "key": "sf:10edb2bd02444f3a8a3067b9da7ac2d5",
+   "class": "mine-small",
+   "fit": {
+    "max": 0.32
+   },
+   "collision": "none",
+   "use": "hard hat",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-cage-lamp",
+   "key": "sf:6b3848ec358e458c8807e51bbe0bf0b4",
+   "class": "mine-small",
+   "fit": {
+    "y": 0.34
+   },
+   "collision": "none",
+   "use": "cage lamp",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-wall-lamps",
+   "key": "sf:b63c31b9c6a04284b665af8a0a93d456",
+   "class": "mine-small",
+   "fit": {
+    "max": 1.2
+   },
+   "collision": "none",
+   "use": "1930s wall lamps",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-hanging-lights",
+   "key": "sf:0a84b3898bcc4ec4be6aa0f5b638fcbe",
+   "class": "mine-small",
+   "fit": {
+    "max": 1.5
+   },
+   "collision": "none",
+   "use": "hanging ceiling lights",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-work-light",
+   "key": "sf:ff0abe17dc64498191bb41c905d00ab0",
+   "class": "mine-small",
+   "fit": {
+    "y": 1.6
+   },
+   "collision": "none",
+   "use": "work light on a stand",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-fluorescent",
+   "key": "sf:5d29d2370ec846a2a461de351bba8872",
+   "class": "mine-small",
+   "fit": {
+    "max": 1.25
+   },
+   "collision": "none",
+   "use": "fluorescent lamp",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-flame-lamp",
+   "key": "sf:643da293172e4d84b504d3d99f8e0df8",
+   "class": "mine-small",
+   "fit": {
+    "y": 0.28
+   },
+   "collision": "none",
+   "use": "safety flame lamp",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-drums",
+   "key": "sf:f98003d19cd247f8aa4daad50c28512a",
+   "class": "mine-prop",
+   "fit": {
+    "y": 0.9
+   },
+   "collision": "solid",
+   "use": "oil drums",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-barrel",
+   "key": "sf:20f1ebee339a4b46b9e547782e2aaba9",
+   "class": "mine-prop",
+   "fit": {
+    "y": 0.9
+   },
+   "collision": "solid",
+   "use": "old tin barrels",
+   "ring": "mine-prop",
+   "exclude": [
+    "sud_low_shadow_sud_low_shadow_0"
+   ],
+   "permissive": true
+  },
+  {
+   "id": "ipm-crates",
+   "key": "sf:86b334cc0ad64a68b9f9522947c2eb08",
+   "class": "mine-prop",
+   "fit": {
+    "max": 0.8
+   },
+   "collision": "solid",
+   "use": "wooden crates",
+   "ring": "mine-prop",
+   "piece": "Object_4",
+   "permissive": true
+  },
+  {
+   "id": "ipm-secure-crates",
+   "key": "sf:3fe5661771c94c10a42ba56c429676ed",
+   "class": "mine-prop",
+   "fit": {
+    "max": 1.3
+   },
+   "collision": "solid",
+   "use": "secure box crates",
+   "ring": "mine-prop",
+   "piece": "Object_4",
+   "permissive": true
+  },
+  {
+   "id": "ipm-pallet",
+   "key": "sf:ee1dc525a33d499bbad75c4e110050cd",
+   "class": "mine-small",
+   "fit": {
+    "max": 1.2
+   },
+   "collision": "none",
+   "use": "pallet",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-gas",
+   "key": "sf:63476db1a763402c94a8acfc92dc98e0",
+   "class": "mine-small",
+   "fit": {
+    "y": 1.2
+   },
+   "collision": "solid",
+   "use": "gas cylinder",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-cashbox",
+   "key": "sf:4af08e1e8f594444ad79765332f299bb",
+   "class": "mine-small",
+   "fit": {
+    "max": 0.4
+   },
+   "collision": "none",
+   "use": "rusty cash box",
+   "ring": "clutter"
+  },
+  {
+   "id": "ipm-cave-rock",
+   "key": "sf:819687653df14a4a9acb267212093d1a",
+   "class": "mine-rock",
+   "fit": {
+    "max": 5.0
+   },
+   "collision": "none",
+   "use": "cave rock formation",
+   "ring": "mine-rock",
+   "permissive": true
+  },
+  {
+   "id": "ipm-rock-layers",
+   "key": "sf:99722d3797f4450e83aed57ee20bb119",
+   "class": "mine-rock",
+   "fit": {
+    "max": 8.0
+   },
+   "collision": "none",
+   "use": "layered rock",
+   "ring": "mine-rock",
+   "permissive": true
+  },
+  {
+   "id": "ipm-rock-b",
+   "key": "sf:4118802ad14243d59f34c2be3fa77cd4",
+   "class": "mine-rock",
+   "fit": {
+    "max": 6.0
+   },
+   "collision": "none",
+   "use": "rock",
+   "ring": "mine-rock",
+   "permissive": true
+  },
+  {
+   "id": "ipm-rock-wall",
+   "key": "sf:587dc66ec17e4c3da88bc2714b23452f",
+   "class": "mine-rock",
+   "fit": {
+    "max": 5.0
+   },
+   "collision": "none",
+   "use": "rock wall pieces",
+   "ring": "mine-rock",
+   "permissive": true
+  },
+  {
+   "id": "ipm-rubble",
+   "key": "sf:5986d1487d9443b883d67b121c2c903c",
+   "class": "mine-rock",
+   "fit": {
+    "max": 3.0
+   },
+   "collision": "none",
+   "use": "rubble pile",
+   "ring": "mine-rock",
+   "permissive": true
+  },
+  {
+   "id": "ipm-concrete-rubble",
+   "key": "sf:0d654a6e33624665ad20c5191f5d9d95",
+   "class": "mine-rock",
+   "fit": {
+    "max": 1.7
+   },
+   "collision": "none",
+   "use": "concrete rubble",
+   "ring": "mine-rock",
+   "permissive": true
+  },
+  {
+   "id": "ipm-cracked-slab",
+   "key": "sf:2d01ca3fd8fb4e96bf591110389a128c",
+   "class": "mine-rock",
+   "fit": {
+    "max": 3.5
+   },
+   "collision": "none",
+   "use": "cracked concrete slab",
+   "ring": "mine-rock",
+   "permissive": true
+  },
+  {
+   "id": "ipm-planks",
+   "key": "sf:659a7206daec4a968c35a71bbb4768aa",
+   "class": "mine-prop",
+   "fit": {
+    "max": 3.9
+   },
+   "collision": "none",
+   "use": "debris of wood planks",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-stalactite",
+   "key": "sf:9fdcc98d94294d1fa91c98b9e44b44dd",
+   "class": "mine-rock",
+   "fit": {
+    "y": 2.4
+   },
+   "collision": "none",
+   "use": "stalactite",
+   "ring": "mine-rock",
+   "permissive": true
+  },
+  {
+   "id": "ipm-rocks",
+   "key": "sf:b45a40fd145c4b9ba7bc5351d344db17",
+   "class": "mine-rock",
+   "fit": {
+    "max": 1.2
+   },
+   "collision": "none",
+   "use": "loose rocks",
+   "ring": "mine-rock",
+   "permissive": true,
+   "piece": "Object_4"
+  },
+  {
+   "id": "ipm-rock-cave",
+   "key": "sf:184293c4ef6f49daa06ea2654a40b6ed",
+   "class": "mine-rock",
+   "fit": {
+    "max": 10.0
+   },
+   "collision": "none",
+   "use": "rock with a cave",
+   "ring": "mine-rock",
+   "permissive": true
+  },
+  {
+   "id": "ipm-bunker-door",
+   "key": "sf:a602f52789fb4bc1a46cc1d0633def60",
+   "class": "mine-prop",
+   "fit": {
+    "y": 2.2
+   },
+   "collision": "solid",
+   "use": "old metal bunker door",
+   "ring": "mine-prop",
+   "permissive": true
+  },
+  {
+   "id": "ipm-gate",
+   "key": "sf:59a45c1917aa4d1c9cc5d8f9ae01c58b",
+   "class": "mine-prop",
+   "fit": {
+    "max": 2.8
+   },
+   "collision": "solid",
+   "use": "rusty old gate",
+   "ring": "mine-prop",
+   "permissive": true
+  }
+ ]
+}

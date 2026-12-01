@@ -386,7 +386,7 @@ export function buildMineGeometry(mf: MineField): MineGeometry[] {
           const kk = key(i, j, k);
           if (cells.has(kk)) continue;
           const v = sdf(F, cx, (j + K.y0 + 0.5) * C, cz);
-          if (v > -0.75 && v < 1.35) cells.add(kk);
+          if (v > -0.9 && v < 1.5) cells.add(kk);
         }
       }
   }
@@ -437,36 +437,56 @@ export function buildMineGeometry(mf: MineField): MineGeometry[] {
     [0, 1, 0],
     [0, 0, 1],
   ] as const;
+  // Every grid edge of every candidate cell (its 12, not only the three at its low corner): a
+  // crossing is then emitted when any of the four cells round it is a candidate, so a cell the
+  // distance band missed (the arch's distance is steep near the springing) leaves no hole.
+  const done = new Set<number>();
+  const edge = (i: number, j: number, k: number, a: number) => {
+    const ek = key(i, j, k) * 3 + a;
+    if (done.has(ek)) return;
+    done.add(ek);
+    const [dx, dy, dz] = AX[a]!;
+    const v0 = at(i, j, k),
+      v1 = at(i + dx, j + dy, k + dz);
+    if (v0 > 0 === v1 > 0) return;
+    // The air end must be in a void (not the open air over the terrain).
+    const air0 = v0 <= 0;
+    const ai = air0 ? i : i + dx,
+      aj = air0 ? j : j + dy,
+      ak = air0 ? k : k + dz;
+    if (!voidAir(F, (ai + K.x0) * C, (aj + K.y0) * C, (ak + K.z0) * C)) return;
+    // The four cells round the edge: the other two axes' −1 offsets.
+    const b = (a + 1) % 3,
+      c = (a + 2) % 3;
+    const ob = AX[b]!,
+      oc = AX[c]!;
+    const q0 = cellVertex(i, j, k),
+      q1 = cellVertex(i - ob[0], j - ob[1], k - ob[2]),
+      q2 = cellVertex(i - ob[0] - oc[0], j - ob[1] - oc[1], k - ob[2] - oc[2]),
+      q3 = cellVertex(i - oc[0], j - oc[1], k - oc[2]);
+    // Given to the chunk of the low-corner cell's nearest segment; facing the air (the winding
+    // flips with which end is solid).
+    sdf(F, (i + K.x0 + 0.5) * C, (j + K.y0 + 0.5) * C, (k + K.z0 + 0.5) * C);
+    const owner = NEAR.seg >= 0 ? F.chunkOf[NEAR.seg]! : 0;
+    if (air0) quads[owner]!.push(q0, q3, q2, q1);
+    else quads[owner]!.push(q0, q1, q2, q3);
+  };
   for (const kk of cells) {
     const i = kk % 16384,
       k = Math.floor(kk / 16384) % 8192,
       j = Math.floor(kk / (16384 * 8192));
-    const v0 = at(i, j, k);
-    for (let a = 0; a < 3; a++) {
-      const [dx, dy, dz] = AX[a]!;
-      const v1 = at(i + dx, j + dy, k + dz);
-      if (v0 > 0 === v1 > 0) continue;
-      // The air end must be in a void (not the open air over the terrain).
-      const air0 = v0 <= 0;
-      const ai = air0 ? i : i + dx,
-        aj = air0 ? j : j + dy,
-        ak = air0 ? k : k + dz;
-      if (!voidAir(F, (ai + K.x0) * C, (aj + K.y0) * C, (ak + K.z0) * C)) continue;
-      // The four cells round the edge: the other two axes' −1 offsets.
-      const b = (a + 1) % 3,
-        c = (a + 2) % 3;
-      const ob = AX[b]!,
-        oc = AX[c]!;
-      const q0 = cellVertex(i, j, k),
-        q1 = cellVertex(i - ob[0], j - ob[1], k - ob[2]),
-        q2 = cellVertex(i - ob[0] - oc[0], j - ob[1] - oc[1], k - ob[2] - oc[2]),
-        q3 = cellVertex(i - oc[0], j - oc[1], k - oc[2]);
-      // Facing the air: the winding flips with which end is solid.
-      sdf(F, (i + K.x0 + 0.5) * C, (j + K.y0 + 0.5) * C, (k + K.z0 + 0.5) * C);
-      const owner = NEAR.seg >= 0 ? F.chunkOf[NEAR.seg]! : 0;
-      if (air0) quads[owner]!.push(q0, q3, q2, q1);
-      else quads[owner]!.push(q0, q1, q2, q3);
-    }
+    // A cell with no crossing has none on its edges either.
+    const v = at(i, j, k) > 0;
+    let mixed = false;
+    for (let n = 1; n < 8 && !mixed; n++)
+      if (at(i + (n & 1), j + ((n >> 2) & 1), k + ((n >> 1) & 1)) > 0 !== v) mixed = true;
+    if (!mixed) continue;
+    for (let d1 = 0; d1 <= 1; d1++)
+      for (let d2 = 0; d2 <= 1; d2++) {
+        edge(i, j + d1, k + d2, 0);
+        edge(i + d1, j, k + d2, 1);
+        edge(i + d1, j + d2, k, 2);
+      }
   }
   const T2 = performance.now();
   const nv = pos.length / 3;

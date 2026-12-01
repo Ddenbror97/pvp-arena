@@ -282,6 +282,8 @@ export async function loadIslandScene(
         (x, z) => hf.heightAt(x, z),
         url("/fps/br/mine/mine.json"),
         (href) => download(href, "Restoring asset download"),
+        loader,
+        (id, lod) => url(`/fps/br/models/${id}.lod${lod}.glb`),
       )
     : null;
   if (mine && mineVoids) {

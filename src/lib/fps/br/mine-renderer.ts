@@ -5,6 +5,8 @@ import { mineLamps, type MineLamp } from "./mine-lamps";
 import { MINE_SECTORS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
 import { mineSectorGraph } from "./mine-sectors";
 import { mineParts, type MineFinish } from "./mine-structures";
+import { mineProps } from "./mine-props";
+import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MINE_WATER, SURFACE } from "./mine-surface";
 import { LAYER_TARGET } from "./ground-style";
 
@@ -90,6 +92,10 @@ export function createMineScene(
   ground: (x: number, z: number) => number,
   manifestUrl: string,
   download: (path: string) => Promise<ArrayBuffer>,
+  /** Loads the props' models (island-scene.ts's, with the meshopt decoder). */
+  loader?: GLTFLoader,
+  /** A model file's URL by id and LOD (the island's models folder). */
+  modelUrl?: (id: string, lod: number) => string,
 ): MineScene {
   const root = new THREE.Group();
   root.name = "iron-peak-mines";
@@ -360,6 +366,111 @@ export function createMineScene(
     tracks.push({ mesh, sector: MINE_SECTORS.indexOf(t.sector as (typeof MINE_SECTORS)[number]) });
   }
 
+  // ------------------------------------------------------------------ the props
+  // The owner's downloads (mine-props.ts), one group per sector (drawn with it). Inside, lit by
+  // the lamps at their place (no scene light reaches them); out past a portal, by the sun.
+  const propGroups = MINE_SECTORS.map((name) => {
+    const g = new THREE.Group();
+    g.name = `mine-props-${name}`;
+    g.visible = false;
+    root.add(g);
+    return g;
+  });
+  const propMaterials: THREE.Material[] = [];
+  const outsideProps = new THREE.Group();
+  outsideProps.name = "mine-props-outside";
+  root.add(outsideProps);
+  if (loader && modelUrl) {
+    const props = mineProps(ground);
+    const models = [...new Set(props.map((p) => p.model))];
+    void Promise.all(
+      models.map(async (id) => {
+        const gltf = await loader.loadAsync(modelUrl(id, 0)).catch(() => null);
+        if (!gltf || disposed) return;
+        const meshes: THREE.Mesh[] = [];
+        gltf.scene.updateMatrixWorld(true);
+        gltf.scene.traverse((o) => {
+          if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
+        });
+        // One lit-from-the-lamps material per source material (shared by every placement).
+        const lit = new Map<THREE.Material, THREE.Material>();
+        const litOf = (m: THREE.Material) => {
+          let l = lit.get(m);
+          if (!l) {
+            const src = m as THREE.MeshStandardMaterial;
+            const b = new THREE.MeshBasicMaterial({
+              map: src.map ?? null,
+              color: src.color?.clone() ?? new THREE.Color(1, 1, 1),
+              vertexColors: src.vertexColors,
+              side: src.side,
+              transparent: src.transparent,
+              opacity: src.opacity,
+              alphaTest: src.alphaTest,
+              fog: false,
+            });
+            b.onBeforeCompile = (shader) => {
+              shader.uniforms["uPropLight"] = { value: new THREE.Color() };
+              shader.vertexShader = shader.vertexShader
+                .replace("#include <common>", "#include <common>\nvarying vec3 vPropN;")
+                .replace(
+                  "#include <begin_vertex>",
+                  "#include <begin_vertex>\nvPropN = normalize(mat3(modelMatrix) * normal);",
+                );
+              shader.fragmentShader = shader.fragmentShader
+                .replace(
+                  "#include <common>",
+                  "#include <common>\nvarying vec3 vPropN;\nuniform vec3 uPropLight;",
+                )
+                .replace(
+                  "#include <color_fragment>",
+                  `#include <color_fragment>
+                  vec3 pn = normalize(vPropN);
+                  diffuseColor.rgb *= uPropLight * (0.5 + 0.32 * max(pn.y, 0.0) + 0.18 * (1.0 - abs(pn.y)));`,
+                );
+              b.userData["shader"] = shader;
+            };
+            b.customProgramCacheKey = () => "br-mine-prop-v1";
+            lit.set(m, b);
+            propMaterials.push(b);
+            l = b;
+          }
+          return l;
+        };
+        for (const p of props.filter((q) => q.model === id)) {
+          const outside = p.y > ground(p.x, p.z) - 0.3;
+          const holder = new THREE.Group();
+          holder.position.set(p.x, p.y, p.z);
+          holder.rotation.y = p.yaw;
+          holder.updateMatrixWorld(true);
+          const light = lightAt(lamps, p.x, p.y + 1, p.z).map((v) => Math.min(1.8, v * 0.75));
+          for (const m of meshes) {
+            const mat = outside
+              ? (m.material as THREE.Material)
+              : litOf(m.material as THREE.Material);
+            const mesh = new THREE.Mesh(m.geometry, mat);
+            mesh.applyMatrix4(m.matrixWorld);
+            if (!outside)
+              mesh.onBeforeRender = (_r, _s, _c, _g, material) => {
+                const sh = (
+                  material.userData as { shader?: THREE.WebGLProgramParametersWithUniforms }
+                ).shader;
+                (sh?.uniforms["uPropLight"]?.value as THREE.Color | undefined)?.setRGB(
+                  light[0]!,
+                  light[1]!,
+                  light[2]!,
+                );
+                // (A shared material's uniforms go up again for this draw.)
+                (material as THREE.ShaderMaterial).uniformsNeedUpdate = true;
+              };
+            holder.add(mesh);
+          }
+          holder.updateMatrixWorld(true);
+          (outside ? outsideProps : (propGroups[p.sector] ?? outsideProps)).add(holder);
+        }
+      }),
+    );
+  }
+
   // ------------------------------------------------------------------ the flooded cave's water
   const fl = MINE_SECTORS.indexOf("flooded");
   const waterSegs: number[] = [];
@@ -494,6 +605,7 @@ export function createMineScene(
           .multiplyScalar(flashLight.intensity * 0.06);
       } else uniforms.uFlashColor.value.set(0, 0, 0);
       for (const t of tracks) t.mesh.visible = visible.has(t.sector);
+      propGroups.forEach((g, i) => (g.visible = visible.has(i)));
       // Parts, lamps and water with the mine (outside: only near a portal).
       const any = visible.size > 0;
       partMesh.visible = fixtureMesh.visible = any;
@@ -552,6 +664,7 @@ export function createMineScene(
       water.geometry.dispose();
       for (const t of tracks) t.mesh.geometry.dispose();
       trackMaterial.dispose();
+      for (const m of propMaterials) m.dispose();
       (water.material as THREE.Material).dispose();
       root.removeFromParent();
     },

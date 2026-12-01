@@ -490,7 +490,13 @@ window.explorer = {
     // As the arena does (br-arena.ts applyMineView): the sky and the daylight underground.
     const mv = islandScene.mineView();
     atmosphere.root.visible = mv.outdoor;
-    scene.background = mv.outdoor ? atmosphere.haze : new THREE.Color(0.012, 0.013, 0.016);
+    // ?gaps=1: the dark underground background magenta, so a crack in the rock shows (the mine's
+    // gap audit counts those pixels).
+    scene.background = mv.outdoor
+      ? atmosphere.haze
+      : new URLSearchParams(location.search).get("gaps")
+        ? new THREE.Color(1, 0, 1)
+        : new THREE.Color(0.012, 0.013, 0.016);
     hemisphere.intensity = 1.15 * (0.32 + 0.68 * mv.daylight);
     sun.intensity = 2.4 * mv.daylight;
     // (The panes follow their buildings' LODs every few frames: enough of them for this view.)
