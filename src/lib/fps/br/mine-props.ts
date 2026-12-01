@@ -190,8 +190,9 @@ export function mineProps(ground: (x: number, z: number) => number): MineProp[] 
   // ---- The quarry portal: a cart run out on the rails, drums and crates by the mouth.
   P("t1-q", "ipm-cart", { s: 7, side: 0, solid: true });
   P("t1-q", "ipm-drums", { s: 4, side: 1, inset: -1.2 });
-  P("t1-q", "ipm-secure-crates", { s: 12, side: -1 });
-  P("t1-q", "ipm-crates", { s: 13.6, side: -1, inset: 1.4 });
+  // (Out on the quarry's floor, clear of the ramp up to the mouth: mine-structures.ts.)
+  P("t1-q", "ipm-secure-crates", { s: 1.5, side: -1 });
+  P("t1-q", "ipm-crates", { s: 3.1, side: -1, inset: 1.4 });
   P("t1-q", "ipm-work-light", { s: 30, side: 1, solid: false });
   // ---- The main rail tunnel: carts and a trolley left on the line, a few crates in bays.
   P("t1-east", "ipm-cart-b", { s: 140, side: 0 });
@@ -294,9 +295,10 @@ export function mineProps(ground: (x: number, z: number) => number): MineProp[] 
   P("t6", "ipm-cave-rock", { s: 120, side: -1, solid: false });
   P("t6", "ipm-rocks", { s: 220, side: 1, solid: false });
   P("flooded", "ipm-rock-layers", { s: 60, side: -1, solid: false });
-  // ---- Exit A outside: a cart run off the line, drums; exit C's headhouse fan.
+  // ---- Exit A outside: a cart run off the line.
   P("a-portal", "ipm-cart", { s: -6, side: 0, turn: 0.3 });
-  P("a-portal", "ipm-rails-old", { s: -14, side: 1, solid: false });
+  // (No loose length of old rails beside the line: owner, 2026-12-01, "remove the lonely
+  // different rail from this entrance".)
   built = out;
   return out;
 }

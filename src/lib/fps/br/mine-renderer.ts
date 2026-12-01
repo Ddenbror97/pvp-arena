@@ -4,7 +4,7 @@ import { S, SEG, voidSector, type MineVoids } from "./mine";
 import { mineLamps, type MineLamp } from "./mine-lamps";
 import { MINE_PORTALS, MINE_SECTORS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
 import { mineSectorGraph } from "./mine-sectors";
-import { mineParts, type MineFinish, type MinePart } from "./mine-structures";
+import { mineCuttingMeshes, mineParts, type MineFinish, type MinePart } from "./mine-structures";
 import {
   mineSigns,
   signArrow,
@@ -586,6 +586,31 @@ export function createMineScene(
   });
   outdoorMesh.computeBoundingSphere();
   root.add(outdoorMesh);
+  // The cuttings' retaining walls and aprons: one closed piece each (mine-structures.ts
+  // mineCuttingMeshes), textured concrete as the other parts out in the open (one instance of
+  // the same material).
+  const cutPositions = mineCuttingMeshes(ground);
+  const cutGeometry = new THREE.BufferGeometry();
+  {
+    const all = new Float32Array(cutPositions.reduce((n, a) => n + a.length, 0));
+    let o = 0;
+    for (const a of cutPositions) {
+      all.set(a, o);
+      o += a.length;
+    }
+    cutGeometry.setAttribute("position", new THREE.BufferAttribute(all, 3));
+    cutGeometry.computeVertexNormals();
+    cutGeometry.setAttribute(
+      "aCrete",
+      new THREE.InstancedBufferAttribute(new Float32Array([1]), 1),
+    );
+  }
+  const cuttingMesh = new THREE.InstancedMesh(cutGeometry, outdoorMaterial, 1);
+  cuttingMesh.name = "mine-portal-cuttings";
+  cuttingMesh.setMatrixAt(0, new THREE.Matrix4());
+  cuttingMesh.setColorAt(0, col.setRGB(...OUTDOOR.concrete));
+  cuttingMesh.computeBoundingSphere();
+  root.add(cuttingMesh);
   // The lamps' fixtures: small glowing boxes (no light of their own: it is baked).
   const fixtures = lamps.filter((l) => l.kind !== "daylight");
   const fixtureMesh = new THREE.InstancedMesh(
@@ -637,7 +662,7 @@ export function createMineScene(
   for (const t of MINE_TUNNELS) {
     if (t.kind !== "rail" && t.kind !== "incline") continue;
     if (t.id === "t1-deadend") continue;
-    const geometry = trackGeometry(tunnelLine(t), lamps);
+    const geometry = trackGeometry(tunnelLine(t), lamps, ground);
     const mesh = new THREE.Mesh(geometry, trackMaterial);
     mesh.name = `mine-track-${t.id}`;
     mesh.matrixAutoUpdate = false;
@@ -919,7 +944,7 @@ export function createMineScene(
       // out of A): within sight of a portal only (a few pixels from across the island, and
       // the models' full detail: no LODs of their own).
       outsideProps.visible = mouth < OUTSIDE_PROPS_M;
-      outdoorMesh.visible = mouth < OUTSIDE_PARTS_M;
+      outdoorMesh.visible = cuttingMesh.visible = mouth < OUTSIDE_PARTS_M;
       lastView = { inside, sector: inside ? MINE_SECTORS[s]! : null, outdoor, sky, daylight };
       return lastView;
     },
@@ -990,6 +1015,7 @@ export function createMineScene(
       flat.dispose();
       outdoorMaterial.dispose();
       outdoorBox.dispose();
+      cutGeometry.dispose();
       concreteTexture.dispose();
       uniforms.uEntRock.value?.dispose();
       uniforms.uEntGravel.value?.dispose();
@@ -1324,7 +1350,11 @@ function mineWaterMaterial() {
 }
 
 /** Rails and sleepers along a tunnel's centre line (floor height), vertex-lit from the lamps. */
-function trackGeometry(line: ReturnType<typeof tunnelLine>, lamps: MineLamp[]) {
+function trackGeometry(
+  line: ReturnType<typeof tunnelLine>,
+  lamps: MineLamp[],
+  ground: (x: number, z: number) => number,
+) {
   const pos: number[] = [],
     colors: number[] = [];
   const quad = (
@@ -1382,6 +1412,14 @@ function trackGeometry(line: ReturnType<typeof tunnelLine>, lamps: MineLamp[]) {
     const mx = (a[0] + b[0]) / 2,
       mz = (a[1] + b[1]) / 2,
       my = (a[2] + b[2]) / 2;
+    // None where the line runs on out past a portal over lower ground: rails and sleepers in
+    // the air (owner, 2026-12-01: exit A's line stood over the slope like a ladder; the
+    // quarry's "sticking out").
+    if (my > ground(mx, mz) + 0.1) {
+      while (next <= run + len) next += 0.7;
+      run += len;
+      continue;
+    }
     const l = lightAt(lamps, mx, my + 0.3, mz).map((v) => Math.min(1.4, v * 0.6)) as [
       number,
       number,

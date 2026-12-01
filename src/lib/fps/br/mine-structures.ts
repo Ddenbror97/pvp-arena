@@ -373,6 +373,206 @@ function oldShaft(out: MinePart[]) {
   out.push(part("rail", x + 0.6, top, z - e - RAIL_T, x + e, top + RAIL_H, z - e));
 }
 
+type Portal = (typeof MINE_PORTALS)[number];
+type Ground = (x: number, z: number) => number;
+
+/** Each portal's own tunnel (its first metres from the mouth). */
+const PORTAL_TUNNEL: Record<string, string> = { Q: "t1-q", A: "a-portal", B: "b-portal" };
+
+/**
+ * A station along a portal's bore: the bore's centre (x, z), its direction into the mountain
+ * (dx, dz) and across it to the left (ax, az), its floor and half width there.
+ */
+type Frame = {
+  x: number;
+  z: number;
+  dx: number;
+  dz: number;
+  ax: number;
+  az: number;
+  floor: number;
+  half: number;
+};
+
+const FRAMES = new Map<string, (t: number) => Frame>();
+/**
+ * The frame `t` m into portal `p`'s bore from its mouth, along its tunnel's own centre line
+ * (and on along its first or last segment past the line's ends). The portal's axis (MINE_PORTALS
+ * x, z, dir) is the mouth's place, not the bore's line: the quarry's line runs 0.35 m off it and
+ * B's at another slant, and walls set out from the axis stood in the bore on one side and off
+ * its rock on the other (owner, 2026-12-01: "sloppy built").
+ */
+function boreFrame(p: Portal): (t: number) => Frame {
+  const known = FRAMES.get(p.id);
+  if (known) return known;
+  const tun = MINE_TUNNELS.find((k) => k.id === PORTAL_TUNNEL[p.id])!;
+  let line = tunnelLine(tun);
+  // From outside in.
+  const first = line[0]!,
+    last = line[line.length - 1]!;
+  if ((last[0] - first[0]) * p.dir[0] + (last[1] - first[1]) * p.dir[1] < 0)
+    line = line.slice().reverse();
+  const run: number[] = [0];
+  for (let i = 1; i < line.length; i++)
+    run.push(
+      run[i - 1]! + Math.hypot(line[i]![0] - line[i - 1]![0], line[i]![1] - line[i - 1]![1]),
+    );
+  // The mouth: the line's point nearest the portal's.
+  let mouth = 0,
+    best = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const a = line[i]!,
+      b = line[i + 1]!;
+    const ex = b[0] - a[0],
+      ez = b[1] - a[1],
+      len2 = ex * ex + ez * ez;
+    const u =
+      len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a[0]) * ex + (p.z - a[1]) * ez) / len2)) : 0;
+    const dd = Math.hypot(p.x - (a[0] + ex * u), p.z - (a[1] + ez * u));
+    if (dd < best) {
+      best = dd;
+      mouth = run[i]! + Math.sqrt(len2) * u;
+    }
+  }
+  const at = (t: number): Frame => {
+    const L = mouth + t;
+    let i = 0;
+    while (i + 2 < line.length && run[i + 1]! < L) i++;
+    const a = line[i]!,
+      b = line[i + 1]!;
+    const len = run[i + 1]! - run[i]! || 1;
+    const u = (L - run[i]!) / len;
+    const dx = (b[0] - a[0]) / len,
+      dz = (b[1] - a[1]) / len;
+    const uc = Math.max(0, Math.min(1, u));
+    return {
+      x: a[0] + (b[0] - a[0]) * u,
+      z: a[1] + (b[1] - a[1]) * u,
+      dx,
+      dz,
+      ax: -dz,
+      az: dx,
+      floor: a[2] + (b[2] - a[2]) * uc,
+      half: a[3] + (b[3] - a[3]) * uc,
+    };
+  };
+  FRAMES.set(p.id, at);
+  return at;
+}
+
+/** The point `s` m across (left) and `y` up at frame `f`. */
+const across = (f: Frame, s: number) => [f.x + f.ax * s, f.z + f.az * s] as const;
+
+/** The first station along a portal's bore (m from its mouth) where the ground stands over its roof (and its sides). */
+function coveredAt(p: Portal, groundAt: Ground) {
+  const F = boreFrame(p);
+  let d = 2;
+  for (; d < 40; d += 0.5) {
+    const f = F(d);
+    let low = Infinity;
+    for (const s of [-f.half, 0, f.half]) low = Math.min(low, groundAt(...across(f, s)));
+    if (low > f.floor + p.height + 0.4) break;
+  }
+  return d;
+}
+
+/** A portal's headwall's top at station `d`: 0.8 m over the highest ground across the cutting's walls and a metre past. */
+function headwallTop(p: Portal, d: number, groundAt: Ground) {
+  const F = boreFrame(p);
+  let g = -Infinity;
+  for (const t of [d - 0.6, d, d + 0.6]) {
+    const f = F(t);
+    for (let s = -(f.half + 2.6); s <= f.half + 2.6 + 1e-6; s += 0.5)
+      g = Math.max(g, groundAt(...across(f, s)));
+  }
+  return g + 0.8;
+}
+
+/**
+ * Parts of a portal set out on its bore's frames: `box` a part s0..s1 across and t0..t1 along
+ * (its middle station's frame, turned with it; drawn only), `collide` the same as collision
+ * boxes on the world's axes, in slices (each the box round its slice), kept `back` m behind
+ * the face at |s| = `inner` where a slice's box would stand out past it at a slant.
+ */
+function portalKit(p: Portal, out: MinePart[]) {
+  const F = boreFrame(p);
+  const box = (
+    finish: MineFinish,
+    s0: number,
+    s1: number,
+    y0: number,
+    y1: number,
+    t0: number,
+    t1: number,
+    use: "draw" | "both" = "draw",
+  ) => {
+    const f = F((t0 + t1) / 2);
+    const [cx, cz] = across(f, (s0 + s1) / 2);
+    const hs = Math.abs(s1 - s0) / 2,
+      ht = Math.abs(t1 - t0) / 2;
+    out.push({
+      ...part(finish, cx - hs, y0, cz - ht, cx + hs, y1, cz + ht),
+      use: "draw",
+      turn: Math.atan2(f.dx, f.dz),
+    });
+    if (use === "both") collide(s0, s1, t0, t1, y0, () => y1);
+  };
+  /**
+   * Collision boxes (owner, 2026-12-01: "the walls around the exits should not be walk
+   * through-able"): slices 0.25 m (at a slant 0.1 m: their boxes make a sawtooth, and a body
+   * sliding along it snagged on each tooth at 0.25 m). At a slant a slice's box stands out
+   * past its slice, and a body's own box is on the world's axes too: kept back from the face on
+   * the cutting's side by 0.03 m and 1.75 m a unit of slant (B's walls: 0.9 m; the bore's own
+   * wall is the collision there).
+   */
+  const collide = (
+    s0: number,
+    s1: number,
+    t0: number,
+    t1: number,
+    y0: number,
+    topAt: (t: number) => number,
+    inner?: number,
+  ) => {
+    const slant = (t: number) => {
+      const f = F(t);
+      return Math.min(Math.abs(f.ax), Math.abs(f.az));
+    };
+    if (inner !== undefined) {
+      const back = 0.03 + 1.75 * slant((t0 + t1) / 2);
+      if (Math.abs(s0) < Math.abs(s1)) s0 += Math.sign(s0 || 1) * back;
+      else s1 += Math.sign(s1 || 1) * back;
+    }
+    const alongT = Math.abs(t1 - t0) >= Math.abs(s1 - s0);
+    const step = slant((t0 + t1) / 2) > 0.1 ? 0.1 : 0.25;
+    const n = Math.max(1, Math.ceil((alongT ? Math.abs(t1 - t0) : Math.abs(s1 - s0)) / step));
+    for (let i = 0; i < n; i++) {
+      const a0 = alongT ? t0 + ((t1 - t0) * i) / n : s0 + ((s1 - s0) * i) / n,
+        a1 = alongT ? t0 + ((t1 - t0) * (i + 1)) / n : s0 + ((s1 - s0) * (i + 1)) / n;
+      const [ss0, ss1, tt0, tt1] = alongT ? [s0, s1, a0, a1] : [a0, a1, t0, t1];
+      let x0 = Infinity,
+        z0 = Infinity,
+        x1 = -Infinity,
+        z1 = -Infinity;
+      for (const tv of [tt0, tt1]) {
+        const f = F(tv);
+        for (const sv of [ss0, ss1]) {
+          const [x, z] = across(f, sv);
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          z0 = Math.min(z0, z);
+          z1 = Math.max(z1, z);
+        }
+      }
+      out.push({
+        ...part("concrete", x0, y0, z0, x1, topAt((tt0 + tt1) / 2), z1),
+        use: "collide",
+      });
+    }
+  };
+  return { F, box, collide };
+}
+
 /**
  * Bollards across each drive-in portal, a step in from the mouth (vehicles.ts also stops at the
  * cutting's edge).
@@ -380,27 +580,20 @@ function oldShaft(out: MinePart[]) {
 function bollards(out: MinePart[]) {
   for (const p of MINE_PORTALS) {
     if (p.id === "C") continue;
-    const [dx, dz] = p.dir;
-    const cx = p.x + dx * 4,
-      cz = p.z + dz * 4;
-    // Across the bore.
-    const ax = -dz,
-      az = dx;
+    const f = boreFrame(p)(4);
     // Posts 1.5 m apart either side of a gap on the axis (the rails run through it): 1.15 m
     // between posts, a body (0.7 m) passes, a bike (1.4 m) does not; out to the bore's walls.
-    const half = p.width / 2;
-    for (let s = 0.75; s + 0.175 <= half - 0.3 + 1e-6; s += 1.5)
+    for (let s = 0.75; s + 0.175 <= f.half - 0.3 + 1e-6; s += 1.5)
       for (const side of [-1, 1]) {
-        const px = cx + ax * s * side,
-          pz = cz + az * s * side;
+        const [px, pz] = across(f, s * side);
         out.push(
           part(
             "post",
             px - 0.175,
-            p.floor - 0.5,
+            f.floor - 0.5,
             pz - 0.175,
             px + 0.175,
-            p.floor + 1.1,
+            f.floor + 1.1,
             pz + 0.175,
           ),
         );
@@ -410,189 +603,338 @@ function bollards(out: MinePart[]) {
 
 /**
  * The portals' steel frames (Q and A): two columns and a lintel where the mountain first covers
- * the whole bore, and a concrete headwall from the lintel up to the ground over it.
+ * the whole bore, and a concrete headwall from the lintel up to the ground over it, as wide as
+ * the cutting's walls and over the highest ground across them and a metre past (their copings
+ * meet it; narrower and lower, a gap of rock showed at each end: owner, 2026-12-01).
  */
-function portalFrames(out: MinePart[], groundAt: (x: number, z: number) => number) {
+function portalFrames(out: MinePart[], groundAt: Ground) {
   for (const p of MINE_PORTALS) {
     if (p.id !== "Q" && p.id !== "A") continue;
-    const [dx, dz] = p.dir;
-    const ax = -dz,
-      az = dx;
-    const half = p.width / 2;
-    // The first station along the bore where the ground stands over its roof (and its sides).
-    let d = 2;
-    for (; d < 40; d += 0.5) {
-      const cx = p.x + dx * d,
-        cz = p.z + dz * d;
-      const low = Math.min(
-        groundAt(cx, cz),
-        groundAt(cx + ax * half, cz + az * half),
-        groundAt(cx - ax * half, cz - az * half),
-      );
-      if (low > p.floor + p.height + 0.4) break;
-    }
-    const cx = p.x + dx * d,
-      cz = p.z + dz * d;
-    const top = p.floor + p.height - 0.6;
-    // Axis-aligned portals only (Q runs along x, A along z).
-    const alongX = Math.abs(dx) > Math.abs(dz);
-    const box = (
-      finish: MineFinish,
-      s0: number,
-      s1: number,
-      y0: number,
-      y1: number,
-      t0: number,
-      t1: number,
-    ) => {
-      // s across the bore, t along it (into the mountain).
-      const xs = alongX ? [cx + dx * t0, cx + dx * t1] : [cx + ax * s0, cx + ax * s1];
-      const zs = alongX ? [cz + az * s0, cz + az * s1] : [cz + dz * t0, cz + dz * t1];
-      out.push(part(finish, xs[0]!, y0, zs[0]!, xs[1]!, y1, zs[1]!));
-    };
+    const d = coveredAt(p, groundAt);
+    const { F, box } = portalKit(p, out);
+    const f = F(d);
+    const half = f.half;
+    const top = f.floor + p.height - 0.6;
     for (const side of [-1, 1])
-      box("set", side * (half - 0.55), side * (half - 0.15), p.floor - 0.2, top, -0.25, 0.25);
-    box("set", -(half - 0.1), half - 0.1, top, top + 0.45, -0.25, 0.25);
-    // The headwall over the lintel, to the ground above (a little proud of it).
-    const ground = Math.max(
-      groundAt(cx, cz),
-      groundAt(cx + ax * (half + 1), cz + az * (half + 1)),
-      groundAt(cx - ax * (half + 1), cz - az * (half + 1)),
+      box(
+        "set",
+        Math.min(side * (half - 0.55), side * (half - 0.15)),
+        Math.max(side * (half - 0.55), side * (half - 0.15)),
+        f.floor - 0.2,
+        top,
+        d - 0.25,
+        d + 0.25,
+        "both",
+      );
+    box("set", -(half - 0.1), half - 0.1, top, top + 0.45, d - 0.25, d + 0.25, "both");
+    box(
+      "concrete",
+      -(half + WALL_THICK + 0.05),
+      half + WALL_THICK + 0.05,
+      top + 0.45,
+      headwallTop(p, d, groundAt),
+      d - 0.6,
+      d - 0.25,
+      "both",
     );
-    box("concrete", -(half + 1.2), half + 1.2, top + 0.45, ground + 0.8, -0.6, -0.25);
   }
 }
 
-/** The first station along a portal's bore (m from its mouth) where the ground stands over its roof. */
-function coveredAt(p: (typeof MINE_PORTALS)[number], groundAt: (x: number, z: number) => number) {
-  const [dx, dz] = p.dir;
-  const ax = -dz,
-    az = dx,
-    half = p.width / 2;
-  let d = 2;
-  for (; d < 40; d += 0.5) {
-    const cx = p.x + dx * d,
-      cz = p.z + dz * d;
-    const low = Math.min(
-      groundAt(cx, cz),
-      groundAt(cx + ax * half, cz + az * half),
-      groundAt(cx - ax * half, cz - az * half),
-    );
-    if (low > p.floor + p.height + 0.4) break;
+/** The cuttings' retaining walls: thickness (m); the apron's top over the floor (m). */
+const WALL_THICK = 1.6;
+const APRON = 0.03;
+
+type WallStation = { t: number; floor: number; top: number; ground: number; half: number };
+type CuttingPlan = {
+  d: number;
+  walls: Array<{ side: 1 | -1; stations: WallStation[] }>;
+  apron: { t0: number; t1: number } | null;
+};
+
+/**
+ * A portal's cutting as built: each side's retaining wall as stations every 0.5 m along the
+ * bore's line from the headwall's back out to where the slope has come down to the floor (its
+ * top 0.6 m over the highest ground across it and a metre past, over a step: nobody walks up
+ * onto it; smoothed along so it runs as one even line; its face on the bore's wall), and at A
+ * and B the apron across the floor.
+ */
+function cuttingPlan(p: Portal, groundAt: Ground): CuttingPlan {
+  const F = boreFrame(p);
+  const d = coveredAt(p, groundAt);
+  const walls: CuttingPlan["walls"] = [];
+  let wallEnd = -Infinity;
+  for (const side of [-1, 1] as const) {
+    const raw: WallStation[] = [];
+    for (let t = d - 0.2; t > d - 40; t -= 0.5) {
+      const f = F(t);
+      let g = -Infinity;
+      for (const s of [
+        f.half,
+        f.half + WALL_THICK / 2,
+        f.half + WALL_THICK,
+        f.half + WALL_THICK + 1,
+      ])
+        g = Math.max(g, groundAt(...across(f, side * s)));
+      const top = Math.max(f.floor + 0.6, g + 0.6);
+      raw.push({
+        t,
+        floor: f.floor,
+        top,
+        half: f.half,
+        ground: groundAt(...across(f, side * (f.half + WALL_THICK))),
+      });
+      if (g + 0.6 < f.floor + 0.7) break;
+    }
+    // (Smoothed along: a running mean of five, never far under the ground's own need.)
+    const stations = raw.map((st, i) => {
+      let sum = 0,
+        n = 0;
+      for (let k = Math.max(0, i - 2); k <= Math.min(raw.length - 1, i + 2); k++) {
+        sum += raw[k]!.top;
+        n++;
+      }
+      return { ...st, top: Math.max(st.top - 0.1, sum / n) };
+    });
+    if (stations.length > 1) {
+      walls.push({ side, stations });
+      // (The apron no further out than the shorter wall: past it, its edge stood in the open.)
+      wallEnd = Math.max(wallEnd, stations[stations.length - 1]!.t);
+    }
   }
-  return d;
+  let apron: CuttingPlan["apron"] = null;
+  if (p.id !== "Q" && walls.length === 2) {
+    // A and B: a concrete apron across the cutting's floor, from a metre inside the mouth out
+    // as far as the ground along its middle is still up at the floor (no further than the
+    // walls): the ground came up to the floor there in ragged patches (owner, 2026-12-01).
+    let t0 = 1;
+    while (t0 - 0.5 >= wallEnd) {
+      const f = F(t0 - 0.5);
+      if (groundAt(f.x, f.z) < f.floor - 0.05) break;
+      t0 -= 0.5;
+    }
+    if (t0 < 1) apron = { t0, t1: 1 };
+  }
+  return { d, walls, apron };
+}
+
+/**
+ * The cuttings' walls and aprons, and the quarry's ramp, as meshes (world positions, three a
+ * vertex, triangles; each face turned outward): one closed piece a wall, no blocks, no joints,
+ * no slabs at an angle (owner, 2026-12-01: "things sticking out from the walls", "unevenly
+ * built").
+ */
+export function mineCuttingMeshes(groundAt: Ground): Float32Array[] {
+  const out: Float32Array[] = [];
+  for (const p of MINE_PORTALS) {
+    if (p.id === "C") continue;
+    const F = boreFrame(p);
+    const plan = cuttingPlan(p, groundAt);
+    const tris: number[] = [];
+    const pt = (t: number, s: number, y: number) => {
+      const [x, z] = across(F(t), s);
+      return [x, y, z];
+    };
+    // A quad a b c d, turned so its normal points along `want`.
+    const quad = (a: number[], b: number[], c: number[], d: number[], want: readonly number[]) => {
+      const u = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!],
+        v = [c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!];
+      const n = [
+        u[1]! * v[2]! - u[2]! * v[1]!,
+        u[2]! * v[0]! - u[0]! * v[2]!,
+        u[0]! * v[1]! - u[1]! * v[0]!,
+      ];
+      const flip = n[0]! * want[0]! + n[1]! * want[1]! + n[2]! * want[2]! < 0;
+      const vs = flip ? [a, d, c, b] : [a, b, c, d];
+      for (const k of [0, 1, 2, 0, 2, 3]) tris.push(...vs[k]!);
+    };
+    for (const w of plan.walls) {
+      const S = w.stations;
+      const si = (st: WallStation) => w.side * st.half,
+        so = (st: WallStation) => w.side * (st.half + WALL_THICK);
+      const bottom = (st: WallStation) => Math.min(st.ground, st.floor) - 0.6;
+      for (let i = 0; i + 1 < S.length; i++) {
+        const a = S[i]!,
+          b = S[i + 1]!;
+        const f = F((a.t + b.t) / 2);
+        const inward = [-f.ax * w.side, 0, -f.az * w.side],
+          outward = [f.ax * w.side, 0, f.az * w.side];
+        quad(
+          pt(a.t, si(a), a.floor - 0.4),
+          pt(b.t, si(b), b.floor - 0.4),
+          pt(b.t, si(b), b.top),
+          pt(a.t, si(a), a.top),
+          inward,
+        );
+        quad(
+          pt(a.t, si(a), a.top),
+          pt(b.t, si(b), b.top),
+          pt(b.t, so(b), b.top),
+          pt(a.t, so(a), a.top),
+          [0, 1, 0],
+        );
+        quad(
+          pt(a.t, so(a), a.top),
+          pt(b.t, so(b), b.top),
+          pt(b.t, so(b), bottom(b)),
+          pt(a.t, so(a), bottom(a)),
+          outward,
+        );
+      }
+      // The ends.
+      for (const [st, sgn] of [
+        [S[0]!, 1],
+        [S[S.length - 1]!, -1],
+      ] as const) {
+        const f = F(st.t);
+        quad(
+          pt(st.t, si(st), st.floor - 0.4),
+          pt(st.t, si(st), st.top),
+          pt(st.t, so(st), st.top),
+          pt(st.t, so(st), bottom(st)),
+          [f.dx * sgn, 0, f.dz * sgn],
+        );
+      }
+    }
+    if (plan.apron) {
+      const { t0, t1 } = plan.apron;
+      for (let t = t0; t < t1 - 1e-6; t += 0.5) {
+        const a = F(t),
+          b = F(Math.min(t1, t + 0.5));
+        const ya = a.floor + APRON,
+          yb = b.floor + APRON;
+        quad(
+          pt(t, -a.half, ya),
+          pt(t, a.half, ya),
+          pt(t + 0.5, b.half, yb),
+          pt(t + 0.5, -b.half, yb),
+          [0, 1, 0],
+        );
+      }
+      const f = F(t0);
+      quad(
+        pt(t0, -f.half, f.floor - 0.3),
+        pt(t0, f.half, f.floor - 0.3),
+        pt(t0, f.half, f.floor + APRON),
+        pt(t0, -f.half, f.floor + APRON),
+        [-f.dx, 0, -f.dz],
+      );
+    }
+    if (p.id === "Q") {
+      // The quarry's ramp (quarryRamp): its top and its two sides and foot.
+      const r = quarryRamp(p, groundAt);
+      for (let t = r.t0; t < r.t1 - 1e-6; t += 0.5) {
+        const a = F(t),
+          b = F(t + 0.5);
+        quad(
+          pt(t, -a.half, r.y(t)),
+          pt(t, a.half, r.y(t)),
+          pt(t + 0.5, b.half, r.y(t + 0.5)),
+          pt(t + 0.5, -b.half, r.y(t + 0.5)),
+          [0, 1, 0],
+        );
+        for (const side of [-1, 1])
+          quad(
+            pt(t, side * a.half, r.y(t)),
+            pt(t + 0.5, side * b.half, r.y(t + 0.5)),
+            pt(t + 0.5, side * b.half, r.y0 - 0.6),
+            pt(t, side * a.half, r.y0 - 0.6),
+            [a.ax * side, 0, a.az * side],
+          );
+      }
+    }
+    out.push(new Float32Array(tris));
+  }
+  return out;
+}
+
+/**
+ * The quarry's mouth: its floor is 1.4 m over the quarry's, the bore's floor ran out over it and
+ * a body climbed the bank of loose ground at the mouth or stuck at it (owner, 2026-12-01: "gap
+ * and sticking out rail at the only entrance quarry"). A concrete ramp across the cutting from
+ * the quarry's floor 8 m out up to the bore's 2 m in.
+ */
+function quarryRamp(p: Portal, groundAt: Ground) {
+  const F = boreFrame(p);
+  const t0 = -8,
+    t1 = 2;
+  const f0 = F(t0);
+  const y0 = groundAt(f0.x, f0.z),
+    y1 = F(t1).floor;
+  return { t0, t1, y0, y: (t: number) => y0 + ((y1 - y0) * (t - t0)) / (t1 - t0) };
 }
 
 /**
  * The portals' cuttings finished (owner, 2026-12-01: "poolish the exits to look proper … no
- * gaps"; exit B: "gaps and needs to be poolished"): the rock of a cutting ended raggedly at
- * the grass, pale in the sun, with the terrain's edge over its carved walls in places. Now
- * concrete retaining walls line both sides of each cutting (Q, A, B) from inside the headwall
- * out to where the cutting runs out on the slope, their faces on the bore's walls (where a
- * body already stops) and their tops a little over the ground behind them, so the cut's edge
- * is a wall's coping and not the rock's. Exit B (a cave mouth on a slope, at a slant) gets a
- * timber portal set into the rock round its mouth and a concrete headwall over it. Drawn
- * only: all of it stands outside the voids (the void's wall is the collision).
+ * gaps"; "sloppy built"): concrete retaining walls line both sides of each cutting (Q, A, B)
+ * from the headwall out to where the cutting runs out on the slope, drawn as one piece each
+ * (mineCuttingMeshes), their faces on the bore's walls, their tops over the ground behind them,
+ * so the cut's edge is a wall's coping and not the rock's; solid. An apron across the floor at
+ * A and B, the ramp at the quarry. Exit B (a cave mouth on a slope, at a slant) gets a timber
+ * portal set into the rock round its mouth and a concrete headwall over it.
  */
-function portalCuttings(out: MinePart[], groundAt: (x: number, z: number) => number) {
+function portalCuttings(out: MinePart[], groundAt: Ground) {
   for (const p of MINE_PORTALS) {
     if (p.id === "C") continue;
-    const [dx, dz] = p.dir;
-    const ax = -dz,
-      az = dx,
-      half = p.width / 2;
-    const turn = Math.atan2(dx, dz);
-    const d = coveredAt(p, groundAt);
-    // A box s0..s1 across the bore and t0..t1 along it (from the mouth into the mountain).
-    const box = (
-      finish: MineFinish,
-      s0: number,
-      s1: number,
-      y0: number,
-      y1: number,
-      t0: number,
-      t1: number,
-    ) => {
-      const sm = (s0 + s1) / 2,
-        tm = (t0 + t1) / 2;
-      const cx = p.x + ax * sm + dx * tm,
-        cz = p.z + az * sm + dz * tm;
-      const hs = Math.abs(s1 - s0) / 2,
-        ht = Math.abs(t1 - t0) / 2;
-      out.push({ ...part(finish, cx - hs, y0, cz - ht, cx + hs, y1, cz + ht), use: "draw", turn });
-    };
-    const THICK = 1.6;
-    // The walls: 1 m blocks out from inside the headwall, until the slope has come down to the
-    // cutting's floor; each block up to under a coping slab that runs on up the slope from
-    // block to block (0.35 m over the higher ground at the wall's two faces), with no steps.
-    for (const side of [-1, 1]) {
-      const s0 = Math.min(side * half, side * (half + THICK)),
-        s1 = Math.max(side * half, side * (half + THICK));
-      const topAt = (t: number) => {
-        const at = (s: number) =>
-          groundAt(p.x + ax * s * side + dx * t, p.z + az * s * side + dz * t);
-        return Math.max(at(half), at(half + THICK / 2), at(half + THICK)) + 0.35;
-      };
-      for (let t = d + 1.5; t > d - 40; t -= 1) {
-        const inner = topAt(t),
-          outer = topAt(t - 1);
-        if (Math.max(inner, outer) < p.floor + 0.7) break;
-        const hi = Math.max(p.floor + 0.6, inner),
-          ho = Math.max(p.floor + 0.6, outer);
-        const rise = hi - ho;
-        // The coping: its top on the line from block end to block end, deep enough (0.36 m and
-        // the rise) that the block's flat top, 0.18 m under the line's low end, is inside it at
-        // both ends (no gap of light under a steep one, no corner through a shallow one).
-        const deep = 0.36 + Math.abs(rise);
-        // (1 cm into the next block along: no seam of light between them.)
-        box("concrete", s0, s1, p.floor - 0.4, Math.min(hi, ho) - 0.18, t - 1.01, t + 0.01);
-        const sm = (s0 + s1) / 2;
-        const cx = p.x + ax * sm + dx * (t - 0.5),
-          cz = p.z + az * sm + dz * (t - 0.5);
-        // (Overlapping the next by a few centimetres, so a bend in the slope opens no notch; a
-        // centimetre inside the wall's faces, where the slabs' turned corners don't show.)
-        const len = Math.hypot(1, rise) + 0.12;
-        const cy = (hi + ho) / 2 - deep / 2;
-        out.push({
-          ...part(
-            "concrete",
-            cx - (THICK - 0.02) / 2,
-            cy - deep / 2,
-            cz - len / 2,
-            cx + (THICK - 0.02) / 2,
-            cy + deep / 2,
-            cz + len / 2,
-          ),
-          use: "draw",
-          turn,
-          tilt: -Math.atan2(rise, 1),
-        });
+    const { F, box, collide } = portalKit(p, out);
+    const plan = cuttingPlan(p, groundAt);
+    for (const w of plan.walls)
+      for (let i = 0; i + 1 < w.stations.length; i++) {
+        const a = w.stations[i]!,
+          b = w.stations[i + 1]!;
+        const inner = w.side * a.half,
+          outer = w.side * (a.half + WALL_THICK);
+        collide(
+          Math.min(inner, outer),
+          Math.max(inner, outer),
+          b.t,
+          a.t,
+          Math.min(a.floor, b.floor) - 0.4,
+          (tt) => b.top + ((a.top - b.top) * (tt - b.t)) / (a.t - b.t) - 0.02,
+          a.half,
+        );
       }
+    // (The apron lies flush with the floor, 3 cm over it: walked on as the floor, no step. Its
+    // box tells the grass not to grow through it.)
+    if (plan.apron) {
+      const { t0, t1 } = plan.apron;
+      const half = F(t0).half;
+      collide(-half, half, t0, t1, F(t0).floor - 0.3, (t) => F(t).floor + APRON);
+    }
+    if (p.id === "Q") {
+      const r = quarryRamp(p, groundAt);
+      const half = F(r.t0).half;
+      collide(-half, half, r.t0, r.t1, r.y0 - 0.6, (t) => r.y(t) - 0.01);
     }
     if (p.id !== "B") continue;
     // Exit B: a timber portal set into the rock round the mouth (its posts just outside the
     // bore's walls, its cap over the crown), and a concrete headwall from the cap to over the
     // ground above.
-    const crown = p.floor + p.height;
+    const d = plan.d;
+    const f = F(d);
+    const half = f.half;
+    const crown = f.floor + p.height;
     for (const side of [-1, 1])
       box(
         "timber",
         Math.min(side * (half - 0.02), side * (half + 0.34)),
         Math.max(side * (half - 0.02), side * (half + 0.34)),
-        p.floor - 0.2,
+        f.floor - 0.2,
         crown + 0.05,
         d - 0.2,
         d + 0.2,
       );
     box("timber", -(half + 0.5), half + 0.5, crown - 0.02, crown + 0.4, d - 0.22, d + 0.22);
-    const cx = p.x + dx * d,
-      cz = p.z + dz * d;
-    const ground = Math.max(
-      groundAt(cx, cz),
-      groundAt(cx + ax * (half + 1), cz + az * (half + 1)),
-      groundAt(cx - ax * (half + 1), cz - az * (half + 1)),
+    const head = headwallTop(p, d, groundAt);
+    box(
+      "concrete",
+      -(half + WALL_THICK + 0.05),
+      half + WALL_THICK + 0.05,
+      crown + 0.4,
+      head,
+      d - 0.5,
+      d - 0.2,
     );
-    box("concrete", -(half + THICK), half + THICK, crown + 0.4, ground + 0.8, d - 0.5, d - 0.2);
+    collide(-(half + WALL_THICK), half + WALL_THICK, d - 0.5, d - 0.2, crown + 0.4, () => head);
   }
 }
 

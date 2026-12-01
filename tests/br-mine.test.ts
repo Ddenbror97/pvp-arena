@@ -873,3 +873,38 @@ describe("Iron Peak Mines: exit C's headhouse", () => {
       expect(inVoid(m, C_SHAFT.x + dx, C_DECK + 1, C_SHAFT.z + dz)).toBe(true);
   });
 });
+
+describe("Iron Peak Mines: the exits' retaining walls", () => {
+  it("can't be walked through from the slope (owner: 'should not be walk through-able')", () => {
+    for (const p of MINE_PORTALS) {
+      if (p.id === "C") continue;
+      const [dx, dz] = p.dir,
+        ax = -dz,
+        az = dx,
+        half = p.width / 2;
+      let tried = 0;
+      for (const t of [-1, 1, 3, 6, 9, 12, 15, 18]) {
+        for (const side of [-1, 1]) {
+          // From the ground 2.5 m out past the wall's outer face, walking (and sprinting)
+          // straight at the cutting.
+          const s = side * (half + 1.6 + 2.5);
+          const x = p.x + ax * s + dx * t,
+            z = p.z + az * s + dz * t;
+          const g = hf.heightAt(x, z);
+          if (g < p.floor + 1.2) continue;
+          // Facing the axis: forward is (−sin yaw, −cos yaw).
+          const yaw = Math.atan2(ax * side, az * side);
+          for (const sprint of [false, true]) {
+            const b = stand(x, z, g + 0.5);
+            tried++;
+            for (let i = 0; i < 150; i++)
+              stepBody(world, b, { forward: 1, strafe: 0, yaw, sprint }, TICK_MS);
+            const across = (b.x - p.x) * ax + (b.z - p.z) * az;
+            expect(Math.abs(across), `${p.id} t ${t} side ${side}`).toBeGreaterThan(half + 1.5);
+          }
+        }
+      }
+      expect(tried, p.id).toBeGreaterThan(0);
+    }
+  });
+});
