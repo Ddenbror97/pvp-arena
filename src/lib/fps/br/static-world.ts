@@ -24,6 +24,8 @@ import {
   mineGround,
   mineNear,
   mineRay,
+  mineSlide,
+  nearMinePosts,
   rockNormal,
   voidFloor,
   type MineVoids,
@@ -567,6 +569,19 @@ export class StaticWorld {
             visit(w * SLANT);
           }
       }
+  }
+
+  /**
+   * Where a hull whose step to (x, z) ran into the mine's rock slides to instead (mine.ts
+   * mineSlide): x, z in `out`; false when the mine's rock is not what stopped it.
+   */
+  mineSlide(x: number, y: number, z: number, height: number, radius: number, out: Float64Array) {
+    return this.mine ? mineSlide(this.mine, this.hf, x, y, z, height, radius, out) : false;
+  }
+
+  /** Whether a set's leg's fairing in the mine is near (x, z) (mine.ts nearMinePosts). */
+  nearMinePosts(x: number, z: number) {
+    return !!this.mine && nearMinePosts(this.mine, x, z);
   }
 
   /**

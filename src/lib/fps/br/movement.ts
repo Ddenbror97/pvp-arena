@@ -118,6 +118,8 @@ const FOOT_SKIN = 1e-4;
 const ASSIST = 0.3;
 const ASSIST_STEP = 0.03;
 /** Hull height above the feet (eye plus head room, as in 1v1). */
+/** Scratch for StaticWorld.mineSlide (x, z). */
+const SLID = new Float64Array(2);
 /** Scratch for StaticWorld.slantFaces (three floats a face, up to four). */
 const FACES = new Float64Array(12);
 /**
@@ -309,10 +311,13 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
     // took a body along x one tick and along z the next, and on a wall's staircase of boxes
     // into every notch (collision audit 2026-11-27, owner: "the building inside prison").
     let slid = false;
+    // (Whether the whole step is free: null until tried.)
+    let whole: boolean | null = null;
     if (!input.plain && world.slantCount && stepLength > 0) {
       const ex = clampEdge(p.x + dx),
         ez = clampEdge(p.z + dz);
-      if (!attempt(ex, ez, stepLength)) {
+      whole = !!attempt(ex, ez, stepLength);
+      if (!whole) {
         const faces = world.slantFaces(ex, p.y + FOOT_SKIN, ez, height, r, FACES);
         for (let k = 0; k < faces && !slid; k++) {
           const nx = FACES[k * 3]!,
@@ -350,6 +355,43 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
           if (to && f > 0) {
             const [ax, az] = at(f);
             apply(ax, az, to);
+            slid = true;
+          }
+        }
+      }
+    }
+    // The mine's rock (mine.ts mineSlide): out of the wall the step ran into along its own
+    // facing, round the support sets' legs on it. The per-axis moves below are exact for walls
+    // along x or z only: along a drift at a slant they took the body along x one tick and along
+    // z the next (mine collision audit 2026-11-30). Not the rock that stopped it (a prop, a
+    // crate): the per-axis moves and the corner assist as anywhere.
+    if (!slid && !input.plain && world.mine && stepLength > 0) {
+      const ex = clampEdge(p.x + dx),
+        ez = clampEdge(p.z + dz);
+      if (whole === null) whole = !!attempt(ex, ez, stepLength);
+      // (A free step too where a set's leg is near: its fairing steers the body round the leg
+      // before the leg's corner stops it.)
+      if (
+        (!whole || world.nearMinePosts(ex, ez)) &&
+        world.mineSlide(ex, p.y + FOOT_SKIN, ez, height, r, SLID)
+      ) {
+        let mx = SLID[0]! - p.x,
+          mz = SLID[1]! - p.z,
+          length = Math.hypot(mx, mz);
+        if (length > stepLength) {
+          mx *= stepLength / length;
+          mz *= stepLength / length;
+          length = stepLength;
+        }
+        // Into the rock square (no way along it, or only back): the body holds (a free step
+        // into a fairing: the step as it is).
+        if (!(mx * dx + mz * dz > stepLength * stepLength * 1e-3)) slid = !whole;
+        else {
+          const qx = clampEdge(p.x + mx),
+            qz = clampEdge(p.z + mz);
+          const to = attempt(qx, qz, length);
+          if (to) {
+            apply(qx, qz, to);
             slid = true;
           }
         }

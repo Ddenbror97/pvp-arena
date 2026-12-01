@@ -524,6 +524,20 @@ export function mineParts(groundAt: (x: number, z: number) => number): MinePart[
  * The parts as collision boxes (StaticWorld's extra boxes): the railings stop bodies only (a
  * shot or a look passes between their bars, as through a fence; they are drawn as bars).
  */
+/** The support sets' legs (x, z, half width), for the movement's fairings round them (mine.ts). */
+export const mineSetLegs = (groundAt: (x: number, z: number) => number) =>
+  mineParts(groundAt)
+    .filter((p) => {
+      const [x0, y0, z0, x1, y1, z1] = p.box;
+      return (
+        (p.finish === "timber" || p.finish === "set") &&
+        x1 - x0 < 0.45 &&
+        z1 - z0 < 0.45 &&
+        y1 - y0 > 1
+      );
+    })
+    .map(({ box: [x0, , z0, x1, , z1] }) => [(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2] as const);
+
 export const mineBoxes = (groundAt: (x: number, z: number) => number): number[][] =>
   mineParts(groundAt)
     .filter((p) => p.use !== "draw")

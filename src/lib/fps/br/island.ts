@@ -3,7 +3,8 @@ import { furnish } from "./furnish";
 import { clearLotDoorways } from "./lot-clear";
 import { zipClearings, zipStationBoxes } from "./zipline";
 import { islandMine, mineClearings, MINE_PORTALS } from "./mine-layout";
-import { mineBoxes } from "./mine-structures";
+import { mineBoxes, mineSetLegs } from "./mine-structures";
+import { attachMinePosts } from "./mine";
 import { minePropBoxes } from "./mine-props";
 import { bridgeBoxes, bridgeDecks } from "./bridges";
 import { islandDoors, modelDoors, primeModelDoors, type DoorSet, type ModelDoor } from "./doors";
@@ -149,6 +150,10 @@ export function* buildIslandSteps(
   solid.decks = bridgeDecks(meta, hf);
   // Iron Peak Mines (mine.ts): the voids under the mountain, from the shared layout.
   solid.mine = islandMine();
+  attachMinePosts(
+    solid.mine,
+    mineSetLegs((x, z) => hf.heightAt(x, z)),
+  );
   // Players, vehicles and drops stand on the asphalt, not under it: the roads' carriageway,
   // the runways and the roadside lots, at the heights the renderer lays them (paved.ts).
   solid.roadTop = pavedSurface(meta, hf, pavedLots(layout, meta));
