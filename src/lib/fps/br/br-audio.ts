@@ -111,6 +111,7 @@ const FILES: Record<
   | "waves"
   | "snow"
   | "seagulls"
+  | "mine"
   | keyof typeof VEHICLE_SAMPLES
   | keyof typeof AIRCRAFT_SAMPLES,
   string
@@ -191,6 +192,9 @@ const FILES: Record<
   snow: "br-snow-loop-v1.mp3",
   // The owner's seagulls (2026-11-17, ATTRIBUTION.md): over the towns by the sea.
   seagulls: "br-seagulls-loop-v1.mp3",
+  // The owner's recording (2026-12-01, "underground_mine_ambience_sound.mp3", ATTRIBUTION.md):
+  // Iron Peak Mines' tunnels, a deep rumble of moving air.
+  mine: "br-mine-loop-v1.mp3",
   // The owner's zip-line recordings (2026-11-11, ATTRIBUTION.md): taking hold, and the glide.
   zipEnter: "br-zip-enter-v1.mp3",
   zipGlide: "br-zip-glide-loop-v1.mp3",
@@ -231,6 +235,7 @@ const AMBIENCE_LOOPS = {
   zipGlide: { pad: 0.25, length: 5.45 },
   waves: { pad: 0.25, length: WAVES_LOOP_S },
   seagulls: { pad: 0.25, length: 40 },
+  mine: { pad: 0.25, length: 60 },
 } as const;
 /** Ambience levels at full presence: under the footsteps and the guns, felt more than heard. */
 const AMBIENCE_GAIN = { forest: 0.2, snow: 0.17, jungle: 0.26, seagulls: 0.18 } as const;
@@ -379,6 +384,22 @@ export function createBrAudio(base: string) {
   /** Whether a point is in the mine under the mountain (set by the arena). */
   let underTest: ((x: number, y: number, z: number) => boolean) | null = null;
   let mineAirSound: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
+  /** The owner's recording of the tunnels, with the synthesised air (the recording's level). */
+  let mineAmbience: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
+  /**
+   * Every vehicle engine (yours and others') goes through this, turned down underground: in the
+   * tunnels an engine filled everything (owner, 2026-12-01: "reduce the cart sound while riding
+   * it in the mine").
+   */
+  let engineBus: GainNode | undefined;
+  const engineOut = (c: AudioContext) => {
+    if (!engineBus && master) {
+      engineBus = c.createGain();
+      engineBus.gain.value = 1 - MINE_SOUND.engineDuck * under;
+      engineBus.connect(master);
+    }
+    return engineBus;
+  };
   let mineHumSound: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
   let nextDrip = 0,
     nextCreak = 0,
@@ -607,6 +628,15 @@ export function createBrAudio(base: string) {
         mineAirSound.src.stop(now + 4);
         mineAirSound = undefined;
       }
+      // The tunnels' own sound (the owner's recording), with the air, from a portal inward.
+      if (under > 0.01 && !mineAmbience) mineAmbience = play("mine", null, 0, 0, true);
+      mineAmbience?.gain.gain.setTargetAtTime(MINE_SOUND.ambience * under, now, 1.2);
+      if (under <= 0.01 && mineAmbience) {
+        mineAmbience.src.stop(now + 4);
+        mineAmbience = undefined;
+      }
+      // Engines quieter the further in (under the rock they filled the tunnel).
+      engineBus?.gain.setTargetAtTime(1 - MINE_SOUND.engineDuck * under, now, 0.4);
       // The power station's fans, where they stand (through the rock as anything else).
       const h = MINE_HUM_AT;
       const d = Math.hypot(h[0] - listener.x, h[1] - listener.y, h[2] - listener.z);
@@ -994,7 +1024,7 @@ export function createBrAudio(base: string) {
     engine(vehicle: VehicleSound | null, throttle = 0) {
       const c = context();
       if (!c || !master) return;
-      vehicleAudio ??= createVehicleAudio(c, master, (key) => buffers.get(key));
+      vehicleAudio ??= createVehicleAudio(c, engineOut(c) ?? master, (key) => buffers.get(key));
       vehicleAudio.update(vehicle, throttle);
     },
     /**
@@ -1004,7 +1034,7 @@ export function createBrAudio(base: string) {
     engines(sources: readonly EngineSource[], count: number, dtMs: number) {
       const c = ctx;
       if (!c || !master) return;
-      remoteEngines ??= createRemoteEngines(c, master, (key) => buffers.get(key));
+      remoteEngines ??= createRemoteEngines(c, engineOut(c) ?? master, (key) => buffers.get(key));
       remoteEngines.update(sources, count, listener, dtMs);
     },
     /**
