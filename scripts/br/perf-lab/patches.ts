@@ -16,7 +16,18 @@ import brCss from "@/components/fps/br.css";
 import { BrRenderBudget } from "@/lib/fps/br/render-budget";
 import { FramePacer } from "@/lib/fps/br/frame-pacer";
 
-type Frame = { t: number; cb: number; calls: number; tick: number; width: number };
+type Frame = {
+  t: number;
+  cb: number;
+  calls: number;
+  tick: number;
+  width: number;
+  /** Triangles sent (every pass), and the draws inside multi-draw calls (one driver draw each). */
+  tris: number;
+  multi: number;
+  /** Optional census (`__labCensus`): GL calls of the frame by kind. */
+  gl: Record<string, number> | null;
+};
 type G = typeof globalThis & {
   __labSize?: [number, number];
   __brAssumeLock?: boolean;
@@ -56,17 +67,24 @@ class Recorder {
   on = false;
   frames: Frame[] = [];
   gpu: number[] = [];
+  /** When each GPU timer result was read (ms, performance.now): for series by time. */
+  gpuAt: number[] = [];
   long: number[] = [];
   heap: number[] = [];
   private cur: Frame | null = null;
   private tickAcc = 0;
   private calls = 0;
+  private tris = 0;
+  private multi = 0;
+  /** The census of the frame being drawn (null: not asked for). */
+  gl: Record<string, number> | null = null;
   /** Every frame ever drawn (frame count and the last stamp), for liveness checks. */
   total = 0;
   last = 0;
   start() {
     this.frames = [];
     this.gpu = [];
+    this.gpuAt = [];
     this.long = [];
     this.heap = [];
     this.on = true;
@@ -75,22 +93,41 @@ class Recorder {
     if (this.cur && this.cur.t === t) return this.cur;
     if (this.cur && this.on) this.frames.push(this.cur);
     canvas ??= document.querySelector("#arena canvas");
-    this.cur = { t, cb: 0, calls: 0, tick: this.tickAcc, width: canvas?.width ?? 0 };
+    this.cur = {
+      t,
+      cb: 0,
+      calls: 0,
+      tick: this.tickAcc,
+      width: canvas?.width ?? 0,
+      tris: 0,
+      multi: 0,
+      gl: census ? (this.gl = {}) : null,
+    };
     this.tickAcc = 0;
     this.calls = 0;
+    this.tris = 0;
+    this.multi = 0;
     this.total++;
     this.last = t;
     return this.cur;
   }
-  draw() {
+  draw(tris: number, sub = 0) {
     this.calls++;
-    if (this.cur) this.cur.calls = this.calls;
+    this.tris += tris;
+    this.multi += sub;
+    if (this.cur) {
+      this.cur.calls = this.calls;
+      this.cur.tris = this.tris;
+      this.cur.multi = this.multi;
+    }
   }
   tick(ms: number) {
     this.tickAcc += ms;
   }
   gpuResult(ms: number) {
-    if (this.on) this.gpu.push(ms);
+    if (!this.on) return;
+    this.gpu.push(ms);
+    this.gpuAt.push(performance.now());
   }
   longTask(ms: number) {
     if (this.on) this.long.push(ms);
@@ -124,6 +161,27 @@ class Recorder {
     const cb = f.map((x) => x.cb),
       calls = f.map((x) => x.calls),
       tick = f.reduce((a, x) => a + x.tick, 0);
+    // The census: the median count of each kind of GL call per drawn frame.
+    const kinds = new Set<string>();
+    for (const x of f) for (const k in x.gl ?? {}) kinds.add(k);
+    const gl = Object.fromEntries(
+      [...kinds].sort().map((k) => [
+        k,
+        pct(
+          f.map((x) => x.gl?.[k] ?? 0),
+          0.5,
+        ),
+      ]),
+    );
+    // How even the frames are: the spread of the intervals, and the share of frames whose
+    // interval differs from the one before by more than 25 % (frame pacing).
+    const meanIv = iv.length ? iv.reduce((a, b) => a + b, 0) / iv.length : 0;
+    const sd = iv.length
+      ? Math.sqrt(iv.reduce((a, b) => a + (b - meanIv) * (b - meanIv), 0) / iv.length)
+      : 0;
+    let uneven = 0;
+    for (let i = 1; i < iv.length; i++)
+      if (Math.abs(iv[i]! - iv[i - 1]!) > 0.25 * Math.max(iv[i]!, iv[i - 1]!)) uneven++;
     return {
       frames: f.length,
       seconds: +(span / 1000).toFixed(1),
@@ -144,6 +202,19 @@ class Recorder {
       gpuMax: pct(this.gpu, 1),
       drawCalls: pct(calls, 0.5),
       drawCallsMax: pct(calls, 1),
+      mtris: +(
+        (pct(
+          f.map((x) => x.tris),
+          0.5,
+        ) ?? 0) / 1e6
+      ).toFixed(2),
+      multiDraws: pct(
+        f.map((x) => x.multi),
+        0.5,
+      ),
+      sdMs: +sd.toFixed(2),
+      uneven: iv.length > 1 ? +(uneven / (iv.length - 1)).toFixed(2) : null,
+      ...(kinds.size ? { gl } : {}),
       serverMsPerSec: span ? +((tick * 1000) / span).toFixed(1) : null,
       // The frame rate with the in-page match's step taken out of the page's time (in a real
       // match it runs on the server): meaningful with the "fence" clock, where frames run back
@@ -261,18 +332,277 @@ window.setInterval = ((fn: TimerHandler, ms?: number, ...args: unknown[]) =>
   )) as typeof window.setInterval;
 
 const proto = WebGL2RenderingContext.prototype;
-for (const name of [
-  "drawElements",
-  "drawArrays",
-  "drawElementsInstanced",
-  "drawArraysInstanced",
-  "drawRangeElements",
-] as const) {
-  const orig = proto[name] as (...a: unknown[]) => void;
-  (proto as unknown as Record<string, unknown>)[name] = function (this: unknown, ...a: unknown[]) {
-    rec.draw();
-    return orig.apply(this, a);
+const census = (globalThis as { __labCensus?: boolean }).__labCensus === true;
+/** Triangles of a draw of `count` vertices in `mode` (points and lines: none). */
+const trisOf = (mode: number, count: number) =>
+  mode === 4 ? count / 3 : mode === 5 || mode === 6 ? Math.max(0, count - 2) : 0;
+{
+  type Fn = (...a: number[]) => void;
+  const wrap = (name: string, tris: (a: number[]) => number) => {
+    const orig = (proto as unknown as Record<string, Fn>)[name]!;
+    (proto as unknown as Record<string, Fn>)[name] = function (this: unknown, ...a: number[]) {
+      rec.draw(tris(a));
+      return orig.apply(this, a);
+    };
   };
+  wrap("drawElements", (a) => trisOf(a[0]!, a[1]!));
+  wrap("drawArrays", (a) => trisOf(a[0]!, a[2]!));
+  wrap("drawElementsInstanced", (a) => trisOf(a[0]!, a[1]!) * a[4]!);
+  wrap("drawArraysInstanced", (a) => trisOf(a[0]!, a[2]!) * a[3]!);
+  wrap("drawRangeElements", (a) => trisOf(a[0]!, a[3]!));
+}
+// Multi-draw (three.js BatchedMesh): one call here, one driver draw per item on Windows.
+// Counted apart (`multiDraws`), so `drawCalls` stays what the earlier audits counted.
+const getExt = proto.getExtension;
+const wrappedExt = new WeakSet<object>();
+proto.getExtension = function (this: WebGL2RenderingContext, name: string) {
+  const ext = getExt.call(this, name) as Record<string, unknown> | null;
+  if (ext && name === "WEBGL_multi_draw" && !wrappedExt.has(ext)) {
+    wrappedExt.add(ext);
+    type Multi = (...a: unknown[]) => void;
+    const sum = (list: ArrayLike<number>, at: number, n: number) => {
+      let total = 0;
+      for (let i = 0; i < n; i++) total += list[at + i]!;
+      return total;
+    };
+    const me = ext.multiDrawElementsWEBGL as Multi | undefined;
+    if (me)
+      ext.multiDrawElementsWEBGL = function (this: unknown, ...a: unknown[]) {
+        const n = a[6] as number;
+        rec.draw(trisOf(a[0] as number, sum(a[1] as ArrayLike<number>, a[2] as number, n)), n);
+        return me.apply(this, a);
+      };
+    const mei = ext.multiDrawElementsInstancedWEBGL as Multi | undefined;
+    if (mei)
+      ext.multiDrawElementsInstancedWEBGL = function (this: unknown, ...a: unknown[]) {
+        const counts = a[1] as ArrayLike<number>,
+          at = a[2] as number,
+          inst = a[6] as ArrayLike<number>,
+          instAt = a[7] as number,
+          n = a[8] as number;
+        let v = 0;
+        for (let i = 0; i < n; i++) v += counts[at + i]! * inst[instAt + i]!;
+        rec.draw(trisOf(a[0] as number, v), n);
+        return mei.apply(this, a);
+      };
+    const ma = ext.multiDrawArraysWEBGL as Multi | undefined;
+    if (ma)
+      ext.multiDrawArraysWEBGL = function (this: unknown, ...a: unknown[]) {
+        const n = a[5] as number;
+        rec.draw(trisOf(a[0] as number, sum(a[3] as ArrayLike<number>, a[4] as number, n)), n);
+        return ma.apply(this, a);
+      };
+  }
+  return ext;
+} as typeof proto.getExtension;
+
+/**
+ * The ledger: what the page asked the GPU to hold, from the allocating calls themselves
+ * (textures with their mip chains, renderbuffers with their samples, vertex and index
+ * buffers), and the shaders compiled. An estimate of graphics memory from the page's side:
+ * the driver's own figure cannot be read from a page.
+ */
+const BPP: Record<number, number> = {
+  0x8229: 1, 0x822b: 2, 0x8051: 4, 0x8058: 4, 0x8c41: 4, 0x8c43: 4, 0x8059: 4, 0x8c3a: 4,
+  0x822d: 2, 0x822f: 4, 0x881b: 8, 0x881a: 8, 0x822e: 4, 0x8230: 8, 0x8815: 16, 0x8814: 16,
+  0x81a5: 2, 0x81a6: 4, 0x8cac: 4, 0x88f0: 4, 0x8cad: 8, 0x1908: 4, 0x1907: 4, 0x1909: 1,
+  0x1906: 1, 0x190a: 2, 0x1902: 4, 0x84f9: 4, 0x1903: 1, 0x8d48: 1, 0x8d62: 2,
+}; // prettier-ignore
+const ledger = {
+  tex: new Map<WebGLTexture, number>(),
+  rb: new Map<WebGLRenderbuffer, number>(),
+  buf: new Map<WebGLBuffer, number>(),
+  boundTex: new Map<number, WebGLTexture | null>(),
+  boundBuf: new Map<number, WebGLBuffer | null>(),
+  boundRb: null as WebGLRenderbuffer | null,
+  shaders: 0,
+  programs: 0,
+  /** When each program was linked (ms since the page's start): late ones are stalls in play. */
+  links: [] as number[],
+  uploads: 0,
+  uploadBytes: 0,
+};
+const sumMap = (m: Map<unknown, number>) => {
+  let t = 0;
+  for (const v of m.values()) t += v;
+  return t;
+};
+(L as unknown as { __labGl: unknown }).__labGl = {
+  ledger,
+  totals: () => ({
+    textures: ledger.tex.size,
+    textureMB: +(sumMap(ledger.tex) / 1048576).toFixed(0),
+    renderbuffers: ledger.rb.size,
+    renderbufferMB: +(sumMap(ledger.rb) / 1048576).toFixed(0),
+    buffers: ledger.buf.size,
+    bufferMB: +(sumMap(ledger.buf) / 1048576).toFixed(0),
+    shaders: ledger.shaders,
+    programs: ledger.programs,
+    lastLinkS: ledger.links.length
+      ? +((ledger.links[ledger.links.length - 1]! - L.__labT0) / 1000).toFixed(1)
+      : null,
+    uploads: ledger.uploads,
+    uploadMB: +(ledger.uploadBytes / 1048576).toFixed(0),
+  }),
+};
+{
+  type Any = (...a: unknown[]) => unknown;
+  const P = proto as unknown as Record<string, Any>;
+  const before = (name: string, hook: (a: unknown[]) => void) => {
+    const orig = P[name]!;
+    P[name] = function (this: unknown, ...a: unknown[]) {
+      hook(a);
+      return orig.apply(this, a);
+    };
+  };
+  const faces = (target: number) => (target === 0x8513 ? 6 : 1);
+  const mips = (levels: number) => (levels > 1 ? 4 / 3 : 1);
+  const setTex = (target: number, bytes: number) => {
+    const t = ledger.boundTex.get(
+      target === 0x8513 || (target >= 0x8515 && target <= 0x851a) ? 0x8513 : target,
+    );
+    if (t) ledger.tex.set(t, bytes);
+  };
+  before(
+    "bindTexture",
+    (a) => void ledger.boundTex.set(a[0] as number, a[1] as WebGLTexture | null),
+  );
+  before("bindBuffer", (a) => void ledger.boundBuf.set(a[0] as number, a[1] as WebGLBuffer | null));
+  before("bindRenderbuffer", (a) => void (ledger.boundRb = a[1] as WebGLRenderbuffer | null));
+  before("texStorage2D", (a) =>
+    setTex(
+      a[0] as number,
+      (a[3] as number) *
+        (a[4] as number) *
+        (BPP[a[2] as number] ?? 4) *
+        mips(a[1] as number) *
+        faces(a[0] as number),
+    ),
+  );
+  before("texStorage3D", (a) =>
+    setTex(
+      a[0] as number,
+      (a[3] as number) *
+        (a[4] as number) *
+        (a[5] as number) *
+        (BPP[a[2] as number] ?? 4) *
+        mips(a[1] as number),
+    ),
+  );
+  before("texImage2D", (a) => {
+    if (a[1] !== 0) return;
+    const src = a[a.length - 1] as { width?: number; height?: number; videoWidth?: number } | null;
+    const w = a.length >= 9 ? (a[3] as number) : (src?.width ?? 0),
+      h = a.length >= 9 ? (a[4] as number) : (src?.height ?? 0);
+    const target = a[0] as number;
+    // (A cube map arrives face by face: six calls on the one texture.)
+    const bytes = w * h * (BPP[a[2] as number] ?? 4);
+    if (target >= 0x8515 && target <= 0x851a) {
+      const t = ledger.boundTex.get(0x8513);
+      if (t) ledger.tex.set(t, (target === 0x8515 ? 0 : (ledger.tex.get(t) ?? 0)) + bytes);
+    } else setTex(target, bytes);
+  });
+  before("texImage3D", (a) => {
+    if (a[1] === 0)
+      setTex(
+        a[0] as number,
+        (a[3] as number) * (a[4] as number) * (a[5] as number) * (BPP[a[2] as number] ?? 4),
+      );
+  });
+  before("compressedTexImage2D", (a) => {
+    const t = ledger.boundTex.get(a[0] as number);
+    const bytes = (a[6] as ArrayBufferView | undefined)?.byteLength ?? 0;
+    if (t) ledger.tex.set(t, (a[1] === 0 ? 0 : (ledger.tex.get(t) ?? 0)) + bytes);
+  });
+  before("generateMipmap", (a) => {
+    const t = ledger.boundTex.get(a[0] as number);
+    if (t && ledger.tex.has(t)) ledger.tex.set(t, ledger.tex.get(t)! * (4 / 3));
+  });
+  before("deleteTexture", (a) => void ledger.tex.delete(a[0] as WebGLTexture));
+  before("renderbufferStorage", (a) => {
+    if (ledger.boundRb)
+      ledger.rb.set(
+        ledger.boundRb,
+        (a[2] as number) * (a[3] as number) * (BPP[a[1] as number] ?? 4),
+      );
+  });
+  before("renderbufferStorageMultisample", (a) => {
+    if (ledger.boundRb)
+      ledger.rb.set(
+        ledger.boundRb,
+        (a[3] as number) *
+          (a[4] as number) *
+          (BPP[a[2] as number] ?? 4) *
+          Math.max(1, a[1] as number),
+      );
+  });
+  before("deleteRenderbuffer", (a) => void ledger.rb.delete(a[0] as WebGLRenderbuffer));
+  before("bufferData", (a) => {
+    const b = ledger.boundBuf.get(a[0] as number);
+    const d = a[1] as number | ArrayBufferView | ArrayBuffer | null;
+    if (b) ledger.buf.set(b, typeof d === "number" ? d : (d?.byteLength ?? 0));
+  });
+  before("deleteBuffer", (a) => void ledger.buf.delete(a[0] as WebGLBuffer));
+  before("compileShader", () => void ledger.shaders++);
+  before("linkProgram", () => {
+    ledger.programs++;
+    ledger.links.push(performance.now());
+  });
+  const upload = (bytes: number) => {
+    ledger.uploads++;
+    ledger.uploadBytes += bytes;
+  };
+  before("texSubImage2D", (a) => {
+    const src = a[a.length - 1] as { width?: number; height?: number } | null;
+    upload(
+      a.length >= 9
+        ? (a[4] as number) * (a[5] as number) * 4
+        : (src?.width ?? 0) * (src?.height ?? 0) * 4,
+    );
+  });
+  before("texSubImage3D", (a) =>
+    upload((a[5] as number) * (a[6] as number) * (a[7] as number) * 4),
+  );
+  before("bufferSubData", (a) => {
+    const d = a[2] as (ArrayBufferView & { BYTES_PER_ELEMENT?: number }) | undefined;
+    // (With a length, only that many elements of the view go up.)
+    upload(
+      a.length >= 5 && a[4] ? (a[4] as number) * (d?.BYTES_PER_ELEMENT ?? 1) : (d?.byteLength ?? 0),
+    );
+  });
+
+  // The census (`__labCensus`, off by default: it wraps the hot calls): GL calls per frame.
+  if (census) {
+    const count = (label: string, names: string[]) => {
+      for (const name of names) {
+        if (typeof P[name] !== "function") continue;
+        before(name, () => {
+          const g = rec.gl;
+          if (g) g[label] = (g[label] ?? 0) + 1;
+        });
+      }
+    };
+    count("useProgram", ["useProgram"]);
+    count("bindTexture", ["bindTexture"]);
+    count("activeTexture", ["activeTexture"]);
+    count("bindVertexArray", ["bindVertexArray"]);
+    count("bindFramebuffer", ["bindFramebuffer"]);
+    count("bindBuffer", ["bindBuffer", "bindBufferBase", "bindBufferRange"]);
+    count(
+      "uniform",
+      Object.getOwnPropertyNames(proto).filter((n) => /^uniform(?!Block)/.test(n)),
+    );
+    count("bufferSubData", ["bufferSubData", "bufferData"]);
+    count("texSubImage", ["texSubImage2D", "texSubImage3D", "texImage2D", "texImage3D"]);
+    count("state", ["enable", "disable", "blendFunc", "blendFuncSeparate", "blendEquation",
+      "blendEquationSeparate", "depthFunc", "depthMask", "colorMask", "cullFace", "frontFace",
+      "stencilFunc", "stencilOp", "stencilMask", "polygonOffset", "scissor", "viewport"]); // prettier-ignore
+    count("clear", ["clear", "clearBufferfv", "clearBufferiv", "clearBufferuiv", "clearBufferfi"]);
+    count("blit", ["blitFramebuffer", "invalidateFramebuffer", "copyTexSubImage2D"]);
+    count("sync", ["getError", "readPixels", "getParameter", "finish", "clientWaitSync",
+      "getSyncParameter", "getBufferSubData", "checkFramebufferStatus"]); // prettier-ignore
+    count("query", ["beginQuery", "endQuery", "getQueryParameter"]);
+  }
 }
 const gqp = proto.getQueryParameter;
 proto.getQueryParameter = function (this: WebGL2RenderingContext, q: WebGLQuery, pname: GLenum) {
