@@ -126,11 +126,9 @@ for (const n of [5, 10, 20, 40]) {
   walk["surface"]![n] = walkers(surface, n, 600);
 }
 
-const bytes =
-  mine.segs.byteLength +
-  Object.values(mine)
-    .filter((v): v is ArrayBufferView => ArrayBuffer.isView(v) && v !== mine.segs)
-    .reduce((a, v) => a + v.byteLength, 0);
+let bytes = 0;
+for (const v of Object.values(mine) as unknown[])
+  if (ArrayBuffer.isView(v)) bytes += v.byteLength;
 
 console.log(
   JSON.stringify({

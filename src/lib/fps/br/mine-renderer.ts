@@ -93,6 +93,12 @@ const OUTSIDE_PROPS_M = 300,
   OUTSIDE_PARTS_M = 900;
 /** Inside: the island is drawn while a way out in view is this near (m). */
 const OUTDOOR_M = 110;
+/**
+ * A way out is in view when a sphere this big round its mouth is in the frustum (the portal's
+ * open cutting, the shaft's collar), or the camera is this near it whichever way it looks (m).
+ */
+const MOUTH_R = 25,
+  MOUTH_NEAR_M = 30;
 
 const FINISH: Record<MineFinish, [number, number, number]> = {
   grating: [0.2, 0.2, 0.19],
@@ -621,12 +627,18 @@ export function createMineScene(
       // the background's colour shows through it, br-arena.ts applyMineView).
       let outdoor = !inside,
         sky = !inside;
+      // (A way out counts while its mouth is in view, or close: in the camera's own sector
+      // too, looking into the mountain away from it, nothing outdoors is in view.)
       if (inside)
         for (const v of visible)
           if (graph.open.has(v)) {
-            sky = true;
             const m = graph.mouths.get(v)!;
-            if (cam.distanceTo(sphere.center.set(m.x, m.y, m.z)) < OUTDOOR_M) outdoor = true;
+            sphere.center.set(m.x, m.y, m.z);
+            sphere.radius = MOUTH_R;
+            const d = cam.distanceTo(sphere.center);
+            if (d > MOUTH_NEAR_M && !frustum.intersectsSphere(sphere)) continue;
+            sky = true;
+            if (d < OUTDOOR_M) outdoor = true;
           }
       const daylight = inside ? Math.max(0, Math.min(1, 1 - (mouth - 8) / 70)) : 1;
       // Chunks: draw the visible sectors' (the frustum culls each mesh), load what is near or
