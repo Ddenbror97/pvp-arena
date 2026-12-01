@@ -57,13 +57,11 @@ describe("Iron Peak Mines' sound", () => {
     expect(rms(creaks[0]!)).not.toBeCloseTo(rms(creaks[2]!), 6);
   });
 
-  it("the tunnels' recording is there, and engines are quieter underground but not silent", () => {
+  it("the tunnels' recording is there", () => {
     const f = "public/fps/audio/br-mine-loop-v1.mp3";
     expect(existsSync(f)).toBe(true);
     // 60.5 s at 80 kb/s: about 600 KB (not the 19 MB original).
     expect(statSync(f).size).toBeLessThan(800_000);
     expect(MINE_SOUND.ambience).toBeGreaterThan(0);
-    expect(MINE_SOUND.engineDuck).toBeGreaterThan(0.3);
-    expect(MINE_SOUND.engineDuck).toBeLessThan(0.8);
   });
 });

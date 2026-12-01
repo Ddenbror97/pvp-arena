@@ -386,20 +386,7 @@ export function createBrAudio(base: string) {
   let mineAirSound: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
   /** The owner's recording of the tunnels, with the synthesised air (the recording's level). */
   let mineAmbience: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
-  /**
-   * Every vehicle engine (yours and others') goes through this, turned down underground: in the
-   * tunnels an engine filled everything (owner, 2026-12-01: "reduce the cart sound while riding
-   * it in the mine").
-   */
-  let engineBus: GainNode | undefined;
-  const engineOut = (c: AudioContext) => {
-    if (!engineBus && master) {
-      engineBus = c.createGain();
-      engineBus.gain.value = 1 - MINE_SOUND.engineDuck * under;
-      engineBus.connect(master);
-    }
-    return engineBus;
-  };
+
   let mineHumSound: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
   let nextDrip = 0,
     nextCreak = 0,
@@ -635,8 +622,6 @@ export function createBrAudio(base: string) {
         mineAmbience.src.stop(now + 4);
         mineAmbience = undefined;
       }
-      // Engines quieter the further in (under the rock they filled the tunnel).
-      engineBus?.gain.setTargetAtTime(1 - MINE_SOUND.engineDuck * under, now, 0.4);
       // The power station's fans, where they stand (through the rock as anything else).
       const h = MINE_HUM_AT;
       const d = Math.hypot(h[0] - listener.x, h[1] - listener.y, h[2] - listener.z);
@@ -1024,7 +1009,7 @@ export function createBrAudio(base: string) {
     engine(vehicle: VehicleSound | null, throttle = 0) {
       const c = context();
       if (!c || !master) return;
-      vehicleAudio ??= createVehicleAudio(c, engineOut(c) ?? master, (key) => buffers.get(key));
+      vehicleAudio ??= createVehicleAudio(c, master, (key) => buffers.get(key));
       vehicleAudio.update(vehicle, throttle);
     },
     /**
@@ -1034,7 +1019,7 @@ export function createBrAudio(base: string) {
     engines(sources: readonly EngineSource[], count: number, dtMs: number) {
       const c = ctx;
       if (!c || !master) return;
-      remoteEngines ??= createRemoteEngines(c, engineOut(c) ?? master, (key) => buffers.get(key));
+      remoteEngines ??= createRemoteEngines(c, master, (key) => buffers.get(key));
       remoteEngines.update(sources, count, listener, dtMs);
     },
     /**
