@@ -52,7 +52,16 @@ const EMERGENCY: Record<string, number> = { t8: 3, t10: 4, t11: 3, collapsed: 2,
 
 let built: MineLamp[] | null = null;
 
-export function mineLamps(): MineLamp[] {
+/**
+ * Every lamp; with `ground` (the terrain), none of the tunnels' own out in a portal's open
+ * cutting (no wall to hang on there: less than a metre of rock over the lamp).
+ */
+export function mineLamps(ground?: (x: number, z: number) => number): MineLamp[] {
+  const all = allLamps();
+  return ground ? all.filter((l) => l.kind === "daylight" || ground(l.x, l.z) > l.y + 1) : all;
+}
+
+function allLamps(): MineLamp[] {
   if (built) return built;
   const out: MineLamp[] = [];
   for (const t of MINE_TUNNELS) {

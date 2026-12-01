@@ -648,7 +648,7 @@ function skyAt(F: Field, x: number, y: number, z: number, nx: number, ny: number
 export function bakeMineChunk(
   mf: MineField,
   g: MineGeometry,
-  lamps: MineLamp[] = mineLamps(),
+  lamps: MineLamp[] = mineLamps((x, z) => mf.field.ground.heightAt(x, z)),
 ): MineChunk {
   const F = mf.field;
   const pos = g.positions;

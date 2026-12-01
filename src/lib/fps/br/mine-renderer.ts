@@ -108,7 +108,7 @@ export function createMineScene(
   const root = new THREE.Group();
   root.name = "iron-peak-mines";
   const graph = mineSectorGraph(mine);
-  const lamps = mineLamps();
+  const lamps = mineLamps(ground);
 
   // ------------------------------------------------------------------ rock material
   const uniforms = {

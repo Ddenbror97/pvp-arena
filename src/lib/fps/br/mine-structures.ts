@@ -164,9 +164,34 @@ function serviceShaft(out: MinePart[], groundAt: (x: number, z: number) => numbe
   wall(x + H, z - H - T, x + H + T, z + H + T);
   wall(x - H, z + H, x - 1.1, z + H + T);
   wall(x + 1.1, z + H, x + H, z + H + T);
-  // The lintel over the door, and the roof.
+  // The lintel over the door, the door's steel frame, and the roof: a steel deck over the
+  // walls with eaves (deeper over the door).
   out.push(part("concrete", x - 1.1, y + 2.3, z + H, x + 1.1, y + 3.6, z + H + T));
-  out.push(part("concrete", x - H - T, y + 3.6, z - H - T, x + H + T, y + 3.9, z + H + T));
+  for (const s of [-1, 1])
+    out.push(
+      part(
+        "set",
+        x + s * 1.1 - 0.08,
+        y,
+        z + H - 0.02,
+        x + s * 1.1 + 0.08,
+        y + 2.3,
+        z + H + T + 0.06,
+      ),
+    );
+  out.push(part("set", x - 1.18, y + 2.22, z + H - 0.02, x + 1.18, y + 2.38, z + H + T + 0.06));
+  out.push(part("concrete", x - H - T, y + 3.6, z - H - T, x + H + T, y + 3.75, z + H + T));
+  out.push(
+    part(
+      "steel",
+      x - H - T - 0.3,
+      y + 3.75,
+      z - H - T - 0.3,
+      x + H + T + 0.3,
+      y + 3.95,
+      z + H + T + 0.7,
+    ),
+  );
   // Inside, between the decks and the walls: a floor at the top's level where the ground is
   // lower (the downhill side), so the doorway steps onto it.
   out.push(part("concrete", x - H, y - 0.5, z + 3.4, x + H, y, z + H));
