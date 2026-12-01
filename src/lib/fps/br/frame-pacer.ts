@@ -48,6 +48,10 @@
  *  - The wait after a try that failed, doubled each time up to 160 s, held wherever the player
  *    went next. It is for the place the try failed in: where the cost is clearly lower than
  *    it was there (`lighter`), a faster beat is tried without waiting.
+ *  - The beat it fell back to after a failed try was judged as the try for the rest of
+ *    `trial`: one failed try could cascade a beat or two slower, doubling the wait each time.
+ *    The try is over once it is given up (and a faster beat is tried only where the cost fits
+ *    it with a margin: `near`).
  *  - A hitch (a town streaming in at speed, the map opened) slowed the beat although the
  *    frame's cost fitted it, and the wait then kept it slow. A beat the cost fits is no longer
  *    slowed for late frames, unless they come so late that the slower beat would cost
@@ -96,6 +100,11 @@ export const PACE = {
   keep: 0.75,
   /** A faster beat is tried when a frame's cost is under this share of it … */
   room: 0.85,
+  /**
+   * … or, where the beat held leaves too few of the frames the machine could make (`keep`),
+   * under this share of it: what the browser measures of a frame is not all of it.
+   */
+  near: 0.92,
   /** … for this many frames in a row. */
   roomFrames: 90,
   /**
@@ -263,13 +272,15 @@ export class FramePacer {
     // Room for the next faster beat, or this beat leaves too few of the frames the machine
     // would make on its own (it took the beat in a heavier place than this one).
     const room = cost <= (this.n - 1) * this.refresh * PACE.room;
-    // (Never to a beat the cost does not fit, other than none at all: a faster beat whose
-    // interval the frame overruns is late at once and slowed again, and the wait after it
-    // grows. In LA Shopping, 14–15 ms a frame on every 3rd, every 2nd was tried every time
-    // the wait ran out.)
+    // (Never to a beat the cost does not fit with a margin (`near`), other than none at all:
+    // a faster beat whose interval the frame overruns is late at once and slowed again, and
+    // the wait after it grows. In LA Shopping, 14–15 ms a frame on every 3rd, every 2nd was
+    // tried every time the wait ran out; and standing there at 13.5–13.9 ms, just under
+    // every 2nd's 13.9, it was tried and failed as well: the cost the browser measures is
+    // not all of the frame.)
     const dear =
       Math.max(1, cost / this.refresh) / this.n < PACE.keep &&
-      (this.n === 2 || cost <= (this.n - 1) * this.refresh);
+      (this.n === 2 || cost <= (this.n - 1) * this.refresh * PACE.near);
     this.roomRun = room || dear ? this.roomRun + 1 : 0;
     if (this.roomRun >= PACE.roomFrames) this.faster(now, room ? "room" : "the beat cost too much");
   }
@@ -344,6 +355,10 @@ export class FramePacer {
     this.holdUntil = now + this.holdMs;
     this.heldCost = this.cost ?? 0;
     if (tried) this.holdMs = Math.min(PACE.holdMax, this.holdMs * 2);
+    // The try is over: the beat it falls back to is held, and judged as any held beat. (Taken
+    // for the try for the rest of `trial`, one failed try at every 2nd on the owner's Intel
+    // UHD cascaded to every 4th and 5th in six seconds, the wait doubling at each step.)
+    this.fasterAt = -Infinity;
     this.reason = `every ${this.n} refreshes`;
   }
 }

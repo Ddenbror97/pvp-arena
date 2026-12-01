@@ -303,6 +303,40 @@ describe("frame pacing", () => {
     expect(at(30_000)).toBe(3);
     expect(r.beats.filter((b) => b[1] === 2)).toEqual([]);
     expect(r.share(r.lasted(80), 3)).toBe(1);
+    // Nor one it fits only just: standing in LA Shopping at 13.6 ms, the browser's measure
+    // of a frame whose whole cost was more (every 2nd refresh is 13.9).
+    const near = new FramePacer();
+    const n = run(
+      near,
+      { refresh: HZ144, cost: (at) => (at < 15_000 ? 24 : 15), gpu: (c) => (c < 20 ? 13.6 : c) },
+      120,
+    );
+    expect(n.beats.filter((b) => b[1] === 2)).toEqual([]);
+    expect(near.n).toBe(3);
+  });
+
+  it("holds the beat it falls back to after a failed try as any held beat", () => {
+    // Every 3rd refresh at 15 ms a frame, which the GPU's timer reads as 11: room, it says,
+    // for every 2nd. That try fails, and for three seconds after it every other frame stalls
+    // (a town streaming in, which the timers do not see). The beat it fell back to is the one
+    // it held before the try: kept through the stalls, not taken for the try (on the
+    // owner's Intel UHD a failed try at every 2nd cascaded to every 4th and 5th in six
+    // seconds, the wait before any faster beat doubling at each step, to 160 s).
+    const pacer = new FramePacer();
+    let last = 1,
+      backAt = -Infinity,
+      frames = 0;
+    const cost = (at: number) => {
+      if (last === 2 && pacer.n === 3 && backAt < 0) backAt = at;
+      last = pacer.n;
+      if (at < 15_000) return 24;
+      return at - backAt < 3_000 && frames++ % 2 ? 30 : 15;
+    };
+    const r = run(pacer, { refresh: HZ144, cost, gpu: () => 11 }, 60);
+    expect(backAt).toBeGreaterThan(15_000);
+    // Every 3rd from then on (every 2nd tried again now and then), never every 4th or 5th.
+    const after = r.beats.filter((b) => b[0] > backAt).map((b) => b[1]);
+    expect(Math.max(...after, 3)).toBe(3);
   });
 
   it("works without a GPU timer: a try now and then", () => {
