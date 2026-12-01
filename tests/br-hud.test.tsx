@@ -170,8 +170,8 @@ describe("BR bottom HUD: gear and weapons in the bottom centre", () => {
   });
   it("gives every key a tile: the guns with magazine and reserve, the drawn one lit", () => {
     const html = status(kit);
-    expect(html).toContain('aria-label="1: M4"');
-    expect(html).toMatch(/is-drawn[^"]*" aria-label="2: AWP"/);
+    expect(html).toContain('aria-label="1: M4, 24 in the magazine, 60 more"');
+    expect(html).toMatch(/is-drawn[^"]*" aria-label="2: AWP, /);
     // An empty pistol slot keeps its tile (the row never shifts).
     expect(html).toContain('aria-label="3: no pistol"');
     // The AWP's magazine of 4 and its 10 sniper rounds; our own pictures.
@@ -180,10 +180,22 @@ describe("BR bottom HUD: gear and weapons in the bottom centre", () => {
     for (const k of ["4: Karambit", "6: Medkit, 2", "7: Bandage, 0", "8: Painkillers, 0"])
       expect(html).toContain(`aria-label="${k}"`);
     expect(html).toContain('src="/fps/br/icons/medkit.webp"');
-    // No names under the keys, and the gear and the ammunition in the centre.
+    // No names under the keys, and the gear in the centre.
     expect(html).not.toContain("<small>MEDKIT</small>");
     expect(html).toContain('aria-label="Backpack and armour"');
-    expect(html).toContain("Ammunition: 4 in the magazine, 10 more");
     expect(html).not.toContain("HELMET 2");
+    // No separate ammunition tile (owner, 2026-12-01: "remove the amo window … since we already
+    // show current ammo at window 1 and 2, so duplicated and cleaner ux"): the drawn gun's tile
+    // says it, red when low, with the reload over it.
+    expect(html).not.toContain("is-ammo");
+    expect(html).not.toContain("Ammunition:");
+    expect(html).toContain('aria-label="2: AWP, 4 in the magazine, 10 more"');
+    expect(status({ ...kit, active: 0 }, { mag: 3 })).toMatch(
+      /is-drawn br-low[^"]*" aria-label="1: M4, 3 in/,
+    );
+    expect(html).not.toContain("RELOADING");
+    expect(status(kit, { reload: { progress: 0.5, left: 1 } })).toMatch(
+      /aria-label="2: AWP[^>]*>.*<em>RELOADING<\/em><\/span>/,
+    );
   });
 });

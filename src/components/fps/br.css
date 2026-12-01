@@ -2285,8 +2285,9 @@
   left: 50%;
   bottom: 14px;
   /* A fifth smaller than drawn (owner, 2026-11-30: "to large takes up to much space on the
-     screen, reduce it with like 20%"), from its foot. */
-  transform: translateX(-50%) scale(0.8);
+     screen, reduce it with like 20%"), and 15 % smaller again (owner, 2026-12-01: "reduce the
+     size with other 15% for the weapon layout"): 0.8 × 0.85, from its foot. */
+  transform: translateX(-50%) scale(0.68);
   transform-origin: 50% 100%;
   display: flex;
   flex-direction: column;
@@ -2398,43 +2399,12 @@
 .br-plate.is-warn .br-plate-fill .br-gear-glyph {
   fill: #ff5a4e;
 }
-.br-gsep {
-  width: 1px;
-  margin: 8px 6px 14px;
-  background: rgba(255, 255, 255, 0.22);
-}
-.br-gtile.is-ammo {
-  gap: 10px;
-  padding: 0 14px 0 10px;
-}
-.br-bullets {
-  width: 28px;
-  height: 28px;
-  fill: url(#br-gear-shade);
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 5px rgba(0, 0, 0, 0.45));
-}
-.br-gtile.is-ammo strong {
-  min-width: 2ch;
-  font: 900 34px/1 var(--hud-font);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  text-shadow: var(--lift);
-}
-.br-gtile.is-ammo strong.is-none {
-  color: rgba(255, 255, 255, 0.4);
-}
-.br-gtile.is-ammo > span {
-  padding-left: 9px;
-  border-left: 2px solid rgba(255, 255, 255, 0.32);
-  color: rgba(255, 255, 255, 0.72);
-  font: 700 22px/1 var(--hud-font);
-  font-variant-numeric: tabular-nums;
-  text-shadow: var(--lift);
-}
-.br-gtile.is-ammo.br-low strong {
+/* The drawn gun's tile carries the ammunition (the separate tile is gone, owner 2026-12-01):
+   its magazine red when low, RELOADING over it. */
+.br-slot-hud.is-drawn.br-low b {
   color: #ff5a4e;
 }
-.br-gtile.is-ammo em {
+.br-slot-hud em {
   position: absolute;
   left: 0;
   right: 0;
@@ -2540,9 +2510,9 @@
   opacity: 0.3;
 }
 /* Cards that sat at the old hotbar's height move above the bottom HUD. */
-/* (Clear of the bottom centre's tiles: 0.8 × 136 px and their 14 px.) */
+/* (Clear of the bottom centre's tiles: 0.68 × 136 px and their 14 px.) */
 .br-game .br-hint {
-  bottom: 132px;
+  bottom: 116px;
 }
 /* The E prompt (owner, 2026-11-17: "less dark window, cleaner/leaner ux. its to big"): one slim
    line, a small key cap, the name, then what E does, dimmer (no detail). A faint glass pill

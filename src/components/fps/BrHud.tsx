@@ -93,10 +93,6 @@ const GEAR_ICON = {
 } as const;
 type GearIcon = keyof typeof GEAR_ICON;
 
-/** Three cartridges standing (original), for the ammunition tile. */
-const BULLETS_ICON =
-  "M5 9.5C5 6.5 6.2 4 7.5 3c1.3 1 2.5 3.5 2.5 6.5V27H5zM13.5 9.5c0-3 1.2-5.5 2.5-6.5 1.3 1 2.5 3.5 2.5 6.5V27h-5zM22 9.5c0-3 1.2-5.5 2.5-6.5 1.3 1 2.5 3.5 2.5 6.5V27h-5zM5 11.4h5v1.2H5zm8.5 0h5v1.2h-5zm8.5 0h5v1.2h-5z";
-
 /** A padlock (original): the perks a used-up tablet locked in. */
 const LOCK_ICON =
   "M10 13V9.5a6 6 0 0 1 12 0V13h1.5A1.5 1.5 0 0 1 25 14.5v12a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 7 26.5v-12A1.5 1.5 0 0 1 8.5 13zm2.5 0h7V9.5a3.5 3.5 0 0 0-7 0zm2.4 6.2a1.6 1.6 0 1 1 2.2 1.5V24h-1.2v-3.3a1.6 1.6 0 0 1-1-1.5z";
@@ -233,8 +229,6 @@ export function BrStatus({ hud, tabletKey = "T" }: { hud: BrHud; tabletKey?: str
   const hp = Math.ceil(kit.hp);
   const hpTone = kit.hp > 60 ? "#eef1f3" : kit.hp > 30 ? "#f0c24b" : "#ff5a4e";
   const gun = kit.active >= 0 ? kit.guns[kit.active] : null;
-  const gd = gun ? (def(gun.item) as WeaponDef) : null;
-  const reserve = gd ? count(kit, gd.ammo) : 0;
   const mag = hud.mag ?? gun?.mag ?? 0;
   const low = !!gun && mag <= Math.max(1, Math.floor(magSize(gun) * 0.25));
   const nade =
@@ -317,46 +311,31 @@ export function BrStatus({ hud, tabletKey = "T" }: { hud: BrHud; tabletKey?: str
           <GearShade />
           <div className="br-gearbar" role="group" aria-label="Backpack and armour">
             <BrGear kit={kit} />
-            <i className="br-gsep" aria-hidden />
-            <span
-              className={`br-gtile is-ammo ${low ? "br-low" : ""}`}
-              aria-label={
-                gun && gd ? `Ammunition: ${mag} in the magazine, ${reserve} more` : "No gun drawn"
-              }
-            >
-              <svg viewBox="0 0 32 32" aria-hidden className="br-bullets">
-                <path d={BULLETS_ICON} fillRule="evenodd" />
-              </svg>
-              {gun && gd && !car ? (
-                <>
-                  <strong>{mag}</strong>
-                  <span>{reserve}</span>
-                </>
-              ) : (
-                <strong className="is-none">–</strong>
-              )}
-              {hud.reload ? <em>RELOADING</em> : null}
-            </span>
+            {/* No ammunition tile (owner, 2026-12-01: "remove the amo window … since we already
+                show current ammo at window 1 and 2, so duplicated and cleaner ux"): the drawn
+                gun's tile carries its magazine, low in red, and the reload. */}
           </div>
           <div className="br-slots" aria-label="Hotbar">
             {kit.guns.map((g, i) => {
               const w = g ? (def(g.item) as WeaponDef) : null;
               const on = !!g && kit.active === i;
+              const rounds = on ? mag : (g?.mag ?? 0);
               return (
                 <span
                   key={i}
-                  className={`br-slot-hud is-gun ${i === 2 ? "is-pistol" : ""} ${on ? "is-drawn" : ""} ${g ? "" : "is-empty"}`}
-                  aria-label={`${i + 1}: ${w ? w.name : i === 2 ? "no pistol" : "empty"}`}
+                  className={`br-slot-hud is-gun ${i === 2 ? "is-pistol" : ""} ${on ? "is-drawn" : ""} ${on && low ? "br-low" : ""} ${g ? "" : "is-empty"}`}
+                  aria-label={`${i + 1}: ${w ? `${w.name}, ${rounds} in the magazine, ${count(kit, w.ammo)} more` : i === 2 ? "no pistol" : "empty"}`}
                   title={`${i + 1}: ${w ? w.name : i === 2 ? "Pistol slot" : "Empty"}`}
                 >
                   <kbd>{i + 1}</kbd>
                   {g ? <img src={`/fps/br/icons/${g.item}.webp`} alt="" draggable={false} /> : null}
                   {g && w ? (
                     <b>
-                      {on ? mag : g.mag}
+                      {rounds}
                       <span>/{count(kit, w.ammo)}</span>
                     </b>
                   ) : null}
+                  {on && hud.reload ? <em>RELOADING</em> : null}
                 </span>
               );
             })}
