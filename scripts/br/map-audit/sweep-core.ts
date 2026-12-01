@@ -287,7 +287,10 @@ export function sweepRunner(world: StaticWorld, meta: WorldMeta, route: Route) {
       const med = sorted[sorted.length >> 1] ?? 0;
       if (med > 0.002)
         for (let k = 1; k + 1 < moves.length; k++)
-          if (moves[k]! > med * 2.2 && moves[k - 1]! < med * 1.3) local.hitch++;
+          if (moves[k]! > med * 2.2 && moves[k - 1]! < med * 1.3) {
+            if (!local.hitch) bad.push(`hitch at frame ${k}`);
+            local.hitch++;
+          }
     }
     // A run that reached water is the swim's, not the walls'.
     if (swam) {
@@ -320,7 +323,10 @@ export function sweepRunner(world: StaticWorld, meta: WorldMeta, route: Route) {
       if (prog[k]! >= pace0 * 0.2) continue;
       let ahead = 0;
       for (let q = k + 1; q < Math.min(prog.length, k + 31); q++) ahead += prog[q]!;
-      if (ahead > 1.5) local.stall++;
+      if (ahead > 1.5) {
+        if (!local.stall) bad.push(`stall at tick ${k}`);
+        local.stall++;
+      }
     }
     local.runs++;
     addCounts(c, local);
