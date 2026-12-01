@@ -508,8 +508,9 @@ for (const [name, [pos, look, opts]] of Object.entries(customViews ?? views)) {
   report.views[name] = s;
   console.log(name, JSON.stringify(s));
   // CUT_AB=1 (with CLOCK_MS and SHOT=png): the same view on the same stopped clock with
-  // buildings and props all round the camera again (view-guard.ts off), as <name>.all.png, and
-  // once more cut (<name>.again.png: what two frames of one configuration differ by).
+  // buildings and props all round the camera again and the grass in its wide cone
+  // (view-guard.ts off), as <name>.all.png, and once more cut (<name>.again.png: what two
+  // frames of one configuration differ by).
   if (process.env.CUT_AB) {
     for (const [on, tag] of [
       [false, "all"],
@@ -527,6 +528,8 @@ for (const [name, [pos, look, opts]] of Object.entries(customViews ?? views)) {
           props: t.props,
           propTriangles: t.propTriangles,
           propDraws: t.propDraws,
+          grass: t.grass,
+          grassTriangles: t.grassTriangles,
           calls: t.calls,
           triangles: t.triangles,
         }),

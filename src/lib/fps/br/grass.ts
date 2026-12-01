@@ -11,6 +11,7 @@ import {
 import type { BrTier } from "./quality-tier";
 import { markFoliage } from "./sharpen";
 import { sunLook } from "./sun";
+import { createViewGuard } from "./view-guard";
 import { WORLD_HALF, WORLD_SIZE } from "./world";
 
 /**
@@ -73,6 +74,11 @@ export type GrassControls = {
   prepare(x: number, y: number, z: number, ms: number): boolean;
   /** Drawing range (m): 0 turns the grass off. */
   setRange(m: number): void;
+  /**
+   * Off: the cells are kept in the wide cone round the view's heading, as before 2026-12-01
+   * (VIEW_CONE). For telling the two apart (perf lab, explorer); the game leaves it on.
+   */
+  setViewCut(on: boolean): void;
   stats(): {
     instances: number;
     draws: number;
@@ -116,11 +122,18 @@ const WIDEN = 3;
 /** The range's last share, where the grass fades to nothing. */
 const EDGE = 0.18;
 /**
- * Cells kept round the view's heading (rad from it, either side): the widest view (a 16:9
- * screen at the game's 75° field of view is 53° either side; the zoomed out third-person views
- * a little more) plus a margin, and how far the view may turn before the set is rebuilt (the
- * rebuild runs before that frame is drawn, so a flick never shows bare ground). Cells within two
- * cells of the camera are always kept (looking down at your feet).
+ * The cells the buffers hold are those the view can take in: the view guard's (view-guard.ts),
+ * the same pyramid the buildings and props are cut to, 25° wider than the view on every side.
+ * The buffers are rebuilt in the frame the view leaves the guard, before it is drawn, so a
+ * flick never shows bare ground. Cells within two cells of the camera are always kept (looking
+ * down at your feet).
+ *
+ * Until 2026-12-01 the cells were kept in a cone round the view's heading on the ground plane,
+ * VIEW_CONE either side (115°: 230° of the 360° round the camera, for a view 107° wide), and
+ * rebuilt once the heading had turned VIEW_TURN. The grass is two thirds of a field's
+ * triangles (final GPU audit, RTX 2050 at High: 2.1 M of 3.2 M in the open field, 2.3 M of
+ * 3.75 M at Northstar, 2.6–2.9 ms of the GPU's 8–9 ms), and more than half of what the cone
+ * kept was outside the view. The cone is still here, for telling the two apart (`setViewCut`).
  */
 const VIEW_CONE = (115 * Math.PI) / 180;
 const VIEW_TURN = (40 * Math.PI) / 180;
@@ -390,7 +403,37 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
     cz: number;
     upTo: number;
     parts: Array<{ kind: number; data: Float32Array }>;
+    /** Its clumps' feet: min x, y, z, max x, y, z; and how far the widest of them reaches. */
+    box: Float64Array;
+    extent: number;
+    /** A ball round everything the cell draws (for the view guard): centre and radius. */
+    x: number;
+    y: number;
+    z: number;
+    reach: number;
   };
+  const newCell = (cx: number, cz: number): Cell => ({
+    cx,
+    cz,
+    upTo: 0,
+    parts: [],
+    box: new Float64Array([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]),
+    extent: 0,
+    x: (cx + 0.5) * GRASS.cell,
+    y: 0,
+    z: (cz + 0.5) * GRASS.cell,
+    reach: Infinity,
+  });
+  /**
+   * How far a clump reaches from its foot (m), as the shader draws it: the widest card, leant
+   * (the lean moves its top by lean × height), at its widest (WIDEN), bent by the strongest
+   * gust and its own flutter (0.67 of its height), and the tallest clump's height.
+   */
+  const widest = Math.max(...kit.clumps.map((c) => c.radius)),
+    tallest = Math.max(...kit.clumps.map((c) => c.height));
+  const clumpExtent = (scale: number, leanX: number, leanZ: number) =>
+    scale *
+    Math.hypot((widest + Math.hypot(leanX, leanZ) * tallest) * WIDEN + 0.67 * tallest, tallest);
   const RANK = 7;
   /** Add what a scatter made (clumps numbered `from` and up) to a cell. */
   const addToCell = (cell: Cell, lists: Float32Array[]) => {
@@ -413,7 +456,24 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
       );
       if (have) have.data = data;
       else cell.parts.push({ kind, data });
+      const box = cell.box;
+      for (let o = 0; o < l.length; o += INSTANCE_FLOATS) {
+        for (let a = 0; a < 3; a++) {
+          const v = l[o + a]!;
+          if (v < box[a]!) box[a] = v;
+          if (v > box[a + 3]!) box[a + 3] = v;
+        }
+        const extent = clumpExtent(l[o + 4]!, l[o + 5]!, l[o + 6]!);
+        if (extent > cell.extent) cell.extent = extent;
+      }
     });
+    const box = cell.box;
+    if (box[0]! > box[3]!) return;
+    cell.x = (box[0]! + box[3]!) / 2;
+    cell.y = (box[1]! + box[4]!) / 2;
+    cell.z = (box[2]! + box[5]!) / 2;
+    cell.reach =
+      Math.hypot(box[3]! - box[0]!, box[4]! - box[1]!, box[5]! - box[2]!) / 2 + cell.extent + 0.25;
   };
   const cells = new Map<number, Cell>();
   const key = (cx: number, cz: number) => (cz + 2048) * 4096 + (cx + 2048);
@@ -440,6 +500,9 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
     instances = 0;
   };
 
+  /** The view the buffers' cells are cut to (view-guard.ts), and whether they are (setViewCut). */
+  const guard = createViewGuard();
+  let cut = true;
   let camX = 0,
     camZ = 0,
     lookYaw = 0,
@@ -449,15 +512,21 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
     /** How far the camera may move before the next rebuild (m): what this one allowed for. */
     slack: number = REBUILD_M;
   /** The share of a cell's clumps the buffers hold for it from here (0: none of it). */
-  const keepOf = (w: { cx: number; cz: number; d: number }, r: number) => {
+  const keepOf = (w: { cx: number; cz: number; d: number; cell: Cell | null }, r: number) => {
     const reach = GRASS.cell * 0.71;
     if (w.d > GRASS.cell * 2) {
-      // Cells well behind the view are left out (VIEW_CONE; a cell's own width, seen from
-      // here, widens the cone a little).
-      const ax = (w.cx + 0.5) * GRASS.cell - camX,
-        az = (w.cz + 0.5) * GRASS.cell - camZ;
-      const ahead = (ax * Math.sin(lookYaw) + az * Math.cos(lookYaw)) / w.d;
-      if (ahead < Math.cos(Math.min(Math.PI, VIEW_CONE + reach / w.d))) return 0;
+      if (cut) {
+        // Cells the view cannot take in are left out (the view guard).
+        const c = w.cell;
+        if (c && !guard.has(c.x, c.y, c.z, c.reach)) return 0;
+      } else {
+        // Cells well behind the view are left out (VIEW_CONE; a cell's own width, seen from
+        // here, widens the cone a little).
+        const ax = (w.cx + 0.5) * GRASS.cell - camX,
+          az = (w.cz + 0.5) * GRASS.cell - camZ;
+        const ahead = (ax * Math.sin(lookYaw) + az * Math.cos(lookYaw)) / w.d;
+        if (ahead < Math.cos(Math.min(Math.PI, VIEW_CONE + reach / w.d))) return 0;
+      }
     }
     // (A cell's nearest point, less what the camera may move before the next rebuild: what
     // the shader keeps there must already be in the buffers.)
@@ -574,6 +643,13 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
     });
   };
 
+  const setViewCut = (on: boolean) => {
+    if (cut === on) return;
+    cut = on;
+    // Rebuilt at the next frame, whichever way the cells are kept from then on.
+    builtYaw = NaN;
+    dirty = true;
+  };
   const viewDir = new THREE.Vector3(),
     look = new THREE.Vector3();
   return {
@@ -649,13 +725,19 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
       }
       // Scatter (or refine) the nearest cells that need it: all of them on the full-density
       // ground (before this frame is drawn), beyond it within this frame's time.
-      // The view's heading (the cone the cells are kept in): rebuilt before this frame is drawn
-      // once it has turned far enough that the cone's margin could run out.
+      // The view the cells are kept for: rebuilt before this frame is drawn once the view has
+      // left its guard (or, with the cone, once the heading has turned far enough that the
+      // cone's margin could run out).
       camera.getWorldDirection(look);
       camX = cam.x;
       camZ = cam.z;
       lookYaw = Math.atan2(look.x, look.z);
-      if (
+      if (cut) {
+        if (!guard.holds(camera)) {
+          guard.set(camera);
+          dirty = true;
+        }
+      } else if (
         Number.isNaN(builtYaw) ||
         Math.abs(Math.atan2(Math.sin(lookYaw - builtYaw), Math.cos(lookYaw - builtYaw))) > VIEW_TURN
       )
@@ -688,7 +770,7 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
         const had = w.cell?.upTo ?? 0;
         if (had >= w.upTo) continue;
         // Only what the cell lacks: a refinement adds the clumps numbered above what it has.
-        const cell = (w.cell ??= { cx: w.cx, cz: w.cz, upTo: 0, parts: [] });
+        const cell = (w.cell ??= newCell(w.cx, w.cz));
         if (!had) cells.set(key(w.cx, w.cz), cell);
         addToCell(cell, scatter.cell(w.cx, w.cz, w.upTo, had));
         cell.upTo = w.upTo;
@@ -734,7 +816,7 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
             // (Every clump: this ground is within the full-density distance once there.)
             if (had >= 1) continue;
             if (made > 0 && performance.now() > until) return false;
-            if (!cell) cells.set(k, (cell = { cx: cx + i, cz: cz + j, upTo: 0, parts: [] }));
+            if (!cell) cells.set(k, (cell = newCell(cx + i, cz + j)));
             addToCell(cell, scatter.cell(cx + i, cz + j, 1, had));
             cell.upTo = 1;
             made++;
@@ -746,6 +828,7 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
       uniforms.uRange.value = Math.max(0, m);
       uniforms.uNear.value = grassNear(uniforms.uRange.value);
     },
+    setViewCut,
     stats() {
       let draws = 0,
         triangles = 0;

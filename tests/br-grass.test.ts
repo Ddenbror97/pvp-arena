@@ -491,6 +491,102 @@ describe("ground grass drawn", () => {
     grass.dispose();
   }, 600_000);
 });
+describe("ground grass cut to the view (final GPU audit, 2026-12-01)", () => {
+  // The grass is two thirds of a field's triangles, and the cone it was kept in (115° either
+  // side of the heading) held more than twice what a view takes in. It is now kept in the view
+  // guard (view-guard.ts). What must hold: everything the cone drew that can be seen is drawn.
+  const make = (cut: boolean) => {
+    const grass = createGrass(
+      { hf, cover, meta, supportAt: (x, z, r, y) => island.solid.supportAt(x, z, r, y) },
+      kit,
+      GRASS_RANGE.standard,
+    );
+    grass.setViewCut(cut);
+    return grass;
+  };
+  /** Every clump in the buffers: "x,y,z" → its place. */
+  const drawn = (grass: ReturnType<typeof make>) => {
+    const out = new Map<string, [number, number, number]>();
+    for (const m of grass.root.children as THREE.Mesh[]) {
+      const g = m.geometry as THREE.InstancedBufferGeometry;
+      const pose = g.getAttribute("iPose") as THREE.InstancedBufferAttribute;
+      for (let i = 0; i < g.instanceCount; i++) {
+        const x = pose.getX(i),
+          y = pose.getY(i),
+          z = pose.getZ(i);
+        out.set(`${x},${y},${z}`, [x, y, z]);
+      }
+    }
+    return out;
+  };
+
+  it("draws everything the cone drew that the view can take in, standing and turning", () => {
+    const cutGrass = make(true),
+      coneGrass = make(false);
+    const camera = new THREE.PerspectiveCamera(75, 16 / 9, 0.1, 5000);
+    const [x0, z0] = meadow();
+    const frustum = new THREE.Frustum(),
+      ball = new THREE.Sphere();
+    let seed = 5;
+    const next = () => ((seed = (seed * 1664525 + 1013904223) >>> 0), seed / 4294967296);
+    let checked = 0,
+      cutTotal = 0,
+      coneTotal = 0,
+      level = 0;
+    const look = (up: number, yaw: number, pitch: number, fov = 75) => {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+      camera.position.set(x0, hf.heightAt(x0, z0) + up, z0);
+      camera.rotation.set(pitch, yaw, 0, "YXZ");
+      camera.updateMatrixWorld();
+      // (Everything the frame needs is scattered in it: the two differ only in what they keep.)
+      cutGrass.update(camera, null, true);
+      coneGrass.update(camera, null, true);
+      frustum.setFromProjectionMatrix(
+        new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      );
+      const have = drawn(cutGrass),
+        cone = drawn(coneGrass);
+      let missing = 0;
+      for (const [k, [x, y, z]] of cone) {
+        // A clump's foot and half a metre round it: in view, it must be drawn.
+        ball.center.set(x, y + 0.3, z);
+        ball.radius = 0.5;
+        if (!frustum.intersectsSphere(ball)) continue;
+        checked++;
+        if (!have.has(k)) missing++;
+      }
+      expect(missing, `up ${up}, yaw ${yaw.toFixed(2)}, pitch ${pitch.toFixed(2)}`).toBe(0);
+      // And nothing the cone would not have had in range.
+      cutTotal += have.size;
+      coneTotal += cone.size;
+      return have.size / Math.max(1, cone.size);
+    };
+    // On foot: a slow turn, a fast one, looking up and down, flicks, the scope.
+    for (let f = 0; f < 24; f++) level += look(1.6, (f * 15 * Math.PI) / 180, -0.05) / 24;
+    for (let f = 0; f < 12; f++) look(1.6, 6 - f * 0.9, Math.sin(f) * 0.9);
+    for (let f = 0; f < 16; f++) look(1.6, next() * 7, (next() - 0.5) * 2.6);
+    for (const fov of [40, 15, 15, 75, 100, 75]) look(1.6, 2.2 + fov / 100, -0.1, fov);
+    // From a roof, a hill and a low canopy, looking down across the field as it turns.
+    for (const up of [12, 40, 90])
+      for (let f = 0; f < 10; f++) look(up, f * 0.7, -0.35 - 0.1 * (f % 4));
+    expect(checked).toBeGreaterThan(500_000);
+    // Level, on foot: under four fifths of what the cone kept.
+    expect(level).toBeLessThan(0.8);
+    expect(level).toBeGreaterThan(0.3);
+    expect(cutTotal).toBeLessThan(coneTotal);
+    // Standing and looking about within the guard's margin rebuilds nothing.
+    look(1.6, 1, 0);
+    const rebuilt = cutGrass.stats().rebuilds;
+    for (const turn of [0.2, -0.2, 0.3, -0.35, 0]) look(1.6, 1 + turn, turn / 3);
+    expect(cutGrass.stats().rebuilds).toBe(rebuilt);
+    look(1.6, 1.6, 0);
+    expect(cutGrass.stats().rebuilds).toBe(rebuilt + 1);
+    cutGrass.dispose();
+    coneGrass.dispose();
+  }, 600_000);
+});
+
 /** A meadow spot (open grass 60 m each way), on the island. */
 function meadow(): [number, number] {
   for (let z = -3000; z < 3000; z += 97)

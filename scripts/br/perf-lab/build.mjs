@@ -113,6 +113,22 @@ const lab = {
   if ((globalThis as { __labOff?: { cut?: boolean } }).__labOff?.cut) guard.enable(false);`,
       ),
     }));
+    // The grass cut to the view (grass.ts): `__labGrass.off()` / `.on()` while the match runs
+    // (off: the cone it was kept in before), or `__labOff.grass` before the import.
+    b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]grass\.ts$/ }, (args) => ({
+      loader: "ts",
+      contents: swapIfThere(
+        fs.readFileSync(args.path, "utf8"),
+        "  const setViewCut = (on: boolean) => {",
+        `  (globalThis as { __labGrass?: unknown }).__labGrass = {
+    on: () => setViewCut(true),
+    off: () => setViewCut(false),
+    stats: () => ({ rebuilds, instances }),
+  };
+  if ((globalThis as { __labOff?: { grass?: boolean } }).__labOff?.grass) cut = false;
+  const setViewCut = (on: boolean) => {`,
+      ),
+    }));
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]br-arena\.ts$/ }, (args) => ({
       loader: "ts",
       contents: swapIfThere(

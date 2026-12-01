@@ -79,8 +79,9 @@ export type IslandScene = {
    */
   setViewDistance(trees: number, detail: number): void;
   /**
-   * Off: buildings and props are drawn all round the camera again, as before 2026-12-01
-   * (view-guard.ts). For telling the two apart (perf lab, explorer); the game leaves it on.
+   * Off: buildings and props are drawn all round the camera again, and the grass in its wide
+   * cone, as before 2026-12-01 (view-guard.ts). For telling the two apart (perf lab, explorer);
+   * the game leaves it on.
    */
   setViewCut(on: boolean): void;
   /**
@@ -483,6 +484,7 @@ export async function loadIslandScene(
     },
     setViewCut(on) {
       props.setViewCut(on);
+      grass?.setViewCut(on);
     },
     setViewDistance(trees, detail) {
       vegetation.setViewDistance(trees);
