@@ -39,8 +39,15 @@ export const SURFACE = {
   chunkM: 110,
   /** How far the walls may stand into a void (m) — no farther than a body's skin. */
   intrude: 0.12,
-  /** Rock proud of the terrain round a portal (m), and the reach of that (m). */
-  lip: 0.7,
+  /**
+   * The rock's top round a portal against the terrain (m; negative: under it), and the reach of
+   * that (m). It stood 0.7 m proud, a ragged pale rim round each cutting, then 0.25 m, still
+   * ragged slabs in the grass at exit B's mouth (owner, 2026-12-01: "gaps and needs to be
+   * poolished"). The cuttings' retaining walls finish their edges now (mine-structures.ts
+   * portalCuttings), so the rock stays just under the grass (never level with it: the two
+   * would fight for the same pixels).
+   */
+  lip: -0.08,
   lipNear: 30,
   /** Light below this is lifted to it (linear): nobody needs more monitor brightness. */
   ambient: [0.05, 0.052, 0.058] as [number, number, number],
@@ -50,7 +57,7 @@ export const SURFACE = {
    * The open sky's light on rock that sees it (a portal's open cutting, the rim over the
    * terrain): about the sunlit ground's (linear), so a cutting isn't a black pit from outside.
    */
-  sky: [1.25, 1.3, 1.38] as [number, number, number],
+  sky: [0.85, 0.88, 0.94] as [number, number, number],
 };
 
 type Ground = { heightAt(x: number, z: number): number };
@@ -155,6 +162,8 @@ type Field = {
   /** Per segment: its tunnel's index in MINE_TUNNELS, carve amplitude, chunk. */
   tunnelOf: Int32Array;
   carve: Float32Array;
+  /** Per segment: 1 in a portal's tunnel (its cutting is lined with walls: never carved forward). */
+  cut: Uint8Array;
   chunkOf: Int32Array;
   /** Bake grid of segments (cell GRID m, with a wide margin: distances outside the voids). */
   gx0: number;
@@ -177,6 +186,7 @@ export function mineField(ground: Ground): MineField {
   const m = buildMineVoids(segs);
   const tunnelOf = new Int32Array(m.count),
     carve = new Float32Array(m.count),
+    cut = new Uint8Array(m.count),
     chunkOf = new Int32Array(m.count);
   const chunks: Array<{ tunnel: string; sector: number }> = [];
   let i = 0;
@@ -195,6 +205,7 @@ export function mineField(ground: Ground): MineField {
       run += len;
       tunnelOf[i] = ti;
       carve[i] = CARVE[t.kind] ?? 0.3;
+      cut[i] = PORTAL_TUNNELS.has(t.id) ? 1 : 0;
       chunkOf[i] = chunks.length - 1;
     }
   }
@@ -225,7 +236,7 @@ export function mineField(ground: Ground): MineField {
   const items = new Uint32Array(total);
   lists.forEach((l, k) => items.set(l, start[k]!));
   return {
-    field: { m, ground, tunnelOf, carve, chunkOf, gx0, gz0, cols, rows, start, items },
+    field: { m, ground, tunnelOf, carve, cut, chunkOf, gx0, gz0, cols, rows, start, items },
     chunks,
   };
 }
@@ -289,8 +300,22 @@ function carveAt(F: Field, s: number, x: number, y: number, z: number, floor: nu
   // Layered strata: ledges a few centimetres deep every metre or two up the walls.
   const strata = Math.sin(y * 2.3 + big * 3.4) * 0.5 + 0.5;
   const off = A * (0.24 + 0.55 * big + 0.22 * fine + 0.18 * strata * strata);
+  // (In a portal's tunnel the rock never stands forward of the void: the cuttings' concrete
+  // walls stand on its walls, and rock a few centimetres proud showed through them in patches.)
+  // And within a metre and a half of the ground over it, carved back well behind them: the
+  // rock's corner with the ground there is meshed as a bevel half a cell wide, and that bevel
+  // stood in front of the walls' faces as a pale sloping sheet.
+  if (F.cut[s]) {
+    const g = F.ground.heightAt(x, z);
+    return (
+      (Math.max(0.04, off) + 0.7 * smooth(g - 1.6, g - 0.5, y)) * wall + (1 - wall) * 0.01 * fine
+    );
+  }
   return Math.max(-SURFACE.intrude, off) * wall + (1 - wall) * 0.01 * fine;
 }
+
+/** The tunnels out to the portals with a cutting (mine-structures.ts portalCuttings). */
+const PORTAL_TUNNELS = new Set(["t1-q", "a-portal", "b-portal", "c-house"]);
 
 /** Rock proud of the terrain round the portals (m). */
 function lipAt(x: number, z: number) {
@@ -312,6 +337,101 @@ function voidAir(F: Field, x: number, y: number, z: number) {
   const d = sdf(F, x, y, z);
   const s = NEAR.seg;
   return (s >= 0 ? d - carveAt(F, s, x, y, z, NEAR.floor) : d) <= 0;
+}
+
+/**
+ * The lamps as they hang on the rock as drawn (owner, 2026-12-01: "fix the lamp in the air"):
+ * mine-lamps.ts hangs each 0.3 m inside its void's wall, but the drawn walls are carved back
+ * from the void by up to most of a metre (carveAt: deepest in the caves and the big rooms), so
+ * a lamp hung in the air off them. Each wall lamp is moved along its facing until its back is
+ * a few centimetres into the rock there (the drawn surface is the field's zero to within its
+ * grid); a hanging lamp (no wall) gets the length of its hanger up to the roof over it.
+ * Shared by the bake (its light) and the renderer (its fixture), so both have it in one place.
+ */
+const SEATED = new WeakMap<MineField, MineLamp[]>();
+/** The field's lamps, seated (once a field). */
+export function fieldLamps(mf: MineField): MineLamp[] {
+  let l = SEATED.get(mf);
+  if (!l) {
+    l = seatLamps(
+      mf,
+      mineLamps((x, z) => mf.field.ground.heightAt(x, z)),
+    );
+    SEATED.set(mf, l);
+  }
+  return l;
+}
+
+/** Whether (x, y, z) is in the rock as drawn (the field the surface is meshed from). */
+export function drawnRock(mf: MineField, x: number, y: number, z: number) {
+  return solid(mf.field, x, y, z) > 0;
+}
+
+export function seatLamps(mf: MineField, lamps: readonly MineLamp[]): MineLamp[] {
+  const F = mf.field;
+  const STEP = 0.02,
+    FAR = 3;
+  return lamps
+    .map((l): MineLamp | null => {
+      if (l.kind === "daylight") return l;
+      const [fx, fz] = l.face;
+      if (!fx && !fz) {
+        // Up to the roof (the drawn one), for the hanger.
+        let up = 0;
+        while (up < 30 && solid(F, l.x, l.y + up, l.z) <= 0) up += 0.1;
+        return up > 0.1 && up < 30 ? { ...l, hang: up } : l;
+      }
+      // Toward the wall (against the facing) to where the rock begins, or out of it if the lamp
+      // stands in the rock already (a wall standing forward of the void). Where there is no
+      // wall behind it (a lamp's place in a junction's mouth, a room's round end), the nearest
+      // rock round it instead, and it turns to face out of that.
+      if (solid(F, l.x, l.y, l.z) > 0) {
+        let d = 0;
+        while (d > -0.6 && solid(F, l.x + fx * -d, l.y, l.z + fz * -d) > 0) d -= STEP;
+        return place(l, fx, fz, d);
+      }
+      let best: [number, number, number] | null = null;
+      for (const turn of TURNS) {
+        const c = Math.cos(turn),
+          sn = Math.sin(turn);
+        const tx = fx * c - fz * sn,
+          tz = fx * sn + fz * c;
+        const d = toRock(F, l.x, l.y, l.z, -tx, -tz, best ? best[0] : turn === 0 ? FAR : 1.5);
+        if (d < Infinity) best = [d, tx, tz];
+      }
+      return best ? place(l, best[1], best[2], best[0]) : null;
+    })
+    .filter((l): l is MineLamp => l !== null);
+}
+
+/**
+ * How far from (x, y, z) along (dx, dz) the drawn rock begins (to within 6 mm), or Infinity
+ * if not within `far` m: 0.1 m steps, then halved.
+ */
+function toRock(F: Field, x: number, y: number, z: number, dx: number, dz: number, far: number) {
+  let d = 0;
+  while (d < far && solid(F, x + dx * d, y, z + dz * d) <= 0) d += 0.1;
+  if (d >= far) return Infinity;
+  if (d === 0) return 0;
+  let lo = d - 0.1,
+    hi = d;
+  for (let k = 0; k < 4; k++) {
+    const mid = (lo + hi) / 2;
+    if (solid(F, x + dx * mid, y, z + dz * mid) > 0) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
+/** The headings tried round a lamp's own for a wall to hang on (radians). */
+const TURNS = [0, 0.5, -0.5, 1, -1, 1.57, -1.57, 2.1, -2.1, 2.6, -2.6, Math.PI];
+
+/** A wall lamp moved `d` m against facing (tx, tz) onto the rock there. */
+function place(l: MineLamp, tx: number, tz: number, d: number): MineLamp {
+  // (The fixture is 0.14 m deep, drawn 0.06 m out of its point: its point 0.02 m into the
+  // rock puts its back 0.03 m in, its face 0.11 m out.)
+  const back = d + 0.02;
+  return { ...l, x: l.x - tx * back, z: l.z - tz * back, face: [tx, tz] };
 }
 
 // ------------------------------------------------------------------------- surface nets
@@ -648,7 +768,7 @@ function skyAt(F: Field, x: number, y: number, z: number, nx: number, ny: number
 export function bakeMineChunk(
   mf: MineField,
   g: MineGeometry,
-  lamps: MineLamp[] = mineLamps((x, z) => mf.field.ground.heightAt(x, z)),
+  lamps: MineLamp[] = fieldLamps(mf),
 ): MineChunk {
   const F = mf.field;
   const pos = g.positions;
@@ -727,6 +847,11 @@ function bakeLight(
     let r = 0,
       g = 0,
       b = 0;
+    // The open sky where it is seen (not occluded again: what hides it is in its march).
+    const sky = skyAt(F, x, y, z, nx, ny, nz);
+    // (A portal's daylight is the sky's light carried in: on rock that sees the sky itself it
+    // was that light twice over, and a cutting's floor burnt white in the sun.)
+    const dayK = Math.max(0, 1 - sky * 3);
     const list = grid.get(Math.floor(x / LG) * 100003 + Math.floor(z / LG)) ?? [];
     for (const li of list) {
       const l = lamps[li]!;
@@ -743,13 +868,11 @@ function bakeLight(
       const fall = 1 / (1 + (dist / core) ** 2);
       const win = (1 - (dist / l.range) ** 4) ** 2;
       const s = shadow(F, x + nx * 0.12, y + ny * 0.12, z + nz * 0.12, l.x, l.y, l.z);
-      const e = wrap * fall * win * s;
+      const e = wrap * fall * win * s * (l.kind === "daylight" ? dayK : 1);
       r += l.color[0] * e;
       g += l.color[1] * e;
       b += l.color[2] * e;
     }
-    // The open sky where it is seen (not occluded again: what hides it is in its march).
-    const sky = skyAt(F, x, y, z, nx, ny, nz);
     // A floor of light everywhere (never black), the occlusion over the lamps' and that.
     const q = ao;
     out[v * 4] = Math.min(255, Math.round(((ar + r) * q + SURFACE.sky[0] * sky) * enc));

@@ -14,7 +14,7 @@ import { MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
  */
 
 export type MineFinish =
-  "grating" | "steel" | "rail" | "stair" | "post" | "concrete" | "timber" | "set";
+  "grating" | "steel" | "rail" | "stair" | "post" | "concrete" | "timber" | "set" | "door";
 
 export type MinePart = {
   /** x0, y0, z0, x1, y1, z1 (world). */
@@ -22,6 +22,14 @@ export type MinePart = {
   finish: MineFinish;
   /** Drawn only, or collides only (a flight's treads and the ramp under them); both if unset. */
   use?: "draw" | "collide";
+  /**
+   * Drawn turned this much (radians) about the vertical through the box's centre: the box is
+   * the part's own extent before the turn (its x across, its z along a heading of (sin, cos)).
+   * Only for parts drawn only (the collision's boxes are the world's own axes).
+   */
+  turn?: number;
+  /** And pitched this much about its own x (after the turn): a slab up a slope (drawn only). */
+  tilt?: number;
 };
 
 /** Stairs: rise and going of a step, thickness of a tread (m). */
@@ -277,6 +285,12 @@ function serviceShaft(out: MinePart[], groundAt: (x: number, z: number) => numbe
       ),
     );
   out.push(part("set", x - 1.18, y + 2.22, z + H - 0.02, x + 1.18, y + 2.38, z + H + T + 0.06));
+  // The door: a steel leaf standing open against the wall inside, beside the opening (drawn
+  // only: it is out of the way).
+  out.push({
+    ...part("door", x + 1.12, y + 0.02, z + H - 0.07, x + 2.06, y + 2.2, z + H - 0.01),
+    use: "draw",
+  });
   out.push(part("concrete", x - H - T, y + 3.6, z - H - T, x + H + T, y + 3.75, z + H + T));
   out.push(
     part(
@@ -292,6 +306,25 @@ function serviceShaft(out: MinePart[], groundAt: (x: number, z: number) => numbe
   // Inside, between the decks and the walls: a floor at the top's level where the ground is
   // lower (the downhill side), so the doorway steps onto it.
   out.push(part("concrete", x - H, y - 0.5, z + 3.4, x + H, y, z + H));
+  // And the rest of the floor round the well (the uphill side and both ends), and the corners
+  // filled: the room under the house is round (mine-layout.ts "c-house"), the house square.
+  out.push(part("concrete", x - H, y - 0.5, z - H, x + H, y, z - 3.4));
+  out.push(part("concrete", x - H, y - 0.5, z - 3.4, x - 3.3, y, z + 3.4));
+  out.push(part("concrete", x + 3.3, y - 0.5, z - 3.4, x + H, y, z + 3.4));
+  for (const [sx, sz] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ] as const) {
+    const cx = x + sx * H,
+      cz = z + sz * H;
+    out.push({
+      ...part("concrete", cx - 1.35, y - 0.5, cz - 1.35, cx + 1.35, y + 3.6, cz + 1.35),
+      use: "draw",
+      turn: Math.PI / 4,
+    });
+  }
   // Steps down from the doorway to the slope, on until the last meets the ground (a 0.6 m drop
   // off the last of four 0.28 m steps before, the ground falling away under them), drawn as
   // steps and walked as a ramp (mine collision audit 2026-11-30).
@@ -430,6 +463,139 @@ function portalFrames(out: MinePart[], groundAt: (x: number, z: number) => numbe
   }
 }
 
+/** The first station along a portal's bore (m from its mouth) where the ground stands over its roof. */
+function coveredAt(p: (typeof MINE_PORTALS)[number], groundAt: (x: number, z: number) => number) {
+  const [dx, dz] = p.dir;
+  const ax = -dz,
+    az = dx,
+    half = p.width / 2;
+  let d = 2;
+  for (; d < 40; d += 0.5) {
+    const cx = p.x + dx * d,
+      cz = p.z + dz * d;
+    const low = Math.min(
+      groundAt(cx, cz),
+      groundAt(cx + ax * half, cz + az * half),
+      groundAt(cx - ax * half, cz - az * half),
+    );
+    if (low > p.floor + p.height + 0.4) break;
+  }
+  return d;
+}
+
+/**
+ * The portals' cuttings finished (owner, 2026-12-01: "poolish the exits to look proper … no
+ * gaps"; exit B: "gaps and needs to be poolished"): the rock of a cutting ended raggedly at
+ * the grass, pale in the sun, with the terrain's edge over its carved walls in places. Now
+ * concrete retaining walls line both sides of each cutting (Q, A, B) from inside the headwall
+ * out to where the cutting runs out on the slope, their faces on the bore's walls (where a
+ * body already stops) and their tops a little over the ground behind them, so the cut's edge
+ * is a wall's coping and not the rock's. Exit B (a cave mouth on a slope, at a slant) gets a
+ * timber portal set into the rock round its mouth and a concrete headwall over it. Drawn
+ * only: all of it stands outside the voids (the void's wall is the collision).
+ */
+function portalCuttings(out: MinePart[], groundAt: (x: number, z: number) => number) {
+  for (const p of MINE_PORTALS) {
+    if (p.id === "C") continue;
+    const [dx, dz] = p.dir;
+    const ax = -dz,
+      az = dx,
+      half = p.width / 2;
+    const turn = Math.atan2(dx, dz);
+    const d = coveredAt(p, groundAt);
+    // A box s0..s1 across the bore and t0..t1 along it (from the mouth into the mountain).
+    const box = (
+      finish: MineFinish,
+      s0: number,
+      s1: number,
+      y0: number,
+      y1: number,
+      t0: number,
+      t1: number,
+    ) => {
+      const sm = (s0 + s1) / 2,
+        tm = (t0 + t1) / 2;
+      const cx = p.x + ax * sm + dx * tm,
+        cz = p.z + az * sm + dz * tm;
+      const hs = Math.abs(s1 - s0) / 2,
+        ht = Math.abs(t1 - t0) / 2;
+      out.push({ ...part(finish, cx - hs, y0, cz - ht, cx + hs, y1, cz + ht), use: "draw", turn });
+    };
+    const THICK = 1.6;
+    // The walls: 1 m blocks out from inside the headwall, until the slope has come down to the
+    // cutting's floor; each block up to under a coping slab that runs on up the slope from
+    // block to block (0.35 m over the higher ground at the wall's two faces), with no steps.
+    for (const side of [-1, 1]) {
+      const s0 = Math.min(side * half, side * (half + THICK)),
+        s1 = Math.max(side * half, side * (half + THICK));
+      const topAt = (t: number) => {
+        const at = (s: number) =>
+          groundAt(p.x + ax * s * side + dx * t, p.z + az * s * side + dz * t);
+        return Math.max(at(half), at(half + THICK / 2), at(half + THICK)) + 0.35;
+      };
+      for (let t = d + 1.5; t > d - 40; t -= 1) {
+        const inner = topAt(t),
+          outer = topAt(t - 1);
+        if (Math.max(inner, outer) < p.floor + 0.7) break;
+        const hi = Math.max(p.floor + 0.6, inner),
+          ho = Math.max(p.floor + 0.6, outer);
+        const rise = hi - ho;
+        // The coping: its top on the line from block end to block end, deep enough (0.36 m and
+        // the rise) that the block's flat top, 0.18 m under the line's low end, is inside it at
+        // both ends (no gap of light under a steep one, no corner through a shallow one).
+        const deep = 0.36 + Math.abs(rise);
+        // (1 cm into the next block along: no seam of light between them.)
+        box("concrete", s0, s1, p.floor - 0.4, Math.min(hi, ho) - 0.18, t - 1.01, t + 0.01);
+        const sm = (s0 + s1) / 2;
+        const cx = p.x + ax * sm + dx * (t - 0.5),
+          cz = p.z + az * sm + dz * (t - 0.5);
+        // (Overlapping the next by a few centimetres, so a bend in the slope opens no notch; a
+        // centimetre inside the wall's faces, where the slabs' turned corners don't show.)
+        const len = Math.hypot(1, rise) + 0.12;
+        const cy = (hi + ho) / 2 - deep / 2;
+        out.push({
+          ...part(
+            "concrete",
+            cx - (THICK - 0.02) / 2,
+            cy - deep / 2,
+            cz - len / 2,
+            cx + (THICK - 0.02) / 2,
+            cy + deep / 2,
+            cz + len / 2,
+          ),
+          use: "draw",
+          turn,
+          tilt: -Math.atan2(rise, 1),
+        });
+      }
+    }
+    if (p.id !== "B") continue;
+    // Exit B: a timber portal set into the rock round the mouth (its posts just outside the
+    // bore's walls, its cap over the crown), and a concrete headwall from the cap to over the
+    // ground above.
+    const crown = p.floor + p.height;
+    for (const side of [-1, 1])
+      box(
+        "timber",
+        Math.min(side * (half - 0.02), side * (half + 0.34)),
+        Math.max(side * (half - 0.02), side * (half + 0.34)),
+        p.floor - 0.2,
+        crown + 0.05,
+        d - 0.2,
+        d + 0.2,
+      );
+    box("timber", -(half + 0.5), half + 0.5, crown - 0.02, crown + 0.4, d - 0.22, d + 0.22);
+    const cx = p.x + dx * d,
+      cz = p.z + dz * d;
+    const ground = Math.max(
+      groundAt(cx, cz),
+      groundAt(cx + ax * (half + 1), cz + az * (half + 1)),
+      groundAt(cx - ax * (half + 1), cz - az * (half + 1)),
+    );
+    box("concrete", -(half + THICK), half + THICK, crown + 0.4, ground + 0.8, d - 0.5, d - 0.2);
+  }
+}
+
 /**
  * Supports along the tunnels: steel sets every 4 m through the portals' first 28 m, timber sets
  * (two posts and a cap) every 3 m along the drifts of the maintenance way and the collapsed
@@ -516,6 +682,7 @@ export function mineParts(groundAt: (x: number, z: number) => number): MinePart[
   oldShaft(out);
   bollards(out);
   portalFrames(out, groundAt);
+  portalCuttings(out, groundAt);
   supports(out, groundAt);
   return out;
 }
@@ -530,6 +697,7 @@ export const mineSetLegs = (groundAt: (x: number, z: number) => number) =>
     .filter((p) => {
       const [x0, y0, z0, x1, y1, z1] = p.box;
       return (
+        p.use !== "draw" &&
         (p.finish === "timber" || p.finish === "set") &&
         x1 - x0 < 0.45 &&
         z1 - z0 < 0.45 &&

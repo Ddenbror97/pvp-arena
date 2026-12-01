@@ -43,6 +43,16 @@ describe("Iron Peak Mines' sound", () => {
       expect(tail).toBeLessThan(head * 0.01);
       expect(peak(ch)).toBeLessThanOrEqual(0.6 + 1e-6);
     }
+    // Unit energy over both ears: the echo comes back at the return's level (owner: "to load"),
+    // about 7 dB under the sound itself, not 14 dB over it as it did.
+    const [l, r] = mineImpulse(RATE);
+    let e = 0;
+    for (const v of l) e += v * v;
+    for (const v of r) e += v * v;
+    expect(e).toBeCloseTo(1, 3);
+    const wet = 20 * Math.log10(Math.sqrt(e / 2) * MINE_SOUND.reverb);
+    expect(wet).toBeLessThan(-5);
+    expect(wet).toBeGreaterThan(-12);
   });
 
   it("drops and creaks are short, soft at both ends, and differ by variant", () => {

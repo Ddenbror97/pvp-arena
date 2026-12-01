@@ -54,31 +54,55 @@ function seamless(s: Samples, rate: number, fade: number): Samples {
   return out;
 }
 
-/** The rock's reverberation: [left, right] impulse response (≈ 2.2 s, dark, dense). */
+/**
+ * The rock's reverberation: [left, right] impulse response (≈ 2.2 s, dark, dense), at unit
+ * energy (its sum of squares 1), so a sound sent through it comes back at about its own level
+ * times the return (MINE_SOUND.reverb). Peak-normalised it was 11.7 in energy: the echo came
+ * back 14 dB over the sound itself, and five loud early taps doubled every step into a flam
+ * (owner, 2026-12-01: "the eco-sound its nice but to load not correct"). The early
+ * reflections are now a soft, dense cluster under the tail's onset, not separate slaps.
+ */
 export function mineImpulse(rate: number): [Samples, Samples] {
   const len = Math.round(2.2 * rate);
   const out: [Samples, Samples] = [new Float32Array(len), new Float32Array(len)];
   out.forEach((ch, c) => {
     const r = noise(0x51ab + c * 977);
     // The tail: noise decaying (≈ 60 dB in 2 s), darkened as it goes (a one-pole low-pass whose
-    // cutoff falls: rock and air take the highs first).
+    // cutoff falls: rock and air take the highs first), coming up over the first 25 ms.
     let lp = 0;
     for (let i = 0; i < len; i++) {
       const t = i / rate;
-      const env = Math.exp(-t / 0.29) * Math.min(1, t / 0.012);
+      const env = Math.exp(-t / 0.29) * Math.min(1, t / 0.025);
       const k = 0.55 * Math.exp(-t / 0.5) + 0.04;
       lp += k * (r() - lp);
       ch[i] = lp * env;
     }
-    // Early reflections: the near walls (a tunnel's two sides, the roof, the floor).
+    // Early reflections: the near walls (a tunnel's two sides, the roof, the floor), each a
+    // short smeared burst rather than a click, a little under the tail.
+    let tail = 0;
+    for (const v of ch) tail += v * v;
+    const tap = Math.sqrt(tail) * 0.06;
     const taps =
-      c === 0 ? [0.011, 0.019, 0.034, 0.052, 0.071] : [0.013, 0.023, 0.031, 0.057, 0.066];
+      c === 0
+        ? [0.011, 0.017, 0.026, 0.034, 0.045, 0.058]
+        : [0.013, 0.02, 0.029, 0.037, 0.049, 0.062];
     taps.forEach((t, k) => {
-      const i = Math.round(t * rate);
-      if (i < len) ch[i] = ch[i]! + (0.55 - k * 0.08) * (k % 2 ? -1 : 1);
+      const at = Math.round(t * rate),
+        w = Math.round(0.0015 * rate);
+      for (let j = -w; j <= w; j++) {
+        const i = at + j;
+        if (i >= 0 && i < len)
+          ch[i] = ch[i]! + tap * (1 - k * 0.12) * (1 - Math.abs(j) / (w + 1)) * r() * 2;
+      }
     });
-    normalise(ch, 0.6);
   });
+  // Unit energy over both ears (each channel 1/√2 of it).
+  for (const ch of out) {
+    let e = 0;
+    for (const v of ch) e += v * v;
+    const k = Math.SQRT1_2 / Math.sqrt(e);
+    for (let i = 0; i < ch.length; i++) ch[i] = ch[i]! * k;
+  }
   return out;
 }
 
@@ -179,8 +203,11 @@ export const MINE_HUM_AT: [number, number, number] = [-40, 143, -3720];
 
 /** The mine's sound mix (gains at full presence, ranges in metres, gaps in seconds). */
 export const MINE_SOUND = {
-  /** The reverberation's return, deep inside (scaled by how far in you are). */
-  reverb: 0.42,
+  /**
+   * The reverberation's return, deep inside (scaled by how far in you are): with the impulse
+   * at unit energy, the echo about 7 dB under the sound that made it (it was 14 dB over).
+   */
+  reverb: 0.63,
   air: 0.16,
   /** The owner's recording of the tunnels (br-mine-loop-v1.mp3, −24 dBFS RMS), deep inside. */
   ambience: 0.3,

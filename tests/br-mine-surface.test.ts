@@ -7,7 +7,10 @@ import { MeshoptSimplifier } from "meshoptimizer";
 import {
   bakeMineChunk,
   buildMineGeometry,
+  drawnRock,
+  fieldLamps,
   mineField,
+  type MineField,
   quantOrigin,
   SURFACE,
   TIMES,
@@ -19,11 +22,13 @@ const buffer = (path: string) => {
   const f = readFileSync(path);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
+let mfield: MineField;
 let hf: Heightfield, chunks: MineGeometry[], ms: number, baked: MineChunk[], bakeMs: number;
 beforeAll(async () => {
   hf = await decodeHeightfield(buffer("public/fps/br/height.v6.hf"));
   const t0 = performance.now();
   const mf = mineField(hf);
+  mfield = mf;
   chunks = buildMineGeometry(mf);
   ms = performance.now() - t0;
   // As the bake does: simplified within 2 cm, then lit.
@@ -154,15 +159,46 @@ describe("Iron Peak Mines: no gaps in the rock", () => {
       }
       open++;
       const [x, y, z] = where.get(k)!;
-      // Expected: the rock's top edge over the terrain round a portal (the lip).
-      if (y > hf.heightAt(x, z) - 0.2) rim++;
+      // Expected: the rock's top edge round a portal, just under the terrain (SURFACE.lip,
+      // 8 cm under it since the cuttings' walls: 2026-12-01), within a grid cell of that.
+      const under = hf.heightAt(x, z) - y;
+      if (under < -SURFACE.lip + SURFACE.cell) rim++;
       else if (cracks.length < 20)
-        cracks.push(`(${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)})`);
+        cracks.push(
+          `(${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}) ${under.toFixed(2)} under`,
+        );
     }
     console.log(JSON.stringify({ edges: edges.size, open, rim, cracks: open - rim, over, overAt }));
     expect(cracks).toEqual([]);
     // Edges shared by four faces: pinches where a floor meets a crossing void's wall exactly on
     // a grid line (at the junctions). Closed, not a gap; a few dozen.
     expect(over).toBeLessThan(200);
+  });
+});
+
+describe("Iron Peak Mines: the lamps on the rock", () => {
+  it("hangs every wall lamp flush on the rock as drawn, and every hanging lamp from the roof (owner: 'fix the lamp in the air')", () => {
+    const lamps = fieldLamps(mfield);
+    let wall = 0;
+    for (const l of lamps) {
+      if (l.kind === "daylight") continue;
+      const [fx, fz] = l.face;
+      if (!fx && !fz) {
+        // A hanger up to the drawn roof.
+        expect(l.hang, `${l.kind} ${l.x} ${l.y} ${l.z}`).toBeGreaterThan(0);
+        expect(drawnRock(mfield, l.x, l.y + l.hang! + 0.12, l.z)).toBe(true);
+        continue;
+      }
+      wall++;
+      // Its back (0.07 m behind its centre, drawn 0.06 m out of its point) in the rock, its face out of it.
+      expect(
+        drawnRock(mfield, l.x - fx * 0.005, l.y, l.z - fz * 0.005),
+        `${l.x} ${l.y} ${l.z}`,
+      ).toBe(true);
+      expect(drawnRock(mfield, l.x + fx * 0.15, l.y, l.z + fz * 0.15), `${l.x} ${l.y} ${l.z}`).toBe(
+        false,
+      );
+    }
+    expect(wall).toBeGreaterThan(400);
   });
 });
