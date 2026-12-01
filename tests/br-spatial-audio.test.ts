@@ -99,6 +99,7 @@ function fakeContext() {
         positionY: param(),
         positionZ: param(),
       }),
+    createConvolver: () => node("convolver", { buffer: null, normalize: true }),
     createOscillator: () =>
       node("osc", { frequency: param(), type: "", start: vi.fn(), stop: vi.fn() }),
     createBufferSource: () => {
@@ -307,6 +308,49 @@ describe("placed sounds (br-audio.ts)", () => {
     audio.step("wood", [0, 5, -4], "run");
     const floor = lastSound(made);
     expect(floor.filter!.frequency.value).toBeLessThanOrEqual(900);
+  });
+
+  it("through the mountain (Iron Peak Mines): a dull thump, far less than through a wall", async () => {
+    const { audio, made } = await brAudio();
+    // Underground: below y 0 here. The listener stands above it.
+    audio.setUnderTest((_x, y) => y < 0);
+    audio.setOccluder(() => true);
+    audio.shot("m4a1s", false, [0, 1.6, -20], 180);
+    const wall = lastSound(made).gain.gain.value;
+    audio.shot("m4a1s", false, [0, -18.4, -20], 180);
+    const rock = lastSound(made);
+    // (A little farther, by the depth: the curve's share of that, then the rock's.)
+    expect(rock.gain.gain.value).toBeLessThan(wall * 0.25);
+    expect(rock.filter!.frequency.value).toBeLessThanOrEqual(320);
+    // Out of a portal in plain sight: heard as it is.
+    audio.setOccluder(() => false);
+    audio.shot("m4a1s", false, [0, -18.4, -20], 180);
+    expect(lastSound(made).filter?.frequency.value ?? 20000).toBeGreaterThan(1000);
+  });
+
+  it("underground, every sound also rings in the rock's reverberation (not above ground)", async () => {
+    const { audio, made } = await brAudio();
+    const reverbIn = made.find(
+      (n) => n.kind === "gain" && n.out.some((o) => o.kind === "convolver"),
+    );
+    expect(reverbIn).toBeDefined();
+    audio.shot("m4a1s", false, [0, 1.6, -20], 180);
+    const sent = (sound: ReturnType<typeof lastSound>) =>
+      [sound.gain, sound.filter].some((n) => n?.out.includes(reverbIn!));
+    expect(sent(lastSound(made))).toBe(false);
+    audio.setUnderground(1, true);
+    audio.shot("m4a1s", false, [0, 1.6, -20], 180);
+    expect(sent(lastSound(made))).toBe(true);
+    // Your own (centred) shot too.
+    audio.shot("m4a1s", false, null, 180);
+    expect(lastSound(made).gain.out.includes(reverbIn!)).toBe(true);
+    // The return's level follows how far in: none at the mouth.
+    const ret = made.find(
+      (n) => n.kind === "gain" && made.some((c) => c.kind === "convolver" && c.out.includes(n)),
+    ) as Node & { gain: Param };
+    expect(ret.gain.value).toBeGreaterThan(0.3);
+    audio.setUnderground(0, false);
+    expect(ret.gain.value).toBe(0);
   });
 
   it("footsteps carry by pace: a sprint at 35 m is heard, a walk at 20 m is not", async () => {

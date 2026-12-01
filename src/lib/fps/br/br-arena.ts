@@ -1,3 +1,6 @@
+import { inVoid, voidSector } from "./mine";
+import { MINE_SECTORS } from "./mine-layout";
+import { MINE_WATER } from "./mine-surface";
 import { seagullAreas, seagullPresence } from "./seagulls";
 import { clampPitch, mouseLook, moveAxes } from "@/lib/fps/look";
 import { isMacOS, MouseResampler } from "@/lib/fps/mouse-resample";
@@ -482,6 +485,8 @@ export type BrMapState = {
   plane: { a: [number, number]; b: [number, number] } | null;
   drops: Array<{ x: number; z: number; falling: boolean }>;
   waypoint: [number, number] | null;
+  /** In Iron Peak Mines: on which level (1 the lower workings, 2 the upper); null outside. */
+  mine: { level: 1 | 2 } | null;
 };
 export type BrFeed =
   | { kind: "toast"; text: string; tone: "ok" | "warn" }
@@ -1089,6 +1094,20 @@ export function createBrArena(
     const len = Math.hypot(dx, dy, dz);
     return len > 1 && solid().raycast(ax, ay, az, dx, dy, dz, len - 0.6, true) !== null;
   });
+  // Iron Peak Mines: which side of the mountain's rock a sound is on (br-audio.ts hears one
+  // on the other side through it).
+  audio.setUnderTest((x, y, z) => {
+    const m = island ? solid().mine : null;
+    return !!m && y < solid().hf.heightAt(x, z) && inVoid(m, x, y, z);
+  });
+  /** The flooded cave's water over the point's floor (its level), or null (mine-surface.ts). */
+  const mineWaterAt = (x: number, y: number, z: number) => {
+    const m = island ? solid().mine : null;
+    if (!m || y >= MINE_WATER.level) return null;
+    return MINE_SECTORS[voidSector(m, x, y + 0.3, z)] === MINE_WATER.sector
+      ? MINE_WATER.level
+      : null;
+  };
   /** The vehicle you drive, predicted like your body (vehicles.ts runs here too). */
   let car: Vehicle | null = null;
   /** The Island Airfield's aircraft: rows, your seat, the pilot's prediction and cameras. */
@@ -3721,12 +3740,10 @@ export function createBrArena(
       // the ankles, louder with the depth and with how fast the legs push through it.
       let wade = 0;
       if (!swimming && island && body.phase === "ground" && body.grounded && !kit?.dead) {
-        const surface = waterSurface(
-          island.meta,
-          solid().hf.heightAt(body.x, body.z),
-          body.x,
-          body.z,
-        );
+        // (Or the flooded cave's, in Iron Peak Mines: wading through it is heard the same.)
+        const surface =
+          mineWaterAt(body.x, body.y, body.z) ??
+          waterSurface(island.meta, solid().hf.heightAt(body.x, body.z), body.x, body.z);
         if (surface !== null) wade = Math.min(1, Math.max(0, (surface - body.y - 0.1) / 0.8));
       }
       audio.setSwimming(
@@ -3765,14 +3782,22 @@ export function createBrArena(
             Math.hypot(body.x - ruins.x, body.z - ruins.z),
           )
         : 0;
+      // Iron Peak Mines (the camera's place, as the picture's): the island's ambience fades out
+      // from a portal's mouth inward, the mine's sound in (br-audio.ts setUnderground).
+      const mv = island.mineView();
+      const underground = mv.inside ? 1 - mv.daylight : 0;
+      audio.setUnderground(underground, mv.inside);
+      const above = 1 - underground;
       audio.setAmbience(
-        plane ? 0 : near * smooth(0.12, 0.6, trees / 25),
-        plane ? 0 : near * smooth(SNOW_AMBIENCE[0], SNOW_AMBIENCE[1], ground),
-        plane ? 0 : (1 - smooth(40, 120, body.y - ground)) * jungle,
+        plane ? 0 : above * near * smooth(0.12, 0.6, trees / 25),
+        plane ? 0 : above * near * smooth(SNOW_AMBIENCE[0], SNOW_AMBIENCE[1], ground),
+        plane ? 0 : above * (1 - smooth(40, 120, body.y - ground)) * jungle,
         // (Over the rooftops too: gulls are heard from higher up than the forest.)
         plane
           ? 0
-          : (1 - smooth(40, 120, body.y - ground)) * seagullPresence(seagulls, body.x, body.z),
+          : above *
+              (1 - smooth(40, 120, body.y - ground)) *
+              seagullPresence(seagulls, body.x, body.z),
       );
       // Waves on the shore (owner, 2026-11-12: "should hear it when getting 10-15 yards away
       // from any water with waves, light sound"): the nearest water, looked for along eight
@@ -3795,7 +3820,7 @@ export function createBrArena(
             inland = level !== 0;
             break search;
           }
-      audio.setShore((1 - smooth(SHORE_NEAR_M, SHORE_FAR_M, shoreAt)) * (inland ? 0.7 : 1));
+      audio.setShore(above * (1 - smooth(SHORE_NEAR_M, SHORE_FAR_M, shoreAt)) * (inland ? 0.7 : 1));
     }
     // (Out of a sprint, nothing fires until the gun is up: a click meanwhile waits.)
     const gunReady = gunUp(performance.now());
@@ -6365,6 +6390,11 @@ export function createBrArena(
           .filter((d) => server >= d[4]!)
           .map((d) => ({ x: d[1]!, z: d[2]!, falling: server < d[5]! })),
         waypoint,
+        mine: (() => {
+          const m = island ? solid().mine : null;
+          if (!m || body.y > solid().hf.heightAt(body.x, body.z)) return null;
+          return inVoid(m, body.x, body.y + 0.3, body.z) ? { level: body.y < 120 ? 1 : 2 } : null;
+        })(),
       };
     },
     setWaypoint(p) {

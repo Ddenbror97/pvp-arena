@@ -397,6 +397,52 @@ describe("Iron Peak Mines: visibility sectors", () => {
       false,
     );
   });
+
+  it("opens every place two sectors meet: standing there, the other is drawn", async () => {
+    // (The gap capture at the personnel room: T10 meets both the personnel and the storage
+    // rooms, one sector; one opening a pair of sectors left the personnel room undrawn.)
+    const { mineSectorGraph } = await import("@/lib/fps/br/mine-sectors");
+    const { S, SEG } = await import("@/lib/fps/br/mine");
+    const m = islandMine();
+    const g = mineSectorGraph(m);
+    const segs = m.segs;
+    const missing = new Set<string>();
+    for (let i = 0; i < m.count; i++) {
+      const o = i * SEG;
+      const len = Math.max(segs[o + S.len]!, 0.01);
+      for (let d = 0; d <= len; d += 1) {
+        const t = d / len;
+        const x = segs[o + S.ax]! + (segs[o + S.bx]! - segs[o + S.ax]!) * t,
+          z = segs[o + S.az]! + (segs[o + S.bz]! - segs[o + S.az]!) * t,
+          y = segs[o + S.ya]! + (segs[o + S.yb]! - segs[o + S.ya]!) * t + 1.6;
+        const here = voidSector(m, x, y, z);
+        if (here < 0) continue;
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4;
+          for (const r of [1.5, 3]) {
+            const px = x + Math.cos(a) * r,
+              pz = z + Math.sin(a) * r;
+            const there = voidSector(m, px, y, pz);
+            if (there < 0 || there === here) continue;
+            // In plain sight (no rock between).
+            let clear = true;
+            for (let f = 0.2; f < 1; f += 0.2)
+              if (!inVoid(m, x + (px - x) * f, y, z + (pz - z) * f)) clear = false;
+            if (!clear) continue;
+            const ok = g.bySector[here]!.some(
+              (q) =>
+                (q.a === there || q.b === there) && Math.hypot(q.x - x, q.y - y, q.z - z) < q.r + 6,
+            );
+            if (!ok)
+              missing.add(
+                `${MINE_SECTORS[here]}→${MINE_SECTORS[there]} at ${x.toFixed(0)},${z.toFixed(0)}`,
+              );
+          }
+        }
+      }
+    }
+    expect([...missing]).toEqual([]);
+  });
 });
 
 describe("Iron Peak Mines: props", () => {
@@ -433,5 +479,160 @@ describe("Iron Peak Mines: props", () => {
         }
     }
     expect(bad).toEqual([]);
+  });
+});
+
+describe("Iron Peak Mines: loot", () => {
+  it("lies on the mine's floors and decks, clear of the props and the water", async () => {
+    const { mineLootSpots, mineProps, MINE_MODEL_SIZE } = await import("@/lib/fps/br/mine-props");
+    const { MINE_WATER } = await import("@/lib/fps/br/mine-surface");
+    const m = islandMine();
+    const spots = mineLootSpots();
+    expect(spots.length).toBeGreaterThan(50);
+    const props = mineProps((x, z) => hf.heightAt(x, z));
+    const bad: string[] = [];
+    for (const s of spots) {
+      const at = `${s.room} (${s.x.toFixed(1)}, ${s.y.toFixed(1)}, ${s.z.toFixed(1)})`;
+      if (!inVoid(m, s.x, s.y + 0.3, s.z)) bad.push(`${at} in rock`);
+      if (s.y + 0.3 > hf.heightAt(s.x, s.z)) bad.push(`${at} out under the sky`);
+      const floor = world.supportAt(s.x, s.z, 0.15, s.y + 0.4);
+      if (Math.abs(floor - s.y) > 0.25) bad.push(`${at} floor ${floor.toFixed(2)}`);
+      if (world.blocked(s.x, floor + 0.05, s.z, 0.4, 0.15)) bad.push(`${at} blocked`);
+      if (floor < MINE_WATER.level + 0.05 && voidSector(m, s.x, s.y + 0.3, s.z) === 10)
+        bad.push(`${at} under the water`);
+      // Clear of every prop (the decorative ones too: nothing lies inside a pile of rubble).
+      for (const p of props) {
+        const [sx, sy, sz] = MINE_MODEL_SIZE[p.model]!;
+        if (s.y > p.y + sy || s.y + 1 < p.y) continue;
+        const dx = s.x - p.x,
+          dz = s.z - p.z;
+        const lx = dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw),
+          lz = dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw);
+        if (Math.abs(lx) < sx / 2 + 0.35 && Math.abs(lz) < sz / 2 + 0.35)
+          bad.push(`${at} in ${p.model}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("is shot past the gallery's railing, which a body can't pass", () => {
+    // Over the main hall from the gallery: down through the railing (z -3798.6) to the floor.
+    const g = MAIN_HALL_GALLERY;
+    expect(world.blocked(338, g + 0.05, -3798.6, 1.8, PLAYER_RADIUS)).toBe(true);
+    const hit = world.raycast(338, g + 0.5, -3797.5, 0, -0.35, -1, 30);
+    // Past the railing (1.1 m out) to the hall's floor beyond it.
+    expect(hit && hit.distance).toBeGreaterThan(3);
+  });
+
+  it("dropped by a player stays on the floor or the deck they stood on", async () => {
+    const { layDown } = await import("@/lib/fps/br/actions");
+    const { LootWorld } = await import("@/lib/fps/br/loot-world");
+    type F = Parameters<typeof layDown>[2];
+    const drops = [
+      { item: "ammo-rifle" as const, qty: 30 },
+      { item: "bandage" as const, qty: 2 },
+      { item: "ammo-9mm" as const, qty: 30 },
+    ];
+    // The main hall's floor, its gallery right over it, the upper mine, a drift (T10).
+    for (const [x, y, z] of [
+      [338, 100, -3797],
+      [338, MAIN_HALL_GALLERY, -3797],
+      [570, 130, -3635],
+      [150, 122, -3758],
+    ] as const) {
+      const loot = new LootWorld();
+      layDown(loot, world, { seat: 3, body: { x, y, z } } as unknown as F, drops);
+      expect(loot.items.size).toBe(drops.length);
+      for (const i of loot.items.values()) {
+        expect(Math.abs(i.y - y), `${i.item} at ${x},${y},${z}: ${i.y}`).toBeLessThan(0.3);
+        expect(inVoid(islandMine(), i.x, i.y + 0.3, i.z)).toBe(true);
+      }
+    }
+  });
+
+  it("is worth the trip, not a better landing than a town: ≈ 30 finds, the best deep in", async () => {
+    const { rollLoot } = await import("@/lib/fps/br/loot");
+    const { ITEMS } = await import("@/lib/fps/br/items");
+    const { mineLootSpots } = await import("@/lib/fps/br/mine-props");
+    const m = islandMine();
+    const deep = mineLootSpots().filter((s) => s.tier === 3);
+    let total = 0,
+      deepRare = 0,
+      deepAll = 0,
+      shallowRare = 0,
+      shallowAll = 0;
+    const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
+    for (const seed of seeds) {
+      // No layout: only the caches the island adds (the summit perches and the mine).
+      const items = rollLoot(seed, [], collision, world, meta).filter(
+        (i) => i.y + 0.3 < hf.heightAt(i.x, i.z) && inVoid(m, i.x, i.y + 0.3, i.z),
+      );
+      total += items.length;
+      for (const i of items) {
+        if (i.item.startsWith("ammo-")) continue;
+        const rare = ITEMS[i.item].rarity === "rare" || ITEMS[i.item].rarity === "epic";
+        if (deep.some((s) => Math.hypot(s.x - i.x, s.z - i.z) < 0.1)) {
+          deepAll++;
+          if (rare) deepRare++;
+        } else {
+          shallowAll++;
+          if (rare) shallowRare++;
+        }
+      }
+      // Same seed, same loot.
+      expect(rollLoot(seed, [], collision, world, meta).length).toBe(
+        rollLoot(seed, [], collision, world, meta).length,
+      );
+    }
+    const perMatch = total / seeds.length;
+    console.log(
+      JSON.stringify({
+        perMatch,
+        deepRare: deepRare / deepAll,
+        shallowRare: shallowRare / shallowAll,
+      }),
+    );
+    expect(perMatch).toBeGreaterThan(20);
+    expect(perMatch).toBeLessThan(55);
+    expect(deepRare / deepAll).toBeGreaterThan(shallowRare / shallowAll);
+  });
+});
+
+describe("Iron Peak Mines: signs", () => {
+  it("hang in the tunnels (or stand in the rooms) over heads, every way and room named", async () => {
+    const { mineSigns, signArrow, SIGN_W, SIGN_H } = await import("@/lib/fps/br/mine-signs");
+    const m = islandMine();
+    const signs = mineSigns();
+    expect(signs.length).toBeGreaterThan(15);
+    const bad: string[] = [];
+    for (const s of signs) {
+      const name = s.fwd?.title ?? s.back?.title;
+      // The board's corners in the mine (not in the rock), its bottom over a head.
+      const rx = -s.uz,
+        rz = s.ux;
+      for (const a of [-1, 1])
+        for (const b of [-1, 1]) {
+          const x = s.x + (rx * a * SIGN_W) / 2,
+            y = s.y + (b * SIGN_H) / 2,
+            z = s.z + (rz * a * SIGN_W) / 2;
+          if (!inVoid(m, x, y, z)) bad.push(`${name}: corner in rock`);
+        }
+      if (s.y - SIGN_H / 2 - s.floor < 2.05) bad.push(`${name}: too low`);
+      if (s.roof !== null && s.y + SIGN_H / 2 > s.roof - 0.2) bad.push(`${name}: in the roof`);
+    }
+    expect(bad).toEqual([]);
+    // Both levels' rooms are named (L1-…, L2-…) and every exit is signed.
+    const titles = signs
+      .flatMap((s) => [s.fwd?.title, s.back?.title])
+      .filter(Boolean)
+      .join(" | ");
+    for (const want of ["L1-", "L2-", "EXIT Q", "EXIT A", "EXIT B", "EXIT C"])
+      expect(titles).toContain(want);
+    // The arrow points the reader's way: ahead, or left/right as they face.
+    const face = { title: "X", tone: "way" as const, to: [10, 0] as [number, number] };
+    expect(signArrow(face, 0, 0, 1, 0)).toBe("up");
+    // Facing −z (north on the map), +x is on the right.
+    expect(signArrow(face, 0, 0, 0, -1)).toBe("right");
+    expect(signArrow(face, 0, 0, 0, 1)).toBe("left");
   });
 });

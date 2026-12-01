@@ -41,6 +41,15 @@ import {
 } from "./spatial-audio";
 import { SPAS12_CUES, SPAS12_CUE_LEAD_MS } from "../shotgun-client";
 import { PAINKILLER_RANGE_M, PAINKILLER_RECORDED } from "./painkiller-audio";
+import {
+  MINE_HUM_AT,
+  MINE_SOUND,
+  mineAir,
+  mineCreak,
+  mineDrip,
+  mineHum,
+  mineImpulse,
+} from "./mine-audio";
 import type { PainkillerCue } from "./painkiller-anim";
 
 export { SPAS12_CUE_LEAD_MS };
@@ -281,6 +290,35 @@ export function createBrAudio(base: string) {
       return null;
     }
     master = masterChain(ctx, { gain: 0.6 * volume, threshold: -14, ratio: 4 }).master;
+    // Iron Peak Mines (mine-audio.ts): the rock's reverberation (one convolver, its return
+    // silent above ground) and the mine's synthesised loops and one-shots. (Without a
+    // convolver, an old engine, the mine is just quieter: nothing else depends on it.)
+    if (typeof ctx.createConvolver === "function") {
+      const c = ctx,
+        rate = c.sampleRate;
+      const mono = (key: string, samples: Float32Array<ArrayBuffer>) => {
+        const b = c.createBuffer(1, samples.length, rate);
+        b.copyToChannel(samples, 0);
+        buffers.set(key, b);
+      };
+      const [l, r] = mineImpulse(rate);
+      const ir = c.createBuffer(2, l.length, rate);
+      ir.copyToChannel(l, 0);
+      ir.copyToChannel(r, 1);
+      const convolver = c.createConvolver();
+      convolver.normalize = false;
+      convolver.buffer = ir;
+      reverbIn = c.createGain();
+      reverbOut = c.createGain();
+      reverbOut.gain.value = 0;
+      reverbIn.connect(convolver);
+      convolver.connect(reverbOut);
+      reverbOut.connect(master);
+      mono("mine-air", mineAir(rate));
+      mono("mine-hum", mineHum(rate));
+      for (let k = 0; k < 4; k++) mono("mine-drip" + k, mineDrip(rate, k));
+      for (let k = 0; k < 3; k++) mono("mine-creak" + k, mineCreak(rate, k));
+    }
     for (const [key, buffer] of grenadeSamples(ctx)) buffers.set(key, buffer);
     for (const [key, file] of Object.entries({
       ...FILES,
@@ -332,6 +370,19 @@ export function createBrAudio(base: string) {
   let shoreQuietAt = 0;
   let captainPlayed = false;
   let captainSound: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
+  // ---- Iron Peak Mines (mine-audio.ts).
+  /** The reverberation's send (every sound while underground) and return. */
+  let reverbIn: GainNode | undefined, reverbOut: GainNode | undefined;
+  /** How far underground the listener is (0 outside … 1 deep in), and whether at all. */
+  let under = 0,
+    listenerUnder = false;
+  /** Whether a point is in the mine under the mountain (set by the arena). */
+  let underTest: ((x: number, y: number, z: number) => boolean) | null = null;
+  let mineAirSound: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
+  let mineHumSound: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
+  let nextDrip = 0,
+    nextCreak = 0,
+    mineVariant = 0;
   /** The Web Audio listener on the camera (every frame). */
   function placeListener(c: AudioContext) {
     const L = c.listener,
@@ -378,7 +429,20 @@ export function createBrAudio(base: string) {
       // Nobody would hear it: no nodes at all.
       if (level < INAUDIBLE) return;
       cutoff = airCutoff(d, falloff);
-      if (occlude && occluder && d > 1.5 && d < OCCLUDE_M) {
+      // Through the mountain (one of you in the mine, the other not, and rock between): a
+      // dull thump through the ground, not the sound (owner's spec §11). Out of a portal in
+      // plain sight it is heard as it is.
+      const rock =
+        underTest &&
+        occluder &&
+        d > 2 &&
+        underTest(at[0], at[1] + 0.3, at[2]) !== listenerUnder &&
+        occluder(listener.x, listener.y, listener.z, at[0], at[1] + 0.7, at[2]);
+      if (rock) {
+        level *= MINE_SOUND.rock.gain;
+        if (level < INAUDIBLE) return;
+        cutoff = Math.min(cutoff, MINE_SOUND.rock.cutoff);
+      } else if (occlude && occluder && d > 1.5 && d < OCCLUDE_M) {
         const o = occlusion(
           // (To the body above the feet: a ray to a footstep must not graze its own ground.)
           occluder(listener.x, listener.y, listener.z, at[0], at[1] + 0.7, at[2]),
@@ -429,7 +493,12 @@ export function createBrAudio(base: string) {
       p.positionZ.value = at[2];
       out.connect(p);
       p.connect(master);
-    } else g.connect(master);
+      // Underground: into the rock's reverberation too (dry, unplaced: the tail is diffuse).
+      if (reverbIn && under > 0.01) out.connect(reverbIn);
+    } else {
+      g.connect(master);
+      if (reverbIn && under > 0.01 && !loop) g.connect(reverbIn);
+    }
     // Let every node go when the sound ends (nothing piles up over a match).
     src.onended = () => {
       if (hrtf) hrtfVoices--;
@@ -510,6 +579,84 @@ export function createBrAudio(base: string) {
       o.uy = uy;
       o.uz = uz;
       if (ctx) placeListener(ctx);
+    },
+    /**
+     * Iron Peak Mines: whether a point is in the mine under the mountain (null: no mine). The
+     * listener on one side of the rock and a sound on the other is heard through it.
+     */
+    setUnderTest(test: ((x: number, y: number, z: number) => boolean) | null) {
+      underTest = test;
+    },
+    /**
+     * Iron Peak Mines, a few times a second: how far underground the listener is (`amount`
+     * 0 … 1: 0 above ground, rising from a portal's mouth inward) and whether in the mine at
+     * all. The rock's reverberation and the mine's air follow `amount`; the power station's
+     * hum is placed at it; drops of water and, rarely, steel settling are heard near you.
+     */
+    setUnderground(amount: number, inside: boolean) {
+      const c = ctx;
+      listenerUnder = inside;
+      under = Math.max(0, Math.min(1, amount));
+      if (!c || c.state !== "running") return;
+      const now = c.currentTime;
+      reverbOut?.gain.setTargetAtTime(MINE_SOUND.reverb * under, now, 0.4);
+      // The air: a low rumble everywhere in the mine.
+      if (under > 0.01 && !mineAirSound) mineAirSound = play("mine-air", null, 0, 0, true);
+      mineAirSound?.gain.gain.setTargetAtTime(MINE_SOUND.air * under, now, 1.2);
+      if (under <= 0.01 && mineAirSound) {
+        mineAirSound.src.stop(now + 4);
+        mineAirSound = undefined;
+      }
+      // The power station's fans, where they stand (through the rock as anything else).
+      const h = MINE_HUM_AT;
+      const d = Math.hypot(h[0] - listener.x, h[1] - listener.y, h[2] - listener.z);
+      const { range } = MINE_SOUND.hum;
+      if (inside && d < range && !mineHumSound)
+        mineHumSound = play("mine-hum", h, range, MINE_SOUND.hum.gain, true, undefined, 0);
+      if (mineHumSound) {
+        const blocked = occluder?.(listener.x, listener.y, listener.z, h[0], h[1], h[2]) ?? false;
+        const level =
+          MINE_SOUND.hum.gain * distanceGain(d, range, GENERIC_FALLOFF) * (blocked ? 0.25 : 1);
+        mineHumSound.gain.gain.setTargetAtTime(inside ? level : 0, now, 0.5);
+        if (!inside || d > range + 15) {
+          mineHumSound.src.stop(now + 2);
+          mineHumSound = undefined;
+        }
+      }
+      if (!inside || under < 0.5) return;
+      // A drop of water somewhere near (in the mine: a point over a floor, under its roof).
+      const near = (r0: number, r1: number) => {
+        for (let k = 0; k < 6; k++) {
+          const a = Math.random() * Math.PI * 2,
+            r = r0 + Math.random() * (r1 - r0);
+          const x = listener.x + Math.cos(a) * r,
+            y = listener.y + 1 + Math.random() * 2,
+            z = listener.z + Math.sin(a) * r;
+          if (!underTest || underTest(x, y, z)) return [x, y, z] as [number, number, number];
+        }
+        return null;
+      };
+      if (now >= nextDrip) {
+        const [g0, g1] = MINE_SOUND.drip.gap;
+        nextDrip = now + g0 + Math.random() * (g1 - g0);
+        const at = near(3, 16);
+        if (at)
+          play("mine-drip" + (mineVariant++ % 4), at, MINE_SOUND.drip.range, MINE_SOUND.drip.gain);
+      }
+      if (now >= nextCreak) {
+        const [g0, g1] = MINE_SOUND.creak.gap;
+        // (Not in the first moments down: the first is a while after you come in.)
+        const first = nextCreak === 0;
+        nextCreak = now + g0 * (first ? 0.5 : 1) + Math.random() * (g1 - g0);
+        const at = first ? null : near(10, 25);
+        if (at)
+          play(
+            "mine-creak" + (mineVariant++ % 3),
+            at,
+            MINE_SOUND.creak.range,
+            MINE_SOUND.creak.gain,
+          );
+      }
     },
     /** The world's occlusion test for placed sounds (null: none). */
     setOccluder(
@@ -965,6 +1112,9 @@ export function createBrAudio(base: string) {
       zipWind?.src.stop();
       zipGlide = zipWind = undefined;
       for (const a of Object.values(ambience)) a?.src.stop();
+      mineAirSound?.src.stop();
+      mineHumSound?.src.stop();
+      mineAirSound = mineHumSound = undefined;
       void ctx?.close();
     },
   };

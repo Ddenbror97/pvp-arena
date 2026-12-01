@@ -1,4 +1,5 @@
 import { MINE_SECTORS, MINE_TUNNELS, tunnelLine, type MineTunnel } from "./mine-layout";
+import { MAIN_HALL_GALLERY } from "./mine-structures";
 
 /**
  * Iron Peak Mines' furnishing (owner's spec §5): the machinery, the workshop's benches and
@@ -104,6 +105,7 @@ function along(t: MineTunnel, s: number) {
         z: a[1] + (b[1] - a[1]) * f,
         floor: a[2] + (b[2] - a[2]) * f,
         w: a[3] + (b[3] - a[3]) * f,
+        crown: a[4] + (b[4] - a[4]) * f,
         ux: len > 0 ? (b[0] - a[0]) / len : 1,
         uz: len > 0 ? (b[1] - a[1]) / len : 0,
       };
@@ -112,6 +114,9 @@ function along(t: MineTunnel, s: number) {
   }
   throw new Error(`mine-props: ${t.id} has no line`);
 }
+
+/** A point along a tunnel (by id) `s` m from its start (negative: from its end). */
+export const mineAlong = (id: string, s: number) => along(tunnel(id), s);
 
 const tunnel = (id: string) => {
   const t = MINE_TUNNELS.find((x) => x.id === id);
@@ -311,5 +316,101 @@ export function minePropBoxes(ground: (x: number, z: number) => number): number[
       hz = ((sx * s + sz * c) / 2) * 0.88;
     out.push([p.x - hx, p.y, p.z - hz, p.x + hx, p.y + sy, p.z + hz].map((v) => +v.toFixed(3)));
   }
+  return out;
+}
+
+/** A loot spot in the mine (loot.ts mineCaches): `tier` 1 by the ways in … 3 deep inside. */
+export type MineLootSpot = { x: number; y: number; z: number; tier: 1 | 2 | 3; room: string };
+
+/**
+ * Where the mine's loot can lie (owner's spec §9): the workshops and machinery rooms, the store
+ * and the personnel rooms, the railway's maintenance station, the main hall's gallery, the side
+ * passages and the caves, clear of the props (tests/br-mine.test.ts). By the portals the common
+ * finds (tier 1), the better ones deeper in (tier 3: the main hall, the upper mine, the power
+ * station, the dead ends).
+ */
+export function mineLootSpots(): MineLootSpot[] {
+  const out: MineLootSpot[] = [];
+  const S = (id: string, tier: 1 | 2 | 3, s: number, side: -1 | 0 | 1, inset = 0, room = id) => {
+    const a = along(tunnel(id), s);
+    const nx = -a.uz,
+      nz = a.ux;
+    const off = side === 0 ? inset : side * (a.w - 0.75 - inset);
+    out.push({
+      x: +(a.x + nx * off).toFixed(2),
+      y: +a.floor.toFixed(2),
+      z: +(a.z + nz * off).toFixed(2),
+      tier,
+      room,
+    });
+  };
+  // ---- By the ways in.
+  // (Past each portal's open cutting, under cover.)
+  S("t1-q", 1, 48, 1);
+  S("t1-q", 1, 52, -1);
+  S("a-portal", 1, -40, 1, 0.3);
+  S("a-portal", 1, -48, -1, 0.3);
+  S("b-portal", 1, -22, 1);
+  S("b-portal", 1, -34, -1);
+  S("t11", 1, -14, 1);
+  // ---- The main rail tunnel's bays and the railway maintenance station.
+  S("t1-east", 1, 262, 1);
+  S("t1-mid", 1, 206, -1);
+  S("rail-station", 2, 4.5, 0, 0.8);
+  S("rail-station", 2, 11, 0, -0.6);
+  S("rail-station", 2, 15, 1);
+  // ---- The junction and the maintenance way.
+  S("junction", 2, 18, 1);
+  S("junction", 2, 36, -1, 1.2);
+  S("junction", 2, 50, -1);
+  S("maintenance", 2, 160, 1, 0.2);
+  S("maintenance", 2, -10, -1, 0.2);
+  // ---- Side passages (the dead ends) and the crawl.
+  S("t1-deadend", 3, -7, 1, 0.2);
+  S("t1-deadend", 2, 30, -1, 0.2);
+  S("collapsed", 3, 100, 1, 0.2);
+  S("collapsed", 2, 170, -1, 0.2);
+  S("collapsed-deadend", 3, -7, 0);
+  // ---- The workshop.
+  S("workshop", 2, 4.5, 0, 1.5);
+  S("workshop", 2, 11, 1);
+  S("workshop", 3, 26.5, -1);
+  S("workshop", 2, 31.5, 1, 0.8);
+  S("workshop", 2, 41, 0, -1.5);
+  // ---- The store and the personnel rooms.
+  S("storage", 2, 3, 1);
+  S("storage", 3, 13.5, -1);
+  S("storage", 2, 19, 0);
+  S("personnel", 2, 9, -1);
+  S("personnel", 2, 19, 0, 0.6);
+  S("personnel", 2, 22.5, 1);
+  // ---- The caves (none in the flooded cave: its floor is under the water).
+  S("t4", 2, 60, -1, 0.2);
+  S("t4", 2, 140, 1, 0.2);
+  S("t4", 3, 300, -1, 0.2);
+  S("t6", 2, 170, -1, 0.2);
+  S("t6", 2, 60, 1, 0.2);
+  // ---- The rail tunnels between (T2, T3) and the drifts.
+  S("t2", 1, 320, 1);
+  S("t3", 1, 160, -1);
+  S("t5", 2, 120, 1, 0.2);
+  S("t8", 2, 130, -1, 0.2);
+  S("t10", 2, 250, 1, 0.2);
+  // ---- The main hall: the floor and the gallery.
+  S("main-hall", 3, 26, 0, -5);
+  S("main-hall", 3, 44, -1, 1);
+  S("main-hall", 2, 0, 0, 6);
+  out.push({ x: 338, y: MAIN_HALL_GALLERY, z: -3797, tier: 3, room: "main-hall gallery" });
+  out.push({ x: 305, y: MAIN_HALL_GALLERY, z: -3806, tier: 3, room: "main-hall gallery" });
+  // ---- The upper mine.
+  S("upper-mine", 3, 24, 1);
+  S("upper-mine", 3, 44, -1);
+  S("upper-mine", 2, 68, 0, 2);
+  S("upper-mine", 2, 6, 0, -2);
+  // ---- The ventilation and power station.
+  S("ventilation", 3, 14, 0, 1.5);
+  S("ventilation", 3, 46, -1);
+  S("ventilation", 2, 26, 1);
+  S("ventilation", 2, 58, 0, -2);
   return out;
 }

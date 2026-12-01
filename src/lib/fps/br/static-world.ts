@@ -343,7 +343,10 @@ export class StaticWorld {
     placements: Placement[],
     collision: CollisionData,
     vegetation: VegetationWorld | null,
-    /** World-space boxes that are not models (bridges): x0, y0, z0, x1, y1, z1. */
+    /**
+     * World-space boxes that are not models (bridges): x0, y0, z0, x1, y1, z1, and a 1 after
+     * them for one that stops bodies only (a see-through railing, as a fence model's).
+     */
     extraBoxes: number[][] = [],
     /** Model-space boxes per model, flat (6 per box), that stop shots and sight only (collision-fill.ts). */
     shotModels: Record<string, ArrayLike<number>> = {},
@@ -390,9 +393,19 @@ export class StaticWorld {
       }
     }
     // The see-through models' boxes, in placement order as they are written below.
+    const extraThrough = extraBoxes.some((b) => b[6] === 1);
     const seeThrough = (this.seeThrough = new Uint8Array(
-      collision.seeThrough?.length ? solidCount : 0,
+      collision.seeThrough?.length || extraThrough ? solidCount : 0,
     ));
+    if (extraThrough) {
+      // The extra boxes follow every placement's model and body boxes.
+      let base = 0;
+      for (const p of placements)
+        base += collision.models[p.model]!.length + (bodyModels[p.model]?.length ?? 0) / 6;
+      extraBoxes.forEach((b, k) => {
+        if (b[6] === 1) seeThrough[base + k] = 1;
+      });
+    }
     if (collision.seeThrough?.length) {
       const through = new Set(collision.seeThrough);
       let base = 0;

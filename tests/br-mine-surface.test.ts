@@ -8,6 +8,7 @@ import {
   bakeMineChunk,
   buildMineGeometry,
   mineField,
+  quantOrigin,
   SURFACE,
   TIMES,
   type MineChunk,
@@ -111,13 +112,19 @@ describe("Iron Peak Mines: the rock's surface", () => {
 
 describe("Iron Peak Mines: no gaps in the rock", () => {
   it("is one closed surface but at the portals' rims (chunks meet edge to edge)", () => {
-    // Every chunk's triangles by vertex position (chunks share their border vertices exactly):
+    // Every chunk's triangles by vertex position as the files hold it (quantised to 1/64 m from
+    // the chunk's origin, scripts/br/mine-bake.ts: chunks share their border vertices exactly):
     // an edge used once is an open edge, a crack the background shows through.
-    const key = (P: Float32Array, v: number) =>
-      `${Math.round(P[v * 3]! * 1000)},${Math.round(P[v * 3 + 1]! * 1000)},${Math.round(P[v * 3 + 2]! * 1000)}`;
+    const Q = 64;
+    let origin: number[] = [];
+    const at = (P: Float32Array, v: number, e: number) =>
+      Math.round((P[v * 3 + e]! - origin[e]!) * Q) + origin[e]! * Q;
+    const key = (P: Float32Array, v: number) => `${at(P, v, 0)},${at(P, v, 1)},${at(P, v, 2)}`;
     const edges = new Map<string, number>();
     const where = new Map<string, [number, number, number]>();
     for (const c of baked) {
+      const [x0, y0, z0, x1, y1, z1] = c.bounds;
+      origin = quantOrigin([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], Q);
       const P = c.positions,
         I = c.indices;
       for (let t = 0; t < I.length; t += 3)

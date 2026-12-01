@@ -24,6 +24,14 @@ import { mineLamps, type MineLamp } from "./mine-lamps";
  * No three.js: runs in Node (the bake) and in the tests.
  */
 
+/**
+ * A chunk's quantisation origin (scripts/br/mine-bake.ts): its centre snapped to the 1/q grid,
+ * so every chunk quantises a position to the same grid point and their seams meet exactly.
+ */
+export function quantOrigin(centre: readonly number[], q: number) {
+  return centre.map((v) => Math.round(v * q) / q);
+}
+
 export const SURFACE = {
   /** Grid cell (m). */
   cell: 0.5,
@@ -38,6 +46,11 @@ export const SURFACE = {
   ambient: [0.05, 0.052, 0.058] as [number, number, number],
   /** Encoded light: value × 255 / LIGHT_MAX in a byte. */
   lightMax: 4,
+  /**
+   * The open sky's light on rock that sees it (a portal's open cutting, the rim over the
+   * terrain): about the sunlit ground's (linear), so a cutting isn't a black pit from outside.
+   */
+  sky: [1.25, 1.3, 1.38] as [number, number, number],
 };
 
 type Ground = { heightAt(x: number, z: number): number };
@@ -586,6 +599,51 @@ function shadow(F: Field, x: number, y: number, z: number, lx: number, ly: numbe
   return Math.max(0, Math.min(1, k));
 }
 
+/** Directions over the upper hemisphere the sky is looked for along (unit vectors). */
+const SKY_DIRS: Array<[number, number, number]> = [[0, 1, 0]];
+for (let k = 0; k < 8; k++) {
+  const a = (k * Math.PI) / 4,
+    e = (50 * Math.PI) / 180;
+  SKY_DIRS.push([Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]);
+}
+for (let k = 0; k < 8; k++) {
+  const a = ((k + 0.5) * Math.PI) / 4,
+    e = (18 * Math.PI) / 180;
+  SKY_DIRS.push([Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]);
+}
+
+/**
+ * 0 … 1: how much of the open sky the point sees, weighted by its facing (a portal's open
+ * cutting, the rock's rim over the terrain). March each direction through the voids until it
+ * comes out over the terrain (sky) or meets rock.
+ */
+function skyAt(F: Field, x: number, y: number, z: number, nx: number, ny: number, nz: number) {
+  const g = F.ground.heightAt(x, z);
+  // Deep under the mountain (no way up to the sky within reach): none.
+  if (g - y > 16) return 0;
+  let vis = 0,
+    sum = 0;
+  for (const [dx, dy, dz] of SKY_DIRS) {
+    const w = Math.max(0, (nx * dx + ny * dy + nz * dz) * 0.5 + 0.5);
+    if (w <= 0) continue;
+    sum += w;
+    let t = 0.3;
+    for (let i = 0; i < 40 && t < 48; i++) {
+      const px = x + dx * t + nx * 0.1,
+        py = y + dy * t + ny * 0.1,
+        pz = z + dz * t + nz * 0.1;
+      if (py > F.ground.heightAt(px, pz) + 0.3) {
+        vis += w;
+        break;
+      }
+      const a = -sdf(F, px, py, pz);
+      if (a < 0.02) break;
+      t += Math.max(0.3, Math.min(3, a * 0.9));
+    }
+  }
+  return sum > 0 ? vis / sum : 0;
+}
+
 /** A chunk's light and material, for its vertices as they are (after any simplification). */
 export function bakeMineChunk(
   mf: MineField,
@@ -690,11 +748,13 @@ function bakeLight(
       g += l.color[1] * e;
       b += l.color[2] * e;
     }
-    // A floor of light everywhere (never black), the occlusion over all of it.
+    // The open sky where it is seen (not occluded again: what hides it is in its march).
+    const sky = skyAt(F, x, y, z, nx, ny, nz);
+    // A floor of light everywhere (never black), the occlusion over the lamps' and that.
     const q = ao;
-    out[v * 4] = Math.min(255, Math.round((ar + r) * q * enc));
-    out[v * 4 + 1] = Math.min(255, Math.round((ag + g) * q * enc));
-    out[v * 4 + 2] = Math.min(255, Math.round((ab + b) * q * enc));
+    out[v * 4] = Math.min(255, Math.round(((ar + r) * q + SURFACE.sky[0] * sky) * enc));
+    out[v * 4 + 1] = Math.min(255, Math.round(((ag + g) * q + SURFACE.sky[1] * sky) * enc));
+    out[v * 4 + 2] = Math.min(255, Math.round(((ab + b) * q + SURFACE.sky[2] * sky) * enc));
     out[v * 4 + 3] = Math.round(ao * 255);
   }
   return out;

@@ -296,7 +296,7 @@ function portalFrames(out: MinePart[], groundAt: (x: number, z: number) => numbe
  * (two posts and a cap) every 3 m along the drifts of the maintenance way and the collapsed
  * crosscut. Each post stands 0.2 m inside the wall.
  */
-function supports(out: MinePart[]) {
+function supports(out: MinePart[], groundAt: (x: number, z: number) => number) {
   for (const t of MINE_TUNNELS) {
     const steel = t.id === "t1-q" || t.id === "a-portal";
     const timber = t.id === "maintenance" || t.id === "collapsed" || t.id === "t1-deadend";
@@ -306,7 +306,8 @@ function supports(out: MinePart[]) {
     // From the portal's end in (the a-portal line runs outward: walked backwards).
     const pts = t.id === "a-portal" ? [...line].reverse() : line;
     let run = 0,
-      next = steel ? 6 : 2;
+      next = 2,
+      sets = 0;
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i]!,
         b = pts[i + 1]!;
@@ -317,12 +318,24 @@ function supports(out: MinePart[]) {
           z = a[1] + (b[1] - a[1]) * f,
           floor = a[2] + (b[2] - a[2]) * f,
           w = a[3] + (b[3] - a[3]) * f,
+          crown = a[4] + (b[4] - a[4]) * f,
           k = a[5] + (b[5] - a[5]) * f;
         next += every;
         // None where the roof has come down (the crawl).
-        if (k < 1.6 || (steel && next > 32)) continue;
+        if (k < 1.6) continue;
         const ux = (b[0] - a[0]) / len,
           uz = (b[1] - a[1]) / len;
+        // The steel sets: the first 28 m under cover, from the portal's face in (none out in
+        // the open cutting or on the quarry floor past the mouth).
+        if (steel) {
+          const low = Math.min(
+            groundAt(x, z),
+            groundAt(x - uz * w, z + ux * w),
+            groundAt(x + uz * w, z - ux * w),
+          );
+          if (low < floor + crown + 1 || sets >= 7) continue;
+          sets++;
+        }
         const finish: MineFinish = steel ? "set" : "timber";
         const s = steel ? 0.22 : 0.13;
         for (const side of [-1, 1]) {
@@ -353,13 +366,16 @@ export function mineParts(groundAt: (x: number, z: number) => number): MinePart[
   oldShaft(out);
   bollards(out);
   portalFrames(out, groundAt);
-  supports(out);
+  supports(out, groundAt);
   return out;
 }
 
-/** The parts as collision boxes (StaticWorld's extra boxes). */
+/**
+ * The parts as collision boxes (StaticWorld's extra boxes): the railings stop bodies only (a
+ * shot or a look passes between their bars, as through a fence; they are drawn as bars).
+ */
 export const mineBoxes = (groundAt: (x: number, z: number) => number): number[][] =>
-  mineParts(groundAt).map((p) => [...p.box]);
+  mineParts(groundAt).map((p) => (p.finish === "rail" ? [...p.box, 1] : [...p.box]));
 
 /** The old shaft's ladder: up its north wall from the flooded cave to the upper mine. */
 export function mineLadders(): Array<Omit<Ladder, "id">> {

@@ -15,6 +15,7 @@ import {
   bakeMineChunk,
   buildMineGeometry,
   mineField,
+  quantOrigin,
   TIMES,
 } from "../../src/lib/fps/br/mine-surface";
 import { MINE_SECTORS } from "../../src/lib/fps/br/mine-layout";
@@ -53,7 +54,9 @@ export async function bakeMine(digest: string, dir: string) {
       if (remap[v] !== 0xffffffff) P.set(g.positions.subarray(v * 3, v * 3 + 3), remap[v]! * 3);
     const c = bakeMineChunk(mf, { ...g, positions: P, indices: simple });
     const [x0, y0, z0, x1, y1, z1] = c.bounds;
-    const origin = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+    // On the 1/Q grid: a vertex two chunks share (a seam) quantises to the same point in each
+    // (an origin off the grid rounded it apart, a hairline crack along every seam).
+    const origin = quantOrigin([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], Q);
     if (Math.max(x1 - x0, y1 - y0, z1 - z0) * Q > 65000)
       throw new Error(`mine chunk ${c.id} too large to quantise`);
     const raw = new ArrayBuffer(n * STRIDE);

@@ -30,10 +30,34 @@ const OPEN_SECTORS: Record<string, "Q" | "A" | "B" | "C"> = {
   "c-shaft": "C",
 };
 
+/** Openings of the same two sectors this much nearer than their radii are one (m). */
+const MERGE_M = 4;
+
+/** Grows sphere a to enclose sphere b. */
+function enclose(a: MineOpening, b: MineOpening) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+  if (d + b.r <= a.r) return;
+  if (d + a.r <= b.r) {
+    a.x = b.x;
+    a.y = b.y;
+    a.z = b.z;
+    a.r = b.r;
+    return;
+  }
+  const r = (d + a.r + b.r) / 2,
+    k = (r - a.r) / d;
+  a.x += (b.x - a.x) * k;
+  a.y += (b.y - a.y) * k;
+  a.z += (b.z - a.z) * k;
+  a.r = r;
+}
+
 export function mineSectorGraph(m: MineVoids): MineSectorGraph {
   const n = MINE_SECTORS.length;
   const segs = m.segs;
-  const found = new Map<string, MineOpening>();
+  // A pair of sectors can meet in more than one place (T10 and the personnel and storage
+  // rooms): one opening a place, the widest where several segments meet at one.
+  const found = new Map<string, MineOpening[]>();
   for (let i = 0; i < m.count; i++) {
     const oi = i * SEG;
     const si = segs[oi + S.sector]!;
@@ -88,19 +112,45 @@ export function mineSectorGraph(m: MineVoids): MineSectorGraph {
       if (best > reach) continue;
       const h = Math.min(Math.max(segs[oi + S.ha]!, segs[oj + S.ha]!), 12);
       const r = Math.hypot(Math.min(segs[oi + S.wa]!, segs[oj + S.wa]!) + 1, h / 2 + 1);
-      const prev = found.get(key);
-      if (!prev || r > prev.r)
-        found.set(key, {
-          a: Math.min(si, sj),
-          b: Math.max(si, sj),
-          x: bx,
-          y: by + h / 2,
-          z: bz,
-          r,
-        });
+      const opening: MineOpening = {
+        a: Math.min(si, sj),
+        b: Math.max(si, sj),
+        x: bx,
+        y: by + h / 2,
+        z: bz,
+        r,
+      };
+      const list = found.get(key) ?? [];
+      found.set(key, list);
+      list.push(opening);
     }
   }
-  const openings = [...found.values()];
+  // Each place two sectors meet: the sphere round all its contacts (a tunnel that runs into a
+  // chamber touches it along its last metres; the opening is somewhere along them).
+  const openings: MineOpening[] = [];
+  for (const list of found.values()) {
+    const merged: MineOpening[] = [];
+    for (const o of list) {
+      let into = merged.find(
+        (q) => Math.hypot(q.x - o.x, q.y - o.y, q.z - o.z) < q.r + o.r + MERGE_M,
+      );
+      if (!into) {
+        merged.push({ ...o });
+        continue;
+      }
+      enclose(into, o);
+      // It may now reach another (merge them, until none does).
+      for (let k = merged.length - 1; k >= 0; k--) {
+        const q = merged[k]!;
+        if (q === into) continue;
+        if (Math.hypot(q.x - into.x, q.y - into.y, q.z - into.z) < q.r + into.r + MERGE_M) {
+          enclose(into, q);
+          merged.splice(k, 1);
+        }
+      }
+    }
+    openings.push(...merged);
+  }
   const bySector: MineOpening[][] = Array.from({ length: n }, () => []);
   for (const o of openings) {
     bySector[o.a]!.push(o);

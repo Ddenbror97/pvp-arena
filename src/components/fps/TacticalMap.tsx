@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import type { BrArenaControls, BrMapState } from "@/lib/fps/br/br-arena";
 import { gridRefAt, MAP_SIZE, mapToWorld, worldToMap } from "@/lib/fps/br/tactical-map";
+import { MINE_TUNNELS, tunnelLine } from "@/lib/fps/br/mine-layout";
+
+/** Iron Peak Mines' tunnels for the underground overlay: plan lines, widths and levels. */
+let mineLines: Array<{ pts: Array<[number, number]>; w: number; level: 1 | 2 }> | null = null;
+const mineOverlay = () =>
+  (mineLines ??= MINE_TUNNELS.filter((t) => t.kind !== "shaft").map((t) => {
+    const line = tunnelLine(t);
+    const floor = line.reduce((a, p) => a + p[2], 0) / line.length;
+    return {
+      pts: line.map((p) => [p[0], p[1]] as [number, number]),
+      w: Math.max(...line.map((p) => p[3])),
+      level: floor < 120 ? 1 : 2,
+    };
+  }));
 
 /**
  * The full-screen tactical map (M; owner's BR spec §5). The island's picture is built once from
@@ -221,6 +235,27 @@ export function TacticalMap({
           }
         }
       }
+      // In Iron Peak Mines: its tunnels over the map (your level bright, the other faint and
+      // dashed), drawn only while you are down there (owner's spec §13).
+      if (s.mine) {
+        for (const pass of [s.mine.level === 1 ? 2 : 1, s.mine.level] as const)
+          for (const t of mineOverlay()) {
+            if (t.level !== pass) continue;
+            const mine = pass === s.mine.level;
+            g.beginPath();
+            t.pts.forEach(([x, z], i) => (i ? g.lineTo(...W(x, z)) : g.moveTo(...W(x, z))));
+            g.lineCap = "round";
+            g.lineJoin = "round";
+            g.lineWidth = Math.max(mine ? 3 : 2, M(t.w * 2));
+            g.strokeStyle =
+              t.level === 1
+                ? `rgba(242, 179, 61, ${mine ? 0.85 : 0.35})`
+                : `rgba(110, 220, 255, ${mine ? 0.85 : 0.35})`;
+            g.setLineDash(mine ? [] : [6, 5]);
+            g.stroke();
+          }
+        g.setLineDash([]);
+      }
       // Supply drops.
       for (const d of s.drops) {
         const [x, y] = W(d.x, d.z);
@@ -291,7 +326,7 @@ export function TacticalMap({
               : z.phase === 1 && z.left !== null
                 ? "Safe zone marked"
                 : "Next zone marked",
-          grid: gridRefAt(s.me.x, s.me.z),
+          grid: gridRefAt(s.me.x, s.me.z) + (s.mine ? ` · Iron Peak Mines L${s.mine.level}` : ""),
           toSafe,
           waypoint: s.waypoint ? Math.hypot(s.waypoint[0] - s.me.x, s.waypoint[1] - s.me.z) : null,
         });

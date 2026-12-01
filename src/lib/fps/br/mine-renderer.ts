@@ -4,7 +4,15 @@ import { voidSector, type MineVoids } from "./mine";
 import { mineLamps, type MineLamp } from "./mine-lamps";
 import { MINE_SECTORS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
 import { mineSectorGraph } from "./mine-sectors";
-import { mineParts, type MineFinish } from "./mine-structures";
+import { mineParts, type MineFinish, type MinePart } from "./mine-structures";
+import {
+  mineSigns,
+  signArrow,
+  SIGN_H,
+  SIGN_W,
+  type MineSign,
+  type MineSignFace,
+} from "./mine-signs";
 import { mineProps } from "./mine-props";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MINE_WATER, SURFACE } from "./mine-surface";
@@ -162,7 +170,18 @@ export function createMineScene(
           vec3 z = texture(uGroundA, vec3(p.xy * s, layer)).rgb;
           return x * w.x + y * w.y + z * w.z;
         }
-        float mhash(vec3 p) { return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 37.719))) * 43758.5453); }`,
+        float mhash(vec3 p) { return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+        // Smooth value noise (the rock's two layouts blended over the walls).
+        float mnoise(vec3 p) {
+          vec3 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(mhash(i), mhash(i + vec3(1.0, 0.0, 0.0)), f.x),
+                mix(mhash(i + vec3(0.0, 1.0, 0.0)), mhash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+            mix(mix(mhash(i + vec3(0.0, 0.0, 1.0)), mhash(i + vec3(1.0, 0.0, 1.0)), f.x),
+                mix(mhash(i + vec3(0.0, 1.0, 1.0)), mhash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+            f.z);
+        }`,
       )
       .replace(
         "#include <color_fragment>",
@@ -175,7 +194,13 @@ export function createMineScene(
           float tone = vMineMat.r, wet = vMineMat.g, iron = vMineMat.b, lined = vMineMat.a;
           // Rock: two scales of the island's rock layer; the strata's tone picks slate, basalt,
           // brown stone or a pale mineral band.
-          vec3 r1 = tri(uLayers.x, p, w, 0.31, 0);
+          // The fine scale's 3.2 m repeat was a plain grid on a big room's wall (the main hall):
+          // a second layout (turned a quarter about the vertical, another scale) blended in by
+          // a slow noise breaks it.
+          vec3 r1 = mix(
+            tri(uLayers.x, p, w, 0.31, 0),
+            tri(uLayers.x, vec3(p.z, p.y, -p.x) * 0.83 + 13.1, w.zyx, 0.31, 0),
+            smoothstep(0.32, 0.68, mnoise(p * 0.19)));
           vec3 r2 = tri(uLayers.x, p * 1.0 + 7.3, w, 0.09, 0);
           vec3 base = mix(r1, r1 * r2 * 2.4, 0.45);
           vec3 slate = vec3(0.85, 0.87, 0.9), basalt = vec3(0.55, 0.56, 0.58),
@@ -267,7 +292,9 @@ export function createMineScene(
   };
 
   // ------------------------------------------------------------------ built parts and lamps
-  const parts = mineParts(ground);
+  const signs = mineSigns();
+  // The parts, and the signs' hangers and posts (drawn as parts; nothing collides with them).
+  const parts = [...mineParts(ground), ...signHardware(signs)];
   const unit = new THREE.BoxGeometry(1, 1, 1);
   // The parts: their light from the lamps at their place (instance colour), shaded by facing
   // (lit from above and the near wall's lamps, darker beneath).
@@ -295,7 +322,11 @@ export function createMineScene(
     const [x0, , z0, x1, y1, z1] = p.box;
     return y1 > ground((x0 + x1) / 2, (z0 + z1) / 2) - 0.3;
   });
-  const indoors = parts.filter((p) => !outdoors.includes(p));
+  // A railing collides as one panel (a body can't fall through) but is drawn as what it is: a
+  // top rail, a knee rail and posts (and shots and looks pass between them, mineBoxes).
+  const indoors = parts
+    .filter((p) => !outdoors.includes(p))
+    .flatMap((p) => (p.finish === "rail" ? railBars(p.box).map((box) => ({ ...p, box })) : [p]));
   const partMesh = new THREE.InstancedMesh(unit, flat, indoors.length);
   partMesh.name = "mine-parts";
   const mtx = new THREE.Matrix4(),
@@ -349,6 +380,8 @@ export function createMineScene(
   });
   fixtureMesh.computeBoundingSphere();
   root.add(fixtureMesh);
+  const signMesh = createSigns(signs, lamps);
+  if (signMesh) root.add(signMesh);
 
   // ------------------------------------------------------------------ the rail track
   // Narrow gauge (600 mm) along the rail tunnels and inclines: two steel rails and timber
@@ -661,6 +694,11 @@ export function createMineScene(
       flat.dispose();
       outdoorMaterial.dispose();
       (fixtureMesh.material as THREE.Material).dispose();
+      if (signMesh) {
+        signMesh.geometry.dispose();
+        (signMesh.material as THREE.MeshBasicMaterial).map?.dispose();
+        (signMesh.material as THREE.Material).dispose();
+      }
       water.geometry.dispose();
       for (const t of tracks) t.mesh.geometry.dispose();
       trackMaterial.dispose();
@@ -687,6 +725,193 @@ function lightAt(lamps: MineLamp[], x: number, y: number, z: number): [number, n
     b += l.color[2] * e;
   }
   return [Math.min(3, r), Math.min(3, g), Math.min(3, b)];
+}
+
+/** The signs' hangers (two rods up to the roof) or posts (from the floor), as parts. */
+function signHardware(signs: readonly MineSign[]): MinePart[] {
+  const out: MinePart[] = [];
+  for (const sg of signs) {
+    const top = sg.y + SIGN_H / 2;
+    if (sg.roof === null) {
+      out.push({
+        finish: "steel",
+        box: [
+          sg.x - 0.045,
+          sg.floor - 0.05,
+          sg.z - 0.045,
+          sg.x + 0.045,
+          sg.y - SIGN_H / 2,
+          sg.z + 0.045,
+        ],
+      });
+      continue;
+    }
+    const rx = -sg.uz,
+      rz = sg.ux;
+    for (const k of [-1, 1]) {
+      const x = sg.x + rx * k * (SIGN_W / 2 - 0.12),
+        z = sg.z + rz * k * (SIGN_W / 2 - 0.12);
+      out.push({
+        finish: "steel",
+        box: [x - 0.02, top, z - 0.02, x + 0.02, sg.roof + 0.3, z + 0.02],
+      });
+    }
+  }
+  return out;
+}
+
+/** One face of a sign into the atlas (its cell at x, y, w × h px). */
+function drawSignFace(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  face: MineSignFace,
+  arrow: "up" | "left" | "right" | null,
+) {
+  const warn = face.tone === "warn";
+  g.fillStyle = warn ? "#e2b007" : face.tone === "room" ? "#1d5a3b" : "#173d66";
+  g.fillRect(x, y, w, h);
+  g.strokeStyle = warn ? "#141414" : "#f2f2ee";
+  g.lineWidth = 5;
+  g.strokeRect(x + 6, y + 6, w - 12, h - 12);
+  const ink = warn ? "#141414" : "#f6f6f2";
+  // The arrow's room at its side (ahead: on the left).
+  const aw = arrow ? h * 0.72 : 0;
+  const left = arrow === "right" ? x + 14 : x + 14 + aw;
+  const right = arrow === "right" ? x + w - 14 - aw : x + w - 14;
+  const mid = (left + right) / 2;
+  g.fillStyle = ink;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const fit = (text: string, px: number, weight: number) => {
+    let size = px;
+    g.font = `${weight} ${size}px Inter, system-ui, Arial, sans-serif`;
+    while (g.measureText(text).width > right - left && size > 10) {
+      size -= 1;
+      g.font = `${weight} ${size}px Inter, system-ui, Arial, sans-serif`;
+    }
+  };
+  if (face.sub) {
+    fit(face.title, h * 0.33, 800);
+    g.fillText(face.title, mid, y + h * 0.38);
+    fit(face.sub, h * 0.2, 600);
+    g.fillText(face.sub, mid, y + h * 0.71);
+  } else {
+    fit(face.title, h * 0.38, 800);
+    g.fillText(face.title, mid, y + h * 0.53);
+  }
+  if (!arrow) return;
+  // A bold arrow: a shaft and a head, pointing the way.
+  const cx = arrow === "right" ? x + w - 14 - aw / 2 : x + 14 + aw / 2,
+    cy = y + h / 2,
+    s = aw * 0.36;
+  g.save();
+  g.translate(cx, cy);
+  g.rotate(arrow === "up" ? -Math.PI / 2 : arrow === "left" ? Math.PI : 0);
+  g.beginPath();
+  g.moveTo(-s, -s * 0.28);
+  g.lineTo(s * 0.15, -s * 0.28);
+  g.lineTo(s * 0.15, -s * 0.75);
+  g.lineTo(s, 0);
+  g.lineTo(s * 0.15, s * 0.75);
+  g.lineTo(s * 0.15, s * 0.28);
+  g.lineTo(-s, s * 0.28);
+  g.closePath();
+  g.fill();
+  g.restore();
+}
+
+/**
+ * The signs' boards: every face from one atlas (drawn once on a canvas), one draw, lit by the
+ * lamps where they hang (no darker than legible: they're painted to be read in a lamp's beam).
+ */
+function createSigns(signs: readonly MineSign[], lamps: MineLamp[]): THREE.Mesh | null {
+  if (typeof document === "undefined" || !signs.length) return null;
+  const faces: Array<{ sign: MineSign; face: MineSignFace; back: boolean }> = [];
+  for (const sg of signs) {
+    if (sg.fwd) faces.push({ sign: sg, face: sg.fwd, back: false });
+    if (sg.back) faces.push({ sign: sg, face: sg.back, back: true });
+  }
+  const CW = 384,
+    CH = 96,
+    COLS = 4;
+  const canvas = document.createElement("canvas");
+  canvas.width = CW * COLS;
+  canvas.height = CH * Math.ceil(faces.length / COLS);
+  const g = canvas.getContext("2d");
+  if (!g) return null;
+  const pos: number[] = [],
+    uv: number[] = [],
+    col: number[] = [],
+    idx: number[] = [];
+  faces.forEach(({ sign, face, back }, i) => {
+    const cx = (i % COLS) * CW,
+      cy = Math.floor(i / COLS) * CH;
+    const fx = back ? -sign.ux : sign.ux,
+      fz = back ? -sign.uz : sign.uz;
+    drawSignFace(g, cx, cy, CW, CH, face, signArrow(face, sign.x, sign.z, fx, fz));
+    // The quad toward its reader (who looks along f): their right is (−fz, fx).
+    const rx = -fz,
+      rz = fx;
+    const ox = sign.x - fx * 0.012,
+      oz = sign.z - fz * 0.012;
+    const l = lightAt(lamps, sign.x, sign.y, sign.z).map((v) =>
+      Math.min(1.3, Math.max(0.5, v * 0.8)),
+    );
+    const base = pos.length / 3;
+    for (const [a, b] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const) {
+      pos.push(ox + (rx * a * SIGN_W) / 2, sign.y + (b * SIGN_H) / 2, oz + (rz * a * SIGN_W) / 2);
+      uv.push(
+        (cx + ((a + 1) / 2) * CW) / canvas.width,
+        1 - (cy + ((1 - b) / 2) * CH) / canvas.height,
+      );
+      col.push(l[0]!, l[1]!, l[2]!);
+    }
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geometry.setIndex(idx);
+  geometry.computeBoundingSphere();
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshBasicMaterial({ map, vertexColors: true, fog: false }),
+  );
+  mesh.name = "mine-signs";
+  return mesh;
+}
+
+/** A railing's panel (mine-structures.ts) as its bars: top rail, knee rail, posts ≤ 1.2 m apart. */
+function railBars(box: readonly number[]): Array<[number, number, number, number, number, number]> {
+  const [x0, y0, z0, x1, y1, z1] = box as [number, number, number, number, number, number];
+  const alongX = x1 - x0 >= z1 - z0;
+  const len = alongX ? x1 - x0 : z1 - z0;
+  const out: Array<[number, number, number, number, number, number]> = [
+    [x0, y1 - 0.05, z0, x1, y1, z1],
+    [x0, y0 + (y1 - y0) * 0.5 - 0.02, z0, x1, y0 + (y1 - y0) * 0.5 + 0.02, z1],
+  ];
+  // (A stair's rail is a short one a step: a post at its foot only.)
+  const n = len < 0.6 ? 0 : Math.ceil(len / 1.2);
+  for (let i = 0; i <= n; i++) {
+    const a = n ? i / n : 0;
+    const c = (alongX ? x0 : z0) + Math.min(Math.max(a * len, 0.025), len - 0.025);
+    out.push(
+      alongX ? [c - 0.025, y0, z0, c + 0.025, y1, z1] : [x0, y0, c - 0.025, x1, y1, c + 0.025],
+    );
+  }
+  return out;
 }
 
 /** A baked chunk file (scripts/br/mine-bake.ts) as a geometry. */
