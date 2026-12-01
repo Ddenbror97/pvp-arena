@@ -1,46 +1,23 @@
-import { readFileSync } from "node:fs";
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { MeshoptDecoder } from "meshoptimizer";
 import { riderPose } from "@/lib/fps/br/vehicle-renderer";
+import { loadScene } from "./helpers/glb";
 
 /** The motorbike's right grip in vehicles.glb (vehicle frame): the middle of its rubber on the bar. */
 async function bikeGrips() {
-  await MeshoptDecoder.ready;
-  const io = new NodeIO()
-    .registerExtensions(ALL_EXTENSIONS)
-    .registerDependencies({ "meshopt.decoder": MeshoptDecoder });
-  const doc = await io.readBinary(
-    new Uint8Array(readFileSync("public/fps/br/models/vehicles.glb")),
-  );
-  const bike = doc
-    .getRoot()
-    .listNodes()
-    .find((n) => n.getName() === "bike")!;
-  const lo = [Infinity, Infinity, Infinity],
-    hi = [-Infinity, -Infinity, -Infinity];
-  bike.traverse((node) => {
-    const mesh = node.getMesh();
-    if (!mesh) return;
-    const m = node.getWorldMatrix();
-    for (const p of mesh.listPrimitives()) {
-      if (p.getMaterial()?.getName() !== "TYRE") continue;
-      const pos = p.getAttribute("POSITION")!;
-      for (let i = 0; i < pos.getCount(); i++) {
-        const v = pos.getElement(i, []) as number[];
-        const x = m[0] * v[0]! + m[4] * v[1]! + m[8] * v[2]! + m[12];
-        const y = m[1] * v[0]! + m[5] * v[1]! + m[9] * v[2]! + m[13];
-        const z = m[2] * v[0]! + m[6] * v[1]! + m[10] * v[2]! + m[14];
-        if (x < 0.05 || y < 1.1 || z > 0) continue;
-        [x, y, z].forEach((c, k) => {
-          lo[k] = Math.min(lo[k]!, c);
-          hi[k] = Math.max(hi[k]!, c);
-        });
-      }
+  const bike = (await loadScene("public/fps/br/models/vehicles.glb")).getObjectByName("bike")!;
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  bike.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || (mesh.material as THREE.Material).name !== "TYRE") return;
+    const pos = mesh.geometry.getAttribute("position");
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      if (v.x >= 0.05 && v.y >= 1.1 && v.z <= 0) box.expandByPoint(v);
     }
   });
-  return lo.map((v, k) => (v + hi[k]!) / 2);
+  return box.getCenter(new THREE.Vector3()).toArray();
 }
 
 describe("a rider's hands", () => {
