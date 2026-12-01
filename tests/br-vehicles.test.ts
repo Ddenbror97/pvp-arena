@@ -30,6 +30,8 @@ import {
   type Vehicle,
 } from "@/lib/fps/br/vehicles";
 import type { WorldMeta } from "@/lib/fps/br/world";
+import { inVoid } from "@/lib/fps/br/mine";
+import { MINE_PORTALS } from "@/lib/fps/br/mine-layout";
 import { TICK_MS } from "@/lib/fps/simulation";
 
 const buffer = (path: string) => {
@@ -130,6 +132,37 @@ describe("vehicles", () => {
     const covered = [...roadCells].filter((c) => carCells.has(c)).length;
     expect(covered / roadCells.size).toBeGreaterThan(0.8);
     for (const v of vs) expect(world.blocked(v.x, v.y + 0.5, v.z, 0.6, 0.3)).toBe(false);
+  });
+
+  it("two bikes at each Iron Peak entrance (owner, 2026-12-01), clear of the cutting, that ride off", () => {
+    for (const seed of [3, 21]) {
+      const vs = spawnVehicles(meta, world, seed, layout);
+      for (const p of MINE_PORTALS) {
+        if (p.id === "C") continue;
+        const bikes = vs.filter((v) => v.kind === "bike" && Math.hypot(v.x - p.x, v.z - p.z) < 14);
+        expect(bikes.length, p.id).toBe(2);
+        for (const v of bikes) {
+          // Not over the cutting's hole (its edge is a cliff to a vehicle).
+          for (const [dx, dz] of [
+            [0, 0],
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ])
+            expect(
+              inVoid(world.mine!, v.x + dx, hf.heightAt(v.x + dx, v.z + dz) - 0.05, v.z + dz),
+            ).toBe(false);
+          // Ridden off straight ahead: 20 m and more in 3 s, unhurt.
+          const b = { ...v },
+            hp = b.health;
+          for (let i = 0; i < 90; i++)
+            stepVehicle(world, meta, b, { forward: 1, strafe: 0 }, TICK_MS, []);
+          expect(Math.hypot(b.x - v.x, b.z - v.z), p.id).toBeGreaterThan(20);
+          expect(b.health).toBe(hp);
+        }
+      }
+    }
   });
 
   it("steers smoothly (the wheel eases to the key) with less lock at speed", () => {

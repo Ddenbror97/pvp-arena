@@ -400,8 +400,9 @@ export const LOOT = {
   } as Record<string, number>,
   /**
    * Category weights per location class (LOOT-SPEC §5). The Laser Sight (2026-11-29, owner:
-   * "rare but not super rare") is its own category, weighted for about as many on the island as
-   * 4× scopes (≈ 280 a match), most of them in military sites and the cities.
+   * "rare but not super rare") is its own category, most of them in military sites and the
+   * cities: weighted for about as many on the island as 4× scopes (≈ 280 a match), then twice
+   * that (2026-12-01, owner: "increase laser sights across the map to the loot pool").
    */
   categories: {
     residential: {
@@ -415,7 +416,7 @@ export const LOOT = {
       optic: 8,
       muzzle: 5,
       magazine: 5,
-      laser: 1.1,
+      laser: 2.2,
       grenade: 10,
       tablet: 0,
     },
@@ -430,7 +431,7 @@ export const LOOT = {
       optic: 10,
       muzzle: 6,
       magazine: 6,
-      laser: 1.4,
+      laser: 2.8,
       grenade: 11,
       tablet: 0.02,
     },
@@ -445,7 +446,7 @@ export const LOOT = {
       optic: 8,
       muzzle: 5,
       magazine: 5,
-      laser: 1.3,
+      laser: 2.6,
       grenade: 10,
       tablet: 0.05,
     },
@@ -460,7 +461,7 @@ export const LOOT = {
       optic: 9,
       muzzle: 6,
       magazine: 6,
-      laser: 2,
+      laser: 4,
       grenade: 14,
       tablet: 0.25,
     },
@@ -475,7 +476,7 @@ export const LOOT = {
       optic: 3,
       muzzle: 1,
       magazine: 1,
-      laser: 0.4,
+      laser: 0.8,
       grenade: 6,
       tablet: 0,
     },
@@ -572,11 +573,17 @@ export const LOOT = {
    * military one's). About 30 finds a match over the ≈ 60 spots, the better ones deeper in.
    */
   mine: {
-    chance: { 1: 0.45, 2: 0.5, 3: 0.6 },
-    cls: { 1: "warehouse", 2: "warehouse", 3: "military" },
+    // (Raised 2026-12-01, owner: "increase the loot in the tunnels … should be a good loot
+    // location": with the spots along the tunnels, about 150 finds a match where there were
+    // 30; the drifts and rooms the city class's mix, the deep rooms the military's, two finds
+    // a spot there.)
+    chance: { 1: 0.6, 2: 0.75, 3: 0.95 },
+    cls: { 1: "warehouse", 2: "city", 3: "military" },
+    finds: { 1: 1, 2: 1, 3: 2 },
   } as {
     chance: Record<1 | 2 | 3, number>;
     cls: Record<1 | 2 | 3, LootClass>;
+    finds: Record<1 | 2 | 3, number>;
   },
   /** AWPs at Iron Peaks' summit perches each match, besides the capped ones (perchCaches). */
   perchAwps: 4,
@@ -949,9 +956,10 @@ function chooseItem(
 
 /**
  * Iron Peak Mines' loot (owner's spec §9; mine-props.ts mineLootSpots): the warehouse class's
- * mix by the ways in and through the workings, the military class's in the deep rooms (the main
- * hall and its gallery, the upper mine, the power station, the dead ends), each spot used as
- * often as LOOT.mine says: worth the trip, not a better landing than a town. Its own random
+ * mix by the ways in and down the rail tunnels, the city class's through the workings, the
+ * military class's in the deep rooms (the main hall and its gallery, the upper mine, the power
+ * station, the dead ends: two finds a spot there), each spot used as often as LOOT.mine says: a
+ * good loot location (owner, 2026-12-01), about 150 finds a match. Its own random
  * stream (the island's roll is unchanged); each spot settles on the mine's floor (or the
  * gallery's deck) under the mountain, as a building's do.
  */
@@ -964,27 +972,38 @@ function mineCaches(
 ) {
   if (!world.mine) return;
   const random = rng(seed ^ 0x2c9e4b17);
-  for (const spot of mineLootSpots()) {
-    if (random() >= LOOT.mine.chance[spot.tier]) continue;
-    const y = settle(world, meta, spot.x, spot.y, spot.z);
-    if (y === null) continue;
-    const cls = LOOT.mine.cls[spot.tier];
-    const item = chooseItem(cls, { ...LOOT.categories[cls] }, counts, random);
-    if (!item) continue;
-    const d = ITEMS[item];
-    if (d.category === "weapon") {
-      const w = d as WeaponDef;
-      add({ item, qty: 1, mag: w.magazine, optic: null, muzzle: null }, spot.x, y, spot.z);
-      // Its ammunition beside it on the same floor (still in the mine).
-      const a = random() * Math.PI * 2;
-      const ax = +(spot.x + Math.cos(a) * 0.6).toFixed(2),
-        az = +(spot.z + Math.sin(a) * 0.6).toFixed(2);
-      const ay = settle(world, meta, ax, y, az);
-      if (ay !== null && Math.abs(ay - y) < 0.3 && inVoid(world.mine, ax, ay + 0.3, az))
-        add({ item: w.ammo, qty: LOOT.companionAmmo[w.ammo] ?? 30 }, ax, ay, az);
-    } else if ("durability" in d)
-      add({ item, qty: 1, durability: d.durability }, spot.x, y, spot.z);
-    else add({ item, qty: "pickup" in d ? d.pickup : 1 }, spot.x, y, spot.z);
+  for (const at of mineLootSpots()) {
+    if (random() >= LOOT.mine.chance[at.tier]) continue;
+    for (let k = 0; k < LOOT.mine.finds[at.tier]; k++) {
+      // (A second find half a metre aside, on the same floor.)
+      const spot = k
+        ? {
+            ...at,
+            x: +(at.x + Math.cos(k * 2.4) * 0.5).toFixed(2),
+            z: +(at.z + Math.sin(k * 2.4) * 0.5).toFixed(2),
+          }
+        : at;
+      if (k && !inVoid(world.mine, spot.x, spot.y + 0.3, spot.z)) continue;
+      const y = settle(world, meta, spot.x, spot.y, spot.z);
+      if (y === null) continue;
+      const cls = LOOT.mine.cls[spot.tier];
+      const item = chooseItem(cls, { ...LOOT.categories[cls] }, counts, random);
+      if (!item) continue;
+      const d = ITEMS[item];
+      if (d.category === "weapon") {
+        const w = d as WeaponDef;
+        add({ item, qty: 1, mag: w.magazine, optic: null, muzzle: null }, spot.x, y, spot.z);
+        // Its ammunition beside it on the same floor (still in the mine).
+        const a = random() * Math.PI * 2;
+        const ax = +(spot.x + Math.cos(a) * 0.6).toFixed(2),
+          az = +(spot.z + Math.sin(a) * 0.6).toFixed(2);
+        const ay = settle(world, meta, ax, y, az);
+        if (ay !== null && Math.abs(ay - y) < 0.3 && inVoid(world.mine, ax, ay + 0.3, az))
+          add({ item: w.ammo, qty: LOOT.companionAmmo[w.ammo] ?? 30 }, ax, ay, az);
+      } else if ("durability" in d)
+        add({ item, qty: 1, durability: d.durability }, spot.x, y, spot.z);
+      else add({ item, qty: "pickup" in d ? d.pickup : 1 }, spot.x, y, spot.z);
+    }
   }
 }
 

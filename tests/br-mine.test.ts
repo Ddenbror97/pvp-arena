@@ -699,7 +699,7 @@ describe("Iron Peak Mines: loot", () => {
     const { MINE_WATER } = await import("@/lib/fps/br/mine-surface");
     const m = islandMine();
     const spots = mineLootSpots();
-    expect(spots.length).toBeGreaterThan(50);
+    expect(spots.length).toBeGreaterThan(150);
     const props = mineProps((x, z) => hf.heightAt(x, z));
     const bad: string[] = [];
     for (const s of spots) {
@@ -761,7 +761,7 @@ describe("Iron Peak Mines: loot", () => {
     }
   });
 
-  it("is worth the trip, not a better landing than a town: ≈ 30 finds, the best deep in", async () => {
+  it("is a good loot location (owner, 2026-12-01): ≈ 150 finds, the best deep in", async () => {
     const { rollLoot } = await import("@/lib/fps/br/loot");
     const { ITEMS } = await import("@/lib/fps/br/items");
     const { mineLootSpots } = await import("@/lib/fps/br/mine-props");
@@ -803,8 +803,8 @@ describe("Iron Peak Mines: loot", () => {
         shallowRare: shallowRare / shallowAll,
       }),
     );
-    expect(perMatch).toBeGreaterThan(20);
-    expect(perMatch).toBeLessThan(55);
+    expect(perMatch).toBeGreaterThan(110);
+    expect(perMatch).toBeLessThan(260);
     expect(deepRare / deepAll).toBeGreaterThan(shallowRare / shallowAll);
   });
 });

@@ -104,6 +104,11 @@ export function holdAtLedge<T extends BrMoveInput>(world: StaticWorld, p: BrBody
 
 /** Steepest walkable terrain (rise over run); steeper ground cannot be climbed. */
 export const MAX_SLOPE = 1.0;
+/**
+ * Terrain this much steeper than MAX_SLOPE (its rise over a metre each way round the feet) is
+ * too steep to jump from: a margin, so a bump on walkable ground still jumps.
+ */
+const STEEP_JUMP = 1.15;
 /** The feet count as on a surface they are within this of (box tops, landings). */
 const FOOT_SKIN = 1e-4;
 /**
@@ -206,7 +211,18 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
       else delete p.proneT;
     }
     const down = lying(p);
-    if (input.jump && grounded && !down) {
+    // No jump off terrain steeper than MAX_SLOPE (the feet slip): from one, each jump landed a
+    // little higher up it, and holding jump climbed any mountain face (owner, 2026-12-01).
+    const groundHere = world.hf.heightAt(p.x, p.z);
+    const onSteep =
+      grounded &&
+      Math.abs(p.y - groundHere) < 0.05 &&
+      Math.hypot(
+        world.hf.heightAt(p.x + 0.5, p.z) - world.hf.heightAt(p.x - 0.5, p.z),
+        world.hf.heightAt(p.x, p.z + 0.5) - world.hf.heightAt(p.x, p.z - 0.5),
+      ) >
+        MAX_SLOPE * STEEP_JUMP;
+    if (input.jump && grounded && !down && !onSteep) {
       p.velocityY = JUMP_SPEED;
       p.grounded = false;
     }
@@ -279,9 +295,14 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
       // Too steep: terrain climbing faster than MAX_SLOPE along the move is a wall (only while
       // standing on the terrain itself, not on a deck, roof or box above it).
       const here = world.hf.heightAt(p.x, p.z);
-      const terrainRise = world.hf.heightAt(nx, nz) - here;
+      const there = world.hf.heightAt(nx, nz);
+      const terrainRise = there - here;
+      // (In the air over the terrain, a move onto ground as high as the feet is a landing on
+      // it: up a face steeper than MAX_SLOPE that is a wall too, or a jump into a mountain
+      // face from its foot came down a little up it every time.)
+      const landing = !p.grounded && p.y >= here - 0.05 && there > p.y - 0.05;
       if (
-        Math.abs(p.y - here) < 0.05 &&
+        (Math.abs(p.y - here) < 0.05 || landing) &&
         terrainRise > length * steepest + 1e-6 &&
         // (On the feet a rise under 2 cm is a bump, whatever its pitch. A crawl's whole step
         // is 3 cm: with that allowance every bank was crawled up in half steps.)
