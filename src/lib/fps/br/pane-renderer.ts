@@ -19,9 +19,59 @@ export const PANE_OPACITY = 0.7;
 export const PANE_SKY = { colour: [0.52, 0.62, 0.72], head: 0.08, slant: 0.55 } as const;
 
 /**
- * The panorama glass (panes.ts): every whole pane as one instance of a tinted, see-through slab
- * (one draw for the island's few hundred panes), hidden when it breaks; a break throws a burst
- * of shards that fall and fade (a second instanced draw, reused).
+ * A pane's sheet: the two faces of a unit box across its z, and nothing else (the same
+ * corners, normals and winding as a box's: the faces a pane has always been drawn with).
+ */
+export function paneSheet(): THREE.BufferGeometry {
+  // (A box's faces in the order +x, −x, +y, −y, +z, −z: four corners and two triangles each.)
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const sheet = new THREE.BufferGeometry();
+  for (const name of ["position", "normal", "uv"]) {
+    const a = box.getAttribute(name);
+    sheet.setAttribute(
+      name,
+      new THREE.BufferAttribute(
+        (a.array as Float32Array).slice(16 * a.itemSize, 24 * a.itemSize),
+        a.itemSize,
+      ),
+    );
+  }
+  sheet.setIndex(Array.from(box.index!.array.slice(24, 36), (i) => i - 16));
+  box.dispose();
+  return sheet;
+}
+
+/**
+ * The matrix that lays a sheet (`paneSheet`) on a pane's box (centre and sizes along x, y, z):
+ * the sheet's z along the box's thinnest side, so its two faces are the box's two faces across
+ * that side, corner for corner (x before z before y where sides are equal, as the shader that
+ * used to pick the faces had it). Never mirrored: the faces keep facing outwards.
+ */
+export function sheetMatrix(
+  out: THREE.Matrix4,
+  cx: number,
+  cy: number,
+  cz: number,
+  sx: number,
+  sy: number,
+  sz: number,
+): THREE.Matrix4 {
+  // (Compared as the GPU compared them: in single precision.)
+  const fx = Math.fround(sx),
+    fy = Math.fround(sy),
+    fz = Math.fround(sz);
+  // Thin along x: the sheet's z to the world's x, its x to the world's −z.
+  if (fx <= fy && fx <= fz) return out.set(0, 0, sx, cx, 0, sy, 0, cy, -sz, 0, 0, cz, 0, 0, 0, 1);
+  // Thin along z: as it lies.
+  if (fz <= fy) return out.set(sx, 0, 0, cx, 0, sy, 0, cy, 0, 0, sz, cz, 0, 0, 0, 1);
+  // Thin along y (a pane lying flat): the sheet's z to the world's y, its y to the world's −z.
+  return out.set(sx, 0, 0, cx, 0, 0, sy, cy, 0, -sz, 0, cz, 0, 0, 0, 1);
+}
+
+/**
+ * The panorama glass (panes.ts): every whole pane as one instance of a tinted, see-through sheet
+ * (one draw for the island's planned panes), gone when it breaks; a break throws a burst of
+ * shards that fall and fade (a second instanced draw, reused).
  *
  * The buildings' windows (panes with a `placement`: tens of thousands over the island) are a
  * third draw, of the windows of the buildings drawn at their near LOD this frame (`nearDrawn`,
@@ -94,22 +144,14 @@ export function createPaneRenderer(
   // wide or less along every joint, sill and head, in the glass's bright grazing reflection,
   // which came and went as you moved. Measured on the RTX 2050 walking 13 m in front of a
   // Northstar apartment: 503 pixels flashing round four of its windows, 125 with the sheet
-  // (101 with no glass drawn at all). The box (and every matrix) stays as it was: the edge
-  // faces are dropped in the vertex shader, by their normal against the instance's thinnest
-  // scale.
+  // (101 with no glass drawn at all).
+  //
+  // The sheet is those two faces and nothing else (`sheet`, turned to the pane's thin axis by
+  // its matrix: `paneMatrix`). Until 2026-12-01 every pane was the whole box, twelve triangles
+  // and twenty-four vertices, and the vertex shader threw the four edge faces away after
+  // working them out: two thirds of the panes' vertex work for nothing, on every pane the
+  // island's planned glass has (the hidden ones too) in every frame.
   material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace(
-      "#include <project_vertex>",
-      `#include <project_vertex>
-      #ifdef USE_INSTANCING
-      {
-        vec3 paneScale = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
-        vec3 paneThin = paneScale.x <= paneScale.y && paneScale.x <= paneScale.z ? vec3(1.0, 0.0, 0.0)
-          : paneScale.z <= paneScale.y ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
-        if (abs(dot(normal, paneThin)) < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
-      }
-      #endif`,
-    );
     // The sky in the glass: Schlick's Fresnel toward a pale sky blue, and a little less
     // see-through, as the view grazes the pane (head-on the dark tint and the room behind).
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -124,7 +166,7 @@ export function createPaneRenderer(
       #include <opaque_fragment>`,
     );
   };
-  material.customProgramCacheKey = () => "br-pane-sheet-v2";
+  material.customProgramCacheKey = () => "br-pane-sheet-v3";
   // Pulled toward the eye: the storeys' middle and far LODs (condo-floor's glass box) draw
   // their own glass on the pane's plane, and from a few hundred metres the two took turns
   // pixel by pixel, the tower's side flickering dark (owner, 2026-11-15: "Downtown apartments
@@ -132,8 +174,9 @@ export function createPaneRenderer(
   // offset: the offset's slope term brought the panes' edge faces out over the jambs, sills
   // and heads round every window while you moved (owner, 2026-11-24; depth-bias.ts).
   pullDepth(material, DEPTH_PULL.pane);
-  const box = new THREE.BoxGeometry(1, 1, 1);
+  const box = paneSheet();
   const glass = new THREE.InstancedMesh(box, material, Math.max(1, slots));
+  glass.name = "br-panes-planned";
   glass.count = slots;
   glass.renderOrder = 1;
   // The windows' panes by building: [placement, first pane, pane count], in id order.
@@ -146,6 +189,7 @@ export function createPaneRenderer(
     else buildings.push(at, id, 1);
   }
   const windows = new THREE.InstancedMesh(box, material, Math.max(1, n - slots));
+  windows.name = "br-panes-windows";
   windows.count = 0;
   windows.renderOrder = 1;
   windows.frustumCulled = false;
@@ -154,8 +198,6 @@ export function createPaneRenderer(
     stale = true,
     glassMoved = false;
   const m = new THREE.Matrix4();
-  /** A pane is never turned (its box is world-aligned): always the identity. */
-  const unturned = new THREE.Quaternion();
   // The shards' own scratch. Until 2026-11-23 they shared the panes': a shard's spin was left
   // in it, and every window drawn after a break (they are rewritten every few frames) took
   // that spin and size, so the island's glass turned and tumbled with the last shard (owner,
@@ -163,35 +205,59 @@ export function createPaneRenderer(
   // correctly").
   const shardTurn = new THREE.Quaternion(),
     shardSize = new THREE.Vector3();
-  const pos = new THREE.Vector3(),
-    size = new THREE.Vector3();
-  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
-  /**
-   * A pane's matrix: its box, a touch thinner than its collision (the slab is 8 cm), and as wide
-   * (a ribbon window split into panes reads as one sheet, and meets its frame).
-   */
   const scratch = [0, 0, 0, 0, 0, 0] as [number, number, number, number, number, number];
   /** A pane's box (x0, y0, z0, x1, y1, z1) in a reused array. */
   const corners = (id: number) => {
     for (let k = 0; k < 6; k++) scratch[k] = set.boxes[id * 6 + k]!;
     return scratch;
   };
+  /**
+   * A pane's matrix: its box, a touch thinner than its collision (the slab is 8 cm), and as wide
+   * (a ribbon window split into panes reads as one sheet, and meets its frame).
+   */
   const paneMatrix = (id: number) => {
     const [x0, y0, z0, x1, y1, z1] = corners(id);
     const thinX = x1 - x0 < z1 - z0;
-    pos.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    size.set(
+    return sheetMatrix(
+      m,
+      (x0 + x1) / 2,
+      (y0 + y1) / 2,
+      (z0 + z1) / 2,
       thinX ? Math.max(0.02, x1 - x0 - 0.04) : x1 - x0,
       y1 - y0,
       thinX ? z1 - z0 : Math.max(0.02, z1 - z0 - 0.04),
     );
-    return m.compose(pos, unturned, size);
   };
-  for (let id = 0; id < n; id++) if (slot[id]! >= 0) glass.setMatrixAt(slot[id]!, paneMatrix(id));
-  glass.instanceMatrix.needsUpdate = true;
-  glass.computeBoundingSphere();
-  scene.add(glass);
+  /**
+   * The planned panes drawn: those of the buildings showing them, unbroken, in id order, and
+   * no others (a pane not drawn used to keep its place as a point: all of the island's planned
+   * glass went through the vertex shader in every frame, wherever the player stood).
+   */
+  const packGlass = () => {
+    let k = 0;
+    if (planned) {
+      for (let g = 0; g < showing.length; g++) {
+        if (!showing[g]) continue;
+        const first = groups[g * 3 + 1]!,
+          count = groups[g * 3 + 2]!;
+        for (let id = first; id < first + count; id++)
+          if (!broken[id]) glass.setMatrixAt(k++, paneMatrix(id));
+      }
+    } else
+      for (let id = 0; id < n; id++)
+        if (slot[id]! >= 0 && !broken[id]) glass.setMatrixAt(k++, paneMatrix(id));
+    glass.count = k;
+    glass.visible = k > 0;
+    glass.instanceMatrix.clearUpdateRanges();
+    glass.instanceMatrix.addUpdateRange(0, k * 16);
+    glass.instanceMatrix.needsUpdate = true;
+  };
   const broken = new Uint8Array(n);
+  // (Its cull sphere is the one round every planned pane, whichever are drawn.)
+  for (let id = 0; id < n; id++) if (slot[id]! >= 0) glass.setMatrixAt(slot[id]!, paneMatrix(id));
+  glass.computeBoundingSphere();
+  packGlass();
+  scene.add(glass);
 
   // Shards: a pool of small spinning quads, each with its own fall.
   const POOL = 480;
@@ -247,34 +313,45 @@ export function createPaneRenderer(
 
   /** The panes of the buildings as they are drawn now: the planned ones' and the windows'. */
   let seen = changes ? changes() : 0;
+  /** Per building with windows, whether they are laid out; and whether one has broken since. */
+  const near = new Uint8Array(buildings.length / 3);
+  let windowsStale = true;
   const match = () => {
     frame = 0;
     stale = false;
     if (changes) seen = changes();
-    // The planned panes of the buildings drawn near enough to need them: a building's are
-    // rewritten when it comes into that range or leaves it.
+    // The planned panes of the buildings drawn near enough to need them: laid out again when
+    // a building comes into that range or leaves it (or one of them has broken).
     if (planned) {
       for (let g = 0; g < showing.length; g++) {
         const show = planned.drawn(groups[g * 3]!) ? 1 : 0;
         if (show === showing[g]) continue;
         showing[g] = show;
-        const first = groups[g * 3 + 1]!,
-          count = groups[g * 3 + 2]!;
-        for (let id = first; id < first + count; id++)
-          glass.setMatrixAt(slot[id]!, show && !broken[id] ? paneMatrix(id) : hidden);
         glassMoved = true;
       }
-      // (Its cull sphere stays the one round every pane: a hidden pane is a point.)
-      if (glassMoved) {
-        glassMoved = false;
-        glass.instanceMatrix.needsUpdate = true;
-      }
     }
-    // The windows of the buildings at their near LOD (every few frames, or on a break).
+    if (glassMoved) {
+      glassMoved = false;
+      packGlass();
+    }
+    // The windows of the buildings at their near LOD (every few frames, or on a break): laid
+    // out again only when a building's come or go, or one has broken. (They were rewritten
+    // and sent to the GPU whole at every LOD change anywhere: on a route at speed through
+    // Downtown, 2.9 MB in two frames of three, 4.2 GB in 43 s; the upload, not the draw, was
+    // what an integrated GPU's frames waited for. 2026-12-01.)
     if (buildings.length) {
+      let same = !windowsStale;
+      for (let b = 0, i = 0; b < buildings.length; b += 3, i++) {
+        const on = !nearDrawn || nearDrawn(buildings[b]!) ? 1 : 0;
+        if (on === near[i]) continue;
+        near[i] = on;
+        same = false;
+      }
+      if (same) return;
+      windowsStale = false;
       let k = 0;
-      for (let b = 0; b < buildings.length; b += 3) {
-        if (nearDrawn && !nearDrawn(buildings[b]!)) continue;
+      for (let b = 0, i = 0; b < buildings.length; b += 3, i++) {
+        if (!near[i]) continue;
         const first = buildings[b + 1]!,
           count = buildings[b + 2]!;
         for (let id = first; id < first + count; id++)
@@ -291,20 +368,20 @@ export function createPaneRenderer(
     broken,
     /** Mark panes broken (`fx`: with shards and the sound, for breaks seen happening). */
     apply(ids: readonly number[], fx: boolean, sound?: (at: [number, number, number]) => void) {
+      let gone = false;
       for (const id of ids) {
         if (id < 0 || id >= n || broken[id]) continue;
         broken[id] = 1;
-        if (slot[id]! >= 0) {
-          glass.setMatrixAt(slot[id]!, hidden);
-          glass.instanceMatrix.needsUpdate = true;
-          glassMoved = true;
-        } else stale = true;
+        if (slot[id]! >= 0) gone = true;
+        else stale = windowsStale = true;
         if (fx) {
           burst(id);
           const [x0, y0, z0, x1, y1, z1] = corners(id);
           sound?.([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]);
         }
       }
+      // (A planned pane goes in the frame it breaks, as it always did.)
+      if (gone) packGlass();
     },
     /**
      * After the frame's LODs are chosen: the panes of the buildings that changed LOD in it

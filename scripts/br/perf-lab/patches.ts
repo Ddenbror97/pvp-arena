@@ -27,6 +27,14 @@ type Frame = {
   multi: number;
   /** Optional census (`__labCensus`): GL calls of the frame by kind. */
   gl: Record<string, number> | null;
+  /**
+   * What the frame sent up to the GPU (bytes: buffers and textures, and of that textures),
+   * and the shader programs it linked: the work a frame can stall on in the browser's GPU
+   * process, which neither its script time nor the GPU timer shows (2026-12-01).
+   */
+  up: number;
+  tex: number;
+  links: number;
 };
 type G = typeof globalThis & {
   __labSize?: [number, number];
@@ -102,6 +110,9 @@ class Recorder {
       tris: 0,
       multi: 0,
       gl: census ? (this.gl = {}) : null,
+      up: 0,
+      tex: 0,
+      links: 0,
     };
     this.tickAcc = 0;
     this.calls = 0;
@@ -123,6 +134,15 @@ class Recorder {
   }
   tick(ms: number) {
     this.tickAcc += ms;
+  }
+  /** Bytes sent up in the frame being drawn (`tex`: a texture's). */
+  sent(bytes: number, tex: boolean) {
+    if (!this.cur) return;
+    this.cur.up += bytes;
+    if (tex) this.cur.tex += bytes;
+  }
+  linked() {
+    if (this.cur) this.cur.links++;
   }
   gpuResult(ms: number) {
     if (!this.on) return;
@@ -192,6 +212,25 @@ class Recorder {
       .filter((x) => x[0]! > 40)
       .sort((a, b) => b[0]! - a[0]!)
       .slice(0, 4);
+    // The frames with the most script, and what each sent up to the GPU: [script ms, the gap
+    // to the next frame (ms), MB sent, of it texture MB, programs linked]. And the frames'
+    // script against what they sent: the median script of frames that sent over 1 MB, and of
+    // those that sent none.
+    const mb = (b: number) => +(b / 1048576).toFixed(2);
+    const worst = f
+      .map((x, i) => [
+        +x.cb.toFixed(1),
+        i + 1 < f.length ? +(f[i + 1]!.t - x.t).toFixed(0) : 0,
+        mb(x.up),
+        mb(x.tex),
+        x.links,
+      ])
+      .sort((a, b) => b[0]! - a[0]!)
+      .slice(0, 8);
+    const heavy = f.filter((x) => x.up > 1048576),
+      none = f.filter((x) => x.up === 0);
+    const sentMB = mb(f.reduce((a, x) => a + x.up, 0)),
+      texMB = mb(f.reduce((a, x) => a + x.tex, 0));
     return {
       frames: f.length,
       seconds: +(span / 1000).toFixed(1),
@@ -224,6 +263,21 @@ class Recorder {
       ),
       sdMs: +sd.toFixed(2),
       ...(spikes.length ? { spikes } : {}),
+      worst,
+      sent: {
+        MB: sentMB,
+        texMB,
+        links: f.reduce((a, x) => a + x.links, 0),
+        framesOver1MB: heavy.length,
+        scriptOver1MB: pct(
+          heavy.map((x) => x.cb),
+          0.5,
+        ),
+        scriptNone: pct(
+          none.map((x) => x.cb),
+          0.5,
+        ),
+      },
       uneven: iv.length > 1 ? +(uneven / (iv.length - 1)).toFixed(2) : null,
       ...(kinds.size ? { gl } : {}),
       serverMsPerSec: span ? +((tick * 1000) / span).toFixed(1) : null,
@@ -266,6 +320,15 @@ const clock: Clock = (globalThis as { __labClock?: Clock }).__labClock ?? "displ
 // The "fence" clock runs frames back to back, not on the screen's refreshes: there is no beat
 // to keep, and the frame pacer (frame-pacer.ts) only watches.
 if (clock === "fence") FramePacer.prototype.due = () => true;
+// On the display's clock: `__labPacer` is the client's own pacer, for reading what it has
+// learnt and for holding it on a beat (which beats a place keeps, measured one at a time).
+else {
+  const due = FramePacer.prototype.due;
+  FramePacer.prototype.due = function (this: FramePacer, now: number, adapt?: boolean) {
+    (globalThis as { __labPacer?: FramePacer }).__labPacer = this;
+    return due.call(this, now, adapt);
+  };
+}
 const browserRaf = window.requestAnimationFrame.bind(window);
 let queued = new Map<number, FrameRequestCallback>();
 let nextId = 1;
@@ -501,13 +564,14 @@ const sumMap = (m: Map<unknown, number>) => {
     ),
   );
   before("texImage2D", (a) => {
-    if (a[1] !== 0) return;
     const src = a[a.length - 1] as { width?: number; height?: number; videoWidth?: number } | null;
     const w = a.length >= 9 ? (a[3] as number) : (src?.width ?? 0),
       h = a.length >= 9 ? (a[4] as number) : (src?.height ?? 0);
     const target = a[0] as number;
     // (A cube map arrives face by face: six calls on the one texture.)
     const bytes = w * h * (BPP[a[2] as number] ?? 4);
+    if (src) rec.sent(bytes, true);
+    if (a[1] !== 0) return;
     if (target >= 0x8515 && target <= 0x851a) {
       const t = ledger.boundTex.get(0x8513);
       if (t) ledger.tex.set(t, (target === 0x8515 ? 0 : (ledger.tex.get(t) ?? 0)) + bytes);
@@ -523,6 +587,7 @@ const sumMap = (m: Map<unknown, number>) => {
   before("compressedTexImage2D", (a) => {
     const t = ledger.boundTex.get(a[0] as number);
     const bytes = (a[6] as ArrayBufferView | undefined)?.byteLength ?? 0;
+    rec.sent(bytes, true);
     if (t) ledger.tex.set(t, (a[1] === 0 ? 0 : (ledger.tex.get(t) ?? 0)) + bytes);
   });
   before("generateMipmap", (a) => {
@@ -552,16 +617,19 @@ const sumMap = (m: Map<unknown, number>) => {
     const b = ledger.boundBuf.get(a[0] as number);
     const d = a[1] as number | ArrayBufferView | ArrayBuffer | null;
     if (b) ledger.buf.set(b, typeof d === "number" ? d : (d?.byteLength ?? 0));
+    if (d && typeof d !== "number") rec.sent(d.byteLength, false);
   });
   before("deleteBuffer", (a) => void ledger.buf.delete(a[0] as WebGLBuffer));
   before("compileShader", () => void ledger.shaders++);
   before("linkProgram", () => {
     ledger.programs++;
     ledger.links.push(performance.now());
+    rec.linked();
   });
-  const upload = (bytes: number) => {
+  const upload = (bytes: number, tex = false) => {
     ledger.uploads++;
     ledger.uploadBytes += bytes;
+    rec.sent(bytes, tex);
   };
   before("texSubImage2D", (a) => {
     const src = a[a.length - 1] as { width?: number; height?: number } | null;
@@ -569,10 +637,11 @@ const sumMap = (m: Map<unknown, number>) => {
       a.length >= 9
         ? (a[4] as number) * (a[5] as number) * 4
         : (src?.width ?? 0) * (src?.height ?? 0) * 4,
+      true,
     );
   });
   before("texSubImage3D", (a) =>
-    upload((a[5] as number) * (a[6] as number) * (a[7] as number) * 4),
+    upload((a[5] as number) * (a[6] as number) * (a[7] as number) * 4, true),
   );
   before("bufferSubData", (a) => {
     const d = a[2] as (ArrayBufferView & { BYTES_PER_ELEMENT?: number }) | undefined;

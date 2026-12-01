@@ -554,26 +554,48 @@ describe("the towers' panes over a far LOD", () => {
     ) as THREE.InstancedMesh;
     expect(glass).toBeDefined();
     const m = new THREE.Matrix4();
-    const shown = (from: number) => {
+    /** The panes drawn of the tower at `x` (only what is drawn is in the buffer at all). */
+    const shown = (x: number) => {
       let n = 0;
-      for (let k = from; k < from + each; k++) {
+      for (let k = 0; k < glass.count; k++) {
         glass.getMatrixAt(k, m);
-        if (m.determinant() !== 0) n++;
+        expect(m.determinant()).toBeGreaterThan(0);
+        if (Math.abs(m.elements[12]! - x) < 100) n++;
       }
       return n;
     };
     panes.update(16);
-    expect([shown(0), shown(each)]).toEqual([each, 0]);
+    expect([shown(0), shown(500), glass.count]).toEqual([each, 0, each]);
     // The far tower comes within its middle ring; the near one is flown away from.
     level[2] = 1;
     level[0] = 2;
     for (let f = 0; f < 4; f++) panes.update(16);
-    expect([shown(0), shown(each)]).toEqual([0, each]);
+    expect([shown(0), shown(500), glass.count]).toEqual([0, each, each]);
     // A pane broken while its tower was far off stays out when the tower comes back.
     panes.apply([0], false);
     level[0] = 0;
     for (let f = 0; f < 4; f++) panes.update(16);
-    expect([shown(0), shown(each)]).toEqual([each - 1, each]);
+    expect([shown(0), shown(500), glass.count]).toEqual([each - 1, each, 2 * each - 1]);
+    // And one broken in view is gone in that same frame, the others staying in their order.
+    const drawn = () => {
+      const out: number[][] = [];
+      for (let k = 0; k < glass.count; k++) {
+        glass.getMatrixAt(k, m);
+        out.push([...m.elements]);
+      }
+      return out;
+    };
+    const before = drawn();
+    panes.apply([3], false);
+    expect(glass.count).toBe(2 * each - 2);
+    const after = drawn();
+    // (Pane 3 was the third drawn: pane 0 is broken already.)
+    expect(after).toEqual([...before.slice(0, 2), ...before.slice(3)]);
+    // Nothing drawn at all once both towers are far off.
+    level[0] = 2;
+    level[2] = 2;
+    for (let f = 0; f < 4; f++) panes.update(16);
+    expect([glass.count, glass.visible]).toEqual([0, false]);
     panes.dispose();
   });
 });
