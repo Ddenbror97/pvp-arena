@@ -127,6 +127,14 @@ const resized = new WeakSet<object>();
 const resizing = new WeakMap<object, Promise<Sized | ImageBitmap>>();
 
 /**
+ * A picture that was made at this tier's size before it was downloaded (a model's half-size
+ * texture file, art/blender/br/external_textures.mjs): shrinkModelTextures leaves it as it is.
+ */
+export function markTierSized(image: unknown) {
+  if (image && typeof image === "object") resized.add(image);
+}
+
+/**
  * Low tier: a TextureLoader texture (an <img>, flipped on upload) at half size, through a
  * canvas so its orientation handling is unchanged. A no-op at full size.
  */

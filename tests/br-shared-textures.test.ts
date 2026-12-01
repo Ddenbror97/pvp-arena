@@ -304,3 +304,130 @@ describe("the low tier's half-size pictures, shared between files", () => {
     }
   });
 });
+
+/**
+ * 2026-12-01: pictures kept as files of their own (art/blender/br/external_textures.mjs). The
+ * stand-in parser records the URL GLTFLoader would decode (the object URL put in place of the
+ * `uri`) and keeps its caching; the downloads are counted.
+ */
+function pictureFile(images: Array<{ uri: string; low?: string }>) {
+  const decoded: string[] = [];
+  const p = {
+    json: {
+      images: images.map((im) => ({
+        uri: im.uri,
+        mimeType: "image/webp",
+        ...(im.low ? { extras: { low: im.low } } : {}),
+      })),
+    } as { images: Array<{ uri?: string; mimeType?: string; extras?: { low?: unknown } }> },
+    options: { path: "https://game.test/fps/br/models/" },
+    sourceCache: {} as Record<number, Promise<THREE.Texture> | undefined>,
+    getDependency: async () => new ArrayBuffer(0),
+    loadImageSource(index: number, _loader: unknown): Promise<THREE.Texture> {
+      if (this.sourceCache[index] !== undefined)
+        return this.sourceCache[index]!.then((t) => t.clone());
+      // (GLTFLoader reads the uri at once.)
+      decoded.push(this.json.images[index]!.uri!);
+      const promise = Promise.resolve(new THREE.Texture(bitmap() as unknown as HTMLImageElement));
+      this.sourceCache[index] = promise;
+      return promise;
+    },
+  };
+  return { p, decoded };
+}
+function pictures(half: boolean) {
+  const downloads: string[] = [];
+  const sized: unknown[] = [];
+  const share = createTextureShare({
+    download: async (href) => {
+      downloads.push(href);
+      return new Uint8Array([1, 2, 3]).buffer;
+    },
+    half: () => half,
+    tierSized: (image) => sized.push(image),
+  });
+  return { share, downloads, sized };
+}
+
+describe("pictures in files of their own", () => {
+  const wall = { uri: "../textures/aaaa.webp", low: "../textures/low/aaaa.webp" };
+  const sign = { uri: "../textures/bbbb.webp" };
+
+  it("downloads each picture once for every model file that names it, decoded once", async () => {
+    const { share, downloads } = pictures(false);
+    const files = [pictureFile([wall, sign]), pictureFile([sign]), pictureFile([wall])];
+    for (const f of files) share.plugin(f.p);
+    const got = await Promise.all([
+      files[0]!.p.loadImageSource(0, null),
+      files[0]!.p.loadImageSource(1, null),
+      files[1]!.p.loadImageSource(0, null),
+      files[2]!.p.loadImageSource(0, null),
+    ]);
+    expect(downloads.sort()).toEqual([
+      "https://game.test/fps/br/textures/aaaa.webp",
+      "https://game.test/fps/br/textures/bbbb.webp",
+    ]);
+    // GLTFLoader decoded the downloaded bytes (an object URL), and the uri is back as it was.
+    expect(files.flatMap((f) => f.decoded)).toHaveLength(2);
+    expect(files[0]!.decoded.every((u) => u.startsWith("blob:"))).toBe(true);
+    expect(files[0]!.p.json.images[0]!.uri).toBe(wall.uri);
+    expect(got[3]!.source).toBe(got[0]!.source);
+    expect(got[2]!.source).toBe(got[1]!.source);
+    expect(share.stats().skipped).toBe(2);
+    // A file's second use of the picture clones what it got.
+    const again = await files[0]!.p.loadImageSource(0, null);
+    expect(again.source).toBe(got[0]!.source);
+    expect(downloads).toHaveLength(2);
+  });
+
+  it("takes the half-size copy on a tier that halves, and marks it as already at that size", async () => {
+    const { share, downloads, sized } = pictures(true);
+    const f = pictureFile([wall, sign]);
+    share.plugin(f.p);
+    const [w, s] = await Promise.all([f.p.loadImageSource(0, null), f.p.loadImageSource(1, null)]);
+    expect(downloads.sort()).toEqual([
+      "https://game.test/fps/br/textures/bbbb.webp",
+      "https://game.test/fps/br/textures/low/aaaa.webp",
+    ]);
+    // (A picture with no copy, 256 px or smaller, is not halved by the tier either.)
+    expect(sized).toEqual([w.image]);
+    expect(s.image).not.toBe(w.image);
+  });
+
+  it("without the download path, or with no folder to resolve against: GLTFLoader's own", async () => {
+    const plain = createTextureShare();
+    const f = pictureFile([sign]);
+    plain.plugin(f.p);
+    await f.p.loadImageSource(0, null);
+    expect(f.decoded).toEqual([sign.uri]);
+    const { share, downloads } = pictures(false);
+    const g = pictureFile([sign]);
+    g.p.options = { path: "" };
+    share.plugin(g.p);
+    await g.p.loadImageSource(0, null);
+    expect(downloads).toEqual([]);
+    expect(g.decoded).toEqual([sign.uri]);
+  });
+
+  it("a failed download is not kept: the next file tries again", async () => {
+    let fail = true;
+    const downloads: string[] = [];
+    const share = createTextureShare({
+      download: async (href) => {
+        downloads.push(href);
+        if (fail) throw new Error("offline");
+        return new ArrayBuffer(1);
+      },
+      half: () => false,
+      tierSized: () => {},
+    });
+    const a = pictureFile([sign]);
+    share.plugin(a.p);
+    await expect(a.p.loadImageSource(0, null)).rejects.toThrow("offline");
+    fail = false;
+    const b = pictureFile([sign]);
+    share.plugin(b.p);
+    await b.p.loadImageSource(0, null);
+    expect(downloads).toHaveLength(2);
+  });
+});

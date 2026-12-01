@@ -10,8 +10,16 @@
 export const MAX_PARALLEL_DOWNLOADS = 48;
 let inFlight = 0;
 const queued: Array<() => void> = [];
-/** Wait for a free slot (rejects if `signal` aborts first); the slot is the caller's to release. */
-function takeSlot(signal: AbortSignal): Promise<void> {
+/** How many of `queued`, at its front, are urgent (in the order they asked). */
+let urgentQueued = 0;
+/**
+ * Wait for a free slot (rejects if `signal` aborts first); the slot is the caller's to release.
+ * `urgent`: ahead of the downloads waiting (a model's pictures, art/blender/br/external_textures
+ * .mjs: the model is already here and is parsed when they arrive; behind the ~3,000 files
+ * queued at the start, every model would wait for the whole island before it could be parsed,
+ * and all the parsing would come at the end).
+ */
+function takeSlot(signal: AbortSignal, urgent = false): Promise<void> {
   if (inFlight < MAX_PARALLEL_DOWNLOADS) {
     inFlight++;
     return Promise.resolve();
@@ -24,15 +32,18 @@ function takeSlot(signal: AbortSignal): Promise<void> {
     const abort = () => {
       const i = queued.indexOf(granted);
       if (i >= 0) queued.splice(i, 1);
+      if (i >= 0 && i < urgentQueued) urgentQueued--;
       reject(signal.reason);
     };
-    queued.push(granted);
+    if (urgent) queued.splice(urgentQueued++, 0, granted);
+    else queued.push(granted);
     signal.addEventListener("abort", abort, { once: true });
   });
 }
 /** Hand the slot to the next download waiting, or free it. */
 function releaseSlot() {
   const next = queued.shift();
+  if (next && urgentQueued > 0) urgentQueued--;
   if (next) next();
   else inFlight--;
 }
@@ -140,6 +151,8 @@ export async function downloadBrAsset(
   signal: AbortSignal,
   recovering: () => void = () => {},
   expected: string | null = null,
+  /** Ahead of the other downloads waiting for a slot (takeSlot). */
+  urgent = false,
 ): Promise<ArrayBuffer> {
   let failures = 0;
   // "force-cache": the stored copy, however old, without a request; the network if there is
@@ -147,7 +160,7 @@ export async function downloadBrAsset(
   let cache: "force-cache" | "no-cache" | undefined = expected ? "force-cache" : undefined;
   while (true) {
     signal.throwIfAborted();
-    await takeSlot(signal);
+    await takeSlot(signal, urgent);
     if (signal.aborted) {
       releaseSlot();
       signal.throwIfAborted();
