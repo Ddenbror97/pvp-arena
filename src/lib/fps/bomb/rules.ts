@@ -52,6 +52,8 @@ export interface BombPlayer extends Player {
   /** Display name (bots: "BOT <name>"). */
   name: string;
   avatar?: string;
+  /** The character skin (character-skins.ts) from the human's signed ticket; bots: none. */
+  skin?: import("../character-skins").CharacterSkinId;
   bot: boolean;
   deaths: number;
   assists: number;

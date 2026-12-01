@@ -218,3 +218,25 @@ or used as geometry. Placed on the project's first-person arm rig (credited abov
   factors given to its base-colour-only materials; an optic rail added (shown only with a
   battle royale optic); placed on the project's first-person arm rig (credited above);
   simplified again for the third-person model; textures re-encoded.
+
+## Character skins (skins/shadow_operator.glb, skins/desert_raider.glb)
+
+Clothing fitted in Blender to the Police and Terrorist skeletons (art/blender/skins/README.md):
+warped to the characters' proportions and poses, hood removed, neckline, crotch and hems refitted,
+re-weighted from the characters' bodies, recoloured into each skin's palette and packed into one
+texture atlas. The flag and ID patches on the plate carrier were painted out; the POLICE patches,
+the balaclava (made from the Police head), the neck gaiter and the shemagh are original.
+
+- **Low Poly Gorka Set Pants Top military form** (shirt, trousers), DanlyVostok:
+  https://sketchfab.com/3d-models/low-poly-gorka-set-pants-top-military-form-5f8c7d15f5ad48fbb3685e634df76304
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- **Tactical Plate Carrier Vest - Game Ready** (plate carrier), Exactly (txyrm70):
+  https://sketchfab.com/3d-models/tactical-plate-carrier-vest-game-ready-3b51e6329dbb4b0aa14e43f12eb6c42a
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- **Military Boot low poly** (boots), Gulgolet:
+  https://sketchfab.com/3d-models/military-boot-low-poly-77816f1c617541d9b67c1ee4db9a0197
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- **clothing asset pack** (knit fabric texture of the balaclava and gaiter), Marko1937:
+  https://sketchfab.com/3d-models/clothing-asset-pack-74d6c1687d764468a9a427732ca664ab
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- The base characters under the outfits: see "Police and Terrorist characters" (dolon56, fake gman).

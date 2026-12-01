@@ -1,0 +1,11 @@
+Model Information:
+* title:	Military Boot low poly
+* source:	https://sketchfab.com/3d-models/military-boot-low-poly-77816f1c617541d9b67c1ee4db9a0197
+* author:	Gulgolet (https://sketchfab.com/Gulgolet)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Military Boot low poly" (https://sketchfab.com/3d-models/military-boot-low-poly-77816f1c617541d9b67c1ee4db9a0197) by Gulgolet (https://sketchfab.com/Gulgolet) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,145 @@
+import * as THREE from "three";
+import { CHARACTER_SKINS, parseSkinId, type CharacterSkinId } from "./character-skins";
+
+/**
+ * Your own character skin in first person (owner, 2026-12-01: "the player must see the equipped
+ * cosmetic in first person"): the gloves and the sleeves of every first-person gun take the
+ * skin's colours. Only materials change: the hands, fingers, sleeves, grips, offsets and
+ * animation are the guns' own (authored-viewmodel.ts registers each first-person arm pair here).
+ *
+ * The base textures are recoloured once per texture and colour (a canvas pass that keeps the
+ * fabric's light and dark: seams, knuckle pads, folds), then shared by every viewmodel; nothing
+ * is made per frame or per gun.
+ */
+type Arms = { gloves: THREE.MeshStandardMaterial; sleeves: THREE.Mesh[] };
+const registered = new Set<Arms>();
+const glovesBase = new WeakMap<
+  THREE.MeshStandardMaterial,
+  { map: THREE.Texture | null; color: THREE.Color }
+>();
+const sleeveBase = new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>();
+const recoloured = new Map<string, THREE.Texture>();
+const sleeveSkins = new Map<string, THREE.Material>();
+let current: CharacterSkinId = "default";
+
+export function registerFirstPersonArms(gloves: THREE.MeshStandardMaterial, sleeves: THREE.Mesh[]) {
+  const arms: Arms = { gloves, sleeves };
+  glovesBase.set(gloves, { map: gloves.map, color: gloves.color.clone() });
+  for (const s of sleeves) sleeveBase.set(s, s.material);
+  registered.add(arms);
+  if (current !== "default") dress(arms, current);
+  return () => {
+    registered.delete(arms);
+    dress(arms, "default");
+  };
+}
+
+/** Wear `id` on every first-person arm pair now and later (unknown ids: the default). */
+export function setFirstPersonSkin(id: unknown) {
+  const next = parseSkinId(id);
+  if (next === current) return;
+  current = next;
+  for (const arms of registered) dress(arms, current);
+}
+
+export function firstPersonSkin() {
+  return current;
+}
+
+function dress(arms: Arms, id: CharacterSkinId) {
+  const look = CHARACTER_SKINS[id].firstPerson;
+  const base = glovesBase.get(arms.gloves)!;
+  if (!look) {
+    arms.gloves.map = base.map;
+    arms.gloves.color.copy(base.color);
+  } else if (base.map) {
+    arms.gloves.map = recolour(base.map, look.gloves) ?? base.map;
+    arms.gloves.color.set(0xffffff);
+  } else arms.gloves.color.set(look.gloves);
+  arms.gloves.needsUpdate = true;
+  for (const sleeve of arms.sleeves) {
+    const original = sleeveBase.get(sleeve)!;
+    sleeve.material =
+      look && !Array.isArray(original) ? sleeveMaterial(original, look.sleeves) : original;
+  }
+}
+
+function sleeveMaterial(source: THREE.Material, colour: string) {
+  const key = `${source.uuid}|${colour}`;
+  let m = sleeveSkins.get(key);
+  if (m) return m;
+  const copy = source.clone() as THREE.MeshStandardMaterial;
+  if (copy.map) copy.map = recolour(copy.map, colour) ?? copy.map;
+  else copy.color?.set(colour);
+  sleeveSkins.set(key, copy);
+  return (m = copy);
+}
+
+/**
+ * The texture in `colour`, keeping its detail: each texel's brightness against the mean (of the
+ * texels that are not empty) scales the new colour. At most 512 px (first-person fabric).
+ */
+function recolour(texture: THREE.Texture, colour: string): THREE.Texture | null {
+  const key = `${texture.uuid}|${colour}`;
+  const hit = recoloured.get(key);
+  if (hit) return hit;
+  const image = texture.image as
+    (CanvasImageSource & { width: number; height: number }) | undefined;
+  if (!image?.width || typeof document === "undefined") return null;
+  const scale = Math.min(1, 512 / Math.max(image.width, image.height));
+  const w = Math.max(1, Math.round(image.width * scale)),
+    h = Math.max(1, Math.round(image.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  try {
+    ctx.drawImage(image, 0, 0, w, h);
+  } catch {
+    return null;
+  }
+  const data = ctx.getImageData(0, 0, w, h);
+  const px = data.data;
+  let sum = 0,
+    n = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const l = 0.2126 * px[i]! + 0.7152 * px[i + 1]! + 0.0722 * px[i + 2]!;
+    if (px[i + 3]! > 8 && l > 3) {
+      sum += l;
+      n++;
+    }
+  }
+  const mean = n ? sum / n : 60;
+  const c = new THREE.Color(colour);
+  const r = c.r * 255,
+    g = c.g * 255,
+    b = c.b * 255;
+  for (let i = 0; i < px.length; i += 4) {
+    const l = 0.2126 * px[i]! + 0.7152 * px[i + 1]! + 0.0722 * px[i + 2]!;
+    const k = Math.min(1.7, Math.max(0.45, l / mean));
+    px[i] = Math.min(255, r * k);
+    px[i + 1] = Math.min(255, g * k);
+    px[i + 2] = Math.min(255, b * k);
+  }
+  ctx.putImageData(data, 0, 0);
+  const out = new THREE.CanvasTexture(canvas);
+  out.colorSpace = texture.colorSpace;
+  out.flipY = texture.flipY;
+  out.wrapS = texture.wrapS;
+  out.wrapT = texture.wrapT;
+  out.anisotropy = texture.anisotropy;
+  out.repeat.copy(texture.repeat);
+  out.offset.copy(texture.offset);
+  out.needsUpdate = true;
+  recoloured.set(key, out);
+  return out;
+}
+
+/** Leaving the game (renderer disposed): drop the recoloured copies; made again when needed. */
+export function disposeFirstPersonSkins() {
+  for (const t of recoloured.values()) t.dispose();
+  for (const m of sleeveSkins.values()) m.dispose();
+  recoloured.clear();
+  sleeveSkins.clear();
+}

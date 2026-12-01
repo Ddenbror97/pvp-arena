@@ -1,0 +1,71 @@
+{
+  "_comment": "Landmarks of each downloaded garment in its own Sketchfab glTF space (metres, z up, facing -y), left side; the right side mirrors x. Measured by art/blender/skins/measure_garment.py (sleeve and leg centre lines) and checked on overlay renders.",
+  "gorka": {
+    "source": "sources/gorka/scene.gltf",
+    "parts": {
+      "top": "#17",
+      "pants": "#16"
+    },
+    "landmarks": {
+      "Hips": [
+        0,
+        -0.01,
+        0.97
+      ],
+      "Neck": [
+        0,
+        -0.005,
+        1.52
+      ],
+      "LeftArm": [
+        0.2,
+        -0.01,
+        1.43
+      ],
+      "LeftForeArm": [
+        0.335,
+        -0.07,
+        1.225
+      ],
+      "LeftHand": [
+        0.47,
+        -0.18,
+        1.065
+      ],
+      "LeftUpLeg": [
+        0.095,
+        -0.01,
+        0.93
+      ],
+      "LeftLeg": [
+        0.17,
+        -0.04,
+        0.5
+      ],
+      "LeftFoot": [
+        0.183,
+        0.04,
+        0.16
+      ]
+    },
+    "sleeve_seam": [
+      [
+        0.185,
+        1.56
+      ],
+      [
+        0.205,
+        1.42
+      ],
+      [
+        0.235,
+        1.27
+      ],
+      [
+        0.24,
+        0.85
+      ]
+    ],
+    "hood_above": 1.5
+  }
+}

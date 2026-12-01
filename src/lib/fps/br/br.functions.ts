@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireLiveSession } from "@/integrations/supabase/live-session";
 import { battleRoyaleAccess } from "./access";
@@ -27,7 +28,9 @@ async function runtime() {
  */
 export const brAdmission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
-  .handler(async ({ context }) => {
+  // The character skin wanted (character-skins.ts requestedSkin); worn only if allowed.
+  .validator((raw: unknown) => z.object({ skin: z.string().max(40).optional() }).parse(raw ?? {}))
+  .handler(async ({ data, context }) => {
     if (battleRoyaleAccess(context.userId) === "denied") throw new Error("BR_SIGN_IN_REQUIRED");
     const r = await runtime();
     const sessionId = context.claims.session_id;
@@ -70,11 +73,18 @@ export const brAdmission = createServerFn({ method: "POST" })
       .maybeSingle();
     const name =
       typeof profile.data?.username === "string" ? profile.data.username.slice(0, 20) : "Player";
+    const { resolveCharacterSkin, skinClaim } = await import("../skin.server");
+    const skin = await resolveCharacterSkin(
+      context.supabase,
+      (data as { skin?: string } | undefined)?.skin,
+      "br",
+    );
     const { signAdmission } = await import("../ticket");
     const ticket = await signAdmission(
       {
         v: 2,
         aud: "fps-br",
+        ...skinClaim(skin),
         matchId,
         sub: context.userId,
         sessionId,
@@ -93,5 +103,7 @@ export const brAdmission = createServerFn({ method: "POST" })
       matchId,
       url: `${r.origin.replace(/^http/, "ws")}/br/${matchId}/socket?ticket=${encodeURIComponent(ticket)}`,
       expiresAt: Date.now() + 60_000,
+      /** The skin the room will show this player in (the server's decision). */
+      skin,
     };
   });

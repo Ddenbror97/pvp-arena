@@ -333,6 +333,9 @@ export class BombRoom {
     const avatar = claims.avatar;
     if (typeof avatar === "string" && avatar.length <= 2048) state.players[slot]!.avatar = avatar;
     else delete state.players[slot]!.avatar;
+    // The character skin from the signed ticket (verifyAdmission keeps only known ids).
+    if (claims.skin) state.players[slot]!.skin = claims.skin;
+    else delete state.players[slot]!.skin;
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server);

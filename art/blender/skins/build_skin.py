@@ -1,0 +1,677 @@
+"""
+Build one character skin GLB (both rigs) from the downloaded garments.
+
+  python build_skin.py -- <skin id> <out.glb> [--checks <dir>] [--blend <out.blend>]
+
+Per rig (Police "police-swat.glb", Terrorist "terrorist-fighter.glb"), unchanged skeleton:
+  1. import the game's character and the garments (art/blender/skins/sources, see README.md);
+  2. warp each garment from its landmarks (garments.json) onto the rig's joints (skinlib.warp),
+     the shirt's sleeves split from its torso at the seam;
+  3. fit the plate carrier round the shirt, the boots on the feet, the headwear on the head;
+  4. keep layers apart (shirt over trousers, vest over shirt, trousers over boots, collar off
+     the neck, cuffs off the gloves): skinlib.push_out, then a light relax of what moved;
+  5. copy the body's skin weights (nearest face, interpolated), smooth, limit 4, normalise;
+     the vest and the headwear only take weights from the bones they may follow;
+  6. keep from the body only what the outfit does not cover (the hands; the Terrorist's
+     masked head) and recolour it into the outfit's atlas;
+  7. pack everything into one atlas (colour 2048, normal 1024, metal/rough 512) and one
+     material, the vest's triangles last (the battle royale draws without them);
+  8. export: both rigs in one GLB ("police-rig", "terrorist-rig"), the outfit mesh under each.
+The game binds the outfit to its already loaded skeleton by bone name (character-skins.ts).
+"""
+import bpy, bmesh, json, math, os, sys
+import numpy as np
+from mathutils import Vector, Matrix
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import skinlib as S
+import skintex as T
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+SKIN, OUT = argv[0], argv[1]
+CHECKS = argv[argv.index("--checks") + 1] if "--checks" in argv else None
+BLEND = argv[argv.index("--blend") + 1] if "--blend" in argv else None
+HERE = S.HERE
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+CFG = json.load(open(os.path.join(HERE, "skins.json")))[SKIN]
+GARMENTS = json.load(open(os.path.join(HERE, "garments.json")))
+BASE = {"police": "police-swat.glb", "terrorist": "terrorist-fighter.glb"}
+HAND = ("Hand", "Thumb", "Index", "Middle", "Ring", "Pinky", "finger", "fix wrist")
+HEAD = ("Head", "Neck", "Eye", "Jaw", "HeadTop")
+SPINE = {"Hips", "Spine", "Spine1", "Spine2", "Neck", "LeftShoulder", "RightShoulder"}
+
+
+def src(*p):
+    return os.path.join(HERE, "sources", *p)
+
+
+def is_hand(name):
+    return name is not None and any(k in name for k in HAND) and "ForeArm" not in name
+
+
+def is_head(name):
+    return name is not None and name.startswith(HEAD)
+
+
+def components(o):
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.verts.ensure_lookup_table()
+    comp = [-1] * len(bm.verts)
+    c = 0
+    for v in bm.verts:
+        if comp[v.index] >= 0:
+            continue
+        stack = [v]
+        comp[v.index] = c
+        while stack:
+            x = stack.pop()
+            for e in x.link_edges:
+                y = e.other_vert(x)
+                if comp[y.index] < 0:
+                    comp[y.index] = c
+                    stack.append(y)
+        c += 1
+    bm.free()
+    return np.array(comp)
+
+
+def delete_verts(o, mask):
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(mask)[0]], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
+
+
+def keep_faces(o, keep):
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep[f.index]], context="FACES")
+    loose = [v for v in bm.verts if not v.link_faces]
+    bmesh.ops.delete(bm, geom=loose, context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
+
+
+def duplicate(o, name):
+    c = o.copy()
+    c.data = o.data.copy()
+    c.name = name
+    for m in list(c.modifiers):
+        c.modifiers.remove(m)
+    bpy.context.scene.collection.objects.link(c)
+    return c
+
+
+def flip_faces(o):
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def tris(o):
+    return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+def restrict_weights(o, allowed):
+    """Fold weights of bones outside `allowed` into their nearest allowed ancestor."""
+    rig = o.modifiers["Armature"].object
+    names = {g.index: g.name for g in o.vertex_groups}
+
+    def up(n):
+        b = rig.data.bones.get(n)
+        while b and b.name not in allowed:
+            b = b.parent
+        return b.name if b else "Hips"
+
+    for g in list(o.vertex_groups):
+        if g.name in allowed:
+            continue
+        t = up(g.name)
+        tg = o.vertex_groups.get(t) or o.vertex_groups.new(name=t)
+        for v in o.data.vertices:
+            for e in v.groups:
+                if e.group == g.index and e.weight > 0:
+                    tg.add([v.index], e.weight, "ADD")
+        o.vertex_groups.remove(g)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
+    bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+    bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def rigid_weights(o, rig, bones):
+    """Blend to a few bones by height along the spine (the vest is stiff: it must not bend
+    with the arms or fold at the belly)."""
+    for g in list(o.vertex_groups):
+        o.vertex_groups.remove(g)
+    J = S.bone_heads(rig)
+    P = S.verts(o)
+    zs = np.array([J[b][2] for b in bones])
+    groups = [o.vertex_groups.new(name=b) for b in bones]
+    for i, p in enumerate(P):
+        z = p[2]
+        k = np.searchsorted(zs, z) - 1
+        k = int(np.clip(k, 0, len(bones) - 2))
+        t = float(np.clip((z - zs[k]) / (zs[k + 1] - zs[k]), 0, 1))
+        groups[k].add([i], 1 - t, "REPLACE")
+        groups[k + 1].add([i], t, "REPLACE")
+    o.modifiers.new("Armature", "ARMATURE").object = rig
+
+
+# -----------------------------------------------------------------------------------------
+
+
+def build_role(role, atlas):
+    base = S.import_gltf(os.path.join(REPO, "public", "fps", "models", BASE[role]))
+    rig = next(o for o in base if o.type == "ARMATURE")
+    meshes = [o for o in base if o.type == "MESH"]
+    body = max(meshes, key=tris)
+    others = [o for o in meshes if o is not body]
+    # Police: helmet/goggles block (Object_6) and the head (Object_7) are their own meshes.
+    head_mesh = next((o for o in others if o.name.endswith("Object_7")), None)
+    J = S.bone_heads(rig)
+    body_dom = S.dominant_bone(body)
+    BP = S.verts(body)
+
+    # ---- garments ----------------------------------------------------------------------
+    g = GARMENTS["gorka"]
+    land = S.mirrored(g["landmarks"])
+    dst = {k: J[k] for k in land}
+    gorka = S.bake_world(S.import_gltf(src("gorka", "scene.gltf")))
+    top = next(o for o in gorka if g["parts"]["top"] in o.name)
+    pants = next(o for o in gorka if g["parts"]["pants"] in o.name)
+    comp = components(top)
+    P = S.verts(top)
+    hood = np.zeros(len(P), bool)
+    for c in np.unique(comp):
+        if P[comp == c][:, 2].min() > g["hood_above"]:
+            hood |= comp == c
+    delete_verts(top, hood)
+    S.set_verts(top, S.warp(S.verts(top), land, dst, S.TOP_SEGMENTS, seam=g["sleeve_seam"]))
+    S.set_verts(pants, S.warp(S.verts(pants), land, dst, S.LEG_SEGMENTS))
+    lift_crotch(pants, BP, body_dom, J)
+    top.name, pants.name = f"{role}-shirt", f"{role}-trousers"
+
+    # Body parts that stay (hands; the masked head on the Terrorist), as their own mesh.
+    keep_dom = np.array([is_hand(n) or (head_mesh is None and is_head(n)) for n in body_dom])
+    remnant = duplicate(body, f"{role}-kept")
+    keep = [all(keep_dom[v] for v in p.vertices) for p in remnant.data.polygons]
+    keep_faces(remnant, keep)
+    kept_surface = [remnant] + ([head_mesh] if head_mesh else [])
+
+    # ---- boots ---------------------------------------------------------------------------
+    boots = fit_boots(role, rig, body, body_dom, BP)
+
+    # ---- layering ------------------------------------------------------------------------
+    tree, _ = S.bvh_of(kept_surface)
+    Pt = S.verts(top)
+    Pt, m1 = S.push_out(Pt, tree, 0.006, reach=0.05)
+    tree_p, _ = S.bvh_of([pants])
+    Pt, m2 = S.push_out(Pt, tree_p, 0.007, reach=0.06, mask=Pt[:, 2] < 1.2)
+    S.set_verts(top, S.relax(top, Pt, iters=1, factor=0.3, mask=m1 | m2))
+    m3 = tuck_into_boots(pants, boots)
+    print(f"[{role}] layering moved: collar/cuffs {m1.sum()}, shirt over trousers {m2.sum()}, trousers over boots {m3.sum()}")
+
+    tighten_collar(top, kept_surface, J)
+    for o in (top, pants):
+        S.transfer_weights(o, body, rig, smooth=2)
+    # Trouser legs never follow the arms (a hanging hand is close to the thigh in the source).
+    restrict_weights(pants, {b.name for b in rig.data.bones if not any(
+        k in b.name for k in ("Arm", "Hand", "Shoulder", "Neck", "Head", "finger", "fix"))})
+    restrict_weights(top, {b.name for b in rig.data.bones if not any(
+        k in b.name for k in ("UpLeg", "Leg", "Foot", "Toe", "Head", "Eye", "Jaw"))})
+
+    # ---- vest ----------------------------------------------------------------------------
+    vest = fit_vest(role, rig, top)
+    # ---- headwear --------------------------------------------------------------------------
+    headwear = []
+    if CFG.get("balaclava") and head_mesh is not None:
+        headwear.append(fit_balaclava(role, rig, head_mesh))
+    if CFG.get("gaiter"):
+        headwear.append(make_gaiter(role, rig, top, kept_surface, J))
+    if CFG.get("shemagh"):
+        headwear.append(make_shemagh(role, rig, top, kept_surface, J))
+
+    # ---- POLICE patches (faction mark, Police rig only) -------------------------------------
+    patches = []
+    if role == "police" and CFG.get("police_patch", True):
+        patches.append(make_patches(role, rig, vest))
+
+    parts = {
+        "shirt": [top], "trousers": [pants], "boots": boots, "headwear": headwear,
+        "kept": [remnant], "vest": [vest] + patches,
+    }
+    return rig, base, parts, body, head_mesh, others
+
+
+def tuck_into_boots(pants, boots):
+    """Trousers bloused into the boots (a flare over the shaft followed the shin, not the foot,
+    and stood off the heel when the ankle bent): the hem is cut 3.5 cm inside the shaft and the
+    rest under the shaft's top drawn 4 mm inside it."""
+    top = min(float(S.verts(b)[:, 2].max()) for b in boots)
+    P = S.verts(pants)
+    delete_verts(pants, P[:, 2] < top - 0.035)
+    tree, _ = S.bvh_of(boots)
+    P = S.verts(pants)
+    moved = np.zeros(len(P), bool)
+    for i, p in enumerate(P):
+        if p[2] > top + 0.004:
+            continue
+        loc, nor, _, d = tree.find_nearest(Vector(p), 0.1)
+        if loc is None:
+            continue
+        loc, nor = np.array(loc), np.array(nor)
+        off = (p - loc) @ nor
+        if off > -0.004:
+            P[i] = p - nor * (off + 0.004)
+            moved[i] = True
+    near = (P[:, 2] > top - 0.04) & (P[:, 2] < top + 0.05)
+    S.set_verts(pants, S.relax(pants, P, iters=2, factor=0.3, mask=near & ~moved))
+    return moved
+
+
+def lift_crotch(pants, BP, body_dom, J):
+    """The Gorka's crotch hangs low (a loose cut): between the legs it is drawn up to just under
+    the body's own, or it stays down as a flap when the thighs come up (crouch, motorbike)."""
+    mid = np.abs(BP[:, 0]) < 0.025
+    hip_z = J["LeftUpLeg"][2]
+    crotch = BP[mid & (BP[:, 2] < hip_z) & (BP[:, 2] > hip_z - 0.3)][:, 2]
+    if not len(crotch):
+        return
+    cz = float(crotch.min()) - 0.012
+    P = S.verts(pants)
+    w = np.clip(1 - np.abs(P[:, 0]) / 0.085, 0, 1) ** 1.5
+    below = (P[:, 2] < cz) & (P[:, 2] > cz - 0.25)
+    rise = np.where(below, (cz - P[:, 2]) * w * np.clip((P[:, 2] - (cz - 0.25)) / 0.08, 0, 1), 0)
+    P[:, 2] += rise
+    moved = rise > 1e-4
+    S.set_verts(pants, S.relax(pants, P, iters=2, factor=0.35, mask=moved))
+    print(f"crotch lifted to {cz:.3f}: {int(moved.sum())} vertices")
+
+
+def tighten_collar(top, kept, J):
+    """Close the Gorka's wide neckline round this neck: the ring's vertices more than 1 cm off
+    the neck are drawn in to 7 mm off it, fading out 7 cm down."""
+    tree, _ = S.bvh_of(kept)
+    P = S.verts(top)
+    zc = J["Neck"][2] + 0.04
+    moved = np.zeros(len(P), bool)
+    for i, p in enumerate(P):
+        f = np.clip((p[2] - (zc - 0.07)) / 0.05, 0, 1)
+        if f <= 0:
+            continue
+        loc, nor, _, d = tree.find_nearest(Vector(p), 0.09)
+        if loc is None:
+            continue
+        loc, nor = np.array(loc), np.array(nor)
+        off = (p - loc) @ nor
+        if off > 0.01:
+            P[i] = p - nor * (off - 0.007) * f
+            moved[i] = True
+    S.set_verts(top, S.relax(top, P, iters=2, factor=0.3, mask=moved))
+    print(f"collar drawn in: {int(moved.sum())} vertices")
+
+
+# ---- boots -------------------------------------------------------------------------------
+
+
+def fit_boots(role, rig, body, body_dom, BP):
+    raw = S.bake_world(S.import_gltf(src("boot", "scene.gltf")))[0]
+    P = S.verts(raw) * 0.01  # centimetres
+    # Toes to -y: the shaft (top) is over the heel.
+    shaft = P[P[:, 2] > np.percentile(P[:, 2], 75)]
+    if shaft[:, 1].mean() < P[:, 1].mean():
+        P[:, 1] *= -1
+        P[:, 0] *= -1  # a rotation of 180°, not a mirror
+    S.set_verts(raw, P)
+    out = []
+    for side, sx in (("Left", 1), ("Right", -1)):
+        foot = np.array([n is not None and (n.startswith(side + "Foot") or n.startswith(side + "Toe")
+                                            or n.startswith(side.lower())) and "Leg" not in n
+                         for n in body_dom])
+        F = BP[foot & (BP[:, 2] < 0.3)]
+        lo, hi = F.min(0), F.max(0)
+        b = duplicate(raw, f"{role}-boot-{side}")
+        Q = S.verts(b)
+        if sx < 0:
+            Q[:, 0] *= -1
+        qlo, qhi = Q.min(0), Q.max(0)
+        # Length and width of the game's foot (+4 mm all round), shaft to CFG height.
+        length = (hi[1] - lo[1]) + 0.012
+        width = (hi[0] - lo[0]) + 0.012
+        height = CFG["boot_height"]
+        s = np.array([width / (qhi[0] - qlo[0]), length / (qhi[1] - qlo[1]), height / (qhi[2] - qlo[2])])
+        c_src = np.array([(qlo[0] + qhi[0]) / 2, (qlo[1] + qhi[1]) / 2, qlo[2]])
+        c_dst = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+        Q = (Q - c_src) * s + c_dst
+        S.set_verts(b, Q)
+        if sx < 0:
+            flip_faces(b)
+        S.transfer_weights(b, body, rig, smooth=1)
+        restrict_weights(b, {f"{side}Leg", f"{side}Foot", f"{side}ToeBase"} & set(rig.data.bones.keys()) or {f"{side}Foot"})
+        out.append(b)
+    bpy.data.objects.remove(raw)
+    return out
+
+
+# ---- vest --------------------------------------------------------------------------------
+
+
+def fit_vest(role, rig, top):
+    v = S.bake_world(S.import_gltf(src("vest", "scene.gltf")))[0]
+    P = S.verts(v)
+    P = P @ np.array(Matrix.Rotation(math.radians(-90), 3, "Z")).T  # front to -y
+    T_ = S.verts(top)
+    J = S.bone_heads(rig)
+    torso = T_[(np.abs(T_[:, 0]) < 0.17) & (T_[:, 2] > J["Spine"][2]) & (T_[:, 2] < J["Neck"][2] - 0.03)]
+    lo, hi = torso.min(0), torso.max(0)
+    # The chest's half width from the shirt's torso alone (inside the sleeve seams: in the
+    # Terrorist's A pose the sleeves hang beside it).
+    seam = GARMENTS["gorka"]["sleeve_seam"]
+    zs = np.array([p[1] for p in seam]); xs = np.array([p[0] for p in seam])
+    side = T_[(T_[:, 2] > J["Spine1"][2] - 0.05) & (T_[:, 2] < J["Spine2"][2])]
+    half = float(np.percentile(np.abs(side[np.abs(side[:, 0]) < 0.3][:, 0]), 60))
+    vc = CFG["vest_fit"]
+    plo, phi = P.min(0), P.max(0)
+    sx = (2 * half + vc["width_pad"]) / (phi[0] - plo[0])
+    sy = (hi[1] - lo[1] + vc["depth_pad"]) / (phi[1] - plo[1])
+    z0 = J["Spine"][2] + vc["bottom"]
+    z1 = J["Neck"][2] + vc["top"]
+    sz = (z1 - z0) / (phi[2] - plo[2])
+    P = (P - [(plo[0] + phi[0]) / 2, (plo[1] + phi[1]) / 2, plo[2]]) * [sx, sy, sz]
+    P += [0, (lo[1] + hi[1]) / 2 + vc["forward"], z0]
+    S.set_verts(v, P)
+    tree, _ = S.bvh_of([top])
+    for _ in range(3):
+        P, moved = S.push_out(S.verts(v), tree, 0.008, reach=0.12)
+        S.set_verts(v, S.relax(v, P, iters=1, factor=0.25, mask=moved))
+    P, moved = S.push_out(S.verts(v), tree, 0.006, reach=0.12)
+    S.set_verts(v, P)
+    print(f"[{role}] vest: half width {half:.3f}, still inside the shirt after fit: {int(moved.sum())}")
+    v.name = f"{role}-vest"
+    bones = [b for b in ("Hips", "Spine", "Spine1", "Spine2", "Neck") if b in rig.data.bones]
+    rigid_weights(v, rig, bones)
+    return v
+
+
+# ---- headwear ----------------------------------------------------------------------------
+
+
+def fit_balaclava(role, rig, head):
+    """A knit balaclava made from the head itself: the head's skin offset 4 mm out along its
+    normals (so it fits and deforms exactly as the head does), the eye opening cut out, the
+    eyes/teeth blocks dropped. (The pack's mask is a face cover; projected onto this head it
+    tore into patches, see README.md.)"""
+    shell = duplicate(head, f"{role}-balaclava")
+    comp = components(shell)
+    big = np.bincount(comp).argmax()
+    P0 = S.verts(shell)
+    keep = comp == big
+    J0 = S.bone_heads(rig)
+    ez = J0["LeftEye"][2] if "LeftEye" in J0 else J0["Head"][2] + 0.09
+    for c in np.unique(comp):  # every block but the eyes and teeth (small, inside the face)
+        Q = P0[comp == c]
+        inner = (len(Q) < 300 and np.abs(Q[:, 0]).max() < 0.045 and Q[:, 1].max() < -0.04
+                 and Q[:, 2].min() > J0["Head"][2] - 0.02 and Q[:, 2].max() < ez + 0.03)
+        if not inner:
+            keep |= comp == c
+    delete_verts(shell, ~keep)
+    me = shell.data
+    me.calc_normals_split() if hasattr(me, "calc_normals_split") else None
+    P = S.verts(shell)
+    N = np.array([shell.matrix_world.to_3x3() @ v.normal for v in me.vertices])
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
+    S.set_verts(shell, P + N * 0.004)
+    J = S.bone_heads(rig)
+    eye = (J["LeftEye"] + J["RightEye"]) / 2 if "LeftEye" in J else J["Head"] + [0, -0.08, 0.08]
+    half = abs(J["LeftEye"][0] - J["RightEye"][0]) / 2 + 0.03 if "LeftEye" in J else 0.06
+    # The eye opening: faces whose centre is in an ellipse over both eyes, on the face's front.
+    Q = S.verts(shell)
+    keepf = []
+    for poly in me.polygons:
+        c3 = Q[list(poly.vertices)].mean(0)
+        e = (c3[0] / half) ** 2 + ((c3[2] - eye[2] - 0.004) / 0.022) ** 2
+        keepf.append(not (e < 1 and c3[1] < eye[1] + 0.02))
+    keep_faces(shell, keepf)
+    Q = S.verts(shell)
+    # Cylindrical UVs round the head (seam at the back), for the knit.
+    c = (J["Head"] + J["HeadTop_End"]) / 2
+    zlo, zhi = Q[:, 2].min(), Q[:, 2].max()
+    uvl = me.uv_layers.active
+    for poly in me.polygons:
+        us = []
+        for li in poly.loop_indices:
+            p = Q[me.loops[li].vertex_index]
+            u = math.atan2(p[0] - c[0], -(p[1] - c[1])) / (2 * math.pi) + 0.5
+            us.append(u)
+        # Faces across the seam: keep their corners on one side.
+        if max(us) - min(us) > 0.5:
+            us = [u + 1 if u < 0.5 else u for u in us]
+        for li, u in zip(poly.loop_indices, us):
+            p = Q[me.loops[li].vertex_index]
+            uvl.data[li].uv = (min(u, 1.0), (p[2] - zlo) / (zhi - zlo))
+    shell.modifiers.new("Armature", "ARMATURE").object = rig
+    restrict_weights(shell, {"Head", "Neck"} | ({"Neck1"} & set(rig.data.bones.keys())))
+    return shell
+
+
+def make_gaiter(role, rig, top, kept, J):
+    """A knit neck gaiter, tight on the neck from under the collar up under the mask's edge
+    (closes the gap the Gorka's neckline leaves at the nape)."""
+    neck = J["Neck"]
+    tree, _ = S.bvh_of(kept)
+    bm = bmesh.new()
+    rings, seg = 6, 28
+    grid = []
+    for r in range(rings + 1):
+        z = neck[2] - 0.05 + 0.085 * r / rings
+        row = []
+        for s in range(seg):
+            a = 2 * math.pi * s / seg
+            d = Vector((math.sin(a), -math.cos(a), 0))
+            o = Vector((neck[0], neck[1] + 0.01, z))
+            hit = tree.ray_cast(o + d * 0.25, -d, 0.25)
+            rad = (0.25 - hit[3]) if hit[0] is not None else 0.06
+            row.append(bm.verts.new(o + d * (rad + 0.004)))
+        grid.append(row)
+    for r in range(rings):
+        for s in range(seg):
+            bm.faces.new((grid[r][s], grid[r][(s + 1) % seg], grid[r + 1][(s + 1) % seg], grid[r + 1][s]))
+    me = bpy.data.meshes.new(f"{role}-gaiter")
+    bm.to_mesh(me)
+    uvl = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        r, s = divmod(poly.index, seg)
+        for li, (u, v) in zip(poly.loop_indices, [(s, r), (s + 1, r), (s + 1, r + 1), (s, r + 1)]):
+            uvl.data[li].uv = (u / seg * 0.999, 0.02 + 0.3 * v / rings)
+    o = bpy.data.objects.new(f"{role}-gaiter", me)
+    bpy.context.scene.collection.objects.link(o)
+    S.transfer_weights(o, kept[-1], rig, smooth=1)
+    restrict_weights(o, {"Neck", "Head", "Spine2"} & set(rig.data.bones.keys()))
+    return o
+
+
+def make_shemagh(role, rig, top, kept, J):
+    """A scarf wrapped round the neck over the collar, its tail hanging at the chest: sized from
+    the neck alone (the shoulders are not in its way), then kept just outside the collar."""
+    neck = J["Neck"]
+    tree, _ = S.bvh_of(kept)
+    bm = bmesh.new()
+    rings, seg = 26, 28
+    grid = []
+    for r in range(rings + 1):
+        t = r / rings
+        z = neck[2] - 0.035 + 0.07 * t
+        row = []
+        for s in range(seg):
+            a = 2 * math.pi * s / seg
+            d = Vector((math.sin(a), -math.cos(a), 0))
+            # Nearest neck/collar surface out along this direction at this height.
+            o = Vector((neck[0], neck[1] + 0.01, z))
+            hit = tree.ray_cast(o + d * 0.3, -d, 0.3)
+            rad = min((0.3 - hit[3]) if hit[0] is not None else 0.065, 0.085)
+            fold = 0.005 * math.sin(6 * a + 9 * t) + 0.014 * math.sin(math.pi * t)
+            p = o + d * (rad + 0.012 + fold)
+            row.append(bm.verts.new(p))
+        grid.append(row)
+    uv_rows = []
+    for r in range(rings):
+        for s in range(seg):
+            a, b = grid[r][s], grid[r][(s + 1) % seg]
+            c, d = grid[r + 1][(s + 1) % seg], grid[r + 1][s]
+            f = bm.faces.new((a, b, c, d))
+            uv_rows.append((f, r, s))
+    me = bpy.data.meshes.new(f"{role}-shemagh")
+    bm.to_mesh(me)
+    uvl = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        _, r, s = uv_rows[poly.index]
+        corners = [(s, r), (s + 1, r), (s + 1, r + 1), (s, r + 1)]
+        for li, (u, v) in zip(poly.loop_indices, corners):
+            uvl.data[li].uv = (u / seg, v / rings)
+    o = bpy.data.objects.new(f"{role}-shemagh", me)
+    bpy.context.scene.collection.objects.link(o)
+    ttop, _ = S.bvh_of([top])
+    P, moved = S.push_out(S.verts(o), ttop, 0.006, reach=0.05)
+    S.set_verts(o, P)
+    # Tail: a hanging flap at the front of the chest, folded down from the knot.
+    tail = tail_flap(role, top, J)
+    bpy.context.view_layer.objects.active = o
+    for x in bpy.context.view_layer.objects:
+        x.select_set(False)
+    o.select_set(True)
+    tail.select_set(True)
+    bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    o.name = f"{role}-shemagh"
+    S.transfer_weights(o, top, rig, smooth=1)
+    restrict_weights(o, {"Neck", "Spine2", "Spine1", "Head"} & set(rig.data.bones.keys()))
+    return o
+
+
+def tail_flap(role, top, J):
+    neck = J["Neck"]
+    tree, _ = S.bvh_of([top])
+    bm = bmesh.new()
+    cols, rows = 6, 8
+    grid = []
+    for r in range(rows + 1):
+        t = r / rows
+        z = neck[2] - 0.04 - 0.2 * t
+        w = 0.07 * (1 - 0.85 * t)
+        row = []
+        for c in range(cols + 1):
+            x = neck[0] + 0.04 + (c / cols - 0.5) * 2 * w + 0.03 * t
+            o = Vector((x, -0.5, z))
+            hit = tree.ray_cast(o, Vector((0, 1, 0)), 1.0)
+            y = hit[0].y - 0.012 if hit[0] is not None else neck[1] - 0.12
+            row.append(bm.verts.new((x, y - 0.004 * math.sin(math.pi * c / cols), z)))
+        grid.append(row)
+    for r in range(rows):
+        for c in range(cols):
+            bm.faces.new((grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]))
+    me = bpy.data.meshes.new(f"{role}-tail")
+    bm.to_mesh(me)
+    uvl = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        r, c = divmod(poly.index, cols)
+        for li, (u, v) in zip(poly.loop_indices, [(c, r), (c + 1, r), (c + 1, r + 1), (c, r + 1)]):
+            uvl.data[li].uv = (u / cols, 1 - v / rows)
+    o = bpy.data.objects.new(f"{role}-tail", me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def make_patches(role, rig, vest):
+    """POLICE: a patch on the vest's chest and one across its back (the Police variant only)."""
+    tree, _ = S.bvh_of([vest])
+    J = S.bone_heads(rig)
+    bm = bmesh.new()
+    faces = []
+    global PATCHES
+    PATCHES = ((-0.6, 1, 0.15, 0.033, J["Spine2"][2] + 0.035), (0.6, -1, 0.24, 0.053, J["Spine2"][2]))
+    for k, (y0, dy, w, h, z) in enumerate(PATCHES):
+        cols, rows = 14, 4
+        grid = []
+        for r in range(rows + 1):
+            zz = z - h / 2 + h * r / rows
+            row = []
+            for c in range(cols + 1):
+                x = (c / cols - 0.5) * w
+                hit = tree.ray_cast(Vector((x, y0, zz)), Vector((0, dy, 0)), 1.0)
+                y = hit[0].y - dy * 0.005 if hit[0] is not None else 0
+                row.append([x, y, zz])
+            grid.append(row)
+        # The patch is stiff: each column's depth is the frontmost of its rows (no dips).
+        for c in range(cols + 1):
+            ys = [grid[r][c][1] for r in range(rows + 1)]
+            yy = min(ys) if dy > 0 else max(ys)
+            for r in range(rows + 1):
+                grid[r][c][1] = yy
+        vs = [[bm.verts.new(p) for p in row] for row in grid]
+        for r in range(rows):
+            for c in range(cols):
+                f = bm.faces.new((vs[r][c], vs[r][c + 1], vs[r + 1][c + 1], vs[r + 1][c]) if dy > 0
+                                 else (vs[r][c + 1], vs[r][c], vs[r + 1][c], vs[r + 1][c + 1]))
+                faces.append((f, k, c, cols))
+    me = bpy.data.meshes.new(f"{role}-patches")
+    bm.to_mesh(me)
+    uvl = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        _, k, c, cols = faces[poly.index]
+        w, h, z = PATCHES[k][2:5]
+        for li in poly.loop_indices:
+            p = me.vertices[me.loops[li].vertex_index].co
+            # Read left to right by whoever faces it: the back's x runs the other way.
+            u = p.x / w + 0.5 if k == 0 else 0.5 - p.x / w
+            uvl.data[li].uv = (min(max(u, 0), 1), min(max((p.z - (z - h / 2)) / h, 0), 1))
+    o = bpy.data.objects.new(f"{role}-patches", me)
+    bpy.context.scene.collection.objects.link(o)
+    rigid_weights(o, rig, [b for b in ("Spine1", "Spine2", "Neck") if b in rig.data.bones])
+    return o
+
+
+# -----------------------------------------------------------------------------------------
+
+
+def main():
+    S.reset()
+    atlas = T.Atlas(SKIN, CFG)
+    built = {}
+    for role in ("police", "terrorist"):
+        rig, base, parts, body, head_mesh, others = build_role(role, atlas)
+        built[role] = (rig, base, parts, body, head_mesh, others)
+    # Textures: every part's UVs moved into its atlas cell, its pixels painted there.
+    for role, (rig, base, parts, body, head_mesh, others) in built.items():
+        T.place_parts(atlas, role, parts, body)
+    mat = atlas.material()
+    report = {}
+    for role, (rig, base, parts, body, head_mesh, others) in built.items():
+        outfit = T.merge_parts(role, rig, parts, mat)
+        report[role] = T.describe(outfit, rig, body, head_mesh)
+        # Only the rig and the outfit go out; the base meshes stay in the base GLB.
+        for o in [body] + others:
+            o.hide_render = False
+        built[role] = (rig, base, outfit, body, head_mesh, others)
+    if CHECKS:
+        T.checks(CHECKS, SKIN, built)
+    for role, (rig, base, outfit, body, head_mesh, others) in built.items():
+        for o in [body] + others:
+            bpy.data.objects.remove(o)
+        rig.name = f"{role}-rig"
+    if BLEND:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))
+    T.export(OUT, report, SKIN, CFG)
+
+
+main()

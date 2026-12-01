@@ -114,6 +114,11 @@ export interface Player {
 
 export interface MatchState {
   /**
+   * Each player's character skin (character-skins.ts), from their admission ticket (signed by
+   * the app after checking ownership). Cosmetic only; absent or unknown: the default.
+   */
+  skins?: Partial<Record<Seat, import("./character-skins").CharacterSkinId>>;
+  /**
    * Registry map id (maps/registry.ts), fixed when the match is created and carried to every
    * client in snapshots. Absent means Dustfront (all matches created before the registry).
    */

@@ -58,6 +58,7 @@ import {
   readStrikeSettings,
   saveStrikeSettings,
 } from "@/lib/fps/settings";
+import { wantedSkin } from "@/lib/fps/skin-request";
 import { BuyMenu } from "./BuyMenu";
 import { buyBlocked, type BuyItem } from "@/lib/fps/buy";
 import { bombBuyWindow } from "@/lib/fps/bomb/match";
@@ -395,7 +396,8 @@ export function BombMatch() {
       ref: socket,
       connecting: (attempt) => setConnection(attempt ? "Reconnecting" : "Finding a match"),
       admit: async () =>
-        takeBombEntry(userId) ?? admission({ data: { exclude: exclude.slice(-8) } }),
+        takeBombEntry(userId) ??
+        admission({ data: { exclude: exclude.slice(-8), ...wantedSkin() } }),
       // The map comes with the ticket (the lobby knows each room's): scene and art start now,
       // not after the welcome (owner, 2026-11-14: a black screen before the 5v5 map showed).
       // A retry (the room refused the socket) may land in a room on another map: the loading

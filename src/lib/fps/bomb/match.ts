@@ -259,6 +259,8 @@ export function assignSlot(
   p.bot = who.bot;
   if (who.bot || !who.avatar) delete p.avatar;
   else p.avatar = who.avatar;
+  // A skin belongs to the human: a bot taking the slot back is drawn in the default.
+  if (who.bot) delete p.skin;
   // Fresh input sequence for the new controller; stats stay with the slot for this match.
   p.lastSeq = -1;
   // Bots play the side rifle: a bot taking over a human's slot hands back a bought AWP or MP5.

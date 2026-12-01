@@ -621,6 +621,13 @@ export class DuelRoom {
     if (actualSeat) {
       this.absent[actualSeat] = null;
       this.inputs[actualSeat] = [];
+      // The player's character skin, from the signed ticket (verifyAdmission keeps only known
+      // ids). Saved with the match, so a restored room and a reconnect show it again.
+      const skins = { ...saved.state.skins };
+      if (claims.skin) skins[actualSeat] = claims.skin;
+      else delete skins[actualSeat];
+      if (Object.keys(skins).length) saved.state.skins = skins;
+      else delete saved.state.skins;
     }
     // Leased: a read that covers this new connection starts now, not at the next renewal.
     if (this.leaseMs > 0 && this.timer && !this.authorizationError)
