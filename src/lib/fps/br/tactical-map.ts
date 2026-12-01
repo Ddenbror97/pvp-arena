@@ -4,6 +4,10 @@ import type { Placement } from "./layout";
 import type { ModelManifest } from "./props-renderer";
 import { WORLD_HALF, type WorldMeta } from "./world";
 import { ZIPLINES } from "./zipline";
+import { MINE_PORTALS } from "./mine-layout";
+
+/** Where Iron Peak Mines' name is written (over the middle of its workings). */
+const MINE_LABEL: [number, number] = [1300, -3640];
 import { terrainRasteriser } from "./tactical-map-terrain";
 import type { TerrainReply, TerrainRequest } from "./tactical-map.worker";
 
@@ -389,6 +393,70 @@ function drawLabels(g: CanvasRenderingContext2D, src: MapSource, size: number, o
     }
     taken.push([x - w, y - h, x + w, y + h]);
     tag(text, x, y, px);
+  }
+  // Iron Peak Mines (owner's spec §13): its name over the mountain it runs under, and its ways
+  // in and out — each a tunnel mouth's mark with its name and level (L1 the lower workings,
+  // L2 the upper) — on both maps; the tunnels themselves only on the M map while you are in
+  // them (TacticalMap.tsx), so the network is still found by going in.
+  {
+    const px = Math.round(label * 0.72);
+    g.font = FACE(px);
+    tight(px);
+    const text = "IRON PEAK MINES";
+    const w = g.measureText(text).width / 2 + px * 0.55,
+      h = px * 0.78;
+    const x = P(MINE_LABEL[0]);
+    let y = P(MINE_LABEL[1]);
+    for (const dy of [0, 1.6, -1.6, 3.2]) {
+      const yy = P(MINE_LABEL[1]) + dy * px;
+      if (free(x - w, yy - h, x + w, yy + h)) {
+        y = yy;
+        break;
+      }
+    }
+    taken.push([x - w, y - h, x + w, y + h]);
+    tag(text, x, y, px);
+    const mark = Math.max(5, Math.round(label * 0.42));
+    const name = Math.round(label * (overview ? 0.5 : 0.56));
+    for (const p of MINE_PORTALS) {
+      const mx = P(p.x),
+        my = P(p.z);
+      // A tunnel mouth: a dark arch ringed in amber.
+      g.save();
+      g.beginPath();
+      g.moveTo(mx - mark, my + mark * 0.8);
+      g.lineTo(mx - mark, my - mark * 0.1);
+      g.arc(mx, my - mark * 0.1, mark, Math.PI, 0);
+      g.lineTo(mx + mark, my + mark * 0.8);
+      g.closePath();
+      g.fillStyle = "rgba(18, 16, 14, 0.92)";
+      g.fill();
+      g.lineWidth = Math.max(1.5, mark * 0.28);
+      g.strokeStyle = "#f2b33d";
+      g.stroke();
+      g.restore();
+      taken.push([mx - mark, my - mark * 1.2, mx + mark, my + mark]);
+      const level = p.floor < 120 ? "L1" : "L2";
+      const text = `${p.id === "Q" ? "MINE ENTRANCE" : `MINE EXIT ${p.id}`} · ${level}`;
+      g.font = FACE(name);
+      tight(name);
+      const tw = g.measureText(text).width / 2 + name * 0.4,
+        th = name * 0.75;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, -1],
+        [0, 1],
+      ] as const) {
+        const xx = mx + dx * (mark + tw + name * 0.3),
+          yy = my + dy * (mark + th + name * 0.2);
+        if (!free(xx - tw, yy - th, xx + tw, yy + th)) continue;
+        taken.push([xx - tw, yy - th, xx + tw, yy + th]);
+        tag(text, xx, yy, name);
+        break;
+      }
+    }
+    tight(0);
   }
   // Small landmark names on the full map only. Crowded names are omitted rather than
   // replaced with static pins; dynamic player, zone and waypoint markers remain separate.

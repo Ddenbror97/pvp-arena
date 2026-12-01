@@ -19,6 +19,7 @@ import {
   straightPartners,
 } from "./slants";
 import { forEachTrunkNear, type VegetationWorld } from "./vegetation";
+import { mineBlocked, mineGround, mineNear, mineRay, rockNormal, type MineVoids } from "./mine";
 import { WORLD_HALF } from "./world";
 
 /**
@@ -90,6 +91,8 @@ export type RayHit = {
   kind: "ground" | "box" | "trunk";
   /** What stopped it, for checking the same blocker again cheaply (BrSight's witnesses). */
   box?: number;
+  /** A "ground" hit on the mine's rock under the terrain (mine.ts): a tunnel's wall or roof. */
+  rock?: boolean;
   /** A trunk: x, z, radius, bottom, top. */
   trunk?: [number, number, number, number, number];
 };
@@ -141,6 +144,11 @@ export class StaticWorld {
    * walk into/thro"). Set by island.ts.
    */
   roadTop: ((x: number, z: number) => number | null) | null = null;
+  /**
+   * Iron Peak Mines (mine.ts): the voids under the terrain. Set by island.ts from the shared
+   * layout (mine-layout.ts), never baked: a few hundred segments, built in a millisecond.
+   */
+  mine: MineVoids | null = null;
   readonly vegetation: VegetationWorld | null;
   /** World boxes, 6 floats each: x0, y0, z0, x1, y1, z1. */
   readonly boxes: CollisionCoordinates;
@@ -220,6 +228,7 @@ export class StaticWorld {
           "hf",
           "vegetation",
           "roadTop",
+          "mine",
           "hot",
           "scratch",
           "doors",
@@ -236,6 +245,7 @@ export class StaticWorld {
       hf,
       vegetation,
       roadTop: null,
+      mine: null,
       hot: {
         slot: new Int32Array(64).fill(-1),
         boxes: [],
@@ -333,7 +343,10 @@ export class StaticWorld {
     placements: Placement[],
     collision: CollisionData,
     vegetation: VegetationWorld | null,
-    /** World-space boxes that are not models (bridges): x0, y0, z0, x1, y1, z1. */
+    /**
+     * World-space boxes that are not models (bridges): x0, y0, z0, x1, y1, z1, and a 1 after
+     * them for one that stops bodies only (a see-through railing, as a fence model's).
+     */
     extraBoxes: number[][] = [],
     /** Model-space boxes per model, flat (6 per box), that stop shots and sight only (collision-fill.ts). */
     shotModels: Record<string, ArrayLike<number>> = {},
@@ -380,9 +393,19 @@ export class StaticWorld {
       }
     }
     // The see-through models' boxes, in placement order as they are written below.
+    const extraThrough = extraBoxes.some((b) => b[6] === 1);
     const seeThrough = (this.seeThrough = new Uint8Array(
-      collision.seeThrough?.length ? solidCount : 0,
+      collision.seeThrough?.length || extraThrough ? solidCount : 0,
     ));
+    if (extraThrough) {
+      // The extra boxes follow every placement's model and body boxes.
+      let base = 0;
+      for (const p of placements)
+        base += collision.models[p.model]!.length + (bodyModels[p.model]?.length ?? 0) / 6;
+      extraBoxes.forEach((b, k) => {
+        if (b[6] === 1) seeThrough[base + k] = 1;
+      });
+    }
     if (collision.seeThrough?.length) {
       const through = new Set(collision.seeThrough);
       let base = 0;
@@ -661,7 +684,10 @@ export class StaticWorld {
                 break walls;
               }
         }
-    if (hit || !this.vegetation) return hit;
+    if (hit) return hit;
+    // The mine's rock round a hull underground (mine.ts).
+    if (this.mine && mineBlocked(this.mine, this.hf, x, y, z, height, radius)) return true;
+    if (!this.vegetation) return hit;
     forEachTrunkNear(this.vegetation, x, z, radius + 1, (tx, tz, r, h, ground) => {
       if (hit) return;
       if (y > ground + h || y + height < ground - 0.5) return;
@@ -675,7 +701,8 @@ export class StaticWorld {
    * box overlapping the footprint. Used for landing and for stepping up (maxY = feet + step).
    */
   supportAt(x: number, z: number, radius: number, maxY: number): number {
-    let top = this.hf.heightAt(x, z);
+    // The terrain, or underground the mine's floor (mine.ts): never the mountain over the head.
+    let top = this.mine ? mineGround(this.mine, this.hf, x, z, maxY) : this.hf.heightAt(x, z);
     const x0 = x - radius,
       x1 = x + radius,
       z0 = z - radius,
@@ -750,6 +777,40 @@ export class StaticWorld {
     let best: RayHit | null = null;
     const ground = this.hf.raycast(ox, oy, oz, dx, dy, dz, maxDistance);
     if (ground) best = { distance: ground.distance, kind: "ground" };
+    // The mine (mine.ts): a ray into a void (at a portal, or from underground) runs on through it
+    // to the rock it meets.
+    const m = this.mine;
+    if (m) {
+      const ex = ox + dx * maxDistance,
+        ey = oy + dy * maxDistance,
+        ez = oz + dz * maxDistance;
+      if (
+        Math.max(ox, ex) >= m.x0 &&
+        Math.min(ox, ex) <= m.x1 &&
+        Math.max(oz, ez) >= m.z0 &&
+        Math.min(oz, ez) <= m.z1 &&
+        Math.min(oy, ey) <= m.y1 &&
+        (ground || mineNear(m, ox, oz, 0, oy - 1, oy + 1))
+      ) {
+        const t = mineRay(
+          m,
+          this.hf,
+          ox,
+          oy,
+          oz,
+          dx,
+          dy,
+          dz,
+          maxDistance,
+          ground ? ground.distance : null,
+        );
+        if (t === null) best = null;
+        else if (!ground || t !== ground.distance)
+          best = { distance: t, kind: "ground", rock: true };
+        else if (oy + dy * t < this.hf.heightAt(ox + dx * t, oz + dz * t) - 0.05)
+          best = { distance: t, kind: "ground", rock: true };
+      }
+    }
     const limit = best ? best.distance : maxDistance;
     // Walk the ray in steps of one cell and test the boxes of the cells it crosses.
     const b = this.boxes;
@@ -890,6 +951,7 @@ export function hitNormal(
     for (const f of faces) if (f[0] < best[0]) best = f;
     return best[1];
   }
+  if (hit.rock && world.mine) return rockNormal(world.mine, x, y, z);
   if (hit.kind === "trunk" && hit.trunk) {
     const nx = x - hit.trunk[0],
       nz = z - hit.trunk[1],

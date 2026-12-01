@@ -1,3 +1,4 @@
+import { inVoid } from "./mine";
 import { waterSurface } from "./drop";
 import type { RayHit, StaticWorld } from "./static-world";
 import type { WorldMeta } from "./world";
@@ -975,7 +976,10 @@ export function stepVehicle(
       const [ax, az] = after[i]!,
         [bx, bz] = before[i]!;
       const terrain = world.hf.heightAt(ax, az);
-      if (h[i]! > terrain + 0.05) {
+      // A mine portal's cutting or shaft (mine.ts): the terrain there is a hole, and vehicles
+      // drive on the terrain. Its edge stops them as a cliff does.
+      if (world.mine && inVoid(world.mine, ax, terrain - 0.05, az)) cliff = true;
+      else if (h[i]! > terrain + 0.05) {
         // A box (kerb, wall, deck edge): the wheels ride up `climb` and no more. A rise is a
         // step only against the ground this corner stood over a moment ago as well as against
         // the body (owner, 2026-11-30: "get stuck … each of a road bump"): a road's surface

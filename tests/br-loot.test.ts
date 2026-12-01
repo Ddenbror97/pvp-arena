@@ -1,6 +1,7 @@
 import { WORLD_ASSETS } from "@/lib/fps/br/world";
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
+import { inVoid } from "@/lib/fps/br/mine";
 import { applyBrDamage, type Armour } from "@/lib/fps/br/armor";
 import { decodeHeightfield } from "@/lib/fps/br/heightfield";
 import { buildIsland } from "@/lib/fps/br/island";
@@ -157,7 +158,9 @@ describe("loot placement", () => {
 
   it("lies on a floor, never inside walls or under the terrain", () => {
     for (const i of a) {
-      expect(i.y).toBeGreaterThanOrEqual(world.hf.heightAt(i.x, i.z) - 0.05);
+      // Under the terrain only in Iron Peak Mines (on its floors, mine.ts).
+      if (!world.mine || !inVoid(world.mine, i.x, i.y + 0.3, i.z))
+        expect(i.y).toBeGreaterThanOrEqual(world.hf.heightAt(i.x, i.z) - 0.05);
       expect(world.blocked(i.x, i.y + 0.05, i.z, 0.4, 0.15)).toBe(false);
       expect(world.supportAt(i.x, i.z, 0.15, i.y + 0.01)).toBeCloseTo(i.y, 1);
       // Its own middle on the floor too, not hanging over an edge (2026-11-28).

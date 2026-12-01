@@ -2,6 +2,7 @@
  * Battle royale smoke clouds without three.js: the client draws them (nade-renderer.ts) and the
  * server's fog of war treats them as cover (BrSight.near), from the same puffs.
  */
+import { inVoid } from "./mine";
 import { GRENADES } from "../grenades/rules";
 import type { Smoke } from "../grenades/effects";
 import type { StaticWorld } from "./static-world";
@@ -45,7 +46,9 @@ export function brSmokePuffs(x: number, y: number, z: number, world: StaticWorld
         rz = (qz - z) / S.radius,
         ry = (qy - midY) / halfH;
       if (rx * rx + rz * rz + ry * ry > 1) continue;
-      if (qy < world.hf.heightAt(qx, qz) + 0.1) continue;
+      // Under the terrain only in the mine's voids (mine.ts).
+      if (qy < world.hf.heightAt(qx, qz) + 0.1 && !(world.mine && inVoid(world.mine, qx, qy, qz)))
+        continue;
       // A puff never sits in a wall, nor floods through one from its neighbour.
       if (world.blocked(qx - 0.05, qy - 0.05, qz - 0.05, 0.1, 0.05)) continue;
       if (world.blocked((px + qx) / 2, (py + qy) / 2 - 0.05, (pz + qz) / 2, 0.1, 0.05)) continue;

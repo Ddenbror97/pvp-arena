@@ -13,6 +13,7 @@ import {
   type Route,
 } from "./drop";
 import { fallDamage, holdAtLedge } from "./movement";
+import { inVoid } from "./mine";
 import { applyBrAct, layDown, type ActEvent, type BrAct } from "./actions";
 import { dropFromZip, zipFree, zipLineAt } from "./zipline";
 import { dropFromLadder, LADDER, ladderReachable, ropeRelease, startClimb } from "./ladders";
@@ -2419,6 +2420,12 @@ type NearPair = {
   /** The last answer was hidden only by smoke on some ray (smoke moves: no still answer). */
   smoked: boolean;
 };
+/**
+ * Iron Peak Mines: two players underground this far apart in height are on different levels
+ * (rock between: the fog of war's rays decide, not the always-sent ring).
+ */
+const MINE_LEVEL_M = 8;
+
 export class BrSight {
   private cache = new Map<
     number,
@@ -2673,7 +2680,9 @@ export class BrSight {
             const x = x0 + ux * t,
               z = z0 + uz * t;
             const ground = Math.min(world.hf.heightAt(x, z), world.hf.meshAt(x, z, MESH_AT).y);
-            if (y0 + uy * t < ground - FOG_GROUND_DEPTH_M) {
+            const y = y0 + uy * t;
+            // (In the mine the ground is far over both ends: only the rock under it counts.)
+            if (y < ground - FOG_GROUND_DEPTH_M && !(world.mine && inVoid(world.mine, x, y, z))) {
               this.nearWitnessed++;
               pair.stop[i] = t;
               pair.len[i] = dist;
@@ -3120,6 +3129,19 @@ export function brViewFor(
   // rope, or a vehicle's chase camera, the whole near ring can be in view.
   const onFoot =
     !seated(watched) && (eye.phase === "ground" || eye.phase === "swim" || eye.phase === "lift");
+  // Iron Peak Mines: a player in the mine and one on the mountain over it (or on another level
+  // of it) are not in the always-sent ring however close their plans are: the rock between
+  // them decides, by the rays (owner's spec §12: nobody seen through the mountain).
+  const mine = world.mine;
+  const under = (p: DropBody) =>
+    !!mine && p.y < world.hf.heightAt(p.x, p.z) - 0.5 && inVoid(mine, p.x, p.y + 0.3, p.z);
+  const eyeUnder = under(eye);
+  const ring = (b: DropBody, d: number) => {
+    if (d > BR_RULES.fogAlwaysM) return false;
+    if (!mine) return true;
+    const bUnder = under(b);
+    return bUnder === eyeUnder && (!bUnder || Math.abs(b.y - eye.y) < MINE_LEVEL_M);
+  };
   const rows: number[][] = [];
   /** Far players this view (half rate on), and those of them left out of it. */
   const far = new Set<number>(),
@@ -3140,7 +3162,7 @@ export function brViewFor(
       s === watched ||
       airborne ||
       (d <= BR_RULES.alwaysSendM
-        ? d <= BR_RULES.fogAlwaysM ||
+        ? ring(b, d) ||
           !onFoot ||
           seated(s) ||
           state.phase !== "active" ||
@@ -3160,7 +3182,7 @@ export function brViewFor(
       s !== watched &&
       !airborne &&
       !seated(s) &&
-      d <= BR_RULES.fogAlwaysM &&
+      ring(b, d) &&
       !sight.near(world, eye, b, watched.seat, s.seat, now) &&
       !proneSeen(world, eye, s)
     ) {

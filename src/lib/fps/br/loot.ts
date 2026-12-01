@@ -1,4 +1,6 @@
 import { waterSurface } from "./drop";
+import { inVoid } from "./mine";
+import { mineLootSpots } from "./mine-props";
 import type { Loose } from "./inventory";
 import { ITEMS, RARITY, type Category, type ItemId, type Rarity, type WeaponDef } from "./items";
 import type { Placement } from "./layout";
@@ -564,6 +566,18 @@ export const LOOT = {
     tablet: 2,
     silencer: 90,
   } as Partial<Record<ItemId, number>>,
+  /**
+   * Iron Peak Mines (mineCaches): how often a spot of each tier holds loot, and the location
+   * class it rolls as (by the ways in and through the workings a warehouse's mix; deep inside a
+   * military one's). About 30 finds a match over the ≈ 60 spots, the better ones deeper in.
+   */
+  mine: {
+    chance: { 1: 0.45, 2: 0.5, 3: 0.6 },
+    cls: { 1: "warehouse", 2: "warehouse", 3: "military" },
+  } as {
+    chance: Record<1 | 2 | 3, number>;
+    cls: Record<1 | 2 | 3, LootClass>;
+  },
   /** AWPs at Iron Peaks' summit perches each match, besides the capped ones (perchCaches). */
   perchAwps: 4,
   /** Ammunition laid next to each weapon (LOOT-SPEC §15.1). */
@@ -611,7 +625,9 @@ for (const id of Object.keys(ITEMS) as ItemId[]) {
 /** A placed spot after the world check: the support under it and room for the item. */
 function settle(world: StaticWorld, meta: WorldMeta, x: number, y: number, z: number) {
   const ground = world.hf.heightAt(x, z);
-  const top = world.supportAt(x, z, 0.15, Math.max(y, ground) + 0.4);
+  // A spot in the mine (mine.ts) settles on the mine's floor, not on the mountain over it.
+  const under = !!world.mine && y < ground && inVoid(world.mine, x, y + 0.3, z);
+  const top = world.supportAt(x, z, 0.15, (under ? y : Math.max(y, ground)) + 0.4);
   if (top < y - 0.6) return null; // nothing under it (an edge): skip
   // The item's own middle on that floor, not just the edge of its disc (2026-11-28 loot audit:
   // ≈ 120 items a match hung over a stair's edge, a sill or a gap between two boxes).
@@ -874,23 +890,11 @@ export function rollLoot(
       if (catMult) for (const [c, m] of Object.entries(catMult)) cats[c as Category] *= m!;
       if (found.length >= LOOT.big.spots)
         for (const [c, m] of Object.entries(LOOT.big.categories)) cats[c as Category] *= m!;
-      const category = pick(cats, random());
-      const rarity = LOOT.rarity[info.cls];
-      const choices = (BY_CATEGORY.get(category) ?? []).filter(
-        (id) => (counts.get(id) ?? 0) < (LOOT.caps[id] ?? Infinity),
-      );
-      if (!choices.length) {
+      const item = chooseItem(info.cls, cats, counts, random);
+      if (!item) {
         if (sure) add({ item: "ammo-rifle", qty: 30 }, x, y, z);
         continue;
       }
-      const weights: Partial<Record<ItemId, number>> = {};
-      for (const id of choices)
-        weights[id] =
-          rarity[ITEMS[id].rarity] *
-          (LOOT.itemWeight[id] ?? 1) *
-          (LOOT.classItem[info.cls]?.[id] ?? 1);
-      const item = pick(weights, random());
-      counts.set(item, (counts.get(item) ?? 0) + 1);
       const d = ITEMS[item];
       const qty = "pickup" in d ? d.pickup : 1;
       if (d.category === "weapon") {
@@ -913,7 +917,75 @@ export function rollLoot(
     }
   }
   perchCaches(seed, world, meta, counts, add);
+  mineCaches(seed, world, meta, counts, add);
   return out;
+}
+
+/**
+ * A spot's item for a location class: its category by the class's weights (`cats`), then the
+ * item by rarity and the weights, under the match's caps (counted); null when every item of the
+ * category drawn is at its cap.
+ */
+function chooseItem(
+  cls: LootClass,
+  cats: Record<Category, number>,
+  counts: Map<ItemId, number>,
+  random: () => number,
+): ItemId | null {
+  const category = pick(cats, random());
+  const rarity = LOOT.rarity[cls];
+  const choices = (BY_CATEGORY.get(category) ?? []).filter(
+    (id) => (counts.get(id) ?? 0) < (LOOT.caps[id] ?? Infinity),
+  );
+  if (!choices.length) return null;
+  const weights: Partial<Record<ItemId, number>> = {};
+  for (const id of choices)
+    weights[id] =
+      rarity[ITEMS[id].rarity] * (LOOT.itemWeight[id] ?? 1) * (LOOT.classItem[cls]?.[id] ?? 1);
+  const item = pick(weights, random());
+  counts.set(item, (counts.get(item) ?? 0) + 1);
+  return item;
+}
+
+/**
+ * Iron Peak Mines' loot (owner's spec §9; mine-props.ts mineLootSpots): the warehouse class's
+ * mix by the ways in and through the workings, the military class's in the deep rooms (the main
+ * hall and its gallery, the upper mine, the power station, the dead ends), each spot used as
+ * often as LOOT.mine says: worth the trip, not a better landing than a town. Its own random
+ * stream (the island's roll is unchanged); each spot settles on the mine's floor (or the
+ * gallery's deck) under the mountain, as a building's do.
+ */
+function mineCaches(
+  seed: number,
+  world: StaticWorld,
+  meta: WorldMeta,
+  counts: Map<ItemId, number>,
+  add: (loose: Loose, x: number, y: number, z: number) => void,
+) {
+  if (!world.mine) return;
+  const random = rng(seed ^ 0x2c9e4b17);
+  for (const spot of mineLootSpots()) {
+    if (random() >= LOOT.mine.chance[spot.tier]) continue;
+    const y = settle(world, meta, spot.x, spot.y, spot.z);
+    if (y === null) continue;
+    const cls = LOOT.mine.cls[spot.tier];
+    const item = chooseItem(cls, { ...LOOT.categories[cls] }, counts, random);
+    if (!item) continue;
+    const d = ITEMS[item];
+    if (d.category === "weapon") {
+      const w = d as WeaponDef;
+      add({ item, qty: 1, mag: w.magazine, optic: null, muzzle: null }, spot.x, y, spot.z);
+      // Its ammunition beside it on the same floor (still in the mine).
+      const a = random() * Math.PI * 2;
+      const ax = +(spot.x + Math.cos(a) * 0.6).toFixed(2),
+        az = +(spot.z + Math.sin(a) * 0.6).toFixed(2);
+      const ay = settle(world, meta, ax, y, az);
+      if (ay !== null && Math.abs(ay - y) < 0.3 && inVoid(world.mine, ax, ay + 0.3, az))
+        add({ item: w.ammo, qty: LOOT.companionAmmo[w.ammo] ?? 30 }, ax, ay, az);
+    } else if ("durability" in d)
+      add({ item, qty: 1, durability: d.durability }, spot.x, y, spot.z);
+    else add({ item, qty: "pickup" in d ? d.pickup : 1 }, spot.x, y, spot.z);
+  }
 }
 
 /**

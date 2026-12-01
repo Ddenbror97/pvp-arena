@@ -56,6 +56,14 @@ await PermissiveSimplifier.ready;
 const kit = JSON.parse(fs.readFileSync("art/br/assets/kit.json", "utf8"));
 const inventory = JSON.parse(fs.readFileSync("art/br/assets/inventory.json", "utf8"));
 const assets = Array.isArray(inventory.assets) ? inventory.assets : Object.values(inventory.assets);
+// Iron Peak Mines' kit and downloads (GLB files, not zips), kept beside the island's.
+for (const [kitFile, invFile] of [["mine-kit.json", "mine-inventory.json"]]) {
+  if (!fs.existsSync(`art/br/assets/${kitFile}`)) continue;
+  const more = JSON.parse(fs.readFileSync(`art/br/assets/${kitFile}`, "utf8"));
+  Object.assign(kit.budgets, more.budgets);
+  kit.assets.push(...more.assets);
+  assets.push(...JSON.parse(fs.readFileSync(`art/br/assets/${invFile}`, "utf8")).assets);
+}
 const byKey = new Map(assets.map((a) => [a.key, a]));
 const OUT = path.join(REPO, "public/fps/br/models");
 // TAG=<name>: a rebuilt model's files are <id>.<name>.lod<N>.glb, so the files an older world
@@ -563,16 +571,26 @@ for (const item of work) {
   const src = byKey.get(item.key);
   if (!src) throw new Error(`${item.id}: ${item.key} not in inventory`);
   if (src.licence.verdict !== "OK") throw new Error(`${item.id}: licence ${src.licence.verdict}`);
-  const zip = src.zips.find((z) => z.present !== false && fs.existsSync(z.path));
-  if (!zip) throw new Error(`${item.id}: zip missing`);
   const budget = kit.budgets[item.class];
   const stage = path.join(scratch, item.id);
-  execFileSync("python3", ["-I", "art/br/assets/stage.py", zip.path, src.gltf_member, stage], {
-    stdio: ["ignore", "ignore", "inherit"],
-  });
-  const file = fs.existsSync(path.join(stage, "scene.gltf"))
-    ? path.join(stage, "scene.gltf")
-    : path.join(stage, path.basename(src.gltf_member));
+  let file;
+  if (src.glb) {
+    // A single binary glTF (the mine's downloads): copied as it is (one self-contained file,
+    // read by the glTF reader; nothing in it is run).
+    if (!fs.existsSync(src.glb.path)) throw new Error(`${item.id}: glb missing`);
+    fs.mkdirSync(stage, { recursive: true });
+    file = path.join(stage, "model.glb");
+    fs.copyFileSync(src.glb.path, file);
+  } else {
+    const zip = src.zips.find((z) => z.present !== false && fs.existsSync(z.path));
+    if (!zip) throw new Error(`${item.id}: zip missing`);
+    execFileSync("python3", ["-I", "art/br/assets/stage.py", zip.path, src.gltf_member, stage], {
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+    file = fs.existsSync(path.join(stage, "scene.gltf"))
+      ? path.join(stage, "scene.gltf")
+      : path.join(stage, path.basename(src.gltf_member));
+  }
   const t0 = performance.now();
 
   // Measure at scale 1 to compute the fit, then build every LOD from a fresh read.

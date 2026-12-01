@@ -477,6 +477,36 @@ describe("Project Island match (Phase 2 core)", () => {
     expect(brViewFor(state, world, new BrSight(), 0, 0).players.length).toBeGreaterThanOrEqual(n);
   });
 
+  it("fog of war: nobody is seen through the mountain over Iron Peak Mines", () => {
+    // (Owner's spec §12: an underground player is not sent to one on the surface just for being
+    // close on the plan — the always-sent ring for footsteps stops at the rock.)
+    const state = createBrMatch(meta, 9, heightAt);
+    state.phase = "active";
+    const put = (seat: number, x: number, y: number, z: number) =>
+      Object.assign(state.seats[seat]!.body, { x, y, z, phase: "ground" });
+    for (const s of state.seats) put(s.seat, -4000, hf.heightAt(-4000, 4000), 4000);
+    const ground = (x: number, z: number) => hf.heightAt(x, z) + 0.02;
+    // Me on the mountain over the main hall; one right under me, one along the hall.
+    put(0, 330, ground(330, -3810), -3810);
+    put(1, 330, 100, -3810);
+    put(2, 345, 100, -3812);
+    // Another on the mountain 20 m off: in the ring as before.
+    put(3, 340, ground(340, -3826), -3826);
+    const seen = (viewer: number) =>
+      brViewFor(state, world, new BrSight(), viewer, 0).players.map((r) => r[0]);
+    let sent = seen(0);
+    expect(sent).not.toContain(1);
+    expect(sent).not.toContain(2);
+    expect(sent).toContain(3);
+    // Down in the hall: the one across it is sent (in the ring, the same level), the one on the
+    // mountain over it is not.
+    put(0, 318, 100, -3814);
+    sent = seen(0);
+    expect(sent).toContain(1);
+    expect(sent).toContain(2);
+    expect(sent).not.toContain(3);
+  });
+
   it("fog of war: a moving pair answered from witnesses agrees with tracing it afresh", () => {
     // Everyone walks round the Central Hospital for 20 s; every snapshot the kept answers (each
     // ray's blocker checked again) against a sight that has forgotten everything.

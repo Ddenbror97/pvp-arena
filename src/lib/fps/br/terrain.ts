@@ -55,6 +55,13 @@ export const TERRAIN: LodConfig = {
 };
 
 export type TerrainControls = {
+  /**
+   * Iron Peak Mines (mine.ts): the void segments whose voids meet the ground (the portals'
+   * cuttings, the service shaft's collar), SEG floats each. The patches over them are drawn
+   * by a second draw that cuts the ground away inside those voids; every other patch keeps
+   * the shader without a discard (and so its early depth test).
+   */
+  setMineHoles(segments: Float64Array): void;
   root: THREE.Object3D;
   /** Re-select patches for this camera (call once per frame before rendering). */
   update: (camera: THREE.PerspectiveCamera) => void;
@@ -1106,6 +1113,71 @@ export function createTerrain(
   mesh.castShadow = false;
   root.add(mesh);
 
+  // ---------------------------------------------------------------- mine holes
+  // The same patches and shader, plus a discard inside the mine's open voids, for the few
+  // patches over a portal (setMineHoles). Shares the grid's position and index buffers.
+  const HOLES = 24;
+  const holeUniforms = {
+    uHoleA: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) },
+    uHoleB: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) },
+    uHoleC: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) },
+    uHoleCount: { value: 0 },
+  };
+  const holeGeometry = new THREE.InstancedBufferGeometry();
+  holeGeometry.setIndex(geometry.getIndex());
+  holeGeometry.setAttribute("position", geometry.getAttribute("position"));
+  const holeAttr = new THREE.InstancedBufferAttribute(new Float32Array(4 * 64), 4);
+  holeAttr.setUsage(THREE.DynamicDrawUsage);
+  holeGeometry.setAttribute("aPatch", holeAttr);
+  holeGeometry.instanceCount = 0;
+  const holeMaterial = new THREE.MeshStandardMaterial({ roughness: 0.94, metalness: 0 });
+  holeMaterial.onBeforeCompile = (shader) => {
+    material.onBeforeCompile(shader, null as unknown as THREE.WebGLRenderer);
+    Object.assign(shader.uniforms, holeUniforms);
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        uniform vec4 uHoleA[${HOLES}], uHoleB[${HOLES}], uHoleC[${HOLES}];
+        uniform int uHoleCount;
+        // mine.ts inVoid for one segment: ax az bx bz / ya yb wa wb / ha hb ka kb.
+        bool mineHole(vec3 p) {
+          for (int i = 0; i < ${HOLES}; i++) {
+            if (i >= uHoleCount) break;
+            vec4 a = uHoleA[i], b = uHoleB[i], c = uHoleC[i];
+            vec2 ab = a.zw - a.xy;
+            float len2 = dot(ab, ab);
+            float free = len2 > 0.0 ? dot(p.xz - a.xy, ab) / len2 : 0.0;
+            float t = clamp(free, 0.0, 1.0);
+            float d = length(p.xz - (a.xy + ab * t));
+            float w = mix(b.z, b.w, t);
+            if (d >= w) continue;
+            float f = mix(b.x, b.y, free);
+            if (p.y < f) continue;
+            float h = mix(c.x, c.y, t), k = min(mix(c.z, c.w, t), h);
+            float q = d / w;
+            if (p.y < f + k + (h - k) * sqrt(max(0.0, 1.0 - q * q))) return true;
+          }
+          return false;
+        }`,
+      )
+      .replace(
+        "#include <clipping_planes_fragment>",
+        `#include <clipping_planes_fragment>
+        if (mineHole(vWorld)) discard;`,
+      );
+  };
+  holeMaterial.customProgramCacheKey = () => "br-terrain-v10-holes";
+  const holeMesh = new THREE.Mesh(holeGeometry, holeMaterial);
+  holeMesh.name = "br-terrain-mine-holes";
+  holeMesh.frustumCulled = false;
+  holeMesh.receiveShadow = false;
+  holeMesh.castShadow = false;
+  holeMesh.visible = false;
+  root.add(holeMesh);
+  /** The holes' plan boxes (x0, z0, x1, z1), to pick the patches that need the cut. */
+  let holeBoxes: Float64Array = new Float64Array(0);
+
   // ---------------------------------------------------------------- quadtree selection
   const minMax = buildMinMax(hf, TERRAIN.patch, TERRAIN.levels);
   const frustum = new THREE.Frustum(),
@@ -1167,6 +1239,40 @@ export function createTerrain(
           sorted[to + 3] = arr[from + 3]!;
         }
         for (let i = 0, n4 = count * 4; i < n4; i++) arr[i] = sorted[i]!;
+      }
+      // Patches over a mine portal go to the draw that cuts the holes.
+      let holed = 0;
+      if (holeBoxes.length) {
+        const arr = patchAttr.array as Float32Array,
+          out = holeAttr.array as Float32Array;
+        let kept = 0;
+        for (let i = 0; i < count; i++) {
+          const o = i * 4,
+            s = arr[o + 2]! * TERRAIN.patch * hf.spacing;
+          const x0 = arr[o]! * hf.spacing - WORLD_HALF,
+            z0 = arr[o + 1]! * hf.spacing - WORLD_HALF;
+          let hit = false;
+          for (let b = 0; b < holeBoxes.length && !hit; b += 4)
+            hit =
+              x0 < holeBoxes[b + 2]! &&
+              x0 + s > holeBoxes[b]! &&
+              z0 < holeBoxes[b + 3]! &&
+              z0 + s > holeBoxes[b + 1]!;
+          if (hit && holed < 64) {
+            out.set(arr.subarray(o, o + 4), holed * 4);
+            holed++;
+          } else {
+            if (kept !== i) arr.copyWithin(kept * 4, o, o + 4);
+            kept++;
+          }
+        }
+        count = kept;
+        holeGeometry.instanceCount = holed;
+        holeMesh.visible = holed > 0;
+        if (holed) {
+          holeAttr.addUpdateRange(0, holed * 4);
+          holeAttr.needsUpdate = true;
+        }
       }
       geometry.instanceCount = count;
       patchAttr.addUpdateRange(0, count * 4);
@@ -1230,6 +1336,28 @@ export function createTerrain(
       uniforms.uGroundN.value = normal;
       uniforms.uGroundOn.value = 1;
     },
+    setMineHoles(segs) {
+      const n = Math.min(HOLES, segs.length / 16);
+      const boxes: number[] = [];
+      for (let i = 0; i < n; i++) {
+        const o = i * 16;
+        const [ax, az, bx, bz, ya, yb, wa, wb, ha, hb, ka, kb] = Array.from(
+          segs.subarray(o, o + 12),
+        );
+        holeUniforms.uHoleA.value[i]!.set(ax!, az!, bx!, bz!);
+        holeUniforms.uHoleB.value[i]!.set(ya!, yb!, wa!, wb!);
+        holeUniforms.uHoleC.value[i]!.set(ha!, hb!, ka!, kb!);
+        const w = Math.max(wa!, wb!);
+        boxes.push(
+          Math.min(ax!, bx!) - w,
+          Math.min(az!, bz!) - w,
+          Math.max(ax!, bx!) + w,
+          Math.max(az!, bz!) + w,
+        );
+      }
+      holeUniforms.uHoleCount.value = n;
+      holeBoxes = new Float64Array(boxes);
+    },
     groundLayer(id) {
       if (!uniforms.uGroundOn.value && uniforms.uGroundA.value.image.depth <= 1) return null;
       const i = GROUND_LAYERS.indexOf(id);
@@ -1267,6 +1395,8 @@ export function createTerrain(
       uniforms.uGroundN.value.dispose();
       geometry.dispose();
       material.dispose();
+      holeGeometry.dispose();
+      holeMaterial.dispose();
       heightTex.dispose();
       sinkTex.dispose();
       wet.dispose();
