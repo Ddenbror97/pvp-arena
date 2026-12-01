@@ -205,8 +205,10 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
           expect(Math.abs(l.tris - was.tris), id).toBeLessThan(80);
         // (2026-11-30, one look at every distance. looks-v1: a middle LOD's own triangles in
         // the colours the near LOD shows there, match_mid_lods.mjs, and on the towers'
-        // storeys the rooms' walls it had left out: as many triangles or more.)
-        else if (/\.looks-v[12]\.lod1\.glb$/.test(l.file))
+        // storeys the rooms' walls it had left out: as many triangles or more. looks-v3: the
+        // La Shopping mall's entrances and the floor under its skylight recoloured the same
+        // way, la_mall_mid.mjs: the same triangles.)
+        else if (/\.looks-v[123]\.lod1\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // (corners-v1: a near LOD's slots at its outside corners closed, close_corners.mjs: the
         // same faces and a strip a slot.)

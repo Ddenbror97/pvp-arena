@@ -192,6 +192,98 @@ describe("the glass in a building's pictures", () => {
     }
   });
 
+  it("has La Shopping's mall look the same at its middle LOD: no black entrances, a light skylight", async () => {
+    // Owner, 2026-11-30: "houses around la shopping change design on the roofs/door" (from the
+    // plane about 300 m up). Its middle LOD's entrances were black slabs and the floor under its
+    // skylight dark concrete, where near and far show the lit hall (art/blender/br/la_mall_mid.mjs).
+    const mall = manifest.models["la-shopping-mall"]!;
+    let black = 0,
+      under = 0;
+    for (const mesh of await meshes(mall.lods[1]!.file)) {
+      const col = mesh.geometry.getAttribute("color");
+      const pos = mesh.geometry.getAttribute("position");
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      if (!col || material.transparent) continue;
+      const index = mesh.geometry.getIndex()!;
+      const p = [0, 1, 2].map(() => new THREE.Vector3());
+      for (let k = 0; k < index.count; k += 3) {
+        for (let j = 0; j < 3; j++)
+          p[j]!.fromBufferAttribute(pos, index.getX(k + j)).applyMatrix4(mesh.matrixWorld);
+        const i = index.getX(k);
+        const max = Math.max(col.getX(i), col.getY(i), col.getZ(i));
+        const n = new THREE.Vector3()
+          .subVectors(p[1]!, p[0]!)
+          .cross(new THREE.Vector3().subVectors(p[2]!, p[0]!));
+        if (n.length() < 1e-6) continue;
+        n.normalize();
+        if (!material.map && Math.abs(n.y) < 0.1 && max < 0.04) black++;
+        // The ground floor under the skylight (86 by 10 m over the middle of the hall): the
+        // faces straight under its middle.
+        if (n.y > 0.9 && p[0]!.y < 1) {
+          const [a, b, c] = p as [THREE.Vector3, THREE.Vector3, THREE.Vector3];
+          const side = (u: THREE.Vector3, v: THREE.Vector3) =>
+            (v.x - u.x) * -u.z - (v.z - u.z) * -u.x;
+          const s1 = side(a, b),
+            s2 = side(b, c),
+            s3 = side(c, a);
+          if ((s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0)) {
+            under++;
+            expect(max).toBeGreaterThan(0.5);
+          }
+        }
+      }
+    }
+    expect(black).toBe(0);
+    expect(under).toBeGreaterThan(0);
+    // The car park beside it keeps its middle LOD as far as the mall does.
+    expect(manifest.models["la-shopping-garage"]!.ring).toBe("building");
+  });
+
+  it("keeps the ruins' jungle plants whole at their middle and far LODs", async () => {
+    // Owner, 2026-11-30: "some plants grass on the ground at forgotten ruins that load in
+    // late". Their middle and far LODs had lost whole leaves (an alocasia was its stems, an
+    // elephant ear nothing): made again from the near LOD (art/blender/br/jungle_plant_lods.mjs).
+    const area = async (file: string) => {
+      let sum = 0;
+      const a = new THREE.Vector3(),
+        b = new THREE.Vector3(),
+        c = new THREE.Vector3();
+      for (const mesh of await meshes(file)) {
+        const pos = mesh.geometry.getAttribute("position");
+        const index = mesh.geometry.getIndex();
+        const n = index ? index.count : pos.count;
+        const at = (k: number) => (index ? index.getX(k) : k);
+        for (let k = 0; k < n; k += 3) {
+          a.fromBufferAttribute(pos, at(k)).applyMatrix4(mesh.matrixWorld);
+          b.fromBufferAttribute(pos, at(k + 1)).applyMatrix4(mesh.matrixWorld);
+          c.fromBufferAttribute(pos, at(k + 2)).applyMatrix4(mesh.matrixWorld);
+          sum += b.sub(a).cross(c.sub(a)).length() / 2;
+        }
+      }
+      return sum;
+    };
+    for (const id of [
+      "alocasia",
+      "jungle-fan-plant",
+      "monstera-a",
+      "elephant-ear",
+      "jungle-thistle",
+      "fern-tall",
+    ]) {
+      const lods = manifest.models[id]!.lods;
+      const near = await area(lods[0]!.file);
+      for (const level of [1, 2]) {
+        expect(await area(lods[level]!.file), `${id} LOD${level}`).toBeGreaterThan(0.75 * near);
+        // (And no more triangles than the near LOD.)
+        expect(lods[level]!.tris, `${id} LOD${level}`).toBeLessThanOrEqual(lods[0]!.tris);
+      }
+    }
+    // Blades of one triangle each: thinned a step later, the near LOD to 100 m.
+    const grass = manifest.models["grass-tall"]!.lods;
+    expect(grass[1]!.file).toBe(grass[0]!.file);
+    expect(grass[2]!.tris).toBeGreaterThan(grass[0]!.tris / 3);
+  });
+
   it("is drawn apart from the wall: the wall painted and lit, the glass as photographed", () => {
     expect(FACADE_LIGHT).toBe(0.5);
     for (const from of ["atlas", "vertex"] as const) {

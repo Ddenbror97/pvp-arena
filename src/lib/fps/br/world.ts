@@ -402,7 +402,17 @@ export const WORLD_ASSETS = {
   // roadside motel (15), the log cabin (2), a stone ranch's (1). Each sheet keeps what is round
   // the opening (open_window_slabs.mjs). The models' manifest is looks-v2's under the new
   // revision.
-  models: "/fps/br/models/models.glass-v1.json",
+  // looks-v3 (2026-11-30, owner: "houses around la shopping change design on the roofs/door",
+  // from the plane about 300 m up): glass-v1's world, the La Shopping mall's middle LOD with its
+  // entrances and the floor under its skylight in the near LOD's colours (they were black
+  // slabs and dark concrete, where near and far show the lit hall), and the car park beside it
+  // on its middle LOD to the building ring (art/blender/br/la_mall_mid.mjs).
+  // jungle-v1 (2026-11-30, owner: "some plants grass on the ground at forgotten ruins that load
+  // in late"): looks-v3 with seven jungle plants' middle and far LODs made again from the near
+  // one, their leaves kept (art/blender/br/jungle_plant_lods.mjs): the simplifier had taken
+  // whole leaves, so past 30 m or 100 m the ruins' alocasias, fan plants, monsteras, elephant
+  // ears and thistles were stems or nothing, and came up out of bare ground as you neared.
+  models: "/fps/br/models/models.jungle-v1.json",
   collision: "/fps/br/models/collision.glass-v1.json",
 } as const;
 
