@@ -158,10 +158,21 @@ describe("BR props are culled against the view (performance audit 2026-11-14)", 
       drawn(props)
         .filter((m) => m.name.startsWith(id))
         .some((m) => m.frustumCulled && frustum.intersectsObject(m));
-    expect(drawn(props).some((m) => m.name.startsWith("yard"))).toBe(true); // selected by distance
-    expect(seen("yard")).toBe(false); // and culled by the view
+    // Selected by distance (its LOD is chosen, its textures warmed) and not drawn: behind the
+    // view. (Until 2026-12-01 its mesh held the instances and was culled by its sphere; since
+    // the view cut, view-guard.ts, the instances behind the view are not in the mesh at all.)
+    expect(props.levelOf(0)).toBeGreaterThanOrEqual(0);
+    expect(drawn(props).some((m) => m.name.startsWith("yard"))).toBe(false);
+    expect(seen("yard")).toBe(false);
     expect(seen("lamp")).toBe(true);
+    // Of the ring round the camera, the lamps behind it are left out too.
+    const lamps = drawn(props)
+      .filter((m) => m.name.startsWith("lamp"))
+      .reduce((n, m) => Math.max(n, m.count), 0);
+    expect(lamps).toBeGreaterThan(0);
+    expect(lamps).toBeLessThan(12);
     look(100, 1.7, 0); // east: the yard is ahead
+    props.update(camera); // (every frame in the game: the view has left its guard)
     expect(seen("yard")).toBe(true);
     props.dispose();
   });
@@ -232,8 +243,10 @@ describe("BR props follow the camera up and down (owner, 2026-11-14: houses from
       poi: "test",
     }));
   const camera = new THREE.PerspectiveCamera(75, 16 / 9, 0.1, 9000);
+  /** Stand at a point, looking at the town: only what can be in view is drawn (view-guard.ts). */
   const at = (x: number, y: number, z: number) => {
     camera.position.set(x, y, z);
+    camera.lookAt(0, 3, 0);
     camera.updateMatrixWorld(true);
   };
   /** Instances drawn per LOD (0, 1, 2). */

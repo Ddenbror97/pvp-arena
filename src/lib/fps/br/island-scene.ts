@@ -79,6 +79,11 @@ export type IslandScene = {
    */
   setViewDistance(trees: number, detail: number): void;
   /**
+   * Off: buildings and props are drawn all round the camera again, as before 2026-12-01
+   * (view-guard.ts). For telling the two apart (perf lab, explorer); the game leaves it on.
+   */
+  setViewCut(on: boolean): void;
+  /**
    * EXPERIMENTAL, for the reversed-Z path only (scene-target.ts), where the GPU's early depth
    * test works: roads, buildings and props first (near LODs before far ones), then trees and
    * grass, the water, and the ground last with its patches front to back. The ground's shader
@@ -475,6 +480,9 @@ export async function loadIslandScene(
       water.root.renderOrder = on ? 6 : 0;
       terrain.root.renderOrder = on ? 7 : 0;
       terrain.setFrontToBack(on);
+    },
+    setViewCut(on) {
+      props.setViewCut(on);
     },
     setViewDistance(trees, detail) {
       vegetation.setViewDistance(trees);

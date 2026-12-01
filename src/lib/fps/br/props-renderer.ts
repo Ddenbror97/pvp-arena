@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { dropDuplicateFaces } from "./duplicate-faces";
 import { buildBatches, createMaterialShare } from "./props-batch";
+import { createViewGuard } from "./view-guard";
 import { sharpenMaterials, worldAnisotropy, worldTextureScale } from "./texture-quality";
 import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
 import { ORIGIN, repaints, weathers, type BuildingWeather } from "./building-weather";
@@ -337,11 +338,17 @@ type LodMeshes = {
   meshes: THREE.InstancedMesh[];
   local: THREE.Matrix4[];
   tris: number;
-  /** Instances drawn at the last reselect. */
+  /** Placements selected at the last reselect: `members`, in the pass's order. */
   count: number;
+  /** The placements this LOD was selected for at the last reselect. */
+  members: Int32Array;
+  /** Which of them the view guard holds (view-guard.ts): those are the instances drawn. */
+  inside: Uint8Array;
+  /** How many that is. */
+  seen: number;
   /** How far the LOD's geometry reaches from a placement's origin (m), for the cull sphere. */
   reach: number;
-  /** The drawn placements' bounds at the reselect in progress: min x, y, z, max x, y, z. */
+  /** The drawn placements' bounds (those the guard holds): min x, y, z, max x, y, z. */
   bounds: Float64Array;
   /** Batched (props-batch.ts): this LOD draws as `geometry` in batch `batch`. */
   batched?: { batch: number; geometry: number };
@@ -374,6 +381,11 @@ export type PropsControls = {
    */
   setNearFirst: (on: boolean) => void;
   /**
+   * Off: every selected instance is drawn wherever the view is, as before 2026-12-01 (the view
+   * guard, view-guard.ts). For telling the two apart (perf lab, explorer); the game leaves it on.
+   */
+  setViewCut: (on: boolean) => void;
+  /**
    * Whether placement `index` (of the placements given to createProps) is drawn at its near LOD
    * this frame: the buildings' breakable panes go with it (pane-renderer.ts).
    */
@@ -402,6 +414,9 @@ export type PropsControls = {
     instances: number;
     draws: number;
     triangles: number;
+    /** Times the view guard was stood, and LODs whose instances that changed (view-guard.ts). */
+    guardStood: number;
+    guardCuts: number;
     loadedFiles: number;
     /** The proxies beyond the far rings (far-buildings.ts): buildings and triangles in the mesh. */
     farBuildings: number;
@@ -795,6 +810,9 @@ export function createProps(
       local,
       tris: manifest.models[state.id]!.lods[level]!.tris,
       count: 0,
+      members: new Int32Array(capacity),
+      inside: new Uint8Array(capacity),
+      seen: 0,
       reach,
       bounds: new Float64Array(6),
     };
@@ -888,6 +906,11 @@ export function createProps(
   };
   const cam = new THREE.Vector3();
   let instances = 0;
+  /**
+   * Of what a pass selects, only what can be in view is drawn: the view guard (view-guard.ts).
+   * Until it is first stood (the first `update`) it holds everything.
+   */
+  const guard = createViewGuard();
   /** Each placement's matrix, composed once (placements never move): 16 floats each. */
   const placedMatrices = new Map<string, Float32Array>();
   for (const [id, list] of byModel) {
@@ -937,7 +960,7 @@ export function createProps(
     const state = states.get(id)!;
     for (const lod of state.lods)
       if (lod && lod !== "loading") {
-        lod.count = 0;
+        lod.count = lod.seen = 0;
         lod.bounds.fill(Infinity, 0, 3).fill(-Infinity, 3);
         for (const m of lod.meshes) m.count = 0;
       }
@@ -1049,8 +1072,14 @@ export function createProps(
         continue;
       }
       if (proxied) farBuildings!.setDrawn(proxied[i]!, true);
-      lod.count++;
+      // Selected; drawn if the view guard holds it (view-guard.ts), which `cut` keeps true as
+      // the view turns. (Its proxy stays folded and its textures are warmed either way: a
+      // placement behind the player is as selected as one ahead.)
+      const seen = guard.has(p.x, p.y, p.z, lod.reach);
+      lod.inside[lod.count] = seen ? 1 : 0;
+      lod.members[lod.count++] = i;
       passInstances++;
+      if (seen) lod.seen++;
       if (lod.batched) {
         const { batch: k, geometry } = lod.batched;
         const batch = batches[k]!,
@@ -1059,14 +1088,16 @@ export function createProps(
         if (slot[i]! < 0) {
           slot[i] = batch.addInstance(geometry);
           batch.setMatrixAt(slot[i]!, matrix.fromArray(mats, i * 16));
+          if (!seen) batch.setVisibleAt(slot[i]!, false);
         } else {
           if (batch.getGeometryIdAt(slot[i]!) !== geometry)
             batch.setGeometryIdAt(slot[i]!, geometry);
-          batch.setVisibleAt(slot[i]!, true);
+          batch.setVisibleAt(slot[i]!, seen);
         }
         continue;
       }
       hideBatched(i);
+      if (!seen) continue;
       const b = lod.bounds;
       if (p.x < b[0]!) b[0] = p.x;
       if (p.y < b[1]!) b[1] = p.y;
@@ -1080,32 +1111,110 @@ export function createProps(
         m.setMatrixAt(m.count++, placed.multiplyMatrices(matrix, lod.local[k]!));
       }
     }
-    // One sphere round what each LOD draws now. A model's instances stand in a ring round the
-    // camera, so the common ones (fences, houses, lamps) always pass; the many models placed in
-    // one spot (a fitted-out store, the arena's rooms, a tower's furniture, a yard of wrecks)
-    // are skipped whole, draw call and vertices, while that spot is behind the view.
     for (const lod of state.lods)
       if (lod && lod !== "loading") {
-        const b = lod.bounds;
-        const radius =
-          b[0]! <= b[3]!
-            ? Math.hypot(b[3]! - b[0]!, b[4]! - b[1]!, b[5]! - b[2]!) / 2 + lod.reach
-            : -1;
-        for (const m of lod.meshes) {
-          const sphere = m.boundingSphere!;
-          sphere.radius = radius;
-          if (radius >= 0)
-            sphere.center.set((b[0]! + b[3]!) / 2, (b[1]! + b[4]!) / 2, (b[2]! + b[5]!) / 2);
-        }
-      }
-    for (const lod of state.lods)
-      if (lod && lod !== "loading")
+        fitSphere(lod);
         for (const m of lod.meshes) {
           m.visible = m.count > 0;
           m.instanceMatrix.clearUpdateRanges();
           m.instanceMatrix.addUpdateRange(0, m.count * 16);
           m.instanceMatrix.needsUpdate = true;
         }
+      }
+  };
+  /**
+   * One sphere round what a LOD draws now. A model's instances stand in a ring round the
+   * camera, and of that ring the view guard holds the part the view can take in; the many
+   * models placed in one spot (a fitted-out store, the arena's rooms, a tower's furniture, a
+   * yard of wrecks) are skipped whole, draw call and vertices, while that spot is out of view.
+   */
+  const fitSphere = (lod: LodMeshes) => {
+    const b = lod.bounds;
+    const radius =
+      b[0]! <= b[3]! ? Math.hypot(b[3]! - b[0]!, b[4]! - b[1]!, b[5]! - b[2]!) / 2 + lod.reach : -1;
+    for (const m of lod.meshes) {
+      const sphere = m.boundingSphere!;
+      sphere.radius = radius;
+      if (radius >= 0)
+        sphere.center.set((b[0]! + b[3]!) / 2, (b[1]! + b[4]!) / 2, (b[2]! + b[5]!) / 2);
+    }
+  };
+  /** LODs whose instances a standing of the guard changed, in all. */
+  let cuts = 0;
+  /**
+   * The view guard was stood again (view-guard.ts): of what the passes selected, each LOD now
+   * draws what the new guard holds. Its instances keep the pass's order (what is drawn is what
+   * the pass would have written had the guard stood so then), and a LOD whose every member
+   * stays on its side of the guard is not touched: nothing written, nothing sent to the GPU.
+   */
+  const cut = () => {
+    for (const state of states.values()) {
+      let list: Placement[] | null = null;
+      for (const lod of state.lods) {
+        if (!lod || lod === "loading" || !lod.count) continue;
+        list ??= byModel.get(state.id)!;
+        const { members, inside, reach, bounds: b } = lod;
+        // The first member that changes sides, and how many are drawn before it.
+        let first = -1,
+          kept = 0;
+        for (let s = 0; s < lod.count; s++) {
+          const p = list[members[s]!]!;
+          const now = guard.has(p.x, p.y, p.z, reach) ? 1 : 0;
+          if (now !== inside[s]) {
+            if (first < 0) first = s;
+            inside[s] = now;
+          } else if (first < 0) kept += now;
+        }
+        if (first < 0) continue;
+        cuts++;
+        if (lod.batched) {
+          const batch = batches[lod.batched.batch]!,
+            slot = batchIds.get(state.id)![lod.batched.batch]!;
+          let n = kept;
+          for (let s = first; s < lod.count; s++) {
+            batch.setVisibleAt(slot[members[s]!]!, inside[s] === 1);
+            n += inside[s]!;
+          }
+          lod.seen = n;
+          continue;
+        }
+        const mats = placedMatrices.get(state.id)!;
+        let n = kept;
+        for (let s = first; s < lod.count; s++) {
+          if (!inside[s]) continue;
+          matrix.fromArray(mats, members[s]! * 16);
+          for (let k = 0; k < lod.meshes.length; k++)
+            lod.meshes[k]!.setMatrixAt(n, placed.multiplyMatrices(matrix, lod.local[k]!));
+          n++;
+        }
+        lod.seen = n;
+        b.fill(Infinity, 0, 3).fill(-Infinity, 3);
+        for (let s = 0; s < lod.count; s++) {
+          if (!inside[s]) continue;
+          const p = list[members[s]!]!;
+          if (p.x < b[0]!) b[0] = p.x;
+          if (p.y < b[1]!) b[1] = p.y;
+          if (p.z < b[2]!) b[2] = p.z;
+          if (p.x > b[3]!) b[3] = p.x;
+          if (p.y > b[4]!) b[4] = p.y;
+          if (p.z > b[5]!) b[5] = p.z;
+        }
+        fitSphere(lod);
+        for (const m of lod.meshes) {
+          m.count = n;
+          m.visible = n > 0;
+          if (n <= kept) continue;
+          // From the first instance written again. (Added to what is still to be sent: a mesh
+          // that was out of view since its reselect has not sent that yet.)
+          const attribute = m.instanceMatrix;
+          if (attribute.updateRanges.length > 6) {
+            attribute.clearUpdateRanges();
+            attribute.addUpdateRange(0, n * 16);
+          } else attribute.addUpdateRange(kept * 16, (n - kept) * 16);
+          attribute.needsUpdate = true;
+        }
+      }
+    }
   };
 
   return {
@@ -1135,6 +1244,9 @@ export function createProps(
       const near = state.lods[0];
       return !!near && near !== "loading";
     },
+    setViewCut(on) {
+      guard.enable(on);
+    },
     setNearFirst(on) {
       nearFirst = on;
       for (const c of root.children)
@@ -1159,6 +1271,13 @@ export function createProps(
     },
     update(camera, full = false) {
       cam.setFromMatrixPosition(camera.matrixWorld);
+      // The view has left the guard (a turn past its margin, a step back out of it, a wider
+      // view): stood round the view as it is now, and everything selected cut to it, before
+      // this frame is drawn.
+      if (!guard.holds(camera)) {
+        guard.set(camera);
+        cut();
+      }
       // Distances in all three directions: LODs are chosen by 3D distance, so falling or riding
       // a lift straight up or down changes them as much as walking does. (Until 2026-11-14 only
       // sideways movement counted: after a dive straight down, a town kept the LODs chosen from
@@ -1190,7 +1309,7 @@ export function createProps(
       for (const state of states.values())
         state.lods.forEach((lod, level) => {
           if (!lod || lod === "loading") return;
-          const n = lod.count;
+          const n = lod.seen;
           if (n) draws += lod.meshes.length;
           triangles += n * lod.tris;
           if (n) per.push([`${state.id}.lod${level}`, n * lod.tris]);
@@ -1202,6 +1321,8 @@ export function createProps(
         instances,
         draws,
         triangles,
+        guardStood: guard.stood(),
+        guardCuts: cuts,
         loadedFiles,
         farBuildings: farBuildings?.buildings ?? 0,
         farTriangles: farBuildings?.triangles ?? 0,

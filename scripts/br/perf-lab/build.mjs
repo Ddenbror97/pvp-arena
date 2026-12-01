@@ -87,17 +87,30 @@ const lab = {
       ),
     }));
     // Switches for measuring one change apart from the others (`window.__labOff = { share:
-    // true, order: true }` before the import; `window.__labBatchMax`): final audit 2026-12-01.
+    // true, order: true, cut: true }` before the import; `window.__labBatchMax`;
+    // `__labCut`, `__labDrawOrder` while it runs): final audit 2026-12-01.
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]props-renderer\.ts$/ }, (args) => ({
       loader: "ts",
       contents: swapIfThere(
         swapIfThere(
-          fs.readFileSync(args.path, "utf8"),
-          "const material = level > 0 ? materialShare.share(own, mesh.geometry) : own;",
-          "const material = level > 0 && !(globalThis as { __labOff?: { share?: boolean } }).__labOff?.share ? materialShare.share(own, mesh.geometry) : own;",
+          swapIfThere(
+            fs.readFileSync(args.path, "utf8"),
+            "const material = level > 0 ? materialShare.share(own, mesh.geometry) : own;",
+            "const material = level > 0 && !(globalThis as { __labOff?: { share?: boolean } }).__labOff?.share ? materialShare.share(own, mesh.geometry) : own;",
+          ),
+          "export const BATCH_MAX_PLACEMENTS = 32;",
+          "export const BATCH_MAX_PLACEMENTS = (globalThis as { __labBatchMax?: number }).__labBatchMax ?? 32;",
         ),
-        "export const BATCH_MAX_PLACEMENTS = 32;",
-        "export const BATCH_MAX_PLACEMENTS = (globalThis as { __labBatchMax?: number }).__labBatchMax ?? 32;",
+        // The view cut (view-guard.ts): `__labCut.off()` / `.on()` while the match runs, or
+        // `__labOff.cut` before the import; `.stats()`: times stood and LODs cut again.
+        "const guard = createViewGuard();",
+        `const guard = createViewGuard();
+  (globalThis as { __labCut?: unknown }).__labCut = {
+    on: () => guard.enable(true),
+    off: () => guard.enable(false),
+    stats: () => ({ stood: guard.stood(), cuts }),
+  };
+  if ((globalThis as { __labOff?: { cut?: boolean } }).__labOff?.cut) guard.enable(false);`,
       ),
     }));
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]br-arena\.ts$/ }, (args) => ({

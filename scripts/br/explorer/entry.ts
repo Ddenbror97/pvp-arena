@@ -58,6 +58,8 @@ declare global {
       loseContext: () => Promise<{ recovered: boolean; stats: Record<string, number> }>;
       /** Render scale override (fairness check: what is drawn must not depend on it). */
       setPixelRatio: (ratio: number) => void;
+      /** Buildings and props cut to the view (view-guard.ts), or all round the camera (off). */
+      setViewCut: (on: boolean) => void;
       /** The island's collision world and panes (for probes: a grenade's arc drawn over it). */
       island: () => IslandScene["island"];
       /**
@@ -168,6 +170,9 @@ const ready = (async () => {
   const t0 = performance.now();
   // The same island the match draws and the server collides against (island-scene.ts).
   islandScene = await loadIslandScene(base);
+  // Buildings and props all round the camera, as before the view cut (view-guard.ts): ?cut=off,
+  // to compare pictures and draw statistics against.
+  if (new URLSearchParams(location.search).get("cut") === "off") islandScene.setViewCut(false);
   // Captures show the ground textures (?flat=1: the zone colours only).
   await islandScene.groundReady;
   if (new URLSearchParams(location.search).has("flat")) islandScene.setGroundRange(0);
@@ -433,6 +438,9 @@ window.explorer = {
   setPixelRatio(ratio) {
     pixelRatioOverride = ratio;
     resize();
+  },
+  setViewCut(on) {
+    islandScene.setViewCut(on);
   },
   async loseContext() {
     await ready;

@@ -3,7 +3,7 @@
  * real terrain renderer, screenshots and draw statistics.
  *
  *   node scripts/br/explorer/capture.mjs [outDir] [--chromium=/path] [--size=1280x720]
- *   VIEW_FILE=<views.json> VIEWS=<name,…> QUERY=tier=low PROBE=<file.js> (see below)
+ *   VIEW_FILE=<views.json> VIEWS=<name,…> QUERY=tier=low PROBE=<file.js> CUT_AB=1 (see below)
  *
  * Also writes outDir/site/ (index.html, explorer.js and the world files) for a real-GPU check:
  * open it with ?fly=1 (WASD, mouse, Shift fast, F walk).
@@ -507,6 +507,32 @@ for (const [name, [pos, look, opts]] of Object.entries(customViews ?? views)) {
   else await page.screenshot({ path: path.join(outDir, `${name}.jpg`), type: "jpeg", quality: 82 });
   report.views[name] = s;
   console.log(name, JSON.stringify(s));
+  // CUT_AB=1 (with CLOCK_MS and SHOT=png): the same view on the same stopped clock with
+  // buildings and props all round the camera again (view-guard.ts off), as <name>.all.png, and
+  // once more cut (<name>.again.png: what two frames of one configuration differ by).
+  if (process.env.CUT_AB) {
+    for (const [on, tag] of [
+      [false, "all"],
+      [true, "again"],
+    ]) {
+      await page.evaluate((v) => window.explorer.setViewCut(v), on);
+      const t = await page.evaluate(
+        ([p, l, o]) => window.explorer.view(p, l, o ?? {}),
+        [pos, look, opts ?? null],
+      );
+      await page.screenshot({ path: path.join(outDir, `${name}.${tag}.png`) });
+      console.log(
+        `${name}.${tag}`,
+        JSON.stringify({
+          props: t.props,
+          propTriangles: t.propTriangles,
+          propDraws: t.propDraws,
+          calls: t.calls,
+          triangles: t.triangles,
+        }),
+      );
+    }
+  }
 }
 report.errors = errors;
 fs.writeFileSync(path.join(outDir, "report.json"), JSON.stringify(report, null, 1));
