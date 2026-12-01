@@ -366,13 +366,11 @@ export type BrHud = {
   /** Seconds until take-off (starting) or until the jump window opens / the plane ejects you. */
   countdown: number | null;
   jumpOpen: boolean;
-  aboard: number;
   /** Before take-off: real players in this match (the other seats are bots). */
   humans: number | null;
   altitude: number;
   agl: number;
   speedKmh: number;
-  visible: number;
   kit: BrKitView | null;
   /** Rounds in the magazine (predicted between server updates). */
   mag: number | null;
@@ -6246,12 +6244,10 @@ export function createBrArena(
             : null,
         countdown,
         jumpOpen: latest.phase === "plane" && planeMs >= DROP.jumpOpensMs,
-        aboard: latest.aboard + (body.phase === "plane" ? 1 : 0),
         humans: latest.humans ?? null,
         altitude: body.y,
         agl: body.y - groundY,
         speedKmh: Math.hypot(body.vx, body.vz, body.velocityY) * 3.6,
-        visible,
         kit,
         mag: gun ? Math.max(0, gun.mag - predictedShots) : null,
         aim: viewmodel?.aim ?? 0,

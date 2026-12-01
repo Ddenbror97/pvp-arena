@@ -94,6 +94,9 @@ for (const dir of ["src", "workers", "plugins", "tests", "scripts", "art"])
 const TEMPLATED = [
   /^fps\/br\/icons\/[^/]+\.webp$/,
   /^fps\/br\/models\/plane-c172\.lod\d\.glb$/,
+  // Iron Peak Mines' props (art/br/assets/mine-kit.json, ids ipm-*): mine-renderer.ts loads the
+  // near LOD of each one the mine places, `/fps/br/models/${id}.lod0.glb`, and no other LOD.
+  /^fps\/br\/models\/ipm-[a-z0-9-]+\.lod0\.glb$/,
   /ATTRIBUTION[^/]*\.md$/,
 ];
 const SUPERSEDED =

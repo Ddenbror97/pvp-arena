@@ -3,6 +3,7 @@ import { Link, useRouter, type AnyRouter } from "@tanstack/react-router";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { prefetchGamePage } from "@/lib/first-paint";
+import { prefetchPublicList } from "@/lib/leaderboard/paint";
 import { paintSignedIn, readAuthHint } from "@/lib/auth-hint";
 import { useWallet } from "@/lib/jackpot/api";
 import { Button } from "@/components/ui/button";
@@ -32,8 +33,10 @@ const HeaderWallet = lazy(() =>
   import("@/components/wallet/HeaderWallet").then((m) => ({ default: m.HeaderWallet })),
 );
 
+// (A static import: the leaderboard routes' loaders keep this module in the entry chunk anyway,
+// so an import() here only made the bundler warn that it moves nothing.)
 function warmRanks(qc: QueryClient) {
-  void import("@/lib/leaderboard/paint").then((m) => m.prefetchPublicList(qc));
+  prefetchPublicList(qc);
 }
 
 /** Lobby data is prefetched separately. These two chunks are the pages themselves. */

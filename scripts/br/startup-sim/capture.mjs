@@ -31,7 +31,9 @@ const js = (
     target: "es2022",
     jsx: "automatic",
     alias: { "@": path.join(ROOT, "src") },
-    define: { "process.env.NODE_ENV": '"production"' },
+    // (BrMatch's import() of the arena is guarded by Vite's import.meta.env.SSR, which esbuild
+    // leaves undefined: as in the browser build, it is false.)
+    define: { "process.env.NODE_ENV": '"production"', "import.meta.env.SSR": "false" },
     logLevel: "error",
     loader: { ".webp": "dataurl", ".png": "dataurl", ".jpg": "dataurl", ".css": "empty" },
     plugins: [

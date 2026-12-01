@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { prefetchGamePage } from "@/lib/first-paint";
+import { prefetchPublicList } from "@/lib/leaderboard/paint";
 import { warmStrikeShowcase } from "@/lib/fps/showcase";
 import { warmScope } from "@/lib/warm-policy";
 import { routeTree } from "./routeTree.gen";
@@ -76,7 +77,7 @@ export const getRouter = () => {
       }
       if (scope !== "all") return;
       warmStrikeShowcase();
-      void import("@/lib/leaderboard/paint").then((m) => m.prefetchPublicList(queryClient));
+      prefetchPublicList(queryClient);
       prefetchGamePage(queryClient, "/jackpot");
       prefetchGamePage(queryClient, "/coinflip");
       prefetchGamePage(queryClient, "/roulette");

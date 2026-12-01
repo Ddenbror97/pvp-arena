@@ -225,7 +225,7 @@ single shot, downmixed to mono and faded to avoid a cut tail. `br-deagle-silence
 `New shotgun silencer sound.mp3` (starts 1.34 s, 0.75 s). The isolated Deagle shot measures
 −17.9 dBFS for its loudest 50 ms, close to the suppressed MP5; the shotgun measures −13 dBFS,
 close to its earlier suppressed shot. Narrow peaks are limited to −1 dBFS. The previous SPAS-12
-silenced asset remains for clients with an older cached build.
+silenced asset was kept for one release and removed on 2026-12-01.
 
 ## Driver engines (cars and motorbike)
 
@@ -323,6 +323,12 @@ the forest loop's place there), only near the ground:
 `br-awp-silenced-v3.wav` (the snipers' silenced shot is `br-sniper-silenced-v1.wav` since
 2026-11-14) and `awp-reload-tactical-v3.wav` / `awp-reload-empty-v3.wav` (replaced by the v4
 files of build-awp-reload-audio.mjs) are no longer shipped.
+
+### Removed superseded files (cleanup 2026-12-01)
+
+`br-spas12-silenced-v1.wav` (the SPAS-12's silenced shot is `br-spas12-silenced-v2.wav` since
+2026-11-29, built by build-br-new-silenced-audio.mjs) is no longer shipped; its row above
+describes how it was made.
 
 ### Zip-line (2026-11-11)
 

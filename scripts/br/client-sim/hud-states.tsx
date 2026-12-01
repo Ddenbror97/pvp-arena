@@ -81,12 +81,10 @@ const hud = {
   canopy: null,
   countdown: plane ? 12 : null,
   jumpOpen: plane,
-  aboard: plane ? 87 : 0,
   humans: 3,
   altitude: plane ? 640 : 24,
   agl: plane ? 620 : 0,
   speedKmh: 0,
-  visible: 0,
   kit,
   mag: 24,
   aim: 0,
@@ -162,9 +160,7 @@ createRoot(document.getElementById("hud")!).render(
     {!plane && <Hud.BrCentre hud={hud} hit={feed.hit} crosshair={DEFAULT_STRIKE_SETTINGS} />}
     {!plane && <Hud.BrStatus hud={hud} />}
     <Hud.BrFeedView feed={feed} />
-    {Counters && (
-      <Counters alive={hud.alive} kills={kit.kills} aboard={plane ? hud.aboard : null} />
-    )}
+    {Counters && <Counters alive={hud.alive} kills={kit.kills} />}
     {!plane && <Hud.BrTopStatus hud={hud} />}
     {!plane && <Hud.BrZone hud={hud} map={null} waypoint={null} />}
     {scene === "inventory" && (
@@ -178,7 +174,7 @@ createRoot(document.getElementById("hud")!).render(
         (PhaseBanner ? (
           <PhaseBanner hud={hud} />
         ) : (
-          <div className="br-banner">Jump! 12 s left · 87 aboard</div>
+          <div className="br-banner">Jump! 12 s left</div>
         ))}
     </header>
   </>,

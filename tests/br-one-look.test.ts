@@ -4,7 +4,6 @@ import path from "node:path";
 import sharp from "sharp";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import {
   createBuildingWeather,
   maskPixels,
@@ -23,6 +22,7 @@ import { INTERIOR_FLOORS, INTERIOR_WALLS } from "../src/lib/fps/br/interior-styl
 import type { Placement } from "../src/lib/fps/br/layout";
 import { createProps, GROUND, RINGS, type ModelManifest } from "../src/lib/fps/br/props-renderer";
 import { WORLD_ASSETS } from "../src/lib/fps/br/world";
+import { loadScene } from "./helpers/glb";
 import meta from "../public/fps/br/world.v6.json";
 
 /**
@@ -54,41 +54,10 @@ const layoutOf = (revision: string) =>
   JSON.parse(fs.readFileSync(path.join(process.cwd(), `art/br/${revision}.json`), "utf8")) as {
     models: Record<string, { rects: number[][]; glass: number[]; means: number[][] }>;
   };
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-/** A GLB without its textures (there is no image decoder here): its meshes as they are. */
-function untextured(glb: Buffer): ArrayBuffer {
-  const length = glb.readUInt32LE(12);
-  const json = JSON.parse(glb.subarray(20, 20 + length).toString("utf8")) as {
-    images?: unknown;
-    textures?: unknown;
-    samplers?: unknown;
-    materials?: Array<Record<string, unknown>>;
-  };
-  delete json.images;
-  delete json.textures;
-  delete json.samplers;
-  for (const m of json.materials ?? []) {
-    for (const k of ["normalTexture", "occlusionTexture", "emissiveTexture"]) delete m[k];
-    const pbr = m["pbrMetallicRoughness"] as Record<string, unknown> | undefined;
-    if (pbr) for (const k of ["baseColorTexture", "metallicRoughnessTexture"]) delete pbr[k];
-  }
-  let text = Buffer.from(JSON.stringify(json), "utf8");
-  text = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, 0x20)]);
-  const rest = glb.subarray(20 + length);
-  const out = Buffer.alloc(20 + text.length + rest.length);
-  glb.copy(out, 0, 0, 12);
-  out.writeUInt32LE(out.length, 8);
-  out.writeUInt32LE(text.length, 12);
-  glb.copy(out, 16, 16, 20);
-  text.copy(out, 20);
-  rest.copy(out, 20 + text.length);
-  return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer;
-}
 async function meshes(file: string) {
-  const gltf = await loader.parseAsync(untextured(fs.readFileSync(pub(file))), "");
-  gltf.scene.updateMatrixWorld(true);
+  const scene = await loadScene(pub(file));
   const out: THREE.Mesh[] = [];
-  gltf.scene.traverse((o) => {
+  scene.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) out.push(o as THREE.Mesh);
   });
   return out;
