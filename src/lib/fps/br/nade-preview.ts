@@ -31,19 +31,44 @@ import type { StaticWorld } from "./static-world";
  * let go, so the marker is where it lands, bounces off walls and the windows it breaks included
  * (brNadeGlass). Only your own, only while you hold it; drawn over everything (it is a guide,
  * and the hand would hide its start).
+ *
+ * Half a beam (owner, 2026-12-01: "maybe just a half beam so its harder to aim but mainly fix
+ * the ux of the white aim laser to look more polished"): only the first half of the arc is
+ * drawn (`reach`, never shorter than `least` m), and it dissolves over its last part
+ * (`fadeOut`) rather than stopping on a cut, so it shows the throw's line and lift but leaves
+ * where it comes down to the thrower; and so no landing marker (`marker`). The beam itself:
+ * a soft white core that tapers from the hand (`line.hand`) to its tip (`line.tip`), a faint
+ * glow round it and a thin dark rim outside that so it reads on snow and sky alike, and soft
+ * dashes drifting slowly outward along it (`dash`) so it reads as a throw's path rather than a
+ * wire. Worked out again whenever the aim moves (a path costs about a third of a millisecond),
+ * so it follows the mouse with no steps.
  */
 export const NADE_PREVIEW = {
   /** Flown at most this long (s): past it the arc ends in the air. */
   seconds: BR_NADE_TIMES.maxMs / 1000,
   /** A point every this many steps (1/128 s each). */
   every: 3,
-  /** Worked out again at most this often (ms), or at once when the aim moves this much. */
-  refreshMs: 50,
+  /** Worked out again at most this often (ms) while the aim moves (0: every frame it moves). */
+  refreshMs: 0,
   /** The line through a point every this far along the arc (m), coming in over `fadeIn` m. */
   spacing: 0.2,
   fadeIn: 0.8,
-  /** The line's width: `world` m, but `min` to `max` pixels (at a pixel ratio of 1). */
-  line: { world: 0.015, min: 1.5, max: 3 },
+  /**
+   * How much of the arc is drawn: this share of its length, but at least `least` m (and never
+   * more than all of it), dissolving over its last `fadeOut` share.
+   */
+  reach: 0.5,
+  least: 5,
+  fadeOut: 0.4,
+  /** Whether the landing marker is shown (off with the half beam: where it lands is yours to judge). */
+  marker: false,
+  /**
+   * The line's width (m) at the hand and at its tip, but `min` to `max` pixels (at a pixel
+   * ratio of 1); round it a glow `glow` pixels wide, and outside that a dark rim `rim` pixels.
+   */
+  line: { hand: 0.022, tip: 0.009, min: 1.25, max: 3.5, glow: 2.5, rim: 1.25 },
+  /** Soft dashes along it: `length` m lit of every `period` m, drifting outward at `speed` m/s; the gaps keep `gap` of the light. */
+  dash: { period: 0.6, length: 0.38, speed: 0.9, gap: 0.4 },
   /** The hand the arc is drawn from: this far right of and below the eye (m), onto the path over `over` m of it. */
   hand: { right: 0.2, down: 0.16, over: 3.5 },
   /** The landing marker: its radius (m), the ring's width (m), the middle dot's radius (m). */
@@ -51,6 +76,12 @@ export const NADE_PREVIEW = {
   stroke: 0.045,
   centre: 0.07,
 } as const;
+
+/** How far along an arc `length` m long the beam is drawn (m): NADE_PREVIEW.reach of it, at least `least`. */
+export function beamLength(length: number): number {
+  const { reach, least } = NADE_PREVIEW;
+  return Math.min(Math.max(0, length), Math.max(least, length * reach));
+}
 
 /** The arc's points (world, x y z) and where it first touches a floor (null: not within it). */
 export function nadePath(
@@ -132,42 +163,62 @@ export function fromHand(points: readonly number[], yaw: number, step = NADE_PRE
 }
 
 // A ribbon facing the eye: each point twice (side −1, +1), pushed apart across the line on
-// screen by its width there (NADE_PREVIEW.line) and a pixel more for its edge.
+// screen by half its width there (NADE_PREVIEW.line: tapering from the hand to the tip) and
+// its glow and rim beyond that.
 const LINE_VERTEX = /* glsl */ `
   attribute vec3 other;
   attribute float side;
   attribute float along;
-  uniform vec3 uWidth;
+  uniform vec4 uWidth;
+  uniform vec2 uEdge;
   uniform vec2 uViewport;
-  uniform float uFadeIn;
+  uniform float uLength;
   varying float vAcross;
   varying float vHalf;
-  varying float vFade;
+  varying float vAlong;
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vec4 a = projectionMatrix * mv;
     vec4 b = projectionMatrix * modelViewMatrix * vec4(other, 1.0);
     vec2 d = (b.xy / max(b.w, 1e-4) - a.xy / max(a.w, 1e-4)) * uViewport;
     d = length(d) > 1e-4 ? normalize(d) : vec2(1.0, 0.0);
-    float px = clamp(uWidth.x * projectionMatrix[1][1] * uViewport.y * 0.5 / max(-mv.z, 0.01), uWidth.y, uWidth.z);
+    float t = clamp(along / max(uLength, 1e-3), 0.0, 1.0);
+    float world = mix(uWidth.x, uWidth.y, t);
+    float px = clamp(world * projectionMatrix[1][1] * uViewport.y * 0.5 / max(-mv.z, 0.01), uWidth.z, uWidth.w);
     vHalf = px * 0.5;
-    vAcross = side * (vHalf + 1.0);
-    vFade = clamp(along / uFadeIn, 0.0, 1.0);
+    vAcross = side * (vHalf + uEdge.x + uEdge.y + 0.5);
+    vAlong = along;
     a.xy += vec2(-d.y, d.x) * vAcross / (uViewport * 0.5) * a.w;
     gl_Position = a;
   }
 `;
 const LINE_FRAGMENT = /* glsl */ `
+  uniform vec2 uEdge;
+  uniform float uLength;
+  uniform float uFadeIn;
+  uniform float uFadeOut;
+  uniform vec4 uDash;
+  uniform float uTime;
   varying float vAcross;
   varying float vHalf;
-  varying float vFade;
+  varying float vAlong;
   void main() {
     float r = abs(vAcross);
-    float core = 1.0 - smoothstep(vHalf - 0.5, vHalf + 0.5, r);
-    float edge = 1.0 - smoothstep(vHalf, vHalf + 1.0, r);
-    float a = max(core * 0.95, edge * 0.35) * vFade;
+    // The core (smooth over a pixel), the glow round it, the dark rim beyond.
+    float core = 1.0 - smoothstep(vHalf - 0.6, vHalf + 0.6, r);
+    float g = clamp((r - vHalf) / uEdge.x, 0.0, 1.0);
+    float glow = (1.0 - g) * (1.0 - g) * step(vHalf, r);
+    float rim = 1.0 - smoothstep(vHalf + uEdge.x * 0.4, vHalf + uEdge.x + uEdge.y, r);
+    // In from the hand, out toward the tip; soft dashes drifting outward.
+    float fade = smoothstep(0.0, uFadeIn, vAlong) * (1.0 - smoothstep(uLength * (1.0 - uFadeOut), uLength, vAlong));
+    float u = fract((vAlong - uTime * uDash.z) / uDash.x) * uDash.x;
+    float soft = 0.08;
+    float lit = smoothstep(0.0, soft, u) * (1.0 - smoothstep(uDash.y - soft, uDash.y, u));
+    float light = mix(uDash.w, 1.0, lit);
+    float white = (core * 0.96 + glow * 0.32) * light;
+    float a = max(white, rim * 0.22 * light) * fade;
     if (a < 0.004) discard;
-    gl_FragColor = vec4(vec3(core * 0.95 * vFade / a), a);
+    gl_FragColor = vec4(vec3(0.94, 0.97, 1.0) * (white * fade / a), a);
   }
 `;
 
@@ -196,20 +247,37 @@ export function createNadePreview(scene: THREE.Scene) {
     vertexShader: LINE_VERTEX,
     fragmentShader: LINE_FRAGMENT,
     uniforms: {
-      uWidth: { value: new THREE.Vector3() },
+      uWidth: { value: new THREE.Vector4() },
+      uEdge: { value: new THREE.Vector2() },
       uViewport: { value: new THREE.Vector2(1280, 720) },
+      uLength: { value: 1 },
       uFadeIn: { value: NADE_PREVIEW.fadeIn },
+      uFadeOut: { value: NADE_PREVIEW.fadeOut },
+      uDash: {
+        value: new THREE.Vector4(
+          NADE_PREVIEW.dash.period,
+          NADE_PREVIEW.dash.length,
+          NADE_PREVIEW.dash.speed,
+          NADE_PREVIEW.dash.gap,
+        ),
+      },
+      uTime: { value: 0 },
     },
     side: THREE.DoubleSide,
     ...overlay,
   });
   const line = new THREE.Mesh(geometry, lineMaterial);
-  // (Pixels on screen: the drawing buffer's, at whatever scale the frame is drawn.)
+  // (Pixels on screen: the drawing buffer's, at whatever scale the frame is drawn. The dashes
+  // drift by the clock, wrapped so the float keeps its precision.)
+  const u = lineMaterial.uniforms;
   line.onBeforeRender = (renderer) => {
     const k = renderer.getPixelRatio(),
-      { world, min, max } = NADE_PREVIEW.line;
-    (lineMaterial.uniforms["uWidth"]!.value as THREE.Vector3).set(world, min * k, max * k);
-    renderer.getDrawingBufferSize(lineMaterial.uniforms["uViewport"]!.value as THREE.Vector2);
+      { hand, tip, min, max, glow, rim } = NADE_PREVIEW.line;
+    (u["uWidth"]!.value as THREE.Vector4).set(hand, tip, min * k, max * k);
+    (u["uEdge"]!.value as THREE.Vector2).set(glow * k, rim * k);
+    renderer.getDrawingBufferSize(u["uViewport"]!.value as THREE.Vector2);
+    const { period, speed } = NADE_PREVIEW.dash;
+    u["uTime"]!.value = (performance.now() / 1000) % ((period / speed) * 1000);
   };
   // The landing marker, lying flat: a slim ring with a soft dark edge outside it, a faint
   // fill, and a dot in its middle.
@@ -261,7 +329,10 @@ export function createNadePreview(scene: THREE.Scene) {
       last = { at: now, key };
       const { points, landing } = nadePath(world, eye, yaw, pitch, kind, range);
       const even = fromHand(evenly(points, NADE_PREVIEW.spacing), yaw);
-      const n = Math.min(MAX, even.length / 3);
+      const all = even.length / 3;
+      // (Only as far as the beam goes: half the arc, NADE_PREVIEW.reach.)
+      const shown = beamLength((all - 1) * NADE_PREVIEW.spacing);
+      const n = Math.min(MAX, all, Math.floor(shown / NADE_PREVIEW.spacing + 1e-6) + 1);
       for (let i = 0; i < n; i++) {
         // (Toward the next point; from the last, on the way it came.)
         for (let k = 0; k < 2; k++) {
@@ -274,10 +345,11 @@ export function createNadePreview(scene: THREE.Scene) {
           alongs[i * 2 + k] = i * NADE_PREVIEW.spacing;
         }
       }
+      u["uLength"]!.value = Math.max(NADE_PREVIEW.spacing, (n - 1) * NADE_PREVIEW.spacing);
       geometry.setDrawRange(0, Math.max(0, n - 1) * 6);
       for (const a of ["position", "other", "along"]) geometry.attributes[a]!.needsUpdate = true;
       line.visible = n > 1;
-      ring.visible = !!landing;
+      ring.visible = NADE_PREVIEW.marker && !!landing;
       if (landing) ring.position.set(landing.x, landing.y + 0.04, landing.z);
     },
     dispose() {
