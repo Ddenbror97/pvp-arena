@@ -7,8 +7,9 @@
  * effects.
  *  - br-spas12-v1.wav: Shotgun_shooting_sound.mp3 is a string of twelve shots; the last one
  *    (5.717 s), the only one whose boom and echo ring out.
- *  - br-spas12-silenced-v1.wav: Shotgun_silencer_sound.mp3 is six suppressed shots 0.2 s apart;
- *    the last one (2.206 s) with its tail.
+ *  - (br-spas12-silenced-v1.wav, from Shotgun_silencer_sound.mp3's last suppressed shot, is
+ *    retired: the silenced shot is br-spas12-silenced-v2.wav since 2026-11-29, made by
+ *    build-br-new-silenced-audio.mjs.)
  *  - br-spas12-reload-v1.wav: Reload_shotgun_sound.mp3 is seven shells pushed into the tube
  *    0.53 s apart, then the action worked and three shots. The reload here is counted shell by
  *    shell by the server (br/combat.ts), so the cues are played one at a time: six of them in
@@ -136,11 +137,6 @@ function cut(x, fromS, seconds, fadeS, inS = 0.002) {
 write(
   "br-spas12-v1.wav",
   level(cut(decode("Shotgun_shooting_sound.mp3"), 5.7165 - 0.002, 1.05, 0.5), -8.5, 2.5),
-);
-// Under the open report (as the suppressor makes it), like the other silenced guns (−12.5).
-write(
-  "br-spas12-silenced-v1.wav",
-  level(cut(decode("Shotgun_silencer_sound.mp3"), 2.206 - 0.002, 0.6, 0.38), -12, 4),
 );
 
 // ------------------------------------------------------------------ reload cues

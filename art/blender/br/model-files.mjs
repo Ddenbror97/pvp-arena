@@ -86,7 +86,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!file.startsWith("/fps/br/models/") || published.has(file)) continue;
     const name = path.basename(file);
     const from = path.join(dir, name);
-    if (!fs.existsSync(from) || code.includes(name)) continue;
+    // (Iron Peak Mines' props are loaded by a templated name, near LOD only: mine-renderer.ts
+    // `/fps/br/models/${id}.lod0.glb`. Their other LODs are base only.)
+    if (!fs.existsSync(from) || code.includes(name) || /^ipm-[a-z0-9-]+\.lod0\.glb$/.test(name))
+      continue;
     moved++;
     bytes += fs.statSync(from).size;
     if (dry) console.log(name);

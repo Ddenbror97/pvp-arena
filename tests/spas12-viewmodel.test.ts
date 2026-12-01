@@ -187,7 +187,7 @@ describe("SPAS-12 assets", () => {
       BR_GUN_MODELS.spas12Police,
       WORLD_RIFLES.spas12,
       "/fps/audio/br-spas12-v1.wav",
-      "/fps/audio/br-spas12-silenced-v1.wav",
+      "/fps/audio/br-spas12-silenced-v2.wav",
       "/fps/audio/br-spas12-reload-v1.wav",
       "/fps/br/icons/spas12.webp",
       "/fps/br/icons/ammo-12g.webp",
