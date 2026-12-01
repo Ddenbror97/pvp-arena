@@ -1,11 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { MeshoptDecoder } from "meshoptimizer";
 import type { CollisionData } from "@/lib/fps/br/static-world";
 import { WORLD_ASSETS } from "@/lib/fps/br/world";
 import type { ModelManifest } from "@/lib/fps/br/props-renderer";
+import { loadScene, triangles } from "./helpers/glb";
 
 const collision = JSON.parse(
   readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"),
@@ -37,10 +35,6 @@ describe("props that are groups of things collide as what is drawn", () => {
   // stood in the gaps between the crates and up to 30 cm proud of them. They are now the
   // columns of what is drawn on a 10 cm grid (world crates-v1).
   it("has no box of a pile of crates over ground where nothing is drawn", async () => {
-    await MeshoptDecoder.ready;
-    const io = new NodeIO()
-      .registerExtensions(ALL_EXTENSIONS)
-      .registerDependencies({ "meshopt.decoder": MeshoptDecoder });
     const manifest = JSON.parse(
       readFileSync(`public${WORLD_ASSETS.models}`, "utf8"),
     ) as ModelManifest;
@@ -48,38 +42,17 @@ describe("props that are groups of things collide as what is drawn", () => {
       // The mesh's top in every 5 cm cell from above.
       const C = 0.05;
       const tops = new Map<string, number>();
-      const doc = await io.read(`public${manifest.models[id]!.lods[0]!.file}`);
-      for (const node of doc.getRoot().listNodes()) {
-        const mesh = node.getMesh();
-        if (!mesh) continue;
-        const m = node.getWorldMatrix();
-        for (const p of mesh.listPrimitives()) {
-          const pos = p.getAttribute("POSITION")!,
-            idx = p.getIndices();
-          const n = idx ? idx.getCount() : pos.getCount();
-          const at = (i: number) => {
-            const v = pos.getElement(idx ? idx.getScalar(i) : i, []) as number[];
-            return [0, 1, 2].map(
-              (k) => m[k]! * v[0]! + m[4 + k]! * v[1]! + m[8 + k]! * v[2]! + m[12 + k]!,
-            );
-          };
-          for (let k = 0; k + 2 < n; k += 3) {
-            const [a, b, c] = [at(k), at(k + 1), at(k + 2)] as [number[], number[], number[]];
-            const len = Math.max(
-              Math.hypot(b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!),
-              Math.hypot(c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!),
-            );
-            const s = Math.max(1, Math.ceil(len / (C / 3)));
-            for (let i = 0; i <= s; i++)
-              for (let j = 0; i + j <= s; j++) {
-                const [x, y, z] = [0, 1, 2].map(
-                  (q) => a[q]! + (b[q]! - a[q]!) * (i / s) + (c[q]! - a[q]!) * (j / s),
-                ) as [number, number, number];
-                const key = `${Math.floor(x / C)},${Math.floor(z / C)}`;
-                tops.set(key, Math.max(tops.get(key) ?? -1, y));
-              }
+      const scene = await loadScene(`public${manifest.models[id]!.lods[0]!.file}`);
+      for (const [a, b, c] of triangles(scene)) {
+        const s = Math.max(1, Math.ceil(Math.max(a.distanceTo(b), a.distanceTo(c)) / (C / 3)));
+        for (let i = 0; i <= s; i++)
+          for (let j = 0; i + j <= s; j++) {
+            const x = a.x + (b.x - a.x) * (i / s) + (c.x - a.x) * (j / s);
+            const y = a.y + (b.y - a.y) * (i / s) + (c.y - a.y) * (j / s);
+            const z = a.z + (b.z - a.z) * (i / s) + (c.z - a.z) * (j / s);
+            const key = `${Math.floor(x / C)},${Math.floor(z / C)}`;
+            tops.set(key, Math.max(tops.get(key) ?? -1, y));
           }
-        }
       }
       // Every box's footprint, 5 cm apart: something drawn over its floor within a cell.
       let samples = 0,
