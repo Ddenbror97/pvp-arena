@@ -293,7 +293,13 @@ export async function loadIslandScene(
     open.forEach((i, k) => segs.set(mineVoids.segs.subarray(i * SEG, i * SEG + SEG), k * SEG));
     terrain.setMineHoles(segs);
   }
-  let mineView: MineView = { inside: false, sector: null, outdoor: true, daylight: 1 };
+  let mineView: MineView = {
+    inside: false,
+    sector: null,
+    outdoor: true,
+    sky: true,
+    daylight: 1,
+  };
   const outdoorRoots: THREE.Object3D[] = [];
   const lots = pavedLots(island.layout, meta);
   const structures = createStructures(meta, hf, lots);

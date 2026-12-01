@@ -900,7 +900,8 @@ export function createBrArena(
     const v = island?.mineView();
     if (!v) return;
     atmosphere.root.visible = v.outdoor;
-    scene.background = v.outdoor ? atmosphere.haze : mineDark;
+    // (A far way out in view, the island not drawn: its opening shows the sky's colour.)
+    scene.background = v.outdoor || v.sky ? atmosphere.haze : mineDark;
     hemisphere.intensity = 1.15 * (0.32 + 0.68 * v.daylight);
     sun.intensity = sunNow.intensity * v.daylight;
   };

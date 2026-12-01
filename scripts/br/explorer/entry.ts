@@ -491,12 +491,14 @@ window.explorer = {
     const mv = islandScene.mineView();
     atmosphere.root.visible = mv.outdoor;
     // ?gaps=1: the dark underground background magenta, so a crack in the rock shows (the mine's
-    // gap audit counts those pixels).
-    scene.background = mv.outdoor
-      ? atmosphere.haze
-      : new URLSearchParams(location.search).get("gaps")
-        ? new THREE.Color(1, 0, 1)
-        : new THREE.Color(0.012, 0.013, 0.016);
+    // gap audit counts those pixels; a view with a far way out in it shows the sky's colour
+    // there, as in the game).
+    scene.background =
+      mv.outdoor || mv.sky
+        ? atmosphere.haze
+        : new URLSearchParams(location.search).get("gaps")
+          ? new THREE.Color(1, 0, 1)
+          : new THREE.Color(0.012, 0.013, 0.016);
     hemisphere.intensity = 1.15 * (0.32 + 0.68 * mv.daylight);
     sun.intensity = 2.4 * mv.daylight;
     // (The panes follow their buildings' LODs every few frames: enough of them for this view.)

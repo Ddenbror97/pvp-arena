@@ -39,8 +39,13 @@ export type MineView = {
   inside: boolean;
   /** The camera's sector (MINE_SECTORS), or null outside. */
   sector: string | null;
-  /** Whether anything outdoors can be in view (draw the island). */
+  /** Whether anything outdoors can be in view near enough to matter (draw the island). */
   outdoor: boolean;
+  /**
+   * A way out is in view, however far (the sky's colour behind the rock: a far portal's
+   * opening is daylight without drawing the island for a few pixels of it).
+   */
+  sky: boolean;
   /** How much of the outdoor light reaches the camera (0 deep inside … 1 outside). */
   daylight: number;
 };
@@ -83,6 +88,11 @@ const KEEP_M = 700;
 const SEE_M = 320;
 /** Outside: a portal's sector is looked into within this (m). */
 const PORTAL_SEE_M = 260;
+/** Outside: the props past the portals are drawn this near the nearest (m), the parts this. */
+const OUTSIDE_PROPS_M = 300,
+  OUTSIDE_PARTS_M = 900;
+/** Inside: the island is drawn while a way out in view is this near (m). */
+const OUTDOOR_M = 110;
 
 const FINISH: Record<MineFinish, [number, number, number]> = {
   grating: [0.2, 0.2, 0.19],
@@ -410,6 +420,8 @@ export function createMineScene(
     return g;
   });
   const propMaterials: THREE.Material[] = [];
+  const whiteTexel = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  whiteTexel.needsUpdate = true;
   const outsideProps = new THREE.Group();
   outsideProps.name = "mine-props-outside";
   root.add(outsideProps);
@@ -431,14 +443,16 @@ export function createMineScene(
           let l = lit.get(m);
           if (!l) {
             const src = m as THREE.MeshStandardMaterial;
+            // Few shader variants (each one a program to compile as you come in): always a
+            // map (a white texel for the plain ones), cut-out alpha instead of blending (no
+            // sorting, no overdraw).
+            const cut = src.transparent || src.alphaTest > 0;
             const b = new THREE.MeshBasicMaterial({
-              map: src.map ?? null,
+              map: src.map ?? whiteTexel,
               color: src.color?.clone() ?? new THREE.Color(1, 1, 1),
               vertexColors: src.vertexColors,
               side: src.side,
-              transparent: src.transparent,
-              opacity: src.opacity,
-              alphaTest: src.alphaTest,
+              alphaTest: cut ? Math.max(0.5, src.alphaTest) : 0,
               fog: false,
             });
             b.onBeforeCompile = (shader) => {
@@ -536,7 +550,13 @@ export function createMineScene(
     cam = new THREE.Vector3();
   const visible = new Set<number>();
   const queue: number[] = [];
-  let lastView: MineView = { inside: false, sector: null, outdoor: true, daylight: 1 };
+  let lastView: MineView = {
+    inside: false,
+    sector: null,
+    outdoor: true,
+    sky: true,
+    daylight: 1,
+  };
   let flashLight: THREE.PointLight | null = null;
   const flashAt = new THREE.Vector3();
   let drawn = 0,
@@ -597,8 +617,17 @@ export function createMineScene(
           )
             visible.delete(v);
       }
-      let outdoor = !inside;
-      if (inside) for (const v of visible) if (graph.open.has(v)) outdoor = true;
+      // The island is drawn for a way out within OUTDOOR_M (a far one is a few pixels of sky:
+      // the background's colour shows through it, br-arena.ts applyMineView).
+      let outdoor = !inside,
+        sky = !inside;
+      if (inside)
+        for (const v of visible)
+          if (graph.open.has(v)) {
+            sky = true;
+            const m = graph.mouths.get(v)!;
+            if (cam.distanceTo(sphere.center.set(m.x, m.y, m.z)) < OUTDOOR_M) outdoor = true;
+          }
       const daylight = inside ? Math.max(0, Math.min(1, 1 - (mouth - 8) / 70)) : 1;
       // Chunks: draw the visible sectors' (the frustum culls each mesh), load what is near or
       // visible, upload one decoded chunk a frame, drop what is far behind.
@@ -642,8 +671,14 @@ export function createMineScene(
       // Parts, lamps and water with the mine (outside: only near a portal).
       const any = visible.size > 0;
       partMesh.visible = fixtureMesh.visible = any;
+      if (signMesh) signMesh.visible = any;
       water.visible = visible.has(fl);
-      lastView = { inside, sector: inside ? MINE_SECTORS[s]! : null, outdoor, daylight };
+      // What stands out at the portals (their frames and headwalls, the headhouse, a cart run
+      // out of A): within sight of a portal only (a few pixels from across the island, and
+      // the models' full detail: no LODs of their own).
+      outsideProps.visible = mouth < OUTSIDE_PROPS_M;
+      outdoorMesh.visible = mouth < OUTSIDE_PARTS_M;
+      lastView = { inside, sector: inside ? MINE_SECTORS[s]! : null, outdoor, sky, daylight };
       return lastView;
     },
     async loadAll() {
@@ -703,6 +738,7 @@ export function createMineScene(
       for (const t of tracks) t.mesh.geometry.dispose();
       trackMaterial.dispose();
       for (const m of propMaterials) m.dispose();
+      whiteTexel.dispose();
       (water.material as THREE.Material).dispose();
       root.removeFromParent();
     },
