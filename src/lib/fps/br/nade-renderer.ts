@@ -19,7 +19,7 @@ import {
   SMOKE_SPRITES,
 } from "../grenades/grenade-fx";
 import { brFireCells } from "./fire";
-import { brNadeAdvance, brNadeStart, nadeSteps, type BrNadeSim } from "./grenades";
+import { brNadeAdvance, brNadeStart, followGlass, nadeSteps, type BrNadeSim } from "./grenades";
 import type { StaticWorld } from "./static-world";
 import { brSmokePuffs } from "./smoke";
 
@@ -114,7 +114,15 @@ export function createNadeRenderer(
 
   const flying = new Map<
     number,
-    { sim: BrNadeSim; at: number; type: "he" | "smoke" | "fire"; bounceAt?: number }
+    {
+      sim: BrNadeSim;
+      at: number;
+      type: "he" | "smoke" | "fire";
+      bounceAt?: number;
+      /** The windows it goes through, and how many it has (followGlass). */
+      glass: number[];
+      glassAt?: number;
+    }
   >();
   const areas = new Map<
     number,
@@ -136,12 +144,21 @@ export function createNadeRenderer(
     c = new THREE.Color();
   return {
     /** A throw: the start the server used, and its server time. */
-    thrown(id: number, type: "he" | "smoke" | "fire", o: number[], vel: number[], at: number) {
+    thrown(
+      id: number,
+      type: "he" | "smoke" | "fire",
+      o: number[],
+      vel: number[],
+      at: number,
+      /** The windows it goes through, as the room sent them (grenades.ts brNadeGlass). */
+      glass: number[] = [],
+    ) {
       sound?.("spoon", [o[0]!, o[1]!, o[2]!]);
       flying.set(id, {
         sim: brNadeStart({ x: o[0]!, y: o[1]!, z: o[2]! }, { x: vel[0]!, y: vel[1]!, z: vel[2]! }),
         at,
         type,
+        glass,
       });
     },
     boom(id: number, x: number, y: number, z: number, now: number) {
@@ -173,13 +190,20 @@ export function createNadeRenderer(
       for (const [id, n] of flying) {
         const steps = nadeSteps((server - n.at) / 1000) - n.sim.n;
         if (steps > 0)
-          brNadeAdvance(n.sim, world, Math.min(steps, 1024), (impact) => {
-            const at = n.at + impact.t * 1000;
-            if (server - at < 250 && at - (n.bounceAt ?? -Infinity) > 80) {
-              n.bounceAt = at;
-              sound?.(n.type === "he" ? "bounce" : "bounce-can", [impact.x, impact.y, impact.z]);
-            }
-          });
+          brNadeAdvance(
+            n.sim,
+            world,
+            Math.min(steps, 1024),
+            (impact) => {
+              const at = n.at + impact.t * 1000;
+              if (server - at < 250 && at - (n.bounceAt ?? -Infinity) > 80) {
+                n.bounceAt = at;
+                sound?.(n.type === "he" ? "bounce" : "bounce-can", [impact.x, impact.y, impact.z]);
+              }
+            },
+            // (Slowed at the glass the room said it goes through, as the room flies it.)
+            n.glass.length ? followGlass(world, n.glass, n) : undefined,
+          );
         if (server - n.at > 6000) flying.delete(id);
         if (balls.count >= MAX_NADES) continue;
         m.makeTranslation(n.sim.x, n.sim.y, n.sim.z);

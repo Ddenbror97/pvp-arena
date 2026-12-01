@@ -1,6 +1,7 @@
 import { eyeHeight } from "../map";
 import { GRENADES, type ThrowKind } from "../grenades/rules";
 import { S_NORMALS, S_PLANES, S_Y0, S_Y1 } from "./slants";
+import { crossesPane, wholeGlassAlong } from "./panes";
 import type { StaticWorld } from "./static-world";
 
 /**
@@ -24,6 +25,8 @@ export type BrNadeSim = {
   vz: number;
   n: number;
   rest: boolean;
+  /** Through a window and not yet off anything since: the next wall it meets stops it (BR_GLASS_KEEP). */
+  glassed?: boolean;
 };
 export type BrNadeImpact = { t: number; x: number; y: number; z: number; floor: boolean };
 
@@ -215,15 +218,89 @@ function sweepBox(
 }
 
 /**
+ * What a grenade keeps of its speed going through a whole window (owner, 2026-11-30: "when
+ * aiming at windows the granade should not bounch back it should break the window and go
+ * in"). It went through at full speed, crossed the room and came back off the far wall, a
+ * stair or a cupboard, out of the window it broke; glass takes most of a throw's speed, and it
+ * drops into the room. And the first wall it meets after the glass (a stair's side or a
+ * cupboard right behind the window, a few centimetres in) takes the rest of its way across:
+ * it falls there, inside, rather than back out of the window at a third of the speed.
+ */
+export const BR_GLASS_KEEP = 0.3;
+
+/** A step's path: from, unit direction, length. True: it went through glass (BR_GLASS_KEEP). */
+export type NadeMove = (
+  x: number,
+  y: number,
+  z: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  l: number,
+) => boolean | void;
+
+/**
+ * The whole panes a throw goes through, in order, flown against the world as it stands now
+ * (its panes as withPanes has them): the room works them out as the grenade leaves the hand
+ * and sends them with the throw, so every client slows it at the same glass whatever it has
+ * heard of the glass by then (the throw breaks it on its way, and a client hears that after).
+ */
+export function brNadeGlass(
+  world: StaticWorld,
+  origin: { x: number; y: number; z: number },
+  velocity: { x: number; y: number; z: number },
+): number[] {
+  const glass: number[] = [];
+  brNadeAdvance(
+    brNadeStart(origin, velocity),
+    world,
+    nadeSteps(BR_NADE_TIMES.maxMs / 1000),
+    undefined,
+    findGlass(world, glass),
+  );
+  return glass;
+}
+
+/** A NadeMove that finds the whole glass a flight crosses (adding it to `glass`). */
+export function findGlass(world: StaticWorld, glass: number[]): NadeMove {
+  return (x, y, z, dx, dy, dz, l) => {
+    const ids = wholeGlassAlong(world, x, y, z, dx, dy, dz, l, glass);
+    glass.push(...ids);
+    return ids.length > 0;
+  };
+}
+
+/**
+ * A NadeMove through a throw's glass as the room sent it (brNadeGlass): the next of its panes,
+ * when the step crosses it (`at.glassAt` counts those passed).
+ */
+export function followGlass(
+  world: StaticWorld,
+  glass: readonly number[],
+  at: { glassAt?: number },
+): NadeMove {
+  return (x, y, z, dx, dy, dz, l) => {
+    let through = false;
+    for (let k = at.glassAt ?? 0; k < glass.length; k++) {
+      if (!crossesPane(world, glass[k]!, x, y, z, dx, dy, dz, l)) break;
+      at.glassAt = k + 1;
+      through = true;
+    }
+    return through;
+  };
+}
+
+/**
  * Advance whole fixed steps; `onImpact` hears bounces (sounds, the incendiary's floor), `onMove`
- * every step's path (from, unit direction, length: the glass it crosses breaks, match.ts).
+ * every step's path (from, unit direction, length: the glass it crosses breaks, match.ts), and
+ * says when the step went through glass (it keeps BR_GLASS_KEEP of its speed).
  */
 export function brNadeAdvance(
   s: BrNadeSim,
   world: StaticWorld,
   steps: number,
   onImpact?: (i: BrNadeImpact) => void,
-  onMove?: (x: number, y: number, z: number, dx: number, dy: number, dz: number, l: number) => void,
+  onMove?: NadeMove,
 ) {
   for (let i = 0; i < steps; i++) {
     s.n++;
@@ -237,7 +314,12 @@ export function brNadeAdvance(
         ey = s.y - y0,
         ez = s.z - z0;
       const l = Math.hypot(ex, ey, ez);
-      if (l > 1e-6) onMove(x0, y0, z0, ex / l, ey / l, ez / l, l);
+      if (l > 1e-6 && onMove(x0, y0, z0, ex / l, ey / l, ez / l, l)) {
+        s.vx *= BR_GLASS_KEEP;
+        s.vy *= BR_GLASS_KEEP;
+        s.vz *= BR_GLASS_KEEP;
+        s.glassed = true;
+      }
     };
     s.vy -= BR_NADE_GRAVITY * STEP;
     const dx = s.vx * STEP,
@@ -292,6 +374,9 @@ export function brNadeAdvance(
       s.vz *= P.restitution;
       const floor = axis === 1 && into < 0;
       moved();
+      // (Just through a window, in this step or since: a wall stops it, and it falls there.)
+      if (s.glassed && axis !== 1) s.vx = s.vz = 0;
+      s.glassed = false;
       onImpact?.({ t: s.n * STEP, x: s.x, y: s.y, z: s.z, floor });
       if (floor && Math.hypot(s.vx, s.vy, s.vz) < REST_SPEED) {
         s.vx = s.vy = s.vz = 0;
@@ -322,6 +407,7 @@ export function brNadeAdvance(
         s.vz = (s.vz - 2 * vn * uz) * P.restitution;
       }
       const floor = uy > 0.7;
+      s.glassed = false;
       onImpact?.({ t: s.n * STEP, x: s.x, y: s.y, z: s.z, floor });
       if (floor && Math.hypot(s.vx, s.vy, s.vz) < REST_SPEED) {
         s.vx = s.vy = s.vz = 0;

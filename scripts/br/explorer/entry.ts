@@ -57,6 +57,8 @@ declare global {
       loseContext: () => Promise<{ recovered: boolean; stats: Record<string, number> }>;
       /** Render scale override (fairness check: what is drawn must not depend on it). */
       setPixelRatio: (ratio: number) => void;
+      /** The island's collision world and panes (for probes: a grenade's arc drawn over it). */
+      island: () => IslandScene["island"];
       /**
        * One frame as the match draws it (br-arena.ts's order: the panes, then the LOD pass a
        * slice at a time, then the textures ahead), for frame-by-frame checks of what changes
@@ -406,6 +408,7 @@ window.explorer = {
   ready,
   meta: () => meta,
   layout: () => placed,
+  island: () => islandScene.island,
   /** Trees within r m of (x, z): [x, y, z, species index] (vegetation.ts SPECIES), nearest first. */
   trees(x: number, z: number, r: number) {
     const v = islandScene.island.vegetation;

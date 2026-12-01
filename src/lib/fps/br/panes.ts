@@ -367,11 +367,14 @@ export function withPanes(
     return hit;
   };
   const scratch: number[] = [];
+  w.paneBroken = broken;
   w.shatter = (ox, oy, oz, dx, dy, dz, length) => {
-    for (const id of panesOnRay(set, broken, ox, oy, oz, dx, dy, dz, length, scratch)) {
+    const ids = panesOnRay(set, broken, ox, oy, oz, dx, dy, dz, length, scratch);
+    for (const id of ids) {
       broken[id] = 1;
       onBreak(id);
     }
+    return ids.length;
   };
   w.blast = function (x, y, z, radius) {
     if (!set.count || y - radius > set.maxY || y + radius < set.minY) return;
@@ -414,6 +417,8 @@ export function withPanes(
 }
 
 type PaneWorld = {
+  /** This match's broken panes (withPanes): 1 a pane broken. */
+  paneBroken?: Uint8Array;
   /** Breaks the whole panes a blast (centre, radius) reaches in a clear line. */
   blast?: (this: StaticWorld, x: number, y: number, z: number, radius: number) => void;
   shatter?: (
@@ -424,9 +429,12 @@ type PaneWorld = {
     dy: number,
     dz: number,
     length: number,
-  ) => void;
+  ) => number;
 };
-/** Breaks the panes along a shot's path when the world carries panes (withPanes). */
+/**
+ * Breaks the panes along a shot's path when the world carries panes (withPanes): how many it
+ * broke.
+ */
 export function shatterAlong(
   world: StaticWorld,
   ox: number,
@@ -437,7 +445,52 @@ export function shatterAlong(
   dz: number,
   length: number,
 ) {
-  (world as StaticWorld & PaneWorld).shatter?.(ox, oy, oz, dx, dy, dz, length);
+  return (world as StaticWorld & PaneWorld).shatter?.(ox, oy, oz, dx, dy, dz, length) ?? 0;
+}
+
+/**
+ * The whole panes of the world (as its withPanes has them) a path crosses (origin, unit
+ * direction, length), but those in `passed`: nearest first. Nothing is broken.
+ */
+export function wholeGlassAlong(
+  world: StaticWorld,
+  ox: number,
+  oy: number,
+  oz: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  length: number,
+  passed: readonly number[] = [],
+): number[] {
+  const set = panesOf(world),
+    broken = (world as StaticWorld & PaneWorld).paneBroken;
+  if (!set || !broken) return [];
+  const ids = panesOnRay(set, broken, ox, oy, oz, dx, dy, dz, length).filter(
+    (id) => !passed.includes(id),
+  );
+  return ids.sort(
+    (a, b) =>
+      rayBox(ox, oy, oz, dx, dy, dz, set.boxes, a) - rayBox(ox, oy, oz, dx, dy, dz, set.boxes, b),
+  );
+}
+
+/** Whether a path (origin, unit direction, length) goes through pane `id` (whole or not). */
+export function crossesPane(
+  world: StaticWorld,
+  id: number,
+  ox: number,
+  oy: number,
+  oz: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  length: number,
+) {
+  const set = panesOf(world);
+  return (
+    !!set && id >= 0 && id < set.count && rayBox(ox, oy, oz, dx, dy, dz, set.boxes, id) <= length
+  );
 }
 
 /**
