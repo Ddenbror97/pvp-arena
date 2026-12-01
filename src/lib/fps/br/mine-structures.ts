@@ -20,6 +20,8 @@ export type MinePart = {
   /** x0, y0, z0, x1, y1, z1 (world). */
   box: [number, number, number, number, number, number];
   finish: MineFinish;
+  /** Drawn only, or collides only (a flight's treads and the ramp under them); both if unset. */
+  use?: "draw" | "collide";
 };
 
 /** Stairs: rise and going of a step, thickness of a tread (m). */
@@ -29,6 +31,9 @@ const TREAD = 0.25;
 /** Railings: height and thickness. */
 const RAIL_H = 1.05;
 const RAIL_T = 0.06;
+/** A flight's collision: slices rising this much, each this thick (as the buildings' flights). */
+const RAMP_RISE = 0.05;
+const RAMP_THICK = 0.35;
 
 const part = (
   finish: MineFinish,
@@ -54,6 +59,10 @@ const part = (
  * A straight flight along x (dir ±1) from x0, rising from `y` (the floor it leaves) by `steps`
  * risers, between z0 and z1: each tread a thin box (the space under a flight stays open), with
  * a railing post-and-rail per step along the sides listed in `rails` (z of the rail's face).
+ * The treads are drawn; the body walks a ramp of 5 cm slices under them, a quarter riser over
+ * the line through the treads' backs, as the buildings' flights (stair_ramps.mjs, fort-v2): on
+ * the treads as boxes the body rose a riser every other tick, 0, 0.2, 0, 0.2 m (mine collision
+ * audit 2026-11-30: 12,000 tread jolts in the sweep, the main hall's stair and the shaft's).
  */
 function flightX(
   out: MinePart[],
@@ -64,13 +73,61 @@ function flightX(
   z0: number,
   z1: number,
   rails: number[] = [],
+  /** Where (along x) a railing is left open, and which (its z): a way off the flight's side. */
+  open?: { rz: number; x0: number; x1: number },
 ) {
   for (let i = 1; i <= steps; i++) {
     const a = x0 + dir * (i - 1) * GOING,
       b = x0 + dir * i * GOING;
     const top = y + i * RISE;
-    out.push(part("stair", a, top - TREAD, z0, b, top, z1));
-    for (const rz of rails) out.push(part("rail", a, top, rz, b, top + RAIL_H, rz + RAIL_T));
+    out.push({ ...part("stair", a, top - TREAD, z0, b, top, z1), use: "draw" });
+    for (const rz of rails) {
+      const gap =
+        open &&
+        rz === open.rz &&
+        Math.max(a, b) > open.x0 + 1e-6 &&
+        Math.min(a, b) < open.x1 - 1e-6;
+      if (!gap) out.push(part("rail", a, top, rz, b, top + RAIL_H, rz + RAIL_T));
+    }
+  }
+  ramp(out, "stair", "x", x0, dir, y, steps, z0, z1);
+}
+
+/**
+ * A flight's collision (not drawn): from its foot at `a` on `axis` (dir ±1), rising from `y` by
+ * `steps` risers of `rise` over treads of `going`, across c0..c1 on the other axis, in slices
+ * rising RAMP_RISE (fort-v2's rampUnder).
+ */
+function ramp(
+  out: MinePart[],
+  finish: MineFinish,
+  axis: "x" | "z",
+  a: number,
+  dir: 1 | -1,
+  y: number,
+  steps: number,
+  c0: number,
+  c1: number,
+  rise = RISE,
+  going = GOING,
+) {
+  const height = steps * rise,
+    run = steps * going;
+  const count = Math.ceil(height / RAMP_RISE - 1e-9);
+  const at = (d: number) => Math.min(y + height, Math.max(y, y + rise / 4 + (rise * d) / going));
+  for (let i = 0; i < count; i++) {
+    const d0 = (run * i) / count,
+      d1 = (run * (i + 1)) / count;
+    const top = at((d0 + d1) / 2);
+    const p0 = a + dir * d0,
+      p1 = a + dir * d1,
+      bottom = Math.max(y, top - RAMP_THICK);
+    out.push({
+      ...(axis === "x"
+        ? part(finish, p0, bottom, c0, p1, top, c1)
+        : part(finish, c0, bottom, p0, c1, top, p1)),
+      use: "collide",
+    });
   }
 }
 
@@ -98,7 +155,9 @@ function mainHall(out: MinePart[]) {
   out.push(part("grating", landX, mid - 0.3, -3804.4, landX + 2.4, mid, -3799.6));
   flightX(out, landX, -1, mid, steps, -3804.4, -3802.4, [-3804.4 - RAIL_T, -3802.4]);
   // Railings at the gallery's open edges (the hall side), the platform's drop and the landing's.
-  out.push(part("rail", 318, g, -3798.6 - RAIL_T, 358, g + RAIL_H, -3798.6));
+  // (On to the deck's end at the apse's rock, x 360: open its last 2 m, a 14 m fall to the
+  // hall's floor; mine collision audit 2026-11-30.)
+  out.push(part("rail", 318, g, -3798.6 - RAIL_T, 360, g + RAIL_H, -3798.6));
   out.push(part("rail", 294, g, -3812 - RAIL_T, 316, g + RAIL_H, -3812));
   out.push(part("rail", 316, g, -3812, 316 + RAIL_T, g + RAIL_H, -3804.4));
   out.push(part("rail", 318, g, -3802.4, 318 + RAIL_T, g + RAIL_H, -3798.6));
@@ -134,12 +193,50 @@ function serviceShaft(out: MinePart[], groundAt: (x: number, z: number) => numbe
     const east = k % 2 === 0;
     const x0 = east ? x + run / 2 : x - run / 2;
     const [z0, z1] = lanes[k % 2]!;
-    flightX(out, x0, east ? -1 : 1, y, steps, z0, z1);
+    // Railed both sides: the shaft's well is open beside the lanes (2 m to its wall) and the
+    // flight beside is a storey above or below (mine collision audit 2026-11-30: a body off a
+    // flight's side fell as far as the shaft's foot, 17 m).
+    // (The last flight's outer side is open over its last 1.5 m: the way out onto the deck.)
+    const end = x0 + (east ? -1 : 1) * steps * GOING;
+    const last = y + steps * RISE >= top - 1e-6;
+    const open = last
+      ? { rz: z1, x0: Math.min(end, end + 1.5), x1: Math.max(end, end + 1.5) }
+      : undefined;
+    flightX(out, x0, east ? -1 : 1, y, steps, z0, z1, [z0 - RAIL_T, z1], open);
+    // (Past its head the well drops to the landing below: railed across the lane.)
+    if (last)
+      out.push(
+        part(
+          "rail",
+          end,
+          y + steps * RISE,
+          z0 - RAIL_T,
+          end + (east ? -RAIL_T : RAIL_T),
+          y + steps * RISE + RAIL_H,
+          z1 + RAIL_T,
+        ),
+      );
     y += steps * RISE;
     head = x0 + (east ? -1 : 1) * steps * GOING;
-    // The landing at the flight's end, across both lanes (not after the last).
-    if (y + 1e-6 < top)
-      out.push(part("grating", head, y - 0.3, z - 1.05, head + (east ? -0.9 : 0.9), y, z + 1.05));
+    // The landing at the flight's end, across both lanes (not after the last), railed round its
+    // three open sides.
+    if (y + 1e-6 < top) {
+      const far = head + (east ? -0.9 : 0.9);
+      out.push(part("grating", head, y - 0.3, z - 1.05, far, y, z + 1.05));
+      out.push(part("rail", head, y, z + 1.05, far, y + RAIL_H, z + 1.05 + RAIL_T));
+      out.push(part("rail", head, y, z - 1.05 - RAIL_T, far, y + RAIL_H, z - 1.05));
+      out.push(
+        part(
+          "rail",
+          far,
+          y,
+          z - 1.05 - RAIL_T,
+          far + (east ? -RAIL_T : RAIL_T),
+          y + RAIL_H,
+          z + 1.05 + RAIL_T,
+        ),
+      );
+    }
     k++;
   }
   // The top: a deck over the collar's south half, level with the ground at its south edge, and
@@ -195,21 +292,38 @@ function serviceShaft(out: MinePart[], groundAt: (x: number, z: number) => numbe
   // Inside, between the decks and the walls: a floor at the top's level where the ground is
   // lower (the downhill side), so the doorway steps onto it.
   out.push(part("concrete", x - H, y - 0.5, z + 3.4, x + H, y, z + H));
-  // Steps down from the doorway to the slope (a step a 0.3 m drop).
-  const door = groundAt(x, z + H + 1);
-  const steps = Math.max(0, Math.ceil((y - door) / 0.3) - 1);
-  for (let i = 1; i <= steps; i++)
-    out.push(
-      part(
-        "concrete",
-        x - 1.2,
-        door - 0.5,
-        z + H + T + (i - 1) * 0.35,
-        x + 1.2,
-        y - i * ((y - door) / (steps + 1)),
-        z + H + T + i * 0.35,
-      ),
-    );
+  // Steps down from the doorway to the slope, on until the last meets the ground (a 0.6 m drop
+  // off the last of four 0.28 m steps before, the ground falling away under them), drawn as
+  // steps and walked as a ramp (mine collision audit 2026-11-30).
+  const z0 = z + H + T,
+    rise = 0.2,
+    going = 0.25;
+  let treads = 1;
+  while (treads < 16 && y - treads * rise > groundAt(x, z0 + treads * going) + 0.02) treads++;
+  for (let i = 1; i <= treads; i++) {
+    const za = z0 + (i - 1) * going,
+      zb = z0 + i * going;
+    const low = Math.min(groundAt(x - 1.2, zb), groundAt(x + 1.2, zb), groundAt(x, zb));
+    out.push({
+      ...part("concrete", x - 1.2, low - 0.5, za, x + 1.2, y - i * rise, zb),
+      use: "draw",
+    });
+  }
+  // (Its foot the last step's far edge, a riser under it: the threshold is the riser above the
+  // first.)
+  ramp(
+    out,
+    "concrete",
+    "z",
+    z0 + treads * going,
+    -1,
+    y - (treads + 1) * rise,
+    treads + 1,
+    x - 1.2,
+    x + 1.2,
+    rise,
+    going,
+  );
 }
 
 /** The old shaft between the flooded cave and the upper mine (mine-layout.ts "old-shaft"). */
@@ -321,6 +435,11 @@ function portalFrames(out: MinePart[], groundAt: (x: number, z: number) => numbe
  * (two posts and a cap) every 3 m along the drifts of the maintenance way and the collapsed
  * crosscut. Each post stands 0.2 m inside the wall.
  */
+/** A set's legs: how far the nearest corner stands proud of the wall (under ASSIST, 0.3 m). */
+const SET_PROUD = 0.24;
+/** The lowest springing a set stands under (its cap across at it; a standing head is 1.8 m). */
+const SET_MIN_K = 1.85;
+
 function supports(out: MinePart[], groundAt: (x: number, z: number) => number) {
   for (const t of MINE_TUNNELS) {
     const steel = t.id === "t1-q" || t.id === "a-portal";
@@ -346,8 +465,9 @@ function supports(out: MinePart[], groundAt: (x: number, z: number) => number) {
           crown = a[4] + (b[4] - a[4]) * f,
           k = a[5] + (b[5] - a[5]) * f;
         next += every;
-        // None where the roof has come down (the crawl).
-        if (k < 1.6) continue;
+        // None where the roof has come down (the crawl), nor where the cap across would come
+        // lower than a standing body's head (a set at 1.6–1.8 m was a beam to duck under).
+        if (k < SET_MIN_K) continue;
         const ux = (b[0] - a[0]) / len,
           uz = (b[1] - a[1]) / len;
         // The steel sets: the first 28 m under cover, from the portal's face in (none out in
@@ -362,10 +482,15 @@ function supports(out: MinePart[], groundAt: (x: number, z: number) => number) {
           sets++;
         }
         const finish: MineFinish = steel ? "set" : "timber";
-        const s = steel ? 0.22 : 0.13;
+        const s = steel ? 0.16 : 0.13;
+        // The legs against the rock: a box's corner nearest the bore SET_PROUD off the wall,
+        // the rest into the rock. They stood 0.2 m off it, 0.46–0.64 m proud: a body sliding
+        // along the wall was stopped dead by every one (more than the corner assist's 0.3 m),
+        // a set every 3 m (mine collision audit 2026-11-30: a third of the sweep's snags).
+        const off = w - SET_PROUD + s * (Math.abs(ux) + Math.abs(uz));
         for (const side of [-1, 1]) {
-          const px = x - uz * side * (w - 0.2 - s),
-            pz = z + ux * side * (w - 0.2 - s);
+          const px = x - uz * side * off,
+            pz = z + ux * side * off;
           out.push(part(finish, px - s, floor - 0.1, pz - s, px + s, floor + k, pz + s));
         }
         // The cap across (axis-aligned: a short box per metre across the bore).
@@ -400,7 +525,9 @@ export function mineParts(groundAt: (x: number, z: number) => number): MinePart[
  * shot or a look passes between their bars, as through a fence; they are drawn as bars).
  */
 export const mineBoxes = (groundAt: (x: number, z: number) => number): number[][] =>
-  mineParts(groundAt).map((p) => (p.finish === "rail" ? [...p.box, 1] : [...p.box]));
+  mineParts(groundAt)
+    .filter((p) => p.use !== "draw")
+    .map((p) => (p.finish === "rail" ? [...p.box, 1] : [...p.box]));
 
 /** The old shaft's ladder: up its north wall from the flooded cave to the upper mine. */
 export function mineLadders(): Array<Omit<Ladder, "id">> {

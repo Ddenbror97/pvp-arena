@@ -465,7 +465,12 @@ export async function loadIslandScene(
     setGrassRange(m) {
       grass?.setRange(m);
     },
-    prepareView: (x, y, z, ms) => grass?.prepare(x, y, z, ms) ?? true,
+    prepareView: (x, y, z, ms) => {
+      // (Both at once: each goes on loading whatever the other says.)
+      const lawn = grass?.prepare(x, y, z, ms) ?? true;
+      const rock = mine?.prepare(x, y, z) ?? true;
+      return lawn && rock;
+    },
     setEarlyDepthOrder(on) {
       // (A Group's renderOrder orders everything under it before the meshes' own.)
       structures.root.renderOrder = lines.root.renderOrder = props.root.renderOrder = 0;

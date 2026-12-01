@@ -144,9 +144,13 @@ export const MINE_TUNNELS: MineTunnel[] = [
     sector: "t1-west",
     pts: [
       p(1275, -3696, 88.4, T1),
+      // (Level where the maintenance way branches off.)
+      p(1267.5, -3698.8, 88.4, T1),
       p(1195, -3726, 90, T1),
       p(1110, -3734, 92, T1),
-      p(1040, -3718, 94, T1),
+      p(1040, -3718, 94.2, T1),
+      // (Level with the junction's floor from its round end on: a ledge at its edge else.)
+      p(1024, -3711, 95, T1),
       p(1005, -3708, 95, T1),
     ],
   },
@@ -186,6 +190,7 @@ export const MINE_TUNNELS: MineTunnel[] = [
     sector: "maintenance",
     pts: [
       [1272, -3700, 88.4, 1.5, 3.4, 2.4],
+      [1267, -3706.3, 88.4, 1.5, 3.4, 2.4],
       [1240, -3740, 89.5, 1.5, 3.4, 2.4],
       [1180, -3772, 91, 1.5, 3.4, 2.4],
       [1110, -3786, 92.6, 1.5, 3.4, 2.4],
@@ -201,6 +206,7 @@ export const MINE_TUNNELS: MineTunnel[] = [
     sector: "t2",
     pts: [
       p(960, -3702, 95, T2W),
+      p(942, -3708, 95, T2W),
       p(900, -3722, 95.6, T2W),
       p(830, -3752, 96.4, T2W),
       p(750, -3778, 97.2, T2W),
@@ -260,13 +266,15 @@ export const MINE_TUNNELS: MineTunnel[] = [
     sector: "t4",
     pts: [
       [612, -3622, 92, 2.6, 4.2, 1.9],
+      [603, -3618, 92, 2.5, 4.1, 1.9],
       [575, -3605, 93.2, 2.2, 3.8, 1.8],
       [520, -3584, 94.8, 3.2, 5, 2.2],
       [455, -3572, 96.8, 2.4, 4, 1.9],
       [385, -3578, 99.2, 2, 3.6, 1.7],
       [315, -3590, 101.6, 3, 4.6, 2.1],
       [245, -3600, 104.2, 2.3, 4, 1.9],
-      [185, -3606, 106.6, 2.6, 4.2, 2],
+      [185, -3606, 106.9, 2.6, 4.2, 2],
+      [162, -3607, 108, 2.7, 4.3, 2.1],
       [152, -3608, 108, 2.8, 4.4, 2.2],
     ],
   },
@@ -288,6 +296,7 @@ export const MINE_TUNNELS: MineTunnel[] = [
     sector: "t5",
     pts: [
       p(330, -3797, 100, DRIFT),
+      p(325.5, -3791.5, 100, DRIFT),
       p(300, -3760, 101, DRIFT),
       p(255, -3705, 103, DRIFT),
       p(205, -3655, 105.6, DRIFT),
@@ -308,7 +317,8 @@ export const MINE_TUNNELS: MineTunnel[] = [
       [515, -3712, 97.1, 1.6, 1.55, 1.3],
       [540, -3694, 96.3, 2, 3.6, 2.4],
       [560, -3676, 95.4, 1.8, 3.8, 2.6],
-      [600, -3640, 93.2, 1.8, 3.8, 2.6],
+      [600, -3640, 92.9, 1.8, 3.8, 2.6],
+      [607.5, -3632, 92, 1.9, 3.9, 2.6],
       [614, -3622, 92, 2, 4, 2.6],
     ],
   },
@@ -318,8 +328,10 @@ export const MINE_TUNNELS: MineTunnel[] = [
     sector: "collapsed",
     pts: [
       [430, -3766, 99.2, 1.6, 3.4, 2.4],
-      [445, -3800, 99.4, 1.6, 3.4, 2.4],
-      [452, -3828, 99.6, 1.6, 3, 2.2],
+      // (Level with T2 where it crosses it: a ledge along T2's sides else.)
+      [441, -3794, 99.75, 1.6, 3.4, 2.4],
+      [447, -3812, 99.75, 1.6, 3.3, 2.3],
+      [452, -3828, 99.75, 1.6, 3, 2.2],
     ],
   },
   // ---- T6: the natural cave from the workshop out to exit B ----
@@ -356,11 +368,13 @@ export const MINE_TUNNELS: MineTunnel[] = [
       p(958, -3698, 95, INCLINE),
       p(943, -3693, 95, INCLINE),
       p(925, -3686, 96.6, INCLINE),
-      p(880, -3672, 102, INCLINE),
-      p(810, -3650, 108, INCLINE),
-      p(735, -3640, 115, INCLINE),
-      p(670, -3640, 122, INCLINE),
-      p(625, -3636, 127, INCLINE),
+      p(880, -3672, 102.4, INCLINE),
+      p(810, -3650, 108.6, INCLINE),
+      p(735, -3640, 115.4, INCLINE),
+      p(670, -3640, 123.2, INCLINE),
+      p(625, -3636, 128.6, INCLINE),
+      // (Level with the upper mine's floor from its round end on.)
+      p(614, -3633, 130, INCLINE),
       p(598, -3630, 130, INCLINE),
     ],
   },
@@ -396,8 +410,9 @@ export const MINE_TUNNELS: MineTunnel[] = [
       p(372, -3791, 114.4, DRIFT),
       p(410, -3784, 115.5, DRIFT),
       p(460, -3755, 118, DRIFT),
-      p(500, -3712, 122, DRIFT),
-      p(528, -3672, 126.5, DRIFT),
+      p(500, -3712, 122.6, DRIFT),
+      p(528, -3672, 127.6, DRIFT),
+      p(537, -3660, 130, DRIFT),
       p(545, -3648, 130, DRIFT),
     ],
   },
@@ -408,6 +423,7 @@ export const MINE_TUNNELS: MineTunnel[] = [
     sector: "t9",
     pts: [
       p(545, -3645, 130, PORTAL_A),
+      p(524, -3643, 130, PORTAL_A),
       p(515, -3642, 130.2, PORTAL_A),
       p(462, -3628, 130.6, PORTAL_A),
       p(405, -3602, 131, PORTAL_A),
@@ -435,9 +451,17 @@ export const MINE_TUNNELS: MineTunnel[] = [
       p(298, -3808, 114, DRIFT),
       p(262, -3800, 115, DRIFT),
       p(210, -3780, 118, DRIFT),
-      p(150, -3758, 122, DRIFT),
+      // (Level across the stores' and the personnel room's mouths: their floors meet it flush.)
+      p(181, -3769.4, 120.6, DRIFT),
+      p(168, -3764.6, 120.6, DRIFT),
+      p(155, -3759.8, 122, DRIFT),
+      p(141, -3755.3, 122, DRIFT),
       p(90, -3740, 126.5, DRIFT),
-      p(30, -3730, 132, DRIFT),
+      p(30, -3730, 133, DRIFT),
+      // (At the ventilation room's floor where it meets the room's round end, and level on into
+      // it: still climbing inside the room, it left a trench in the room's floor up to 1 m deep,
+      // mine collision audit 2026-11-30.)
+      p(-21.5, -3723.1, 140, DRIFT),
       p(-30, -3722, 140, DRIFT),
     ],
   },
@@ -603,10 +627,26 @@ export function mineSegments(tunnels: MineTunnel[] = MINE_TUNNELS): VoidSegment[
     const sector = MINE_SECTORS.indexOf(t.sector as MineSector);
     if (sector < 0) throw new Error(`mine: unknown sector ${t.sector}`);
     const line = tunnelLine(t);
+    // Each segment's floor slope (rise per metre on the plan) and direction, for its
+    // neighbours' caps.
+    const slope = (i: number) => {
+      const a = line[i]!,
+        b = line[i + 1]!;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return len > 1e-9 ? (b[2] - a[2]) / len : 0;
+    };
+    const dir = (i: number): [number, number] => {
+      const a = line[i]!,
+        b = line[i + 1]!;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return len > 1e-9 ? [(b[0] - a[0]) / len, (b[1] - a[1]) / len] : [0, 0];
+    };
     for (let i = 0; i < line.length - 1; i++) {
       const a = line[i]!,
         b = line[i + 1]!;
       out.push({
+        ...(i > 0 ? { sa: slope(i - 1), pa: dir(i - 1) } : {}),
+        ...(i < line.length - 2 ? { sb: slope(i + 1), nb: dir(i + 1) } : {}),
         ax: a[0],
         az: a[1],
         bx: b[0],

@@ -1,4 +1,4 @@
-import { buildMineVoids, S, SEG, type MineVoids } from "./mine";
+import { buildMineVoids, floorAt, S, SEG, type MineVoids } from "./mine";
 import { MINE_PORTALS, MINE_SECTORS, MINE_TUNNELS, mineSegments, tunnelLine } from "./mine-layout";
 import { mineLamps, type MineLamp } from "./mine-lamps";
 
@@ -261,7 +261,7 @@ function sdf(F: Field, x: number, y: number, z: number): number {
     const w = segs[o + S.wa]! + (segs[o + S.wb]! - segs[o + S.wa]!) * t;
     const side = d - w;
     if (side > best) continue;
-    const fl = segs[o + S.ya]! + (segs[o + S.yb]! - segs[o + S.ya]!) * fu;
+    const fl = floorAt(segs, o, fu, x, z);
     const h = segs[o + S.ha]! + (segs[o + S.hb]! - segs[o + S.ha]!) * t,
       kk = segs[o + S.ka]! + (segs[o + S.kb]! - segs[o + S.ka]!) * t;
     const q = d < w ? d / w : 1;

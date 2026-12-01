@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { voidSector, type MineVoids } from "./mine";
+import { S, SEG, voidSector, type MineVoids } from "./mine";
 import { mineLamps, type MineLamp } from "./mine-lamps";
 import { MINE_SECTORS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
 import { mineSectorGraph } from "./mine-sectors";
@@ -63,6 +63,11 @@ export type MineScene = {
       concrete: number;
     } | null,
   ): void;
+  /**
+   * Whether the rock round (x, y, z) is in (loading it if not): a spectator's cut there waits
+   * for it (island-scene.ts prepareView).
+   */
+  prepare(x: number, y: number, z: number): boolean;
   /** Every chunk loaded and uploaded (still captures, tests): resolves when they all are. */
   loadAll(): Promise<void>;
   /** The grenades' light (nade-renderer.ts): the rock takes its flash and fire live. */
@@ -310,7 +315,8 @@ export function createMineScene(
   // ------------------------------------------------------------------ built parts and lamps
   const signs = mineSigns();
   // The parts, and the signs' hangers and posts (drawn as parts; nothing collides with them).
-  const parts = [...mineParts(ground), ...signHardware(signs)];
+  // (A flight's collision ramp is not drawn: its treads are.)
+  const parts = [...mineParts(ground).filter((p) => p.use !== "collide"), ...signHardware(signs)];
   const unit = new THREE.BoxGeometry(1, 1, 1);
   // The parts: their light from the lamps at their place (instance colour), shaded by facing
   // (lit from above and the near wall's lamps, darker beneath).
@@ -527,13 +533,13 @@ export function createMineScene(
   // ------------------------------------------------------------------ the flooded cave's water
   const fl = MINE_SECTORS.indexOf("flooded");
   const waterSegs: number[] = [];
-  for (let i = 0; i < mine.count; i++) if (mine.segs[i * 16 + 15] === fl) waterSegs.push(i);
+  for (let i = 0; i < mine.count; i++) if (mine.segs[i * SEG + S.sector] === fl) waterSegs.push(i);
   let wx0 = Infinity,
     wz0 = Infinity,
     wx1 = -Infinity,
     wz1 = -Infinity;
   for (const i of waterSegs) {
-    const o = i * 16;
+    const o = i * SEG;
     const w = Math.max(mine.segs[o + 6]!, mine.segs[o + 7]!);
     wx0 = Math.min(wx0, mine.segs[o]! - w, mine.segs[o + 2]! - w);
     wx1 = Math.max(wx1, mine.segs[o]! + w, mine.segs[o + 2]! + w);
@@ -692,6 +698,22 @@ export function createMineScene(
       outdoorMesh.visible = mouth < OUTSIDE_PARTS_M;
       lastView = { inside, sector: inside ? MINE_SECTORS[s]! : null, outdoor, sky, daylight };
       return lastView;
+    },
+    prepare(x, y, z) {
+      // The chunks round a point and those of the sector it is in (a spectator's cut to someone
+      // in the mine: their rock in before the view goes there, as the grass is round someone
+      // on the surface). Uploads go on in `update`, one a frame.
+      const s = voidSector(mine, x, y + 1, z);
+      let done = true;
+      for (const c of chunks) {
+        const want =
+          c.sectorIndex === s ||
+          Math.hypot(c.center.x - x, c.center.y - y, c.center.z - z) - c.radius < LOAD_M;
+        if (!want || c.mesh) continue;
+        done = false;
+        if (!c.loading && inFlight < 3) load(c);
+      }
+      return done;
     },
     async loadAll() {
       await manifestReady;
