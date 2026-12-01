@@ -36,7 +36,6 @@ describe("window glass after a pane breaks", () => {
     panes.apply([window, planned], true);
     const m = new THREE.Matrix4(),
       pos = new THREE.Vector3(),
-      turn = new THREE.Quaternion(),
       size = new THREE.Vector3();
     let checked = 0,
       shards = 0;
@@ -50,9 +49,20 @@ describe("window glass after a pane breaks", () => {
         }
         for (let k = 0; k < mesh.count; k++) {
           mesh.getMatrixAt(k, m);
-          if (m.determinant() === 0) continue; // a hidden (broken) pane
-          m.decompose(pos, turn, size);
-          expect(turn.angleTo(new THREE.Quaternion()), `frame ${f}`).toBeLessThan(1e-6);
+          // (Only whole panes are in the buffers: a broken one is not drawn at all.)
+          expect(m.determinant(), `frame ${f}`).toBeGreaterThan(0);
+          // No spin: the sheet lies along the world's axes (each of its own along one of
+          // them), so what it covers is a box in the world: its centre and its extent.
+          const e = m.elements;
+          size.set(0, 0, 0);
+          for (let c = 0; c < 3; c++) {
+            const along = [e[c * 4]!, e[c * 4 + 1]!, e[c * 4 + 2]!].map(Math.abs);
+            expect(along.filter((x) => x > 1e-9).length, `frame ${f}`).toBe(1);
+            size.x += along[0]!;
+            size.y += along[1]!;
+            size.z += along[2]!;
+          }
+          pos.setFromMatrixPosition(m);
           // Somewhere a pane is: its box' centre and extent.
           let match = false;
           for (let id = 0; id < set.count && !match; id++) {

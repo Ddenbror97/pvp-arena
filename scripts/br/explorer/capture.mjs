@@ -488,7 +488,13 @@ const views = await page.evaluate(() => {
 const report = { loadMs, views: {} };
 // VIEWS=4,9,12 captures only the views whose names start with those numbers.
 const only = process.env.VIEWS?.split(",");
-const clockStart = process.env.CLOCK_MS ? await page.evaluate(() => performance.now()) : 0;
+// (CLOCK_AT=<ms>: the stopped clock starts there, not where the load left it: two runs, of two
+// builds, then draw their views at the same moments, the wind and the clouds alike.)
+const clockStart = process.env.CLOCK_AT
+  ? Number(process.env.CLOCK_AT)
+  : process.env.CLOCK_MS
+    ? await page.evaluate(() => performance.now())
+    : 0;
 let frame = 0;
 // (A view's optional third entry: the explorer's view options, e.g. { "fov": 75, "near": 0.1 }
 // for the game's own camera.)

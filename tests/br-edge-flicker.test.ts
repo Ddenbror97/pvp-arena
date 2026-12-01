@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { DEPTH_PULL, pullDepth } from "@/lib/fps/br/depth-bias";
 import { createDoorRenderer, LINING_INSET, type DoorLook } from "@/lib/fps/br/door-renderer";
 import type { DoorSet } from "@/lib/fps/br/doors";
-import { createPaneRenderer } from "@/lib/fps/br/pane-renderer";
+import { createPaneRenderer, paneSheet, sheetMatrix } from "@/lib/fps/br/pane-renderer";
 import type { PaneSet } from "@/lib/fps/br/panes";
 
 /**
@@ -98,50 +98,92 @@ describe("the glass is one sheet", () => {
     placement: new Int32Array([-1, -1]),
   } as unknown as PaneSet;
 
-  it("drops the box's edge faces (by their normal against the thinnest scale), keeps the sides", () => {
+  it("is the two faces across each pane's thin side: no edge faces, in the shader or out of it", () => {
     const scene = new THREE.Scene();
     const panes = createPaneRenderer(scene, set);
     const glass = scene.children.find(
       (o) => (o as THREE.InstancedMesh).isInstancedMesh,
     ) as THREE.InstancedMesh;
-    const v = vertexOf(glass.material as THREE.Material);
-    expect(v).toContain(
-      "if (abs(dot(normal, paneThin)) < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);",
-    );
-    // In the shader's terms, on the two panes: of the box's six faces the two across the
-    // thin axis stay.
+    // Two faces, both across the sheet's own z; the shader has nothing left to throw away.
+    const position = glass.geometry.getAttribute("position"),
+      normal = glass.geometry.getAttribute("normal");
+    expect([position.count, glass.geometry.index!.count]).toEqual([8, 12]);
+    for (let k = 0; k < 8; k++)
+      expect([normal.getX(k), normal.getY(k), Math.abs(normal.getZ(k))]).toEqual([0, 0, 1]);
+    expect(vertexOf(glass.material as THREE.Material)).not.toContain("paneThin");
+    expect(glass.count).toBe(2);
+    // On the two panes: the sheet's corners are the corners of the box's two faces across
+    // its thin side (the slab 4 cm thinner than its collision), facing outwards.
     const m = new THREE.Matrix4(),
-      pos = new THREE.Vector3(),
-      q = new THREE.Quaternion(),
-      s = new THREE.Vector3();
-    const normals = [
-      [1, 0, 0],
-      [-1, 0, 0],
-      [0, 1, 0],
-      [0, -1, 0],
-      [0, 0, 1],
-      [0, 0, -1],
-    ];
-    for (let i = 0; i < 2; i++) {
+      v = new THREE.Vector3(),
+      nrm = new THREE.Vector3();
+    const faces = (i: number) => {
       glass.getMatrixAt(i, m);
-      m.decompose(pos, q, s);
-      const thin = s.x <= s.y && s.x <= s.z ? [1, 0, 0] : s.z <= s.y ? [0, 0, 1] : [0, 1, 0];
-      const kept = normals.filter(
-        (n) => Math.abs(n[0]! * thin[0]! + n[1]! * thin[1]! + n[2]! * thin[2]!) >= 0.5,
-      );
-      expect(kept).toEqual(
-        i === 0
-          ? [
-              [1, 0, 0],
-              [-1, 0, 0],
-            ]
-          : [
-              [0, 0, 1],
-              [0, 0, -1],
-            ],
-      );
-    }
+      expect(m.determinant()).toBeGreaterThan(0);
+      const out: string[] = [];
+      for (let k = 0; k < 8; k++) {
+        v.fromBufferAttribute(position, k).applyMatrix4(m);
+        nrm.fromBufferAttribute(normal, k).transformDirection(m);
+        out.push([v.x, v.y, v.z, nrm.x, nrm.y, nrm.z].map((x) => +x.toFixed(4) + 0).join(" "));
+      }
+      return out.sort();
+    };
+    const corners = (
+      at: (thin: number, a: number, y: number) => number[],
+      thin: [number, number],
+      across: [number, number],
+      facing: (sign: number) => number[],
+    ) => {
+      const out: string[] = [];
+      for (const side of [0, 1])
+        for (const a of across)
+          for (const y of [0, 2])
+            out.push([...at(thin[side]!, a, y), ...facing(side ? 1 : -1)].join(" "));
+      return out.sort();
+    };
+    expect(faces(0)).toEqual(
+      corners(
+        (x, z, y) => [x, y, z],
+        [0.02, 0.06],
+        [0, 1.4],
+        (s) => [s, 0, 0],
+      ),
+    );
+    expect(faces(1)).toEqual(
+      corners(
+        (z, x, y) => [x, y, z],
+        [5.02, 5.06],
+        [5, 6.4],
+        (s) => [0, 0, s],
+      ),
+    );
     panes.dispose();
+  });
+
+  it("lays the sheet across the thinnest side whichever it is, never mirrored", () => {
+    const m = new THREE.Matrix4();
+    const thin = (sx: number, sy: number, sz: number) => {
+      sheetMatrix(m, 1, 2, 3, sx, sy, sz);
+      expect(m.determinant()).toBeCloseTo(sx * sy * sz, 9);
+      // Where the sheet's z goes, and how far: the box's thin side.
+      const e = m.elements;
+      return [e[8], e[9], e[10]];
+    };
+    expect(thin(0.04, 2, 1.4)).toEqual([0.04, 0, 0]);
+    expect(thin(1.4, 2, 0.04)).toEqual([0, 0, 0.04]);
+    expect(thin(1.4, 0.04, 2)).toEqual([0, 0.04, 0]);
+    // Equal sides: x before z before y, as the shader that used to choose had it.
+    expect(thin(1, 1, 1)).toEqual([1, 0, 0]);
+    expect(thin(2, 1, 1)).toEqual([0, 0, 1]);
+    // The sheet itself: a box's two faces across z, corner for corner.
+    const sheet = paneSheet(),
+      box = new THREE.BoxGeometry(1, 1, 1);
+    for (const name of ["position", "normal", "uv"]) {
+      const a = sheet.getAttribute(name),
+        b = box.getAttribute(name);
+      expect([...a.array], name).toEqual([...b.array.slice(16 * b.itemSize, 24 * b.itemSize)]);
+    }
+    expect([...sheet.index!.array]).toEqual([...box.index!.array.slice(24, 36)].map((i) => i - 16));
   });
 });
 
