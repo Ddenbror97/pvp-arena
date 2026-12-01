@@ -60,7 +60,9 @@ test.beforeAll(async () => {
     jsx: "automatic",
     alias: { "@": path.resolve("src") },
     loader: { ".css": "empty", ".webp": "dataurl" },
-    define: { "process.env.NODE_ENV": '"production"' },
+    // (BrMatch's import() of the arena is guarded by Vite's import.meta.env.SSR, which esbuild
+    // leaves undefined: as in the browser build, it is false.)
+    define: { "process.env.NODE_ENV": '"production"', "import.meta.env.SSR": "false" },
     plugins: [
       {
         name: "isolated-br-startup",
