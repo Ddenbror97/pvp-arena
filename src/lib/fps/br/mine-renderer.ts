@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { S, SEG, voidSector, type MineVoids } from "./mine";
 import { mineLamps, type MineLamp } from "./mine-lamps";
-import { MINE_SECTORS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
+import { MINE_PORTALS, MINE_SECTORS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
 import { mineSectorGraph } from "./mine-sectors";
 import { mineParts, type MineFinish, type MinePart } from "./mine-structures";
 import {
@@ -15,7 +15,7 @@ import {
 } from "./mine-signs";
 import { mineProps } from "./mine-props";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MINE_WATER, SURFACE } from "./mine-surface";
+import { MINE_WATER, mineField, seatLamps, SURFACE } from "./mine-surface";
 import { LAYER_TARGET } from "./ground-style";
 
 /**
@@ -59,6 +59,7 @@ export type MineScene = {
       albedo: THREE.Texture;
       rock: number;
       soil: number;
+      gravel: number;
       mud: number;
       concrete: number;
     } | null,
@@ -114,7 +115,43 @@ const FINISH: Record<MineFinish, [number, number, number]> = {
   concrete: [0.42, 0.41, 0.38],
   timber: [0.3, 0.21, 0.13],
   set: [0.3, 0.17, 0.09],
+  door: [0.2, 0.23, 0.21],
 };
+
+/**
+ * Out in the open, by the sun (owner, 2026-12-01: "poolish the exits to look proper, add
+ * relevent colors to the house"): the concrete a warm weathered grey (and textured, see
+ * outdoorMaterial), the portals' and the headhouse door's steel frames the mines' yellow,
+ * the roof's steel deck galvanised grey, the door a painted dark green-grey.
+ */
+const OUTDOOR: Record<MineFinish, [number, number, number]> = {
+  ...FINISH,
+  concrete: [0.6, 0.58, 0.54],
+  set: [0.6, 0.45, 0.1],
+  steel: [0.34, 0.35, 0.36],
+  rail: [0.3, 0.3, 0.29],
+  stair: [0.55, 0.53, 0.5],
+  door: [0.2, 0.26, 0.23],
+};
+
+const TILT = new THREE.Matrix4();
+/** How far round a portal's mouth (m) its entrance textures reach (the rock's own beyond). */
+const ENTRANCE_M = 26;
+/**
+ * The entrance textures' gains: each one's mean (as stored, 1024² WebP) brought to the rock's
+ * and floor's palette brightness (LAYER_TARGET), its colour kept. Means: rock wall 0.37, gravel
+ * 0.53, concrete 0.51 (luminance).
+ */
+const ENTRANCE_TEXTURES = { rock: 0.31 / 0.37, gravel: 0.26 / 0.53, concrete: 1 / 0.51 };
+/** A part's box (turned about its centre, if it is: MinePart.turn) as a unit cube's matrix. */
+function partMatrix(p: MinePart, m: THREE.Matrix4) {
+  const [x0, y0, z0, x1, y1, z1] = p.box;
+  if (p.turn) m.makeRotationY(p.turn);
+  else m.identity();
+  if (p.tilt) m.multiply(TILT.makeRotationX(p.tilt));
+  m.scale(new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0));
+  return m.setPosition((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+}
 
 export function createMineScene(
   mine: MineVoids,
@@ -129,13 +166,15 @@ export function createMineScene(
   const root = new THREE.Group();
   root.name = "iron-peak-mines";
   const graph = mineSectorGraph(mine);
-  const lamps = mineLamps(ground);
+  // (Seated on the rock as drawn, as the bake lit it: mine-surface.ts seatLamps.)
+  const lamps = seatLamps(mineField({ heightAt: ground }), mineLamps(ground));
 
   // ------------------------------------------------------------------ rock material
   const uniforms = {
     uGroundA: { value: null as THREE.Texture | null },
     uGroundOn: { value: 0 },
     uLayers: { value: new THREE.Vector4(7, 3, 6, 9) },
+    uGravel: { value: 8 },
     uFlashPos: { value: new THREE.Vector4(0, -1e5, 0, 1) },
     uFlashColor: { value: new THREE.Vector3() },
     uFog: { value: new THREE.Vector4(0.012, 0.013, 0.016, 0.011) },
@@ -144,7 +183,43 @@ export function createMineScene(
         (c) => new THREE.Vector3(...c),
       ),
     },
+    // The entrances' own textures (owner, 2026-12-01: "new textures that fits a mine … at the
+    // entrances"; public/fps/br/mine-textures, CC0 from Poly Haven): rock walls, gravel floors
+    // and the concrete of the walls, within ENTRANCE_M of a portal's mouth.
+    uEntRock: { value: null as THREE.Texture | null },
+    uEntGravel: { value: null as THREE.Texture | null },
+    uEntOn: { value: 0 },
+    uPortals: {
+      value: MINE_PORTALS.map(
+        (p) =>
+          new THREE.Vector4(
+            p.x - p.dir[0] * 4,
+            p.floor,
+            p.z - p.dir[1] * 4,
+            p.id === "C" ? 7 : ENTRANCE_M,
+          ),
+      ),
+    },
   };
+  const entranceBase = new URL(manifestUrl, location.href);
+  // (Drawn once all three are in: before that, the rock's and the parts' own look.)
+  let entranceLoaded = 0;
+  const entranceTexture = (name: string) => {
+    const t = new THREE.TextureLoader().load(
+      new URL(`../mine-textures/${name}`, entranceBase).href,
+      () => {
+        if (++entranceLoaded === 3) uniforms.uEntOn.value = 1;
+      },
+    );
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.NoColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  // (Each brought to the rock's and floor's own brightness, its colour kept: the gain over its
+  // mean, ENTRANCE_TEXTURES.)
+  uniforms.uEntRock.value = entranceTexture("rock-wall-v1.webp");
+  uniforms.uEntGravel.value = entranceTexture("gravel-v1.webp");
   const rock = new THREE.MeshBasicMaterial({ fog: false });
   rock.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -175,10 +250,15 @@ export function createMineScene(
         uniform sampler2DArray uGroundA;
         uniform float uGroundOn;
         uniform vec4 uLayers;
+        uniform float uGravel;
         uniform vec4 uFlashPos;
         uniform vec3 uFlashColor;
         uniform vec4 uFog;
         uniform vec3 uFlat[4];
+        uniform sampler2D uEntRock;
+        uniform sampler2D uEntGravel;
+        uniform float uEntOn;
+        uniform vec4 uPortals[${MINE_PORTALS.length}];
         varying vec3 vMineWorld;
         varying vec3 vMineNormal;
         varying vec4 vMineLight;
@@ -191,6 +271,23 @@ export function createMineScene(
           vec3 z = texture(uGroundA, vec3(p.xy * s, layer)).rgb;
           return x * w.x + y * w.y + z * w.z;
         }
+        // A floor's layer seen from above only.
+        vec3 top(float layer, vec2 q, float s, int flatIndex) {
+          if (uGroundOn < 0.5) return uFlat[flatIndex];
+          return texture(uGroundA, vec3(q * s, layer)).rgb;
+        }
+        vec3 tri2(sampler2D t, vec3 p, vec3 w, float s) {
+          return texture(t, p.zy * s).rgb * w.x + texture(t, p.xz * s).rgb * w.y + texture(t, p.xy * s).rgb * w.z;
+        }
+        // How much of an entrance a point is: 1 at a portal's mouth, none past its reach.
+        float entrance(vec3 p) {
+          float e = 0.0;
+          for (int i = 0; i < ${MINE_PORTALS.length}; i++) {
+            vec4 q = uPortals[i];
+            e = max(e, 1.0 - smoothstep(q.w * 0.6, q.w, length(p.xz - q.xz)));
+          }
+          return e * uEntOn;
+        }
         float mhash(vec3 p) { return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
         // Smooth value noise (the rock's two layouts blended over the walls).
         float mnoise(vec3 p) {
@@ -202,7 +299,8 @@ export function createMineScene(
             mix(mix(mhash(i + vec3(0.0, 0.0, 1.0)), mhash(i + vec3(1.0, 0.0, 1.0)), f.x),
                 mix(mhash(i + vec3(0.0, 1.0, 1.0)), mhash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
             f.z);
-        }`,
+        }
+`,
       )
       .replace(
         "#include <color_fragment>",
@@ -230,18 +328,58 @@ export function createMineScene(
             : tone < 0.66 ? mix(slate, brown, (tone - 0.33) / 0.33)
             : mix(brown, pale, (tone - 0.66) / 0.34);
           vec3 albedo = base * tint;
+          // (Every texture fetch here and below is outside any branch: in one, its mip level
+          // has no derivatives to go by.)
+          float ent = entrance(p);
+          vec3 er = tri2(uEntRock, p, w, ${(1 / 2.6).toFixed(4)});
+          albedo = mix(albedo, er * ${ENTRANCE_TEXTURES.rock.toFixed(4)}, ent);
           // Iron staining: rust-orange streaks.
           albedo = mix(albedo, albedo * vec3(1.55, 0.95, 0.58), iron);
           // Concrete lining (rooms' lower walls, the portals' first metres).
           vec3 crete = tri(uLayers.w, p, w, 0.25, 3) * vec3(1.02, 1.0, 0.97);
           albedo = mix(albedo, crete, lined);
-          // Floors: packed dirt and rock grit, mud where wet.
+          // Floors: the mine's own (owner, 2026-12-01: "floors to look unique and match a
+          // mine"; the island's soil was a streaky field layer that smeared as you walked):
+          // compacted rock dust and grit, black patches of coal and
+          // ore dust, pale drifts of rock dust, rust where iron water seeps, mud where wet.
+          // Natural tones only, from the rock's own strata.
           float floorW = smoothstep(0.55, 0.8, n.y);
-          vec3 soil = tri(uLayers.y, p, vec3(0.0, 1.0, 0.0), 0.33, 1);
-          vec3 grit = r1 * tint * 0.8;
-          vec3 dirt = mix(soil * vec3(0.78, 0.74, 0.7), grit, 0.45 + 0.25 * (mhash(p * 0.7) - 0.5));
-          vec3 mud = tri(uLayers.z, p, vec3(0.0, 1.0, 0.0), 0.38, 2) * vec3(0.62, 0.6, 0.55);
-          albedo = mix(albedo, mix(dirt, mud, clamp(wet * 1.4, 0.0, 1.0)), floorW);
+          {
+            // Compacted dust: the soil layer, two layouts turned against each other (its
+            // streaks then run no one way) and flattened toward its own mean; rock grit from the
+            // strata; the gravel layer fine, as grain over both. (Each alone read wrong: the
+            // soil streaked as you walked, the gravel was a cobbled street.) Seen from above
+            // only: a floor is flat.
+            float mixN = smoothstep(0.3, 0.7, mnoise(p * 0.23));
+            vec3 s1 = top(uLayers.y, p.xz, 0.9, 1);
+            vec3 s2 = top(uLayers.y, vec2(p.z, -p.x) * 0.77 + 5.3, 0.9, 1);
+            vec3 soil = mix(s1, s2, 0.5);
+            float soilM = dot(soil, vec3(0.333));
+            soil = mix(vec3(soilM), soil, 0.55);
+            vec3 grain = mix(top(uGravel, p.xz, 2.4, 1), top(uGravel, p.xz * 1.31 + 2.2, 2.4, 1), mixN);
+            float grainK = uGroundOn > 0.5 ? clamp(dot(grain, vec3(0.333)) / 0.34, 0.7, 1.3) : 1.0;
+            vec3 mud = top(uLayers.z, p.xz, 0.38, 2) * vec3(0.5, 0.48, 0.44);
+            vec3 eg = mix(
+              texture(uEntGravel, p.xz * 0.85).rgb,
+              texture(uEntGravel, vec2(p.z, -p.x) * 0.69 + 0.37).rgb,
+              smoothstep(0.3, 0.7, mnoise(p * 0.21)));
+            vec3 grit = r1 * tint * 0.72;
+            vec3 dirt = mix(soil * vec3(0.62, 0.6, 0.57), grit, 0.5) * mix(1.0, grainK, 0.6);
+            float patchN = mnoise(p * vec3(0.31, 0.0, 0.31) + 3.7);
+            float driftN = mnoise(p * vec3(0.17, 0.0, 0.17) - 9.1);
+            // Coal and ore dust, trodden dark; pale rock dust along the quieter edges.
+            dirt = mix(dirt, dirt * vec3(0.4, 0.4, 0.42), smoothstep(0.58, 0.8, patchN) * 0.85);
+            dirt = mix(dirt, dirt * vec3(1.3, 1.26, 1.18), smoothstep(0.34, 0.16, driftN) * 0.55);
+            // Fine grain over all of it.
+            dirt *= 0.9 + 0.2 * mnoise(p * 3.1);
+            // Rust where the iron water seeps.
+            dirt = mix(dirt, dirt * vec3(1.28, 0.9, 0.62), iron * 0.7);
+            // At the entrances, the gravel's own texture.
+            // (Over the dust's own dark patches and drifts, so the mouth isn't one even grey.)
+            float dustK = dot(dirt, vec3(0.333)) / 0.24;
+            dirt = mix(dirt, eg * ${ENTRANCE_TEXTURES.gravel.toFixed(4)} * mix(1.0, clamp(dustK, 0.55, 1.3), 0.6), ent * 0.85);
+            albedo = mix(albedo, mix(dirt, mud, clamp(wet * 1.4, 0.0, 1.0)), floorW);
+          }
           // Wet: darker, a little greener in the caves.
           albedo *= mix(vec3(1.0), vec3(0.5, 0.56, 0.54), wet);
           // Light: baked (×${SURFACE.lightMax}), a grenade's flash or fire live.
@@ -262,7 +400,7 @@ export function createMineScene(
         }`,
       );
   };
-  rock.customProgramCacheKey = () => "br-mine-rock-v1";
+  rock.customProgramCacheKey = () => "br-mine-rock-v5";
 
   // ------------------------------------------------------------------ chunks
   type Chunk = ChunkInfo & {
@@ -354,26 +492,97 @@ export function createMineScene(
   const mtx = new THREE.Matrix4(),
     col = new THREE.Color();
   indoors.forEach((p, i) => {
-    const [x0, y0, z0, x1, y1, z1] = p.box;
-    mtx.makeScale(x1 - x0, y1 - y0, z1 - z0);
-    mtx.setPosition((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    partMesh.setMatrixAt(i, mtx);
+    partMesh.setMatrixAt(i, partMatrix(p, mtx));
+    const [x0, , z0, x1, y1, z1] = p.box;
     const [r, g, b] = FINISH[p.finish];
     const l = lightAt(lamps, (x0 + x1) / 2, y1, (z0 + z1) / 2).map((v) => Math.min(1.6, v * 0.7));
     partMesh.setColorAt(i, col.setRGB(r * l[0]!, g * l[1]!, b * l[2]!));
   });
   partMesh.computeBoundingSphere();
   root.add(partMesh);
-  const outdoorMaterial = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.1 });
-  const outdoorMesh = new THREE.InstancedMesh(unit, outdoorMaterial, outdoors.length);
+  // The concrete textured (the island's concrete layer, three ways), weathered: rain streaks
+  // down the walls, grime toward the ground; the painted steel a little worn. (They were flat
+  // grey boxes: owner, 2026-12-01.)
+  const concreteTexture = entranceTexture("concrete-v1.webp");
+  const outdoorMaterial = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.05 });
+  const outdoorBox = unit.clone();
+  const creteAttr = new THREE.InstancedBufferAttribute(
+    new Float32Array(Math.max(1, outdoors.length)),
+    1,
+  );
+  outdoorBox.setAttribute("aCrete", creteAttr);
+  outdoorMaterial.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, {
+      uEntCrete: { value: concreteTexture },
+      uEntOn: uniforms.uEntOn,
+    });
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nattribute float aCrete;\nvarying float vCrete;\nvarying vec3 vOW;\nvarying vec3 vON;",
+      )
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvCrete = aCrete;\nvOW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\nvON = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);",
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        uniform sampler2D uEntCrete;
+        uniform float uEntOn;
+        varying float vCrete;
+        varying vec3 vOW;
+        varying vec3 vON;
+        float ohash(vec3 p) { p = mod(floor(p), 289.0); return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+        float onoise(vec3 p) {
+          vec3 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(ohash(i), ohash(i + vec3(1.0, 0.0, 0.0)), f.x),
+                mix(ohash(i + vec3(0.0, 1.0, 0.0)), ohash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+            mix(mix(ohash(i + vec3(0.0, 0.0, 1.0)), ohash(i + vec3(1.0, 0.0, 1.0)), f.x),
+                mix(ohash(i + vec3(0.0, 1.0, 1.0)), ohash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+            f.z);
+        }`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        {
+          vec3 n = normalize(vON);
+          vec3 w = pow(abs(n), vec3(4.0));
+          w /= (w.x + w.y + w.z);
+          vec3 p = vOW;
+          if (vCrete > 0.5) {
+            // The concrete's own texture (Poly Haven's Dirty Concrete, CC0), three ways, at
+            // its mean the instance colour.
+            float s = 0.4;
+            vec3 t = texture(uEntCrete, p.zy * s).rgb * w.x
+              + texture(uEntCrete, p.xz * s).rgb * w.y
+              + texture(uEntCrete, p.xy * s).rgb * w.z;
+            diffuseColor.rgb *= mix(vec3(1.0), t * ${ENTRANCE_TEXTURES.concrete.toFixed(4)}, uEntOn);
+            // Rain streaks down the walls; patches of grime and lichen low down.
+            float streak = onoise(vec3(p.x * 3.1, p.y * 0.22, p.z * 3.1));
+            diffuseColor.rgb *= mix(1.0, 0.8 + 0.2 * streak, 1.0 - abs(n.y));
+            float grime = onoise(p * 0.9) * onoise(p * 2.7 + 4.1);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.74, 0.66), grime * 0.6);
+          } else {
+            // Worn paint and dirt on the steel.
+            float wear = onoise(p * 4.3) * onoise(p * 1.1 + 2.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.52, 0.44), smoothstep(0.25, 0.6, wear) * 0.7);
+          }
+        }`,
+      );
+  };
+  outdoorMaterial.customProgramCacheKey = () => "br-mine-outdoor-v2";
+  const outdoorMesh = new THREE.InstancedMesh(outdoorBox, outdoorMaterial, outdoors.length);
   outdoorMesh.name = "mine-portal-parts";
   outdoors.forEach((p, i) => {
-    const [x0, y0, z0, x1, y1, z1] = p.box;
-    mtx.makeScale(x1 - x0, y1 - y0, z1 - z0);
-    mtx.setPosition((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    outdoorMesh.setMatrixAt(i, mtx);
-    const [r, g, b] = FINISH[p.finish];
-    outdoorMesh.setColorAt(i, col.setRGB(r * 1.25, g * 1.25, b * 1.25));
+    outdoorMesh.setMatrixAt(i, partMatrix(p, mtx));
+    const [r, g, b] = OUTDOOR[p.finish];
+    outdoorMesh.setColorAt(i, col.setRGB(r, g, b));
+    creteAttr.setX(i, p.finish === "concrete" || p.finish === "stair" ? 1 : 0);
   });
   outdoorMesh.computeBoundingSphere();
   root.add(outdoorMesh);
@@ -402,6 +611,21 @@ export function createMineScene(
   });
   fixtureMesh.computeBoundingSphere();
   root.add(fixtureMesh);
+  // The hanging lamps' hangers: a steel rod from the lamp up to the roof (a floodlight was a
+  // glowing box in mid-air: owner, 2026-12-01, "fix the lamp in the air").
+  const hung = fixtures.filter((l) => l.hang);
+  const hangerMesh = new THREE.InstancedMesh(unit, flat, Math.max(1, hung.length));
+  hangerMesh.name = "mine-lamp-hangers";
+  hangerMesh.count = hung.length;
+  hung.forEach((l, i) => {
+    const h = l.hang! + 0.1;
+    mtx.makeScale(0.05, h, 0.05).setPosition(l.x, l.y + h / 2, l.z);
+    hangerMesh.setMatrixAt(i, mtx);
+    const lit = lightAt(lamps, l.x, l.y + 0.5, l.z).map((v) => Math.min(1.2, v * 0.5));
+    hangerMesh.setColorAt(i, col.setRGB(0.16 * lit[0]!, 0.16 * lit[1]!, 0.17 * lit[2]!));
+  });
+  hangerMesh.computeBoundingSphere();
+  root.add(hangerMesh);
   const signMesh = createSigns(signs, lamps);
   if (signMesh) root.add(signMesh);
 
@@ -688,7 +912,7 @@ export function createMineScene(
       propGroups.forEach((g, i) => (g.visible = visible.has(i)));
       // Parts, lamps and water with the mine (outside: only near a portal).
       const any = visible.size > 0;
-      partMesh.visible = fixtureMesh.visible = any;
+      partMesh.visible = fixtureMesh.visible = hangerMesh.visible = any;
       if (signMesh) signMesh.visible = any;
       water.visible = visible.has(fl);
       // What stands out at the portals (their frames and headwalls, the headhouse, a cart run
@@ -744,7 +968,10 @@ export function createMineScene(
     setGround(g) {
       uniforms.uGroundA.value = g?.albedo ?? null;
       uniforms.uGroundOn.value = g ? 1 : 0;
-      if (g) uniforms.uLayers.value.set(g.rock, g.soil, g.mud, g.concrete);
+      if (g) {
+        uniforms.uLayers.value.set(g.rock, g.soil, g.mud, g.concrete);
+        uniforms.uGravel.value = g.gravel;
+      }
       rock.needsUpdate = true;
     },
     stats: () => ({
@@ -762,6 +989,10 @@ export function createMineScene(
       unit.dispose();
       flat.dispose();
       outdoorMaterial.dispose();
+      outdoorBox.dispose();
+      concreteTexture.dispose();
+      uniforms.uEntRock.value?.dispose();
+      uniforms.uEntGravel.value?.dispose();
       (fixtureMesh.material as THREE.Material).dispose();
       if (signMesh) {
         signMesh.geometry.dispose();

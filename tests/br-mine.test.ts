@@ -847,3 +847,29 @@ describe("Iron Peak Mines: signs", () => {
     expect(signArrow(face, 0, 0, 0, 1)).toBe("left");
   });
 });
+
+describe("Iron Peak Mines: exit C's headhouse", () => {
+  it("has its room at the deck the stairs come up to", async () => {
+    const { C_DECK } = await import("@/lib/fps/br/mine-layout");
+    const { mineParts } = await import("@/lib/fps/br/mine-structures");
+    const ground = (x: number, z: number) => hf.heightAt(x, z);
+    // The top deck's grating (its top is the deck) over the collar's south half.
+    const deck = mineParts(ground).find(
+      (p) =>
+        p.finish === "grating" &&
+        Math.abs(p.box[0] - (C_SHAFT.x - 3.3)) < 1e-6 &&
+        Math.abs(p.box[2] - (C_SHAFT.z + 1.05)) < 1e-6,
+    );
+    expect(deck).toBeDefined();
+    expect(deck!.box[4]).toBeCloseTo(C_DECK, 6);
+    // Standing anywhere on the house's floor round the well: on that floor, not the slope.
+    const m = world.mine!;
+    for (const [dx, dz] of [
+      [0, -4],
+      [-4, 0],
+      [4, 0],
+      [0, 4],
+    ] as const)
+      expect(inVoid(m, C_SHAFT.x + dx, C_DECK + 1, C_SHAFT.z + dz)).toBe(true);
+  });
+});

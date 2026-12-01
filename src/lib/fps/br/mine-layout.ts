@@ -38,6 +38,8 @@ export type MineTunnel = {
 
 /** Longest segment of a curved tunnel (m). */
 const SEG_M = 4;
+/** Exit C's deck and headhouse floor (m): 88 risers of 0.2 m over the shaft's foot at 143 m. */
+export const C_DECK = 160.6;
 
 /** The visibility sectors, in order (their index is the segment's sector number). */
 export const MINE_SECTORS = [
@@ -520,6 +522,19 @@ export const MINE_TUNNELS: MineTunnel[] = [
     pts: [
       [-330, -3615, 143, 3.2, 26, 26],
       [-330, -3615, 143, 3.2, 26, 26],
+    ],
+  },
+  // Exit C's headhouse inside: a room the size of the house at its deck (mine-structures.ts
+  // serviceShaft: 88 risers up from 143 m), so the slope's ground stops at its walls instead of
+  // rising through it as a mound (owner, 2026-12-01: the dome over the shaft).
+  {
+    id: "c-house",
+    kind: "shaft",
+    sector: "c-shaft",
+    straight: true,
+    pts: [
+      [-330, -3615, C_DECK, 4.6, 3.6, 3.55],
+      [-330, -3615, C_DECK, 4.6, 3.6, 3.55],
     ],
   },
 ];

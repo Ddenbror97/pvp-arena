@@ -16,8 +16,10 @@ import {
   buildMineGeometry,
   mineField,
   quantOrigin,
+  seatLamps,
   TIMES,
 } from "../../src/lib/fps/br/mine-surface";
+import { mineLamps } from "../../src/lib/fps/br/mine-lamps";
 import { MINE_SECTORS } from "../../src/lib/fps/br/mine-layout";
 import { WORLD_ASSETS } from "../../src/lib/fps/br/world";
 
@@ -36,6 +38,11 @@ export async function bakeMine(digest: string, dir: string) {
   const t0 = performance.now();
   const mf = mineField(hf);
   const geometry = buildMineGeometry(mf);
+  // (The lamps seated on the drawn rock once, for every chunk's light.)
+  const lamps = seatLamps(
+    mf,
+    mineLamps((x, z) => hf.heightAt(x, z)),
+  );
   const t1 = performance.now();
   const chunks: Array<Record<string, unknown>> = [];
   let tris = 0,
@@ -52,7 +59,7 @@ export async function bakeMine(digest: string, dir: string) {
     const P = new Float32Array(n * 3);
     for (let v = 0; v < remap.length; v++)
       if (remap[v] !== 0xffffffff) P.set(g.positions.subarray(v * 3, v * 3 + 3), remap[v]! * 3);
-    const c = bakeMineChunk(mf, { ...g, positions: P, indices: simple });
+    const c = bakeMineChunk(mf, { ...g, positions: P, indices: simple }, lamps);
     const [x0, y0, z0, x1, y1, z1] = c.bounds;
     // On the 1/Q grid: a vertex two chunks share (a seam) quantises to the same point in each
     // (an origin off the grid rounded it apart, a hairline crack along every seam).

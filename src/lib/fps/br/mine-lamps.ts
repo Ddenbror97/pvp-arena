@@ -22,6 +22,8 @@ export type MineLamp = {
   kind: MineLampKind;
   /** Which wall it hangs on (the inward facing, plan unit vector); 0, 0 for a hanging lamp. */
   face: [number, number];
+  /** A hanging lamp's hanger: up to the roof this far over it (m; mine-surface.ts seatLamps). */
+  hang?: number;
 };
 
 const WARM: [number, number, number] = [1, 0.7, 0.42];

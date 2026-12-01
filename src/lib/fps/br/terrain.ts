@@ -1187,7 +1187,10 @@ export function createTerrain(
             float w = mix(b.z, b.w, t);
             if (d >= w) continue;
             float f = mix(b.x, b.y, free);
-            if (p.y < f) continue;
+            // (Ground within a hand's breadth over the floor is left: there it is only a skin
+            // over the floor at a cutting's mouth, and cutting it left ragged patches of floor
+            // in the grass: owner, 2026-12-01, "gaps and needs to be poolished".)
+            if (p.y < f + 0.15) continue;
             float h = mix(c.x, c.y, t), k = min(mix(c.z, c.w, t), h);
             float q = d / w;
             if (p.y < f + k + (h - k) * sqrt(max(0.0, 1.0 - q * q))) return true;
@@ -1201,7 +1204,7 @@ export function createTerrain(
         if (mineHole(vWorld)) discard;`,
       );
   };
-  holeMaterial.customProgramCacheKey = () => "br-terrain-v10-holes";
+  holeMaterial.customProgramCacheKey = () => "br-terrain-v10-holes-2";
   const holeMesh = new THREE.Mesh(holeGeometry, holeMaterial);
   holeMesh.name = "br-terrain-mine-holes";
   holeMesh.frustumCulled = false;

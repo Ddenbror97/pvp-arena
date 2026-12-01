@@ -402,6 +402,7 @@ export async function loadIslandScene(
           albedo: rock.albedo,
           rock: rock.layer,
           soil: GROUND_LAYERS.indexOf("soil"),
+          gravel: GROUND_LAYERS.indexOf("gravel"),
           mud: GROUND_LAYERS.indexOf("mud"),
           concrete: GROUND_LAYERS.indexOf("concrete"),
         });
@@ -457,15 +458,23 @@ export async function loadIslandScene(
     },
     footstepSurface: (() => {
       const outside = createBrFootstepSurface(hf, cover, island.layout, collision, meta);
-      const flooded = MINE_SECTORS.indexOf("flooded");
+      // The rooms with concrete floors; every other floor down there is the rock's gravel and
+      // mud. (Every tunnel stepped on concrete, the hardest and loudest of the steps, ringing
+      // on through the echo: owner, 2026-12-01, "the footsteps sound down the tunnel. its to
+      // load".)
+      const paved = new Set(
+        ["junction", "workshop", "personnel", "ventilation"].map((s) =>
+          MINE_SECTORS.indexOf(s as (typeof MINE_SECTORS)[number]),
+        ),
+      );
       return (x: number, y: number, z: number) => {
         const m = island.solid.mine;
         if (!m || !inVoid(m, x, y + 0.3, z)) return outside(x, y, z);
-        // On steel (a gallery, a stair, a grating: a box under the feet), on the rock's gravel
-        // and mud, or the lined rooms' concrete.
+        // On steel (a gallery, a stair, a grating: a box under the feet), the lined rooms'
+        // concrete, or the rock's gravel and mud.
         const floor = island.solid.supportAt(x, z, 0.2, y + 0.1);
         if (floor > voidFloor(m, hf, x, z, y + 0.1) + 0.05) return "metal";
-        return voidSector(m, x, y + 0.3, z) === flooded ? "dirt" : "concrete";
+        return paved.has(voidSector(m, x, y + 0.3, z)) ? "concrete" : "dirt";
       };
     })(),
     setGrassRange(m) {
