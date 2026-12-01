@@ -46,11 +46,15 @@ argv = sys.argv[sys.argv.index("--") + 1 :]
 outdir = argv[0]
 SIZE = int(argv[argv.index("--size") + 1]) if "--size" in argv else 2048
 PREVIEW = "--preview" in argv
-POLICE = "--variant" in argv and argv[argv.index("--variant") + 1] == "police"
+VARIANT = argv[argv.index("--variant") + 1] if "--variant" in argv else "terrorist"
+POLICE = VARIANT == "police"
+# Woodland Ghillie skin (`GhillieSleeve`): the Terrorist sleeve's cut in the suit's woodland print,
+# with short burlap strips along the outer forearm (none near the wrist: the grip stays clear).
+GHILLIE = VARIANT == "ghillie"
 WATCH_GLB = argv[argv.index("--watch") + 1] if "--watch" in argv else None
 CAMO = not POLICE  # Terrorist snow-camo smock
-NAME = "PoliceSleeve" if POLICE else "JacketSleeve"
-STEM = "police_sleeve" if POLICE else "jacket_sleeve"
+NAME = "PoliceSleeve" if POLICE else "GhillieSleeve" if GHILLIE else "JacketSleeve"
+STEM = "police_sleeve" if POLICE else "ghillie_sleeve" if GHILLIE else "jacket_sleeve"
 os.makedirs(outdir, exist_ok=True)
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
@@ -418,14 +422,29 @@ def textures(obj, size, v_scale):
         base_c = np.array([0.50, 0.505, 0.52])
         light_c = np.array([0.295, 0.298, 0.31])
         dark_c = np.array([0.108, 0.108, 0.112])
+        if GHILLIE:
+            # The suit's palette (linear): olive ground, moss/forest blotches, earth-brown and
+            # deep-shadow shapes (sRGB #6C7548, #56663B / #35472B, #514636 / #292F22).
+            lin = lambda h: (np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255.0) ** 2.2
+            base_c = lin("#6C7548")
+            light_c = 0.5 * lin("#56663B") + 0.5 * lin("#35472B")
+            dark_c = 0.55 * lin("#514636") + 0.45 * lin("#292F22")
+            # The viewmodel's key light is brighter than the world's: at the palette's own values
+            # the sleeve read lime beside the third-person suit. Darker and a little greyer so
+            # both read as the same cloth (checked side by side in the game's lighting).
+            grey = lambda c: 0.8 * c + 0.2 * c.mean()
+            base_c, light_c, dark_c = (grey(c) * 0.5 for c in (base_c, light_c, dark_c))
         col = base_c[None, None] * (1 - light_m[..., None]) + light_c[None, None] * light_m[..., None]
         col = col * (1 - dark_m[..., None]) + dark_c[None, None] * dark_m[..., None]
         col *= (0.95 + 0.07 * var + 0.05 * (mottle - 0.5))[..., None]
         col *= (1 + 0.03 * weave)[..., None]
-        col = col * (1 - 0.45 * grime[..., None]) + np.array([0.20, 0.19, 0.17]) * 0.45 * grime[..., None]
+        grime_c = np.array([0.06, 0.055, 0.04]) if GHILLIE else np.array([0.20, 0.19, 0.17])
+        wear_c = np.array([0.20, 0.19, 0.12]) if GHILLIE else np.array([0.42, 0.41, 0.39])
+        thread_c = np.array([0.12, 0.13, 0.08]) if GHILLIE else np.array([0.50, 0.50, 0.50])
+        col = col * (1 - 0.45 * grime[..., None]) + grime_c * 0.45 * grime[..., None]
         edge_wear = np.exp(-((along - HEM) / 0.004) ** 2) * (along > HEM - 0.002)
-        col = col * (1 - 0.3 * edge_wear[..., None]) + np.array([0.42, 0.41, 0.39]) * 0.3 * edge_wear[..., None]
-        col = col * (1 - 0.75 * thread[..., None]) + np.array([0.50, 0.50, 0.50]) * 0.75 * thread[..., None]
+        col = col * (1 - 0.3 * edge_wear[..., None]) + wear_c * 0.3 * edge_wear[..., None]
+        col = col * (1 - 0.75 * thread[..., None]) + thread_c * 0.75 * thread[..., None]
         col *= (1 - 0.07 * crease * wrinkle_amt)[..., None]
         col *= (0.5 + 0.5 * ao)[..., None]
     rough = np.clip(0.82 + 0.06 * (var - 0.5) + 0.06 * hook - 0.08 * thread, 0, 1)
@@ -508,6 +527,53 @@ sleeve.data.materials.clear()
 sleeve.data.materials.append(material(base, normal, orm))
 btn = button()
 btn.parent = sleeve
+
+
+def strips():
+    """Burlap strips on the outer forearm: rooted on the cloth, lying back toward the elbow and
+    lifting off it a little, curled at the tips. Rooted only from 7 cm up the arm (the wrist and
+    grip stay clear) and on the outer half (thumb side to the back of the arm), where the camera
+    sees the sleeve; none on the palm side. One mesh on the sleeve's material: no extra draw."""
+    rng = np.random.default_rng(20261201)
+    mesh = MeshData()
+    quads = []
+    for k in range(72):
+        along = rng.uniform(0.07, 0.40)
+        theta = rng.uniform(-0.35, 2.6)  # +X thumb (0) round to the back of the arm (pi/2) and past
+        length = rng.uniform(0.020, 0.045) * (0.75 + 0.5 * along / 0.4)
+        width = rng.uniform(0.004, 0.0085)
+        lift = rng.uniform(0.10, 0.32)  # off the cloth at the root, then drooping back onto it
+        twist = rng.uniform(-0.5, 0.5)
+        rows = []
+        for i in range(6):
+            t = i / 5
+            a = along + length * t
+            off = (float(offset(np.array([a]), np.array([theta]))[0]) + 0.0008
+                   + length * math.sin(lift) * math.sin(math.pi * 0.85 * t))
+            row = []
+            for side in (-1, 1):
+                half = (width / 2) * (1 - 0.55 * t)  # frays narrower to the tip
+                th = theta + twist * 0.08 * t + side * half / 0.05
+                row.append(F.surface_point(np.array([a]), np.array([th]), np.array([off + side * twist * 0.002 * t]))[0])
+            rows.append(row)
+        P = np.array(rows)  # (6, 2, 3)
+        u0 = 0.22 + 0.06 * (k % 10)
+        U = np.stack(np.broadcast_arrays(np.array([u0, u0 + 0.02])[None, :],
+                                         np.linspace(0.15, 0.15 + 0.06 * length / 0.03, 6)[:, None]), -1)
+        quads.append((P, U))
+    for P, U in quads:
+        mesh.grid(P, U)
+    obj = mesh.to_object(NAME + "Strips")
+    obj.data.materials.append(sleeve.data.materials[0])
+    return obj
+
+
+if GHILLIE:
+    btn.hide_render = True
+    bpy.data.objects.remove(btn, do_unlink=True)
+    st = strips()
+    st.parent = sleeve
+    print("REPORT", NAME + "Strips", len(st.data.polygons), "faces")
 print("REPORT", NAME, len(sleeve.data.polygons), "faces")
 
 bpy.ops.object.select_all(action="DESELECT")
