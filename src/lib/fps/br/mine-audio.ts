@@ -184,8 +184,6 @@ export const MINE_SOUND = {
   air: 0.16,
   /** The owner's recording of the tunnels (br-mine-loop-v1.mp3, −24 dBFS RMS), deep inside. */
   ambience: 0.3,
-  /** Vehicle engines underground: this much quieter deep inside (0.55: to 45 %, −7 dB). */
-  engineDuck: 0.55,
   hum: { gain: 0.5, range: 70 },
   drip: { gain: 0.22, range: 26, gap: [1.6, 6.5] as [number, number] },
   creak: { gain: 0.07, range: 40, gap: [40, 95] as [number, number] },
