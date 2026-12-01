@@ -19,6 +19,7 @@ import {
   glassOfAlpha,
 } from "../src/lib/fps/br/facade-glass";
 import { createFarBuildings, proxyShape } from "../src/lib/fps/br/far-buildings";
+import { INTERIOR_FLOORS, INTERIOR_WALLS } from "../src/lib/fps/br/interior-style";
 import type { Placement } from "../src/lib/fps/br/layout";
 import { createProps, GROUND, RINGS, type ModelManifest } from "../src/lib/fps/br/props-renderer";
 import { WORLD_ASSETS } from "../src/lib/fps/br/world";
@@ -282,6 +283,64 @@ describe("the glass in a building's pictures", () => {
     const grass = manifest.models["grass-tall"]!.lods;
     expect(grass[1]!.file).toBe(grass[0]!.file);
     expect(grass[2]!.tris).toBeGreaterThan(grass[0]!.tris / 3);
+  });
+
+  it("has the Arena's older buildings' ceilings in their rooms' shade: their room faces marked", async () => {
+    // Owner, 2026-12-01: "arena nighberhood buildinds have this issue with the inside lights up
+    // when running close to the propertys". The older procedural buildings (dress-v1) have
+    // their rooms' ceilings and some walls in the facade's paint, render and concrete, which
+    // the rooms' shade (interior-style.ts ROOM_SHADE) did not reach: a lit beige ceiling over
+    // every dark storey. room_surfaces.mjs marks those faces (`_room` 1), on every primitive of
+    // the model (a missing attribute would read whatever the last draw left there).
+    // (m² of downward faces marked, three quarters of what it marked on 2026-12-01: 899, 80,
+    // 414, 704 and 193.)
+    const CEILINGS: Record<string, number> = {
+      apartment: 650,
+      bungalow: 60,
+      "police-station": 300,
+      "strip-mall": 500,
+      townhouse: 140,
+    };
+    for (const [id, least] of Object.entries(CEILINGS)) {
+      const near = manifest.models[id]!.lods[0]!;
+      expect(near.file, id).toMatch(/\.rooms-v2\.lod0\.glb$/);
+      const all = await meshes(near.file);
+      const rooms = new THREE.Box3();
+      for (const mesh of all) {
+        const name = (mesh.material as THREE.Material).name;
+        if (name === INTERIOR_WALLS || name === INTERIOR_FLOORS) rooms.expandByObject(mesh);
+      }
+      rooms.expandByScalar(0.3);
+      let down = 0,
+        marked = 0;
+      for (const mesh of all) {
+        const room = mesh.geometry.getAttribute("_room");
+        expect(room, `${id} ${(mesh.material as THREE.Material).name}`).toBeTruthy();
+        const name = (mesh.material as THREE.Material).name;
+        const pos = mesh.geometry.getAttribute("position");
+        const index = mesh.geometry.getIndex()!;
+        const p = [0, 1, 2].map(() => new THREE.Vector3());
+        for (let k = 0; k < index.count; k += 3) {
+          if (room.getX(index.getX(k)) < 0.5) continue;
+          // The rooms' own materials are shaded by their own patch: none of theirs marked.
+          expect(name, id).not.toBe(INTERIOR_WALLS);
+          expect(name, id).not.toBe(INTERIOR_FLOORS);
+          for (let j = 0; j < 3; j++)
+            p[j]!.fromBufferAttribute(pos, index.getX(k + j)).applyMatrix4(mesh.matrixWorld);
+          const n = new THREE.Vector3()
+            .subVectors(p[1]!, p[0]!)
+            .cross(new THREE.Vector3().subVectors(p[2]!, p[0]!));
+          const area = n.length() / 2;
+          marked += area;
+          // In the rooms, not on the outside of the building.
+          const mid = new THREE.Vector3().add(p[0]!).add(p[1]!).add(p[2]!).divideScalar(3);
+          expect(rooms.containsPoint(mid), `${id} ${name}`).toBe(true);
+          if (area > 0 && n.y / (2 * area) < -0.9) down += area;
+        }
+      }
+      expect(down, id).toBeGreaterThan(least);
+      expect(marked, id).toBeGreaterThanOrEqual(down);
+    }
   });
 
   it("is drawn apart from the wall: the wall painted and lit, the glass as photographed", () => {

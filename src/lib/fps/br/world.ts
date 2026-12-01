@@ -412,7 +412,14 @@ export const WORLD_ASSETS = {
   // one, their leaves kept (art/blender/br/jungle_plant_lods.mjs): the simplifier had taken
   // whole leaves, so past 30 m or 100 m the ruins' alocasias, fan plants, monsteras, elephant
   // ears and thistles were stems or nothing, and came up out of bare ground as you neared.
-  models: "/fps/br/models/models.jungle-v1.json",
+  // rooms-v2 (2026-12-01, owner: "arena nighberhood buildinds have this issue with the inside
+  // lights up when running close to the propertys"): jungle-v1 with the older procedural
+  // buildings' (dress-v1: the Arena district's apartment blocks, terraced houses and police
+  // station, the bungalows, the strip mall) rooms' surfaces in their other materials marked
+  // (art/blender/br/room_surfaces.mjs): their ceilings in the facade's paint and concrete, some
+  // walls in its render, stood in the full sun while the rooms round them were in shade
+  // (interior-style.ts applyRoomShade).
+  models: "/fps/br/models/models.rooms-v2.json",
   collision: "/fps/br/models/collision.glass-v1.json",
 } as const;
 

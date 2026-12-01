@@ -32,6 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { NodeIO } from "@gltf-transform/core";
+import { meshopt } from "@gltf-transform/functions";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 import { modelFile } from "./model-files.mjs";
@@ -380,6 +381,7 @@ if (garage && garage.ring === "dwelling") {
 }
 
 const file = `${ID}.${revision}.lod1.glb`;
+await midDoc.transform(meshopt({ encoder: MeshoptEncoder, level: "medium" }));
 await io.write(path.join(MODELS, file), midDoc);
 entry.lods[1] = { ...entry.lods[1], file: `/fps/br/models/${file}` };
 fs.writeFileSync(path.join(MODELS, `models.${revision}.json`), JSON.stringify(manifest));

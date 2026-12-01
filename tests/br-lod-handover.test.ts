@@ -4,6 +4,7 @@ import { islandPanes, paneOwners } from "@/lib/fps/br/panes";
 import { createPaneRenderer } from "@/lib/fps/br/pane-renderer";
 import {
   applyInteriorStyle,
+  applyRoomShade,
   INTERIOR_FLOORS,
   INTERIOR_WALLS,
   outsideRooms,
@@ -209,5 +210,53 @@ describe("a building's near LOD taking over", () => {
     );
     // Nothing in it goes by the eye's distance from the wall it draws any more.
     expect(shader.fragmentShader).not.toMatch(/distance\(cameraPosition, vBrInWorld\)/);
+  });
+
+  it("shades a room's faces in the building's other materials as its rooms (owner: Arena)", () => {
+    // Owner, 2026-12-01: "arena nighberhood buildinds have this issue with the inside lights up
+    // when running close to the propertys". The older procedural buildings' ceilings are in the
+    // facade's paint and concrete: the faces room_surfaces.mjs marked (`_room`) are shaded with
+    // the rooms, by the same sum, and only those.
+    const { shade, unlocal } = house();
+    const paint = new THREE.MeshStandardMaterial({ name: "apartment-paint" });
+    applyRoomShade(paint, shade, unlocal);
+    const compile = (material: THREE.Material) => {
+      const shader = {
+        uniforms: {} as Record<string, THREE.IUniform>,
+        vertexShader: "#include <common>\n#include <project_vertex>",
+        fragmentShader: "#include <common>\n#include <emissivemap_fragment>",
+      };
+      material.onBeforeCompile(shader as never, null as never);
+      return shader;
+    };
+    const shader = compile(paint);
+    expect(shader.uniforms["uBrInBoxMin"]).toBe(shade.min);
+    expect(shader.uniforms["uBrInBoxMax"]).toBe(shade.max);
+    expect((shader.uniforms["uBrInUnlocal"]!.value as THREE.Matrix4).equals(unlocal)).toBe(true);
+    expect(shader.vertexShader).toMatch(/attribute float _room;/);
+    expect(shader.vertexShader).toMatch(/vBrRoom = _room;/);
+    expect(shader.vertexShader).toMatch(
+      /vBrInOut = length\(mat3\(brPlace\) \* \(clamp\(brCam, uBrInBoxMin, uBrInBoxMax\) - brCam\)\);/,
+    );
+    expect(shader.fragmentShader).toMatch(
+      new RegExp(
+        `mix\\(1\\.0, ${ROOM_SHADE.level.toFixed(2).replace(".", "\\.")}, step\\(0\\.5, vBrRoom\\) \\* ` +
+          `smoothstep\\(0\\.0, ${ROOM_SHADE.door.toFixed(1).replace(".", "\\.")}, vBrInOut\\)\\)`,
+      ),
+    );
+    expect(shader.fragmentShader).toMatch(/#include <emissivemap_fragment>$/);
+    // Once: a second call adds nothing.
+    const hook = paint.onBeforeCompile;
+    applyRoomShade(paint, shade, unlocal);
+    expect(paint.onBeforeCompile).toBe(hook);
+    // The rooms' own materials keep their own patch (the rooms' shade is in it already).
+    const walls = new THREE.MeshStandardMaterial({ name: INTERIOR_WALLS });
+    applyInteriorStyle(walls, "home", null, shade, unlocal);
+    const interior = walls.onBeforeCompile;
+    applyRoomShade(walls, shade, unlocal);
+    expect(walls.onBeforeCompile).toBe(interior);
+    expect(compile(walls).vertexShader).not.toMatch(/_room/);
+    // Its own program, apart from the unpatched material's.
+    expect(paint.customProgramCacheKey()).toMatch(/br-room-shade-v1$/);
   });
 });

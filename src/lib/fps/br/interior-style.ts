@@ -731,6 +731,68 @@ export function roomLight(out: number) {
   return 1 + (ROOM_SHADE.level - 1) * t * t * (3 - 2 * t);
 }
 
+/** The vertex shader's sum for ROOM_SHADE: how far (m) the eye is outside the rooms. */
+const OUTSIDE_ROOMS = `
+          mat4 brPlace = modelMatrix;
+          #ifdef USE_INSTANCING
+            brPlace = brPlace * instanceMatrix;
+          #endif
+          brPlace = brPlace * uBrInUnlocal;
+          vec3 brRel = cameraPosition - brPlace[3].xyz;
+          vec3 brCam = vec3(dot(brRel, brPlace[0].xyz) / dot(brPlace[0].xyz, brPlace[0].xyz), dot(brRel, brPlace[1].xyz) / dot(brPlace[1].xyz, brPlace[1].xyz), dot(brRel, brPlace[2].xyz) / dot(brPlace[2].xyz, brPlace[2].xyz));
+          vBrInOut = length(mat3(brPlace) * (clamp(brCam, uBrInBoxMin, uBrInBoxMax) - brCam));`;
+const roomPatched = new WeakSet<THREE.Material>();
+/**
+ * A room's surfaces in a building's other materials, shaded as its rooms are (ROOM_SHADE): the
+ * faces art/blender/br/room_surfaces.mjs marked (vertex attribute `_room`, 1), their own colours
+ * and textures kept. The older procedural buildings (dress-v1) build their rooms' ceilings and
+ * some of their walls in the facade's paint, render and concrete (owner, 2026-11-30: "arena
+ * nighberhood buildinds have this issue with the inside lights up when running close to the
+ * propertys": every storey a lit beige ceiling over a dark room, looking up through the windows).
+ * A material with no such faces is left as it is (a missing attribute reads 0).
+ */
+export function applyRoomShade(
+  material: THREE.MeshStandardMaterial,
+  shade: RoomShade | null,
+  unlocal: THREE.Matrix4,
+) {
+  if (roomPatched.has(material) || patched.has(material)) return;
+  roomPatched.add(material);
+  const previous = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    previous?.call(material, shader, renderer);
+    shader.uniforms["uBrInBoxMin"] = (shade ?? NO_SHADE).min;
+    shader.uniforms["uBrInBoxMax"] = (shade ?? NO_SHADE).max;
+    shader.uniforms["uBrInUnlocal"] = { value: unlocal };
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>\nattribute float _room;\nvarying float vBrRoom;\nvarying float vBrInOut;\nuniform vec3 uBrInBoxMin;\nuniform vec3 uBrInBoxMax;\nuniform mat4 uBrInUnlocal;`,
+      )
+      .replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+        {
+          vBrRoom = _room;${OUTSIDE_ROOMS}
+        }`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nvarying float vBrRoom;\nvarying float vBrInOut;",
+      )
+      .replace(
+        "#include <emissivemap_fragment>",
+        `// A room's surface seen from outside its building, in its shade (ROOM_SHADE).
+        diffuseColor.rgb *= mix(1.0, ${ROOM_SHADE.level.toFixed(2)}, step(0.5, vBrRoom) * smoothstep(0.0, ${ROOM_SHADE.door.toFixed(1)}, vBrInOut));
+        #include <emissivemap_fragment>`,
+      );
+  };
+  const key = material.customProgramCacheKey;
+  material.customProgramCacheKey = () => `${key.call(material)}|br-room-shade-v1`;
+  material.needsUpdate = true;
+}
+
 /** Patch an interior material of a near LOD (once, before its first use). */
 export function applyInteriorStyle(
   material: THREE.MeshStandardMaterial,
@@ -788,15 +850,7 @@ export function applyInteriorStyle(
               : ""
           }
           // How far the eye is outside the rooms (ROOM_SHADE; outsideRooms is this on the CPU):
-          // in the model's own frame, back to metres in the world's.
-          mat4 brPlace = modelMatrix;
-          #ifdef USE_INSTANCING
-            brPlace = brPlace * instanceMatrix;
-          #endif
-          brPlace = brPlace * uBrInUnlocal;
-          vec3 brRel = cameraPosition - brPlace[3].xyz;
-          vec3 brCam = vec3(dot(brRel, brPlace[0].xyz) / dot(brPlace[0].xyz, brPlace[0].xyz), dot(brRel, brPlace[1].xyz) / dot(brPlace[1].xyz, brPlace[1].xyz), dot(brRel, brPlace[2].xyz) / dot(brPlace[2].xyz, brPlace[2].xyz));
-          vBrInOut = length(mat3(brPlace) * (clamp(brCam, uBrInBoxMin, uBrInBoxMax) - brCam));
+          // in the model's own frame, back to metres in the world's.${OUTSIDE_ROOMS}
           // Four independent picks from where the building stands.
           vBrInSeed = fract(sin(vec4(dot(floor(o.xz), vec2(12.9898, 78.233)), dot(floor(o.xz), vec2(39.346, 11.135)), dot(floor(o.xz), vec2(73.156, 52.235)), dot(floor(o.xz), vec2(27.42, 91.71)))) * 43758.5453);
         }`,
