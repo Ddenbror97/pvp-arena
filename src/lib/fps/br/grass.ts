@@ -11,7 +11,7 @@ import {
 import type { BrTier } from "./quality-tier";
 import { markFoliage } from "./sharpen";
 import { sunLook } from "./sun";
-import { createViewGuard } from "./view-guard";
+import { createViewGuard, VIEW_GUARD } from "./view-guard";
 import { WORLD_HALF, WORLD_SIZE } from "./world";
 
 /**
@@ -122,8 +122,8 @@ const WIDEN = 3;
 /** The range's last share, where the grass fades to nothing. */
 const EDGE = 0.18;
 /**
- * The cells the buffers hold are those the view can take in: the view guard's (view-guard.ts),
- * the same pyramid the buildings and props are cut to, 25° wider than the view on every side.
+ * The cells the buffers hold are those the view can take in: a view guard's (view-guard.ts),
+ * the pyramid the buildings and props are cut to with a wider margin (VIEW_GUARD_TURN).
  * The buffers are rebuilt in the frame the view leaves the guard, before it is drawn, so a
  * flick never shows bare ground. Cells within two cells of the camera are always kept (looking
  * down at your feet).
@@ -137,6 +137,15 @@ const EDGE = 0.18;
  */
 const VIEW_CONE = (115 * Math.PI) / 180;
 const VIEW_TURN = (40 * Math.PI) / 180;
+/**
+ * The guard's margin for the grass (rad): wider than the buildings' 25°. A rebuild writes and
+ * uploads every clump the buffers hold (2.6 MB in a field at the standard range), and with the
+ * buildings' margin it came every 27° of a turn instead of the cone's 40°, in the very frame
+ * the buildings are cut again (RTX 2050 at High, turning at Northstar: the 99th percentile
+ * frame 16.4 ms against 13.4 ms with the cone). At 32° a turn rebuilds about as much as it did
+ * (eleven smaller rebuilds a full turn for nine), rarely in the buildings' frame.
+ */
+const VIEW_GUARD_TURN = (32 * Math.PI) / 180;
 /** Time (ms) a frame may spend scattering new cells beyond the full-density ground (nearest
  * first; at least one a frame). Cells within it that are missing (a respawn, a teleport) are
  * all scattered before the frame is drawn, whatever it costs: grass never grows in near. */
@@ -501,7 +510,7 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
   };
 
   /** The view the buffers' cells are cut to (view-guard.ts), and whether they are (setViewCut). */
-  const guard = createViewGuard();
+  const guard = createViewGuard({ ...VIEW_GUARD, turn: VIEW_GUARD_TURN });
   let cut = true;
   let camX = 0,
     camZ = 0,

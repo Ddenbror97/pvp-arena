@@ -571,16 +571,23 @@ describe("ground grass cut to the view (final GPU audit, 2026-12-01)", () => {
     for (const up of [12, 40, 90])
       for (let f = 0; f < 10; f++) look(up, f * 0.7, -0.35 - 0.1 * (f % 4));
     expect(checked).toBeGreaterThan(500_000);
-    // Level, on foot: under four fifths of what the cone kept.
-    expect(level).toBeLessThan(0.8);
+    // Level, on foot: well under what the cone kept.
+    expect(level).toBeLessThan(0.88);
     expect(level).toBeGreaterThan(0.3);
     expect(cutTotal).toBeLessThan(coneTotal);
     // Standing and looking about within the guard's margin rebuilds nothing.
     look(1.6, 1, 0);
     const rebuilt = cutGrass.stats().rebuilds;
-    for (const turn of [0.2, -0.2, 0.3, -0.35, 0]) look(1.6, 1 + turn, turn / 3);
+    for (const [turn, tilt] of [
+      [0.2, 0.06],
+      [-0.2, -0.06],
+      [0.45, 0],
+      [-0.5, 0],
+      [0, 0.2],
+    ] as const)
+      look(1.6, 1 + turn, tilt);
     expect(cutGrass.stats().rebuilds).toBe(rebuilt);
-    look(1.6, 1.6, 0);
+    look(1.6, 1.65, 0);
     expect(cutGrass.stats().rebuilds).toBe(rebuilt + 1);
     cutGrass.dispose();
     coneGrass.dispose();
