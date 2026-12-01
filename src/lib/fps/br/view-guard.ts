@@ -4,10 +4,10 @@ import type { Camera } from "three";
  * What stands round the player is behind him for the most part: the buildings, fences, lamps
  * and furniture the props renderer selects by distance stand in a ring round the camera, and a
  * view takes in under a third of that ring. All of the ring went to the GPU every frame all
- * the same (final GPU audit, 2026-12-01, RTX 2050 pane, a turn at each place: of 4.3 M
- * triangles a frame in Downtown 1.8 M could be in view, of 3.6 M at LA Shopping 2.1 M, of 3.0 M
- * in the deep forest 1.8 M; a GPU that is bound by its vertices, as the Intel UHD is, pays for
- * every one of them).
+ * the same (final GPU audit, 2026-12-01, RTX 2050 pane, a turn at each place: of the 2.9 M
+ * triangles of buildings and props in a Downtown frame of 3.85 M, 1.1 M could be in view; of
+ * 1.8 M at LA Shopping 0.86 M; of 1.1 M in the deep forest 0.49 M; a GPU that is bound by its
+ * vertices, as the Intel UHD is, pays for every one of them).
  *
  * Testing every instance against the view every frame, and uploading the instances again
  * whenever the view moves, would cost the main thread more than it saves the GPU. A guard is
