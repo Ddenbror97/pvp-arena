@@ -7,6 +7,7 @@ import { isMacOS, MouseResampler } from "@/lib/fps/mouse-resample";
 import { BrAimRecoil, type BrRecoilState } from "./aim-recoil";
 import { NEAR_MISS_M, passBy, SHOT_AT_GAP_MS } from "../shot-awareness";
 import * as THREE from "three";
+import { orderOpaqueByProgram } from "./draw-order";
 import { OWN_MATRICES, updateSceneRoots } from "./scene-transforms";
 import type { ActEvent, BrAct } from "./actions";
 import { AIRDROP } from "./airdrops";
@@ -796,6 +797,8 @@ export function createBrArena(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  // Opaque draws by program, then material (draw-order.ts).
+  const drawOrder = orderOpaqueByProgram(renderer);
   setTextureQuality(renderer, tier.tier);
   // The low and balanced tiers' anti-aliasing (lowTierAa): FXAA in the present pass by default.
   const lowAa =
@@ -3633,6 +3636,7 @@ export function createBrArena(
     const frameBegan = performance.now();
     const dtMs = Math.min(100, now - last);
     last = now;
+    drawOrder.frame();
     applyLook(now);
     if (!island || !latest || !route) {
       if (island && !context.lost) {

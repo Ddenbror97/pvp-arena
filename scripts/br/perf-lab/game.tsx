@@ -54,6 +54,12 @@ const arena = () => window.sim.arena;
 const hud = () => window.ui.hud();
 const phase = () => hud()?.myPhase ?? "?";
 
+const glTotals = () =>
+  (
+    globalThis as unknown as {
+      __labGl: { totals(): { programs: number; uploads: number; uploadMB: number } };
+    }
+  ).__labGl.totals();
 const deadNow = () => {
   try {
     const { state, me } = sim().internals!();
@@ -110,6 +116,7 @@ async function measure(name: string, ms: number, during?: (p: number) => void) {
   log(`measure ${name} (${phase()})`);
   const rec = L.__labRec;
   const before = rec.total;
+  const gl0 = glTotals();
   rec.start();
   const t0 = performance.now();
   while (performance.now() - t0 < ms) {
@@ -117,7 +124,19 @@ async function measure(name: string, ms: number, during?: (p: number) => void) {
     await wait(16);
   }
   const r = rec.stop();
-  const result = { ...r, ...snapshot(), framesSeen: rec.total - before };
+  const gl1 = glTotals();
+  const result = {
+    ...r,
+    ...snapshot(),
+    framesSeen: rec.total - before,
+    // Shader programs linked while measuring (a stall in play), and what went up to the GPU:
+    // [uploads, MB] a second.
+    links: gl1.programs - gl0.programs,
+    uploads: [
+      Math.round(((gl1.uploads - gl0.uploads) * 1000) / ms),
+      +(((gl1.uploadMB - gl0.uploadMB) * 1000) / ms).toFixed(1),
+    ],
+  };
   (out.results as Record<string, unknown>)[name] = result;
   return result;
 }

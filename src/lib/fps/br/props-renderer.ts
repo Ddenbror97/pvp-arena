@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { dropDuplicateFaces } from "./duplicate-faces";
-import { buildBatches } from "./props-batch";
+import { buildBatches, createMaterialShare } from "./props-batch";
 import { sharpenMaterials, worldAnisotropy, worldTextureScale } from "./texture-quality";
 import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
 import { ORIGIN, repaints, weathers, type BuildingWeather } from "./building-weather";
@@ -625,6 +625,7 @@ export function createProps(
 
   /** Moves whenever a placement's drawn LOD does (what follows the LODs reads it: the panes). */
   let lodChanges = 0;
+  const materialShare = createMaterialShare([facades, farFacades]);
   const load = async (state: ModelState, level: number) => {
     if (state.lods[level]) return;
     state.lods[level] = "loading";
@@ -772,7 +773,10 @@ export function createProps(
         .applyMatrix4(mesh.matrixWorld)
         .getBoundingSphere(ball);
       reach = Math.max(reach, ball.center.length() + ball.radius);
-      for (const material of twoPasses(mesh.material)) {
+      for (const own of twoPasses(mesh.material)) {
+        // The far and middle LODs that draw alike, with one material (props-batch.ts). Not the
+        // near LOD: its rooms' paint and shade are worked out per building.
+        const material = level > 0 ? materialShare.share(own, mesh.geometry) : own;
         const im = new THREE.InstancedMesh(mesh.geometry, material, capacity);
         im.name = `${state.id}.lod${level}`;
         im.userData["lod"] = level;
@@ -837,7 +841,7 @@ export function createProps(
         const im = lod.meshes[0]!;
         root.remove(im);
         im.geometry.dispose();
-        (im.material as THREE.Material).dispose();
+        materialShare.release(im.material as THREE.Material);
         im.dispose();
         lod.meshes = [];
         let ids = batchIds.get(state.id);

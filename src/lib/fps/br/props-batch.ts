@@ -74,6 +74,75 @@ function materialKey(m: THREE.MeshStandardMaterial, g: THREE.BufferGeometry) {
   ].join("|");
 }
 
+/**
+ * One material for every instanced LOD that draws alike (performance audit 2026-12-01).
+ *
+ * Every model's every LOD and part arrives with a material of its own, and three sets a
+ * material's uniforms up again whenever the next draw's material is another object, whatever
+ * it holds: in a town's frame the buildings and props were 320 draws with 320 materials, 81 of
+ * them the same plain vertex-coloured far LOD. Draws that share the object skip that work, and
+ * three's order (by material) puts them side by side.
+ *
+ * Shared when a batch could hold them (`batchable`: opaque, standard, untextured or on a shared
+ * atlas) and they agree on the batches' key and on the render state a batch never has to tell
+ * apart. A patched shader is shared only under a key the patch states itself: three's default
+ * key is the patch's source text, which is the same for two closures over different values.
+ * Returns the material to draw with: `material` itself the first time, else the one kept.
+ */
+export function createMaterialShare(shared: Shared = null) {
+  const kept = new Map<string, THREE.Material>();
+  const users = new Map<THREE.Material, number>();
+  return {
+    share(material: THREE.Material | THREE.Material[], geometry: THREE.BufferGeometry) {
+      if (Array.isArray(material) || !batchable(material, shared)) return material;
+      const m = material as THREE.MeshStandardMaterial;
+      if (Object.hasOwn(m, "onBeforeCompile") && !Object.hasOwn(m, "customProgramCacheKey"))
+        return material;
+      const key = [
+        materialKey(m, geometry),
+        m.depthWrite,
+        m.depthTest,
+        m.depthFunc,
+        m.colorWrite,
+        m.polygonOffset && `${m.polygonOffsetFactor}/${m.polygonOffsetUnits}`,
+        m.stencilWrite,
+        m.fog,
+        m.toneMapped,
+        m.dithering,
+        m.envMapIntensity,
+        m.shadowSide,
+        m.forceSinglePass,
+        m.premultipliedAlpha,
+        m.alphaHash,
+        m.precision,
+        m.visible,
+        JSON.stringify(m.defines ?? null),
+      ].join("|");
+      const first = kept.get(key) ?? material;
+      if (first === material) kept.set(key, material);
+      // (The copy was never drawn: nothing of it is on the GPU.)
+      else material.dispose();
+      users.set(first, (users.get(first) ?? 0) + 1);
+      return first;
+    },
+    /** A mesh that drew with `material` is gone: disposed with its last user. */
+    release(material: THREE.Material) {
+      const n = users.get(material);
+      if (n === undefined) return material.dispose();
+      if (n > 1) return void users.set(material, n - 1);
+      users.delete(material);
+      for (const [key, m] of kept) if (m === material) kept.delete(key);
+      material.dispose();
+    },
+    /** Materials kept, and meshes drawing with them (diagnostics, tests). */
+    get counts() {
+      let meshes = 0;
+      for (const n of users.values()) meshes += n;
+      return { materials: users.size, meshes };
+    },
+  };
+}
+
 /** A copy in the shared layout: float position (node transform applied), normal, colour. */
 function normalise(
   g: THREE.BufferGeometry,

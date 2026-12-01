@@ -182,6 +182,16 @@ class Recorder {
     let uneven = 0;
     for (let i = 1; i < iv.length; i++)
       if (Math.abs(iv[i]! - iv[i - 1]!) > 0.25 * Math.max(iv[i]!, iv[i - 1]!)) uneven++;
+    // The longest gaps between frames and what the page did in each: [gap, the client's own
+    // script, the in-page match's step] in ms. A gap with little of either was not the page's
+    // script (a collection, the GPU process, the compositor).
+    const spikes = f
+      .map((x, i) =>
+        i ? [+(x.t - f[i - 1]!.t).toFixed(0), +f[i - 1]!.cb.toFixed(0), +x.tick.toFixed(0)] : [0],
+      )
+      .filter((x) => x[0]! > 40)
+      .sort((a, b) => b[0]! - a[0]!)
+      .slice(0, 4);
     return {
       frames: f.length,
       seconds: +(span / 1000).toFixed(1),
@@ -213,6 +223,7 @@ class Recorder {
         0.5,
       ),
       sdMs: +sd.toFixed(2),
+      ...(spikes.length ? { spikes } : {}),
       uneven: iv.length > 1 ? +(uneven / (iv.length - 1)).toFixed(2) : null,
       ...(kinds.size ? { gl } : {}),
       serverMsPerSec: span ? +((tick * 1000) / span).toFixed(1) : null,
@@ -442,7 +453,7 @@ const sumMap = (m: Map<unknown, number>) => {
       ? +((ledger.links[ledger.links.length - 1]! - L.__labT0) / 1000).toFixed(1)
       : null,
     uploads: ledger.uploads,
-    uploadMB: +(ledger.uploadBytes / 1048576).toFixed(0),
+    uploadMB: +(ledger.uploadBytes / 1048576).toFixed(1),
   }),
 };
 {

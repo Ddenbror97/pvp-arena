@@ -4,6 +4,7 @@
  * Used headless by capture.mjs (fixed viewpoints, screenshots, draw statistics) and as a static
  * page for real-GPU checks: WASD + mouse to fly, F toggles walking on the ground.
  */
+import { orderOpaqueByProgram } from "../../../src/lib/fps/br/draw-order";
 import { GRASS_RANGE } from "@/lib/fps/br/grass";
 import * as THREE from "three";
 import { stepBody, type BrBody } from "../../../src/lib/fps/br/movement";
@@ -98,6 +99,10 @@ const renderer = new THREE.WebGLRenderer({
   stencil: true,
 });
 setTextureQuality(renderer, tier);
+// Opaque draws by program, as the game orders them (draw-order.ts); ?order=material: three's
+// own order, to compare pictures and draw statistics against.
+if (new URLSearchParams(location.search).get("order") !== "material")
+  orderOpaqueByProgram(renderer);
 // The low tier's anti-aliasing as the game picks it (br-arena.ts lowTierAa): FXAA in the
 // present pass, or ?aa=msaa2 / msaa4 / off for comparisons.
 const aaParam = new URLSearchParams(location.search).get("aa");
