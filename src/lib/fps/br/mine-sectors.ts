@@ -131,7 +131,7 @@ export function mineSectorGraph(m: MineVoids): MineSectorGraph {
   for (const list of found.values()) {
     const merged: MineOpening[] = [];
     for (const o of list) {
-      let into = merged.find(
+      const into = merged.find(
         (q) => Math.hypot(q.x - o.x, q.y - o.y, q.z - o.z) < q.r + o.r + MERGE_M,
       );
       if (!into) {
