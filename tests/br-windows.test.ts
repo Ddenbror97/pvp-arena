@@ -4,6 +4,9 @@ import { decodeHeightfield } from "@/lib/fps/br/heightfield";
 import { buildIsland } from "@/lib/fps/br/island";
 import { decodeLandCover } from "@/lib/fps/br/landcover";
 import { listPanes, shatterAlong, withPanes, type Pane } from "@/lib/fps/br/panes";
+import { brNadeAdvance, brNadeStart, followGlass } from "@/lib/fps/br/grenades";
+import { nadePath } from "@/lib/fps/br/nade-preview";
+import { eyeHeight } from "@/lib/fps/map";
 import { pickUp } from "@/lib/fps/br/inventory";
 import {
   createBrMatch,
@@ -353,6 +356,75 @@ describe("the windows break to a knife and to grenades", () => {
     tick({}, [{ act: "throw", nade: "smoke", kind: "over" }]);
     for (let i = 0; i < 30 && whole(state); i++) tick();
     expect(whole(state)).toBe(false);
+  });
+
+  it("a grenade thrown at the window breaks it and goes into the room, and stays in", () => {
+    // Owner, 2026-11-30: "when aiming at windows the granade should not bounch back it should
+    // break the window and go in". Thrown at the glass from the street, every throw.
+    // Aimed as a player aims: the preview's arc through the middle of the glass.
+    const plane = thin === 0 ? mid[0] : mid[2];
+    const glazed = withPanes(island.solid, island.panes, new Uint8Array(island.panes.count));
+    const [x0, y0, z0, x1, y1, z1] = pane.box;
+    const half = { w: (thin === 0 ? z1 - z0 : x1 - x0) / 2, h: (y1 - y0) / 2 };
+    for (const [d, kind] of [
+      [3, "over"],
+      [3, "medium"],
+      [5, "over"],
+      [5, "medium"],
+      [8, "over"],
+      [8, "medium"],
+    ] as const) {
+      const { state, me, yaw, tick } = stand(d);
+      const side = Math.sign((thin === 0 ? me.body.x : me.body.z) - plane);
+      const eye = { x: me.body.x, y: me.body.y + eyeHeight(me.body), z: me.body.z };
+      let aim: { pitch: number; off: number } | null = null;
+      for (let pitch = -0.6; pitch <= 1.2; pitch += 0.005) {
+        const { points } = nadePath(glazed, eye, yaw, pitch, kind);
+        for (let k = 3; k + 2 < points.length; k += 3) {
+          const a = (thin === 0 ? points[k - 3]! : points[k - 1]!) - plane,
+            b = (thin === 0 ? points[k]! : points[k + 2]!) - plane;
+          if (a * side <= 0 || b * side > 0) continue;
+          const t = a / (a - b);
+          const along = (i: number) =>
+            points[k - 3 + i]! + (points[k + i]! - points[k - 3 + i]!) * t;
+          const off = Math.max(
+            Math.abs(along(thin === 0 ? 2 : 0) - (thin === 0 ? mid[2] : mid[0])) / half.w,
+            Math.abs(along(1) - mid[1]) / half.h,
+          );
+          if (!aim || off < aim.off) aim = { pitch, off };
+          break;
+        }
+      }
+      expect(aim && aim.off, `${d} m ${kind}`).toBeLessThan(0.5);
+      // The preview's marker lies in the room, behind the glass, where it will come down.
+      const { landing } = nadePath(glazed, eye, yaw, aim!.pitch, kind);
+      expect(((thin === 0 ? landing!.x : landing!.z) - plane) * side).toBeLessThan(-0.15);
+      pickUp(me.kit, { item: "grenade-smoke", qty: 1 });
+      for (let i = 0; i < 6; i++) tick({ pitch: aim!.pitch });
+      const thrown = tick({ pitch: aim!.pitch }, [{ act: "throw", nade: "smoke", kind }]).find(
+        (e) => e.type === "nade",
+      );
+      // The glass it goes through is sent with it, for the clients to fly it the same.
+      expect(thrown && "g" in thrown ? thrown.g : [], `${d} m ${kind}`).toContain(pane.id);
+      const nade = state.nades.at(-1)!;
+      for (let i = 0; i < 160; i++) tick({ pitch: aim!.pitch });
+      expect(whole(state)).toBe(false);
+      const { x, y, z } = nade.sim;
+      // Behind the glass, in the room, on the floor of it.
+      expect(((thin === 0 ? x : z) - plane) * side, `${d} m ${kind}`).toBeLessThan(-0.15);
+      expect(Math.abs(y - (pane.box[1] - 1)), `${d} m ${kind}`).toBeLessThan(1.2);
+      // A client flies it from the throw alone (nade-renderer.ts), to the same place.
+      if (thrown?.type !== "nade") throw new Error("no throw");
+      const sim = brNadeStart(
+        { x: thrown.o[0], y: thrown.o[1], z: thrown.o[2] },
+        { x: thrown.v[0], y: thrown.v[1], z: thrown.v[2] },
+      );
+      const client = withPanes(island.solid, island.panes, new Uint8Array(island.panes.count));
+      const at = {};
+      brNadeAdvance(sim, client, nade.sim.n, undefined, followGlass(client, thrown.g ?? [], at));
+      expect(sim.n).toBe(nade.sim.n);
+      expect(Math.hypot(sim.x - x, sim.y - y, sim.z - z), `${d} m ${kind}`).toBeLessThan(1e-6);
+    }
   });
 
   it("an HE blast beside the window breaks it", () => {

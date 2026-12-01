@@ -3080,7 +3080,7 @@ export function createBrArena(
         continue;
       }
       if (e.type === "nade") {
-        nadeFx.thrown(e.id, e.nade, e.o, e.v, e.at);
+        nadeFx.thrown(e.id, e.nade, e.o, e.v, e.at, e.g);
         continue;
       }
       if (e.type === "boom") {

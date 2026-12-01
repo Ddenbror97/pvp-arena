@@ -67,6 +67,9 @@
  * only against the ground the corner stood over), which the driver's prediction runs too;
  * 38 (2026-11-30): world rooms-v1, 35 chimney stacks in 30 town houses no longer standing in
  * the upper rooms (their collision begins in the top slab), which the client's movement and
- * shot prediction collide with.
+ * shot prediction collide with; 39 (2026-11-30): a grenade through a whole window keeps
+ * BR_GLASS_KEEP of its speed and the next wall stops it (grenades.ts), the panes it goes
+ * through sent with the throw, flown so by the clients and the preview; and world glass-v1
+ * (four models' window openings no longer shut by a collision sheet).
  */
-export const BR_RULESET_VERSION = 38;
+export const BR_RULESET_VERSION = 39;

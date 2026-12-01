@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "rooms-v1",
+  revision: "glass-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -395,8 +395,15 @@ export const WORLD_ASSETS = {
   //  - far-facades-v9: the far atlas and the 295 far LODs' colours (the same geometry);
   //  - facades-v4: the middle atlas (its 52 buildings' middle LOD files unchanged);
   //  - looks-v2: the other 249 middle LODs' faces in those colours (match_mid_lods.mjs).
-  models: "/fps/br/models/models.looks-v2.json",
-  collision: "/fps/br/models/collision.rooms-v1.json",
+  // glass-v1 (2026-11-30, owner: "when aiming at windows the granade should not bounch back it
+  // should break the window and go in"): looks-v2's models with rooms-v1's collision but four
+  // models' window openings, which a collision sheet shut behind or before the breakable pane
+  // (the old glass kept as a box, or a skin with no openings): the quarry's hangar (72), the
+  // roadside motel (15), the log cabin (2), a stone ranch's (1). Each sheet keeps what is round
+  // the opening (open_window_slabs.mjs). The models' manifest is looks-v2's under the new
+  // revision.
+  models: "/fps/br/models/models.glass-v1.json",
+  collision: "/fps/br/models/collision.glass-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

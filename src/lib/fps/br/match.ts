@@ -92,6 +92,8 @@ import {
 import {
   brHeDamage,
   brNadeAdvance,
+  brNadeGlass,
+  followGlass,
   brNadeStart,
   brThrowStart,
   nadeSteps,
@@ -330,6 +332,9 @@ export type BrNade = {
   at: number;
   /** Its flight's time (ms) when it first touched a floor (grenades.ts brHeDue). */
   landed?: number;
+  /** The whole panes it goes through, in order (grenades.ts brNadeGlass), and those passed. */
+  glass?: number[];
+  glassAt?: number;
   /** Smoke cloud / flames: where and until when (after the pop). */
   area?: { x: number; y: number; z: number; until: number };
   /** Flames: the cells alight (fire.ts brFireCells, as the clients draw them). */
@@ -345,6 +350,8 @@ export type NadeEvent =
       o: [number, number, number];
       v: [number, number, number];
       at: number;
+      /** The whole panes it goes through (brNadeGlass), when any. */
+      g?: number[];
     }
   | { type: "boom"; id: number; x: number; y: number; z: number }
   | {
@@ -2242,12 +2249,15 @@ function throwNade(
     world,
     perkOn(perksOf(s.kit), "explosive-expert") ? PERK_EFFECT.throwRange : 1,
   );
+  // The windows it goes through (they slow it: grenades.ts BR_GLASS_KEEP), sent with it.
+  const glass = brNadeGlass(world, origin, velocity);
   const nade: BrNade = {
     id: state.nextNade++,
     seat: s.seat,
     type: a.nade,
     sim: brNadeStart(origin, velocity),
     at: now,
+    ...(glass.length ? { glass } : {}),
   };
   state.nades.push(nade);
   state.combat.push({
@@ -2258,6 +2268,7 @@ function throwNade(
     o: [origin.x, origin.y, origin.z],
     v: [velocity.x, velocity.y, velocity.z],
     at: now,
+    ...(glass.length ? { g: glass } : {}),
   });
   return res(true);
 }
@@ -2271,6 +2282,7 @@ function stepNades(state: BrMatchState, world: StaticWorld, now: number) {
     const by = state.seats[n.seat]!;
     if (!n.area) {
       let floorHit: { x: number; y: number; z: number } | null = null;
+      const through = n.glass ? followGlass(world, n.glass, n) : null;
       brNadeAdvance(
         n.sim,
         world,
@@ -2279,9 +2291,12 @@ function stepNades(state: BrMatchState, world: StaticWorld, now: number) {
           if (i.floor && !floorHit) floorHit = { x: i.x, y: i.y, z: i.z };
           if (i.floor && n.landed === undefined) n.landed = i.t * 1000;
         },
-        // A grenade thrown through a window breaks it and flies on (glass does not stop it:
-        // the clients fly it the same way).
-        (x, y, z, dx, dy, dz, l) => shatterAlong(world, x, y, z, dx, dy, dz, l),
+        // A grenade thrown through a window breaks it and goes on into the room, slowed by the
+        // glass it was thrown at (the panes sent with it: the clients slow it at the same).
+        (x, y, z, dx, dy, dz, l) => {
+          shatterAlong(world, x, y, z, dx, dy, dz, l);
+          return through ? through(x, y, z, dx, dy, dz, l) : false;
+        },
       );
       const age = now - n.at;
       if (n.type === "he" && age >= brHeDue(n.landed ?? null)) {

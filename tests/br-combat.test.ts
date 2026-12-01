@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { validateBrAct, type BrAct } from "@/lib/fps/br/actions";
 import { nadePitch } from "@/lib/fps/br/bots";
-import { nadePath } from "@/lib/fps/br/nade-preview";
+import { evenly, fromHand, NADE_PREVIEW, nadePath } from "@/lib/fps/br/nade-preview";
 import {
   BR_NADE_GRAVITY,
   BR_NADE_TIMES,
@@ -657,6 +657,43 @@ describe("grenades on the island", () => {
       expect(points.slice(0, 3)).toEqual([s.origin.x, s.origin.y, s.origin.z]);
       expect(points.slice(-3)).toEqual([landing!.x, landing!.y, landing!.z]);
     }
+  });
+
+  it("draws the arc through points a fixed step apart, from the hand onto its path", () => {
+    // Owner, 2026-11-30: "looks abit old design the white line. make it more mordern and slim".
+    const [ax, az] = meta.runways[0]!.a;
+    const eye = { x: ax + 30, y: world.supportAt(ax + 30, az, 0.35, 1e4) + 1.6, z: az };
+    const { points } = nadePath(world, eye, 0.7, 0.3, "over");
+    const dots = evenly(points, NADE_PREVIEW.spacing);
+    expect(dots.slice(0, 3)).toEqual(points.slice(0, 3));
+    let along = 0;
+    for (let k = 3; k + 2 < points.length; k += 3)
+      along += Math.hypot(
+        points[k]! - points[k - 3]!,
+        points[k + 1]! - points[k - 2]!,
+        points[k + 2]! - points[k - 1]!,
+      );
+    expect(dots.length / 3).toBe(Math.floor(along / NADE_PREVIEW.spacing) + 1);
+    for (let k = 3; k + 2 < dots.length; k += 3) {
+      const gap = Math.hypot(
+        dots[k]! - dots[k - 3]!,
+        dots[k + 1]! - dots[k - 2]!,
+        dots[k + 2]! - dots[k - 1]!,
+      );
+      // (A chord of the arc: a hair under the step where it bends.)
+      expect(gap).toBeLessThanOrEqual(NADE_PREVIEW.spacing + 1e-9);
+      expect(gap).toBeGreaterThan(NADE_PREVIEW.spacing * 0.95);
+    }
+    // Drawn from the hand, right of and below the eye, and exactly the path from `over` m on
+    // (seen from the eye the throw's own arc stands edge on: one upright stroke).
+    const drawn = fromHand(dots, 0.7);
+    const { right, down, over } = NADE_PREVIEW.hand;
+    expect(drawn[0]! - dots[0]!).toBeCloseTo(Math.cos(0.7) * right, 9);
+    expect(drawn[1]! - dots[1]!).toBeCloseTo(-down, 9);
+    expect(drawn[2]! - dots[2]!).toBeCloseTo(-Math.sin(0.7) * right, 9);
+    const from = Math.ceil(over / NADE_PREVIEW.spacing) * 3;
+    expect(drawn.slice(from)).toEqual(dots.slice(from));
+    expect(drawn.length).toBe(dots.length);
   });
 
   it("bots aim their throws where they mean: HE bursts and fire lights near the target", () => {
