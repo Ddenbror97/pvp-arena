@@ -183,8 +183,20 @@ export async function loadIslandScene(
   loader.register((parser) => textureShare.plugin(parser as unknown as ImageParser));
   // Fetch through the same cancellable/retrying path for buildings, weapons and gear.
   // Parsing stays on this configured GLTFLoader (Meshopt/plugins/resource resolution).
+  // One download for a file asked for again while it is still coming: two LODs of a model that
+  // are one file (27 in the manifest of 2026-12-01), the Painkillers' bottle in the hand and in
+  // first person. Each caller still parses its own copy (GLTFLoader copies what it reads out of
+  // the buffer, so the buffer is shared unchanged).
+  const modelDownloads = new Map<string, Promise<ArrayBuffer>>();
   loader.loadAsync = async (path) => {
-    const data = await download(path, "Restoring model download");
+    let pending = modelDownloads.get(path);
+    if (!pending) {
+      pending = download(path, "Restoring model download");
+      modelDownloads.set(path, pending);
+      const forget = () => modelDownloads.delete(path);
+      pending.then(forget, forget);
+    }
+    const data = await pending;
     signal.throwIfAborted();
     const gltf = await loader.parseAsync(data, THREE.LoaderUtils.extractUrlBase(path));
     // Low tier: half-size textures, swapped in before anything reaches the GPU.
