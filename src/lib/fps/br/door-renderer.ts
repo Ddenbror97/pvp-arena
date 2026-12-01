@@ -215,6 +215,9 @@ export function createDoorRenderer(scene: THREE.Scene, set: DoorSet, look: DoorL
     q.setFromAxisAngle(up, a);
     scl.set(w, h, DOOR_THICKNESS * 0.6);
     panels.setMatrixAt(s, m4.compose(pos, q, scl));
+    // (Only this door's matrix goes up: the whole buffer, 1,600 doors, went up for every door
+    // in every frame it swung. 2026-12-01.)
+    panels.instanceMatrix.addUpdateRange(s * 16, 16);
     panels.instanceMatrix.needsUpdate = true;
   };
 
@@ -300,10 +303,17 @@ export function createDoorRenderer(scene: THREE.Scene, set: DoorSet, look: DoorL
     if (!changed) return;
     panels.count = drawn.length;
     linings.count = drawn.length * 3;
-    rectAttr.needsUpdate = true;
-    panels.instanceMatrix.needsUpdate = true;
-    linings.instanceMatrix.needsUpdate = true;
-    if (linings.instanceColor) linings.instanceColor.needsUpdate = true;
+    // What is drawn goes up, not the buffers' whole capacity (1,600 doors and 4,800 linings:
+    // 0.2 MB at every pick, every 10 m).
+    const sendDrawn = (a: THREE.BufferAttribute, per: number) => {
+      a.clearUpdateRanges();
+      a.addUpdateRange(0, Math.max(1, drawn.length * per));
+      a.needsUpdate = true;
+    };
+    sendDrawn(rectAttr, 4);
+    sendDrawn(panels.instanceMatrix, 16);
+    sendDrawn(linings.instanceMatrix, 48);
+    if (linings.instanceColor) sendDrawn(linings.instanceColor, 9);
   };
 
   return {

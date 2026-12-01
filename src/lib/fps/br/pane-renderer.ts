@@ -176,6 +176,7 @@ export function createPaneRenderer(
   pullDepth(material, DEPTH_PULL.pane);
   const box = paneSheet();
   const glass = new THREE.InstancedMesh(box, material, Math.max(1, slots));
+  glass.name = "br-panes-planned";
   glass.count = slots;
   glass.renderOrder = 1;
   // The windows' panes by building: [placement, first pane, pane count], in id order.
@@ -188,6 +189,7 @@ export function createPaneRenderer(
     else buildings.push(at, id, 1);
   }
   const windows = new THREE.InstancedMesh(box, material, Math.max(1, n - slots));
+  windows.name = "br-panes-windows";
   windows.count = 0;
   windows.renderOrder = 1;
   windows.frustumCulled = false;
@@ -311,6 +313,9 @@ export function createPaneRenderer(
 
   /** The panes of the buildings as they are drawn now: the planned ones' and the windows'. */
   let seen = changes ? changes() : 0;
+  /** Per building with windows, whether they are laid out; and whether one has broken since. */
+  const near = new Uint8Array(buildings.length / 3);
+  let windowsStale = true;
   const match = () => {
     frame = 0;
     stale = false;
@@ -329,11 +334,24 @@ export function createPaneRenderer(
       glassMoved = false;
       packGlass();
     }
-    // The windows of the buildings at their near LOD (every few frames, or on a break).
+    // The windows of the buildings at their near LOD (every few frames, or on a break): laid
+    // out again only when a building's come or go, or one has broken. (They were rewritten
+    // and sent to the GPU whole at every LOD change anywhere: on a route at speed through
+    // Downtown, 2.9 MB in two frames of three, 4.2 GB in 43 s; the upload, not the draw, was
+    // what an integrated GPU's frames waited for. 2026-12-01.)
     if (buildings.length) {
+      let same = !windowsStale;
+      for (let b = 0, i = 0; b < buildings.length; b += 3, i++) {
+        const on = !nearDrawn || nearDrawn(buildings[b]!) ? 1 : 0;
+        if (on === near[i]) continue;
+        near[i] = on;
+        same = false;
+      }
+      if (same) return;
+      windowsStale = false;
       let k = 0;
-      for (let b = 0; b < buildings.length; b += 3) {
-        if (nearDrawn && !nearDrawn(buildings[b]!)) continue;
+      for (let b = 0, i = 0; b < buildings.length; b += 3, i++) {
+        if (!near[i]) continue;
         const first = buildings[b + 1]!,
           count = buildings[b + 2]!;
         for (let id = first; id < first + count; id++)
@@ -355,7 +373,7 @@ export function createPaneRenderer(
         if (id < 0 || id >= n || broken[id]) continue;
         broken[id] = 1;
         if (slot[id]! >= 0) gone = true;
-        else stale = true;
+        else stale = windowsStale = true;
         if (fx) {
           burst(id);
           const [x0, y0, z0, x1, y1, z1] = corners(id);

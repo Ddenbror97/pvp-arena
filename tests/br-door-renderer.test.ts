@@ -103,3 +103,25 @@ describe("the doors drawn round the camera", () => {
     doors.dispose();
   });
 });
+
+describe("what the doors send to the GPU", () => {
+  it("sends the doors drawn at a pick, and only the swinging door's matrix as it swings", () => {
+    const doors = createDoorRenderer(new THREE.Scene(), island.doors);
+    const cam = new THREE.Vector3(1300, 15, 455.1);
+    doors.update(16, 0, cam);
+    const { drawn, panels, linings } = doors.stats();
+    expect(drawn.length).toBeGreaterThan(20);
+    // (Ranges in floats: three.js sends just these; without any it sends the whole buffer,
+    // capacity for 1,600 doors and 4,800 linings.)
+    expect(panels.instanceMatrix.updateRanges).toEqual([{ start: 0, count: drawn.length * 16 }]);
+    expect(linings.instanceMatrix.updateRanges).toEqual([{ start: 0, count: drawn.length * 48 }]);
+    panels.instanceMatrix.clearUpdateRanges();
+    // A door drawn opens: each frame of its swing sends its own matrix and nothing else.
+    const id = drawn[7]!;
+    const open = new Uint8Array(island.doors.doors.length);
+    doors.apply({ changes: [id * 2 + 1] }, open);
+    doors.update(16, 16, cam);
+    expect(panels.instanceMatrix.updateRanges).toEqual([{ start: 7 * 16, count: 16 }]);
+    doors.dispose();
+  });
+});

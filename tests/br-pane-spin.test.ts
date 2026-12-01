@@ -89,3 +89,72 @@ describe("window glass after a pane breaks", () => {
     panes.dispose();
   });
 });
+
+/**
+ * On a route at speed through Downtown the buildings' windows were laid out again and sent to
+ * the GPU whole at every LOD change anywhere (2.9 MB in two frames of three: 4.2 GB in 43 s
+ * on the owner's Intel UHD, where the frames waited on it). Now only when a building's windows
+ * come or go, or one breaks; and then the same windows as before, in the same order.
+ */
+describe("window glass and LOD changes", () => {
+  const places = [
+    { model: "house", x: 0, y: 0, z: 0, turn: 0, poi: "t" },
+    { model: "bauhaus-block", x: -60, y: 2, z: 30, turn: 3, poi: "t" },
+    { model: "house", x: 80, y: 0, z: -40, turn: 2, poi: "t" },
+  ] as Placement[];
+  const set = islandPanes(places);
+
+  it("sends the windows again only when a building's windows come or go, or one breaks", () => {
+    const near = [true, true, false];
+    let changes = 0;
+    const scene = new THREE.Scene();
+    const panes = createPaneRenderer(
+      scene,
+      set,
+      (p) => near[p]!,
+      null,
+      () => changes,
+    );
+    const windows = scene.getObjectByName("br-panes-windows") as THREE.InstancedMesh;
+    const per = (p: number) => [...set.placement].filter((x) => x === p).length;
+    expect(per(0)).toBeGreaterThan(3);
+    expect(per(2)).toBeGreaterThan(3);
+    panes.update(16);
+    panes.follow();
+    const laidOut = () => {
+      const m = new THREE.Matrix4(),
+        out: number[][] = [];
+      for (let k = 0; k < windows.count; k++) {
+        windows.getMatrixAt(k, m);
+        out.push([...m.elements]);
+      }
+      return out;
+    };
+    expect(windows.count).toBe(per(0) + per(1));
+    const sent = () => windows.instanceMatrix.version;
+    const first = laidOut(),
+      v0 = sent();
+    // Sixty frames, a LOD change somewhere in every one of them (trees, props, other
+    // buildings): nothing is sent.
+    for (let f = 0; f < 60; f++) {
+      changes++;
+      panes.follow();
+      panes.update(16);
+    }
+    expect(sent()).toBe(v0);
+    // A building's windows come: sent once, the others as they were, the newcomer's after.
+    near[2] = true;
+    changes++;
+    panes.follow();
+    expect(sent()).toBe(v0 + 1);
+    expect(windows.count).toBe(per(0) + per(1) + per(2));
+    expect(laidOut().slice(0, first.length)).toEqual(first);
+    // One of them breaks: sent once more, and it is gone.
+    const id = [...set.placement].findIndex((p) => p === 1);
+    panes.apply([id], false);
+    panes.update(16);
+    expect(sent()).toBe(v0 + 2);
+    expect(windows.count).toBe(per(0) + per(1) + per(2) - 1);
+    panes.dispose();
+  });
+});
