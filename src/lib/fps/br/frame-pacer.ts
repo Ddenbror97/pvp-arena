@@ -53,6 +53,11 @@
  *    `trial`: one failed try could cascade a beat or two slower, doubling the wait each time.
  *    The try is over once it is given up (and a faster beat is tried only where the cost fits
  *    it with a margin: `near`).
+ *  - It took a beat wherever frames lasted two refreshes or more, even where they came evenly
+ *    (3, 4, 3, 4), and held it late in a session where its own frames came later than their
+ *    cost (Downtown, twenty minutes in: 52 even frames a second unpaced, 40 uneven ones on
+ *    every 3rd refresh). It takes a beat only for uneven frames now (`jumpy`), and lets go of
+ *    one whose frames keep coming late though the cost fits it (`letGo`).
  *  - A hitch (a town streaming in at speed, the map opened) slowed the beat although the
  *    frame's cost fitted it, and the wait then kept it slow. A beat the cost fits is no longer
  *    slowed for late frames, unless they come so late that the slower beat would cost
@@ -86,6 +91,18 @@ export const PACE = {
   slip: 0.35,
   /** Nearly every frame late: the beat is wrong for this place, and is changed at once. */
   lost: 0.9,
+  /**
+   * Unpaced, a beat is taken only where at least this share of frames lasted two refreshes
+   * more or less than the one before (1, 6, 1, 6: the shaking of 2026-11-28). Frames that
+   * alternate 3 and 4 are left alone: measured on the owner's Intel UHD on 2026-12-01, they
+   * are what that machine makes unpaced now (a spread of 2–4 ms), and every beat costs frames.
+   */
+  jumpy: 0.3,
+  /**
+   * A held beat whose frames come late though the cost fits it, this many windows running,
+   * is let go (unpaced; taken again only if the frames then come unevenly).
+   */
+  letGo: 4,
   /**
    * A held beat that the frame's cost fits is kept through late frames while they last, on
    * average, under this much (refreshes) over the beat: 4, 5, 4, 4 through a hitch is 34
@@ -168,6 +185,11 @@ export class FramePacer {
   private sinceRefresh = 0;
   /** Refreshes each of the last frames took. */
   private took: number[] = [];
+  /** The frame before's refreshes, frames since that differ from theirs by two or more. */
+  private prevK = 0;
+  private jumps = 0;
+  /** Windows running in which a held beat's frames came late though its cost fitted it. */
+  private lateFit = 0;
   private roomRun = 0;
   /** Windows running in which the beat was missed too often, and the last one's mean. */
   private slipping = 0;
@@ -200,7 +222,7 @@ export class FramePacer {
     this.enabled = enabled;
     this.n = 1;
     this.took.length = 0;
-    this.roomRun = this.slipping = 0;
+    this.roomRun = this.slipping = this.lateFit = this.prevK = this.jumps = 0;
     this.holdUntil = this.slowedAt = this.fasterAt = this.settleUntil = -Infinity;
     this.retryAt.length = this.retryMs.length = this.failCost.length = 0;
     this.cost = null;
@@ -312,7 +334,7 @@ export class FramePacer {
   private faster(now: number, why: string) {
     this.n--;
     this.took.length = 0;
-    this.roomRun = this.slipping = 0;
+    this.roomRun = this.slipping = this.lateFit = 0;
     this.fasterAt = now;
     this.triedCost = this.cost ?? 0;
     this.settleUntil = now + PACE.settle;
@@ -322,6 +344,8 @@ export class FramePacer {
   /** A frame that took `k` refreshes. */
   private note(k: number, now: number) {
     const took = this.took;
+    if (this.prevK && Math.abs(k - this.prevK) >= 2) this.jumps++;
+    this.prevK = k;
     took.push(k);
     if (took.length < PACE.window) return;
     let late = 0,
@@ -331,10 +355,15 @@ export class FramePacer {
       if (t > this.n) late++;
     }
     const mean = sum / took.length,
-      share = late / took.length;
+      share = late / took.length,
+      jumpy = this.jumps / took.length;
     took.length = 0;
-    if (share <= (this.n === 1 ? PACE.late : PACE.slip)) {
+    this.jumps = 0;
+    // Unpaced, late frames that come evenly (3, 4, 3, 4 refreshes) are left as they are: a
+    // beat is for frames that come unevenly (1, 6, 1, 6), and costs frames.
+    if (share <= (this.n === 1 ? PACE.late : PACE.slip) || (this.n === 1 && jumpy < PACE.jumpy)) {
       this.slipping = 0;
+      this.lateFit = 0;
       // Kept. A faster beat that has held this long was right: a later try at it need not
       // wait.
       if (this.fasterAt > this.slowedAt && now - this.fasterAt > PACE.settled) {
@@ -360,14 +389,25 @@ export class FramePacer {
     // slower one would only take frames from the seconds after. Kept, unless the frames
     // already last nearly as long as on the slower beat (the cost the browser measures is
     // then not all of it, and the slower beat costs little).
+    // But late frames on a beat the cost fits, window after window, are the beat's own: on
+    // the owner's Intel UHD, twenty minutes into a session, Downtown made 52 even frames a
+    // second unpaced (3 or 4 refreshes each) and 40 on every 3rd refresh, unevenly, at the
+    // same cost. Let go: unpaced, the beat is taken again only if the frames come unevenly.
     if (
       this.n > 1 &&
       !tried &&
-      mean < this.n + PACE.fits &&
       this.cost !== null &&
       this.cost <= this.n * this.refresh * PACE.room
-    )
-      return;
+    ) {
+      if (++this.lateFit >= PACE.letGo) {
+        this.n = 1;
+        this.slipping = this.lateFit = this.prevK = 0;
+        this.slowedAt = now;
+        this.reason = "every refresh (a beat's frames came later than their cost)";
+        return;
+      }
+      if (mean < this.n + PACE.fits) return;
+    }
     // The beat the machine does keep, if it leaves enough of the frames it makes now.
     const slowest = Math.max(1, Math.floor(PACE.slowest / this.refresh));
     // (One step from a beat that was held or tried; from none, or one lost altogether,
@@ -386,7 +426,7 @@ export class FramePacer {
       this.failCost[b] = this.triedCost;
     }
     this.n = want;
-    this.slipping = 0;
+    this.slipping = this.lateFit = 0;
     this.slowedAt = now;
     // Any slowing: a short wait before a faster beat (for this place: see `drawn`).
     this.holdUntil = now + PACE.hold;

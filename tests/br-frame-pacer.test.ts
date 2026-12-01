@@ -18,6 +18,15 @@ type Machine = {
   adapt?: (at: number) => boolean;
   /** Animation-frame times as a browser gives them, not exact. */
   jitter?: boolean;
+  /**
+   * Frames in flight before the browser holds the next animation frame back (2: frames come
+   * in pairs and the GPU-bound machine's frames are uneven, as on 2026-11-28; 1: each frame
+   * waits for the one before, and they come evenly, as the Intel UHD's did on 2026-12-01).
+   * A function of the beat: late in a session the paced frames came later than their cost.
+   */
+  inFlight?: number | ((at: number) => number);
+  /** The cost when paced, if it differs (by the clock). */
+  paced?: (at: number) => number;
 };
 function run(pacer: FramePacer, m: Machine, seconds: number, from = 0) {
   /** When each frame in flight is done; the GPU draws them one after the other. */
@@ -34,9 +43,10 @@ function run(pacer: FramePacer, m: Machine, seconds: number, from = 0) {
     // takes them back as done together: unpaced and GPU-bound, frames come in pairs a refresh
     // apart with a long wait between (the Intel UHD in Downtown: 1, 6, 1, 6 refreshes).
     if (flight.length && flight[flight.length - 1]! <= exact) flight.length = 0;
-    if (flight.length >= 2) continue;
+    const inFlight = typeof m.inFlight === "function" ? m.inFlight(exact) : (m.inFlight ?? 2);
+    if (flight.length >= inFlight) continue;
     if (!pacer.due(now, m.adapt?.(exact) ?? true)) continue;
-    const cost = m.cost(exact);
+    const cost = pacer.n > 1 && m.paced ? m.paced(exact) : m.cost(exact);
     gpuFree = Math.max(exact, gpuFree) + cost;
     flight.push(gpuFree);
     drawn.push(exact);
@@ -265,8 +275,9 @@ describe("frame pacing", () => {
   });
 
   it("does not slow a beat the cost fits for a hitch, however long", () => {
-    // The forest at 21 ms on every 4th; then twenty seconds of a route at speed, where every
-    // other frame stalls for 19 ms more than the browser's timers see (streaming in).
+    // The forest at 21 ms on every 4th, on a machine whose unpaced frames are uneven; then
+    // twenty seconds of a route at speed, where every other frame stalls for 19 ms more than
+    // the browser's timers see (streaming in).
     const pacer = new FramePacer();
     let frames = 0;
     const stalls = (ms: number) => (at: number) =>
@@ -274,19 +285,27 @@ describe("frame pacing", () => {
     const r = run(pacer, { refresh: HZ144, cost: stalls(40), gpu: () => 21 }, 90);
     const at = (ms: number) => r.beats.filter((b) => b[0] <= ms).at(-1)![1];
     expect(at(29_000)).toBe(4);
-    // Never every 5th: 4, 5, 4, 5 while it lasts (32 frames a second, where every 5th is
-    // 29), and 36 a second again the moment it is over (every 5th was held ten more).
-    expect(r.beats.filter((b) => b[0] > 5_000)).toEqual([]);
+    // Kept through the first seconds (4, 5, 4, 5: 32 frames a second, where every 5th is 29).
+    // Then the beat is let go (late window after window, the cost fitting: on 2026-12-01 that
+    // was the beat's own doing late in a session); unpaced the frames come unevenly, and a
+    // beat is taken again within three seconds.
+    expect(at(35_000)).toBe(4);
+    const unpaced = r.beats.filter((b) => b[0] > 5_000 && b[1] === 1);
+    for (const u of unpaced) {
+      const next = r.beats.find((b) => b[0] > u[0]);
+      expect(next![0] - u[0]).toBeLessThan(3_000);
+    }
     const during = r.drawn.filter((t) => t > 31_000 && t <= 49_000).length / 18;
-    expect(during).toBeGreaterThan(31.5);
-    const after = r.drawn.filter((t) => t > 50_500 && t <= 60_500).length / 10;
+    expect(during).toBeGreaterThan(29.5);
+    // And 36 a second again within seconds of the end.
+    const after = r.drawn.filter((t) => t > 52_000 && t <= 62_000).length / 10;
     expect(after).toBeGreaterThan(35.5);
     // Stalls so long that the frames come as on every 5th or slower anyway: slowed, since
     // that costs nothing; and every 4th again once it is over, and kept.
     const worse = new FramePacer();
     frames = 0;
     const w = run(worse, { refresh: HZ144, cost: stalls(50), gpu: () => 21 }, 90);
-    expect(w.beats.filter((b) => b[0] > 30_000 && b[0] < 40_000).map((b) => b[1])).toEqual([5]);
+    expect(w.beats.filter((b) => b[0] > 30_000 && b[0] < 40_000)[0]![1]).toBe(5);
     expect(worse.n).toBe(4);
     expect(w.drawn.filter((t) => t > 51_000 && t <= 61_000).length / 10).toBeGreaterThan(35.5);
   });
@@ -353,10 +372,65 @@ describe("frame pacing", () => {
     const tries = r.beats.filter((b) => b[1] === 2 && b[0] < 200_000).map((b) => b[0]);
     expect(tries.length).toBeGreaterThan(2);
     expect(tries.length).toBeLessThan(8);
-    expect(at(209_000)).toBeGreaterThanOrEqual(4);
     // Every 3rd again within twenty seconds of leaving the mall (it waited 160 s), and kept.
     expect(at(230_000)).toBe(3);
     expect(r.share(r.lasted(20), 3)).toBe(1);
+  });
+
+  it("leaves a machine whose frames come evenly unpaced, however slow", () => {
+    // The Intel UHD on 2026-12-01: each frame waits for the one before, and they come 3 or 4
+    // refreshes apart (frames of 19 and 23 ms by turns): about 41 a second, a spread of
+    // 3-4 ms. A beat would only take frames from them. (The refresh is learnt while the
+    // island loads, at the screen's rate.)
+    const pacer = new FramePacer();
+    let k = 0;
+    const r = run(
+      pacer,
+      {
+        refresh: HZ144,
+        cost: (at) => (at < 5_000 ? 3 : k++ % 2 ? 19 : 23),
+        adapt: (at) => at > 5_000,
+        inFlight: 1,
+      },
+      13,
+    );
+    expect(pacer.refresh).toBeCloseTo(HZ144, 1);
+    expect(r.beats.every((b) => b[1] === 1)).toBe(true);
+    // (And the uneven machine of 2026-11-28 at 24 ms still gets its beat.)
+    const uneven = new FramePacer();
+    run(uneven, { refresh: HZ144, cost: () => 24 }, 30);
+    expect(uneven.n).toBe(4);
+  });
+
+  it("lets go of a beat whose frames come later than their cost", () => {
+    // Twenty minutes into a session on the Intel UHD: Downtown at 13 ms of GPU time and 6 of
+    // script made 52 even frames a second unpaced, and 40 uneven ones held on every 3rd
+    // refresh. Modelled: uneven unpaced frames at first (the beat is taken), then a machine
+    // whose paced frames come a refresh late whatever the beat, where the timers read 14 ms,
+    // and whose unpaced ones cost 17 and come evenly.
+    const pacer = new FramePacer();
+    const late = (at: number) => at > 20_000;
+    let clock = 0;
+    const r0 = () => clock > 20_000;
+    const r = run(
+      pacer,
+      {
+        refresh: HZ144,
+        cost: (at) => ((clock = at), late(at) ? 17 : 24),
+        // (Paced, a refresh late whatever the beat: as every beat was, there.)
+        paced: (at) => ((clock = at), late(at) ? pacer.n * HZ144 + 5 : 24),
+        gpu: () => (pacer.n > 1 && r0() ? 14 : 24),
+        inFlight: (at) => (late(at) ? 1 : 2),
+      },
+      60,
+    );
+    const at = (ms: number) => r.beats.filter((b) => b[0] <= ms).at(-1)![1];
+    expect(at(19_000)).toBeGreaterThan(1);
+    // Let go within fifteen seconds (slowed first, as frames late by a refresh are), and left
+    // unpaced: 48 even frames a second, where the beat gave 29 late ones.
+    expect(at(35_000)).toBe(1);
+    expect(r.beats.filter((b) => b[0] > 35_000)).toEqual([]);
+    expect(r.drawn.filter((t) => t > 40_000).length / 20).toBeGreaterThan(47);
   });
 
   it("works without a GPU timer: a try now and then", () => {
