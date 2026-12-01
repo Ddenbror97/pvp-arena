@@ -311,7 +311,8 @@ describe("Iron Peak Mines: built parts", () => {
     walk(b, [[x + 2.25, z + 0.55], ...flights], { reach: 0.35 });
     walk(b, [
       [x, z + 2.4],
-      [x, z + 6],
+      [x, z + 4],
+      [x, z + 9],
     ]);
     // Out on the mountainside by the headhouse.
     expect(b.y).toBeCloseTo(hf.heightAt(b.x, b.z), 1);

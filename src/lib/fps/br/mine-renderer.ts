@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { voidSector, type MineVoids } from "./mine";
 import { mineLamps, type MineLamp } from "./mine-lamps";
-import { MINE_SECTORS } from "./mine-layout";
+import { MINE_SECTORS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
 import { mineSectorGraph } from "./mine-sectors";
 import { mineParts, type MineFinish } from "./mine-structures";
 import { MINE_WATER, SURFACE } from "./mine-surface";
@@ -43,7 +43,7 @@ export type MineScene = {
     ground: {
       albedo: THREE.Texture;
       rock: number;
-      gravel: number;
+      soil: number;
       mud: number;
       concrete: number;
     } | null,
@@ -75,12 +75,14 @@ const SEE_M = 320;
 const PORTAL_SEE_M = 260;
 
 const FINISH: Record<MineFinish, [number, number, number]> = {
-  grating: [0.3, 0.3, 0.29],
-  steel: [0.34, 0.33, 0.31],
-  stair: [0.33, 0.31, 0.28],
-  rail: [0.72, 0.56, 0.1],
-  post: [0.78, 0.6, 0.08],
-  concrete: [0.5, 0.49, 0.46],
+  grating: [0.2, 0.2, 0.19],
+  steel: [0.26, 0.25, 0.23],
+  stair: [0.24, 0.22, 0.2],
+  rail: [0.2, 0.19, 0.17],
+  post: [0.55, 0.42, 0.06],
+  concrete: [0.42, 0.41, 0.38],
+  timber: [0.3, 0.21, 0.13],
+  set: [0.3, 0.17, 0.09],
 };
 
 export function createMineScene(
@@ -98,12 +100,12 @@ export function createMineScene(
   const uniforms = {
     uGroundA: { value: null as THREE.Texture | null },
     uGroundOn: { value: 0 },
-    uLayers: { value: new THREE.Vector4(7, 8, 6, 9) },
+    uLayers: { value: new THREE.Vector4(7, 3, 6, 9) },
     uFlashPos: { value: new THREE.Vector4(0, -1e5, 0, 1) },
     uFlashColor: { value: new THREE.Vector3() },
     uFog: { value: new THREE.Vector4(0.012, 0.013, 0.016, 0.011) },
     uFlat: {
-      value: [LAYER_TARGET.rock, LAYER_TARGET.gravel, LAYER_TARGET.mud, LAYER_TARGET.concrete].map(
+      value: [LAYER_TARGET.rock, LAYER_TARGET.soil, LAYER_TARGET.mud, LAYER_TARGET.concrete].map(
         (c) => new THREE.Vector3(...c),
       ),
     },
@@ -181,11 +183,13 @@ export function createMineScene(
           // Concrete lining (rooms' lower walls, the portals' first metres).
           vec3 crete = tri(uLayers.w, p, w, 0.25, 3) * vec3(1.02, 1.0, 0.97);
           albedo = mix(albedo, crete, lined);
-          // Floors: gravel ballast, mud where wet.
+          // Floors: packed dirt and rock grit, mud where wet.
           float floorW = smoothstep(0.55, 0.8, n.y);
-          vec3 grav = tri(uLayers.y, p, vec3(0.0, 1.0, 0.0), 0.42, 1) * vec3(0.82, 0.8, 0.78);
-          vec3 mud = tri(uLayers.z, p, vec3(0.0, 1.0, 0.0), 0.38, 2) * vec3(0.7, 0.68, 0.62);
-          albedo = mix(albedo, mix(grav, mud, clamp(wet * 1.4, 0.0, 1.0)), floorW);
+          vec3 soil = tri(uLayers.y, p, vec3(0.0, 1.0, 0.0), 0.33, 1);
+          vec3 grit = r1 * tint * 0.8;
+          vec3 dirt = mix(soil * vec3(0.78, 0.74, 0.7), grit, 0.45 + 0.25 * (mhash(p * 0.7) - 0.5));
+          vec3 mud = tri(uLayers.z, p, vec3(0.0, 1.0, 0.0), 0.38, 2) * vec3(0.62, 0.6, 0.55);
+          albedo = mix(albedo, mix(dirt, mud, clamp(wet * 1.4, 0.0, 1.0)), floorW);
           // Wet: darker, a little greener in the caves.
           albedo *= mix(vec3(1.0), vec3(0.5, 0.56, 0.54), wet);
           // Light: baked (×${SURFACE.lightMax}), a grenade's flash or fire live.
@@ -259,22 +263,61 @@ export function createMineScene(
   // ------------------------------------------------------------------ built parts and lamps
   const parts = mineParts(ground);
   const unit = new THREE.BoxGeometry(1, 1, 1);
+  // The parts: their light from the lamps at their place (instance colour), shaded by facing
+  // (lit from above and the near wall's lamps, darker beneath).
   const flat = new THREE.MeshBasicMaterial({ fog: false });
-  const partMesh = new THREE.InstancedMesh(unit, flat, parts.length);
+  flat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vPartN;")
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvPartN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);",
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vPartN;")
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        vec3 pn = normalize(vPartN);
+        diffuseColor.rgb *= 0.42 + 0.38 * max(pn.y, 0.0) + 0.2 * (1.0 - abs(pn.y));`,
+      );
+  };
+  flat.customProgramCacheKey = () => "br-mine-parts-v1";
+  // Those out in the open (the portals' frames and headwalls, the headhouse, the bollards) are
+  // lit by the sun as any building is; those inside by the lamps.
+  const outdoors = parts.filter((p) => {
+    const [x0, , z0, x1, y1, z1] = p.box;
+    return y1 > ground((x0 + x1) / 2, (z0 + z1) / 2) - 0.3;
+  });
+  const indoors = parts.filter((p) => !outdoors.includes(p));
+  const partMesh = new THREE.InstancedMesh(unit, flat, indoors.length);
   partMesh.name = "mine-parts";
   const mtx = new THREE.Matrix4(),
     col = new THREE.Color();
-  parts.forEach((p, i) => {
+  indoors.forEach((p, i) => {
     const [x0, y0, z0, x1, y1, z1] = p.box;
     mtx.makeScale(x1 - x0, y1 - y0, z1 - z0);
     mtx.setPosition((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     partMesh.setMatrixAt(i, mtx);
     const [r, g, b] = FINISH[p.finish];
-    const l = lightAt(lamps, (x0 + x1) / 2, y1, (z0 + z1) / 2);
-    partMesh.setColorAt(i, col.setRGB(r * l[0], g * l[1], b * l[2]));
+    const l = lightAt(lamps, (x0 + x1) / 2, y1, (z0 + z1) / 2).map((v) => Math.min(1.6, v * 0.7));
+    partMesh.setColorAt(i, col.setRGB(r * l[0]!, g * l[1]!, b * l[2]!));
   });
   partMesh.computeBoundingSphere();
   root.add(partMesh);
+  const outdoorMaterial = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.1 });
+  const outdoorMesh = new THREE.InstancedMesh(unit, outdoorMaterial, outdoors.length);
+  outdoorMesh.name = "mine-portal-parts";
+  outdoors.forEach((p, i) => {
+    const [x0, y0, z0, x1, y1, z1] = p.box;
+    mtx.makeScale(x1 - x0, y1 - y0, z1 - z0);
+    mtx.setPosition((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    outdoorMesh.setMatrixAt(i, mtx);
+    const [r, g, b] = FINISH[p.finish];
+    outdoorMesh.setColorAt(i, col.setRGB(r * 1.25, g * 1.25, b * 1.25));
+  });
+  outdoorMesh.computeBoundingSphere();
+  root.add(outdoorMesh);
   // The lamps' fixtures: small glowing boxes (no light of their own: it is baked).
   const fixtures = lamps.filter((l) => l.kind !== "daylight");
   const fixtureMesh = new THREE.InstancedMesh(
@@ -301,6 +344,22 @@ export function createMineScene(
   fixtureMesh.computeBoundingSphere();
   root.add(fixtureMesh);
 
+  // ------------------------------------------------------------------ the rail track
+  // Narrow gauge (600 mm) along the rail tunnels and inclines: two steel rails and timber
+  // sleepers every 0.7 m, one mesh per tunnel (drawn with its sector), lit from the lamps.
+  const tracks: Array<{ mesh: THREE.Mesh; sector: number }> = [];
+  const trackMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  for (const t of MINE_TUNNELS) {
+    if (t.kind !== "rail" && t.kind !== "incline") continue;
+    if (t.id === "t1-deadend") continue;
+    const geometry = trackGeometry(tunnelLine(t), lamps);
+    const mesh = new THREE.Mesh(geometry, trackMaterial);
+    mesh.name = `mine-track-${t.id}`;
+    mesh.matrixAutoUpdate = false;
+    root.add(mesh);
+    tracks.push({ mesh, sector: MINE_SECTORS.indexOf(t.sector as (typeof MINE_SECTORS)[number]) });
+  }
+
   // ------------------------------------------------------------------ the flooded cave's water
   const fl = MINE_SECTORS.indexOf("flooded");
   const waterSegs: number[] = [];
@@ -319,13 +378,7 @@ export function createMineScene(
   }
   const water = new THREE.Mesh(
     new THREE.PlaneGeometry(wx1 - wx0, wz1 - wz0).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0.03, 0.07, 0.07),
-      transparent: true,
-      opacity: 0.82,
-      depthWrite: false,
-      fog: false,
-    }),
+    mineWaterMaterial(),
   );
   water.name = "mine-water";
   water.position.set((wx0 + wx1) / 2, MINE_WATER.level, (wz0 + wz1) / 2);
@@ -440,6 +493,7 @@ export function createMineScene(
           .set(flashLight.color.r, flashLight.color.g, flashLight.color.b)
           .multiplyScalar(flashLight.intensity * 0.06);
       } else uniforms.uFlashColor.value.set(0, 0, 0);
+      for (const t of tracks) t.mesh.visible = visible.has(t.sector);
       // Parts, lamps and water with the mine (outside: only near a portal).
       const any = visible.size > 0;
       partMesh.visible = fixtureMesh.visible = any;
@@ -476,7 +530,7 @@ export function createMineScene(
     setGround(g) {
       uniforms.uGroundA.value = g?.albedo ?? null;
       uniforms.uGroundOn.value = g ? 1 : 0;
-      if (g) uniforms.uLayers.value.set(g.rock, g.gravel, g.mud, g.concrete);
+      if (g) uniforms.uLayers.value.set(g.rock, g.soil, g.mud, g.concrete);
       rock.needsUpdate = true;
     },
     stats: () => ({
@@ -493,8 +547,11 @@ export function createMineScene(
       rock.dispose();
       unit.dispose();
       flat.dispose();
+      outdoorMaterial.dispose();
       (fixtureMesh.material as THREE.Material).dispose();
       water.geometry.dispose();
+      for (const t of tracks) t.mesh.geometry.dispose();
+      trackMaterial.dispose();
       (water.material as THREE.Material).dispose();
       root.removeFromParent();
     },
@@ -581,5 +638,152 @@ function decodeChunk(bytes: ArrayBuffer): THREE.BufferGeometry {
   );
   g.computeBoundingSphere();
   g.computeBoundingBox();
+  return g;
+}
+
+/**
+ * The flooded cave's still, dark water: clear at the feet (the floor shows through), a sheen of
+ * the lamps' light toward the horizon (fresnel), a slow ripple. No reflections (owner's spec
+ * §5D: no new heavyweight water).
+ */
+function mineWaterMaterial() {
+  const m = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(0.02, 0.05, 0.05),
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+  });
+  const time = { value: 0 };
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms["uTime"] = time;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWaterW;")
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvWaterW = (modelMatrix * vec4(transformed, 1.0)).xyz;",
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform float uTime;\nvarying vec3 vWaterW;",
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        vec3 v = normalize(cameraPosition - vWaterW);
+        float ripple = sin(vWaterW.x * 1.7 + uTime * 0.6) * sin(vWaterW.z * 1.3 - uTime * 0.45);
+        float fres = pow(1.0 - clamp(v.y + ripple * 0.03, 0.0, 1.0), 3.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.15, 0.12), fres * 0.75);
+        diffuseColor.a = mix(0.45, 0.93, fres);`,
+      );
+  };
+  m.customProgramCacheKey = () => "br-mine-water-v1";
+  m.onBeforeRender = () => {
+    time.value = performance.now() / 1000;
+  };
+  return m;
+}
+
+/** Rails and sleepers along a tunnel's centre line (floor height), vertex-lit from the lamps. */
+function trackGeometry(line: ReturnType<typeof tunnelLine>, lamps: MineLamp[]) {
+  const pos: number[] = [],
+    colors: number[] = [];
+  const quad = (
+    a: [number, number, number],
+    b: [number, number, number],
+    c: [number, number, number],
+    d: [number, number, number],
+    rgb: [number, number, number],
+  ) => {
+    for (const v of [a, b, c, a, c, d]) {
+      pos.push(...v);
+      colors.push(...rgb);
+    }
+  };
+  const box = (
+    cx: number,
+    cy: number,
+    cz: number,
+    ux: number,
+    uz: number,
+    l: number,
+    w: number,
+    h: number,
+    rgb: [number, number, number],
+  ) => {
+    // A box l along (ux, uz), w across, h high, its base at cy: top and the two long sides.
+    const vx = -uz,
+      vz = ux;
+    const p = (s: number, t: number, y: number): [number, number, number] => [
+      cx + ux * s + vx * t,
+      cy + y,
+      cz + uz * s + vz * t,
+    ];
+    const top = rgb,
+      side: [number, number, number] = [rgb[0] * 0.6, rgb[1] * 0.6, rgb[2] * 0.6];
+    quad(p(-l / 2, -w / 2, h), p(l / 2, -w / 2, h), p(l / 2, w / 2, h), p(-l / 2, w / 2, h), top);
+    quad(p(-l / 2, w / 2, 0), p(-l / 2, w / 2, h), p(l / 2, w / 2, h), p(l / 2, w / 2, 0), side);
+    quad(
+      p(l / 2, -w / 2, 0),
+      p(l / 2, -w / 2, h),
+      p(-l / 2, -w / 2, h),
+      p(-l / 2, -w / 2, 0),
+      side,
+    );
+  };
+  let run = 0,
+    next = 0.35;
+  for (let i = 0; i < line.length - 1; i++) {
+    const a = line[i]!,
+      b = line[i + 1]!;
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 1e-6) continue;
+    const ux = (b[0] - a[0]) / len,
+      uz = (b[1] - a[1]) / len;
+    const mx = (a[0] + b[0]) / 2,
+      mz = (a[1] + b[1]) / 2,
+      my = (a[2] + b[2]) / 2;
+    const l = lightAt(lamps, mx, my + 0.3, mz).map((v) => Math.min(1.4, v * 0.6)) as [
+      number,
+      number,
+      number,
+    ];
+    const steel: [number, number, number] = [0.32 * l[0], 0.25 * l[1], 0.2 * l[2]];
+    const wood: [number, number, number] = [0.2 * l[0], 0.15 * l[1], 0.1 * l[2]];
+    // The rails: one box a segment each side (0.3 m off the line).
+    for (const side of [-1, 1])
+      box(
+        mx - uz * side * 0.3,
+        my + 0.12,
+        mz + ux * side * 0.3,
+        ux,
+        uz,
+        len + 0.02,
+        0.06,
+        0.09,
+        steel,
+      );
+    // Sleepers.
+    while (next <= run + len) {
+      const f = (next - run) / len;
+      box(
+        a[0] + (b[0] - a[0]) * f,
+        a[2] + (b[2] - a[2]) * f,
+        a[1] + (b[1] - a[1]) * f,
+        -uz,
+        ux,
+        1.0,
+        0.2,
+        0.12,
+        wood,
+      );
+      next += 0.7;
+    }
+    run += len;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  g.computeBoundingSphere();
   return g;
 }

@@ -61,7 +61,8 @@ export function mineLamps(): MineLamp[] {
       chamberLamps(out, t, line);
       continue;
     }
-    const spec = ALONG[t.kind];
+    // The flooded cave: the pumping station's work lights along its dry side.
+    const spec = t.id === "flooded" ? { every: 14, power: 1.9 } : ALONG[t.kind];
     if (!spec) continue;
     // Walk the line, a lamp every `every` m, on alternating walls.
     let next = spec.every / 2,

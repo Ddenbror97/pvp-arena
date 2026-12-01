@@ -1,5 +1,5 @@
 import type { Ladder } from "./ladders";
-import { MINE_PORTALS } from "./mine-layout";
+import { MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
 
 /**
  * Iron Peak Mines: what is built inside the voids (mine-layout.ts) and stands in their portals —
@@ -13,7 +13,8 @@ import { MINE_PORTALS } from "./mine-layout";
  * same boxes.
  */
 
-export type MineFinish = "grating" | "steel" | "rail" | "stair" | "post" | "concrete";
+export type MineFinish =
+  "grating" | "steel" | "rail" | "stair" | "post" | "concrete" | "timber" | "set";
 
 export type MinePart = {
   /** x0, y0, z0, x1, y1, z1 (world). */
@@ -150,15 +151,40 @@ function serviceShaft(out: MinePart[], groundAt: (x: number, z: number) => numbe
   out.push(part("rail", x - R, y, z + 1.05, head, y + RAIL_H, z + 1.05 + RAIL_T));
   out.push(part("rail", head + 1.5, y, z + 1.05, x + R, y + RAIL_H, z + 1.05 + RAIL_T));
   out.push(part("rail", x - R, y, z - 1.05 - RAIL_T, x + R, y + RAIL_H, z - 1.05));
-  // A fence round the collar on the mountain (open at the deck): nobody walks into the shaft.
-  const fence = (x0: number, z0: number, x1: number, z1: number) => {
-    const g0 = Math.min(groundAt(x0, z0), groundAt(x1, z1)),
-      g1 = Math.max(groundAt(x0, z0), groundAt(x1, z1));
-    out.push(part("rail", x0, g0 - 0.4, z0, x1, g1 + RAIL_H, z1));
+  // The headhouse round the collar: concrete walls on the slope, a door on the south side (to
+  // the deck), a roof slab. Nobody walks into the shaft from the mountain but through it.
+  const H = 4.6,
+    T = 0.3;
+  const wall = (x0: number, z0: number, x1: number, z1: number) => {
+    const gs = [groundAt(x0, z0), groundAt(x1, z1), groundAt((x0 + x1) / 2, (z0 + z1) / 2)];
+    out.push(part("concrete", x0, Math.min(...gs) - 0.8, z0, x1, y + 3.6, z1));
   };
-  fence(x - 3.4, z - 3.4 - RAIL_T, x + 3.4, z - 3.4);
-  fence(x - 3.4 - RAIL_T, z - 3.4, x - 3.4, z + 1.05);
-  fence(x + 3.4, z - 3.4, x + 3.4 + RAIL_T, z + 1.05);
+  wall(x - H, z - H - T, x + H, z - H);
+  wall(x - H - T, z - H - T, x - H, z + H + T);
+  wall(x + H, z - H - T, x + H + T, z + H + T);
+  wall(x - H, z + H, x - 1.1, z + H + T);
+  wall(x + 1.1, z + H, x + H, z + H + T);
+  // The lintel over the door, and the roof.
+  out.push(part("concrete", x - 1.1, y + 2.3, z + H, x + 1.1, y + 3.6, z + H + T));
+  out.push(part("concrete", x - H - T, y + 3.6, z - H - T, x + H + T, y + 3.9, z + H + T));
+  // Inside, between the decks and the walls: a floor at the top's level where the ground is
+  // lower (the downhill side), so the doorway steps onto it.
+  out.push(part("concrete", x - H, y - 0.5, z + 3.4, x + H, y, z + H));
+  // Steps down from the doorway to the slope (a step a 0.3 m drop).
+  const door = groundAt(x, z + H + 1);
+  const steps = Math.max(0, Math.ceil((y - door) / 0.3) - 1);
+  for (let i = 1; i <= steps; i++)
+    out.push(
+      part(
+        "concrete",
+        x - 1.2,
+        door - 0.5,
+        z + H + T + (i - 1) * 0.35,
+        x + 1.2,
+        y - i * ((y - door) / (steps + 1)),
+        z + H + T + i * 0.35,
+      ),
+    );
 }
 
 /** The old shaft between the flooded cave and the upper mine (mine-layout.ts "old-shaft"). */
@@ -210,6 +236,115 @@ function bollards(out: MinePart[]) {
   }
 }
 
+/**
+ * The portals' steel frames (Q and A): two columns and a lintel where the mountain first covers
+ * the whole bore, and a concrete headwall from the lintel up to the ground over it.
+ */
+function portalFrames(out: MinePart[], groundAt: (x: number, z: number) => number) {
+  for (const p of MINE_PORTALS) {
+    if (p.id !== "Q" && p.id !== "A") continue;
+    const [dx, dz] = p.dir;
+    const ax = -dz,
+      az = dx;
+    const half = p.width / 2;
+    // The first station along the bore where the ground stands over its roof (and its sides).
+    let d = 2;
+    for (; d < 40; d += 0.5) {
+      const cx = p.x + dx * d,
+        cz = p.z + dz * d;
+      const low = Math.min(
+        groundAt(cx, cz),
+        groundAt(cx + ax * half, cz + az * half),
+        groundAt(cx - ax * half, cz - az * half),
+      );
+      if (low > p.floor + p.height + 0.4) break;
+    }
+    const cx = p.x + dx * d,
+      cz = p.z + dz * d;
+    const top = p.floor + p.height - 0.6;
+    // Axis-aligned portals only (Q runs along x, A along z).
+    const alongX = Math.abs(dx) > Math.abs(dz);
+    const box = (
+      finish: MineFinish,
+      s0: number,
+      s1: number,
+      y0: number,
+      y1: number,
+      t0: number,
+      t1: number,
+    ) => {
+      // s across the bore, t along it (into the mountain).
+      const xs = alongX ? [cx + dx * t0, cx + dx * t1] : [cx + ax * s0, cx + ax * s1];
+      const zs = alongX ? [cz + az * s0, cz + az * s1] : [cz + dz * t0, cz + dz * t1];
+      out.push(part(finish, xs[0]!, y0, zs[0]!, xs[1]!, y1, zs[1]!));
+    };
+    for (const side of [-1, 1])
+      box("set", side * (half - 0.55), side * (half - 0.15), p.floor - 0.2, top, -0.25, 0.25);
+    box("set", -(half - 0.1), half - 0.1, top, top + 0.45, -0.25, 0.25);
+    // The headwall over the lintel, to the ground above (a little proud of it).
+    const ground = Math.max(
+      groundAt(cx, cz),
+      groundAt(cx + ax * (half + 1), cz + az * (half + 1)),
+      groundAt(cx - ax * (half + 1), cz - az * (half + 1)),
+    );
+    box("concrete", -(half + 1.2), half + 1.2, top + 0.45, ground + 0.8, -0.6, -0.25);
+  }
+}
+
+/**
+ * Supports along the tunnels: steel sets every 4 m through the portals' first 28 m, timber sets
+ * (two posts and a cap) every 3 m along the drifts of the maintenance way and the collapsed
+ * crosscut. Each post stands 0.2 m inside the wall.
+ */
+function supports(out: MinePart[]) {
+  for (const t of MINE_TUNNELS) {
+    const steel = t.id === "t1-q" || t.id === "a-portal";
+    const timber = t.id === "maintenance" || t.id === "collapsed" || t.id === "t1-deadend";
+    if (!steel && !timber) continue;
+    const every = steel ? 4 : 3;
+    const line = tunnelLine(t);
+    // From the portal's end in (the a-portal line runs outward: walked backwards).
+    const pts = t.id === "a-portal" ? [...line].reverse() : line;
+    let run = 0,
+      next = steel ? 6 : 2;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i]!,
+        b = pts[i + 1]!;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      while (next <= run + len) {
+        const f = (next - run) / len;
+        const x = a[0] + (b[0] - a[0]) * f,
+          z = a[1] + (b[1] - a[1]) * f,
+          floor = a[2] + (b[2] - a[2]) * f,
+          w = a[3] + (b[3] - a[3]) * f,
+          k = a[5] + (b[5] - a[5]) * f;
+        next += every;
+        // None where the roof has come down (the crawl).
+        if (k < 1.6 || (steel && next > 32)) continue;
+        const ux = (b[0] - a[0]) / len,
+          uz = (b[1] - a[1]) / len;
+        const finish: MineFinish = steel ? "set" : "timber";
+        const s = steel ? 0.22 : 0.13;
+        for (const side of [-1, 1]) {
+          const px = x - uz * side * (w - 0.2 - s),
+            pz = z + ux * side * (w - 0.2 - s);
+          out.push(part(finish, px - s, floor - 0.1, pz - s, px + s, floor + k, pz + s));
+        }
+        // The cap across (axis-aligned: a short box per metre across the bore).
+        const across = Math.max(1, Math.round(w * 2));
+        for (let c = 0; c < across; c++) {
+          const s0 = -(w - 0.2) + ((c + 0.5) * 2 * (w - 0.2)) / across;
+          const px = x - uz * s0,
+            pz = z + ux * s0;
+          const r = (w - 0.2) / across + 0.02;
+          out.push(part(finish, px - r, floor + k, pz - r, px + r, floor + k + 0.22, pz + r));
+        }
+      }
+      run += len;
+    }
+  }
+}
+
 /** Every built part of the mine. `groundAt`: the terrain (the service shaft's exit height). */
 export function mineParts(groundAt: (x: number, z: number) => number): MinePart[] {
   const out: MinePart[] = [];
@@ -217,6 +352,8 @@ export function mineParts(groundAt: (x: number, z: number) => number): MinePart[
   serviceShaft(out, groundAt);
   oldShaft(out);
   bollards(out);
+  portalFrames(out, groundAt);
+  supports(out);
   return out;
 }
 

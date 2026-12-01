@@ -387,7 +387,7 @@ export async function loadIslandScene(
         mine?.setGround({
           albedo: rock.albedo,
           rock: rock.layer,
-          gravel: GROUND_LAYERS.indexOf("gravel"),
+          soil: GROUND_LAYERS.indexOf("soil"),
           mud: GROUND_LAYERS.indexOf("mud"),
           concrete: GROUND_LAYERS.indexOf("concrete"),
         });
