@@ -139,7 +139,9 @@ export const RIDERS: Record<VehicleKind, Rider> = {
     drop: 0.12,
     lean: 0.34,
     foot: [0.21, -0.6, -0.16],
-    grips: { at: [0, 1.19, -0.36], half: 0.37 },
+    // The grips' rubber (vehicles.glb): 0.29 to 0.45 m out, its axis 1.19 m up and 0.28 m
+    // ahead of the hubs' middle (measured 2026-12-01; it was 0.36 m, the fists 8 cm ahead of it).
+    grips: { at: [0, 1.19, -0.28], half: 0.37 },
   },
 };
 /** The character's hip height standing (character space); seated it is this less `drop`. */
@@ -150,7 +152,60 @@ export type SeatedPose = {
   foot: [number, number, number];
   handL: [number, number, number];
   handR: [number, number, number];
+  /** Fists round a bar (authored-character.ts): the fingers' and the backs' ways. */
+  grip?: { fingers: [number, number, number]; back: [number, number, number] };
 };
+
+/**
+ * Where the driver's character root sits in a vehicle of `kind` (vehicle frame) and the sat pose
+ * (character space), the hands on a car's wheel turning with the steering (`steer` −1…1).
+ */
+export function riderPose(
+  kind: VehicleKind,
+  steer: number,
+): { at: [number, number, number]; pose: SeatedPose } {
+  const R = RIDERS[kind];
+  const hipUp = STAND_HIP - R.drop;
+  const rx = R.hip[0],
+    ry = R.hip[1] - hipUp,
+    rz = R.hip[2];
+  let handL: [number, number, number], handR: [number, number, number];
+  let grip: SeatedPose["grip"];
+  if ("wheel" in R) {
+    const { at, r, tilt } = R.wheel;
+    // Nine and three, turned with the wheel (a right turn is clockwise as the driver sees it).
+    const a = -steer * 1.5;
+    const hand = (theta: number): [number, number, number] => [
+      at[0] - rx + r * Math.cos(theta),
+      at[1] - ry + r * Math.sin(theta) * Math.cos(tilt),
+      at[2] - rz + r * Math.sin(theta) * Math.sin(tilt) + 0.03,
+    ];
+    handR = hand(a);
+    handL = hand(Math.PI + a);
+  } else {
+    const { at, half } = R.grips;
+    // Owner, 2026-12-01: "hands not grippen motorbike" (a hand in the air off the end of the
+    // bars). The hands turned with the steering about the head tube, but the bike's bars are
+    // part of its body in vehicles.glb and do not turn (only the front wheel does): at a slow
+    // full lock a hand was 15 cm off the grip. They stay on the bars as drawn, closed round
+    // them (the grip at the fist's centre, not at the wrist): fingers forward over the bar and
+    // a little down, the backs of the hands up and a little forward.
+    handR = [at[0] - rx + half, at[1] - ry, at[2] - rz];
+    handL = [at[0] - rx - half, at[1] - ry, at[2] - rz];
+    grip = { fingers: [0, -0.35, -1], back: [0, 1, -0.35] };
+  }
+  return {
+    at: [rx, ry, rz],
+    pose: {
+      drop: R.drop,
+      lean: R.lean,
+      foot: [R.foot[0], R.hip[1] + R.foot[1] - ry, R.foot[2]],
+      handL,
+      handR,
+      ...(grip ? { grip } : {}),
+    },
+  };
+}
 
 export function createVehicleRenderer(
   scene: THREE.Scene,
@@ -624,43 +679,12 @@ export function createVehicleRenderer(
     seatRider(id: number, root: THREE.Object3D): SeatedPose | null {
       const s = shown.get(id);
       if (!s || s.wrecked) return null;
-      const R = RIDERS[s.kind];
       const frame = s.body ?? s.object;
       frame.updateWorldMatrix(true, false);
-      const hipUp = STAND_HIP - R.drop;
-      const rx = R.hip[0],
-        ry = R.hip[1] - hipUp,
-        rz = R.hip[2];
-      root.position.set(rx, ry, rz).applyMatrix4(frame.matrixWorld);
+      const { at, pose } = riderPose(s.kind, s.steer);
+      root.position.fromArray(at).applyMatrix4(frame.matrixWorld);
       frame.getWorldQuaternion(root.quaternion);
-      let handL: [number, number, number], handR: [number, number, number];
-      if ("wheel" in R) {
-        const { at, r, tilt } = R.wheel;
-        // Nine and three, turned with the wheel (a right turn is clockwise as the driver sees it).
-        const a = -s.steer * 1.5;
-        const hand = (theta: number): [number, number, number] => [
-          at[0] - rx + r * Math.cos(theta),
-          at[1] - ry + r * Math.sin(theta) * Math.cos(tilt),
-          at[2] - rz + r * Math.sin(theta) * Math.sin(tilt) + 0.03,
-        ];
-        handR = hand(a);
-        handL = hand(Math.PI + a);
-      } else {
-        const { at, half } = R.grips;
-        // The bars turn about the head tube: the right grip comes back on a right turn.
-        const lock = (spec(s.kind).steer / (1 + Math.abs(s.lastSpeed) / 9)) * s.steer;
-        const c = Math.cos(lock),
-          sn = Math.sin(lock);
-        handR = [at[0] - rx + half * c, at[1] - ry, at[2] - rz + half * sn];
-        handL = [at[0] - rx - half * c, at[1] - ry, at[2] - rz - half * sn];
-      }
-      return {
-        drop: R.drop,
-        lean: R.lean,
-        foot: [R.foot[0], R.hip[1] + R.foot[1] - ry, R.foot[2]],
-        handL,
-        handR,
-      };
+      return pose;
     },
     /**
      * The vehicles shown, as their engines are heard (vehicle-audio.ts createRemoteEngines):

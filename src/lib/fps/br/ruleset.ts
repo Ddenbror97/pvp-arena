@@ -74,6 +74,8 @@
  * Peak Mines (mine.ts, mine-layout.ts): the voids under the mountain between Redstone Quarry
  * and Iron Peaks, the floor bodies stand on there, the rock round them that stops bodies,
  * shots, sight, grenades and smoke, and the terrain's holes at the four portals; client
- * prediction runs the same collision.
+ * prediction runs the same collision; 41 (2026-12-01): world crates-v1, four piles of crates'
+ * collision as what is drawn (no boxes in the gaps between the crates), which the client's
+ * movement and shot prediction collide with.
  */
-export const BR_RULESET_VERSION = 40;
+export const BR_RULESET_VERSION = 41;
