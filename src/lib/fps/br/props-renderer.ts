@@ -855,6 +855,9 @@ export function createProps(
       for (const i of b.members) {
         const { lod, state } = members[i]!;
         lod.batched = { batch: k, geometry: b.geometry[i]! };
+        // (What a pass selected for the instanced copy is not in the batch: the next pass,
+        // `dirty` below, selects it again; until then a cut has nothing of this LOD to show.)
+        lod.count = lod.seen = 0;
         // The instanced copy is no longer drawn: free it (the batch holds its own copy).
         const im = lod.meshes[0]!;
         root.remove(im);
