@@ -76,7 +76,12 @@ export type MineVoids = {
   /** Lowest floor and highest crown among each cell's segments (NaN when empty). */
   cellLow: Float32Array;
   cellHigh: Float32Array;
+  /** The support sets' legs against the walls (attachMinePosts), for mineSlide's fairings. */
+  posts?: MinePosts;
 };
+
+/** Legs: x, z and half width a leg; per cell (the voids' grid) the legs within reach. */
+export type MinePosts = { legs: Float64Array; start: Int32Array; items: Int32Array };
 
 export type VoidSegment = {
   ax: number;
@@ -232,7 +237,7 @@ function centreDistance(segs: Float64Array, o: number, x: number, z: number) {
  * Scratch for `place`: the fraction along the segment (t, 0..1), the same unclamped (f: past
  * the ends in the round caps) and the plan distance off its line (d).
  */
-const AT = { t: 0, f: 0, d: 0 };
+const AT = { t: 0, f: 0, d: 0, px: 0, pz: 0 };
 
 /** Where (x, z) lies against segment `o` (AT). */
 function place(segs: Float64Array, o: number, x: number, z: number) {
@@ -246,6 +251,8 @@ function place(segs: Float64Array, o: number, x: number, z: number) {
   AT.t = len > 0 ? a / len : 0;
   AT.f = len > 0 ? free / len : 0;
   AT.d = Math.sqrt(px * px + pz * pz);
+  AT.px = px;
+  AT.pz = pz;
 }
 
 /**
@@ -681,9 +688,207 @@ function firstVoid(m: MineVoids, x: number, y: number, z: number, hint = -1): nu
   return -1;
 }
 
+/** How far mineSlide keeps a hull off a wall, the most rounds it pushes, a leg's fairing. */
+const SLIDE_SKIN = 0.002;
+const SLIDE_ROUNDS = 4;
+const POST_TAPER = 0.9;
+/** How far round a leg its fairing reaches (the grid's reach for legs). */
+const POST_REACH = 2.5;
+
+/**
+ * Where a hull whose step to (x, z) (feet at y) ran into the mine's rock goes instead: pushed
+ * back out of each wall it is in (the deepest first, a few rounds for a corner) to SLIDE_SKIN
+ * off it, along the wall's own facing there, so a body slides along a drift at any angle and
+ * round its bends. (movement.ts's per-axis moves took a body along x one tick and along z the
+ * next at a wall at a slant: a zig-zag along every diagonal drift, mine collision audit
+ * 2026-11-30.) A set's leg against the wall is a smooth bulge in it (a fairing POST_TAPER long
+ * each side of the leg, as far out as the leg stands), so a body sliding along glides round the
+ * leg instead of stopping at it. Writes x, z to `out`; false when no wall of the mine's held it
+ * (the rock not what stopped the step).
+ */
+export function mineSlide(
+  m: MineVoids,
+  hf: Heightfield,
+  x: number,
+  y: number,
+  z: number,
+  height: number,
+  radius: number,
+  out: Float64Array,
+): boolean {
+  const head = y + height;
+  if (!mineNear(m, x, z, radius, y, head)) return false;
+  const knee = y + Math.min(KNEE, height * 0.5),
+    mid = (knee + head) / 2;
+  const segs = m.segs;
+  let qx = x,
+    qz = z,
+    moved = false;
+  for (let round = 0; round < SLIDE_ROUNDS; round++) {
+    const k = cellOf(m, qx, qz);
+    if (k < 0) break;
+    let best = 0,
+      bx = 0,
+      bz = 0;
+    for (let j = m.start[k]!, e = m.start[k + 1]!; j < e; j++) {
+      const o = m.items[j]! * SEG;
+      place(segs, o, qx, qz);
+      const t = AT.t,
+        d = AT.d,
+        w = widthAt(segs, o, t);
+      if (d >= w || d < 1e-6) continue;
+      const f = floorAt(segs, o, AT.f, qx, qz);
+      // (The body in this void.)
+      if (knee < f || knee >= f + roofAt(segs, o, t, d, w)) continue;
+      const ux = AT.px / d,
+        uz = AT.pz / d,
+        cx = qx - AT.px,
+        cz = qz - AT.pz;
+      // The plan's half width at the head where the arch is lower than it.
+      const h = segs[o + S.ha]! + (segs[o + S.hb]! - segs[o + S.ha]!) * t,
+        kk = segs[o + S.ka]! + (segs[o + S.kb]! - segs[o + S.ka]!) * t;
+      const over = (head - f - kk) / Math.max(1e-6, h - kk);
+      // (The head over the crown: no way across the drift frees the step.)
+      if (over >= 1) continue;
+      const wide = over <= 0 ? w : w * Math.sqrt(1 - over * over);
+      const reach = radius * (Math.abs(ux) + Math.abs(uz));
+      const bump = postBump(m, qx, qz, cx, cz, ux, uz, w, segs[o + S.ux]!, segs[o + S.uz]!, radius);
+      const deep = d + reach - (wide - bump - SLIDE_SKIN);
+      if (deep <= best) continue;
+      // Rock just past this wall where it is nearest (not another void there: the next
+      // segment's round end inside this one is no wall).
+      const sx = cx + ux * (wide + 0.01),
+        sz = cz + uz * (wide + 0.01);
+      const top = hf.heightAt(sx, sz);
+      let rock = false;
+      for (const sy of SAMPLE_Y(knee, mid, head))
+        if (sy < top && !inVoid(m, sx, sy, sz)) {
+          rock = true;
+          break;
+        }
+      if (!rock) continue;
+      best = deep;
+      bx = ux;
+      bz = uz;
+    }
+    if (best <= 1e-9) break;
+    qx -= bx * best;
+    qz -= bz * best;
+    moved = true;
+  }
+  out[0] = qx;
+  out[1] = qz;
+  return moved;
+}
+
+/**
+ * How far the wall at (cx, cz) facing (ux, uz) (its void's half width w, axis ax, az) bulges
+ * by the legs on it near (qx, qz): as far as a leg stands out from it over the leg and the
+ * hull's length along the drift, then down to nothing over POST_TAPER, smoothly.
+ */
+function postBump(
+  m: MineVoids,
+  qx: number,
+  qz: number,
+  cx: number,
+  cz: number,
+  ux: number,
+  uz: number,
+  w: number,
+  ax: number,
+  az: number,
+  radius: number,
+): number {
+  const posts = m.posts;
+  if (!posts) return 0;
+  const k = cellOf(m, qx, qz);
+  if (k < 0) return 0;
+  const along = Math.abs(ax) + Math.abs(az);
+  let bump = 0;
+  for (let j = posts.start[k]!, e = posts.start[k + 1]!; j < e; j++) {
+    const i = posts.items[j]! * 3;
+    const px = posts.legs[i]!,
+      pz = posts.legs[i + 1]!,
+      s = posts.legs[i + 2]!;
+    // On this wall: out at it, toward it from the axis.
+    const lateral = (px - cx) * ux + (pz - cz) * uz;
+    if (lateral < w - 1) continue;
+    const proud = w - (lateral - s * (Math.abs(ux) + Math.abs(uz)));
+    if (!(proud > 0)) continue;
+    const a = Math.abs((px - qx) * ax + (pz - qz) * az);
+    const flat = (s + radius) * along;
+    if (a >= flat + POST_TAPER) continue;
+    const b = a <= flat ? proud : (proud * (1 + Math.cos((Math.PI * (a - flat)) / POST_TAPER))) / 2;
+    if (b > bump) bump = Math.min(b, 0.6);
+  }
+  return bump;
+}
+
+/** Whether a set's leg's fairing reaches (x, z) (mineSlide steers a body round it there). */
+export function nearMinePosts(m: MineVoids, x: number, z: number) {
+  const k = cellOf(m, x, z);
+  return k >= 0 && !!m.posts && m.posts.start[k] !== m.posts.start[k + 1];
+}
+
+/** The support sets' legs (x, z, half width each) for mineSlide, on the voids' grid. */
+export function attachMinePosts(
+  m: MineVoids,
+  legs: ReadonlyArray<readonly [number, number, number]>,
+) {
+  const n = m.cols * m.rows;
+  const lists: number[][] = Array.from({ length: n }, () => []);
+  legs.forEach(([x, z], i) => {
+    const c0 = Math.max(0, Math.floor((x - POST_REACH - m.x0) / CELL)),
+      c1 = Math.min(m.cols - 1, Math.floor((x + POST_REACH - m.x0) / CELL)),
+      r0 = Math.max(0, Math.floor((z - POST_REACH - m.z0) / CELL)),
+      r1 = Math.min(m.rows - 1, Math.floor((z + POST_REACH - m.z0) / CELL));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) lists[r * m.cols + c]!.push(i);
+  });
+  const start = new Int32Array(n + 1);
+  for (let k = 0; k < n; k++) start[k + 1] = start[k]! + lists[k]!.length;
+  const items = new Int32Array(start[n]!);
+  lists.forEach((l, k) => items.set(l, start[k]!));
+  const flat = new Float64Array(legs.length * 3);
+  legs.forEach(([x, z, s], i) => flat.set([x, z, s], i * 3));
+  m.posts = { legs: flat, start, items };
+}
+
 /** March step (m) through a void, and the bisection's rounds at the rock. */
 const STEP = 0.2;
 const ROUNDS = 12;
+/** A ray's march in a void: its shortest and longest step (m). */
+const RAY_MIN = 0.05;
+const RAY_MAX = 0.35;
+
+/**
+ * How far (x, y, z) is from the rock at least, by the voids holding it (-1 in none): for each,
+ * the least of its wall's, floor's and arch's distance (rock lies outside every void, so the
+ * largest of these bounds it).
+ */
+function voidClearance(m: MineVoids, x: number, y: number, z: number): number {
+  const k = cellOf(m, x, z);
+  if (k < 0 || !(y >= m.cellLow[k]! && y <= m.cellHigh[k]!)) return -1;
+  const segs = m.segs;
+  let best = -1;
+  for (let j = m.start[k]!, e = m.start[k + 1]!; j < e; j++) {
+    const o = m.items[j]! * SEG;
+    place(segs, o, x, z);
+    const t = AT.t,
+      d = AT.d,
+      w = widthAt(segs, o, t);
+    if (d >= w) continue;
+    const f = floorAt(segs, o, AT.f, x, z);
+    if (y < f || y >= f + roofAt(segs, o, t, d, w)) continue;
+    const h = segs[o + S.ha]! + (segs[o + S.hb]! - segs[o + S.ha]!) * t,
+      kk = segs[o + S.ka]! + (segs[o + S.kb]! - segs[o + S.ka]!) * t;
+    // The arch: inside the ellipse scaled by q, at least (1 - q) its smaller half axis off it.
+    const up = Math.max(0, y - f - kk) / Math.max(1e-6, h - kk);
+    const q = Math.sqrt((d / w) * (d / w) + up * up);
+    const c = Math.min(w - d, (y - f) * 0.95, (1 - q) * Math.min(w, h - kk));
+    if (c > best) best = c;
+  }
+  return best;
+}
 
 /**
  * Where a ray first meets rock, given the terrain's own first hit `groundT` (Heightfield.raycast,
@@ -716,8 +921,12 @@ export function mineRay(
     let prev = t;
     let s = t;
     let out = false;
+    // (Steps as long as the room there is: the voids' own clearance, so rock as thin as
+    // RAY_MIN is met. A fixed 0.2 m step went through slivers of rock where two voids' walls
+    // nearly meet, mine collision audit 2026-11-30.)
+    let step = RAY_MIN;
     for (;;) {
-      s = Math.min(maxDistance, s + STEP);
+      s = Math.min(maxDistance, s + step);
       const qx = ox + dx * s,
         qy = oy + dy * s,
         qz = oz + dz * s;
@@ -725,9 +934,11 @@ export function mineRay(
         out = true;
         break;
       }
-      if (!inVoid(m, qx, qy, qz)) break;
+      const room = voidClearance(m, qx, qy, qz);
+      if (room < 0) break;
       if (s >= maxDistance) return null;
       prev = s;
+      step = Math.min(RAY_MAX, Math.max(RAY_MIN, room));
     }
     if (out) {
       // Over the terrain again (through a portal or a shaft's collar): the terrain from here on.

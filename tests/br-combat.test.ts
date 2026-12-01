@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { validateBrAct, type BrAct } from "@/lib/fps/br/actions";
 import { nadePitch } from "@/lib/fps/br/bots";
-import { evenly, fromHand, NADE_PREVIEW, nadePath } from "@/lib/fps/br/nade-preview";
+import { beamLength, evenly, fromHand, NADE_PREVIEW, nadePath } from "@/lib/fps/br/nade-preview";
 import {
   BR_NADE_GRAVITY,
   BR_NADE_TIMES,
@@ -694,6 +694,21 @@ describe("grenades on the island", () => {
     const from = Math.ceil(over / NADE_PREVIEW.spacing) * 3;
     expect(drawn.slice(from)).toEqual(dots.slice(from));
     expect(drawn.length).toBe(dots.length);
+  });
+
+  it("the aim beam is half the arc (owner: harder to aim), never a stub, never past the arc", () => {
+    const { reach, least } = NADE_PREVIEW;
+    expect(reach).toBe(0.5);
+    expect(beamLength(40)).toBeCloseTo(40 * reach, 9);
+    expect(beamLength(12)).toBe(Math.max(least, 12 * reach));
+    expect(beamLength(3)).toBe(3);
+    expect(beamLength(0)).toBe(0);
+    for (const len of [1, 4, 9, 25, 60]) {
+      expect(beamLength(len)).toBeLessThanOrEqual(len);
+      expect(beamLength(len)).toBeGreaterThanOrEqual(Math.min(len, least));
+    }
+    // No landing marker with the half beam: where it comes down is the thrower's to judge.
+    expect(NADE_PREVIEW.marker).toBe(false);
   });
 
   it("bots aim their throws where they mean: HE bursts and fire lights near the target", () => {

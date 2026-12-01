@@ -351,6 +351,76 @@ describe("Iron Peak Mines: built parts", () => {
     expect(world.blocked(607, 130 + 1e-4, -3623 + 2.3, 1.8, PLAYER_RADIUS)).toBe(true);
   });
 
+  it("slides a body along a drift's wall at a slant, and round the sets' legs, without a hitch", () => {
+    // (Mine collision audit 2026-11-30: the per-axis moves took a body along x one tick and
+    // along z the next on a wall at a slant, T5; a set's leg stopped a body sliding along the
+    // wall for a tick or two, the collapsed drift.)
+    const runs: Array<[number, number, number, number, boolean]> = [
+      // x, z, yaw, the feet's guess, sprint
+      [308.4952, -3772.4269, 1.574, 100.7443, true],
+      [563.714, -3672.6646, 1.312, 95.1417, false],
+      [392.148, -3783.267, 1.312, 99.6004, false],
+    ];
+    for (const [x, z, yaw, y, sprint] of runs) {
+      const b = stand(x, z, y + 1);
+      const steps: Array<[number, number]> = [];
+      for (let i = 0; i < 56; i++) {
+        const x0 = b.x,
+          z0 = b.z;
+        stepBody(world, b, { forward: 1, strafe: 0, yaw, sprint }, TICK_MS);
+        steps.push([b.x - x0, b.z - z0]);
+      }
+      const lengths = steps.map(([a, c]) => Math.hypot(a, c));
+      const pace = Math.max(...lengths);
+      // Never under half the pace for a tick (a snag), past the first few.
+      expect(Math.min(...lengths.slice(3)), `${x}, ${z}`).toBeGreaterThan(pace * 0.5);
+      // No zig-zag: each tick within 30° of the last.
+      for (let i = 4; i < steps.length; i++) {
+        const [a, c] = steps[i]!,
+          [p, q] = steps[i - 1]!;
+        const cos = (a * p + c * q) / (Math.hypot(a, c) * Math.hypot(p, q));
+        expect(cos, `${x}, ${z} at ${i}`).toBeGreaterThan(Math.cos(Math.PI / 6));
+      }
+    }
+  });
+
+  it("stops every shot at the rock, slivers between two voids too", () => {
+    // (A 0.2 m march went through rock thinner than its step where two voids' walls nearly
+    // meet: the junction, the main hall's end, the quarry's mouth.)
+    const m = islandMine();
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let shots = 0;
+    for (let n = 0; n < 4000 && shots < 1500; n++) {
+      const o = Math.floor(rand() * m.count) * SEG;
+      const t = rand();
+      const x = m.segs[o + S.ax]! + (m.segs[o + S.bx]! - m.segs[o + S.ax]!) * t,
+        z = m.segs[o + S.az]! + (m.segs[o + S.bz]! - m.segs[o + S.az]!) * t,
+        y = m.segs[o + S.ya]! + (m.segs[o + S.yb]! - m.segs[o + S.ya]!) * t + 1.5;
+      if (inRock(m, hf, x, y, z) || y > hf.heightAt(x, z)) continue;
+      const a = rand() * Math.PI * 2,
+        e = (rand() - 0.4) * 1.2;
+      const dx = Math.cos(a) * Math.cos(e),
+        dy = Math.sin(e),
+        dz = Math.sin(a) * Math.cos(e);
+      const hit = world.raycast(x, y, z, dx, dy, dz, 40);
+      const end = hit ? hit.distance : 40;
+      shots++;
+      // Every 2.5 cm up to the hit: no rock before it (a hair's breadth at the hit itself).
+      for (let s = 0.025; s < end - 0.03; s += 0.025)
+        expect(inRock(m, hf, x + dx * s, y + dy * s, z + dz * s), `${x}, ${y}, ${z} at ${s}`).toBe(
+          false,
+        );
+    }
+    expect(shots).toBe(1500);
+    // The sliver at the junction's east end (a shot from the audit's sweep went 15 m through
+    // it): stopped at it.
+    const [dx, dy, dz] = [0.03, 0.42, -0.91];
+    const l = Math.hypot(dx, dy, dz);
+    const hit = world.raycast(1003.5, 96.5, -3693.6, dx / l, dy / l, dz / l, 40);
+    expect(hit!.distance).toBeLessThan(4.7);
+  });
+
   it("never lets a body into a rock edge between two voids (the junction's east end)", () => {
     // (Mine collision audit 2026-11-30: the hull was tested at its corners and centre only; the
     // edge where the maintenance way meets the junction's round end slipped in between them, a
