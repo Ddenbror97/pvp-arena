@@ -644,8 +644,10 @@ export function floorLevels(model: THREE.Object3D, least = 4): number[] {
 }
 
 /**
- * A room seen from far off stands in its building's shade (owner, 2026-11-30: "player
- * approaches any building and the building quickly change design outside/inside super fast").
+ * A room seen from outside its building stands in its building's shade (owner, 2026-11-30:
+ * "player approaches any building and the building quickly change design outside/inside super
+ * fast"; and then: "The inside of buildings still "lights up" on the inside of the buildings
+ * while driving a car and getting close").
  *
  * Nothing casts a shadow indoors, so a room's walls stood in the full sun and showed through
  * its windows as bright as a lamp, each house's in its own paint (interior-style's pick): from
@@ -653,27 +655,80 @@ export function floorLevels(model: THREE.Object3D, least = 4): number[] {
  * room's dark. A building's middle and far LODs are one picture for every house of its model,
  * so their windows could match one room at most, and each house's windows changed colour the
  * moment its near LOD took over. A real room is a tenth as bright as the street outside it and
- * reads as dark glass from across the road.
+ * reads as dark glass from across the road, and from the pavement in front of it.
  *
- * So a room's surfaces fall to `level` of their light between `from` and `to` of their
- * building's near ring (props-renderer.ts RINGS, as the view distance scales it): by the time
- * the middle LOD takes over, every window is the dark glass the pictures show (the studio
- * photographs from far off: scripts/br/facades), and walking up to a house its rooms come up
- * to full light over the last stretch, before the door. Only buildings no wider than `across`
- * of that ring from corner to corner: inside one, no wall is ever that far off (a hangar, a
- * factory hall or the mall is lit to its far end). Nobody is hidden by it: a player is lit as
- * anywhere, the room behind them darker.
+ * So a room's surfaces are at `level` of their light whenever the eye is outside its building:
+ * more than `door` m from the box round its rooms (the model's own frame, so a turned or
+ * scaled placement alike). They come up to full light over that last stretch to the door, and
+ * are lit throughout inside. From the street, at any distance and any speed, a room looks as
+ * the pictures of its building show it (the studio photographs from far off: scripts/br/
+ * facades), and nothing changes until the eye is at its door. (It faded up with the distance
+ * before, from 90 m to 45 m of a house: driving in, every house's rooms lit up in a second.)
+ * Only buildings no wider than `across` of their class's near ring from corner to corner: a
+ * hangar, a factory hall or the mall is lit to its far end, from outside too (its pictures were
+ * taken so). Nobody is hidden by it: a player is lit as anywhere, the room behind them darker,
+ * the same at every setting.
  */
-export const ROOM_SHADE = { from: 0.45, to: 0.9, level: 0.25, across: 0.3 } as const;
-const NO_SHADE = { value: new THREE.Vector2(1e9, 2e9) };
-/** The uniform for a model `across` m from corner to corner with a near ring of `ring` m. */
-export function roomShade(across: number, ring: number, base = ring) {
-  return {
-    value:
-      across <= ROOM_SHADE.across * base
-        ? new THREE.Vector2(ROOM_SHADE.from * ring, ROOM_SHADE.to * ring)
-        : NO_SHADE.value.clone(),
-  };
+export const ROOM_SHADE = { level: 0.25, door: 2, across: 0.3 } as const;
+/** A model's rooms (min and max of their box, in the model's frame), shared by its materials. */
+export type RoomShade = { min: { value: THREE.Vector3 }; max: { value: THREE.Vector3 } };
+/** No shade: a box round everything, so the eye is always in it. */
+const NO_SHADE: RoomShade = {
+  min: { value: new THREE.Vector3(-1e9, -1e9, -1e9) },
+  max: { value: new THREE.Vector3(1e9, 1e9, 1e9) },
+};
+const isRoom = (m: THREE.Material | THREE.Material[]) =>
+  !Array.isArray(m) && (m.name === INTERIOR_WALLS || m.name === INTERIOR_FLOORS);
+/**
+ * The shade of a near LOD's rooms (`scene`: its world matrices up to date, at the model's
+ * origin), for a model of a class whose near ring is `ring` m in the game.
+ */
+export function roomShade(scene: THREE.Object3D, ring: number): RoomShade {
+  const all = new THREE.Box3().setFromObject(scene);
+  const size = all.getSize(new THREE.Vector3());
+  // Its rooms' floor plan (some models' rooms are only their floors), ground to roof.
+  const rooms = new THREE.Box3();
+  scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (mesh.isMesh && isRoom(mesh.material)) rooms.expandByObject(mesh);
+  });
+  if (rooms.isEmpty() || Math.hypot(size.x, size.z) > ROOM_SHADE.across * ring)
+    return {
+      min: { value: NO_SHADE.min.value.clone() },
+      max: { value: NO_SHADE.max.value.clone() },
+    };
+  rooms.min.y = all.min.y;
+  rooms.max.y = all.max.y;
+  return { min: { value: rooms.min }, max: { value: rooms.max } };
+}
+/**
+ * How far (m) an eye at `eye` is outside a placement's rooms, as the rooms' vertex shader works
+ * it out: `place` the mesh's world matrix (an instance's: placement × its mesh's matrix in the
+ * model), `unlocal` the inverse of its mesh's matrix in the model.
+ */
+export function outsideRooms(
+  eye: THREE.Vector3,
+  place: THREE.Matrix4,
+  unlocal: THREE.Matrix4,
+  shade: RoomShade,
+) {
+  const p = place.clone().multiply(unlocal).elements;
+  const rel = eye.clone().sub(new THREE.Vector3(p[12], p[13], p[14]));
+  const col = (i: number) => new THREE.Vector3(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]);
+  const cam = new THREE.Vector3(
+    rel.dot(col(0)) / col(0).lengthSq(),
+    rel.dot(col(1)) / col(1).lengthSq(),
+    rel.dot(col(2)) / col(2).lengthSq(),
+  );
+  const near = cam.clone().clamp(shade.min.value, shade.max.value).sub(cam);
+  return near
+    .applyMatrix3(new THREE.Matrix3().setFromMatrix4(place.clone().multiply(unlocal)))
+    .length();
+}
+/** The share of its light a room has with the eye `out` m outside it (the shader's). */
+export function roomLight(out: number) {
+  const t = Math.min(1, Math.max(0, out / ROOM_SHADE.door));
+  return 1 + (ROOM_SHADE.level - 1) * t * t * (3 - 2 * t);
 }
 
 /** Patch an interior material of a near LOD (once, before its first use). */
@@ -681,8 +736,10 @@ export function applyInteriorStyle(
   material: THREE.MeshStandardMaterial,
   kind: InteriorKind,
   wear: InteriorWear | null = null,
-  /** The distances its rooms go into shade over (roomShade: shared by the model's materials). */
-  shade: { value: THREE.Vector2 } | null = null,
+  /** Its model's rooms (roomShade: shared by the model's materials); none: lit from anywhere. */
+  shade: RoomShade | null = null,
+  /** The inverse of its mesh's matrix in the model (the rooms' box is in the model's frame). */
+  unlocal: THREE.Matrix4 | null = null,
 ) {
   if (patched.has(material)) return;
   const floors = material.name === INTERIOR_FLOORS;
@@ -693,7 +750,9 @@ export function applyInteriorStyle(
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previous?.call(material, shader, renderer);
-    shader.uniforms["uBrInShade"] = shade ?? NO_SHADE;
+    shader.uniforms["uBrInBoxMin"] = (shade ?? NO_SHADE).min;
+    shader.uniforms["uBrInBoxMax"] = (shade ?? NO_SHADE).max;
+    shader.uniforms["uBrInUnlocal"] = { value: unlocal ?? new THREE.Matrix4() };
     if (wear) {
       const levels = wear.floors.slice(0, INTERIOR_FLOOR_LEVELS);
       while (levels.length < INTERIOR_FLOOR_LEVELS) levels.push(1e6);
@@ -703,7 +762,7 @@ export function applyInteriorStyle(
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
-        `#include <common>\nvarying vec3 vBrInWorld;\nvarying vec4 vBrInSeed;\nvarying float vBrInBase;${wear ? `\nattribute vec3 ${wear.origin};\nvarying float vBrInGround;` : ""}`,
+        `#include <common>\nvarying vec3 vBrInWorld;\nvarying vec4 vBrInSeed;\nvarying float vBrInBase;\nvarying float vBrInOut;\nuniform vec3 uBrInBoxMin;\nuniform vec3 uBrInBoxMax;\nuniform mat4 uBrInUnlocal;${wear ? `\nattribute vec3 ${wear.origin};\nvarying float vBrInGround;` : ""}`,
       )
       .replace(
         "#include <project_vertex>",
@@ -728,6 +787,16 @@ export function applyInteriorStyle(
           vBrInGround = (modelMatrix * brP).y;`
               : ""
           }
+          // How far the eye is outside the rooms (ROOM_SHADE; outsideRooms is this on the CPU):
+          // in the model's own frame, back to metres in the world's.
+          mat4 brPlace = modelMatrix;
+          #ifdef USE_INSTANCING
+            brPlace = brPlace * instanceMatrix;
+          #endif
+          brPlace = brPlace * uBrInUnlocal;
+          vec3 brRel = cameraPosition - brPlace[3].xyz;
+          vec3 brCam = vec3(dot(brRel, brPlace[0].xyz) / dot(brPlace[0].xyz, brPlace[0].xyz), dot(brRel, brPlace[1].xyz) / dot(brPlace[1].xyz, brPlace[1].xyz), dot(brRel, brPlace[2].xyz) / dot(brPlace[2].xyz, brPlace[2].xyz));
+          vBrInOut = length(mat3(brPlace) * (clamp(brCam, uBrInBoxMin, uBrInBoxMax) - brCam));
           // Four independent picks from where the building stands.
           vBrInSeed = fract(sin(vec4(dot(floor(o.xz), vec2(12.9898, 78.233)), dot(floor(o.xz), vec2(39.346, 11.135)), dot(floor(o.xz), vec2(73.156, 52.235)), dot(floor(o.xz), vec2(27.42, 91.71)))) * 43758.5453);
         }`,
@@ -739,7 +808,7 @@ export function applyInteriorStyle(
         varying vec3 vBrInWorld;
         varying vec4 vBrInSeed;
         varying float vBrInBase;
-        uniform vec2 uBrInShade;
+        varying float vBrInOut;
         ${
           wear
             ? `varying float vBrInGround;
@@ -928,15 +997,15 @@ export function applyInteriorStyle(
             diffuseColor.rgb = wall;
           }`
           }
-          // A room from far off, in its building's shade (ROOM_SHADE).
-          diffuseColor.rgb *= mix(1.0, ${ROOM_SHADE.level.toFixed(2)}, smoothstep(uBrInShade.x, uBrInShade.y, distance(cameraPosition, vBrInWorld)));
+          // A room seen from outside its building, in its shade (ROOM_SHADE).
+          diffuseColor.rgb *= mix(1.0, ${ROOM_SHADE.level.toFixed(2)}, smoothstep(0.0, ${ROOM_SHADE.door.toFixed(1)}, vBrInOut));
           totalEmissiveRadiance += diffuseColor.rgb * 0.14;
         }`,
       );
   };
   const key = material.customProgramCacheKey;
   material.customProgramCacheKey = () =>
-    `${key.call(material)}|br-interior-v4-${floors ? "f" : "w"}-${kind}-${wear ? "w" : "p"}`;
+    `${key.call(material)}|br-interior-v5-${floors ? "f" : "w"}-${kind}-${wear ? "w" : "p"}`;
   material.needsUpdate = true;
 }
 

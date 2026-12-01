@@ -10,6 +10,7 @@ import {
   applyFloorFinish,
   applyInteriorStyle,
   roomShade,
+  type RoomShade,
   floorLevels,
   floorFinishOf,
   INTERIOR_STYLE,
@@ -134,9 +135,10 @@ export const RINGS: Record<string, [number, number, number]> = {
   yard: [35, 140, 500],
 };
 /**
- * The near rings as the game has them, for the rooms' shade (interior-style.ts ROOM_SHADE):
- * the tools that photograph a building set RINGS to draw its near LOD from any distance
- * (scripts/br/facades), and its rooms are to be seen as from beyond the ring.
+ * The near rings as the game has them, for which buildings' rooms stand in shade from outside
+ * (interior-style.ts ROOM_SHADE: a building as wide as a hall is lit to its far end): the tools
+ * that photograph a building set RINGS to draw its near LOD from any distance (scripts/br/
+ * facades), and its rooms are to be shaded as in the game.
  */
 const SHADE_RING: Record<string, number> = Object.fromEntries(
   Object.entries(RINGS).map(([cls, ring]) => [cls, ring[0]]),
@@ -356,9 +358,6 @@ type ModelState = {
   lods: Array<LodMeshes | null | "loading">;
   /** The LOD each placement's distance last chose (-1: none), for LOD_HYSTERESIS. */
   level: Int8Array;
-  /** Its rooms' shade from far off (interior-style.ts roomShade) and its size across (m). */
-  shade?: { value: THREE.Vector2 };
-  across: number;
 };
 
 export type PropsControls = {
@@ -536,7 +535,6 @@ export function createProps(
       airFar: m.air === "far",
       lods: m.lods.map(() => null),
       level: new Int8Array(byModel.get(id)!.length).fill(-1),
-      across: 0,
     });
   }
   let loadedFiles = 0;
@@ -627,9 +625,6 @@ export function createProps(
 
   /** Moves whenever a placement's drawn LOD does (what follows the LODs reads it: the panes). */
   let lodChanges = 0;
-  /** The view distance's scale (setDetailScale), and a model's near ring by it for its rooms' shade. */
-  let detailScale = 1;
-  const shadeRing = (st: ModelState) => (SHADE_RING[st.cls] ?? 0) * (st.fixed ? 1 : detailScale);
   const load = async (state: ModelState, level: number) => {
     if (state.lods[level]) return;
     state.lods[level] = "loading";
@@ -658,6 +653,7 @@ export function createProps(
         ? { floors: floorLevels(gltf.scene), mask: weather.mask, origin: ORIGIN }
         : null;
     let reach = 0;
+    let shade: RoomShade | undefined;
     gltf.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
@@ -701,13 +697,15 @@ export function createProps(
         (mesh.material as THREE.MeshStandardMaterial).isMeshStandardMaterial
       ) {
         if (wear) weather!.place(mesh.geometry, mesh.matrixWorld);
-        // (Its rooms in shade from far off: interior-style.ts ROOM_SHADE.)
-        if (!state.shade) {
-          const size = new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3());
-          state.across = Math.hypot(size.x, size.z);
-          state.shade = roomShade(state.across, shadeRing(state), SHADE_RING[state.cls] ?? 0);
-        }
-        applyInteriorStyle(mesh.material as THREE.MeshStandardMaterial, style, wear, state.shade);
+        // (Its rooms in shade from outside: interior-style.ts ROOM_SHADE.)
+        shade ??= roomShade(gltf.scene, SHADE_RING[state.cls] ?? 0);
+        applyInteriorStyle(
+          mesh.material as THREE.MeshStandardMaterial,
+          style,
+          wear,
+          shade,
+          mesh.matrixWorld.clone().invert(),
+        );
       }
       // Floors with a finish (tiles, planks, marble…: floor_finish.mjs), any building.
       if (
@@ -1140,13 +1138,9 @@ export function createProps(
     },
     setDetailScale(k) {
       const scale = Math.max(0.5, Math.min(2, k));
-      detailScale = scale;
       for (const st of states.values()) {
         if (st.fixed) continue;
         st.ring = scaleRing(st.base, scale);
-        // (The rooms' shade goes with the near ring.)
-        if (st.shade)
-          st.shade.value.copy(roomShade(st.across, shadeRing(st), SHADE_RING[st.cls] ?? 0).value);
       }
       dirty = true;
     },

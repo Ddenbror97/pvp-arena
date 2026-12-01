@@ -4,12 +4,14 @@ import { islandPanes, paneOwners } from "@/lib/fps/br/panes";
 import { createPaneRenderer } from "@/lib/fps/br/pane-renderer";
 import {
   applyInteriorStyle,
+  INTERIOR_FLOORS,
   INTERIOR_WALLS,
+  outsideRooms,
   ROOM_SHADE,
+  roomLight,
   roomShade,
 } from "@/lib/fps/br/interior-style";
 import { RINGS } from "@/lib/fps/br/props-renderer";
-import { VIEW_RANGE, viewParams } from "@/lib/fps/br/br-settings";
 import type { Placement } from "@/lib/fps/br/layout";
 
 /**
@@ -83,35 +85,129 @@ describe("a building's near LOD taking over", () => {
     expect(windows.instanceMatrix.version).toBe(version);
   });
 
-  it("finds its rooms in shade already, whatever the view distance", () => {
-    // In full shade before the near ring, at every view distance's scale of it.
-    expect(ROOM_SHADE.to).toBeLessThan(1);
+  /**
+   * A house of rooms 10 × 8 m (its mesh scaled and moved in the model, as the downloads' are),
+   * with a porch reaching 3 m beyond them, placed turned and away from the origin.
+   */
+  const house = () => {
+    const scene = new THREE.Group();
+    const rooms = new THREE.Mesh(
+      new THREE.BoxGeometry(5, 1.5, 4),
+      new THREE.MeshStandardMaterial({ name: INTERIOR_WALLS }),
+    );
+    rooms.scale.setScalar(2);
+    rooms.position.set(1, 1.5, 0.5);
+    const porch = new THREE.Mesh(
+      new THREE.BoxGeometry(10, 0.2, 3),
+      new THREE.MeshStandardMaterial(),
+    );
+    porch.position.set(1, 0.1, 6);
+    scene.add(rooms, porch);
+    scene.updateMatrixWorld(true);
+    const placed = new THREE.Matrix4().compose(
+      new THREE.Vector3(300, 20, -140),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.7),
+      new THREE.Vector3(1, 1, 1),
+    );
+    // As the instance draws it: placement × its mesh's matrix in the model.
+    const place = placed.clone().multiply(rooms.matrixWorld);
+    const unlocal = rooms.matrixWorld.clone().invert();
+    const shade = roomShade(scene, RINGS["dwelling"]![0]);
+    // A point `out` m outside the rooms' front wall (+z in the model), at eye height.
+    const front = (out: number) => new THREE.Vector3(1, 1.7, 4.5 + out).applyMatrix4(placed);
+    return { scene, place, unlocal, shade, front };
+  };
+
+  it("keeps a house's rooms in shade from the street, at any distance (owner: driving close)", () => {
+    // Owner, 2026-11-30: "The inside of buildings still "lights up" on the inside of the
+    // buildings while driving a car and getting close": they faded up from 90 to 45 m.
     expect(ROOM_SHADE.level).toBeLessThan(0.5);
-    for (let m = VIEW_RANGE.min; m <= VIEW_RANGE.max; m += VIEW_RANGE.step) {
-      const { detail } = viewParams(m);
-      const ring = RINGS["dwelling"]![0] * detail;
-      const shade = roomShade(22, ring, RINGS["dwelling"]![0]).value;
-      expect(shade.y).toBeLessThan(ring);
-      // And never inside the house: no wall of it is as far off as where the shade begins.
-      expect(shade.x).toBeGreaterThan(ROOM_SHADE.across * RINGS["dwelling"]![0]);
+    const { place, unlocal, shade, front } = house();
+    // Driving up to it from 600 m (where the pictures of it are taken) to its door: the same.
+    for (let out = 600; out >= ROOM_SHADE.door; out -= 0.5)
+      expect(roomLight(outsideRooms(front(out), place, unlocal, shade))).toBeCloseTo(
+        ROOM_SHADE.level,
+        6,
+      );
+    // Past it on the road 20 m off, from end to end: the same.
+    for (let along = -200; along <= 200; along += 1) {
+      const eye = new THREE.Vector3(along, 1.7, 24.5).applyMatrix4(
+        new THREE.Matrix4().compose(
+          new THREE.Vector3(300, 20, -140),
+          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.7),
+          new THREE.Vector3(1, 1, 1),
+        ),
+      );
+      expect(roomLight(outsideRooms(eye, place, unlocal, shade))).toBeCloseTo(ROOM_SHADE.level, 6);
     }
-    // A hall, a hangar, the mall: lit to their far end.
-    expect(roomShade(110, RINGS["building"]![0]).value.x).toBeGreaterThan(1e8);
+    // In metres of the world, though the mesh is scaled in the model, the house turned.
+    expect(outsideRooms(front(1), place, unlocal, shade)).toBeCloseTo(1, 4);
+    // On the porch, at the door, coming up; inside, lit throughout.
+    expect(roomLight(outsideRooms(front(1), place, unlocal, shade))).toBeGreaterThan(
+      ROOM_SHADE.level,
+    );
+    for (const [x, z] of [
+      [1, 0.5],
+      [-3.9, -3.4],
+      [5.9, 4.4],
+    ] as const) {
+      const eye = new THREE.Vector3(x, 1.7, z).applyMatrix4(
+        new THREE.Matrix4().compose(
+          new THREE.Vector3(300, 20, -140),
+          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.7),
+          new THREE.Vector3(1, 1, 1),
+        ),
+      );
+      expect(roomLight(outsideRooms(eye, place, unlocal, shade))).toBe(1);
+    }
   });
 
-  it("shades a room by its distance from the eye, in the rooms' own shader", () => {
+  it("lights a hall to its far end, from outside too, as its pictures show it", () => {
+    const scene = new THREE.Group();
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(110, 0.2, 60),
+      new THREE.MeshStandardMaterial({ name: INTERIOR_FLOORS }),
+    );
+    scene.add(floor);
+    scene.updateMatrixWorld(true);
+    const shade = roomShade(scene, RINGS["building"]![0]);
+    const eye = new THREE.Vector3(400, 2, 0);
+    expect(outsideRooms(eye, new THREE.Matrix4(), new THREE.Matrix4(), shade)).toBe(0);
+    // And the same building class's house-sized blocks stand in shade.
+    floor.geometry = new THREE.BoxGeometry(30, 0.2, 20);
+    expect(
+      outsideRooms(
+        eye,
+        new THREE.Matrix4(),
+        new THREE.Matrix4(),
+        roomShade(scene, RINGS["building"]![0]),
+      ),
+    ).toBeGreaterThan(300);
+  });
+
+  it("works out the eye's distance outside the rooms in the rooms' own shader", () => {
+    const { shade, unlocal } = house();
     const material = new THREE.MeshStandardMaterial({ name: INTERIOR_WALLS });
-    const shade = roomShade(20, 100);
-    applyInteriorStyle(material, "home", null, shade);
+    applyInteriorStyle(material, "home", null, shade, unlocal);
     const shader = {
       uniforms: {} as Record<string, THREE.IUniform>,
       vertexShader: "#include <common>\n#include <project_vertex>",
       fragmentShader: "#include <common>\n#include <color_fragment>",
     };
     material.onBeforeCompile(shader as never, null as never);
-    expect(shader.uniforms["uBrInShade"]).toBe(shade);
-    expect(shader.fragmentShader).toMatch(
-      /smoothstep\(uBrInShade\.x, uBrInShade\.y, distance\(cameraPosition, vBrInWorld\)\)/,
+    expect(shader.uniforms["uBrInBoxMin"]).toBe(shade.min);
+    expect(shader.uniforms["uBrInBoxMax"]).toBe(shade.max);
+    expect((shader.uniforms["uBrInUnlocal"]!.value as THREE.Matrix4).equals(unlocal)).toBe(true);
+    expect(shader.vertexShader).toMatch(/brPlace = brPlace \* instanceMatrix;/);
+    expect(shader.vertexShader).toMatch(
+      /vBrInOut = length\(mat3\(brPlace\) \* \(clamp\(brCam, uBrInBoxMin, uBrInBoxMax\) - brCam\)\);/,
     );
+    expect(shader.fragmentShader).toMatch(
+      new RegExp(
+        `smoothstep\\(0\\.0, ${ROOM_SHADE.door.toFixed(1).replace(".", "\\.")}, vBrInOut\\)`,
+      ),
+    );
+    // Nothing in it goes by the eye's distance from the wall it draws any more.
+    expect(shader.fragmentShader).not.toMatch(/distance\(cameraPosition, vBrInWorld\)/);
   });
 });
