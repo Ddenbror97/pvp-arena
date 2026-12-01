@@ -207,6 +207,91 @@ describe("frame pacing", () => {
     expect(tries).toBeLessThan(7);
   });
 
+  // The four things that kept the Intel UHD on every 4th and 5th refresh where every 3rd
+  // holds (2026-12-01; frame-pacer.ts has the measurements).
+  it("lets a faster beat settle: the GPU clocks up a moment after it is asked for more", () => {
+    // Northstar: 16 ms a frame, 24 ms where the player came from. For the first 0.7 s of
+    // a faster beat the GPU still runs at the clock the slower one left it at.
+    const pacer = new FramePacer();
+    let n = 1,
+      fasterAt = -Infinity;
+    const machine: Machine = {
+      refresh: HZ144,
+      cost: (at) => {
+        if (pacer.n < n) fasterAt = at;
+        n = pacer.n;
+        const place = at < 15_000 ? 24 : 16;
+        return at - fasterAt < 700 && n > 1 ? place * 1.45 : place;
+      },
+    };
+    const r = run(pacer, machine, 60);
+    const at = (ms: number) => r.beats.filter((b) => b[0] <= ms).at(-1)![1];
+    expect(at(14_000)).toBe(4);
+    // Every 3rd within a few seconds of arriving, and kept: 48 frames a second, not 36.
+    expect(at(22_000)).toBe(3);
+    expect(r.beats.filter((b) => b[0] > 22_000)).toEqual([]);
+    expect(r.share(r.lasted(30), 3)).toBe(1);
+  });
+
+  it("judges the place, not its heaviest frame: the GPU's time jitters over the bar", () => {
+    // Northstar: 17.5 ms a frame, and one frame in ten at 22 (every 4th refresh is given
+    // up as too dear under 20.8 ms a frame, and that had to be 90 frames in a row).
+    const pacer = new FramePacer();
+    let frames = 0;
+    const cost = (at: number) => (at < 15_000 ? 24 : frames++ % 10 === 9 ? 22 : 17.5);
+    const r = run(pacer, { refresh: HZ144, cost }, 60);
+    const at = (ms: number) => r.beats.filter((b) => b[0] <= ms).at(-1)![1];
+    expect(at(14_000)).toBe(4);
+    expect(at(25_000)).toBe(3);
+    expect(pacer.n).toBe(3);
+    expect(r.share(r.lasted(30), 3)).toBeGreaterThan(0.97);
+  });
+
+  it("waits after a failed try only in the place it failed in", () => {
+    // Millhaven: 24 ms a frame that the timer reads as 17 (a try at every 3rd fails, again
+    // and again, and the wait grows to its longest); then a mine tunnel at 10 ms.
+    const pacer = new FramePacer();
+    const cost = (at: number) => (at < 300_000 ? 24 : 10);
+    const r = run(pacer, { refresh: HZ144, cost, gpu: (c) => (c > 20 ? 17 : c) }, 330);
+    const at = (ms: number) => r.beats.filter((b) => b[0] <= ms).at(-1)![1];
+    expect(at(299_000)).toBe(4);
+    const tries = r.beats.filter((b) => b[1] === 3 && b[0] < 300_000).map((b) => b[0]);
+    expect(tries.length).toBeGreaterThan(2);
+    // (The last try in the town was over a minute before the tunnel: the wait is long by now.)
+    expect(300_000 - tries.at(-1)!).toBeGreaterThan(60_000);
+    // In the tunnel: every 2nd refresh within ten seconds (72 frames a second), and then
+    // let go altogether (10 ms a frame is near the screen's own rate: 100 a second).
+    expect(at(310_000)).toBeLessThanOrEqual(2);
+    expect(r.drawn.filter((t) => t > 315_000).length / 15).toBeGreaterThan(71);
+  });
+
+  it("does not slow a beat the cost fits for a hitch, however long", () => {
+    // The forest at 21 ms on every 4th; then twenty seconds of a route at speed, where every
+    // other frame stalls for 19 ms more than the browser's timers see (streaming in).
+    const pacer = new FramePacer();
+    let frames = 0;
+    const stalls = (ms: number) => (at: number) =>
+      at > 30_000 && at < 50_000 && frames++ % 2 ? ms : 21;
+    const r = run(pacer, { refresh: HZ144, cost: stalls(40), gpu: () => 21 }, 90);
+    const at = (ms: number) => r.beats.filter((b) => b[0] <= ms).at(-1)![1];
+    expect(at(29_000)).toBe(4);
+    // Never every 5th: 4, 5, 4, 5 while it lasts (32 frames a second, where every 5th is
+    // 29), and 36 a second again the moment it is over (every 5th was held ten more).
+    expect(r.beats.filter((b) => b[0] > 5_000)).toEqual([]);
+    const during = r.drawn.filter((t) => t > 31_000 && t <= 49_000).length / 18;
+    expect(during).toBeGreaterThan(31.5);
+    const after = r.drawn.filter((t) => t > 50_500 && t <= 60_500).length / 10;
+    expect(after).toBeGreaterThan(35.5);
+    // Stalls so long that the frames come as on every 5th or slower anyway: slowed, since
+    // that costs nothing; and every 4th again once it is over, and kept.
+    const worse = new FramePacer();
+    frames = 0;
+    const w = run(worse, { refresh: HZ144, cost: stalls(50), gpu: () => 21 }, 90);
+    expect(w.beats.filter((b) => b[0] > 30_000 && b[0] < 40_000).map((b) => b[1])).toEqual([5]);
+    expect(worse.n).toBe(4);
+    expect(w.drawn.filter((t) => t > 51_000 && t <= 61_000).length / 10).toBeGreaterThan(35.5);
+  });
+
   it("works without a GPU timer: a try now and then", () => {
     const pacer = new FramePacer();
     const cost = (at: number) => (at < 30_000 ? 24 : 12);

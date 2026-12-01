@@ -266,6 +266,15 @@ const clock: Clock = (globalThis as { __labClock?: Clock }).__labClock ?? "displ
 // The "fence" clock runs frames back to back, not on the screen's refreshes: there is no beat
 // to keep, and the frame pacer (frame-pacer.ts) only watches.
 if (clock === "fence") FramePacer.prototype.due = () => true;
+// On the display's clock: `__labPacer` is the client's own pacer, for reading what it has
+// learnt and for holding it on a beat (which beats a place keeps, measured one at a time).
+else {
+  const due = FramePacer.prototype.due;
+  FramePacer.prototype.due = function (this: FramePacer, now: number, adapt?: boolean) {
+    (globalThis as { __labPacer?: FramePacer }).__labPacer = this;
+    return due.call(this, now, adapt);
+  };
+}
 const browserRaf = window.requestAnimationFrame.bind(window);
 let queued = new Map<number, FrameRequestCallback>();
 let nextId = 1;

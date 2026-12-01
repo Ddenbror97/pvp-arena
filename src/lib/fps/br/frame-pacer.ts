@@ -29,6 +29,31 @@
  *    it, and the script's), or else tries one now and then. A faster beat that does not hold
  *    is slowed again like any other, and the next try waits twice as long.
  *
+ * Measured again on the owner's Intel UHD on 2026-12-01 (Low, 144 Hz, the pacer held on one
+ * beat at a time, five seconds a place): every 3rd refresh, 48 frames a second, held at the
+ * military base (48.0, every frame on time), in Downtown (47.8), on the open field (47.4), in
+ * LA Shopping (46.7) and on the airfield, places where the frame costs 13–18 ms; it did not at
+ * Millhaven or in the forest (20–21 ms), where every 4th does. That is what `room` says. But
+ * in play the pacer sat on every 4th everywhere on the ground, the mine tunnels at 10 ms a
+ * frame included, and on every 5th (29, and 24–27 on the routes, the zip line and in the
+ * water) once anything had made frames late, for minutes. Four things kept it there:
+ *
+ *  - Room was 90 frames in a row under the bar. The GPU's time jitters (its 95th percentile
+ *    in a town is 2–5 ms over its mean): one frame over and the count began again. The cost
+ *    is smoothed now (`smooth`), so a place's cost is judged, not its heaviest frame.
+ *  - A faster beat was given up on its first second. The GPU clocks down on a slow beat and
+ *    takes a moment to clock up again on a faster one, and that moment was what was judged.
+ *    A beat just taken is left to settle first (`settle`), and then needs two windows of late
+ *    frames like any other.
+ *  - The wait after a try that failed, doubled each time up to 160 s, held wherever the player
+ *    went next. It is for the place the try failed in: where the cost is clearly lower than
+ *    it was there (`lighter`), a faster beat is tried without waiting.
+ *  - A hitch (a town streaming in at speed, the map opened) slowed the beat although the
+ *    frame's cost fitted it, and the wait then kept it slow. A beat the cost fits is no longer
+ *    slowed for late frames, unless they come so late that the slower beat would cost
+ *    almost nothing (`fits`): a slower beat does not make a hitch shorter, it only takes
+ *    frames from the seconds after it.
+ *
  * Pure bookkeeping (tests/br-frame-pacer.test.ts): the arena asks `due(now)` at every
  * animation frame and draws only when it says so.
  *
@@ -57,6 +82,12 @@ export const PACE = {
   /** Nearly every frame late: the beat is wrong for this place, and is changed at once. */
   lost: 0.9,
   /**
+   * A held beat that the frame's cost fits is kept through late frames while they last, on
+   * average, under this much (refreshes) over the beat: 4, 5, 4, 4 through a hitch is 34
+   * frames a second, every 5th 29, and the hitch is as long either way.
+   */
+  fits: 0.6,
+  /**
    * A beat is taken only if it leaves this share of the frames the machine makes without it.
    * (Every 4th refresh where it makes 38–40 a second unpaced: 0.9. Every 2nd where it makes
    * 110 of 144, script-bound and near enough even: 0.65, left unpaced. So is 45 on a 60 Hz
@@ -67,6 +98,11 @@ export const PACE = {
   room: 0.85,
   /** … for this many frames in a row. */
   roomFrames: 90,
+  /**
+   * The cost is a moving average over about this many frames: the GPU's time jitters from
+   * frame to frame, and it is the place that has room or not, not each frame of it.
+   */
+  smooth: 12,
   /** No beat slower than this (ms a frame): under 29 fps pacing is not what is wrong. */
   slowest: 35,
   /**
@@ -76,8 +112,18 @@ export const PACE = {
    */
   hold: 10_000,
   holdMax: 160_000,
-  trial: 4_000,
+  trial: 5_000,
   settled: 30_000,
+  /**
+   * A beat just taken up is not judged for this long (ms): on a slow beat the GPU clocks
+   * down, and the first frames of a faster one are drawn at the old clock.
+   */
+  settle: 1_000,
+  /**
+   * The wait after a failed try does not hold where the frame costs this share, or less, of
+   * what it cost where the try failed: that is another place, and may keep the faster beat.
+   */
+  lighter: 0.9,
   /** Without a measured cost: a faster beat is tried this long (ms) after the last slowing. */
   probe: 20_000,
   /** A gap this long (ms) is not a frame (a hidden tab, a stall): ignored. */
@@ -116,6 +162,11 @@ export class FramePacer {
   private holdMs: number = PACE.hold;
   private slowedAt = -Infinity;
   private fasterAt = -Infinity;
+  /** A beat just taken up is judged from here on. */
+  private settleUntil = -Infinity;
+  /** The frame's cost (ms), smoothed (null: not measured), and what it was when last slowed. */
+  private cost: number | null = null;
+  private heldCost = 0;
 
   constructor(enabled = true) {
     this.enabled = enabled;
@@ -127,8 +178,10 @@ export class FramePacer {
     this.n = 1;
     this.took.length = 0;
     this.roomRun = this.slipping = 0;
-    this.holdUntil = this.slowedAt = this.fasterAt = -Infinity;
+    this.holdUntil = this.slowedAt = this.fasterAt = this.settleUntil = -Infinity;
     this.holdMs = PACE.hold;
+    this.cost = null;
+    this.heldCost = 0;
     this.reason = "";
   }
 
@@ -152,7 +205,8 @@ export class FramePacer {
     const since = now - this.lastDrawn;
     if (since < (this.n - 0.5) * this.refresh) return false;
     this.lastDrawn = now;
-    if (since < PACE.gap && adapt) this.note(Math.max(1, Math.round(since / this.refresh)), now);
+    if (since < PACE.gap && adapt && now >= this.settleUntil)
+      this.note(Math.max(1, Math.round(since / this.refresh)), now);
     return true;
   }
 
@@ -187,17 +241,25 @@ export class FramePacer {
    * browser measures it (null: not known). A faster beat is tried when the cost says so.
    */
   drawn(now: number, scriptMs: number, gpuMs: number | null) {
-    if (!this.enabled || this.n <= 1 || !this.refresh) return;
-    if (now < this.holdUntil) {
+    if (!this.enabled || !this.refresh) return;
+    if (gpuMs === null) this.cost = null;
+    else {
+      const cost = Math.max(scriptMs, gpuMs);
+      this.cost = this.cost === null ? cost : this.cost + (cost - this.cost) / PACE.smooth;
+    }
+    if (this.n <= 1) return;
+    const cost = this.cost;
+    // The wait after a slowing. It is for the place the beat was slowed in: one clearly
+    // lighter is another matter, and is not kept waiting.
+    if (now < this.holdUntil && (cost === null || cost > this.heldCost * PACE.lighter)) {
       this.roomRun = 0;
       return;
     }
-    if (gpuMs === null) {
+    if (cost === null) {
       // Not measured: a try now and then.
       if (now - this.slowedAt > PACE.probe) this.faster(now, "a try");
       return;
     }
-    const cost = Math.max(scriptMs, gpuMs);
     // Room for the next faster beat, or this beat leaves too few of the frames the machine
     // would make on its own (it took the beat in a heavier place than this one).
     const room = cost <= (this.n - 1) * this.refresh * PACE.room;
@@ -211,6 +273,7 @@ export class FramePacer {
     this.took.length = 0;
     this.roomRun = this.slipping = 0;
     this.fasterAt = now;
+    this.settleUntil = now + PACE.settle;
     this.reason = this.n === 1 ? `every refresh (${why})` : `every ${this.n} refreshes (${why})`;
   }
 
@@ -235,8 +298,9 @@ export class FramePacer {
         this.holdMs = PACE.hold;
       return;
     }
-    // Frames come late. A faster beat just tried is given up at once; a beat that was held is
-    // slowed only when it is missed two windows running, or by nearly every frame.
+    // Frames come late. A beat is slowed only when it is missed two windows running, or by
+    // nearly every frame; one just tried (`trial`) is judged the same way, once it has
+    // settled, and its failing makes the next try wait longer.
     const tried = now - this.fasterAt < PACE.trial;
     this.slipping++;
     // (Unpaced, two windows too, and the lighter of the two is the machine's speed: put down
@@ -245,7 +309,20 @@ export class FramePacer {
     const lighter = Math.min(mean, this.slipping > 1 ? this.slipMean : Infinity);
     this.slipMean = mean;
     if (this.n === 1 && this.slipping < 2) return;
-    if (this.n > 1 && !tried && share < PACE.lost && this.slipping < 2) return;
+    if (this.n > 1 && share < PACE.lost && this.slipping < 2) return;
+    // A beat that was held, and that the frame's cost fits: the late frames are not for want
+    // of a slower beat (a town streaming in at speed, a screen opened over the game), and a
+    // slower one would only take frames from the seconds after. Kept, unless the frames
+    // already last nearly as long as on the slower beat (the cost the browser measures is
+    // then not all of it, and the slower beat costs little).
+    if (
+      this.n > 1 &&
+      !tried &&
+      mean < this.n + PACE.fits &&
+      this.cost !== null &&
+      this.cost <= this.n * this.refresh * PACE.room
+    )
+      return;
     // The beat the machine does keep, if it leaves enough of the frames it makes now.
     const slowest = Math.max(1, Math.floor(PACE.slowest / this.refresh));
     // (One step from a beat that was held or tried; from none, or one lost altogether,
@@ -259,6 +336,7 @@ export class FramePacer {
     this.slipping = 0;
     this.slowedAt = now;
     this.holdUntil = now + this.holdMs;
+    this.heldCost = this.cost ?? 0;
     if (tried) this.holdMs = Math.min(PACE.holdMax, this.holdMs * 2);
     this.reason = `every ${this.n} refreshes`;
   }
