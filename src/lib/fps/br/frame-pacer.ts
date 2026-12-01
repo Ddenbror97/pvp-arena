@@ -263,7 +263,13 @@ export class FramePacer {
     // Room for the next faster beat, or this beat leaves too few of the frames the machine
     // would make on its own (it took the beat in a heavier place than this one).
     const room = cost <= (this.n - 1) * this.refresh * PACE.room;
-    const dear = Math.max(1, cost / this.refresh) / this.n < PACE.keep;
+    // (Never to a beat the cost does not fit, other than none at all: a faster beat whose
+    // interval the frame overruns is late at once and slowed again, and the wait after it
+    // grows. In LA Shopping, 14–15 ms a frame on every 3rd, every 2nd was tried every time
+    // the wait ran out.)
+    const dear =
+      Math.max(1, cost / this.refresh) / this.n < PACE.keep &&
+      (this.n === 2 || cost <= (this.n - 1) * this.refresh);
     this.roomRun = room || dear ? this.roomRun + 1 : 0;
     if (this.roomRun >= PACE.roomFrames) this.faster(now, room ? "room" : "the beat cost too much");
   }

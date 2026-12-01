@@ -201,10 +201,9 @@ describe("frame pacing", () => {
     expect(lasted.every((k) => k >= 2 && k <= 5)).toBe(true);
     expect(r.share(lasted, 5)).toBeLessThan(0.01);
     expect(r.share(lasted, 3)).toBeGreaterThan(0.8);
-    // (Every 2nd refresh was tried, and less and less often.)
-    const tries = r.beats.filter((b) => b[1] === 2).length;
-    expect(tries).toBeGreaterThan(0);
-    expect(tries).toBeLessThan(7);
+    // (Every 2nd refresh is not tried: the 15 ms the timer reads do not fit it. Until
+    // 2026-12-01 it was, and given up, less and less often.)
+    expect(r.beats.filter((b) => b[1] === 2)).toEqual([]);
   });
 
   // The four things that kept the Intel UHD on every 4th and 5th refresh where every 3rd
@@ -290,6 +289,20 @@ describe("frame pacing", () => {
     expect(w.beats.filter((b) => b[0] > 30_000 && b[0] < 40_000).map((b) => b[1])).toEqual([5]);
     expect(worse.n).toBe(4);
     expect(w.drawn.filter((t) => t > 51_000 && t <= 61_000).length / 10).toBeGreaterThan(35.5);
+  });
+
+  it("does not try a beat the frame's cost does not fit", () => {
+    // LA Shopping on every 3rd: 14.5 ms a frame, more than every 2nd refresh gives (13.9).
+    // Every 3rd leaves fewer than three quarters of the 69 frames that cost would allow, but
+    // every 2nd cannot hold: it is not tried (and every 3rd is kept, on time).
+    const pacer = new FramePacer();
+    const cost = (at: number) => (at < 15_000 ? 24 : 14.5);
+    const r = run(pacer, { refresh: HZ144, cost }, 120);
+    const at = (ms: number) => r.beats.filter((b) => b[0] <= ms).at(-1)![1];
+    expect(at(14_000)).toBe(4);
+    expect(at(30_000)).toBe(3);
+    expect(r.beats.filter((b) => b[1] === 2)).toEqual([]);
+    expect(r.share(r.lasted(80), 3)).toBe(1);
   });
 
   it("works without a GPU timer: a try now and then", () => {
