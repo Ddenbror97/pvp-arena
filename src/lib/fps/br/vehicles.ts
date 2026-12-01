@@ -1,4 +1,5 @@
 import { inVoid } from "./mine";
+import { MINE_PORTALS } from "./mine-layout";
 import { waterSurface } from "./drop";
 import type { RayHit, StaticWorld } from "./static-world";
 import type { WorldMeta } from "./world";
@@ -512,6 +513,8 @@ const FIXED_SPAWNS: Array<{
   z: number;
   yaw: number;
   poi?: string;
+  /** Least distance from every vehicle placed before it (m; default 3.5). */
+  gap?: number;
 }> = [
   ...(() => {
     // Two dirt bikes at the first zip-line's landing (owner, 2026-11-13: "add two motorbikes
@@ -538,6 +541,42 @@ const FIXED_SPAWNS: Array<{
   { poi: "skyline", kind: "suv", count: 1, x: 44, z: 34, yaw: Math.PI },
   { poi: "skyline", kind: "sedan", count: 1, x: 44, z: 46, yaw: Math.PI },
   { poi: "skyline", kind: "bike", count: 2, x: -46, z: 24, yaw: -Math.PI / 2 },
+  // Two dirt bikes at each Iron Peak entrance (owner, 2026-12-01: "add two motorbikes in the
+  // begin of the tunnel of each enterence"): side by side just out of the cutting, where the
+  // ground is the island's again, nosed away from the mountain, so whoever comes out of the mine
+  // rides off. Not in the cutting itself: vehicles ride the terrain, and a cutting's floor is a
+  // hole in it (its edge is a cliff to them, stepVehicle), and the bollards inside each mouth
+  // keep bikes out of the tunnels. The quarry's on its floor past the ramp's foot (the ramp runs
+  // 8 m out), clear of the spur's sleepers; A's and B's on the slope below their aprons. A's
+  // slope (0.42) is too steep to park straight down it (its wheels over 0.9 m apart in height):
+  // turned across it.
+  ...MINE_PORTALS.flatMap((p) => {
+    // [m out from the mouth, m to the left, heading turned from straight out (rad)].
+    const at = (
+      { Q: [10, -2.9, 0], A: [8.5, 2, -1.2], B: [8, 1, 0] } as Record<
+        string,
+        [number, number, number]
+      >
+    )[p.id];
+    if (!at) return [];
+    const [dx, dz] = p.dir,
+      [t, s, turn] = at;
+    // Out from the mouth (dir points into the mountain), and across to its left (ax, az).
+    const x = p.x - dx * t - dz * s,
+      z = p.z - dz * t + dx * s;
+    // Forward = (−sin yaw, −cos yaw): straight out is −dir. The pair side by side across it.
+    const yaw = Math.atan2(dx, dz) + turn;
+    const rx = Math.cos(yaw),
+      rz = -Math.sin(yaw);
+    return [-0.9, 0.9].map((k) => ({
+      kind: "bike" as const,
+      count: 1,
+      x: x + rx * k,
+      z: z + rz * k,
+      yaw,
+      gap: 1.5,
+    }));
+  }),
 ];
 
 /** POI kinds that count as a town or neighbourhood for spawning. */
@@ -666,6 +705,15 @@ export function spawnVehicles(
       destroyed: false,
     };
     v.health = v.maxHealth;
+    // Never over a mine portal's cutting (its floor is a hole in the terrain, and its edge a
+    // cliff to a vehicle, stepVehicle): one parked in it never moved (the entrances' bikes,
+    // pushed along by the search round their spot).
+    const mine = world.mine;
+    if (
+      mine &&
+      footprint(v).some(([fx, fz]) => inVoid(mine, fx, world.hf.heightAt(fx, fz) - 0.05, fz))
+    )
+      return false;
     v.y = world.hf.heightAt(v.x, v.z) + 50;
     const h = groundUnder(world, { ...v, y: world.hf.heightAt(v.x, v.z) + 1 });
     const top = Math.max(...h),
@@ -689,7 +737,7 @@ export function spawnVehicles(
     out.push(v);
     return true;
   };
-  // The set places first (the zip-line's bikes, Skyline Residences' cars).
+  // The set places first (the zip-line's bikes, Skyline Residences' cars, the mine's bikes).
   for (const f of FIXED_SPAWNS) {
     const poi = f.poi ? meta.pois.find((p) => p.id === f.poi) : null;
     if (f.poi && !poi) continue;
@@ -707,7 +755,7 @@ export function spawnVehicles(
           town: false,
           driveway: true,
         };
-        if (tryPlace(c, f.kind, 3.5)) placed++;
+        if (tryPlace(c, f.kind, f.gap ?? 3.5)) placed++;
       }
   }
   // The big locations' minimums, from their own streets and driveways.
