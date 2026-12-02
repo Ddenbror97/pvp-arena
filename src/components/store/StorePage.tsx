@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Crosshair, Grid2X2, Package, Shirt, Wallet, Wind } from "lucide-react";
+import { Check, Crosshair, Grid2X2, Package, Shirt, ShoppingBag, Wind } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
@@ -90,72 +90,99 @@ export function StorePage() {
   const section = tabs.find((t) => t.id === tab)?.label;
 
   return (
-    <div className="store-shell min-h-[inherit] bg-[radial-gradient(ellipse_70%_40%_at_50%_0%,rgb(139_53_236/0.14),transparent),#09071a]">
-      <div className="mx-auto w-full max-w-[80rem] px-4 pt-6 pb-24 sm:px-6 lg:px-10 lg:pt-8 lg:pb-14">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Store</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+    <div className="store-shell min-h-[inherit] bg-[#090915] text-foreground lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)]">
+      <nav
+        aria-label="Store sections"
+        className="min-w-0 border-b border-white/10 bg-[#0d0d1b] lg:border-r lg:border-b-0"
+      >
+        <div className="lg:sticky lg:top-16 lg:py-7">
+          <p className="hidden px-5 pb-4 text-[11px] font-semibold tracking-[0.2em] text-white/45 uppercase lg:block">
+            Browse
+          </p>
+          <ul className="flex gap-1 overflow-x-auto p-2 lg:flex-col lg:gap-0.5 lg:p-0">
+            {tabs.map((t) => {
+              const active = tab === t.id;
+              const Icon = icons[t.id];
+              return (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    onClick={() => go(t.id)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative flex min-h-11 w-full items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary lg:rounded-none lg:px-5",
+                      active
+                        ? "bg-violet-500/15 text-white before:absolute before:inset-y-2 before:left-0 before:hidden before:w-0.5 before:rounded-full before:bg-violet-400 lg:before:block"
+                        : "text-white/60 hover:bg-white/5 hover:text-white",
+                    )}
+                  >
+                    <Icon className="size-4 shrink-0" aria-hidden />
+                    {t.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </nav>
+
+      <div className="min-w-0 pb-20 lg:pb-16">
+        <header className="relative isolate mb-6 flex min-h-28 items-center overflow-hidden border-b border-violet-400/20 bg-[radial-gradient(ellipse_at_75%_100%,rgb(89_31_159/0.45),transparent_55%),linear-gradient(105deg,#101023,#151026_75%,#090915)] px-5 py-5 sm:px-6 lg:px-8">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-0 right-[27%] h-full w-px -skew-x-[35deg] bg-violet-400/15"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-0 right-[24%] h-full w-px -skew-x-[35deg] bg-violet-400/15"
+          />
+          <img
+            src="/store/skins/azrael_death_stalker-card.webp"
+            alt=""
+            width={600}
+            height={760}
+            loading="eager"
+            aria-hidden
+            className="pointer-events-none absolute -top-8 right-[6%] -z-10 h-64 w-64 object-contain object-top opacity-85 [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]"
+          />
+          <div className="relative z-10">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Store{" "}
+              <span className="ml-1 text-violet-400" aria-hidden>
+                ///
+              </span>
+            </h1>
+            <p className="mt-1 text-sm text-white/65">
               {tab === "locker"
                 ? "Choose what you wear and carry. Changes apply from your next match."
                 : "Customize your PvPStrike loadout."}
             </p>
           </div>
-          <BalanceChip catalog={data} />
         </header>
 
-        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-7">
-          <nav
-            aria-label="Store sections"
-            className="min-w-0 rounded-2xl border border-white/10 bg-[#100d20] p-2 lg:sticky lg:top-24"
-          >
-            <ul className="flex gap-1 overflow-x-auto lg:flex-col">
-              {tabs.map((t) => {
-                const active = tab === t.id;
-                const Icon = icons[t.id];
-                return (
-                  <li key={t.id}>
-                    <button
-                      type="button"
-                      onClick={() => go(t.id)}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-lg border border-transparent px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary",
-                        active
-                          ? "border-primary/35 bg-primary/15 text-foreground"
-                          : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
-                      )}
+        <div className="px-4 sm:px-6 lg:px-7 xl:px-9">
+          <h2 className="mb-4 text-lg font-semibold tracking-tight">{section}</h2>
+          {tab === "locker" ? (
+            <LockerPanel catalog={data} signedIn={data.signedIn} onStore={() => go("featured")} />
+          ) : tab === "featured" ? (
+            <div className="space-y-8">
+              {shelves.map((s) => (
+                <section key={s.id} aria-labelledby={`shelf-${s.id}`}>
+                  <div className="mb-3 flex items-end justify-between gap-3">
+                    <h3
+                      id={`shelf-${s.id}`}
+                      className="text-sm font-semibold tracking-tight text-white/75"
                     >
-                      <Icon className="size-4 shrink-0" aria-hidden />
-                      {t.label}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          <div className="min-w-0">
-            <h2 className="mb-4 text-xl font-semibold tracking-tight">{section}</h2>
-            {tab === "locker" ? (
-              <LockerPanel catalog={data} signedIn={data.signedIn} onStore={() => go("featured")} />
-            ) : tab === "featured" ? (
-              <div className="space-y-7">
-                {shelves.map((s) => (
-                  <section key={s.id} aria-labelledby={`shelf-${s.id}`}>
-                    <div className="mb-4 flex items-end justify-between gap-3">
-                      <h3 id={`shelf-${s.id}`} className="text-base font-semibold tracking-tight">
-                        {s.label}
-                      </h3>
-                    </div>
-                    <Grid>{s.items.map(tile)}</Grid>
-                  </section>
-                ))}
-              </div>
-            ) : (
-              <Grid>{shelves.find((s) => s.id === tab)?.items.map(tile)}</Grid>
-            )}
-          </div>
+                      {s.label}
+                    </h3>
+                  </div>
+                  <Grid>{s.items.map(tile)}</Grid>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <Grid>{shelves.find((s) => s.id === tab)?.items.map(tile)}</Grid>
+          )}
         </div>
       </div>
 
@@ -190,27 +217,9 @@ function shelvesOf(data: StoreCatalog) {
 
 function Grid({ children }: { children: React.ReactNode }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
       {children}
     </ul>
-  );
-}
-
-function BalanceChip({ catalog }: { catalog: StoreCatalog }) {
-  if (!catalog.signedIn)
-    return (
-      <Button asChild className="min-h-10 rounded-full px-5">
-        <Link to="/auth">Sign in to buy</Link>
-      </Button>
-    );
-  return (
-    <div className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] py-1 pr-1 pl-4">
-      <Wallet className="h-4 w-4 text-muted-foreground" aria-hidden />
-      <p className="text-sm font-semibold tabular-nums">{formatUsd(catalog.availableCents ?? 0)}</p>
-      <Button asChild size="sm" variant="secondary" className="min-h-9 rounded-full px-4">
-        <Link to="/wallet">Add funds</Link>
-      </Button>
-    </div>
   );
 }
 
@@ -239,12 +248,12 @@ function ItemTile({
             ? `${product.name}, ${status}. Inspect item`
             : `${product.name}, ${formatUsd(product.priceCents)}`
         }
-        className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#151125] text-left transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-primary"
+        className="group relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#131222] text-left shadow-[0_12px_32px_rgb(0_0_0/0.16)] transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-violet-400/70 hover:shadow-[0_12px_30px_rgb(105_37_180/0.2)] focus-visible:outline-2 focus-visible:outline-primary"
       >
         <div
-          className="relative aspect-[5/4] w-full overflow-hidden"
+          className="relative aspect-[3/2] w-full overflow-hidden"
           style={{
-            backgroundImage: `radial-gradient(circle at 50% 62%, ${accent}40, transparent 65%), linear-gradient(180deg, #17122c, #0e0a1f)`,
+            backgroundImage: `radial-gradient(circle at 50% 80%, ${accent}48, transparent 68%), linear-gradient(180deg, #17152a, #0c0b1d)`,
           }}
         >
           <ProductArt
@@ -255,30 +264,37 @@ function ItemTile({
             className={cn(
               "absolute inset-0 h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-[1.04]",
               portrait
-                ? "object-contain object-bottom pt-3"
+                ? "object-contain object-bottom pt-1"
                 : photo
                   ? "object-cover"
                   : "object-contain px-3 py-2",
             )}
           />
           {status ? (
-            <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-foreground backdrop-blur">
+            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md border border-violet-300/30 bg-violet-700/85 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur">
               <Check className="h-3 w-3" aria-hidden />
               {status}
             </span>
           ) : null}
         </div>
-        <div className="flex w-full flex-wrap items-end justify-between gap-x-2 gap-y-1 p-2.5">
+        <div className="relative flex min-h-[4.25rem] w-full flex-col justify-between gap-1 border-t border-white/5 bg-[#11101f]/95 px-3 py-2.5">
           <div className="min-w-0">
-            <p className="text-sm font-medium leading-snug">{displayName(product)}</p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{itemSubtitle(product)}</p>
+            <p className="truncate text-[13px] font-semibold leading-snug text-white">
+              {displayName(product)}
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-white/55">{itemSubtitle(product)}</p>
           </div>
           {status ? null : (
-            <p className="shrink-0 text-sm font-semibold tabular-nums">
+            <p className="flex items-center gap-1.5 text-xs font-semibold tabular-nums text-white">
+              <ShoppingBag className="size-3.5 text-violet-300" aria-hidden />
               {product.available ? formatUsd(product.priceCents) : "Soon"}
             </p>
           )}
         </div>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-0 bottom-0 size-5 bg-[linear-gradient(135deg,transparent_50%,rgb(139_53_236/0.85)_50%)] opacity-70 transition-opacity group-hover:opacity-100"
+        />
       </button>
     </li>
   );

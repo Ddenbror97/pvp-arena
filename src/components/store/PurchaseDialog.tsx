@@ -118,7 +118,7 @@ export function PurchaseDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent
-        className="max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-3xl gap-0 overflow-y-auto rounded-2xl border-white/10 bg-[#100c1c] p-0 shadow-2xl md:grid-cols-[1.1fr_1fr]"
+        className="max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-3xl gap-0 overflow-y-auto rounded-2xl border-violet-400/25 bg-[#111020] p-0 shadow-[0_28px_90px_rgb(0_0_0/0.72),0_0_45px_rgb(103_39_184/0.12)] md:grid-cols-[1.1fr_1fr]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onRestoreFocus();
@@ -127,9 +127,9 @@ export function PurchaseDialog({
         onEscapeKeyDown={(e) => busy && e.preventDefault()}
       >
         <div
-          className="relative min-h-[17rem] overflow-hidden border-b border-white/10 md:min-h-[29rem] md:border-r md:border-b-0"
+          className="relative min-h-[17rem] overflow-hidden border-b border-violet-300/10 md:min-h-[29rem] md:border-r md:border-b-0"
           style={{
-            backgroundImage: `radial-gradient(ellipse at 50% 65%, ${itemAccent(product)}55, transparent 67%), linear-gradient(150deg, #181229, #100c1c)`,
+            backgroundImage: `radial-gradient(ellipse at 50% 68%, ${itemAccent(product)}55, transparent 67%), linear-gradient(150deg, #18172c, #0c0c1c)`,
           }}
         >
           {phase.at === "done" ? (
@@ -140,7 +140,7 @@ export function PurchaseDialog({
             </Suspense>
           )}
         </div>
-        <div className="flex min-w-0 flex-col justify-center gap-4 p-5 sm:p-7">
+        <div className="flex min-w-0 flex-col justify-center gap-4 border-t-2 border-t-violet-400/35 p-5 sm:p-7 md:border-t-0 md:border-l-2 md:border-l-violet-400/35">
           {phase.at === "done" && (
             <div
               className="flex items-center gap-2 text-sm font-semibold text-emerald-300"
@@ -153,6 +153,13 @@ export function PurchaseDialog({
             </div>
           )}
           <div className="space-y-2 pr-7">
+            <p className="text-[11px] font-bold tracking-[0.18em] text-violet-300 uppercase">
+              {product.kind === "character_skin"
+                ? "Character skin"
+                : product.kind === "parachute_skin"
+                  ? "Parachute"
+                  : "Weapon skin"}
+            </p>
             <DialogTitle className="text-2xl leading-tight sm:text-3xl">
               {displayName(product)}
             </DialogTitle>
@@ -221,7 +228,7 @@ export function PurchaseDialog({
             <p className="text-sm text-muted-foreground">Coming soon</p>
           ) : !signedIn ? (
             <div className="space-y-4 pt-1">
-              <p className="text-sm text-muted-foreground">{formatUsd(price)}</p>
+              <p className="text-xl font-semibold tabular-nums text-white">{formatUsd(price)}</p>
               <DialogFooter>
                 <Button asChild className="min-h-11">
                   <Link to="/auth">Sign in to buy</Link>
