@@ -43,6 +43,8 @@ const ROOMS = Math.max(1, Number(arg("rooms", 2))),
   TICKS = Number(arg("ticks", 5400)),
   LIMIT = Number(arg("limit", 128)),
   HEAP = Number(arg("heap", 48)),
+  // --fail=N: the bake's first chunk answers 500 the first N times (2026-12-02: the site did).
+  FAIL = Number(arg("fail", 0)),
   ENTRY = arg("entry", "workers/fps/br-worker.ts"),
   JSON_OUT = process.argv.includes("--json");
 if (HEAP > 0) process.env.MINIFLARE_WORKERD_V8_FLAGS = `--max-old-space-size=${HEAP}`;
@@ -90,6 +92,7 @@ const { signAdmission, BR_RULESET_VERSION, WORLD_ASSETS } = await import(
 );
 
 const fetched = [];
+let failed = 0;
 const mf = new Miniflare(
   convertV4MiniflareOptions({
     modules: true,
@@ -115,6 +118,10 @@ const mf = new Miniflare(
         const file = path.join(publicDir, url.pathname);
         if (!file.startsWith(publicDir) || !existsSync(file))
           return new Response("no", { status: 404 });
+        if (failed < FAIL && /-0\.bin$/.test(url.pathname)) {
+          failed++;
+          return new Response("error", { status: 500 });
+        }
         const bytes = readFileSync(file);
         fetched.push({ path: url.pathname, MB: bytes.length / MB });
         return new Response(bytes);

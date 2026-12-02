@@ -143,6 +143,10 @@ const island = isolateOnce<Loaded>();
 const SERVER_ISLAND_MANIFEST = "/fps/br/server/island-v2.json";
 /** How often a room asks for the bake before it builds the island itself. */
 const BAKE_ATTEMPTS = 3;
+/** How often one file of the bake is asked for before the attempt fails. */
+const FILE_ATTEMPTS = 5;
+/** A file whose answer has not fully arrived in this long is asked for again (ms). */
+const FILE_STALL_MS = 30_000;
 /** The bake is not there, or is another world's: asking again will not help. */
 class BakeAbsent extends Error {}
 
@@ -161,11 +165,56 @@ export async function loadIsland(env: Env): Promise<Loaded> {
   return island.get(async (beat) => {
     const started = Date.now();
     const base = (env.BR_ASSETS_URL ?? env.ALLOWED_ORIGIN).replace(/\/$/, "");
+    /**
+     * One file, retried on its own, beating while it arrives (owner, 2026-12-02: stuck at 99 %
+     * for six minutes). The 16 MB first chunk answered 500 now and then, and a fetch gave no
+     * beat until its whole body was in: after 20 s another socket's request took the build
+     * over (isolate-once.ts) and started the island again from its first file, which failed
+     * the same way, so the room loaded nothing until one try went through. Now a file that
+     * fails or stalls is asked for again by itself, and the build beats while it waits.
+     */
+    const fetchFile = async (path: string) => {
+      for (let attempt = 1; ; attempt++) {
+        const abort = new AbortController();
+        const stall = setTimeout(() => abort.abort(), FILE_STALL_MS);
+        const ticking = setInterval(beatQuietly, 2_000);
+        try {
+          const r = await fetch(`${base}${path}`, { signal: abort.signal });
+          // Not published (a site deployed without the bake) is not worth asking for again.
+          if (r.status === 404) throw new BakeAbsent(`${path}: 404`);
+          if (!r.ok) throw new Error(`${path}: ${r.status}`);
+          const body = await r.arrayBuffer();
+          return new Response(body, { status: 200, headers: r.headers });
+        } catch (error) {
+          if (error instanceof BakeAbsent || attempt >= FILE_ATTEMPTS) throw error;
+          console.error(
+            JSON.stringify({
+              event: "br_island_file_retry",
+              path,
+              attempt,
+              reason: error instanceof Error ? error.message.slice(0, 200) : "unknown",
+            }),
+          );
+          await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+        } finally {
+          clearTimeout(stall);
+          clearInterval(ticking);
+        }
+        beat();
+      }
+    };
+    /** A beat from a timer: a superseded build stops at its next own beat instead. */
+    let superseded = false;
+    const beatQuietly = () => {
+      try {
+        beat();
+      } catch {
+        superseded = true;
+      }
+    };
     const get = async (path: string) => {
-      const r = await fetch(`${base}${path}`);
-      // Not published (a site deployed without the bake) is not worth asking for again.
-      if (r.status === 404) throw new BakeAbsent(`${path}: 404`);
-      if (!r.ok) throw new Error(`${path}: ${r.status}`);
+      const r = await fetchFile(path);
+      if (superseded) throw new Error(SUPERSEDED);
       return r;
     };
     let loaded: Loaded | null = null,
