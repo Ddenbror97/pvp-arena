@@ -1,7 +1,8 @@
 """Weapon skins (2026-12-01): bake the second set of skins (owner's references, 2026-12-01).
 
 Presets (patterns evaluated in model space per texel, as for the AK and the M4):
-  iridescent  AWP "Prism Venom", Desert Eagle "Holo Fade": polished chrome whose colour is a
+  cosmos      AWP "Crimson Cosmos"; scarlet: Desert Eagle "Scarlet Nebula" (see each preset).
+  iridescent  (first AWP / Desert Eagle drafts, kept as a look): polished chrome whose colour is a
               thin-film sheen worked out in the shader from the view angle and a baked swirl
               (mask G); the Desert Eagle's grip panels carry a glowing swirl (mask B).
   marble      SPAS-12 "Cosmic Marble": blue/violet swirled marble with veins and stars,
@@ -238,7 +239,36 @@ def cosmos(P, N, pname, texel, opts):
     return base, rough, metal, np.zeros(n), depth, glow, np.zeros(n)
 
 
-PRESETS = {"iridescent": iridescent, "marble": marble, "crystal": crystal, "cosmos": cosmos}
+def scarlet(P, N, pname, texel, opts):
+    """Desert Eagle "Scarlet Nebula" after the owner's reference: the whole pistol is near-black
+    space with a violet haze, crimson-red and magenta nebula clouds billowing through it and a
+    dense dust of small white stars (finer and denser than the AWP's, no gold)."""
+    n = len(P)
+    w1 = np.stack([fbm(P, 0.04, 3, s) for s in (101, 103, 107)], -1) - 0.5
+    w2 = np.stack([fbm(P + w1 * 0.05, 0.03, 3, s) for s in (109, 113, 127)], -1) - 0.5
+    Q = P + w2 * 0.05
+    cloud = smoothstep(0.5, 0.82, fbm(Q, 0.035, 5, 131))
+    core = smoothstep(0.62, 0.85, fbm(Q, 0.02, 4, 137)) * cloud
+    haze = smoothstep(0.3, 0.7, fbm(P, 0.06, 3, 139))
+    mag = smoothstep(0.5, 0.75, fbm(P, 0.05, 2, 149))            # mostly crimson, some magenta
+    space = np.array([0.006, 0.003, 0.014]) + np.array([0.03, 0.006, 0.045]) * haze[:, None]
+    red = np.array([0.32, 0.01, 0.05]) * (1 - mag[:, None]) + np.array([0.26, 0.015, 0.2]) * mag[:, None]
+    hot = np.array([0.75, 0.12, 0.3])
+    col = space * (1 - cloud[:, None]) + red * cloud[:, None]
+    col = col * (1 - core[:, None]) + hot * core[:, None]
+    s_dust = stars(P, texel, cell=0.004, density=0.9, size=1.4)
+    s_small = stars(P - 0.13, texel, cell=0.008, density=0.5, size=1.7)
+    s_big = stars(P + 0.29, texel, cell=0.02, density=0.15, size=3.0)
+    st = np.clip(s_dust * 0.7 + s_small + s_big * 1.2, 0, 1.2)
+    col = col * (1 - np.clip(st, 0, 1)[:, None]) + st[:, None] * np.array([0.95, 0.93, 1.0])
+    glow = np.clip(0.12 + 0.3 * cloud + 0.3 * core, 0, 1)
+    glow = np.maximum(glow, np.clip(st, 0, 1))
+    rough = np.full(n, 0.28)
+    metal = np.full(n, 0.1)
+    return col, rough, metal, np.zeros(n), np.ones(n), glow, np.zeros(n)
+
+
+PRESETS = {"iridescent": iridescent, "marble": marble, "crystal": crystal, "cosmos": cosmos, "scarlet": scarlet}
 OPTIONS = {
     # pink chrome barrel, scope and bolt; oil-slick swirls over the stock and the action
     # (reference: magenta/violet metal, the stock swirling through teal, green and gold)

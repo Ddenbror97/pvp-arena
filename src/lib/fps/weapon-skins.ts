@@ -19,7 +19,7 @@ export const WEAPON_SKIN_IDS = [
   "ak47_rainbow_overdrive",
   "m4_galaxy_rift",
   "awp_crimson_cosmos",
-  "deagle_holo_fade",
+  "deagle_scarlet_nebula",
   "spas12_cosmic_marble",
   "mp5_crystal_chrome",
 ] as const;
@@ -100,22 +100,15 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
     availability: "dev",
     collection: "launch",
   },
-  deagle_holo_fade: {
-    id: "deagle_holo_fade",
+  deagle_scarlet_nebula: {
+    id: "deagle_scarlet_nebula",
     code: 4,
     gun: "deagle",
-    name: "Desert Eagle | Holo Fade",
-    description:
-      "Holographic chrome in copper, rose, violet and cyan, with a glowing grain on the grip.",
+    name: "Desert Eagle | Scarlet Nebula",
+    description: "Black space with crimson and magenta nebula clouds and a dust of white stars.",
     rarity: "legendary",
-    look: "iridescent",
-    textures: "deagle-holo-fade",
-    palette: [
-      [1.0, 0.6, 0.5],
-      [1.0, 0.4, 0.85],
-      [0.65, 0.45, 1.0],
-      [0.35, 0.85, 1.0],
-    ],
+    look: "galaxy",
+    textures: "deagle-scarlet-nebula",
     hides: [],
     availability: "dev",
     collection: "launch",
