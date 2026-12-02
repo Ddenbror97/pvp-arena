@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { carriedRow } from "../src/lib/fps/br/match";
+import { carriedRow, carriedSkins } from "../src/lib/fps/br/match";
 import { newLoadout, pickUp } from "../src/lib/fps/br/inventory";
 import { itemCode, itemFromCode } from "../src/lib/fps/br/loot-world";
 
 /** What the client reads back (br-arena carriedFor): [right of the pack, left of it]. */
 const worn = (code: number) =>
-  [code % 256, Math.floor(code / 256)].map((c) => (c > 0 ? itemFromCode(c - 1) : null));
+  [code & 255, (code >> 8) & 255].map((c) => (c > 0 ? itemFromCode(c - 1) : null));
 
 describe("guns worn on the back (player row index 12)", () => {
   it("carries the main gun not in hand, on its own slot's side", () => {
@@ -40,5 +40,19 @@ describe("guns worn on the back (player row index 12)", () => {
     const code = carriedRow(kit);
     expect(code % 256).toBe(itemCode("hunting") + 1);
     expect(Math.floor(code / 256)).toBe(itemCode("m4") + 1);
+  });
+
+  it("carries each back gun's weapon skin, never the one in hand's (owner, 2026-12-02)", () => {
+    const kit = newLoadout();
+    pickUp(kit, { item: "ak47", qty: 1, mag: 30 });
+    pickUp(kit, { item: "awp", qty: 1, mag: 5 });
+    kit.guns[0]!.skin = 1;
+    kit.guns[1]!.skin = 4;
+    kit.active = -1;
+    expect(worn(carriedRow(kit))).toEqual(["ak47", "awp"]);
+    expect(carriedSkins(carriedRow(kit))).toEqual([1, 4]);
+    kit.active = 0;
+    expect(carriedSkins(carriedRow(kit))).toEqual([0, 4]);
+    expect(carriedSkins(0)).toEqual([0, 0]);
   });
 });
