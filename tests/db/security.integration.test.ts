@@ -828,6 +828,9 @@ d("live database permissions (read-only catalog checks)", () => {
       // battle royale ticket, and the Locker's canopy slot (live session).
       "fps_parachute_skin(text)",
       "locker_equip_parachute(text)",
+      // Weapon skins (20261202090000): the ticket lookup and the Locker's per-gun equip.
+      "fps_weapon_skins(text[])",
+      "locker_equip_weapon(text)",
     ];
     const executable = async (role: string) => {
       const rows = await sql.begin(async (tx) => {

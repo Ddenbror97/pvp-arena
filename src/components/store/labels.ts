@@ -1,11 +1,16 @@
 import type { SkinMode } from "@/lib/fps/character-skins";
 import { CHARACTER_SKINS, type CharacterSkinId } from "@/lib/fps/character-skins";
 import { PARACHUTE_SKINS, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
-import type { StoreProduct } from "@/lib/store/api";
+import { WEAPON_SKINS, type SkinnableGun, type WeaponSkinId } from "@/lib/fps/weapon-skins";
+import type { ParachuteProduct, StoreProduct, WeaponSkinProduct } from "@/lib/store/api";
+
+/** Anything the Store sells. */
+export type AnyProduct = StoreProduct | ParachuteProduct | WeaponSkinProduct;
 
 /** Store categories, in rail order. A category shows only when it has products. */
 export const STORE_CATEGORIES = [
-  { id: "character_skin", label: "Character Skins", short: "Skins" },
+  { id: "character_skin", label: "Characters", short: "Characters" },
+  { id: "weapon_skin", label: "Weapons", short: "Weapons" },
   { id: "parachute_skin", label: "Parachutes", short: "Parachutes" },
 ] as const;
 export type StoreCategory = (typeof STORE_CATEGORIES)[number]["id"];
@@ -27,19 +32,6 @@ export function modesShort(modes: readonly SkinMode[]) {
   return modes.map((m) => short[m]).join(" · ");
 }
 
-export function rarityLabel(rarity: string) {
-  return rarity ? rarity[0]!.toUpperCase() + rarity.slice(1) : "";
-}
-
-/** Rarity tag colours (the cosmetic's tier, never a time limit or a discount). */
-export function rarityClass(rarity: string) {
-  return rarity === "legendary"
-    ? "border-amber-300/40 bg-amber-300/10 text-amber-200"
-    : rarity === "epic"
-      ? "border-fuchsia-300/40 bg-fuchsia-400/10 text-fuchsia-200"
-      : "border-sky-300/40 bg-sky-400/10 text-sky-200";
-}
-
 /** A skin's accent for glows and borders, from its palette (character-skins.ts). */
 export function skinAccent(skin: CharacterSkinId) {
   const swatch = CHARACTER_SKINS[skin]?.preview.swatch ?? [];
@@ -55,6 +47,42 @@ export function chuteAccent(chute: ParachuteSkinId) {
 /** The default outfit's art (Locker). */
 export const DEFAULT_ART = "/store/skins/default-card.webp";
 
+/** The gun a weapon skin is for, as players know it. */
+export const GUN_LABEL: Record<SkinnableGun, string> = {
+  ak47: "AK-47",
+  m4: "M4",
+  awp: "AWP",
+  deagle: "Desert Eagle",
+  spas12: "SPAS-12",
+  mp5: "MP5",
+};
+
+/** A weapon skin's accent for glows (weapon-skins.ts). */
+export function weaponAccent(id: WeaponSkinId) {
+  return WEAPON_SKINS[id]?.accent ?? "#8b35ec";
+}
+
 export function productCategory(p: StoreProduct): StoreCategory {
   return p.kind;
+}
+
+/** The glow behind an item's art: its own palette colour. */
+export function itemAccent(p: AnyProduct) {
+  return p.kind === "character_skin"
+    ? skinAccent(p.skin)
+    : p.kind === "parachute_skin"
+      ? chuteAccent(p.chute)
+      : weaponAccent(p.weaponSkin);
+}
+
+/** What the item is, in a few words: "Character · All modes", "AK-47", "Parachute · BR". */
+export function itemSubtitle(p: AnyProduct) {
+  if (p.kind === "weapon_skin") return `${GUN_LABEL[p.gun]} · ${modesShort(p.modes)}`;
+  if (p.kind === "parachute_skin") return "Parachute · Battle Royale";
+  return `Character · ${modesShort(p.modes)}`;
+}
+
+/** "AK-47 | Rainbow Overdrive" reads as "Rainbow Overdrive" (the gun is in the subtitle). */
+export function displayName(p: { kind: string; name: string }) {
+  return p.kind === "weapon_skin" ? (p.name.split("|").pop()?.trim() ?? p.name) : p.name;
 }

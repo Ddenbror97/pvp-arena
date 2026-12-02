@@ -32,6 +32,11 @@ for c in police terrorist; do
 done
 python3.13 combine.py build/skin-police.glb build/skin-terrorist.glb build/woodland-raw.glb 0
 node pack.mjs build/woodland-raw.glb ../../../public/fps/models/skins/woodland_ghillie.glb 1024 85 --no-meshopt
+# Eyes behind the face net (eyes.py; its input is the packed file above, git 20cda82d):
+node unpack.mjs ../../../public/fps/models/skins/woodland_ghillie.glb build/woodland-unpacked.glb
+node unpack.mjs ../../../public/fps/models/police-swat.glb build/police-unpacked.glb
+python3.13 eyes.py build/woodland-unpacked.glb build/police-unpacked.glb build/woodland-eyes.glb
+node pack.mjs build/woodland-eyes.glb ../../../public/fps/models/skins/woodland_ghillie.glb 1024 85 --no-meshopt
 # (Distance LODs: build_glb.py 1,0.35,0.12 makes ghillie-lod0/1/2; the skin system draws one
 #  outfit and has no LODs yet, so the shipped file keeps 70 % of the cards in one mesh.)
 # A first-person sleeve with strips exists too (not shipped; the skin system recolours the
@@ -64,16 +69,27 @@ What each step does:
   - **Armbands:** team tape round both upper arms (5v5: Police and Terrorist are still told apart).
   - **LODs:** `ghillie-lod0/1/2` keep 100 / 35 / 12% of the cards, the biggest first, with a fixed seed.
 - **`combine.py`.** Both rigs in one file, in the skin system's layout.
+- **`eyes.py`** (owner, 2026-12-02: "the face is blocked, atleast show the eyes", "make sure
+  the fit the entire face area"). The hood's face was a flat dark net a couple of centimetres
+  in front of the under-suit's faceless head, stopping short of the hood's rim (the hood's lit
+  inside showed over the brow). Now the net reaches up under the rim, an eye slit is cut through
+  it and the under-suit's face, and behind it sit the game's own eyes: the Police head's eyes,
+  lids and the skin round them (`police-swat.glb` Object_7, bound to the head), the skin under
+  dark camouflage face paint in the suit's palette, their texture in a free strip of the atlas.
+  The same eyes on both rigs (the Terrorist's suit head sits further back: moved with it). A
+  file that has them is refused. `unpack.mjs` makes the packed file plain for it (dequantised,
+  PNG textures); `unpack.mjs` and `pack.mjs` need glTF-Transform
+  (`npm i --no-save @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 sharp`).
 - **`pack.mjs`.** WebP textures (1024), quantised normals, UVs and weights (`--no-meshopt` for skin files). Positions stay float, because quantising them on a skinned mesh rewrites the bind matrices.
 
 ## Budget (shipped file, per rig)
 
-|                        |                                  Stock Police | Stock Terrorist |                               Woodland Ghillie |
-| ---------------------- | --------------------------------------------: | --------------: | ---------------------------------------------: |
-| Triangles drawn        |                                        19,450 |           4,503 | **15,286** (the whole body; no base mesh kept) |
-| Draw calls / materials |                                         3 / 2 |           1 / 1 |                                      **1 / 1** |
-| Textures               | 2048 diffuse + normal, 1024 MR, 3 × 1024 head |            1024 |             **1024 base colour + 1024 normal** |
-| Download               |                                       1.75 MB |         0.38 MB |              **2.44 MB** (both rigs, one file) |
+|                        |                                  Stock Police | Stock Terrorist |                                            Woodland Ghillie |
+| ---------------------- | --------------------------------------------: | --------------: | ----------------------------------------------------------: |
+| Triangles drawn        |                                        19,450 |           4,503 | **17,074** (the whole body and the eyes; no base mesh kept) |
+| Draw calls / materials |                                         3 / 2 |           1 / 1 |                                                   **1 / 1** |
+| Textures               | 2048 diffuse + normal, 1024 MR, 3 × 1024 head |            1024 |                          **1024 base colour + 1024 normal** |
+| Download               |                                       1.75 MB |         0.38 MB |                           **2.53 MB** (both rigs, one file) |
 
 Not measured here: frame times on a real GPU (the checks ran in software rendering).
 

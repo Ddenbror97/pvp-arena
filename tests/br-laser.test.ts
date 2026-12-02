@@ -173,7 +173,9 @@ describe("the Laser Sight in the inventory", () => {
       3,
     );
     const row = lootRow(i);
-    expect(row.length).toBe(12);
+    // (a thirteenth field, the weapon skin code, follows: weapon-skins.ts)
+    expect(row.length).toBe(13);
+    expect(row[12]).toBe(0);
     expect(ITEM_IDS[row[11]]).toBe("laser");
     expect(lootRow(w.add({ item: "laser", qty: 1 }, 0, 0, 0))[11]).toBe(-1);
   });

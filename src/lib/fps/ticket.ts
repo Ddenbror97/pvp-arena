@@ -1,4 +1,5 @@
 import { isCharacterSkinId, type CharacterSkinId } from "./character-skins";
+import { WEAPON_SKINS, isWeaponSkinId, type SkinnableGun, type WeaponSkinId } from "./weapon-skins";
 import { isParachuteSkinId, type ParachuteSkinId } from "./parachute-skins";
 
 export type Admission = {
@@ -22,6 +23,11 @@ export type Admission = {
    * by the app server (fps_character_skin) before signing. Absent: the default. Cosmetic only.
    */
   skin?: CharacterSkinId;
+  /**
+   * Weapon skins per gun (weapon-skins.ts), resolved and ownership-checked by the app server
+   * (fps_weapon_skins) before signing. Absent: none. Cosmetic only.
+   */
+  wskins?: Partial<Record<SkinnableGun, WeaponSkinId>>;
   /**
    * Battle royale: the parachute skin (parachute-skins.ts), resolved and ownership-checked by the
    * app server (fps_parachute_skin) like the character skin. Absent: the default canopy.
@@ -93,6 +99,14 @@ export async function verifyAdmission(
     // An unknown skin id (a newer app, a retired skin) is not a reason to refuse the player:
     // they are drawn in the default.
     if (c.skin !== undefined && (!isCharacterSkinId(c.skin) || c.skin === "default")) delete c.skin;
+    if (c.wskins !== undefined) {
+      const kept: Partial<Record<SkinnableGun, WeaponSkinId>> = {};
+      if (c.wskins && typeof c.wskins === "object")
+        for (const [gun, id] of Object.entries(c.wskins))
+          if (isWeaponSkinId(id) && WEAPON_SKINS[id].gun === gun) kept[gun as SkinnableGun] = id;
+      if (Object.keys(kept).length) c.wskins = kept;
+      else delete c.wskins;
+    }
     if (c.chute !== undefined && (!isParachuteSkinId(c.chute) || c.chute === "default"))
       delete c.chute;
     return c;

@@ -517,7 +517,7 @@ d("premium skin store (isolated schema)", () => {
       await untouched(u, 500);
     });
 
-    it("does not let bonus credit buy skins (deposit-backed funds only)", async () => {
+    it("lets promo credit buy items, spending deposit-backed cash first like a game stake", async () => {
       const u = await user("bonus", 500);
       const [ext] =
         await sql`select pvp_test._system_account('external_custody', 'USD', 'real') id`;
@@ -531,15 +531,35 @@ d("premium skin store (isolated schema)", () => {
         await tx`select pvp_test._post(${t.id}::uuid, ${a.id}::uuid, 2000)`;
       });
       expect(await available(u)).toBe(2500);
-      expect(await buy(u)).toEqual({ ok: false, code: "CASH_ONLY_PURCHASE" });
-      await untouched(u, 2500);
-      await sql.begin((tx) => creditUserDeposit(tx, u, 600));
-      // 1100 deposit-backed now covers it; the bonus is left as it was.
-      expect((await buy(u)).ok).toBe(true);
-      expect(await bucket(u)).toEqual({ e: String(1100 - PRICE), b: "2000" });
+      // 20261202100000: 500 deposit-backed + 2000 promo. The 500 goes first, the rest is promo.
+      expect(await buy(u)).toMatchObject({ ok: true, balance_cents: 2500 - PRICE });
+      expect(await bucket(u)).toEqual({ e: "0", b: String(2500 - PRICE) });
+      expect(await locked(u)).toBe(0);
     });
 
-    it("does not spend promo playthrough holds", async () => {
+    it("lets a player with only promo credit buy, and never spends more than the balance", async () => {
+      const u = await user("promoonly", 0);
+      const [ext] =
+        await sql`select pvp_test._system_account('external_custody', 'USD', 'real') id`;
+      const [a] =
+        await sql`select pvp_test._user_account(${u}::uuid, 'user_available'::pvp_test.account_kind, 'USD', 'real') id`;
+      await sql.begin(async (tx) => {
+        const [t] =
+          await tx`insert into pvp_test.ledger_transactions (kind, idempotency_key, account_type, user_id, memo)
+        values ('referral_reward', ${randomUUID()}, 'real', ${u}::uuid, 'Test referral credit') returning id`;
+        await tx`select pvp_test._post(${t.id}::uuid, ${ext.id}::uuid, -1500)`;
+        await tx`select pvp_test._post(${t.id}::uuid, ${a.id}::uuid, 1500)`;
+      });
+      expect(await buy(u)).toMatchObject({ ok: true, balance_cents: 1500 - PRICE });
+      expect(await bucket(u)).toEqual({ e: "0", b: String(1500 - PRICE) });
+      // 501 left: a $9.99 item is refused and nothing moves.
+      expect(await buy(u, "desert_raider")).toEqual({ ok: false, code: "INSUFFICIENT_BALANCE" });
+      expect(await available(u)).toBe(1500 - PRICE);
+      expect(await storeTx(u)).toBe(1);
+      expect(await owns(u, "desert_raider")).toBe(0);
+    });
+
+    it("spends a balance under promo playthrough, which keeps holding withdrawals", async () => {
       const adm = await admin();
       await as(
         adm,
@@ -552,8 +572,12 @@ d("premium skin store (isolated schema)", () => {
                    set_config('request.headers', '', true)) c`;
       expect(c.r.ok).toBe(true);
       expect(await available(u)).toBe(1100);
-      expect(await buy(u)).toEqual({ ok: false, code: "RESTRICTED_FUNDS" });
-      await untouched(u, 1100);
+      const before = (await sql`select pvp_test.promo_restricted_cents(${u}::uuid) r`)[0].r;
+      expect(Number(before)).toBeGreaterThan(0);
+      expect(await buy(u)).toMatchObject({ ok: true, balance_cents: 1100 - PRICE });
+      // A purchase is not a wager: the playthrough still owed is unchanged.
+      expect((await sql`select pvp_test.promo_restricted_cents(${u}::uuid) r`)[0].r).toBe(before);
+      expect(await bucket(u)).toEqual({ e: "0", b: String(1100 - PRICE) });
     });
 
     it("keeps the partner-credit clawback lowering bonus next to the store branch", async () => {
@@ -616,6 +640,13 @@ d("premium skin store (isolated schema)", () => {
         "woodland_ghillie",
         "neon_maverick",
         "purple_dominion",
+        // Weapon skins (20261202090000), released at the owner's prices.
+        "ak47_rainbow_overdrive",
+        "m4_galaxy_rift",
+        "awp_crimson_cosmos",
+        "deagle_scarlet_nebula",
+        "mp5_crystal_chrome",
+        "spas12_cosmic_marble",
       ]);
       expect(anon.products[4]).toMatchObject({ price_cents: 2499, available: true });
       // Released 2026-12-02 (20261202080000).
@@ -653,6 +684,65 @@ d("premium skin store (isolated schema)", () => {
         spendable_cents: 3000 - PRICE,
         equipped_skin: null,
       });
+    });
+
+    it("sells weapon skins at the owner's prices, equips one per gun and signs only owned ones", async () => {
+      const anon = (await as(null, (tx) => tx`select pvp_test.store_catalog() r`, ""))[0].r;
+      const price = (id: string) =>
+        anon.products.find((p: { id: string }) => p.id === id)?.price_cents;
+      expect(
+        [
+          "ak47_rainbow_overdrive",
+          "m4_galaxy_rift",
+          "awp_crimson_cosmos",
+          "deagle_scarlet_nebula",
+          "mp5_crystal_chrome",
+          "spas12_cosmic_marble",
+        ].map(price),
+      ).toEqual([1299, 1299, 1499, 999, 999, 999]);
+      const signed = async (uid: string, requested: string[] | null = null) =>
+        (await as(uid, (tx) => tx`select pvp_test.fps_weapon_skins(${requested}::text[]) r`))[0].r;
+      const u = await user("guns", 5000);
+      // Not owned: nothing to sign, nothing to equip.
+      expect(await signed(u, ["awp_crimson_cosmos"])).toEqual({});
+      expect(
+        await err(as(u, (tx) => tx`select pvp_test.locker_equip_weapon('awp_crimson_cosmos')`)),
+      ).toMatch(/NOT_OWNED/);
+      expect(await buy(u, "awp_crimson_cosmos", randomUUID(), 1499)).toMatchObject({
+        ok: true,
+        price_cents: 1499,
+      });
+      expect(await buy(u, "ak47_rainbow_overdrive", randomUUID(), 1299)).toMatchObject({
+        ok: true,
+      });
+      expect(await available(u)).toBe(5000 - 1499 - 1299);
+      // Bought, not yet equipped: a request is honoured (owned), the equipped set is empty.
+      expect(await signed(u)).toEqual({});
+      expect(await signed(u, ["awp_crimson_cosmos"])).toEqual({ awp: "awp_crimson_cosmos" });
+      expect(
+        (await as(u, (tx) => tx`select pvp_test.locker_equip_weapon('awp_crimson_cosmos') r`))[0].r,
+      ).toMatchObject({ equipped_weapon_skins: { awp: "awp_crimson_cosmos" } });
+      await as(u, (tx) => tx`select pvp_test.locker_equip_weapon('ak47_rainbow_overdrive')`);
+      expect(await signed(u)).toEqual({
+        awp: "awp_crimson_cosmos",
+        ak47: "ak47_rainbow_overdrive",
+      });
+      const mine = (await as(u, (tx) => tx`select pvp_test.store_catalog() r`))[0].r;
+      expect(mine.owned_weapon_skins).toEqual(["awp_crimson_cosmos", "ak47_rainbow_overdrive"]);
+      expect(mine.equipped_weapon_skins).toEqual({
+        awp: "awp_crimson_cosmos",
+        ak47: "ak47_rainbow_overdrive",
+      });
+      // Clearing one gun leaves the other.
+      await as(u, (tx) => tx`select pvp_test.locker_equip_weapon('default:awp')`);
+      expect(await signed(u)).toEqual({ ak47: "ak47_rainbow_overdrive" });
+      expect(
+        await err(as(u, (tx) => tx`select pvp_test.locker_equip_weapon('default:knife')`)),
+      ).toMatch(/BAD_REQUEST/);
+      // Someone else's request for a skin they do not own is ignored; an admin may test any.
+      const v = await user("guns2", 0);
+      expect(await signed(v, ["m4_galaxy_rift"])).toEqual({});
+      expect(await signed(await admin(), ["m4_galaxy_rift"])).toEqual({ m4: "m4_galaxy_rift" });
     });
 
     it("equips owned skins server-side, signs them into tickets, and honours the default", async () => {
@@ -786,6 +876,12 @@ d("premium skin store (isolated schema)", () => {
         "woodland_ghillie",
         "neon_maverick",
         "purple_dominion",
+        "ak47_rainbow_overdrive",
+        "m4_galaxy_rift",
+        "awp_crimson_cosmos",
+        "deagle_scarlet_nebula",
+        "mp5_crystal_chrome",
+        "spas12_cosmic_marble",
       ]);
       expect(list[4]).toMatchObject({ price_cents: 2499, available: true, release_blocker: null });
       // Both released 2026-12-02 (20261202080000).

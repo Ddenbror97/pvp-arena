@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { skinForGun, type SkinnableGun, type WeaponSkinId } from "./weapon-skins";
 import { bindDeathClip, deathClipMs, loadDeathClip } from "./death-clip";
 import { bindSwimStroke, swimBob } from "./swim-stroke";
 import { bindLadderClip, ladderClipReady, loadLadderClip } from "./ladder-clip";
@@ -1905,6 +1906,19 @@ export function createCharacter(
     /** The skin drawn now (the default until a wanted one has loaded). */
     get skin() {
       return wornSkin;
+    },
+    /**
+     * Weapon skins on this character's guns (weapon-skins.ts; null or absent: the standard
+     * finish). Cosmetic only. `attachments`: battle royale (the attachment fitter
+     * shows the M4's suppressor).
+     */
+    setWeaponSkins(
+      skins: Partial<Record<SkinnableGun, WeaponSkinId>> | null | undefined,
+      options: { attachments?: boolean } = {},
+    ) {
+      for (const view of [weapon, alt, awp, smg, pistol, shotgun]) {
+        if (view?.skinGun) view.setWeaponSkin(skinForGun(skins, view.skinGun), options);
+      }
     },
     /**
      * Length of the death animation (ms) when this rig plays it, else 0: the caller then tips

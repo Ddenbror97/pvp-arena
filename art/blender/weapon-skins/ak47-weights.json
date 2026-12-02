@@ -1,0 +1,14 @@
+{
+  "_note": "Texel weight per mesh for the skin atlas: what first person sees most gets more detail.",
+  "WeaponBodyGeometry": 1.25,
+  "FurnitureGeometry": 1.35,
+  "MagazineGeometry": 1.3,
+  "ReceiverGeometry": 1.2,
+  "StockWoodGeometry": 0.9,
+  "StockButtpadGeometry": 0.6,
+  "FrontIronGeometry": 0.9,
+  "RearIronGeometry": 0.9,
+  "OpticRailAdapterGeometry": 0.8,
+  "BoltHardwareGeometry": 0.9,
+  "ChargingHandleGeometry": 1.0
+}

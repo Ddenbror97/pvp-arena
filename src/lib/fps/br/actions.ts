@@ -16,6 +16,7 @@ import {
   type Loose,
 } from "./inventory";
 import { INVENTORY, ITEMS } from "./items";
+import { skinForGun, weaponSkinCode } from "../weapon-skins";
 import { isPerkId, PERK_EFFECT, perkOn, perkOperation, type PerkOp } from "./perks";
 import { LOOT_GRAB_HEIGHT, lootInSight } from "./loot-reach";
 import type { LootWorld } from "./loot-world";
@@ -258,7 +259,12 @@ export function applyBrAct(
       if (dist > INVENTORY.reachM) return res(false, "Too far");
       if (!lootInSight(world, ex, ey, ez, item, dist)) return res(false, "Out of reach");
       const before = item.qty;
-      const out = a.gun === undefined ? pickUp(f.kit, item) : pickUpOnto(f.kit, item, a.gun);
+      // A gun without a skin of its own takes the picker's skin for that gun, if they have one.
+      const ownSkin = (gun: string) => weaponSkinCode(skinForGun(f.wskins, gun));
+      const out =
+        a.gun === undefined
+          ? pickUp(f.kit, item, ownSkin)
+          : pickUpOnto(f.kit, item, a.gun, ownSkin);
       if (!out.ok) return res(false, out.reason, { item: item.item });
       if (out.left) loot.setQty(item.id, out.left);
       else loot.remove(item.id);

@@ -18,9 +18,10 @@ export const itemFromCode = (code: number): ItemId | undefined => ITEM_IDS[code]
 
 /**
  * Wire row: [id, item code, x, y, z, qty, durability|-1, magazine|-1, optic code|-1,
- * muzzle code|-1, extended magazine code|-1, laser code|-1].
+ * muzzle code|-1, extended magazine code|-1, laser code|-1, weapon skin code (0: none)].
  */
 export type LootRow = [
+  number,
   number,
   number,
   number,
@@ -48,6 +49,7 @@ export function lootRow(i: WorldItem): LootRow {
     i.muzzle ? itemCode(i.muzzle) : -1,
     i.extMag ? itemCode(i.extMag) : -1,
     i.laser ? itemCode(i.laser) : -1,
+    i.skin ?? 0,
   ];
 }
 

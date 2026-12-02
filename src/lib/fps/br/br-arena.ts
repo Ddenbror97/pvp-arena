@@ -1,5 +1,6 @@
 import { setFirstPersonSkin } from "../first-person-skin";
-import { brChuteOf, brSkinOf } from "./match";
+import { brChuteOf, brSkinOf, brWeaponSkinOf } from "./match";
+import { weaponSkinByCode } from "../weapon-skins";
 import type { CharacterSkinId } from "../character-skins";
 import { inVoid, voidSector } from "./mine";
 import { MINE_SECTORS } from "./mine-layout";
@@ -231,6 +232,7 @@ import { createWeaponKit } from "../weapon";
 import { TICK_MS } from "../simulation";
 import { KNIFE } from "../combat";
 import { releaseSharedRifleTextures } from "../rifle-materials";
+import { releaseWeaponSkins } from "../weapon-skin-material";
 import { litLookup } from "../shared-release";
 import { releaseSightLook } from "./sight-reticle";
 
@@ -3595,6 +3597,8 @@ export function createBrArena(
     gear: number;
     /** The character skin (match.ts brSkinOf: the gear field's bits 15–17). */
     skin: CharacterSkinId;
+    /** The gun in hand's weapon skin code (match.ts brWeaponSkinOf: bits 20–22; 0 none). */
+    wskin: number;
     /** The parachute skin (match.ts brChuteOf: bits 18–19). */
     chute: ParachuteSkinId;
     /** The Laser Sight on the gun in hand (match.ts laserRow): 0 none, 1 off, 2+ on. */
@@ -4046,6 +4050,7 @@ export function createBrArena(
             muzzle: -1,
             gear: 0,
             skin: "default",
+            wskin: 0,
             chute: "default",
             laser: 0,
             pills: 0,
@@ -4119,6 +4124,7 @@ export function createBrArena(
         pose.laser = ((state[11] ?? 0) >> 6) & 255;
         pose.pills = ((state[11] ?? 0) >> 14) & 1;
         pose.skin = brSkinOf(state[11]);
+        pose.wskin = brWeaponSkinOf(state[11]);
         pose.chute = brChuteOf(state[11]);
         pose.carried = state[12] ?? 0;
         pose.vehicle = state[8] ?? -1;
@@ -4314,6 +4320,11 @@ export function createBrArena(
         root.visible = true;
         // Their character skin (cheap when unchanged; a pooled body takes the new player's).
         slot.actor.setSkin(o.skin);
+        // The weapon skin of the gun in their hands (cheap when unchanged).
+        const heldSkin = weaponSkinByCode(o.wskin);
+        slot.actor.setWeaponSkins(heldSkin ? { [heldSkin.gun]: heldSkin.id } : null, {
+          attachments: true,
+        });
         if (!o.rappel) slot.rappel.on = false;
         const back = carriedFor(o, slot.back),
           pack = (o.gear >> 4) & 3,
@@ -6783,6 +6794,7 @@ export function createBrArena(
       // What the whole page shares, handed back so this renderer no longer listens on it and
       // can be collected once the match is over (shared-release.ts).
       releaseSharedRifleTextures();
+      releaseWeaponSkins();
       releaseSightLook();
       lookup?.dispose();
       resetCharacterGearFits();

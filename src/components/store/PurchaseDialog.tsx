@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
 import {
   equipParachute,
+  equipWeaponSkin,
   equipSkin,
   lockerError,
   needsFunds,
@@ -23,10 +24,11 @@ import {
   type StoreCatalog,
   type StoreErrorCode,
   type ParachuteProduct,
+  type WeaponSkinProduct,
   type StoreProduct,
 } from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
-import { modesText, rarityClass, rarityLabel } from "./labels";
+import { GUN_LABEL, displayName, itemAccent, modesText } from "./labels";
 import { cn } from "@/lib/utils";
 
 type Phase =
@@ -47,7 +49,7 @@ export function PurchaseDialog({
   onClose,
   onLocker,
 }: {
-  product: StoreProduct | ParachuteProduct | null;
+  product: StoreProduct | ParachuteProduct | WeaponSkinProduct | null;
   catalog: StoreCatalog | undefined;
   userId: string | null;
   onClose: () => void;
@@ -95,6 +97,7 @@ export function PurchaseDialog({
     setPhase({ ...phase, equipped: "busy" });
     try {
       if (product.kind === "parachute_skin") await equipParachute(product.chute);
+      else if (product.kind === "weapon_skin") await equipWeaponSkin(product.weaponSkin);
       else await equipSkin(product.skin);
       void qc.invalidateQueries({ queryKey: ["store-catalog"] });
       setPhase({ ...phase, equipped: "yes" });
@@ -106,35 +109,41 @@ export function PurchaseDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent
-        className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-1.5rem)] max-w-md overflow-y-auto rounded-2xl border-white/10 bg-[#0d0920] p-0 sm:max-w-lg"
+        className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-1.5rem)] max-w-md overflow-y-auto rounded-3xl border-white/10 bg-[#0d0920] p-0 sm:max-w-lg"
         onInteractOutside={(e) => busy && e.preventDefault()}
         onEscapeKeyDown={(e) => busy && e.preventDefault()}
       >
-        <div className="relative flex items-end gap-4 overflow-hidden rounded-t-2xl bg-[radial-gradient(ellipse_at_30%_100%,rgb(139_53_236/0.35),transparent_65%),linear-gradient(160deg,#1b0f36,#0d0920)] px-5 pt-5">
+        <div
+          className="relative flex items-end gap-4 overflow-hidden rounded-t-3xl px-5 pt-5"
+          style={{
+            backgroundImage: `radial-gradient(ellipse at 25% 100%, ${itemAccent(product)}55, transparent 65%), linear-gradient(160deg, #17122c, #0d0920)`,
+          }}
+        >
           <ProductArt
             src={product.preview.card}
             alt=""
             width={600}
             height={760}
-            className="-mb-1 h-36 w-auto shrink-0 object-contain sm:h-44"
+            className={cn(
+              "-mb-1 shrink-0 object-contain",
+              product.kind === "weapon_skin"
+                ? "mb-4 h-28 w-40 sm:h-32 sm:w-48"
+                : "h-36 w-auto sm:h-44",
+            )}
             eager
           />
           <div className="min-w-0 pb-5">
-            <span
-              className={cn(
-                "inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-                rarityClass(product.rarity),
-              )}
-            >
-              {rarityLabel(product.rarity)}
-            </span>
             <DialogHeader className="mt-1.5 space-y-1 text-left">
-              <DialogTitle className="font-display text-lg uppercase italic sm:text-xl">
-                {phase.at === "done" ? "It's yours" : product.name}
+              <DialogTitle className="text-xl font-semibold tracking-tight sm:text-2xl">
+                {phase.at === "done" ? "It's yours" : displayName(product)}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
-                {product.kind === "parachute_skin" ? "Parachute" : "Character skin"} ·{" "}
-                {modesText(product.modes)}
+                {product.kind === "parachute_skin"
+                  ? "Parachute"
+                  : product.kind === "weapon_skin"
+                    ? `${GUN_LABEL[product.gun]} skin`
+                    : "Character skin"}{" "}
+                · {modesText(product.modes)}
               </DialogDescription>
             </DialogHeader>
           </div>
@@ -156,7 +165,9 @@ export function PurchaseDialog({
                 <p className="text-sm text-emerald-200">
                   {product.kind === "parachute_skin"
                     ? "Equipped. You'll fly it from your next Battle Royale match."
-                    : "Equipped. You'll wear it from your next match."}
+                    : product.kind === "weapon_skin"
+                      ? `Equipped on your ${GUN_LABEL[product.gun]} from your next match.`
+                      : "Equipped. You'll wear it from your next match."}
                 </p>
               ) : null}
               {phase.equipError ? (
@@ -217,12 +228,10 @@ export function PurchaseDialog({
                   wallet, then come back: nothing is charged until you confirm.
                 </p>
               ) : null}
-              {spendable !== null && available !== null && spendable < available ? (
-                <p className="text-xs text-muted-foreground">
-                  {formatUsd(spendable)} of your balance can be spent in the Store: deposited funds,
-                  not bonus credit or held amounts.
-                </p>
-              ) : null}
+              <p className="text-xs text-muted-foreground">
+                Paid from your balance like a game stake: deposited funds first, then promo credits.
+                A purchase doesn't count toward bonus playthrough.
+              </p>
               <p className="text-xs text-muted-foreground">
                 Cosmetic only: no gameplay advantage. Paid once from your wallet; no subscriptions.
                 Equip it in My Locker; it applies from your next match.

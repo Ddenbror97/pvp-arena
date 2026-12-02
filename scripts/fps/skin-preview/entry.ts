@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createCharacter } from "@/lib/fps/authored-character";
+import { createCharacter, type CarryGun } from "@/lib/fps/authored-character";
 import { createWeaponKit } from "@/lib/fps/weapon";
 import { loadLocomotion } from "@/lib/fps/locomotion";
 import { deathPose } from "@/lib/fps/death-presentation";
@@ -192,7 +192,7 @@ const POSES: Pose[] = [
 ];
 
 /** Run the game's update for `t` seconds of a pose; the root ends where the motion took it. */
-function pose(a: Actor, p: Pose, t = 1.2) {
+function pose(a: Actor, p: Pose, t = 1.2, extra: Parameters<Actor["update"]>[5] = {}) {
   a.root.position.set(0, 0, 0);
   a.root.rotation.set(0, 0, 0);
   const steps = Math.round(t * 60);
@@ -240,14 +240,10 @@ function pose(a: Actor, p: Pose, t = 1.2) {
                     ? { airborne: true }
                     : {};
     if (p === "jump") a.root.position.y = 0.35;
-    a.update(
-      1000 / 60,
-      now,
-      p === "aim" ? -0.25 : 0,
-      true,
-      p === "crouch" || p === "crouch-walk",
-      motion,
-    );
+    a.update(1000 / 60, now, p === "aim" ? -0.25 : 0, true, p === "crouch" || p === "crouch-walk", {
+      ...motion,
+      ...extra,
+    });
   }
 }
 
@@ -297,6 +293,10 @@ declare global {
       offsetX?: number;
       /** Tone-mapping exposure for this shot (light outfits want less than dark ones). */
       exposure?: number;
+      /** Guns worn on the back (battle royale carry): [right of the pack, left of it]. */
+      back?: [CarryGun | null, CarryGun | null];
+      /** The gun in hand ("none": empty hands). */
+      primary?: "ak47" | "m4" | "none";
       /** Frame this height (metres) instead of the character's middle (close-ups of the arms). */
       focusY?: number;
       /** Metres between side-by-side characters (default 1.25). */
@@ -347,6 +347,8 @@ window.show = async ({
   focusY,
   spacing = 1.25,
   zoom = 1,
+  back,
+  primary,
 }) => {
   light(l);
   if (exposure !== undefined) renderer.toneMappingExposure = exposure;
@@ -362,7 +364,10 @@ window.show = async ({
     const a = actor(rig, s, br);
     await settled(a, s);
     scene.add(a.root);
-    pose(a, p);
+    pose(a, p, back ? 3 : 1.2, {
+      ...(back ? { back, pack: 0 } : {}),
+      ...(primary ? { primary } : {}),
+    });
     a.root.position.x += (i - (list.length - 1) / 2) * spacing;
     a.root.rotation.y += yaw;
     if (br) fitCharacterGear(a, gear);
