@@ -701,6 +701,8 @@ d("live database permissions (read-only catalog checks)", () => {
       "pool_state(bigint)",
       "fps_lobby()",
       "fps_stats()",
+      // Premium Skin Store catalog (20261202040100): visible products, readable signed out.
+      "store_catalog()",
     ];
     const SIGNED_IN_FNS = [
       ...PUBLIC_FNS,
@@ -812,6 +814,16 @@ d("live database permissions (read-only catalog checks)", () => {
       "fps_ac_admin_config(text,boolean,text)",
       // The admin console's live-calibration view (20261115034727): admin role and step-up inside.
       "fps_ac_admin_calibration(uuid)",
+      // Character skins (20261201230000, mode-aware since 20261202040100): the skin the app
+      // server signs into the caller's own match ticket.
+      "fps_character_skin(text,text)",
+      // Premium Skin Store and Locker (20261202040100): purchase and equip need a live
+      // session; the admin catalog and report check the admin role and step-up inside.
+      "store_purchase(text,text,bigint)",
+      "locker_equip(text)",
+      "store_admin_products()",
+      "store_admin_update(text,jsonb)",
+      "store_admin_report(timestamp with time zone,timestamp with time zone)",
     ];
     const executable = async (role: string) => {
       const rows = await sql.begin(async (tx) => {

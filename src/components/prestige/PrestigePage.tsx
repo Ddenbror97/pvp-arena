@@ -24,7 +24,7 @@ export function PrestigePage() {
   if (error || !state) {
     return (
       <div className="mx-auto max-w-lg rounded-2xl border border-border bg-card px-6 py-10 text-center">
-        <h1 className="font-display text-xl">Prestige temporarily unavailable</h1>
+        <h1 className="font-display text-xl">Rewards temporarily unavailable</h1>
         <p className="mt-2 text-sm text-muted-foreground">We couldn't load your progression.</p>
         <Button type="button" className="mt-5 min-h-11" onClick={reload}>
           Try again

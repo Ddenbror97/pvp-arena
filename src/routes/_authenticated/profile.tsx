@@ -141,10 +141,17 @@ function ProfilePage() {
               </div>
               <nav aria-label="Account" className="flex flex-wrap gap-x-3 gap-y-1">
                 <Link
-                  to="/prestige"
+                  to="/rewards"
                   className="whitespace-nowrap text-xs text-primary hover:underline"
                 >
-                  Your prestige
+                  Your rewards
+                </Link>
+                <Link
+                  to="/store"
+                  search={{ tab: "locker" }}
+                  className="whitespace-nowrap text-xs text-primary hover:underline"
+                >
+                  My Locker
                 </Link>
                 <Link
                   to="/profile/security"
