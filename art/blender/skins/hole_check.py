@@ -105,7 +105,7 @@ for pose in POSES:
                         where.append((round(float(t), 2), int(math.degrees(ang)), tilt))
         report.append(f"{name} {holes}/{rays}")
         if VERBOSE and holes:
-            print(f"   {name}: (along, angle from up, tilt) {where[:40]}")
+            print(f"   {name}: (along, angle from up, tilt) {where}")
         bad += holes
     print(f"[{ROLE} {pose}] see-through: " + ", ".join(report))
 S.pose(rig, {})

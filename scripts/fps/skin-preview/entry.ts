@@ -309,6 +309,16 @@ declare global {
       skin: CharacterSkinId;
       light?: Light;
     }) => Promise<unknown>;
+    /**
+     * The game's pose as the skin pipeline uses it (poses.mjs → art/blender/skins/game-poses.json):
+     * per bone of the outfit's skeleton, the matrix (column-major) taking a vertex bound wholly to
+     * it from the outfit's file to the posed character's own space (its feet at the origin).
+     */
+    posed: (o: {
+      seat: "A" | "B";
+      skin: CharacterSkinId;
+      pose: Pose;
+    }) => Promise<Record<string, number[]>>;
     bench: (o: {
       seat: "A" | "B" | "mixed";
       skin: CharacterSkinId;
@@ -370,6 +380,34 @@ window.show = async ({
   renderer.info.reset();
   renderer.render(scene, cam);
   return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls };
+};
+
+window.posed = async ({ seat, skin, pose: p }) => {
+  await window.show({ seat, skin, pose: p });
+  const a = actor(seat, skin, false);
+  let mesh: THREE.SkinnedMesh | null = null;
+  a.root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (m.isSkinnedMesh && m.visible && m.name === "skin-outfit") mesh = m;
+  });
+  if (!mesh) throw new Error(`no outfit for ${skin}`);
+  const m: THREE.SkinnedMesh = mesh;
+  a.root.updateMatrixWorld(true);
+  const toRoot = a.root.matrixWorld
+    .clone()
+    .invert()
+    .multiply(m.matrixWorld)
+    .multiply(m.bindMatrixInverse);
+  const out: Record<string, number[]> = {};
+  m.skeleton.bones.forEach((b, i) => {
+    const e = toRoot
+      .clone()
+      .multiply(b.matrixWorld)
+      .multiply(m.skeleton.boneInverses[i]!)
+      .multiply(m.bindMatrix);
+    out[b.name] = e.elements.map((x) => Math.round(x * 1e5) / 1e5);
+  });
+  return out;
 };
 
 /**

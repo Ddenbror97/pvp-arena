@@ -172,3 +172,47 @@ node ../../../scripts/store/render-previews.mjs neon_maverick                   
 after: torso 351–550 → 0 see-through rays of ~4,300, forearms 54–241 → 0, legs up to 131 → 0–18
 (a few look into the sneakers' collars), upper arms 0–22 (rays up the open waist inside the
 hoodie, not holes). Triangles: Police 21.0k → 21.6k, Terrorist 19.8k → 20.6k; the GLB 2.4 → 2.2 MB.
+
+## Legs and the cape (legs_finish.py, cloak_clear.py)
+
+Owner, 2026-12-02: "now to those characters legs/boot" (gaps between the trousers and the boots)
+and "the cape looks like it have a hole in it". Two passes on the built files, in this order
+(each refuses a file it has already finished: `legs`, `cloakClear` in the node's extras), every
+other byte of the file kept (`glbedit.py`):
+
+1. `legs_finish.py` (every skin on the Gorka trousers, and Neon Maverick): each trouser hem
+   drawn into its boot's shaft (bloused over the rim, the boot's weights blended in above it),
+   the trousers' split seams filled. Neon Maverick's input is `neon_finish.py`'s output (only
+   its hems: its trousers end in the sneakers' collars). `hole_check.py` at the legs: 0 to a few
+   rays of ~4,300 at rest, aiming and crouching (up to 131 before).
+2. `cloak_clear.py` (Azrael): the cowl's shoulders bound to the body, not the head (a turn of
+   the head took them off it and the shirt and the carrier came through), the cloak's swing
+   started under the cowl's hem; the layers put in order at rest; what lies deep under the cowl
+   not drawn; and, in each of the game's poses, what still comes out through the cowl or the
+   cloak drawn in under it.
+
+```bash
+git show ba8619e:public/fps/models/skins/azrael_death_stalker.glb > build/azrael.glb  # (the last file before both)
+python legs_finish.py -- build/azrael.glb build/azrael-legs.glb
+python cloak_clear.py -- build/azrael-legs.glb ../../../public/fps/models/skins/azrael_death_stalker.glb
+python layer_check.py -- ../../../public/fps/models/skins/azrael_death_stalker.glb   # per pose, what comes through
+python hole_check.py -- ../../../public/fps/models/skins/azrael_death_stalker.glb police
+```
+
+The game's poses for these (`game-poses.json`: per rig and pose, every bone's matrix from the
+game's own characters and update loop, the cloak's swing included) come from
+`node scripts/fps/skin-preview/poses.mjs` (run it again when the animation or the cloak's motion
+changes); `gamepose.py` poses an outfit's vertices with them in Python, and `layering.py` looks
+at a cover (the cowl, the cloak) the way anyone sees it: rays from just outside it in through it,
+every ~1 cm of it.
+
+`layer_check.py` before → after (Azrael, triangles out through the cowl or the cloak, per pose):
+on foot (idle, aim, run, sprint, strafe, crouch, reload, jump) Police 147–219 → 2–28, Terrorist
+150–256 → 11–18 (specks a few millimetres across where the arm lifts the shirt's shoulder under
+the cowl's edge); on the bike, the zip line and under the canopy 20–123 → 1–31. Lying down
+(prone, crawl, swim) and falling dead are better but not clean: there the cloak lies along the
+body and the head is thrown about (Police prone 256 → 91, Terrorist 390 → 220). `gap_check.py`
+(neck): 0 see-through. `hole_check.py`: the torso and legs as before; at the upper arms a few
+more rays of ~3,700 get out (Police right upper arm in aim 31 → 73, crouching 67 → 120;
+Terrorist 93 → 101, 88 → 98): up between the arm and the cowl's edge, where the shoulder's shirt
+under it is no longer drawn.
