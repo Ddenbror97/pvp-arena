@@ -64,7 +64,7 @@ export type StoreCatalog = {
   equippedWeaponSkins: Partial<Record<SkinnableGun, WeaponSkinId>>;
   /** user_available, cents (signed in only). */
   availableCents: number | null;
-  /** What the Store can spend: available minus holds, deposit-backed only (signed in only). */
+  /** What the Store can spend: the whole available balance, promo credits included (signed in only). */
   spendableCents: number | null;
 };
 
@@ -321,10 +321,10 @@ export function storeErrorMessage(code: StoreErrorCode): string {
   switch (code) {
     case "INSUFFICIENT_BALANCE":
       return "Your available balance doesn't cover this skin.";
+    // Refusals from before 2026-12-02, when the Store spent deposited funds only.
     case "RESTRICTED_FUNDS":
-      return "Part of your balance is held for bonus playthrough or review, so it can't be spent in the Store yet.";
     case "CASH_ONLY_PURCHASE":
-      return "Store purchases use deposited funds. Bonus credit can't buy skins.";
+      return "Your available balance doesn't cover this skin.";
     case "ALREADY_OWNED":
       return "You already own this skin. Find it in My Locker.";
     case "PRODUCT_UNAVAILABLE":

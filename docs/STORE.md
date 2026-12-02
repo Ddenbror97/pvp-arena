@@ -6,28 +6,28 @@ it enforces, how to add a product, and the Woodland Ghillie fairness review.
 
 ## Pieces
 
-| Where | What |
-| --- | --- |
-| `supabase/migrations/20261202040000_store_tx_kind.sql` | ledger kind `store_purchase` |
-| `supabase/migrations/20261202040100_store_locker.sql` | catalog, purchase records, failure log, RPCs, admin, withdraw-basis branch |
-| `src/routes/store.tsx`, `src/components/store/*` | `/store` page (lazy route chunk): Featured, one page per non-empty category, My Locker |
-| `src/components/store/SkinViewer.tsx` | the 3D preview: a lazy chunk, one renderer, made on demand and released on close |
-| `src/lib/store/api.ts` | client reads and calls (no prices or balances decided in the browser) |
-| `src/components/admin/StoreAdmin.tsx` | admin console tab **Money → Store** |
-| `scripts/store/render-previews.mjs` | the product art: real renders of the game's operators (no generated images) |
-| `src/routes/rewards.tsx` | Rewards (formerly Prestige); `/prestige` redirects here with a 301 |
+| Where                                                  | What                                                                                   |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `supabase/migrations/20261202040000_store_tx_kind.sql` | ledger kind `store_purchase`                                                           |
+| `supabase/migrations/20261202040100_store_locker.sql`  | catalog, purchase records, failure log, RPCs, admin, withdraw-basis branch             |
+| `src/routes/store.tsx`, `src/components/store/*`       | `/store` page (lazy route chunk): Featured, one page per non-empty category, My Locker |
+| `src/components/store/SkinViewer.tsx`                  | the 3D preview: a lazy chunk, one renderer, made on demand and released on close       |
+| `src/lib/store/api.ts`                                 | client reads and calls (no prices or balances decided in the browser)                  |
+| `src/components/admin/StoreAdmin.tsx`                  | admin console tab **Money → Store**                                                    |
+| `scripts/store/render-previews.mjs`                    | the product art: real renders of the game's operators (no generated images)            |
+| `src/routes/rewards.tsx`                               | Rewards (formerly Prestige); `/prestige` redirects here with a 301                     |
 
 ## Catalog at launch
 
-| Product | Price | Shown | Notes |
-| --- | --- | --- | --- |
-| Azrael — Death Stalker | $15.99 | featured | cloak is cosmetic bones only (no hitbox change) |
-| The Enforcer | $15.99 | featured | shoulder plates go with the vest (not drawn in BR) |
-| Shadow Operator | $9.99 | yes | |
-| Desert Raider | $9.99 | yes | |
-| Woodland Ghillie | $24.99 | yes | released by the owner after the fairness review (below) |
-| Neon Maverick | $14.99 | yes | released 2026-12-02 (`20261202080000`); stylized operator, not camouflage |
-| Violet Descent (parachute) | $4.99 | yes | released 2026-12-02 (`20261202080000`); Battle Royale only; id `purple_dominion` |
+| Product                    | Price  | Shown    | Notes                                                                            |
+| -------------------------- | ------ | -------- | -------------------------------------------------------------------------------- |
+| Azrael — Death Stalker     | $15.99 | featured | cloak is cosmetic bones only (no hitbox change)                                  |
+| The Enforcer               | $15.99 | featured | shoulder plates go with the vest (not drawn in BR)                               |
+| Shadow Operator            | $9.99  | yes      |                                                                                  |
+| Desert Raider              | $9.99  | yes      |                                                                                  |
+| Woodland Ghillie           | $24.99 | yes      | released by the owner after the fairness review (below)                          |
+| Neon Maverick              | $14.99 | yes      | released 2026-12-02 (`20261202080000`); stylized operator, not camouflage        |
+| Violet Descent (parachute) | $4.99  | yes      | released 2026-12-02 (`20261202080000`); Battle Royale only; id `purple_dominion` |
 
 Fairness notes for the two premium skins: Azrael is as dark as Shadow Operator (charcoal), with
 a bone-white skull mask that stands out; The Enforcer shows bare skin and gunmetal. Neither is
@@ -58,13 +58,13 @@ house_revenue    +price      kind store_purchase, memo "Store Purchase — <name
    equals the catalog price (`PRICE_CHANGED` otherwise: a client price is never charged).
 5. Lock order (as `20261014356000_lock_order.sql`): product row (share), the buyer's wallets,
    then `house_revenue`. Not already owned (`ALREADY_OWNED`).
-6. Spendable, all three must cover the price:
-   * `available`: the `user_available` balance (`INSUFFICIENT_BALANCE`). `user_locked`
-     (pending withdrawals, stakes in play) is never spent.
-   * `free`: available minus reward/partner holds (promo, referral and leaderboard-prize
-     playthrough, partner release block and profit hold) (`RESTRICTED_FUNDS`).
-   * `cash`: in the real domain, the deposit-backed part of the balance (withdraw basis
-     `eligible`). Bonus credit cannot buy cosmetics (`CASH_ONLY_PURCHASE`).
+6. Spendable: the whole `user_available` balance, as for a game stake
+   (`INSUFFICIENT_BALANCE`). Promo, referral, leaderboard-prize and partner credit can buy
+   items; their holds only limit withdrawals. `user_locked` (pending withdrawals, stakes in
+   play) is never spent. The withdraw basis takes the price from deposit-backed cash
+   (`eligible`) first, then from bonus, as a stake does. A purchase is not a wager and does not
+   count toward playthrough. (`20261202100000`; before it, purchases were deposit-backed only
+   and refused with `RESTRICTED_FUNDS` or `CASH_ONLY_PURCHASE`.)
 7. Inside one sub-transaction: ledger transaction, both postings, withdraw-basis sync,
    ownership (`user_cosmetics`), purchase record (`store_purchases`), audit
    (`audit_logs: store_purchase`). Any error rolls all of it back and is recorded as
@@ -81,12 +81,12 @@ can read or write `store_products`, `store_purchases` or `store_purchase_failure
 
 ## Locker and matches
 
-* `locker_equip(p_skin)` saves the equipped skin on the server (`'default'` clears it). Only
+- `locker_equip(p_skin)` saves the equipped skin on the server (`'default'` clears it). Only
   owned, active skins. Audited.
-* `fps_character_skin(p_requested, p_mode)` signs into the match ticket: the equipped, owned,
+- `fps_character_skin(p_requested, p_mode)` signs into the match ticket: the equipped, owned,
   active skin, if enabled for that mode (`cosmetics.metadata.modes`, kept in step with the
   product's modes). `?skin=` on a page is still a testing request (admins may wear any skin).
-* A change applies from the next match. The rooms take the skin when the player joins (5v5),
+- A change applies from the next match. The rooms take the skin when the player joins (5v5),
   before the match starts (1v1) or before take-off (Battle Royale); a reconnect during the
   match keeps the skin it started with (`tests/fps-skin-match-lock.test.ts`).
 
@@ -110,6 +110,7 @@ can read or write `store_products`, `store_purchases` or `store_purchase_failure
    ```
 
    Prices are whole cents. There are no discount, timer or stock fields, by design.
+
 4. Afterwards admins edit name, description, price, visibility, availability, featured,
    order, modes and preview paths in **Admin → Money → Store**. Every change is audited with
    its before state. Admins cannot grant ownership, move money, or release a product with a
@@ -123,18 +124,18 @@ can read or write `store_products`, `store_purchases` or `store_purchase_failure
 Parachute skins are their own category (`kind 'parachute_skin'`, Battle Royale only), on the
 same ledger, purchase function and audit as the character skins.
 
-* Registry: `src/lib/fps/parachute-skins.ts` (the canopy GLB, its smoke colours, a two-bit code
+- Registry: `src/lib/fps/parachute-skins.ts` (the canopy GLB, its smoke colours, a two-bit code
   for the BR player row). Canopies are built by `art/blender/br/build_canopy.mjs --skin <id>`
   from the default wing (same shape, deploy, steering, dive and landing) with
   `canopy_skin_textures.py`'s textures; the smoke is `src/lib/fps/br/canopy-smoke.ts`, drawn by
   every client from the canopies it draws. Only the skin's code is synced.
-* Locker: `locker_equip_parachute(p_chute)` (the canopy slot, `'default'` clears it);
+- Locker: `locker_equip_parachute(p_chute)` (the canopy slot, `'default'` clears it);
   `fps_parachute_skin(p_requested)` signs the canopy into the battle royale ticket (`chute`).
   `?chute=` on the BR page is a testing request (admins may fly any canopy).
-* `store_catalog()` adds `owned_parachutes` and `equipped_parachute`; the Store shows a
+- `store_catalog()` adds `owned_parachutes` and `equipped_parachute`; the Store shows a
   Parachutes page when a parachute product is visible, and My Locker always lists the standard
   canopy and the owned ones.
-* Violet Descent (id `purple_dominion`, built as "Purple Dominion"): added unpublished (cosmetic
+- Violet Descent (id `purple_dominion`, built as "Purple Dominion"): added unpublished (cosmetic
   inactive, product hidden and unavailable), then renamed and released by the owner on
   2026-12-02 at $4.99: `20261202080000` renames it, sets the cosmetic active and the product
   visible and available. Art: `public/store/parachutes/` (rendered from the
@@ -154,19 +155,20 @@ cannot be bought or switched on from the admin console; a migration clears it.
 
 ## Owner decisions (2026-12-01)
 
-* Store purchases use deposited funds only: bonus or promo credit and amounts held for
-  playthrough cannot be spent; locked funds are never touched.
-* Self-excluded players cannot buy; purchases pause when real-money play is switched off.
+- Store purchases spend like the games (owner, 2026-12-02, replacing "deposited funds only"
+  from 2026-12-01): any available balance, promo credits included, deposit-backed cash
+  first; locked funds are never touched.
+- Self-excluded players cannot buy; purchases pause when real-money play is switched off.
 
 ## Tests
 
-* `tests/db/store.integration.test.ts` (isolated `pvp_test` schema, test balances only):
+- `tests/db/store.integration.test.ts` (isolated `pvp_test` schema, test balances only):
   success, exact $9.99, insufficient, duplicate key, double click, two skins at once,
   overspend race with another money path, unknown/hidden/unavailable/blocked products, price
   manipulation, direct table writes and self-grant refused, unauthenticated / no session /
   revoked / expired sessions, retry with the same key, ledger failure and ownership failure
-  rollback, locked funds, bonus credit, promo holds, withdraw-basis parity, paused play,
+  rollback, locked funds, promo and referral credit purchases, promo playthrough kept, withdraw-basis parity, paused play,
   catalog, Locker and mode-aware tickets, admin step-up, validation, audit, report and
   reconciliation.
-* `tests/db/security.integration.test.ts`: the new functions in the browser-callable allowlist.
-* `tests/fps-skin-match-lock.test.ts`: a reconnect keeps the match's skin.
+- `tests/db/security.integration.test.ts`: the new functions in the browser-callable allowlist.
+- `tests/fps-skin-match-lock.test.ts`: a reconnect keeps the match's skin.
