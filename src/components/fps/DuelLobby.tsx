@@ -31,6 +31,7 @@ import { warmBrLoadingImage } from "@/lib/fps/br/loading";
 import { OpenGames } from "./OpenGames";
 import { GpuGuideLink } from "./GpuGuideLink";
 import { StrikeModePicker, type StrikeMode } from "./StrikeModePicker";
+import { LaunchRewardBanner } from "./LaunchRewardBanner";
 import { useBrAccess } from "@/lib/fps/br/use-access";
 import "./strike-lobby.css";
 import "./strike-mode-lobby.css";
@@ -402,6 +403,14 @@ export function DuelLobby() {
                 </li>
               ))}
             </ul>
+            <LaunchRewardBanner
+              onPlay={() => {
+                setMode("battle");
+                document
+                  .querySelector(".strike-showcase")
+                  ?.scrollIntoView({ block: "nearest", behavior: "auto" });
+              }}
+            />
           </div>
 
           <div className="strike-showcase">

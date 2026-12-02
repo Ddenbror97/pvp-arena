@@ -216,3 +216,52 @@ body and the head is thrown about (Police prone 256 → 91, Terrorist 390 → 22
 more rays of ~3,700 get out (Police right upper arm in aim 31 → 73, crouching 67 → 120;
 Terrorist 93 → 101, 88 → 98): up between the arm and the cowl's edge, where the shoulder's shirt
 under it is no longer drawn.
+
+## Sakura Rogue (sakura.py)
+
+A female mercenary, the Founder's Legacy launch reward (owner's brief and concept, 2026-12-02;
+never sold: won in one Battle Royale from 6 Dec 2026 to 6 Mar 2027). Unlike the other skins it
+is a whole new character on the unchanged skeletons: the CC4 base `sources/anna` (Jungle Jim,
+CC BY) read in its bind pose straight from its glTF (`gltfnp.py`: the file's node rest pose is
+not its bind pose; its parts sit in UDIM tiles), and everything designed round her in that
+space, then fitted to each rig (`sakura_body.py`): every one of her bones gets a map from her
+joint landmarks to the rig's (the bone's axis rotated and stretched along itself, so limbs keep
+their girth; the head rigid; the Terrorist's three finger chains take thumb, index + middle,
+ring + little), and each vertex moves by her own weights' blend of them, then takes those weights
+renamed to the rig's bones. Garments take her weights where they lie on her, so cloth and skin
+bend together. Same height and joints as the base characters: hitboxes, animation, IK, camera
+unchanged.
+
+| Part     | How (`sakura_design.py`, `sakura_geo.py`)                                                                                                                                                                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| face     | reshaped by a few millimetres (fuller lips with lifted corners, slimmer nose, higher cheekbones, a V jaw, the eyes' outer corners up); solid lashes on each upper lid (no alpha)                                                                                                                           |
+| hair     | the scalp lifted 2–14 mm (thin at the forehead, gathered at the crown) and painted: strands converging on the ponytail, a soft irregular hairline; a high ponytail (lobed tube, rigid on the head at its base, blending into the neck and upper back toward its tip: no hair simulation), a pink scrunchie |
+| crop top | the torso's skin cut along a smooth field (scoop neck, armholes by azimuth, straps along surface paths into a racer back), pulled taut over the bust (the front is the convex envelope across and down), decimated, then a 3 mm closed shell                                                               |
+| trousers | closed tubes round each leg and the hips (the skin's radius plus a looseness, a straight leg under the knee), united by a voxel remesh, the front draped, the seat drawn in (owner: "should it be this big"), cut low on the hips and tucked into the boots per rig                                        |
+| gear     | belt, pouches, buckle, harness, dog tags and chain, arm bands, bracers, holster and grip, leg straps, pink drop strap, knee pads: closed solids laid on the surfaces under them                                                                                                                            |
+| boots    | a procedural lace-up combat boot (one closed solid with a lined collar and a floor), fitted to each rig's own feet; the downloaded scans crumpled at this budget                                                                                                                                           |
+| skin     | decimated while still closed, each region keeping its share (face and eyes most, then hands, ears, arms and torso; the scalp and legs least), folds relaxed, then removed under the garments (a face goes only if every corner is well inside), the margin under each edge drawn in 2.5 mm                 |
+
+Textures (`sakura_tex.py`): every part's UVs rastered to bind-space positions, so the paint is
+placed on the body in 3D: makeup (smoothed skin, blush, contour, a smoky winged eye, brows,
+glossy mauve lips), the sakura mark on her right cheekbone, the hair, the cherry-branch tattoo on
+her right shoulder and upper arm, fingerless gloves with pink stitching and mauve nails; the top's
+knit, rib band and sakura embroidery; the trousers' twill, seams, pockets, petals, the branch
+round the right shin and 桜 on the left (Noto Serif CJK, OFL); the boots' leather, pink laces and
+pull tab; the bracers' strap and buckle. One atlas (2048 / 1024 / 512); 21.96k triangles per rig.
+
+```bash
+python sakura.py -- build/sakura_rogue.glb      # (--fast: half-size paint for quick looks)
+cp build/sakura_rogue.glb build/sakura_rogue-forearm.webp ../../../public/fps/models/skins/
+python hole_check.py -- ../../../public/fps/models/skins/sakura_rogue.glb police      # and terrorist
+python gap_check.py -- ../../../public/fps/models/skins/sakura_rogue.glb terrorist
+python check_skin.py -- build/sakura_rogue.glb police build/sr --no-base --poses rest,aim,crouch
+node ../../../scripts/store/render-previews.mjs sakura_rogue   # card, hero, portrait (homepage)
+```
+
+`hole_check.py` skips torso points where the hips-to-neck line has left the body (her slim
+waist bent forward in the crouch: nothing behind it to see), and `gap_check.py` the heights where
+the straight collar-to-crown line leaves her turned head; both say so in their output. Results:
+0 see-through on the torso, forearms, thighs and shins in rest, aim and crouch on both rigs, and
+at the head and neck; 2–7 rays of ~4,000 at the top of each upper arm in aim/crouch, where the
+game's shoulder joint sits outside her slimmer armpit (renders from below show it closed).

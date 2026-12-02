@@ -29,6 +29,7 @@ const SKINS = process.argv.slice(2).length
       "azrael_death_stalker",
       "the_enforcer",
       "neon_maverick",
+      "sakura_rogue",
     ];
 
 /**
@@ -45,7 +46,14 @@ const CARD = {
   azrael_death_stalker: { seat: "B", pose: "aim", yaw: -0.75, exposure: 1.55 },
   the_enforcer: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.35 },
   neon_maverick: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.2 },
+  sakura_rogue: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.25 },
 };
+/**
+ * The homepage's launch reward announcement (owner: "a cool pose on the character with two guns
+ * on the back"): the operator in a ready stance turned so the AWP and the SPAS-12 on her back
+ * both show, trimmed to her outline.
+ */
+const PROMO = { sakura_rogue: { seat: "A", pose: "idle", yaw: 0.95, exposure: 1.35, zoom: 1.2 } };
 
 const js = (
   await build({
@@ -125,6 +133,37 @@ for (const skin of SKINS) {
   );
 }
 await card.close();
+
+const promos = SKINS.filter((s) => PROMO[s]);
+if (promos.length) {
+  const shot = await page(800, 1100);
+  for (const skin of promos) {
+    const c = PROMO[skin];
+    await shot.evaluate((o) => window.show(o), {
+      seat: c.seat,
+      skin,
+      pose: c.pose,
+      view: "front",
+      light: "studio",
+      yaw: c.yaw,
+      exposure: c.exposure,
+      zoom: c.zoom,
+      back: BACK,
+      primary: "m4",
+    });
+    // Trimmed to her (and the guns'), then fitted into 360 x 440 on transparency.
+    const trimmed = await sharp(await shot.locator("canvas").screenshot({ omitBackground: true }))
+      .trim()
+      .png()
+      .toBuffer();
+    const fitted = await sharp(trimmed)
+      .resize(360, 440, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toBuffer();
+    await save(fitted, `${skin}-promo`, 360, 440);
+  }
+  await shot.close();
+}
 
 const hero = await page(2400, 1350); // 1200 x 675 at 2x
 for (const skin of SKINS.filter((s) => s !== "default")) {

@@ -74,6 +74,12 @@ def inside(tree, o, d, far=3.0):
     return n % 2 == 1
 
 
+def axis_inside(tree, c):
+    """Whether a point of the axis is inside what is drawn (most of 6 directions agree)."""
+    dirs = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+    return sum(inside(tree, c, np.array(d, float)) for d in dirs) >= 4
+
+
 bad = 0
 for pose in POSES:
     T.apply_pose(rig, pose)
@@ -88,9 +94,15 @@ for pose in POSES:
         x1 = up - u * (up @ u)
         x1 /= np.linalg.norm(x1)
         y1 = np.cross(u, x1)
-        holes, rays, where = 0, 0, []
+        holes, rays, where, skipped = 0, 0, [], 0
         for t in np.linspace(t0, t1, 30):
             c = a + (b - a) * t
+            # The torso's line can leave the body (a slim waist bent forward): nothing behind it
+            # to see there, so no ray to it proves a hole. (Limbs stay strict: under a bracer the
+            # skin is cut away, so their line is "outside" while the band covers it.)
+            if name == "torso" and not axis_inside(tree, c):
+                skipped += 1
+                continue
             for k in range(48):
                 ang = 2 * math.pi * k / 48
                 for tilt in (-0.35, 0.0, 0.35):
@@ -103,7 +115,7 @@ for pose in POSES:
                     if tree.ray_cast(Vector(o), Vector(-d), reach)[0] is None:
                         holes += 1
                         where.append((round(float(t), 2), int(math.degrees(ang)), tilt))
-        report.append(f"{name} {holes}/{rays}")
+        report.append(f"{name} {holes}/{rays}" + (f" (axis outside at {skipped} of 30)" if skipped else ""))
         if VERBOSE and holes:
             print(f"   {name}: (along, angle from up, tilt) {where}")
         bad += holes

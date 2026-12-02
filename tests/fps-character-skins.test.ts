@@ -63,7 +63,8 @@ describe("character skin registry", () => {
       expect(parseSkinId(bad)).toBe("default");
     expect(isCharacterSkinId("default")).toBe(true);
     expect(skinForMode("desert_raider", "br")).toBe("desert_raider");
-    expect(skinFromCode(7)).toBe("default");
+    expect(skinFromCode(7)).toBe("sakura_rogue");
+    expect(skinFromCode(8)).toBe("default");
   });
 });
 

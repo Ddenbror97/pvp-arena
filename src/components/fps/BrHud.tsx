@@ -1,3 +1,4 @@
+import { LAUNCH_REWARD, launchRewardPhase } from "@/lib/fps/launch-reward";
 import { SpectatorCard } from "./SpectatorCard";
 import { memo, useEffect, useRef, useState } from "react";
 import type { BrAct } from "@/lib/fps/br/actions";
@@ -1789,6 +1790,15 @@ export function BrEnd({
           ["Damage", r.damage],
           ...(r.of ? ([["Players", r.of]] as const) : []),
         ]}
+        reward={
+          // The launch reward (launch-reward.ts): the server grants it with the match result.
+          won && launchRewardPhase() === "live" ? (
+            <p className="br-placement-reward">
+              <b>{LAUNCH_REWARD.name} unlocked</b>
+              <span>Founder&apos;s Legacy reward · equip her in My Locker</span>
+            </p>
+          ) : undefined
+        }
         actions={leave}
       />
     );
@@ -1865,6 +1875,7 @@ function BrPlacement({
   title,
   line,
   stats,
+  reward,
   actions,
 }: {
   tone: "won" | "over" | "out";
@@ -1875,6 +1886,7 @@ function BrPlacement({
   title: string;
   line?: string;
   stats: readonly (readonly [string, number])[];
+  reward?: React.ReactNode;
   actions: React.ReactNode;
 }) {
   return (
@@ -1904,6 +1916,7 @@ function BrPlacement({
             </div>
           ))}
         </dl>
+        {reward}
         <div className="br-placement-actions">{actions}</div>
       </section>
     </div>
