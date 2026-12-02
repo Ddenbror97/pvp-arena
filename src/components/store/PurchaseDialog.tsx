@@ -228,12 +228,10 @@ export function PurchaseDialog({
                   wallet, then come back: nothing is charged until you confirm.
                 </p>
               ) : null}
-              {spendable !== null && available !== null && spendable < available ? (
-                <p className="text-xs text-muted-foreground">
-                  {formatUsd(spendable)} of your balance can be spent in the Store: deposited funds,
-                  not bonus credit or held amounts.
-                </p>
-              ) : null}
+              <p className="text-xs text-muted-foreground">
+                Paid from your balance like a game stake: deposited funds first, then promo credits.
+                A purchase doesn't count toward bonus playthrough.
+              </p>
               <p className="text-xs text-muted-foreground">
                 Cosmetic only: no gameplay advantage. Paid once from your wallet; no subscriptions.
                 Equip it in My Locker; it applies from your next match.

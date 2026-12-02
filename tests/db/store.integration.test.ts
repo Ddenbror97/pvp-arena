@@ -517,7 +517,7 @@ d("premium skin store (isolated schema)", () => {
       await untouched(u, 500);
     });
 
-    it("does not let bonus credit buy skins (deposit-backed funds only)", async () => {
+    it("lets promo credit buy items, spending deposit-backed cash first like a game stake", async () => {
       const u = await user("bonus", 500);
       const [ext] =
         await sql`select pvp_test._system_account('external_custody', 'USD', 'real') id`;
@@ -531,15 +531,35 @@ d("premium skin store (isolated schema)", () => {
         await tx`select pvp_test._post(${t.id}::uuid, ${a.id}::uuid, 2000)`;
       });
       expect(await available(u)).toBe(2500);
-      expect(await buy(u)).toEqual({ ok: false, code: "CASH_ONLY_PURCHASE" });
-      await untouched(u, 2500);
-      await sql.begin((tx) => creditUserDeposit(tx, u, 600));
-      // 1100 deposit-backed now covers it; the bonus is left as it was.
-      expect((await buy(u)).ok).toBe(true);
-      expect(await bucket(u)).toEqual({ e: String(1100 - PRICE), b: "2000" });
+      // 20261202100000: 500 deposit-backed + 2000 promo. The 500 goes first, the rest is promo.
+      expect(await buy(u)).toMatchObject({ ok: true, balance_cents: 2500 - PRICE });
+      expect(await bucket(u)).toEqual({ e: "0", b: String(2500 - PRICE) });
+      expect(await locked(u)).toBe(0);
     });
 
-    it("does not spend promo playthrough holds", async () => {
+    it("lets a player with only promo credit buy, and never spends more than the balance", async () => {
+      const u = await user("promoonly", 0);
+      const [ext] =
+        await sql`select pvp_test._system_account('external_custody', 'USD', 'real') id`;
+      const [a] =
+        await sql`select pvp_test._user_account(${u}::uuid, 'user_available'::pvp_test.account_kind, 'USD', 'real') id`;
+      await sql.begin(async (tx) => {
+        const [t] =
+          await tx`insert into pvp_test.ledger_transactions (kind, idempotency_key, account_type, user_id, memo)
+        values ('referral_reward', ${randomUUID()}, 'real', ${u}::uuid, 'Test referral credit') returning id`;
+        await tx`select pvp_test._post(${t.id}::uuid, ${ext.id}::uuid, -1500)`;
+        await tx`select pvp_test._post(${t.id}::uuid, ${a.id}::uuid, 1500)`;
+      });
+      expect(await buy(u)).toMatchObject({ ok: true, balance_cents: 1500 - PRICE });
+      expect(await bucket(u)).toEqual({ e: "0", b: String(1500 - PRICE) });
+      // 501 left: a $9.99 item is refused and nothing moves.
+      expect(await buy(u, "desert_raider")).toEqual({ ok: false, code: "INSUFFICIENT_BALANCE" });
+      expect(await available(u)).toBe(1500 - PRICE);
+      expect(await storeTx(u)).toBe(1);
+      expect(await owns(u, "desert_raider")).toBe(0);
+    });
+
+    it("spends a balance under promo playthrough, which keeps holding withdrawals", async () => {
       const adm = await admin();
       await as(
         adm,
@@ -552,8 +572,12 @@ d("premium skin store (isolated schema)", () => {
                    set_config('request.headers', '', true)) c`;
       expect(c.r.ok).toBe(true);
       expect(await available(u)).toBe(1100);
-      expect(await buy(u)).toEqual({ ok: false, code: "RESTRICTED_FUNDS" });
-      await untouched(u, 1100);
+      const before = (await sql`select pvp_test.promo_restricted_cents(${u}::uuid) r`)[0].r;
+      expect(Number(before)).toBeGreaterThan(0);
+      expect(await buy(u)).toMatchObject({ ok: true, balance_cents: 1100 - PRICE });
+      // A purchase is not a wager: the playthrough still owed is unchanged.
+      expect((await sql`select pvp_test.promo_restricted_cents(${u}::uuid) r`)[0].r).toBe(before);
+      expect(await bucket(u)).toEqual({ e: "0", b: String(1100 - PRICE) });
     });
 
     it("keeps the partner-credit clawback lowering bonus next to the store branch", async () => {
