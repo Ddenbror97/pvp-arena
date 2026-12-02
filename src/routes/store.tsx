@@ -4,10 +4,8 @@ import { StorePage } from "@/components/store/StorePage";
 import { StoreSkeleton } from "@/components/store/StoreSkeleton";
 
 const search = z.object({
-  /** featured | character_skin | locker (unknown values show Featured). */
+  /** featured | character_skin | weapon_skin | parachute_skin | locker (unknown: Featured). */
   tab: z.string().max(40).optional().catch(undefined),
-  /** A product to open in the 3D preview. */
-  inspect: z.string().max(40).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/store")({
@@ -23,12 +21,12 @@ export const Route = createFileRoute("/store")({
       {
         name: "description",
         content:
-          "Premium PvPStrike character skins for 1v1, 5v5 and Battle Royale. Cosmetic only, paid from your wallet balance.",
+          "PvPStrike character, weapon and parachute skins for 1v1, 5v5 and Battle Royale. Cosmetic only, paid from your wallet balance.",
       },
       { property: "og:title", content: "Store — PVPspinArena" },
       {
         property: "og:description",
-        content: "Premium PvPStrike character skins and your Locker.",
+        content: "PvPStrike character, weapon and parachute skins, and your Locker.",
       },
     ],
   }),

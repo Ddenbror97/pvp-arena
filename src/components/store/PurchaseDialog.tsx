@@ -28,7 +28,7 @@ import {
   type StoreProduct,
 } from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
-import { GUN_LABEL, modesText, rarityClass, rarityLabel } from "./labels";
+import { GUN_LABEL, displayName, itemAccent, modesText } from "./labels";
 import { cn } from "@/lib/utils";
 
 type Phase =
@@ -109,11 +109,16 @@ export function PurchaseDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent
-        className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-1.5rem)] max-w-md overflow-y-auto rounded-2xl border-white/10 bg-[#0d0920] p-0 sm:max-w-lg"
+        className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-1.5rem)] max-w-md overflow-y-auto rounded-3xl border-white/10 bg-[#0d0920] p-0 sm:max-w-lg"
         onInteractOutside={(e) => busy && e.preventDefault()}
         onEscapeKeyDown={(e) => busy && e.preventDefault()}
       >
-        <div className="relative flex items-end gap-4 overflow-hidden rounded-t-2xl bg-[radial-gradient(ellipse_at_30%_100%,rgb(139_53_236/0.35),transparent_65%),linear-gradient(160deg,#1b0f36,#0d0920)] px-5 pt-5">
+        <div
+          className="relative flex items-end gap-4 overflow-hidden rounded-t-3xl px-5 pt-5"
+          style={{
+            backgroundImage: `radial-gradient(ellipse at 25% 100%, ${itemAccent(product)}55, transparent 65%), linear-gradient(160deg, #17122c, #0d0920)`,
+          }}
+        >
           <ProductArt
             src={product.preview.card}
             alt=""
@@ -128,17 +133,9 @@ export function PurchaseDialog({
             eager
           />
           <div className="min-w-0 pb-5">
-            <span
-              className={cn(
-                "inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-                rarityClass(product.rarity),
-              )}
-            >
-              {rarityLabel(product.rarity)}
-            </span>
             <DialogHeader className="mt-1.5 space-y-1 text-left">
-              <DialogTitle className="font-display text-lg uppercase italic sm:text-xl">
-                {phase.at === "done" ? "It's yours" : product.name}
+              <DialogTitle className="text-xl font-semibold tracking-tight sm:text-2xl">
+                {phase.at === "done" ? "It's yours" : displayName(product)}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
                 {product.kind === "parachute_skin"
