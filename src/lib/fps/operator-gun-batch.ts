@@ -91,7 +91,8 @@ export function createOperatorGunBatch(scene: THREE.Scene, capacity: number) {
             gun = guns[i]!;
           // A part wearing a weapon skin (weapon-skin-material.ts swaps its geometry and
           // material) is drawn on its own, back on the default layer, while it wears it.
-          if (part.material !== instances.material || part.geometry !== instances.geometry) {
+          const worn = part.material as THREE.Material;
+          if (!Array.isArray(worn) && worn.name.startsWith("WeaponSkin:")) {
             if (part.layers.mask !== 1) part.layers.set(0);
             continue;
           }
