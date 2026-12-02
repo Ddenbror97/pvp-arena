@@ -1,6 +1,6 @@
 .store-purchase-celebration {
   isolation: isolate;
-  animation: store-success-exit 2.6s ease-out both;
+  animation: store-success-exit 3.2s ease-out both;
 }
 
 .store-purchase-flash {
@@ -31,43 +31,32 @@
   animation-delay: 0.16s;
 }
 
-.store-purchase-card {
-  z-index: 1;
+.store-purchase-copy {
+  position: relative;
+  z-index: 50;
   display: flex;
-  min-width: min(86vw, 340px);
   align-items: center;
   flex-direction: column;
-  gap: 8px;
-  padding: 26px 34px;
-  border: 1px solid rgb(201 166 255 / 47%);
-  border-radius: 20px;
+  gap: 5px;
   color: #fff;
-  background: linear-gradient(150deg, rgb(37 28 65 / 96%), rgb(17 14 36 / 98%));
-  box-shadow:
-    0 25px 80px rgb(0 0 0 / 55%),
-    0 0 42px rgb(137 55 236 / 35%);
-  animation: store-success-card 2.6s ease-out both;
+  text-align: center;
+  text-shadow:
+    0 3px 16px rgb(0 0 0 / 90%),
+    0 0 28px rgb(158 82 255 / 80%);
+  animation: store-success-copy 2.6s ease-out both;
 }
 
-.store-purchase-card strong {
-  font-size: clamp(21px, 3vw, 28px);
+.store-purchase-copy strong {
+  font-size: clamp(28px, 5vw, 56px);
   letter-spacing: -0.03em;
 }
 
-.store-purchase-card > span:last-child {
-  color: #d4c3f5;
-  font-size: 14px;
-}
-
-.store-purchase-check {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 50%;
-  color: #d8ffe5;
-  background: rgb(37 188 105 / 22%);
-  box-shadow: 0 0 24px rgb(53 219 126 / 28%);
+.store-purchase-copy span {
+  color: #eedcff;
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 @keyframes store-success-flash {
@@ -92,10 +81,10 @@
   }
 }
 
-@keyframes store-success-card {
+@keyframes store-success-copy {
   0% {
     opacity: 0;
-    transform: translateY(22px) scale(0.86);
+    transform: translateY(22px) scale(0.92);
   }
   16%,
   78% {
@@ -104,7 +93,7 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(-10px) scale(1.02);
+    transform: translateY(-16px) scale(1.03);
   }
 }
 
@@ -122,10 +111,13 @@
   .store-purchase-celebration,
   .store-purchase-flash,
   .store-purchase-ring,
-  .store-purchase-card {
+  .store-purchase-copy {
     animation: none;
   }
   .store-purchase-ring {
     display: none;
+  }
+  .store-purchase-celebration * {
+    animation-duration: 0.01ms !important;
   }
 }
