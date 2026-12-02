@@ -200,8 +200,12 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // (rooms-v2, 2026-12-01: the dressed buildings' room faces in outside materials marked
         // to be shaded from outside, room_surfaces.mjs: the same triangles on their own
         // vertices.)
+        // (stairfill-v1, 2026-12-02: the fortress's stairs drawn out to their floor holes'
+        // edges, carry_rebuild.mjs: the strips' triangles more.)
         else if (
-          /\.(gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|rooms-v2)\.lod\d\.glb$/.test(l.file)
+          /\.(gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|rooms-v2|stairfill-v1)\.lod\d\.glb$/.test(
+            l.file,
+          )
         )
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // The lift shaft cut out of the lobbies' floors and the pool decks (shaft-v1): the

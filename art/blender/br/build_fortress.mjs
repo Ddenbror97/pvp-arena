@@ -224,21 +224,49 @@ function kit() {
     c1,
     y,
     rise,
-    { base = y, m = STONE, lod = 0, tread = TREAD } = {},
+    { base = y, m = STONE, lod = 0, tread = TREAD, pad = 0 } = {},
   ) => {
     const n = Math.round(rise / RISE);
     const rr = rise / n;
+    const B = (a0, a1, b0, b1, y0, y1) =>
+      axis === "x" ? [a0, y0, b0, a1, y1, b1] : [b0, y0, a0, b1, y1, a1];
+    const [s0, s1] = axis === "x" ? ["z0", "z1"] : ["x0", "x1"];
+    const [r0, r1] = axis === "x" ? ["x0", "x1"] : ["z0", "z1"];
+    const solid = { lod, collide: false, ...(base <= 0.001 ? { skip: ["bottom"] } : {}) };
     for (let s = 0; s < n; s++) {
       const pa = a + dir * s * tread,
         pb = a + dir * (s + 1) * tread;
       const lo = Math.min(pa, pb),
         hi = Math.max(pa, pb);
       const top = y + (s + 1) * rr;
-      k.box(axis === "x" ? [lo, base, c0, hi, top, c1] : [c0, base, lo, c1, top, hi], m, WHITE, {
-        lod,
-        collide: false,
-        ...(base <= 0.001 ? { skip: ["bottom"] } : {}),
-      });
+      k.box(B(lo, hi, c0, c1, base, top), m, WHITE, solid);
+      // `pad`: a strip that much wide down each side of the step (and past the top step), to
+      // the edges of the floor's hole round the flight (owner, 2026-12-02: "fix the gap at the
+      // fortress"): the holes' 0.1 m margins showed the storey below as a dark slit beside the
+      // stairs. Drawn only (the ramp under the flight, its collision, keeps the flight's width);
+      // added faces only (the published near LODs take them as they are: carry_rebuild.mjs).
+      if (pad > 0) {
+        const skip = ["bottom"];
+        k.box(B(lo, hi, c0 - pad, c0, base, top), m, WHITE, {
+          lod,
+          collide: false,
+          skip: [...skip, s0, s1],
+        });
+        k.box(B(lo, hi, c1, c1 + pad, base, top), m, WHITE, {
+          lod,
+          collide: false,
+          skip: [...skip, s0, s1],
+        });
+        if (s === n - 1) {
+          const e0 = Math.min(pb, pb + dir * pad),
+            e1 = Math.max(pb, pb + dir * pad);
+          k.box(B(e0, e1, c0 - pad, c1 + pad, base, top), m, WHITE, {
+            lod,
+            collide: false,
+            skip: [...skip, dir > 0 ? r0 : r1],
+          });
+        }
+      }
     }
     rampUnder(axis, a, dir, c0, c1, y, rise, n * tread, n, base);
     return a + dir * n * tread;
@@ -688,11 +716,24 @@ export const FORT = {
   {
     const s = FORT.stairs;
     // The keep's: down the undercroft's west side, its foot to the south.
-    flight("z", s.keep[3] - 0.1, -1, s.keep[0] + 0.1, s.keep[2] - 0.1, B1, BASE - B1, { base: B1 });
-    flight("z", s.ne[1] + 0.1, 1, s.ne[0] + 0.1, s.ne[2] - 0.1, B1, BASE - B1, { base: B1 });
-    flight("z", s.sw[1] + 0.1, 1, s.sw[0] + 0.1, s.sw[2] - 0.1, B1, BASE - B1, { base: B1 });
-    flight("z", s.hall[1] + 0.1, 1, s.hall[0] + 0.1, s.hall[2] - 0.1, B1, BASE - B1, { base: B1 });
+    flight("z", s.keep[3] - 0.1, -1, s.keep[0] + 0.1, s.keep[2] - 0.1, B1, BASE - B1, {
+      pad: 0.1,
+      base: B1,
+    });
+    flight("z", s.ne[1] + 0.1, 1, s.ne[0] + 0.1, s.ne[2] - 0.1, B1, BASE - B1, {
+      pad: 0.1,
+      base: B1,
+    });
+    flight("z", s.sw[1] + 0.1, 1, s.sw[0] + 0.1, s.sw[2] - 0.1, B1, BASE - B1, {
+      pad: 0.1,
+      base: B1,
+    });
+    flight("z", s.hall[1] + 0.1, 1, s.hall[0] + 0.1, s.hall[2] - 0.1, B1, BASE - B1, {
+      pad: 0.1,
+      base: B1,
+    });
     flight("z", s.barracks[1] + 0.1, 1, s.barracks[0] + 0.1, s.barracks[2] - 0.1, B1, BASE - B1, {
+      pad: 0.1,
       base: B1,
     });
     // B1 → B2: the dungeon stair (its foot at the dungeon end) and the vault stair.
@@ -835,9 +876,9 @@ await curtain("fort-wall-breach", 26, { breach: [-4.5, 4.5] });
   // Flights: A (10→16) along −x on the south side; B (16→22) along +z on the west side;
   // C (22→28) along +x over A's line, to the roof (its foot east of B's well, with room to turn
   // onto it from B's top round the well).
-  flight("x", 3.2, -1, -4.6, -3.4, F[0], 6, { base: F[0] });
-  flight("z", -3.2, 1, -4.6, -3.4, F[1], 6, { base: F[1] });
-  flight("x", -2.0, 1, -4.6, -3.4, F[2], 6, { base: F[2], lod: 0 });
+  flight("x", 3.2, -1, -4.6, -3.4, F[0], 6, { pad: 0.1, base: F[0] });
+  flight("z", -3.2, 1, -4.6, -3.4, F[1], 6, { pad: 0.1, base: F[1] });
+  flight("x", -2.0, 1, -4.6, -3.4, F[2], 6, { pad: 0.1, base: F[2], lod: 0 });
   // Rails round the roof's hatch and along the floors' holes (the side away from the flight's
   // top end).
   k.box([-2.5, F[3], -3.3, 3.4, F[3] + 1, -3.1], STONE, WHITE, { lod: 0 });
@@ -889,9 +930,9 @@ async function squareTower(id, { sally = false } = {}) {
   parapet("z", -7.4, 5.4, -6, -5.4, F[3], {});
   parapet("z", -7.4, 5.4, 5.4, 6, F[3], {});
   // Flights.
-  flight("z", -5, 1, 3.0, 4.4, F[0], 6, { base: F[0] });
-  flight("x", 3.2, -1, -6.4, -5.2, F[1], 6, { base: F[1] });
-  flight("x", -3.2, 1, 2.6, 4.0, F[2], 6, { base: F[2] });
+  flight("z", -5, 1, 3.0, 4.4, F[0], 6, { pad: 0.1, base: F[0] });
+  flight("x", 3.2, -1, -6.4, -5.2, F[1], 6, { pad: 0.1, base: F[1] });
+  flight("x", -3.2, 1, 2.6, 4.0, F[2], 6, { pad: 0.1, base: F[2] });
   // Floors (drawn): wood on the storeys, stone on the ground and the roof.
   K.floor(-4.5, -6.5, 4.5, 4.5, F[0] + 0.02, FLOOR, { collide: false });
   K.floor(-4.5, -6.5, 4.5, 4.5, F[1] + 0.02, WOOD, {
@@ -1020,9 +1061,9 @@ await squareTower("fort-tower-sally", { sally: true });
     holes: [[8.5, -10, 10.3, -2.8]],
   });
   // Flights: A (10→16) east lane along −z; B (16→22) inner lane along +z; C (22→28) east lane.
-  flight("z", -2.9, -1, 10.6, 12.2, F[0], 6, { base: F[0] });
-  flight("z", -9.7, 1, 8.6, 10.2, F[1], 6, { base: F[1] });
-  flight("z", -2.9, -1, 10.6, 12.2, F[2], 6, { base: F[2] });
+  flight("z", -2.9, -1, 10.6, 12.2, F[0], 6, { pad: 0.1, base: F[0] });
+  flight("z", -9.7, 1, 8.6, 10.2, F[1], 6, { pad: 0.1, base: F[1] });
+  flight("z", -2.9, -1, 10.6, 12.2, F[2], 6, { pad: 0.1, base: F[2] });
   k.box([10.3, F[1], -8.4, 10.5, F[1] + 1, -2.8], WOOD, WHITE, { lod: 0 });
   k.box([8.3, F[2], -8.6, 8.5, F[2] + 1, -2.8], WOOD, WHITE, { lod: 0 });
   k.box([10.3, F[3], -8.4, 10.5, F[3] + 1, -2.8], STONE, WHITE, { lod: 0 });
@@ -1156,7 +1197,7 @@ export const KEEP = { at: [0, 8], half: [17, 14] };
   for (let i = 0; i < 4; i++) {
     const lane = i % 2 === 0 ? east : inner;
     const foot = i % 2 === 0 ? 4 : 4 - K.run(S);
-    flight("z", foot, i % 2 === 0 ? -1 : 1, lane[0], lane[1], F[i], S, { base: F[i] });
+    flight("z", foot, i % 2 === 0 ? -1 : 1, lane[0], lane[1], F[i], S, { pad: 0.1, base: F[i] });
   }
   // The second storey's chambers: a cross wall with doorways (x = 0).
   for (const p of carve(
@@ -1295,8 +1336,8 @@ export const KEEP = { at: [0, 8], half: [17, 14] };
         [[-1, f, z - 1, 1, f + 2.4, z + 1]],
       ))
         k.box(p, STONE, WHITE, { lod: 0 });
-  flight("z", 11, 1, -7.2, -5.8, F[0], 5, { base: F[0] });
-  flight("z", -11, -1, -7.2, -5.8, F[1], 5, { base: F[1] });
+  flight("z", 11, 1, -7.2, -5.8, F[0], 5, { pad: 0.1, base: F[0] });
+  flight("z", -11, -1, -7.2, -5.8, F[1], 5, { pad: 0.1, base: F[1] });
   k.box([-5.7, F[1], 10.9, -5.5, F[1] + 1, 15.5], STONE, WHITE, { lod: 0 });
   k.box([-5.7, F[2], -15.5, -5.5, F[2] + 1, -10.9], STONE, WHITE, { lod: 0 });
   const st = [-6.15, 1.9, -4.15, 7.7];
@@ -1402,7 +1443,7 @@ export const KEEP = { at: [0, 8], half: [17, 14] };
     const lane = lanes[i % 2];
     const foot = i % 2 === 0 ? iz0 + 1 : iz1 - 1;
     const dir = i % 2 === 0 ? 1 : -1;
-    flight("z", foot, dir, lane[0], lane[1], L[i], 4, { base: L[i], tread: BTREAD });
+    flight("z", foot, dir, lane[0], lane[1], L[i], 4, { pad: 0.1, base: L[i], tread: BTREAD });
     const z0 = Math.min(foot, foot + dir * run) - 0.1,
       z1 = Math.max(foot, foot + dir * run) + 0.1;
     const f = L[i + 1];
