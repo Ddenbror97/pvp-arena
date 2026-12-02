@@ -13,6 +13,8 @@ describe("battle royale attachment skins", () => {
   });
   it("ships the textures for every part each skinned gun can take", () => {
     for (const skin of Object.values(WEAPON_SKINS)) {
+      // (The Karambit takes no attachments.)
+      if (skin.gun === "karambit") continue;
       const fits = (
         ITEMS[skin.gun as keyof typeof ITEMS] as { fits?: { optics: unknown; muzzle: unknown } }
       ).fits!;

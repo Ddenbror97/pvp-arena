@@ -23,10 +23,22 @@ export const WEAPON_SKIN_IDS = [
   "spas12_cosmic_marble",
   "mp5_crystal_chrome",
   "hunting_astral_gilt",
+  "karambit_purple_haze",
+  "karambit_galaxy_emerald",
+  "karambit_emerald_dream",
 ] as const;
 export type WeaponSkinId = (typeof WEAPON_SKIN_IDS)[number];
 /** The guns that can carry a skin, by the weapon ids the match code uses. */
-export const SKINNABLE_GUNS = ["ak47", "m4", "awp", "deagle", "spas12", "mp5", "hunting"] as const;
+export const SKINNABLE_GUNS = [
+  "ak47",
+  "m4",
+  "awp",
+  "deagle",
+  "spas12",
+  "mp5",
+  "hunting",
+  "karambit",
+] as const;
 export type SkinnableGun = (typeof SKINNABLE_GUNS)[number];
 /**
  * rainbow: the colour is a hue flowing down the gun; galaxy: self-lit nebula / marble with
@@ -171,6 +183,50 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
     availability: "dev",
     collection: "launch",
   },
+  // Karambit skins (owner's references, 2026-12-02; $29.99 each). Knife codes start at 8: the
+  // battle royale sends a gun's code in 3 bits and the knife's apart (knifeSkinIndex).
+  karambit_purple_haze: {
+    id: "karambit_purple_haze",
+    accent: "#b63dff",
+    code: 8,
+    gun: "karambit",
+    name: "Karambit | Purple Haze",
+    description: "Candy-coated chrome marbled with violet, magenta, blue and cyan smoke.",
+    rarity: "legendary",
+    look: "gilded",
+    textures: "karambit-purple-haze",
+    hides: [],
+    availability: "dev",
+    collection: "launch",
+  },
+  karambit_galaxy_emerald: {
+    id: "karambit_galaxy_emerald",
+    accent: "#1fe0a0",
+    code: 9,
+    gun: "karambit",
+    name: "Karambit | Galaxy Emerald",
+    description: "Deep space on the blade: green, teal and violet nebulae lit by bright stars.",
+    rarity: "legendary",
+    look: "gilded",
+    textures: "karambit-galaxy-emerald",
+    hides: [],
+    availability: "dev",
+    collection: "launch",
+  },
+  karambit_emerald_dream: {
+    id: "karambit_emerald_dream",
+    accent: "#2bff6a",
+    code: 10,
+    gun: "karambit",
+    name: "Karambit | Emerald Dream",
+    description: "A blade of glowing emerald stone, veined and faceted like a cut gem.",
+    rarity: "legendary",
+    look: "gilded",
+    textures: "karambit-emerald-dream",
+    hides: [],
+    availability: "dev",
+    collection: "launch",
+  },
 };
 
 /**
@@ -185,6 +241,9 @@ export const SKIN_MODEL_FILES = {
   spas12: { firstPerson: "spas12-police", world: "spas12-world" },
   mp5: { firstPerson: "mp5-police", world: "mp5-world" },
   hunting: { firstPerson: "hunting-police", world: "hunting-world" },
+  // One knife model in first and third person (karambit.glb): one atlas, the world tier's
+  // textures for other players.
+  karambit: { firstPerson: "karambit", world: "karambit" },
 } as const satisfies Record<SkinnableGun, { firstPerson: string; world: string }>;
 
 /**
@@ -226,3 +285,16 @@ export function skinForGun(
   const id = equipped?.[gun as SkinnableGun];
   return id && WEAPON_SKINS[id]?.gun === gun ? id : null;
 }
+
+/**
+ * The Karambit's skins in the order the battle royale sends them (2 bits: 1–3, 0 = the standard
+ * knife; the guns' codes take 3 bits of their own).
+ */
+export const KNIFE_SKINS = [
+  "karambit_purple_haze",
+  "karambit_galaxy_emerald",
+  "karambit_emerald_dream",
+] as const;
+export const knifeSkinIndex = (id: WeaponSkinId | null | undefined) =>
+  id ? (KNIFE_SKINS as readonly string[]).indexOf(id) + 1 : 0;
+export const knifeSkinByIndex = (i: number): WeaponSkinId | null => KNIFE_SKINS[i - 1] ?? null;

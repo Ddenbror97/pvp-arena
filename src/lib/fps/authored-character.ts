@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { skinForGun, type SkinnableGun, type WeaponSkinId } from "./weapon-skins";
+import { applyWeaponSkin } from "./weapon-skin-material";
 import { bindDeathClip, deathClipMs, loadDeathClip } from "./death-clip";
 import { bindSwimStroke, swimBob } from "./swim-stroke";
 import { bindLadderClip, ladderClipReady, loadLadderClip } from "./ladder-clip";
@@ -516,6 +517,13 @@ export function createCharacter(
   root.add(knife);
   const knifeAsset = retainAuthoredAsset(ARENA_MODELS.karambit);
   let knifeInstance: ReturnType<typeof cloneAuthoredModel> | undefined;
+  // Its weapon skin (gun "karambit"; the world tier, as other players' guns).
+  let knifeSkin: WeaponSkinId | null = null,
+    knifeHolder: THREE.Group | null = null;
+  const applyKnifeSkin = () => {
+    if (knifeHolder && !stopped)
+      void applyWeaponSkin(knifeHolder, "karambit", knifeSkin, { model: "world" });
+  };
   void knifeAsset.ready
     .then((gltf) => {
       if (stopped) return;
@@ -532,6 +540,8 @@ export function createCharacter(
       mesh.traverse((o) => {
         if (o instanceof THREE.Mesh) o.castShadow = true;
       });
+      knifeHolder = holder;
+      if (knifeSkin) applyKnifeSkin();
     })
     .catch(() => {});
   // Grenades: the same models as first person (art/blender/grenades), real size.
@@ -1918,6 +1928,11 @@ export function createCharacter(
     ) {
       for (const view of [weapon, alt, awp, hunting, smg, pistol, shotgun]) {
         if (view?.skinGun) view.setWeaponSkin(skinForGun(skins, view.skinGun), options);
+      }
+      const k = skinForGun(skins, "karambit");
+      if (k !== knifeSkin) {
+        knifeSkin = k;
+        applyKnifeSkin();
       }
     },
     /**

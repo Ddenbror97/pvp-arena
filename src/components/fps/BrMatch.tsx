@@ -284,6 +284,8 @@ export function BrMatch() {
         arena.current?.setOwnSkin(ticket.skin);
         // Your canopy's skin likewise (others see it from your row; parachute-skins.ts).
         arena.current?.setOwnChute(ticket.chute);
+        // Your Karambit's skin likewise (weapon-skins.ts; others see it from your row).
+        arena.current?.setOwnKnife(ticket.knife);
         const url = new URL(ticket.url);
         url.searchParams.set("worldRevision", WORLD_ASSETS.revision);
         url.searchParams.set("rulesVersion", String(BR_RULESET_VERSION));

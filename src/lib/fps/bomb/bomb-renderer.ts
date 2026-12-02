@@ -1764,7 +1764,15 @@ export function mountBombArena(
       camera: [camera.position.x, camera.position.y, camera.position.z, camera.rotation.y],
       renderFrames,
       knifeClip: knifeView.animator?.clip ?? null,
-      weaponSkins: weaponSkinDiagnostics(views),
+      weaponSkins: weaponSkinDiagnostics({
+        ...views,
+        ...Object.fromEntries(
+          Object.entries(knifeViews).map(([k, v]) => [
+            `knife-${k}`,
+            { skinGun: "karambit", weaponSkin: v.weaponSkin, root: v.root },
+          ]),
+        ),
+      }),
     }),
     snapshot(next) {
       if (next.type !== "bomb-snapshot") return;
@@ -1835,6 +1843,7 @@ export function mountBombArena(
       for (const v of Object.values(views))
         if (typeof v === "object" && v && "skinGun" in v && v.skinGun)
           v.setWeaponSkin(skinForGun(viewSkins, v.skinGun));
+      for (const k of Object.values(knifeViews)) k.setWeaponSkin(skinForGun(viewSkins, "karambit"));
       // A skinned rifle lights up for a moment on your kill (the existing kill count).
       if (skinKills >= 0 && self.kills > skinKills) view.pulseWeaponSkin("kill");
       skinKills = self.kills;
