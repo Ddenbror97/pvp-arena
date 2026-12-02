@@ -635,6 +635,9 @@ export function createAuthoredViewmodel(
             ...(variant.arms === "police" ? meshesOf("JacketWatch") : []),
           );
         }
+        // Every arm dressed below (both held arms and the reload / charging-handle hands), for
+        // the character skin once all are built: the reload hands are made after the held arms.
+        const allDressed: THREE.Mesh[] = [];
         /** Gloves, bare forearm, pushed-up sleeve and (left wrist) watch for one fitted arm. */
         const dress = (
           built: { gloves: THREE.BufferGeometry; skin: THREE.BufferGeometry; path: ForearmPath },
@@ -652,6 +655,7 @@ export function createAuthoredViewmodel(
             const mesh = new THREE.Mesh(geometry, mat);
             mesh.name = name;
             meshes.push(mesh);
+            allDressed.push(mesh);
           };
           add(built.gloves, material, names.gloves);
           // Under the jacket sleeve the bare forearm is not drawn, but kept (hidden, a plain
@@ -683,24 +687,16 @@ export function createAuthoredViewmodel(
             );
           return meshes;
         };
-        const dressed: THREE.Mesh[] = [];
         for (const side of ["L", "R"] as const) {
           const meshes = dress(fitted[side], {
             gloves: `fitted-rifle-gloves-${side}`,
             forearm: `continuous-rifle-forearms-${side}`,
             prefix: `rifle-arm-${side}`,
           });
-          dressed.push(...meshes);
           (side === "L" ? supportContent : variant.boltAction ? triggerArm : weaponContent).add(
             ...meshes,
           );
         }
-        // Your character skin's gloves and sleeves (first-person-skin.ts): materials only.
-        unregisterArms = registerFirstPersonArms(
-          material,
-          dressed.filter((m) => m.name.endsWith("-sleeve")),
-          dressed.filter((m) => m.name.startsWith("continuous-rifle-forearms")),
-        );
         root.userData["wristCuffs"] = fitted.cuffs;
         arm.visible = false;
         const handNode = instance.root.getObjectByName("Hand_L")!;
@@ -830,6 +826,16 @@ export function createAuthoredViewmodel(
         magNode.add(magazineHand);
         magFitted.R.gloves.dispose();
         magFitted.R.skin.dispose();
+        // Your character skin's gloves and sleeves (first-person-skin.ts): materials only, on
+        // every arm including the reload hands (owner, 2026-12-02: the blue Police sleeve came
+        // back during the reload).
+        unregisterArms = registerFirstPersonArms(
+          material,
+          allDressed.filter((m) => m.name.endsWith("-sleeve")),
+          allDressed.filter(
+            (m) => m.name.endsWith("-forearm") || m.name.startsWith("continuous-rifle-forearms"),
+          ),
+        );
       }
       upgradeRifleMaterials(instance.root, ownedMaterials);
       if (variant.id === "m4") toneM4Materials(instance.root);

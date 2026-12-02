@@ -631,13 +631,14 @@ export class DuelRoom {
         else delete skins[actualSeat];
         if (Object.keys(skins).length) saved.state.skins = skins;
         else delete saved.state.skins;
-        // Their weapon skins, the same way (verifyAdmission keeps only known skins on their gun).
-        const wskins = { ...saved.state.wskins };
-        if (claims.wskins) wskins[actualSeat] = claims.wskins;
-        else delete wskins[actualSeat];
-        if (Object.keys(wskins).length) saved.state.wskins = wskins;
-        else delete saved.state.wskins;
       }
+      // Their weapon skins (verifyAdmission keeps only known skins on their gun): the Locker as
+      // it is now, on every connect (owner, 2026-12-02), cosmetic and on their own guns only.
+      const wskins = { ...saved.state.wskins };
+      if (claims.wskins) wskins[actualSeat] = claims.wskins;
+      else delete wskins[actualSeat];
+      if (Object.keys(wskins).length) saved.state.wskins = wskins;
+      else delete saved.state.wskins;
     }
     // Leased: a read that covers this new connection starts now, not at the next renewal.
     if (this.leaseMs > 0 && this.timer && !this.authorizationError)
