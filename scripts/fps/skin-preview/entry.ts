@@ -297,6 +297,8 @@ declare global {
       back?: [CarryGun | null, CarryGun | null];
       /** The gun in hand ("none": empty hands). */
       primary?: "ak47" | "m4" | "none";
+      /** Frame this height (metres) instead of the character's middle (close-ups of the arms). */
+      focusY?: number;
       /** Metres between side-by-side characters (default 1.25). */
       spacing?: number;
       zoom?: number;
@@ -332,6 +334,7 @@ window.show = async ({
   yaw = 0,
   offsetX = 0,
   exposure,
+  focusY,
   spacing = 1.25,
   zoom = 1,
   back,
@@ -362,6 +365,7 @@ window.show = async ({
   }
   const c = shown.length === 1 ? centre(shown[0]!) : new THREE.Vector3(0, 0.9, 0);
   c.x += offsetX;
+  if (focusY !== undefined) c.y = focusY;
   aim(view, c, list.length > 1 ? zoom / (0.55 * list.length) : zoom);
   renderer.info.reset();
   renderer.render(scene, cam);

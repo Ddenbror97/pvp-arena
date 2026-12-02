@@ -1,0 +1,112 @@
+"""
+See-through check over the whole outfit (owner, 2026-12-02: "incorrect built with holes in
+it"): the skin on the game's skeleton (only what the game draws: the outfit and the base meshes
+the registry keeps), posed, and rays from all round aimed at the body's axes (the spine from
+the hips to the neck, each arm from the shoulder to the wrist, each leg from the hip to the
+ankle); a ray that reaches the axis without meeting a surface looks into the character (a
+hole). Prints the holes per part and pose; exits non-zero on any.
+
+  python hole_check.py -- <skin.glb> <police|terrorist> [--keep Object_7] [--poses rest,aim,crouch]
+"""
+import math
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import skinlib as S
+import skintex as T
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+GLB, ROLE = argv[0], argv[1]
+KEEP = argv[argv.index("--keep") + 1].split(",") if "--keep" in argv else []
+POSES = (argv[argv.index("--poses") + 1] if "--poses" in argv else "rest,aim,crouch").split(",")
+BASE = {"police": "police-swat.glb", "terrorist": "terrorist-fighter.glb"}
+REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
+# Each axis: (from, to, where along it (fractions), how far round it to look (m)).
+AXES = {
+    "torso": ("Hips", "Neck", (0.12, 0.95), 0.6),
+    "left upper arm": ("LeftArm", "LeftForeArm", (0.15, 0.85), 0.3),
+    "left forearm": ("LeftForeArm", "LeftHand", (0.15, 0.9), 0.3),
+    "right upper arm": ("RightArm", "RightForeArm", (0.15, 0.85), 0.3),
+    "right forearm": ("RightForeArm", "RightHand", (0.15, 0.9), 0.3),
+    "left thigh": ("LeftUpLeg", "LeftLeg", (0.15, 0.85), 0.35),
+    "left shin": ("LeftLeg", "LeftFoot", (0.15, 0.9), 0.35),
+    "right thigh": ("RightUpLeg", "RightLeg", (0.15, 0.85), 0.35),
+    "right shin": ("RightLeg", "RightFoot", (0.15, 0.9), 0.35),
+}
+VERBOSE = "--where" in argv
+
+S.reset()
+base = S.import_gltf(os.path.join(REPO, "public", "fps", "models", BASE[ROLE]))
+rig = next(o for o in base if o.type == "ARMATURE")
+skin = S.import_gltf(GLB)
+drawn = []
+for o in skin:
+    if o.type == "MESH" and o.name.startswith(ROLE):
+        for m in o.modifiers:
+            if m.type == "ARMATURE":
+                m.object = rig
+        mw = o.matrix_world.copy()
+        o.parent = rig
+        o.matrix_world = mw
+        drawn.append(o)
+for o in list(skin):
+    if o.type == "ARMATURE" or (o.type == "MESH" and not o.name.startswith(ROLE)):
+        bpy.data.objects.remove(o)
+for o in base:
+    if o.type == "MESH" and any(o.name.endswith(k) for k in KEEP):
+        drawn.append(o)
+
+def inside(tree, o, d, far=3.0):
+    """Whether `o` is inside the drawn surfaces: an odd number of crossings outward along d."""
+    n, t, p = 0, 0.0, Vector(o)
+    while t < far:
+        hit = tree.ray_cast(p, Vector(d), far - t)
+        if hit[0] is None:
+            break
+        n += 1
+        t += hit[3] + 1e-4
+        p = hit[0] + Vector(d) * 1e-4
+    return n % 2 == 1
+
+
+bad = 0
+for pose in POSES:
+    T.apply_pose(rig, pose)
+    bpy.context.view_layer.update()
+    tree, _ = S.bvh_of(drawn)
+    J = {b.name: np.array(rig.matrix_world @ pb.head) for b, pb in zip(rig.data.bones, rig.pose.bones)}
+    report = []
+    for name, (a_, b_, (t0, t1), reach) in AXES.items():
+        a, b = J[a_], J[b_]
+        u = (b - a) / np.linalg.norm(b - a)
+        up = np.array([0, 0, 1.0]) if abs(u[2]) < 0.9 else np.array([1.0, 0, 0])
+        x1 = up - u * (up @ u)
+        x1 /= np.linalg.norm(x1)
+        y1 = np.cross(u, x1)
+        holes, rays, where = 0, 0, []
+        for t in np.linspace(t0, t1, 30):
+            c = a + (b - a) * t
+            for k in range(48):
+                ang = 2 * math.pi * k / 48
+                for tilt in (-0.35, 0.0, 0.35):
+                    d = x1 * math.cos(ang) + y1 * math.sin(ang) + u * tilt
+                    d /= np.linalg.norm(d)
+                    o = c + d * reach
+                    if inside(tree, o, d):  # (a ray starting inside the cloth proves nothing)
+                        continue
+                    rays += 1
+                    if tree.ray_cast(Vector(o), Vector(-d), reach)[0] is None:
+                        holes += 1
+                        where.append((round(float(t), 2), int(math.degrees(ang)), tilt))
+        report.append(f"{name} {holes}/{rays}")
+        if VERBOSE and holes:
+            print(f"   {name}: (along, angle from up, tilt) {where[:40]}")
+        bad += holes
+    print(f"[{ROLE} {pose}] see-through: " + ", ".join(report))
+S.pose(rig, {})
+sys.exit(1 if bad else 0)
