@@ -236,6 +236,7 @@ function ItemTile({
   const accent = itemAccent(product);
   const portrait = product.kind === "character_skin";
   const photo = product.kind === "parachute_skin";
+  const knife = product.kind === "weapon_skin" && product.gun === "karambit";
   const status = product.owned ? (equipped ? "Equipped" : "Owned") : null;
   return (
     <li>
@@ -262,12 +263,14 @@ function ItemTile({
             width={portrait ? 600 : 800}
             height={portrait ? 760 : 600}
             className={cn(
-              "absolute inset-0 h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-[1.04]",
-              portrait
-                ? "object-contain object-bottom pt-1"
-                : photo
-                  ? "object-cover"
-                  : "object-contain px-3 py-2",
+              "absolute inset-0 h-full w-full transition-transform duration-500",
+              knife
+                ? "-rotate-90 scale-[0.75] object-contain motion-safe:group-hover:scale-[0.78]"
+                : portrait
+                  ? "object-contain object-bottom pt-1 motion-safe:group-hover:scale-[1.04]"
+                  : photo
+                    ? "object-cover motion-safe:group-hover:scale-[1.04]"
+                    : "object-contain px-3 py-2 motion-safe:group-hover:scale-[1.04]",
             )}
           />
           {status ? (
