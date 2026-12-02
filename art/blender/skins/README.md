@@ -134,3 +134,41 @@ trousers (`pants_top`: cut under the hoodie, its bib showed through), with its o
 
 First person: `neon_maverick-forearm.webp` (cartoon skin, the rolled purple sleeve's edge at the
 elbow, a wrist band), black gloves.
+
+### Finishing pass (neon_finish.py)
+
+Owner, 2026-12-02: "this skin is sloopy / incorrect built with holes in it. please audit and re
+build to look completed". The audit found an open zip hoodie with a dark recessed panel, a torn
+neckline, open armhole seams and pocket slits; its long hem under the belt, with the baggy
+trousers poking through it; rolled cuffs that left the sleeve's sawtoothed end and the forearm
+showing under them; open wristbands; decimated glove shells as jagged shards; patches floating
+off the cloth; trousers split along both inseams and the crotch seams; the chest rig's band a
+quarter turn out (`stylized.chest_rig` measured its radii from the front, `ring` lays them from
++x: fixed there). `neon_finish.py` takes `build_skin.py`'s output and rebuilds, per rig on its
+bind pose:
+
+| Part | How |
+| --- | --- |
+| hoodie | the torso (rings round the spine, each the convex hull of the fitted cloth; the shoulders and collar from the upper chest), both sleeves (tubes along the arm) and a collar round the neck as closed solids, united by a voxel remesh, thinned, then cut clean at the waist, the rolled sleeves and round the neck; the fitted hoodie's weights; one bake per rig (each rig its own cell) with the chest and back marks and the shoulder chevrons printed in it |
+| hem band | a closed ribbed band (rounded edges) just above the belt, over the hoodie's edge and the trousers' top; the trousers are drawn in under the hoodie and stop inside the band |
+| rolled cuffs | a closed roll round the clean sleeve end that tightens onto the forearm; the cuff and the sleeve's last 5 cm on the forearm's own weights (with the elbow bent the arm tore through it) |
+| hood, drawstrings | a smooth roll round the back of the neck on the new neckline, its ends tucked in; the cords out of the neckline |
+| wrists, hands | sweatbands closed over the wrist; the gloves painted on the kept hands (no shells), the skin in the forearms' tone; the hands trimmed under the band (the Terrorist's ran up into the forearm) |
+| forearms, trousers | each forearm's ragged top swept up into the cuff; the trousers' split seams zipped and filled (only the waist and the hems stay open) |
+| belt, holster, chest rig | the belt on the drawn-in trousers; a drop-leg holster (rounded body, pistol grip, flap, leg straps) hung from the belt; the chest rig refitted to the torso, its pouches rounded, on the hoodie's weights |
+
+The input is the file `build_skin.py` writes; a finished file is refused (the hoodie would be
+remeshed twice). The last build_skin output is in git (`6d4abb5`):
+
+```bash
+git show 6d4abb5:public/fps/models/skins/neon_maverick.glb > build/neon_maverick-built.glb
+python neon_finish.py -- build/neon_maverick-built.glb ../../../public/fps/models/skins/neon_maverick.glb
+python hole_check.py -- ../../../public/fps/models/skins/neon_maverick.glb police    # see-through
+python hole_check.py -- ../../../public/fps/models/skins/neon_maverick.glb terrorist # rays at the body's axes
+node ../../../scripts/store/render-previews.mjs neon_maverick                       # the store art
+```
+
+`hole_check.py` (rest, aim, crouch; rays from all round at the spine and each limb) before →
+after: torso 351–550 → 0 see-through rays of ~4,300, forearms 54–241 → 0, legs up to 131 → 0–18
+(a few look into the sneakers' collars), upper arms 0–22 (rays up the open waist inside the
+hoodie, not holes). Triangles: Police 21.0k → 21.6k, Terrorist 19.8k → 20.6k; the GLB 2.4 → 2.2 MB.
