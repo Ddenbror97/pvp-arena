@@ -2,7 +2,7 @@
 
 The Store sells cosmetic character skins for real money from the player's existing USD wallet.
 My Locker is where players equip what they own. This doc covers the money path, the rules
-it enforces, how to add a product, and the open release blocker (Woodland Ghillie).
+it enforces, how to add a product, and the Woodland Ghillie fairness review.
 
 ## Pieces
 
