@@ -23,9 +23,8 @@
 --    admin step-up, every change audited. No admin function can move money.
 --
 -- Released (cosmetics active, products available): Azrael — Death Stalker and The Enforcer
--- ($15.99, featured), Shadow Operator and Desert Raider ($9.99).
--- Woodland Ghillie stays hidden and unpurchasable: FAIRNESS release blocker (camouflage
--- that blends into foliage would be a paid visibility advantage). See docs/STORE.md.
+-- ($15.99, featured), Shadow Operator and Desert Raider ($9.99), Woodland Ghillie ($24.99;
+-- released by the owner after the camouflage fairness review, 2026-12-01, docs/STORE.md).
 
 -- Catalog ---------------------------------------------------------------------------------
 
@@ -104,7 +103,8 @@ grant all on public.store_products, public.store_purchases, public.store_purchas
 -- Launch catalog ------------------------------------------------------------------------
 
 update public.cosmetics set active = true
-  where asset_key in ('skin:shadow_operator', 'skin:desert_raider', 'skin:azrael_death_stalker', 'skin:the_enforcer')
+  where asset_key in ('skin:shadow_operator', 'skin:desert_raider', 'skin:azrael_death_stalker', 'skin:the_enforcer',
+    'skin:woodland_ghillie')
     and type = 'character_skin';
 
 insert into public.store_products
@@ -128,8 +128,7 @@ from (values
    999::bigint, true, true, false, 40, null::text),
   ('woodland_ghillie', 'Woodland Ghillie',
    'Disappear into the wilderness with a detailed woodland camouflage outfit.',
-   999::bigint, false, false, false, 50,
-   'FAIRNESS: a full ghillie suit blends into foliage and grass, which would sell a visibility advantage. Not purchasable until a fair variant or mode policy is approved (docs/STORE.md).')
+   2499::bigint, true, true, false, 50, null::text)
 ) as v (id, name, description, price_cents, visible, available, featured, sort_order, blocker)
 join public.cosmetics c on c.asset_key = 'skin:' || v.id and c.type = 'character_skin'
 on conflict (id) do nothing;

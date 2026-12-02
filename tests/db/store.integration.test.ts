@@ -299,15 +299,30 @@ d("premium skin store (isolated schema)", () => {
       const u = await user("bad", 5000);
       expect(await buy(u, "no_such_skin")).toEqual({ ok: false, code: "PRODUCT_UNAVAILABLE" });
       expect(await buy(u, "../../etc")).toEqual({ ok: false, code: "PRODUCT_UNAVAILABLE" });
-      expect(await buy(u, "woodland_ghillie")).toEqual({ ok: false, code: "PRODUCT_UNAVAILABLE" });
       await sql`update pvp_test.store_products set available = false where id = 'desert_raider'`;
       try {
         expect(await buy(u, "desert_raider")).toEqual({ ok: false, code: "PRODUCT_UNAVAILABLE" });
       } finally {
         await sql`update pvp_test.store_products set available = true where id = 'desert_raider'`;
       }
+      // A release blocker (set by a migration) stops sales even on a shown, for-sale row.
+      await sql`update pvp_test.store_products set available = false, release_blocker = 'TEST: blocked'
+        where id = 'the_enforcer'`;
+      try {
+        expect(await buy(u, "the_enforcer")).toEqual({ ok: false, code: "PRODUCT_UNAVAILABLE" });
+      } finally {
+        await sql`update pvp_test.store_products set release_blocker = null, available = true
+          where id = 'the_enforcer'`;
+      }
+      await sql`update pvp_test.store_products set visible = false, available = false where id = 'shadow_operator'`;
+      try {
+        expect(await buy(u, "shadow_operator")).toEqual({ ok: false, code: "PRODUCT_UNAVAILABLE" });
+      } finally {
+        await sql`update pvp_test.store_products set visible = true, available = true where id = 'shadow_operator'`;
+      }
       await untouched(u, 5000, "desert_raider");
-      expect(await owns(u, "woodland_ghillie")).toBe(0);
+      expect(await owns(u, "the_enforcer")).toBe(0);
+      expect(await owns(u, "shadow_operator")).toBe(0);
     });
 
     it("charges only the catalog price: a client price is refused, never used", async () => {
@@ -350,9 +365,9 @@ d("premium skin store (isolated schema)", () => {
       expect(await err(as(u, (tx) => tx`select pvp_test.locker_equip('shadow_operator')`))).toMatch(
         /NOT_OWNED/,
       );
-      expect(
-        await err(as(u, (tx) => tx`select pvp_test.locker_equip('woodland_ghillie')`)),
-      ).toMatch(/NOT_FOUND/);
+      expect(await err(as(u, (tx) => tx`select pvp_test.locker_equip('golden_god')`))).toMatch(
+        /NOT_FOUND/,
+      );
       // Purchase records cannot be rewritten even by the owner role.
       const ok = await user("rec", 2000);
       expect((await buy(ok)).ok).toBe(true);
@@ -571,7 +586,9 @@ d("premium skin store (isolated schema)", () => {
         "the_enforcer",
         "shadow_operator",
         "desert_raider",
+        "woodland_ghillie",
       ]);
+      expect(anon.products[4]).toMatchObject({ price_cents: 2499, available: true });
       expect(anon.products[0]).toMatchObject({
         price_cents: 1599,
         currency: "USD",
@@ -647,16 +664,21 @@ d("premium skin store (isolated schema)", () => {
         "desert_raider",
         "woodland_ghillie",
       ]);
-      expect(list[4].release_blocker).toMatch(/FAIRNESS/);
+      expect(list[4]).toMatchObject({ price_cents: 2499, available: true, release_blocker: null });
       const update = (id: string, patch: unknown) =>
         adminCall(
           adm,
           (tx) =>
             tx`select pvp_test.store_admin_update(${id}, ${sql.json(patch as never)}::jsonb) r`,
         ).then((r) => r[0].r);
-      expect(await err(update("woodland_ghillie", { visible: true, available: true }))).toMatch(
-        /RELEASE_BLOCKED/,
-      );
+      await sql`update pvp_test.store_products set available = false, release_blocker = 'TEST: blocked'
+        where id = 'the_enforcer'`;
+      try {
+        expect(await err(update("the_enforcer", { available: true }))).toMatch(/RELEASE_BLOCKED/);
+      } finally {
+        await sql`update pvp_test.store_products set release_blocker = null, available = true
+          where id = 'the_enforcer'`;
+      }
       expect(await err(update("shadow_operator", { price_cents: 9.99 }))).toMatch(/BAD_PRICE/);
       expect(await err(update("shadow_operator", { price_cents: "999" }))).toMatch(/BAD_PRICE/);
       expect(await err(update("shadow_operator", { price_cents: 0 }))).toMatch(/BAD_PRICE/);

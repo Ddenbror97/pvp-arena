@@ -114,7 +114,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: [], terrorist: [] },
     firstPerson: { gloves: "#4a5034", sleeves: "#56663b" },
     preview: { swatch: ["#35472B", "#56663B", "#6C7548", "#92855D", "#514636"] },
-    availability: "dev",
+    availability: "released",
     collection: "launch",
   },
   azrael_death_stalker: {

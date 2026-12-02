@@ -25,7 +25,7 @@ it enforces, how to add a product, and the open release blocker (Woodland Ghilli
 | The Enforcer | $15.99 | featured | shoulder plates go with the vest (not drawn in BR) |
 | Shadow Operator | $9.99 | yes | |
 | Desert Raider | $9.99 | yes | |
-| Woodland Ghillie | — | hidden | fairness release blocker (below) |
+| Woodland Ghillie | $24.99 | yes | released by the owner after the fairness review (below) |
 
 Fairness notes for the two premium skins: Azrael is as dark as Shadow Operator (charcoal), with
 a bone-white skull mask that stands out; The Enforcer shows bare skin and gunmetal. Neither is
@@ -116,24 +116,22 @@ can read or write `store_products`, `store_purchases` or `store_purchase_failure
    `STORE_CATEGORIES` (`src/components/store/labels.ts`) and its grant step in
    `store_purchase`. The rail shows a category only when it has visible products.
 
-## Release blocker: Woodland Ghillie (fairness)
+## Woodland Ghillie (fairness review)
 
-A full ghillie suit (burlap strips, leaf cloth, netted hood) is camouflage. In the woodland
-and grass of Battle Royale, and at range in 1v1 and 5v5, it makes the wearer harder to see.
-Selling it would sell a visibility advantage. The product is in the catalog with
-`visible = false`, `available = false` and a `release_blocker`, so it cannot be bought or
-switched on from the admin console. The rules of play are unchanged.
+A full ghillie suit (burlap strips, leaf cloth, netted hood) is camouflage: in the woodland and
+grass of Battle Royale, and at range in 1v1 and 5v5, it makes the wearer harder to see. This was
+flagged before release with four options (tone it down, free for everyone, only where it does
+not matter, not for sale). The owner decided on 2026-12-01 to sell it as it is, at $24.99, in
+every mode. The rules of play are unchanged.
 
-Options for the owner (pick one, then clear the blocker in a migration):
+`release_blocker` stays in the schema for any future product: while it is set, the product
+cannot be bought or switched on from the admin console; a migration clears it.
 
-1. **Fair variant**: keep the ghillie silhouette, but tone the colours and add team arm
-   bands and a brighter hood, so it reads at the same distance as the other skins (art change,
-   then a visibility check against the default skin on the BR terrain).
-2. **Free for everyone**: give every player a ghillie (or a camouflage of the same strength),
-   so no one pays for the advantage.
-3. **Non-competitive only**: allow it in modes or places where visibility does not decide
-   fights (for example lobby and warm-up only), via the product's `modes`.
-4. **Do not sell it**.
+## Owner decisions (2026-12-01)
+
+* Store purchases use deposited funds only: bonus or promo credit and amounts held for
+  playthrough cannot be spent; locked funds are never touched.
+* Self-excluded players cannot buy; purchases pause when real-money play is switched off.
 
 ## Tests
 
