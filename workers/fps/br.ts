@@ -579,10 +579,11 @@ export class BrRoom {
       // The parachute skin likewise (parachute-skins.ts; cosmetic, drawn by each client).
       if (claims.chute) state.seats[seat]!.chute = claims.chute;
       else delete state.seats[seat]!.chute;
-      // Weapon skins likewise (weapon-skins.ts): put on the guns they pick up without one.
-      if (claims.wskins) state.seats[seat]!.wskins = claims.wskins;
-      else delete state.seats[seat]!.wskins;
     }
+    // Weapon skins (weapon-skins.ts), put on the guns they pick up without one: the Locker as it
+    // is now, on every connect (owner, 2026-12-02). A gun already carried keeps its own skin.
+    if (claims.wskins) state.seats[seat]!.wskins = claims.wskins;
+    else delete state.seats[seat]!.wskins;
     // The same user's older socket: replaced when it is this page's (a reconnect) or the
     // player asked to play here; another page that plays the seat keeps it (seat-claim.ts).
     const page = pageName(url.searchParams.get("page"));

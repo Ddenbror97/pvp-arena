@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { registerFirstPersonArms } from "../first-person-skin";
 import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { cloneAuthoredModel, retainAuthoredAsset } from "../authored-assets";
 import {
@@ -78,6 +79,7 @@ export function createPainkillerHands(
     };
   };
   const hands = { R: makeHand("R"), L: makeHand("L") };
+  let unregisterArms: (() => void) | null = null;
   let stopped = false,
     loaded = false,
     instance: ReturnType<typeof cloneAuthoredModel> | undefined;
@@ -118,6 +120,8 @@ export function createPainkillerHands(
           : arm.material) as THREE.MeshStandardMaterial,
       );
       owned.materials.push(gloveMaterial);
+      // Your character skin on these arms too (first-person-skin.ts): gloves and sleeves.
+      const skinSleeves: THREE.Mesh[] = [];
       const sideOfBone = arm.skeleton.bones.map((b) => (/L(?:$|\d)|\.L/.test(b.name) ? 1 : -1));
       const digitBone = arm.skeleton.bones.map((b) =>
         /^Bone_[LR]0(?:0[5-7]|09|1[01]|1[3-5]|1[7-9]|2[0-2])$/.test(b.name),
@@ -170,11 +174,15 @@ export function createPainkillerHands(
           owned.geometry.push(b.skin);
           armContent.add(new THREE.Mesh(b.skin, skin));
         } else b.skin.dispose();
-        for (const part of sleeves.parts)
-          armContent.add(sleeveMesh(part, b.path, variant, owned.geometry));
+        for (const part of sleeves.parts) {
+          const sleeve = sleeveMesh(part, b.path, variant, owned.geometry);
+          skinSleeves.push(sleeve);
+          armContent.add(sleeve);
+        }
         hand.forearm.position.copy(rest);
         hand.forearm.quaternion.copy(basis);
       }
+      unregisterArms = registerFirstPersonArms(gloveMaterial, skinSleeves);
       // A thumb of a thumb's size (owner, 2026-11-29): the authored one is as long as the index
       // finger beyond its root and a third thicker. Its two free joints are shortened and all
       // three slimmed, in the skin itself (each bone's own scale, about its own joint) with the
@@ -452,6 +460,7 @@ export function createPainkillerHands(
     },
     dispose() {
       stopped = true;
+      unregisterArms?.();
       root.removeFromParent();
       for (const g of owned.geometry) g.dispose();
       for (const m of owned.materials) m.dispose();

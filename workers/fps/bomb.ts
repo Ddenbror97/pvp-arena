@@ -340,10 +340,13 @@ export class BombRoom {
     if (joining) {
       if (claims.skin) state.players[slot]!.skin = claims.skin;
       else delete state.players[slot]!.skin;
-      // Weapon skins likewise (verifyAdmission keeps only known skins on their gun).
-      if (claims.wskins) state.players[slot]!.wskins = claims.wskins;
-      else delete state.players[slot]!.wskins;
     }
+    // Weapon skins (verifyAdmission keeps only known skins on their gun): the Locker as it is
+    // now, on every connect, so a skin equipped since the first join shows on coming back
+    // (owner, 2026-12-02: "no skin on any weapon even that i bought all and equiped them").
+    // Cosmetic and on your own guns only.
+    if (claims.wskins) state.players[slot]!.wskins = claims.wskins;
+    else delete state.players[slot]!.wskins;
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server);

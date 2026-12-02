@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { registerFirstPersonArms } from "../first-person-skin";
 import { cloneAuthoredModel, retainAuthoredAsset } from "../authored-assets";
 import {
   createGloveMaterial,
@@ -167,6 +168,7 @@ export function createGrenadeViewmodel(parent: THREE.Object3D, variant: Viewmode
     };
   };
   const hands = { R: makeHand("R"), L: makeHand("L") };
+  let unregisterArms: (() => void) | null = null;
   let stopped = false,
     loaded = false,
     meta: GrenadeMetadata | null = null,
@@ -249,6 +251,8 @@ export function createGrenadeViewmodel(parent: THREE.Object3D, variant: Viewmode
       owned.materials.push(gloveMaterial);
       const sleeves = sleeveParts(instance.root, variant.arms, owned.geometry);
       const skin = sleeves.duty ? null : createSkinMaterial(owned);
+      // Your character skin on these arms too (first-person-skin.ts): gloves and sleeves.
+      const skinSleeves: THREE.Mesh[] = [];
       for (const [side, baked] of [
         ["R", right],
         ["L", left],
@@ -288,8 +292,10 @@ export function createGrenadeViewmodel(parent: THREE.Object3D, variant: Viewmode
         hand.forearm.position.copy(hand.rest);
         hand.armContent.position.copy(hand.rest).negate();
         hand.armContent.add(...armParts);
+        skinSleeves.push(...armParts.filter((m) => m.material !== skin));
       }
       holder.removeFromParent();
+      unregisterArms = registerFirstPersonArms(gloveMaterial, skinSleeves);
 
       // The grenades and the control rig.
       grenadeInstance = cloneAuthoredModel(grenadeGltf.scene);
@@ -554,6 +560,7 @@ export function createGrenadeViewmodel(parent: THREE.Object3D, variant: Viewmode
     },
     dispose() {
       stopped = true;
+      unregisterArms?.();
       mixer?.stopAllAction();
       if (mixer && rig) mixer.uncacheRoot(rig);
       grenadeInstance?.dispose();

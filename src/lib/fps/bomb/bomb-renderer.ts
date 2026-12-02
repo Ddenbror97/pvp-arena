@@ -104,7 +104,7 @@ import type { GrenadeCue } from "../audio";
 import type { GrenadeSoundOptions } from "../grenades/grenade-audio";
 import type { GrenadeType, ThrowKind } from "../grenades/rules";
 import { releaseSharedRifleTextures } from "../rifle-materials";
-import { releaseWeaponSkins } from "../weapon-skin-material";
+import { releaseWeaponSkins, weaponSkinDiagnostics } from "../weapon-skin-material";
 import { skinForGun } from "../weapon-skins";
 import { litLookup } from "../shared-release";
 
@@ -138,6 +138,8 @@ export type BombArenaControls = {
     programs: number;
     pixelRatio: number;
     visibleActors: number;
+    /** Per first-person gun: the wanted weapon skin and the meshes drawn in one (tests). */
+    weaponSkins?: Record<string, { wanted: string | null; drawn: number }>;
     camera: number[];
     renderFrames: number;
     /** The Karambit's current base clip and its time (harness checks). */
@@ -1762,6 +1764,7 @@ export function mountBombArena(
       camera: [camera.position.x, camera.position.y, camera.position.z, camera.rotation.y],
       renderFrames,
       knifeClip: knifeView.animator?.clip ?? null,
+      weaponSkins: weaponSkinDiagnostics(views),
     }),
     snapshot(next) {
       if (next.type !== "bomb-snapshot") return;

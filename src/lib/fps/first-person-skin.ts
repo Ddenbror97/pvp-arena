@@ -69,7 +69,8 @@ function dress(arms: Arms, id: CharacterSkinId) {
   } else arms.gloves.color.set(look.gloves);
   arms.gloves.needsUpdate = true;
   // Bare arms (The Enforcer): no sleeves, the forearms drawn in the skin's own skin and ink.
-  const bare = look?.bareForearms ?? null;
+  // Arms with no forearm to show (knife, grenades, C4, painkillers) keep the recoloured sleeve.
+  const bare = arms.forearms.length ? (look?.bareForearms ?? null) : null;
   for (const sleeve of arms.sleeves) {
     const original = sleeveBase.get(sleeve)!;
     sleeve.visible = !bare;
@@ -99,8 +100,15 @@ function sleeveMaterial(source: THREE.Material, colour: string) {
   let m = sleeveSkins.get(key);
   if (m) return m;
   const copy = source.clone() as THREE.MeshStandardMaterial;
-  if (copy.map) copy.map = recolour(copy.map, colour) ?? copy.map;
-  else copy.color?.set(colour);
+  if (copy.map) {
+    const map = recolour(copy.map, colour);
+    // Texture not decoded yet: tint this time, and recolour properly on the next dress.
+    if (!map) {
+      copy.color.set(colour);
+      return copy;
+    }
+    copy.map = map;
+  } else copy.color?.set(colour);
   sleeveSkins.set(key, copy);
   return (m = copy);
 }
