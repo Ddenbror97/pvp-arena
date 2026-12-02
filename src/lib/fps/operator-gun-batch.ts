@@ -11,7 +11,7 @@ import * as THREE from "three";
  * The operators' own meshes stay in the scene graph on a layer no camera draws: the character
  * code still poses them (shouldering, reloads, the magazine dropping), and their world matrices
  * place the instances. A gun is drawn while it and everything above it is visible, exactly as
- * before.
+ * before. A gun wearing a weapon skin draws its own parts (a few guns, a few calls each).
  */
 /** A layer no camera renders. */
 const UNDRAWN = 31;
@@ -89,6 +89,13 @@ export function createOperatorGunBatch(scene: THREE.Scene, capacity: number) {
         for (let i = 0; i < parts.length; i++) {
           const part = parts[i]!,
             gun = guns[i]!;
+          // A part wearing a weapon skin (weapon-skin-material.ts swaps its geometry and
+          // material) is drawn on its own, back on the default layer, while it wears it.
+          if (part.material !== instances.material || part.geometry !== instances.geometry) {
+            if (part.layers.mask !== 1) part.layers.set(0);
+            continue;
+          }
+          if (part.layers.mask === 1) part.layers.set(UNDRAWN);
           if (rootShown[gun] && shownBelow(part, roots[gun]!))
             instances.setMatrixAt(count++, part.matrixWorld);
         }

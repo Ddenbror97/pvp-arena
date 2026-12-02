@@ -1,5 +1,7 @@
 import { registerFirstPersonArms } from "./first-person-skin";
 import * as THREE from "three";
+import { applyWeaponSkin, pulseWeaponSkin, type SkinReaction } from "./weapon-skin-material";
+import type { SkinnableGun, WeaponSkinId } from "./weapon-skins";
 import { retainAuthoredAsset, cloneAuthoredModel } from "./authored-assets";
 import {
   poseRifleHands,
@@ -454,6 +456,22 @@ export function createAuthoredViewmodel(
   let stopped = false,
     loaded = false,
     instance: ReturnType<typeof cloneAuthoredModel> | undefined;
+  // Weapon skin (weapon-skins.ts): wanted before or after the model loads; applied once loaded.
+  const skinGun: SkinnableGun | null =
+    variant.id === "ak" ? "ak47" : variant.id === "m4" ? "m4" : null;
+  const worldFile = /-world\.glb$/.test(variant.asset);
+  let wantedWeaponSkin: WeaponSkinId | null = null,
+    skinAttachments = false;
+  const applySkin = () => {
+    if (!instance || !skinGun || stopped) return;
+    void applyWeaponSkin(instance.root, skinGun, wantedWeaponSkin, {
+      model: worldFile ? "world" : "firstPerson",
+      own: firstPerson,
+      attachments: skinAttachments,
+      // Third person on the full model (1v1): its own atlas at the smallest tier.
+      ...(firstPerson ? {} : { tier: worldFile ? ("world" as const) : ("low" as const) }),
+    });
+  };
   const ownedGeometry: THREE.BufferGeometry[] = [],
     ownedTextures: THREE.Texture[] = [],
     ownedMaterials: THREE.Material[] = [];
@@ -871,6 +889,7 @@ export function createAuthoredViewmodel(
       });
       if (firstPerson) sharpenViewmodelTextures(root);
       loaded = true;
+      if (wantedWeaponSkin) applySkin();
     })
     .catch((error) =>
       console.warn(`Authored ${variant.id} unavailable; retaining the existing weapon.`, error),
@@ -1124,6 +1143,29 @@ export function createAuthoredViewmodel(
       return loaded;
     },
     /**
+     * Put a weapon skin on this gun (AK-47 and M4 only; null: the standard finish). Cosmetic
+     * only. `attachments`: battle royale, where the attachment fitter shows the M4's suppressor.
+     */
+    setWeaponSkin(id: WeaponSkinId | null, options: { attachments?: boolean } = {}) {
+      if (!skinGun) return;
+      if (id === wantedWeaponSkin && !!options.attachments === skinAttachments) return;
+      if (id && id === wantedWeaponSkin) {
+        // Same skin, attachments now (or no longer) in charge of the suppressor: re-apply.
+        wantedWeaponSkin = null;
+        applySkin();
+      }
+      wantedWeaponSkin = id;
+      skinAttachments = !!options.attachments;
+      applySkin();
+    },
+    get weaponSkin() {
+      return wantedWeaponSkin;
+    },
+    /** The holder's own gun lights up for a moment (existing kill / reload / inspect events). */
+    pulseWeaponSkin(kind: SkinReaction) {
+      if (instance && firstPerson) pulseWeaponSkin(instance.root, kind);
+    },
+    /**
      * First person: `reload` is reload progress 0 → 1 (0 when not reloading) and `kind` picks
      * the clip (empty reloads chamber a round with the charging handle).
      * Third person keeps the simple lowered-magazine cue, where `reload` is an amount 0 → 1.
@@ -1168,6 +1210,8 @@ export function createAuthoredViewmodel(
       return root.localToWorld(target.copy(side === "L" ? gripLeft : gripRight));
     },
     dispose() {
+      if (instance && skinGun && wantedWeaponSkin)
+        void applyWeaponSkin(instance.root, skinGun, null, { model: "firstPerson" });
       stopped = true;
       unregisterArms?.();
       instance?.dispose();

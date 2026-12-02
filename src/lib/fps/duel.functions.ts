@@ -109,6 +109,8 @@ export const duelAdmission = createServerFn({ method: "POST" })
         spectate: z.boolean().default(false),
         // The character skin wanted (character-skins.ts requestedSkin); worn only if allowed.
         skin: z.string().max(40).optional(),
+        // Weapon skins wanted (skin-request.ts requestedWeaponSkins); used only if allowed.
+        wskins: z.array(z.string().max(40)).max(4).optional(),
       })
       .parse(raw),
   )
@@ -155,16 +157,21 @@ export const duelAdmission = createServerFn({ method: "POST" })
     // Passed through even if this app build doesn't know it: the match page then asks the player
     // to reload rather than loading another map.
     const mapId = typeof room?.mapId === "string" ? room.mapId : DEFAULT_MAP_ID;
-    const { resolveCharacterSkin, skinClaim } = await import("./skin.server");
-    const skin = data.spectate
-      ? "default"
-      : await resolveCharacterSkin(context.supabase, data.skin, "duel");
+    const { resolveCharacterSkin, resolveWeaponSkins, skinClaim, weaponSkinClaim } =
+      await import("./skin.server");
+    const [skin, wskins] = data.spectate
+      ? (["default", {}] as const)
+      : await Promise.all([
+          resolveCharacterSkin(context.supabase, data.skin, "duel"),
+          resolveWeaponSkins(context.supabase, data.wskins),
+        ]);
     const { signAdmission } = await import("./ticket");
     const ticket = await signAdmission(
       {
         v: 2,
         aud: "fps-duel",
         ...skinClaim(skin),
+        ...weaponSkinClaim(wskins),
         matchId: match.id,
         sub: context.userId,
         sessionId,

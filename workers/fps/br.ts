@@ -573,6 +573,8 @@ export class BrRoom {
     // The character skin from the signed ticket (verifyAdmission keeps only known ids).
     if (claims.skin) state.seats[seat]!.skin = claims.skin;
     else delete state.seats[seat]!.skin;
+    if (claims.wskins) state.seats[seat]!.wskins = claims.wskins;
+    else delete state.seats[seat]!.wskins;
     // The same user's older socket: replaced when it is this page's (a reconnect) or the
     // player asked to play here; another page that plays the seat keeps it (seat-claim.ts).
     const page = pageName(url.searchParams.get("page"));

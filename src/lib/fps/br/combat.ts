@@ -99,6 +99,13 @@ export type Fighter = {
   kitVersion: number;
   /** Damage dealt to others this match (result row). */
   damage: number;
+  /**
+   * Weapon skins per gun (weapon-skins.ts) from the human's signed ticket; bots: none. Put on a
+   * gun of that kind they pick up without a skin of its own. Cosmetic only.
+   */
+  wskins?: Partial<
+    Record<import("../weapon-skins").SkinnableGun, import("../weapon-skins").WeaponSkinId>
+  >;
 };
 
 /** Floats a seat in a recorded frame: x, y, z, the stance's code, the yaw. */

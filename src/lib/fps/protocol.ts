@@ -119,6 +119,16 @@ export interface MatchState {
    */
   skins?: Partial<Record<Seat, import("./character-skins").CharacterSkinId>>;
   /**
+   * Each player's weapon skins per gun (weapon-skins.ts), from their admission ticket (signed by
+   * the app after checking ownership). Cosmetic only; absent or unknown: the standard finish.
+   */
+  wskins?: Partial<
+    Record<
+      Seat,
+      Partial<Record<import("./weapon-skins").SkinnableGun, import("./weapon-skins").WeaponSkinId>>
+    >
+  >;
+  /**
    * Registry map id (maps/registry.ts), fixed when the match is created and carried to every
    * client in snapshots. Absent means Dustfront (all matches created before the registry).
    */

@@ -3,6 +3,8 @@ import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { WORLD_RIFLES } from "../model-assets";
+import { applyWeaponSkin } from "../weapon-skin-material";
+import { weaponSkinByCode } from "../weapon-skins";
 import { OWN_MATRICES } from "./scene-transforms";
 import { loadAttachmentParts, normPart, sniperScope } from "./attachment-fit";
 import {
@@ -440,7 +442,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
   /** A stable per-item turn so loot does not all face the same way. */
   const turnOf = (id: number) => ((Math.imul(id, 2654435761) >>> 0) / 2 ** 32) * Math.PI * 2;
 
-  function gunObject(id: WeaponId, muzzle: string | null) {
+  function gunObject(id: WeaponId, muzzle: string | null, skinCode = 0) {
     let slot = gunPool.find((g) => !g.object.visible && g.id === id);
     if (!slot && gunPool.length < GUN_MODELS && templates[id]) {
       const object = templates[id]!.clone(true);
@@ -453,6 +455,15 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
     if (!slot) return null;
     // The M4 is unsuppressed in the battle royale unless it carries the Silencer.
     if (slot.suppressor) slot.suppressor.visible = muzzle === "silencer";
+    // A skinned gun keeps its skin on the ground (weapon-skins.ts; the pool's model wears it
+    // while it lies here, the standard finish once it shows another gun).
+    const skin = weaponSkinByCode(skinCode);
+    if (id === "ak47" || id === "m4")
+      void applyWeaponSkin(slot.object, id, skin?.gun === id ? skin.id : null, {
+        model: "world",
+        tier: "world",
+        attachments: true,
+      });
     return slot.object;
   }
 
@@ -471,7 +482,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       );
     const modelled = new Set<number>();
     for (const g of guns) {
-      const o = gunObject(g.item as WeaponId, g.muzzle ?? null);
+      const o = gunObject(g.item as WeaponId, g.muzzle ?? null, g.skin ?? 0);
       if (!o) break;
       o.visible = true;
       // Lying flat on the floor (layFlat put it in a holder), turned per item.
@@ -551,6 +562,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
           muzzle: r[9] >= 0 ? (itemFromCode(r[9]) ?? null) : null,
           extMag: (r[10] ?? -1) >= 0 ? (itemFromCode(r[10]!) ?? null) : null,
           laser: (r[11] ?? -1) >= 0 ? (itemFromCode(r[11]!) ?? null) : null,
+          ...((r[12] ?? 0) > 0 ? { skin: r[12] } : {}),
         });
       }
       // (A snapshot's loot can be an empty change: nothing to lay out again.)

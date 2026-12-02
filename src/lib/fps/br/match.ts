@@ -1,4 +1,5 @@
 import { CHARACTER_SKINS, skinFromCode, type CharacterSkinId } from "../character-skins";
+import { skinForGun, weaponSkinCode } from "../weapon-skins";
 import { dropBotInput, planDropBots, type DropBot } from "./drop-bots";
 import { BR_OCCLUDED } from "./remote-visibility";
 import {
@@ -543,7 +544,15 @@ function toWarmup(
   s.body = { ...newDropBody(), x: at.x, y: at.y, z: at.z, phase: "ground", grounded: true };
   s.yaw = at.yaw;
   s.kit = newLoadout();
-  s.kit.guns[0] = { item: s.seat % 2 ? "m4" : "ak47", mag: 30, optic: null, muzzle: null };
+  const warmGun = s.seat % 2 ? "m4" : "ak47";
+  const warmSkin = weaponSkinCode(skinForGun(s.wskins, warmGun));
+  s.kit.guns[0] = {
+    item: warmGun,
+    mag: 30,
+    optic: null,
+    muzzle: null,
+    ...(warmSkin ? { skin: warmSkin } : {}),
+  };
   s.kit.active = 0;
   s.kit.bag.push({ item: "ammo-rifle", qty: 240 });
   s.hands = newHands();
@@ -3064,7 +3073,9 @@ function playerRow(s: BrSeat) {
       16 * wornLevel(s.kit.backpack) +
       64 * laserRow(s) +
       (s.hands.heal?.item === "painkillers" && !s.dead ? 16384 : 0) +
-      BR_SKIN_UNIT * skinCode(s),
+      BR_SKIN_UNIT * skinCode(s) +
+      // 262144 × the gun in hand's weapon skin code (weapon-skins.ts; bits 18–20, 0 = none).
+      BR_WEAPON_SKIN_UNIT * ((gun?.skin ?? 0) & 7),
     // The guns carried but not in hand, drawn on the back (owner, 2026-11-17: others must see
     // the shotgun on the back of a player holding the sniper): carriedRow.
     s.dead ? 0 : carriedRow(s.kit),
@@ -3110,6 +3121,11 @@ export function laserPitch(code: number) {
 
 /** The gear field's skin bits (playerRow): code × BR_SKIN_UNIT, read with `brSkinOf`. */
 export const BR_SKIN_UNIT = 32768;
+/** The gear field's weapon skin bits (the gun in hand), read with `brWeaponSkinOf`. */
+export const BR_WEAPON_SKIN_UNIT = 262144;
+/** The weapon skin code a player row's gear field carries for the gun in hand (0: none). */
+export const brWeaponSkinOf = (gear: number | undefined) =>
+  Math.floor((gear ?? 0) / BR_WEAPON_SKIN_UNIT) & 7;
 function skinCode(s: Pick<BrSeat, "skin" | "bot">) {
   return s.bot || !s.skin ? 0 : (CHARACTER_SKINS[s.skin]?.code ?? 0) & 7;
 }

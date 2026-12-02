@@ -29,7 +29,15 @@ async function runtime() {
 export const brAdmission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
   // The character skin wanted (character-skins.ts requestedSkin); worn only if allowed.
-  .validator((raw: unknown) => z.object({ skin: z.string().max(40).optional() }).parse(raw ?? {}))
+  .validator((raw: unknown) =>
+    z
+      .object({
+        skin: z.string().max(40).optional(),
+        // Weapon skins wanted (skin-request.ts requestedWeaponSkins); used only if allowed.
+        wskins: z.array(z.string().max(40)).max(4).optional(),
+      })
+      .parse(raw ?? {}),
+  )
   .handler(async ({ data, context }) => {
     if (battleRoyaleAccess(context.userId) === "denied") throw new Error("BR_SIGN_IN_REQUIRED");
     const r = await runtime();
@@ -73,18 +81,19 @@ export const brAdmission = createServerFn({ method: "POST" })
       .maybeSingle();
     const name =
       typeof profile.data?.username === "string" ? profile.data.username.slice(0, 20) : "Player";
-    const { resolveCharacterSkin, skinClaim } = await import("../skin.server");
-    const skin = await resolveCharacterSkin(
-      context.supabase,
-      (data as { skin?: string } | undefined)?.skin,
-      "br",
-    );
+    const { resolveCharacterSkin, resolveWeaponSkins, skinClaim, weaponSkinClaim } =
+      await import("../skin.server");
+    const [skin, wskins] = await Promise.all([
+      resolveCharacterSkin(context.supabase, (data as { skin?: string } | undefined)?.skin, "br"),
+      resolveWeaponSkins(context.supabase, (data as { wskins?: string[] } | undefined)?.wskins),
+    ]);
     const { signAdmission } = await import("../ticket");
     const ticket = await signAdmission(
       {
         v: 2,
         aud: "fps-br",
         ...skinClaim(skin),
+        ...weaponSkinClaim(wskins),
         matchId,
         sub: context.userId,
         sessionId,

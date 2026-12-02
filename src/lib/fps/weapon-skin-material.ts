@@ -41,7 +41,9 @@ const RAINBOW_CYCLES = 1.5;
 /** Seconds on a loop of CLOCK_LOOP_S; read by three each time a skinned gun is drawn. */
 const clock = {
   get value() {
-    return ((typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000) % CLOCK_LOOP_S;
+    return (
+      ((typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000) % CLOCK_LOOP_S
+    );
   },
 };
 
@@ -61,7 +63,8 @@ const uvFiles = new Map<string, Promise<UvFile>>();
 export function parseSkinUv(data: ArrayBuffer): UvFile {
   const view = new DataView(data);
   const magic = String.fromCharCode(...new Uint8Array(data, 0, 4));
-  if (magic !== "WSUV" || view.getUint32(4, true) !== 1) throw new Error("weapon skin: bad UV file");
+  if (magic !== "WSUV" || view.getUint32(4, true) !== 1)
+    throw new Error("weapon skin: bad UV file");
   const count = view.getUint32(8, true);
   const out: UvFile = new Map();
   let at = 12;
@@ -156,7 +159,8 @@ export function preloadWeaponSkin(id: WeaponSkinId, model: SkinModel) {
   const tier = weaponSkinTier(model);
   void textures(skin, tier).catch(() => {});
   void uvFile(SKIN_MODEL_FILES[skin.gun][model]).catch(() => {});
-  if (skin.look === "galaxy" && (tier === "high" || tier === "medium")) void stars().catch(() => {});
+  if (skin.look === "galaxy" && (tier === "high" || tier === "medium"))
+    void stars().catch(() => {});
 }
 
 // ---------------------------------------------------------------- material
@@ -184,7 +188,13 @@ vec3 wsHue(float h) {
   return clamp(abs(k * 6.0 - 3.0) - 1.0, 0.0, 1.0);
 }`;
 
-function makeMaterial(skin: WeaponSkin, tier: SkinTier, set: SkinTextures, starTex: THREE.Texture | null, boost: Boost) {
+function makeMaterial(
+  skin: WeaponSkin,
+  tier: SkinTier,
+  set: SkinTextures,
+  starTex: THREE.Texture | null,
+  boost: Boost,
+) {
   const normal = tier !== "world";
   const material = new THREE.MeshStandardMaterial({
     name: `WeaponSkin:${skin.id}:${tier}`,
@@ -193,7 +203,8 @@ function makeMaterial(skin: WeaponSkin, tier: SkinTier, set: SkinTextures, starT
     roughness: 1,
     metalness: 1,
   });
-  const layers = skin.look === "galaxy" && starTex ? (tier === "high" ? 2 : tier === "medium" ? 1 : 0) : 0;
+  const layers =
+    skin.look === "galaxy" && starTex ? (tier === "high" ? 2 : tier === "medium" ? 1 : 0) : 0;
   const uniforms = {
     wsMask: { value: set.mask },
     wsPacked: { value: set.nrm },
@@ -266,14 +277,16 @@ float roughnessFactor = max( roughness * wsPack.b, 0.32 );`,
       );
   };
   if (debugView)
-    material.onBeforeCompile = ((inner) => (shader: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => {
-      inner(shader, r);
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <dithering_fragment>",
-        `#include <dithering_fragment>
+    material.onBeforeCompile = (
+      (inner) => (shader: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => {
+        inner(shader, r);
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <dithering_fragment>",
+          `#include <dithering_fragment>
 gl_FragColor = vec4(${debugView}, 1.0);`,
-      );
-    })(material.onBeforeCompile);
+        );
+      }
+    )(material.onBeforeCompile);
   material.customProgramCacheKey = () => `weapon-skin-${skin.look}-${normal ? 1 : 0}-${layers}`;
   return material;
 }
@@ -285,6 +298,8 @@ export const setWeaponSkinDebugView = (glsl: string) => void (debugView = glsl);
 // ---------------------------------------------------------------- geometry
 
 const skinGeometries = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry>>();
+/** Every skin geometry made, so a renderer that ends can hand them back (releaseWeaponSkins). */
+const madeGeometries = new Set<THREE.BufferGeometry>();
 
 /** The original geometry plus `uv2` (shared buffers), or null if the sidecar does not fit it. */
 export function skinGeometry(source: THREE.BufferGeometry, entry: UvEntry, key: string) {
@@ -309,12 +324,18 @@ export function skinGeometry(source: THREE.BufferGeometry, entry: UvEntry, key: 
   out.setAttribute("uv2", new THREE.BufferAttribute(entry.uv, 2, true));
   if (!byKey) skinGeometries.set(source, (byKey = new Map()));
   byKey.set(key, out);
+  madeGeometries.add(out);
   return out;
 }
 
 // ---------------------------------------------------------------- applying
 
-type Saved = { mesh: THREE.Mesh; geometry: THREE.BufferGeometry; material: THREE.Material | THREE.Material[]; visible: boolean };
+type Saved = {
+  mesh: THREE.Mesh;
+  geometry: THREE.BufferGeometry;
+  material: THREE.Material | THREE.Material[];
+  visible: boolean;
+};
 type Applied = {
   token: number;
   skin: WeaponSkinId | null;
@@ -395,7 +416,11 @@ export async function applyWeaponSkin(
     else {
       const key = `${skin.id}-${tier}`;
       let p = sharedMaterials.get(key);
-      if (!p) sharedMaterials.set(key, (p = Promise.resolve(makeMaterial(skin, tier, set, starTex, { at: 0, kind: null }))));
+      if (!p)
+        sharedMaterials.set(
+          key,
+          (p = Promise.resolve(makeMaterial(skin, tier, set, starTex, { at: 0, kind: null }))),
+        );
       material = await p;
     }
   } catch (error) {
@@ -429,7 +454,12 @@ export async function applyWeaponSkin(
   state.skin = skin.id;
   if (options.own) state.material = material;
   for (const { mesh, geometry } of plan) {
-    state.saved.push({ mesh, geometry: mesh.geometry, material: mesh.material, visible: mesh.visible });
+    state.saved.push({
+      mesh,
+      geometry: mesh.geometry,
+      material: mesh.material,
+      visible: mesh.visible,
+    });
     mesh.geometry = geometry;
     mesh.material = material;
     if (!options.attachments && skin.hides.includes(mesh.name)) mesh.visible = false;
@@ -460,7 +490,7 @@ function moveMuzzleTip(root: THREE.Object3D, state: Applied) {
 
 /** The skin on a gun root, if any. */
 export const weaponSkinOn = (root: THREE.Object3D | null | undefined): WeaponSkinId | null =>
-  ((root?.userData[APPLIED] as Applied | undefined)?.skin ?? null);
+  (root?.userData[APPLIED] as Applied | undefined)?.skin ?? null;
 
 /** Light the holder's own skinned gun for a moment (existing kill / reload / inspect events). */
 export function pulseWeaponSkin(root: THREE.Object3D | null | undefined, kind: SkinReaction) {
@@ -473,5 +503,7 @@ export function pulseWeaponSkin(root: THREE.Object3D | null | undefined, kind: S
 /** Hand the page-wide skin textures and materials back (shared-release.ts) when a renderer ends. */
 export function releaseWeaponSkins() {
   for (const texture of ownedTextures) texture.dispose();
+  // (Shared buffers are uploaded again by whichever renderer draws them next.)
+  for (const geometry of madeGeometries) geometry.dispose();
   for (const p of sharedMaterials.values()) void p.then((m) => m.dispose());
 }

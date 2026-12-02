@@ -54,6 +54,10 @@ export interface BombPlayer extends Player {
   avatar?: string;
   /** The character skin (character-skins.ts) from the human's signed ticket; bots: none. */
   skin?: import("../character-skins").CharacterSkinId;
+  /** Weapon skins per gun (weapon-skins.ts) from the human's signed ticket; bots: none. */
+  wskins?: Partial<
+    Record<import("../weapon-skins").SkinnableGun, import("../weapon-skins").WeaponSkinId>
+  >;
   bot: boolean;
   deaths: number;
   assists: number;

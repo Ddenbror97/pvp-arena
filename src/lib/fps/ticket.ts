@@ -1,4 +1,5 @@
 import { isCharacterSkinId, type CharacterSkinId } from "./character-skins";
+import { WEAPON_SKINS, isWeaponSkinId, type SkinnableGun, type WeaponSkinId } from "./weapon-skins";
 
 export type Admission = {
   v: 2;
@@ -21,6 +22,11 @@ export type Admission = {
    * by the app server (fps_character_skin) before signing. Absent: the default. Cosmetic only.
    */
   skin?: CharacterSkinId;
+  /**
+   * Weapon skins per gun (weapon-skins.ts), resolved and ownership-checked by the app server
+   * (fps_weapon_skins) before signing. Absent: none. Cosmetic only.
+   */
+  wskins?: Partial<Record<SkinnableGun, WeaponSkinId>>;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -87,6 +93,14 @@ export async function verifyAdmission(
     // An unknown skin id (a newer app, a retired skin) is not a reason to refuse the player:
     // they are drawn in the default.
     if (c.skin !== undefined && (!isCharacterSkinId(c.skin) || c.skin === "default")) delete c.skin;
+    if (c.wskins !== undefined) {
+      const kept: Partial<Record<SkinnableGun, WeaponSkinId>> = {};
+      if (c.wskins && typeof c.wskins === "object")
+        for (const [gun, id] of Object.entries(c.wskins))
+          if (isWeaponSkinId(id) && WEAPON_SKINS[id].gun === gun) kept[gun as SkinnableGun] = id;
+      if (Object.keys(kept).length) c.wskins = kept;
+      else delete c.wskins;
+    }
     return c;
   } catch {
     return null;
