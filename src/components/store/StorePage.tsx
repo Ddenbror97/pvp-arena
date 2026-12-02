@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Wallet } from "lucide-react";
+import { Check, Crosshair, Grid2X2, Package, Shirt, Wallet, Wind } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
@@ -22,19 +22,13 @@ import { cn } from "@/lib/utils";
 
 type Tab = "featured" | StoreCategory | "locker";
 
-/**
- * The Store (redesign, owner 2026-12-02: "cleaner, more modern; no 3D view, no rarity
- * markers"). One sticky tab bar (Featured, a tab per category that has items, My Locker), a
- * single hero on Featured, then every item by category in calm grids of item tiles: the art on its own colour, the name,
- * what it is, the price. A tile opens the purchase sheet; owned items say so. Nothing rotates,
- * counts down or nags: no timers, discounts or scarcity.
- */
 export function StorePage() {
   const { userId } = useAuth();
   const search = useSearch({ from: "/store" });
   const navigate = useNavigate({ from: "/store" });
   const catalog = useQuery(storeCatalogQuery(userId));
   const [buying, setBuying] = useState<string | null>(null);
+  const openedFrom = useRef<HTMLElement | null>(null);
 
   const data = catalog.data;
   const shelves = useMemo(() => (data ? shelvesOf(data) : []), [data]);
@@ -62,7 +56,6 @@ export function StorePage() {
 
   const all = shelves.flatMap((s) => s.items);
   const product = buying ? (all.find((p) => p.id === buying) ?? null) : null;
-  const hero = all.find((p) => p.featured && !p.owned) ?? all.find((p) => p.featured) ?? null;
   const equipped = (p: AnyProduct) =>
     p.kind === "character_skin"
       ? data.equippedSkin === p.skin
@@ -74,7 +67,10 @@ export function StorePage() {
       key={p.id}
       product={p}
       equipped={equipped(p)}
-      onOpen={() => (p.owned ? go("locker") : setBuying(p.id))}
+      onOpen={(trigger) => {
+        openedFrom.current = trigger;
+        setBuying(p.id);
+      }}
     />
   );
 
@@ -84,91 +80,92 @@ export function StorePage() {
     { id: "locker", label: "My Locker" },
   ];
 
+  const icons = {
+    featured: Grid2X2,
+    character_skin: Shirt,
+    weapon_skin: Crosshair,
+    parachute_skin: Wind,
+    locker: Package,
+  };
+  const section = tabs.find((t) => t.id === tab)?.label;
+
   return (
     <div className="store-shell min-h-[inherit] bg-[radial-gradient(ellipse_70%_40%_at_50%_0%,rgb(139_53_236/0.14),transparent),#09071a]">
-      <div className="mx-auto w-full max-w-[90rem] px-4 pt-6 pb-24 sm:px-6 lg:px-10 lg:pt-8 lg:pb-14">
+      <div className="mx-auto w-full max-w-[80rem] px-4 pt-6 pb-24 sm:px-6 lg:px-10 lg:pt-8 lg:pb-14">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {tab === "locker" ? "My Locker" : "Store"}
-            </h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Store</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {tab === "locker"
                 ? "Choose what you wear and carry. Changes apply from your next match."
-                : "Cosmetics for every PvPStrike mode. Paid from your wallet balance."}
+                : "Customize your PvPStrike loadout."}
             </p>
           </div>
           <BalanceChip catalog={data} />
         </header>
 
-        {/* One tab bar for every screen size: scrolls sideways on phones. */}
-        <nav
-          aria-label="Store sections"
-          className="sticky top-14 z-20 -mx-4 mt-6 border-b border-white/[0.06] bg-[#09071a]/85 px-4 backdrop-blur-md sm:top-16 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
-        >
-          <ul className="flex gap-6 overflow-x-auto [scrollbar-width:none]">
-            {tabs.map((t) => {
-              const active = tab === t.id;
-              return (
-                <li key={t.id}>
-                  <button
-                    type="button"
-                    onClick={() => go(t.id)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "relative flex min-h-12 items-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary",
-                      active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {t.label}
-                    {active ? (
-                      <span
-                        aria-hidden
-                        className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-primary"
-                      />
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-7">
+          <nav
+            aria-label="Store sections"
+            className="min-w-0 rounded-2xl border border-white/10 bg-[#100d20] p-2 lg:sticky lg:top-24"
+          >
+            <ul className="flex gap-1 overflow-x-auto lg:flex-col">
+              {tabs.map((t) => {
+                const active = tab === t.id;
+                const Icon = icons[t.id];
+                return (
+                  <li key={t.id}>
+                    <button
+                      type="button"
+                      onClick={() => go(t.id)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-lg border border-transparent px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary",
+                        active
+                          ? "border-primary/35 bg-primary/15 text-foreground"
+                          : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+                      )}
+                    >
+                      <Icon className="size-4 shrink-0" aria-hidden />
+                      {t.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-        <div className="mt-8">
-          {tab === "locker" ? (
-            <LockerPanel catalog={data} signedIn={data.signedIn} onStore={() => go("featured")} />
-          ) : tab === "featured" ? (
-            <div className="space-y-12">
-              {hero ? (
-                <Hero
-                  product={hero}
-                  equipped={equipped(hero)}
-                  onBuy={() => setBuying(hero.id)}
-                  onLocker={() => go("locker")}
-                />
-              ) : null}
-              {shelves.map((s) => (
-                <section key={s.id} aria-labelledby={`shelf-${s.id}`}>
-                  <div className="mb-4 flex items-end justify-between gap-3">
-                    <h2 id={`shelf-${s.id}`} className="text-lg font-semibold tracking-tight">
-                      {s.label}
-                    </h2>
-                  </div>
-                  <Grid>{s.items.map(tile)}</Grid>
-                </section>
-              ))}
-            </div>
-          ) : (
-            <Grid>{shelves.find((s) => s.id === tab)?.items.map(tile)}</Grid>
-          )}
+          <div className="min-w-0">
+            <h2 className="mb-4 text-xl font-semibold tracking-tight">{section}</h2>
+            {tab === "locker" ? (
+              <LockerPanel catalog={data} signedIn={data.signedIn} onStore={() => go("featured")} />
+            ) : tab === "featured" ? (
+              <div className="space-y-7">
+                {shelves.map((s) => (
+                  <section key={s.id} aria-labelledby={`shelf-${s.id}`}>
+                    <div className="mb-4 flex items-end justify-between gap-3">
+                      <h3 id={`shelf-${s.id}`} className="text-base font-semibold tracking-tight">
+                        {s.label}
+                      </h3>
+                    </div>
+                    <Grid>{s.items.map(tile)}</Grid>
+                  </section>
+                ))}
+              </div>
+            ) : (
+              <Grid>{shelves.find((s) => s.id === tab)?.items.map(tile)}</Grid>
+            )}
+          </div>
         </div>
       </div>
 
       <PurchaseDialog
+        key={product?.id}
         product={product}
         catalog={data}
         userId={userId}
         onClose={() => setBuying(null)}
+        onRestoreFocus={() => openedFrom.current?.focus()}
         onLocker={() => {
           setBuying(null);
           go("locker");
@@ -193,7 +190,7 @@ function shelvesOf(data: StoreCatalog) {
 
 function Grid({ children }: { children: React.ReactNode }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 md:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
       {children}
     </ul>
   );
@@ -225,7 +222,7 @@ function ItemTile({
 }: {
   product: AnyProduct;
   equipped: boolean;
-  onOpen: () => void;
+  onOpen: (trigger: HTMLButtonElement) => void;
 }) {
   const accent = itemAccent(product);
   const portrait = product.kind === "character_skin";
@@ -235,20 +232,17 @@ function ItemTile({
     <li>
       <button
         type="button"
-        onClick={onOpen}
-        disabled={!product.owned && !product.available}
+        onClick={(event) => onOpen(event.currentTarget)}
+        aria-haspopup="dialog"
         aria-label={
           status
-            ? `${product.name}, ${status}. Open My Locker`
+            ? `${product.name}, ${status}. Inspect item`
             : `${product.name}, ${formatUsd(product.priceCents)}`
         }
-        className="group flex w-full flex-col text-left focus-visible:outline-none disabled:cursor-not-allowed"
+        className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#151125] text-left transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-primary"
       >
         <div
-          className={cn(
-            "relative w-full overflow-hidden rounded-2xl ring-1 ring-white/[0.06] transition duration-300 group-hover:ring-white/20 group-focus-visible:ring-2 group-focus-visible:ring-primary motion-safe:group-hover:-translate-y-0.5",
-            portrait ? "aspect-square" : "aspect-[4/3]",
-          )}
+          className="relative aspect-[5/4] w-full overflow-hidden"
           style={{
             backgroundImage: `radial-gradient(circle at 50% 62%, ${accent}40, transparent 65%), linear-gradient(180deg, #17122c, #0e0a1f)`,
           }}
@@ -274,88 +268,18 @@ function ItemTile({
             </span>
           ) : null}
         </div>
-        <div className="mt-3 flex items-start justify-between gap-3 px-0.5">
+        <div className="flex w-full flex-wrap items-end justify-between gap-x-2 gap-y-1 p-2.5">
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-medium leading-snug">{displayName(product)}</p>
+            <p className="text-sm font-medium leading-snug">{displayName(product)}</p>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{itemSubtitle(product)}</p>
           </div>
           {status ? null : (
-            <p className="shrink-0 text-[15px] font-semibold tabular-nums">
+            <p className="shrink-0 text-sm font-semibold tabular-nums">
               {product.available ? formatUsd(product.priceCents) : "Soon"}
             </p>
           )}
         </div>
       </button>
     </li>
-  );
-}
-
-/** The Featured page's one hero: big art, the name, a line about it, the price. */
-function Hero({
-  product,
-  equipped,
-  onBuy,
-  onLocker,
-}: {
-  product: AnyProduct;
-  equipped: boolean;
-  onBuy: () => void;
-  onLocker: () => void;
-}) {
-  const accent = itemAccent(product);
-  const art = product.preview.hero ?? product.preview.card;
-  return (
-    <article
-      className="relative isolate grid overflow-hidden rounded-3xl ring-1 ring-white/[0.06] md:min-h-[26rem] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-      style={{
-        backgroundImage: `radial-gradient(ellipse 60% 90% at 72% 55%, ${accent}55, transparent 70%), linear-gradient(110deg, #120d26 30%, #1b1238)`,
-      }}
-    >
-      <div className="relative order-2 flex flex-col justify-end gap-4 p-6 sm:p-8 md:order-1 md:p-10">
-        <p className="text-xs font-medium tracking-wide text-primary-soft">Featured</p>
-        <h2 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          {displayName(product)}
-        </h2>
-        {product.description ? (
-          <p className="max-w-md text-sm leading-relaxed text-foreground/75">
-            {product.description}
-          </p>
-        ) : null}
-        <p className="text-xs text-muted-foreground">{itemSubtitle(product)}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          {product.owned ? (
-            <Button
-              type="button"
-              variant="secondary"
-              className="min-h-12 rounded-full px-6"
-              onClick={onLocker}
-            >
-              <Check className="h-4 w-4" aria-hidden />
-              {equipped ? "Equipped" : "Owned · Equip"}
-            </Button>
-          ) : product.available ? (
-            <Button
-              type="button"
-              className="min-h-12 rounded-full px-7 text-base font-semibold tabular-nums"
-              onClick={onBuy}
-            >
-              Buy · {formatUsd(product.priceCents)}
-            </Button>
-          ) : (
-            <span className="text-sm text-muted-foreground">Coming soon</span>
-          )}
-        </div>
-      </div>
-      <div className="relative order-1 h-64 sm:h-80 md:order-2 md:h-auto">
-        <ProductArt
-          src={art}
-          alt={product.name}
-          width={1200}
-          height={675}
-          eager
-          className="absolute inset-0 h-full w-full object-contain object-center"
-        />
-      </div>
-    </article>
   );
 }

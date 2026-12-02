@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, LoaderCircle, Wallet } from "lucide-react";
+import { Check, LoaderCircle, ShoppingBag, Wallet } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -29,7 +28,7 @@ import {
 } from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
 import { GUN_LABEL, displayName, itemAccent, modesText } from "./labels";
-import { cn } from "@/lib/utils";
+const ItemTurntable = lazy(() => import("./ItemTurntable"));
 
 type Phase =
   | { at: "confirm" }
@@ -48,12 +47,14 @@ export function PurchaseDialog({
   userId,
   onClose,
   onLocker,
+  onRestoreFocus,
 }: {
   product: StoreProduct | ParachuteProduct | WeaponSkinProduct | null;
   catalog: StoreCatalog | undefined;
   userId: string | null;
   onClose: () => void;
   onLocker: () => void;
+  onRestoreFocus: () => void;
 }) {
   const qc = useQueryClient();
   const [phase, setPhase] = useState<Phase>({ at: "confirm" });
@@ -80,7 +81,15 @@ export function PurchaseDialog({
   const busy = phase.at === "buying";
 
   async function confirm() {
-    if (inFlight.current || !product) return;
+    if (
+      inFlight.current ||
+      !product ||
+      product.owned ||
+      !covered ||
+      !catalog?.purchasesOpen ||
+      !product.available
+    )
+      return;
     inFlight.current = true;
     setPhase({ at: "buying" });
     const result = await purchaseProduct(product.id, key.current, product.priceCents);
@@ -93,7 +102,7 @@ export function PurchaseDialog({
   }
 
   async function equip() {
-    if (!product || phase.at !== "done") return;
+    if (!product || phase.at !== "done" || phase.equipped !== "no") return;
     setPhase({ ...phase, equipped: "busy" });
     try {
       if (product.kind === "parachute_skin") await equipParachute(product.chute);
@@ -109,58 +118,64 @@ export function PurchaseDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent
-        className="max-h-[calc(100dvh-2rem)] w-[calc(100vw-1.5rem)] max-w-md overflow-y-auto rounded-3xl border-white/10 bg-[#0d0920] p-0 sm:max-w-lg"
+        className="max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-3xl gap-0 overflow-y-auto rounded-2xl border-white/10 bg-[#100c1c] p-0 shadow-2xl md:grid-cols-[1.1fr_1fr]"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          onRestoreFocus();
+        }}
         onInteractOutside={(e) => busy && e.preventDefault()}
         onEscapeKeyDown={(e) => busy && e.preventDefault()}
       >
         <div
-          className="relative flex items-end gap-4 overflow-hidden rounded-t-3xl px-5 pt-5"
+          className="relative min-h-[17rem] overflow-hidden border-b border-white/10 md:min-h-[29rem] md:border-r md:border-b-0"
           style={{
-            backgroundImage: `radial-gradient(ellipse at 25% 100%, ${itemAccent(product)}55, transparent 65%), linear-gradient(160deg, #17122c, #0d0920)`,
+            backgroundImage: `radial-gradient(ellipse at 50% 65%, ${itemAccent(product)}55, transparent 67%), linear-gradient(150deg, #181229, #100c1c)`,
           }}
         >
-          <ProductArt
-            src={product.preview.card}
-            alt=""
-            width={600}
-            height={760}
-            className={cn(
-              "-mb-1 shrink-0 object-contain",
-              product.kind === "weapon_skin"
-                ? "mb-4 h-28 w-40 sm:h-32 sm:w-48"
-                : "h-36 w-auto sm:h-44",
-            )}
-            eager
-          />
-          <div className="min-w-0 pb-5">
-            <DialogHeader className="mt-1.5 space-y-1 text-left">
-              <DialogTitle className="text-xl font-semibold tracking-tight sm:text-2xl">
-                {phase.at === "done" ? "It's yours" : displayName(product)}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                {product.kind === "parachute_skin"
-                  ? "Parachute"
-                  : product.kind === "weapon_skin"
-                    ? `${GUN_LABEL[product.gun]} skin`
-                    : "Character skin"}{" "}
-                · {modesText(product.modes)}
-              </DialogDescription>
-            </DialogHeader>
-          </div>
+          {phase.at === "done" ? (
+            <ItemArtwork product={product} />
+          ) : (
+            <Suspense fallback={<ItemArtwork product={product} />}>
+              <ItemTurntable product={product} />
+            </Suspense>
+          )}
         </div>
-
-        <div className="space-y-4 px-5 pb-5">
+        <div className="flex min-w-0 flex-col justify-center gap-4 p-5 sm:p-7">
+          {phase.at === "done" && (
+            <div
+              className="flex items-center gap-2 text-sm font-semibold text-emerald-300"
+              role="status"
+            >
+              <span className="grid size-8 place-items-center rounded-full bg-emerald-400/15">
+                <Check className="size-5" aria-hidden />
+              </span>
+              Purchase successful
+            </div>
+          )}
+          <div className="space-y-2 pr-7">
+            <DialogTitle className="text-2xl leading-tight sm:text-3xl">
+              {displayName(product)}
+            </DialogTitle>
+            <DialogDescription>
+              {phase.at === "done"
+                ? "Added to your Locker."
+                : `${product.kind === "character_skin" ? "Character skin" : product.kind === "parachute_skin" ? "Parachute" : GUN_LABEL[product.gun]} · ${modesText(product.modes)}`}
+            </DialogDescription>
+          </div>
           {phase.at === "done" ? (
             <div className="space-y-4" role="status" aria-live="polite">
-              <div className="flex items-start gap-3 rounded-xl border border-emerald-400/25 bg-emerald-400/10 p-3">
-                <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
-                <div className="text-sm">
-                  <p className="font-semibold">{product.name} is in your Locker.</p>
-                  <p className="mt-0.5 text-muted-foreground">
-                    Charged {formatUsd(price)} · Balance {formatUsd(phase.balance)}
-                  </p>
+              <dl className="grid grid-cols-2 divide-x divide-white/10 rounded-xl border border-white/10 bg-white/[0.03] text-sm">
+                <div className="space-y-1 p-3">
+                  <dt className="text-muted-foreground">Paid</dt>
+                  <dd className="font-semibold tabular-nums">{formatUsd(price)}</dd>
                 </div>
-              </div>
+                <div className="space-y-1 p-3">
+                  <dt className="text-muted-foreground">New balance</dt>
+                  <dd className="font-semibold text-emerald-300 tabular-nums">
+                    {formatUsd(phase.balance)}
+                  </dd>
+                </div>
+              </dl>
               {phase.equipped === "yes" ? (
                 <p className="text-sm text-emerald-200">
                   {product.kind === "parachute_skin"
@@ -175,7 +190,7 @@ export function PurchaseDialog({
                   {phase.equipError}
                 </p>
               ) : null}
-              <DialogFooter className="gap-2 sm:gap-2">
+              <DialogFooter className="grid gap-2 sm:grid-cols-2 sm:space-x-0">
                 <Button type="button" variant="secondary" className="min-h-11" onClick={onClose}>
                   Continue shopping
                 </Button>
@@ -198,21 +213,24 @@ export function PurchaseDialog({
                 )}
               </DialogFooter>
             </div>
+          ) : product.owned ? (
+            <Button type="button" className="min-h-11" onClick={onLocker}>
+              Open My Locker
+            </Button>
+          ) : !product.available ? (
+            <p className="text-sm text-muted-foreground">Coming soon</p>
           ) : !signedIn ? (
             <div className="space-y-4 pt-1">
-              <p className="text-sm text-muted-foreground">
-                Sign in to buy {product.name} for {formatUsd(price)} from your wallet balance.
-              </p>
+              <p className="text-sm text-muted-foreground">{formatUsd(price)}</p>
               <DialogFooter>
                 <Button asChild className="min-h-11">
-                  <Link to="/auth">Sign in</Link>
+                  <Link to="/auth">Sign in to buy</Link>
                 </Button>
               </DialogFooter>
             </div>
           ) : (
             <>
               <dl className="divide-y divide-white/5 rounded-xl border border-white/10 bg-white/[0.03] text-sm">
-                <Row label="Price" value={formatUsd(price)} strong />
                 <Row
                   label="Available balance"
                   value={available === null ? "…" : formatUsd(available)}
@@ -224,17 +242,11 @@ export function PurchaseDialog({
               </dl>
               {spendable !== null && !covered ? (
                 <p className="text-sm text-amber-200" role="status">
-                  You need {formatUsd(price - spendable)} more to buy this. Add funds to your
-                  wallet, then come back: nothing is charged until you confirm.
+                  Add {formatUsd(price - spendable)} to buy this item.
                 </p>
               ) : null}
               <p className="text-xs text-muted-foreground">
-                Paid from your balance like a game stake: deposited funds first, then promo credits.
-                A purchase doesn't count toward bonus playthrough.
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Cosmetic only: no gameplay advantage. Paid once from your wallet; no subscriptions.
-                Equip it in My Locker; it applies from your next match.
+                Cash first, then promo credits. Purchases don’t count toward playthrough.
               </p>
               {phase.at === "failed" ? (
                 <p
@@ -276,7 +288,7 @@ export function PurchaseDialog({
                       onClick={onClose}
                       disabled={busy}
                     >
-                      Cancel
+                      Back
                     </Button>
                   )}
                   <Button
@@ -294,7 +306,9 @@ export function PurchaseDialog({
                     ) : phase.at === "failed" ? (
                       `Try again — ${formatUsd(price)}`
                     ) : (
-                      `Confirm purchase — ${formatUsd(price)}`
+                      <>
+                        <ShoppingBag className="size-4" aria-hidden /> Buy · {formatUsd(price)}
+                      </>
                     )}
                   </Button>
                 </DialogFooter>
@@ -307,11 +321,28 @@ export function PurchaseDialog({
   );
 }
 
-function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 px-3 py-2.5">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className={cn("tabular-nums", strong && "font-semibold text-foreground")}>{value}</dd>
+      <dd className="font-semibold tabular-nums">{value}</dd>
     </div>
+  );
+}
+
+function ItemArtwork({
+  product,
+}: {
+  product: NonNullable<Parameters<typeof PurchaseDialog>[0]["product"]>;
+}) {
+  return (
+    <ProductArt
+      src={product.preview.hero ?? product.preview.card}
+      alt={displayName(product)}
+      width={800}
+      height={760}
+      eager
+      className="absolute inset-0 size-full object-contain p-5"
+    />
   );
 }

@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useSyncExternalStore } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { StorePage } from "@/components/store/StorePage";
 import { StoreSkeleton } from "@/components/store/StoreSkeleton";
@@ -30,5 +31,32 @@ export const Route = createFileRoute("/store")({
       },
     ],
   }),
-  component: StorePage,
+  component: DesktopStore,
 });
+
+// Match the desktop navigation breakpoint.
+const desktopQuery = "(min-width: 64rem) and (any-pointer: fine)";
+
+function subscribeDesktop(callback: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+function DesktopStore() {
+  const desktop = useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia(desktopQuery).matches,
+    () => false,
+  );
+  if (desktop) return <StorePage />;
+
+  return (
+    <section className="mx-auto max-w-md px-6 py-16 text-center">
+      <h1 className="text-2xl font-semibold">Store is available on desktop</h1>
+      <Link to="/" className="mt-4 inline-flex min-h-11 items-center text-primary-soft underline">
+        Back to PvPStrike
+      </Link>
+    </section>
+  );
+}
