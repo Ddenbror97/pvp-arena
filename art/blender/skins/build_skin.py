@@ -27,6 +27,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import skinlib as S
 import skintex as T
+import premium as PM
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 SKIN, OUT = argv[0], argv[1]
@@ -192,12 +193,20 @@ def build_role(role, atlas):
     pants = next(o for o in gorka if g["parts"]["pants"] in o.name)
     comp = components(top)
     P = S.verts(top)
+    # The Enforcer's shirt is sleeveless: everything past the sleeve seam (in the garment's own
+    # space, before the warp) goes once it is fitted.
+    sleeve = np.zeros(len(P), bool)
+    if CFG.get("sleeveless"):
+        sleeve = np.maximum(S.seam_side(P, g["sleeve_seam"], 1), S.seam_side(P, g["sleeve_seam"], -1)) > 0.5
     hood = np.zeros(len(P), bool)
     for c in np.unique(comp):
         if P[comp == c][:, 2].min() > g["hood_above"]:
             hood |= comp == c
     delete_verts(top, hood)
+    sleeve = sleeve[~hood]
     S.set_verts(top, S.warp(S.verts(top), land, dst, S.TOP_SEGMENTS, seam=g["sleeve_seam"]))
+    if sleeve.any():
+        delete_verts(top, sleeve)
     S.set_verts(pants, S.warp(S.verts(pants), land, dst, S.LEG_SEGMENTS))
     lift_crotch(pants, BP, body_dom, J)
     top.name, pants.name = f"{role}-shirt", f"{role}-trousers"
@@ -222,7 +231,12 @@ def build_role(role, atlas):
     m3 = tuck_into_boots(pants, boots)
     print(f"[{role}] layering moved: collar/cuffs {m1.sum()}, shirt over trousers {m2.sum()}, trousers over boots {m3.sum()}")
 
-    tighten_collar(top, kept_surface, J)
+    # A knit neck under the collar, up to the jaw (owner, 2026-12-01: "Ensure there is no gap at
+    # the head/neck section"): the base body's neck is not drawn under an outfit, and the
+    # Terrorist's kept head ends at the jaw, so between the collar and the head the inside of the
+    # character showed. The collar is then drawn in round it.
+    neck = make_neck(role, rig, body, kept_surface, J) if CFG.get("neck_seal") else None
+    tighten_collar(top, kept_surface + ([neck] if neck else []), J)
     for o in (top, pants):
         S.transfer_weights(o, body, rig, smooth=2)
     # Trouser legs never follow the arms (a hanging hand is close to the thigh in the source).
@@ -241,6 +255,15 @@ def build_role(role, atlas):
         headwear.append(make_gaiter(role, rig, top, kept_surface, J))
     if CFG.get("shemagh"):
         headwear.append(make_shemagh(role, rig, top, kept_surface, J))
+    if neck:  # last: it takes whatever the headwear cell is painted with
+        headwear.append(neck)
+
+    # ---- the premium skins' own parts (premium.py) ----------------------------------------
+    premium, premium_vest = [], []
+    if CFG.get("azrael"):
+        premium = azrael_parts(role, rig, atlas, headwear, head_mesh, remnant, top, vest)
+    if CFG.get("enforcer"):
+        premium, premium_vest = enforcer_parts(role, rig, atlas, headwear, remnant, top, vest, body)
 
     # ---- POLICE patches (faction mark, Police rig only) -------------------------------------
     patches = []
@@ -249,7 +272,8 @@ def build_role(role, atlas):
 
     parts = {
         "shirt": [top], "trousers": [pants], "boots": boots, "headwear": headwear,
-        "kept": [remnant], "vest": [vest] + patches,
+        "kept": [remnant], "vest": [vest] + patches, "premium": premium,
+        "premium_vest": premium_vest,
     }
     return rig, base, parts, body, head_mesh, others
 
@@ -426,6 +450,8 @@ def fit_balaclava(role, rig, head):
         if not inner:
             keep |= comp == c
     delete_verts(shell, ~keep)
+    if CFG.get("balaclava_faces"):  # one surface (the head's halves meet at x = 0)
+        PM.weld(shell, 1e-4)
     me = shell.data
     me.calc_normals_split() if hasattr(me, "calc_normals_split") else None
     P = S.verts(shell)
@@ -436,13 +462,17 @@ def fit_balaclava(role, rig, head):
     eye = (J["LeftEye"] + J["RightEye"]) / 2 if "LeftEye" in J else J["Head"] + [0, -0.08, 0.08]
     half = abs(J["LeftEye"][0] - J["RightEye"][0]) / 2 + 0.03 if "LeftEye" in J else 0.06
     # The eye opening: faces whose centre is in an ellipse over both eyes, on the face's front.
+    # (Azrael: none, the skull mask's sockets show the black cloth.)
     Q = S.verts(shell)
     keepf = []
     for poly in me.polygons:
         c3 = Q[list(poly.vertices)].mean(0)
         e = (c3[0] / half) ** 2 + ((c3[2] - eye[2] - 0.004) / 0.022) ** 2
-        keepf.append(not (e < 1 and c3[1] < eye[1] + 0.02))
+        keepf.append(not (e < 1 and c3[1] < eye[1] + 0.02) or not CFG.get("balaclava_eyes", True))
     keep_faces(shell, keepf)
+    if CFG.get("balaclava_faces"):
+        PM.decimate(shell, CFG["balaclava_faces"])
+        me = shell.data
     Q = S.verts(shell)
     # Cylindrical UVs round the head (seam at the back), for the knit.
     c = (J["Head"] + J["HeadTop_End"]) / 2
@@ -463,6 +493,48 @@ def fit_balaclava(role, rig, head):
     shell.modifiers.new("Armature", "ARMATURE").object = rig
     restrict_weights(shell, {"Head", "Neck"} | ({"Neck1"} & set(rig.data.bones.keys())))
     return shell
+
+
+def make_neck(role, rig, body, kept, J):
+    """A knit tube on the neck from 4.5 cm inside the collar up under the jaw: 4 mm off the
+    base body's own neck (and the kept head) all round, weighted as the neck is."""
+    neck, head = J["Neck"], J["Head"]
+    tree, _ = S.bvh_of([body] + list(kept))
+    z0, z1 = neck[2] - 0.045, head[2] + 0.034
+    rings, seg = 8, 28
+    bm = bmesh.new()
+    grid = []
+    for r in range(rings + 1):
+        t = r / rings
+        z = z0 + (z1 - z0) * t
+        c = neck + (head - neck) * min(1.0, max(0.0, (z - neck[2]) / max(head[2] - neck[2], 1e-3)))
+        row = []
+        for s_ in range(seg):
+            a = 2 * math.pi * s_ / seg
+            d = Vector((math.sin(a), -math.cos(a), 0))
+            o = Vector((c[0], c[1], z))
+            hit = tree.ray_cast(o + d * 0.3 + Vector((2e-4, 0, 0)), -d, 0.3)
+            rad = (0.3 - hit[3]) if hit[0] is not None else 0.06
+            row.append(bm.verts.new(o + d * (min(rad, 0.11) + 0.004)))
+        grid.append(row)
+    for r in range(rings):
+        for s_ in range(seg):
+            bm.faces.new((grid[r][s_], grid[r][(s_ + 1) % seg], grid[r + 1][(s_ + 1) % seg], grid[r + 1][s_]))
+    me = bpy.data.meshes.new(f"{role}-neck")
+    bm.to_mesh(me)
+    uvl = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        r, s_ = divmod(poly.index, seg)
+        for li, (u, v) in zip(poly.loop_indices, [(s_, r), (s_ + 1, r), (s_ + 1, r + 1), (s_, r + 1)]):
+            uvl.data[li].uv = (u / seg * 0.999, 0.35 + 0.3 * v / rings)
+    o = bpy.data.objects.new(f"{role}-neck", me)
+    bpy.context.scene.collection.objects.link(o)
+    PM.recalc_normals(o)
+    if (PM.vertex_normals(o)[:, :2] * (S.verts(o)[:, :2] - neck[:2])).sum(1).mean() < 0:
+        PM.recalc_normals(o, inside=True)
+    S.transfer_weights(o, body, rig, smooth=1)
+    restrict_weights(o, {"Neck", "Neck1", "Head", "Spine2"} & set(rig.data.bones.keys()))
+    return o
 
 
 def make_gaiter(role, rig, top, kept, J):
@@ -641,6 +713,128 @@ def make_patches(role, rig, vest):
     return o
 
 
+# ---- Azrael ------------------------------------------------------------------------------
+
+
+def premium_part(atlas, o, cell, shader, size=512, back=None):
+    """Bake `o`'s look into its atlas cell once per skin (both rigs share the part's UV layout),
+    then give cloth its back side."""
+    if cell not in atlas.baked:
+        atlas.baked[cell] = PM.bake(o, shader, size)
+    if back:
+        PM.with_back(o, back)
+    return (o, cell)
+
+
+def azrael_parts(role, rig, atlas, headwear, head_mesh, remnant, top, vest):
+    """Skull mask, hood and cowl, torn cloak (premium.py) over the black balaclava (Police) or
+    the Terrorist's own masked head."""
+    bala = [o for o in headwear if "balaclava" in o.name]
+    surfaces = bala[:1] if bala else [remnant]
+    mask, mask_maps = PM.skull_mask(role, rig, surfaces, CFG)
+    atlas.baked.setdefault("mask", mask_maps)
+    if bala:  # the balaclava's nose goes back behind the mask's nasal opening
+        flatten_nose(bala[0], rig, surfaces)
+    hood = PM.hood(role, rig, surfaces + [mask], [top, vest], CFG)
+    J = S.bone_heads(rig)
+    zn = J["Neck"][2]
+    def head_w(p):
+        return {"Head": 1.0} if p[2] > zn + 0.03 else {"Head": 0.6, "Neck": 0.4}
+    PM.blend_weights(hood, rig, top, head_w, lambda p: float(np.clip((zn + 0.04 - p[2]) / 0.08, 0, 1)))
+    # The cowl rides the shoulders, not the arms: raised arms (a canopy's toggles, a ladder)
+    # lifted it over the head.
+    restrict_weights(hood, {"Head", "Neck", "Neck1", "Spine2", "Spine1", "LeftShoulder", "RightShoulder"}
+                     & set(rig.data.bones.keys()))
+    out = [(mask, "mask"), premium_part(atlas, hood, "hood", lambda nt: PM.cloth_shader(nt, CFG, "hood"),
+                                        back=CFG.get("cloth_thick", 0.004))]
+    cl = PM.cloak(role, rig, [top, vest], CFG)
+    chains = PM.add_cloak_bones(rig, CFG)
+    PM.cloak_weights(cl, rig, CFG, chains)
+    out.append(premium_part(atlas, cl, "cloak", lambda nt: PM.cloth_shader(nt, CFG, "cloak"),
+                            back=CFG.get("cloth_thick", 0.004)))
+    print(f"[{role}] azrael: mask {len(mask.data.polygons)}, hood {len(hood.data.polygons)}, cloak {len(cl.data.polygons)} faces")
+    return out
+
+
+def enforcer_parts(role, rig, atlas, headwear, remnant, top, vest, body):
+    """Bare muscular arms with original tattoos, a gunmetal face guard on a strap, industrial
+    shoulder plates (premium.py), over a sleeveless shirt and the heavy plate carrier."""
+    import tempfile
+    arms = PM.muscular_arms(role, rig, body, CFG)
+    # The shirt's shoulders ride over the deltoids.
+    tree, _ = S.bvh_of(arms)
+    Pt, moved = S.push_out(S.verts(top), tree, 0.004, reach=0.04)
+    S.set_verts(top, S.relax(top, Pt, iters=1, factor=0.3, mask=moved))
+    # One object for both arms (one bake into the cell's two halves).
+    for x in bpy.context.view_layer.objects:
+        x.select_set(False)
+    for a in arms:
+        a.select_set(True)
+    bpy.context.view_layer.objects.active = arms[0]
+    bpy.ops.object.join()
+    arm_obj = bpy.context.view_layer.objects.active
+    arm_obj.name = f"{role}-arms"
+    for m in list(arm_obj.modifiers):
+        arm_obj.modifiers.remove(m)
+    arm_obj.modifiers.new("Armature", "ARMATURE").object = rig
+    if "arms" not in atlas.baked:
+        path = os.path.join(tempfile.gettempdir(), f"tattoo-{SKIN}.png")
+        PM.tattoo_image(1024).save(path)
+        img = bpy.data.images.load(path)
+        img.colorspace_settings.name = "Non-Color"
+    out = [premium_part(atlas, arm_obj, "arms", lambda nt: PM.skin_shader(nt, CFG, img), size=1024)
+           if "arms" not in atlas.baked else (arm_obj, "arms")]
+    bala = [o for o in headwear if "balaclava" in o.name]
+    surfaces = bala[:1] if bala else [remnant]
+    guard = PM.face_guard(role, rig, surfaces, CFG)
+    if "mask" not in atlas.baked:
+        atlas.baked["mask"] = PM.bake(guard, lambda nt: PM.metal_shader(nt, CFG, "guard"), 512,
+                                      kinds=("color", "normal", "rough", "metal"))
+    PM.jaw_rim(guard, PM.head_frame(rig, surfaces)["eye"], CFG)
+    PM.solidify(guard, CFG.get("guard_thick", 0.006), offset=-1.0)
+    PM.weight_to(guard, rig, lambda p: {"Head": 1.0})
+    out.append((guard, "mask"))
+    strap = PM.head_strap(role, rig, surfaces + [guard], CFG)
+    PM.solidify(strap, 0.003, offset=1.0)
+    PM.weight_to(strap, rig, lambda p: {"Head": 1.0})
+    out.append((strap, "headwear"))
+    plates = PM.shoulder_plates(role, rig, arms_split(arm_obj, rig), CFG)
+    vest_parts = []
+    for i, pl in enumerate(plates):
+        if "plates" not in atlas.baked:
+            atlas.baked["plates"] = PM.bake(pl, lambda nt: PM.metal_shader(nt, CFG, "plates"), 512,
+                                            kinds=("color", "normal", "rough", "metal"))
+        PM.solidify(pl, CFG.get("plate_thick", 0.005), offset=-1.0)
+        side = "Left" if i == 0 else "Right"
+        S.transfer_weights(pl, arm_obj, rig, smooth=1)
+        restrict_weights(pl, {f"{side}Shoulder", f"{side}Arm", "Spine2"} & set(rig.data.bones.keys()))
+        vest_parts.append((pl, "plates"))
+    print(f"[{role}] enforcer: arms {len(arm_obj.data.polygons)}, guard {len(guard.data.polygons)}, plates {sum(len(p.data.polygons) for p in plates)} faces")
+    return out, vest_parts
+
+
+def arms_split(arm_obj, rig):
+    """The joined arms as two temporary meshes (left: x > 0) for fitting the plates."""
+    out = []
+    P = S.verts(arm_obj)
+    for sgn in (1, -1):
+        c = duplicate(arm_obj, f"tmp-arm-{sgn}")
+        delete_verts(c, P[:, 0] * sgn < 0)
+        out.append(c)
+    return out
+
+
+def flatten_nose(under, rig, surfaces):
+    H = PM.head_frame(rig, surfaces)
+    E = H["eye"]
+    P = S.verts(under)
+    zone = (np.abs(P[:, 0]) < 0.03) & (P[:, 2] < E[2] - 0.005) & (P[:, 2] > E[2] - 0.085)
+    limit = H["front"] + 0.002
+    moved = zone & (P[:, 1] < limit)
+    P[moved, 1] = limit
+    S.set_verts(under, S.relax(under, P, iters=2, factor=0.4, mask=moved))
+
+
 # -----------------------------------------------------------------------------------------
 
 
@@ -651,6 +845,10 @@ def main():
     for role in ("police", "terrorist"):
         rig, base, parts, body, head_mesh, others = build_role(role, atlas)
         built[role] = (rig, base, parts, body, head_mesh, others)
+        if os.environ.get("SKIN_PARTS_BLEND"):
+            bpy.ops.wm.save_as_mainfile(filepath=os.environ["SKIN_PARTS_BLEND"])
+            print("PARTS saved")
+            return
     # Textures: every part's UVs moved into its atlas cell, its pixels painted there.
     for role, (rig, base, parts, body, head_mesh, others) in built.items():
         T.place_parts(atlas, role, parts, body)
@@ -672,6 +870,10 @@ def main():
     if BLEND:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))
     T.export(OUT, report, SKIN, CFG)
+    if CFG.get("enforcer"):  # the first-person bare forearm (character-skins.ts bareForearms)
+        fp = os.path.join(os.path.dirname(os.path.abspath(OUT)), f"{SKIN}-forearm.webp")
+        PM.forearm_texture(CFG).save(fp, quality=86)
+        print("FOREARM", fp)
 
 
 main()

@@ -1,4 +1,4 @@
-# Character skins (Shadow Operator, Desert Raider)
+# Character skins (Shadow Operator, Desert Raider, Azrael — Death Stalker, The Enforcer)
 
 Cosmetic outfits for the Police and Terrorist characters, built from downloaded Sketchfab
 clothing (CC BY 4.0, credited in `public/fps/models/ATTRIBUTION.md`) and fitted offline to the
@@ -85,3 +85,31 @@ Colours, roughness, wear and fit settings per skin are in `skins.json` (the owne
 5. Credit the sources in `public/fps/models/ATTRIBUTION.md`; run `tests/fps-character-skins.test.ts`.
 
 Nothing else changes: every mode, the server's checks and the sync read the registry.
+
+
+## Premium skins (premium.py): Azrael — Death Stalker, The Enforcer
+
+Same pipeline and the same garments (shirt, trousers, vest, boots), plus parts of their own,
+each baked from a procedural Cycles shader into its atlas cell (`cells` in `skins.json`; both rigs
+share each part's UV layout, so it is baked once):
+
+| Skin | Parts |
+| --- | --- |
+| `azrael_death_stalker` | skull mask (the front of PolyOne's skull cut to a mask: brow to jaw, open sockets, fitted to the face, 7 mm off it, 4 mm thick, bone shader); hood and cowl (a grid round the head cast in onto the head, the mask and the shoulders, a tunnel and brim round the face, torn hem); torn cloak down the back (asymmetrical, long on the left) on six cosmetic bones `cloak_<R|M|L><1|2>` hung from `Spine2` (swung in game by `src/lib/fps/character-cloak.ts`); black balaclava without eye holes (the sockets read dark) |
+| `the_enforcer` | bare muscular arms (AaronJOlson's bodybuilder study: cut at the deltoids, resized to `ARM_PROFILE`, warped onto the arm bones, the body's arm weights, skin and original tattoos); welded gunmetal face plate with an eye slit, vents and rivets, on a strap; three-lame shoulder plates (drawn with the vest: not in the battle royale); sleeveless shirt (`sleeveless`: the Gorka's sleeves cut at its seam); the first-person forearm map `the_enforcer-forearm.webp` |
+
+`neck_seal` (both, and Shadow Operator): a knit neck from inside the collar up under the jaw,
+the collar drawn in round it (owner, 2026-12-01: "Ensure there is no gap at the head/neck
+section"). Check it with:
+
+```bash
+python gap_check.py -- build/the_enforcer.glb police     # rays at the neck and head from all round,
+python gap_check.py -- build/the_enforcer.glb terrorist  # rest / aim / head turned: 0 see-through
+```
+
+`SKIN_FAST=1` skips the bakes (flat maps) for quick geometry iterations.
+
+Sources (download as glTF into `sources/<folder>`; CC BY 4.0, credited in ATTRIBUTION.md):
+`skull` (Free Pack - Human Skull, PolyOne Studio), `bodybuilder` (bodybuilder man anatomy
+practice basemesh, AaronJOlson). Evaluated and not used: `suit`, `tactchar`, `carbon`
+(DanlyVostok), `balaclava` (Tijerín Art Studio), the helmet/mask/shemagh pack (00amza).
