@@ -122,6 +122,9 @@ export function createPainkillerHands(
       owned.materials.push(gloveMaterial);
       // Your character skin on these arms too (first-person-skin.ts): gloves and sleeves.
       const skinSleeves: THREE.Mesh[] = [];
+      const skinForearms: THREE.Mesh[] = [];
+      const bareStandIn = skin ? null : new THREE.MeshStandardMaterial();
+      if (bareStandIn) owned.materials.push(bareStandIn);
       const sideOfBone = arm.skeleton.bones.map((b) => (/L(?:$|\d)|\.L/.test(b.name) ? 1 : -1));
       const digitBone = arm.skeleton.bones.map((b) =>
         /^Bone_[LR]0(?:0[5-7]|09|1[01]|1[3-5]|1[7-9]|2[0-2])$/.test(b.name),
@@ -170,10 +173,13 @@ export function createPainkillerHands(
         const armContent = new THREE.Group();
         armContent.applyMatrix4(restInverse);
         hand.unalign.add(armContent);
-        if (skin) {
-          owned.geometry.push(b.skin);
-          armContent.add(new THREE.Mesh(b.skin, skin));
-        } else b.skin.dispose();
+        // (Under a full-length sleeve the bare forearm is kept hidden, for a character skin with
+        // bare arms: first-person-skin.ts, as on the rifles in authored-viewmodel.ts.)
+        owned.geometry.push(b.skin);
+        const forearm = new THREE.Mesh(b.skin, skin ?? bareStandIn!);
+        forearm.visible = !!skin;
+        armContent.add(forearm);
+        skinForearms.push(forearm);
         for (const part of sleeves.parts) {
           const sleeve = sleeveMesh(part, b.path, variant, owned.geometry);
           skinSleeves.push(sleeve);
@@ -182,7 +188,7 @@ export function createPainkillerHands(
         hand.forearm.position.copy(rest);
         hand.forearm.quaternion.copy(basis);
       }
-      unregisterArms = registerFirstPersonArms(gloveMaterial, skinSleeves);
+      unregisterArms = registerFirstPersonArms(gloveMaterial, skinSleeves, skinForearms);
       // A thumb of a thumb's size (owner, 2026-11-29): the authored one is as long as the index
       // finger beyond its root and a third thicker. Its two free joints are shortened and all
       // three slimmed, in the skin itself (each bone's own scale, about its own joint) with the

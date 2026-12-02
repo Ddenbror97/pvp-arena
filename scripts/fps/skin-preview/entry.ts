@@ -8,6 +8,7 @@ import { loadProneClip } from "@/lib/fps/prone-clip";
 import { fitCharacterGear } from "@/lib/fps/br/character-gear";
 import { CHARACTER_SKIN_IDS, type CharacterSkinId } from "@/lib/fps/character-skins";
 import { setFirstPersonSkin } from "@/lib/fps/first-person-skin";
+import { createKarambitViewmodel } from "@/lib/fps/karambit-viewmodel";
 import { AK_VIEWMODEL, M4_VIEWMODEL, createAuthoredViewmodel } from "@/lib/fps/authored-viewmodel";
 
 /**
@@ -482,11 +483,44 @@ const fpCam = new THREE.PerspectiveCamera(60, W / H, 0.01, 100);
 fpCam.layers.enableAll();
 for (const l of [hemi, sun, lamp]) l.layers.enableAll();
 const fpViews = new Map<string, ReturnType<typeof createAuthoredViewmodel>>();
+let knifeView: { g: THREE.Group; v: ReturnType<typeof createKarambitViewmodel> } | null = null;
 window.firstPerson = async ({ gun, skin, light: l = "day" }) => {
   light(l);
   for (const a of actors.values()) a.root.removeFromParent();
   scene.add(fpCam);
   for (const v of fpViews.values()) v.root.visible = false;
+  if (gun === "knife") {
+    // The Karambit's arms (karambit-viewmodel.ts), posed at rest as in battle royale.
+    knifeView ??= (() => {
+      const g = new THREE.Group();
+      fpCam.add(g);
+      return { g, v: createKarambitViewmodel(g, M4_VIEWMODEL) };
+    })();
+    await knifeView.v.ready;
+    knifeView.v.root.visible = true;
+    setFirstPersonSkin(skin);
+    for (let i = 0; i < 90; i++) {
+      const pose = knifeView.v.animator!.update({
+        dt: 1 / 60,
+        equipped: true,
+        moving: 0,
+        walking: false,
+        backward: false,
+        strafe: 0,
+        airborne: false,
+        reducedMotion: false,
+      });
+      knifeView.v.pose(pose);
+      const vp = pose.viewPosition;
+      knifeView.g.position.set(vp.x, vp.y, vp.z);
+    }
+    fpCam.position.set(0, 1.6, 0);
+    fpCam.rotation.set(0, 0, 0);
+    fpCam.updateMatrixWorld(true);
+    renderer.render(scene, fpCam);
+    return { gun, skin };
+  }
+  if (knifeView) knifeView.v.root.visible = false;
   let view = fpViews.get(gun);
   if (!view) {
     const holder = new THREE.Group();

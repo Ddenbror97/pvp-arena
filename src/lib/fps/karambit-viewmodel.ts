@@ -435,6 +435,9 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
       const skin = sleeves.duty ? null : createSkinMaterial(owned);
       // Your character skin on these arms too (first-person-skin.ts): gloves and sleeves.
       const skinSleeves: THREE.Mesh[] = [];
+      const skinForearms: THREE.Mesh[] = [];
+      const bareStandIn = skin ? null : new THREE.MeshStandardMaterial();
+      if (bareStandIn) owned.materials.push(bareStandIn);
       for (const [side, morphs] of [
         ["R", rightMorphs],
         ["L", leftMorphs],
@@ -451,10 +454,13 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
         hand.gloves.morphTargetInfluences = morphs.map(() => 0);
         hand.content.add(hand.gloves);
         const armParts: THREE.Mesh[] = [];
-        if (skin) {
-          owned.geometry.push(built.skin);
-          armParts.push(new THREE.Mesh(built.skin, skin));
-        } else built.skin.dispose();
+        // (Under a full-length sleeve the bare forearm is kept hidden, for a character skin with
+        // bare arms: first-person-skin.ts, as on the rifles in authored-viewmodel.ts.)
+        owned.geometry.push(built.skin);
+        const forearm = new THREE.Mesh(built.skin, skin ?? bareStandIn!);
+        forearm.visible = !!skin;
+        armParts.push(forearm);
+        skinForearms.push(forearm);
         for (const part of sleeves.parts)
           armParts.push(sleeveMesh(part, built.path, variant, owned.geometry));
         hand.forearmRest
@@ -469,11 +475,11 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
         hand.forearm.position.copy(hand.rest);
         hand.armContent.position.copy(hand.rest).negate();
         hand.armContent.add(...armParts);
-        skinSleeves.push(...armParts.filter((m) => m.material !== skin));
+        skinSleeves.push(...armParts.filter((m) => !skinForearms.includes(m)));
       }
       // The sleeves keep using this clone's materials; it is disposed with the viewmodel.
       holder.removeFromParent();
-      unregisterArms = registerFirstPersonArms(gloveMaterial, skinSleeves);
+      unregisterArms = registerFirstPersonArms(gloveMaterial, skinSleeves, skinForearms);
 
       // Knife: ring on the curled index finger, handle through the fist.
       knifeInstance = cloneAuthoredModel(knifeGltf.scene);
