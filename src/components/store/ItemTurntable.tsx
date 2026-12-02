@@ -14,7 +14,7 @@ import { displayName, type AnyProduct } from "./labels";
 export function PreviewArt({ product }: { product: AnyProduct }) {
   return (
     <ProductArt
-      src={product.preview.hero ?? product.preview.card}
+      src={product.preview.card ?? product.preview.hero}
       alt={displayName(product)}
       width={800}
       height={760}
@@ -26,7 +26,8 @@ export function PreviewArt({ product }: { product: AnyProduct }) {
 
 export default function ItemTurntable({ product }: { product: AnyProduct }) {
   const host = useRef<HTMLDivElement>(null);
-  const angle = useRef(0);
+  // Rifle models face edge-on at zero; start on their broad side like the card art.
+  const angle = useRef(product.kind === "weapon_skin" ? -Math.PI / 2 : 0);
   const redraw = useRef<(() => void) | null>(null);
   const drag = useRef<{ id: number; x: number } | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
@@ -203,7 +204,11 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
           rotate(angle.current + (event.key === "ArrowLeft" ? -0.25 : 0.25));
         }}
       >
-        {status !== "ready" && <PreviewArt product={product} />}
+        <div
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${status === "ready" ? "opacity-0" : "opacity-100"}`}
+        >
+          <PreviewArt product={product} />
+        </div>
       </div>
       {status === "ready" && (
         <div className="absolute inset-x-2 bottom-3 flex flex-col items-center gap-2">
@@ -217,9 +222,9 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
           >
             {(kind === "weapon_skin"
               ? ([
-                  ["Left", Math.PI / 2],
-                  ["Front", 0],
-                  ["Right", -Math.PI / 2],
+                  ["Left side", Math.PI / 2],
+                  ["Muzzle", 0],
+                  ["Right side", -Math.PI / 2],
                 ] as const)
               : ([
                   ["Front", 0],
