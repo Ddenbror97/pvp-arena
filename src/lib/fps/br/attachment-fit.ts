@@ -2,6 +2,31 @@ import * as THREE from "three";
 import { mountReticle, releaseReticles } from "./sight-reticle";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ITEMS, type ItemId, type LaserDef, type MuzzleDef, type OpticDef } from "./items";
+import {
+  applyWeaponSkin,
+  ATTACHMENT_SKIN_PARTS,
+  type AttachmentSkinPart,
+  type SkinModel,
+} from "../weapon-skin-material";
+import { WEAPON_SKINS, type WeaponSkinId } from "../weapon-skins";
+
+/**
+ * The gun's weapon skin on its Silencer and scopes (owner, 2026-12-02): picked up or swapped,
+ * a fitted part takes the design of the skinned gun it goes on (its own baked atlas,
+ * art/blender/weapon-skins/build_attachments.py), and comes off with the gun's skin.
+ */
+function skinPart(o: THREE.Object3D, itemId: ItemId, gun: AttachmentGun, fit: FitSkin) {
+  if (!fit?.id || !(ATTACHMENT_SKIN_PARTS as readonly string[]).includes(itemId)) return;
+  const skin = WEAPON_SKINS[fit.id];
+  if (skin.gun !== gun) return;
+  void applyWeaponSkin(o, skin.gun, skin.id, {
+    model: fit.model,
+    part: itemId as AttachmentSkinPart,
+    attachments: true,
+  });
+}
+/** The weapon skin of the gun the parts are fitted to, and which model it is drawn on. */
+export type FitSkin = { id: WeaponSkinId | null; model: SkinModel } | null;
 
 /**
  * Weapon attachments on a gun model (first person and the guns other players carry): the
@@ -862,7 +887,7 @@ export function fitAttachments(
   parts: AttachmentParts,
   opticId: ItemId | null,
   muzzleId: ItemId | null,
-  options: { shadows?: boolean } = {},
+  options: { shadows?: boolean; skin?: FitSkin } = {},
   laserId: ItemId | null = null,
 ) {
   const added: THREE.Object3D[] = [];
@@ -890,6 +915,7 @@ export function fitAttachments(
   };
   if (optic && parts.has(normPart(optic.mesh))) {
     const o = place(parts.get(normPart(optic.mesh))!, mount.rail);
+    skinPart(o, opticId!, id, options.skin ?? null);
     opticMesh = o;
     centreFeet(mount.master, o, mount.rail.z);
     seatOptic(mount.master, o);
@@ -913,7 +939,12 @@ export function fitAttachments(
   // Devices are built with their rear face at the origin and the barrel axis along −Z.
   const showDevice = muzzle && !(id === "m4" && muzzleId === "silencer");
   if (showDevice && parts.has(normPart(muzzle.mesh)))
-    place(parts.get(normPart(muzzle.mesh))!, id === "m4" ? mount.bareMuzzle : mount.muzzle);
+    skinPart(
+      place(parts.get(normPart(muzzle.mesh))!, id === "m4" ? mount.bareMuzzle : mount.muzzle),
+      muzzleId!,
+      id,
+      options.skin ?? null,
+    );
   const laser = laserId ? (ITEMS[laserId] as LaserDef) : null;
   if (laser && parts.has(normPart(laser.mesh))) {
     const o = place(parts.get(normPart(laser.mesh))!, mount.rail);
@@ -959,13 +990,14 @@ export function fitCharacterGun(
   optic: ItemId | null,
   muzzle: ItemId | null,
   laser: ItemId | null = null,
+  skin: WeaponSkinId | null = null,
 ) {
   const held = character.heldWeapon();
   if (!held) return;
   let f = characterFits.get(character);
   if (!f)
     characterFits.set(character, (f = { key: "", added: [], mounts: new Map(), emitter: null }));
-  const key = `${held.id}:${optic}:${muzzle}:${laser}`;
+  const key = `${held.id}:${optic}:${muzzle}:${laser}:${skin}`;
   if (key === f.key) return;
   let mount = f.mounts.get(held.view);
   if (!mount) {
@@ -978,7 +1010,15 @@ export function fitCharacterGun(
   for (const h of mount.gone ?? []) h.visible = false;
   if (!parts) return;
   removeAttachments(f.added);
-  const r = fitAttachments(mount, held.id, parts, optic, muzzle, { shadows: true }, laser);
+  const r = fitAttachments(
+    mount,
+    held.id,
+    parts,
+    optic,
+    muzzle,
+    { shadows: true, skin: { id: skin, model: "world" } },
+    laser,
+  );
   f.added = r.added;
   f.emitter = r.laserEmitter;
   f.key = key;

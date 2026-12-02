@@ -169,6 +169,8 @@ w.thirdReady = Promise.all([
     parts = p;
   }),
 ]).then(() => true);
+/** A character skin on a test character (character-skins.ts id; the battle royale gear rule). */
+w.skin = (seat: 0 | 1, id: string) => chars[seat]!.setSkin(id);
 w.third = (
   seat: 0 | 1,
   gun: Gun | null,

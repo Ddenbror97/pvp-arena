@@ -174,6 +174,11 @@ if (process.argv.includes("--eject"))
 // Worn gear (`--gear`): helmet/vest/backpack levels on both characters, front and back.
 if (process.argv.includes("--gear")) {
   await page.evaluate(() => window.thirdReady);
+  // SKIN=<id>: the characters in that character skin (no helmet or vest drawn over a skin).
+  if (process.env.SKIN) {
+    await page.evaluate((id) => (window.skin(0, id), window.skin(1, id)), process.env.SKIN);
+    await page.waitForTimeout(3000);
+  }
   await page.evaluate(() => window.third(0, null, "side", 21));
   await page.evaluate(() => window.third(1, null, "side", 21));
   console.log("helmet fit", JSON.stringify(await page.evaluate(() => window.helmetFit())));

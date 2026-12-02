@@ -785,7 +785,14 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
   if (rig.code === code) return;
   rig.code = code;
   const g = decodeGear(code);
+  // A character skin is the whole look: no looted helmet or vest is drawn over it, only the
+  // backpack (owner, 2026-12-02). The armour still counts; it is just not shown.
+  if (skin !== "default") {
+    g.helmet = 0;
+    g.vest = 0;
+  }
   for (const slot of ["helmet", "vest", "backpack"] as const)
     rig.pieces[slot].forEach((holder, i) => show(holder, g[slot] === i + 1));
-  if (rig.hat) show(rig.hat, g.helmet === 0);
+  // (The officer's own cap is part of his default look, not of a skin.)
+  if (rig.hat) show(rig.hat, g.helmet === 0 && skin === "default");
 }

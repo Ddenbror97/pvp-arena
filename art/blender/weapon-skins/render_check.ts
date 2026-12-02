@@ -10,6 +10,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import {
   applyWeaponSkin,
   setWeaponSkinDebugView,
+  type AttachmentSkinPart,
   type SkinTier,
 } from "../../../src/lib/fps/weapon-skin-material";
 import { WEAPON_SKINS, type WeaponSkinId } from "../../../src/lib/fps/weapon-skins";
@@ -71,10 +72,24 @@ sun.position.set(-2, 3, 2);
 scene.add(sun);
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.01, 20);
 
+// "att-<part>": a battle royale attachment (silencer, scope-4x, ...) at the fitter's scale.
+const ATT_NODES: Record<string, string> = {
+  silencer: "Silencer_1",
+  "scope-4x": "Scope_1",
+  "scope-6x": "Scope_3001",
+  "scope-15x": "Scope_15x",
+};
+const part = file.startsWith("att-") ? (file.slice(4) as AttachmentSkinPart) : undefined;
 const gltf = await new GLTFLoader()
   .setMeshoptDecoder(MeshoptDecoder)
-  .loadAsync(`/fps/models/${file}.glb`);
-const gun = gltf.scene;
+  .loadAsync(part ? "/fps/br/models/attachments.glb" : `/fps/models/${file}.glb`);
+let gun: THREE.Object3D = gltf.scene;
+if (part) {
+  gun = gltf.scene.getObjectByName(ATT_NODES[part]!)!;
+  gun.removeFromParent();
+  gun.position.set(0, 0, 0);
+  gun.scale.setScalar(2);
+}
 gun.traverse((o) => {
   const m = o as THREE.Mesh;
   if (!m.isMesh) return;
@@ -93,6 +108,7 @@ if (id) {
   ok = await applyWeaponSkin(gun, skin.gun, id, {
     model: file.endsWith("world") ? "world" : "firstPerson",
     tier,
+    ...(part ? { part, attachments: true } : {}),
   });
 }
 const box = new THREE.Box3();

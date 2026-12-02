@@ -29,6 +29,9 @@ import {
  * the same speed at any frame rate and costs nothing per frame on the CPU.
  */
 export type SkinTier = "high" | "medium" | "low" | "world";
+/** Battle royale attachments that take the skin of the gun they are fitted to. */
+export const ATTACHMENT_SKIN_PARTS = ["silencer", "scope-4x", "scope-6x", "scope-15x"] as const;
+export type AttachmentSkinPart = (typeof ATTACHMENT_SKIN_PARTS)[number];
 export type SkinModel = "firstPerson" | "world";
 
 const DIR = "/fps/models/weapon-skins/";
@@ -125,8 +128,11 @@ async function loadTexture(url: string, srgb: boolean): Promise<THREE.Texture> {
   return texture;
 }
 
-function textures(skin: WeaponSkin, tier: SkinTier): Promise<SkinTextures> {
-  const key = `${skin.textures}-${tier}`;
+function textures(skin: WeaponSkin, tier: SkinTier, part?: AttachmentSkinPart) {
+  // Attachments: one 1024 set for first person on standard and balanced, 512 for the rest.
+  const key = part
+    ? `${skin.textures}-att-${part}-${tier === "high" || tier === "medium" ? "high" : "low"}`
+    : `${skin.textures}-${tier}`;
   let p = textureSets.get(key);
   if (!p) {
     const base = `${DIR}${key}`;
@@ -138,7 +144,7 @@ function textures(skin: WeaponSkin, tier: SkinTier): Promise<SkinTextures> {
     p.catch(() => textureSets.delete(key));
     textureSets.set(key, p);
   }
-  return p;
+  return p as Promise<SkinTextures>;
 }
 
 function stars(): Promise<THREE.Texture> {
@@ -414,6 +420,11 @@ const sharedMaterials = new Map<string, Promise<THREE.Material>>();
 export type ApplyOptions = {
   model: SkinModel;
   /**
+   * A battle royale attachment fitted to the skinned gun (its own atlas: att-<part>), not the
+   * gun itself.
+   */
+  part?: AttachmentSkinPart;
+  /**
    * Battle royale: the attachment fitter decides whether the M4's suppressor shows (it only
    * does with the Silencer fitted), so the skin leaves its visibility alone.
    */
@@ -467,18 +478,19 @@ export async function applyWeaponSkin(
     return id === null;
   }
   const tier = options.tier ?? weaponSkinTier(options.model);
+  const uvStem = options.part ? `att-${options.part}` : SKIN_MODEL_FILES[gun][options.model];
   let material: THREE.Material, uvs: UvFile;
   try {
     const wantStars = skin.look === "galaxy" && (tier === "high" || tier === "medium");
     const [set, file, starTex] = await Promise.all([
-      textures(skin, tier),
-      uvFile(SKIN_MODEL_FILES[gun][options.model]),
+      textures(skin, tier, options.part),
+      uvFile(uvStem),
       wantStars ? stars() : Promise.resolve(null),
     ]);
     uvs = file;
     if (options.own) material = makeMaterial(skin, tier, set, starTex, state.boost);
     else {
-      const key = `${skin.id}-${tier}`;
+      const key = `${skin.id}-${tier}${options.part ? `-${options.part}` : ""}`;
       let p = sharedMaterials.get(key);
       if (!p)
         sharedMaterials.set(
@@ -505,7 +517,7 @@ export async function applyWeaponSkin(
     const entry = uvs.get(mesh.name);
     if (!entry) return;
     const source = originals.get(mesh)?.geometry ?? mesh.geometry;
-    const geometry = skinGeometry(source, entry, `${SKIN_MODEL_FILES[gun][options.model]}`);
+    const geometry = skinGeometry(source, entry, uvStem);
     if (!geometry) mismatch = true;
     else plan.push({ mesh, geometry });
   });
