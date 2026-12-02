@@ -298,14 +298,29 @@ float roughnessFactor = roughness * wsPack.b;
 	// iridescent chrome: a thin-film sheen from the view angle and the baked swirl, drifting
 	// slowly; glowing swirls where mask B says (the Desert Eagle's grip)
 	{
-		float wsNdv = saturate( dot( normal, normalize( vViewPosition ) ) );
+		// Coloured chrome as in the references: deep saturated colour with dark reflections and
+		// bright highlights. The maps' lighting alone is too even to read as chrome, so the
+		// finish carries its own studio: a soft-box overhead, a strip light to the side, dark
+		// everywhere else, mirrored off the surface (view space, so it follows the gun).
+		vec3 wsV = normalize( vViewPosition );
+		// (some gun files carry normals facing inward on parts: face them toward the eye)
+		vec3 wsN = faceforward( normal, -wsV, normal );
+		float wsNdv = saturate( dot( wsN, wsV ) );
+		vec3 wsR = reflect( -wsV, wsN );
 		float wsF = wsM.g + ( 1.0 - wsNdv ) * 0.1 + 0.03 * sin( wsTime * 0.4 ) + wsBoost * 0.3;
 		vec3 wsFilm = wsPalette( wsF );
-		// (cubed: deep, saturated tints; a pale tint on chrome reads as plain silver)
 		vec3 wsTint = wsFilm * wsFilm * wsFilm;
-		diffuseColor.rgb = mix( diffuseColor.rgb, wsTint * ( 0.75 + 0.25 * diffuseColor.g ), wsM.r );
-		// (anodised colour lit from within a little, so it stays vivid in shade and under a grey sky)
-		totalEmissiveRadiance = wsTint * wsM.b * ( 1.0 + 1.4 * wsBoost ) + wsTint * ( 0.2 + 0.9 * pow( 1.0 - wsNdv, 1.5 ) ) * wsM.r;
+		float wsStudio = 0.03
+			+ 0.9 * smoothstep( 0.55, 0.95, wsR.y )
+			+ 0.25 * smoothstep( -0.2, 0.5, wsR.y )
+			+ 0.6 * smoothstep( 0.75, 0.98, abs( wsR.x ) )
+			+ 0.3 * pow( 1.0 - wsNdv, 4.0 );
+		float wsHot = smoothstep( 0.95, 0.995, wsR.y ) + smoothstep( 0.96, 0.998, abs( wsR.x ) ) * 0.6;
+		// the scene's own light only lightly (it would grey the colour)
+		diffuseColor.rgb = mix( diffuseColor.rgb, wsTint * 0.15, wsM.r );
+		totalEmissiveRadiance = ( wsTint * wsStudio * 1.1 + mix( wsTint, vec3( 1.0 ), 0.5 ) * wsHot * 0.6 ) * wsM.r
+			+ wsTint * wsM.b * ( 1.0 + 1.4 * wsBoost );
+		totalEmissiveRadiance *= 1.0 + wsBoost * 0.6;
 	}
 #elif WS_LOOK == 3
 	// crystal inlays: each crystal its own shade of the palette, shimmering slowly

@@ -100,7 +100,7 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
       [1.0, 0.52, 0.72],
       [0.75, 0.38, 1.0],
       [0.2, 0.85, 0.85],
-      [0.75, 1.0, 0.3],
+      [0.85, 0.95, 0.35],
     ],
     hides: [],
     availability: "dev",

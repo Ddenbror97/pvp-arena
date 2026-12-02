@@ -62,7 +62,9 @@ def iridescent(P, N, pname, texel, opts):
     w2 = np.stack([fbm(S + w1 * 0.1, 0.06, 3, s) for s in (15, 17, 19)], -1) - 0.5
     swirl = fbm(S + w2 * 0.12, opts.get("swirl_scale", 0.07), 3, 21)
     k = opts.get("swirl_bands", 9.0)
-    phase = opts.get("swirl_span", 0.75) * (0.5 + 0.5 * np.sin((swirl - 0.5) * k * 2 * np.pi + along * opts.get("along", 3.0)))
+    wave = 0.5 + 0.5 * np.sin((swirl - 0.5) * k * 2 * np.pi + along * opts.get("along", 3.0))
+    # (a power > 1 keeps most of the surface on the first colours, the rest as streaks)
+    phase = opts.get("swirl_span", 0.75) * wave ** opts.get("swirl_bias", 1.0)
     phase = phase + opts.get("swirl_offset", 0.0)
     if opts.get("holo"):
         # holographic: each facet its own colour from its orientation, with a soft gradient
@@ -89,7 +91,7 @@ def iridescent(P, N, pname, texel, opts):
         grain = fbm(G + wg * 0.06, 0.045, 3, 77)
         bands = 0.5 + 0.5 * np.sin((grain - 0.5) * 3 * 2 * np.pi)
         # deep magenta with violet and cyan streams through it
-        phase[grip] = 0.25 + 0.55 * bands ** 2
+        phase[grip] = 0.22 + 0.3 * bands + 0.3 * bands ** 8
         glow[grip] = 0.08 + 0.22 * bands ** 2
         base[grip] = (0.25 + 0.3 * bands)[:, None]
     return base, rough, metal, np.zeros(n), np.ones(n), np.clip(phase, 0, 1), glow
@@ -193,7 +195,8 @@ OPTIONS = {
         "solid_below_z": -0.9,
         "solid_phase": 0.0,
         "part_phase": {"MagazineGeometry": 0.42},
-        "swirl_bands": 2.2,
+        "swirl_bands": 2.6,
+        "swirl_bias": 2.2,
         "swirl_scale": 0.16,
         "along": 1.5,
     },
