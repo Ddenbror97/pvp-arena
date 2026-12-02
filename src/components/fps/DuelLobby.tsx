@@ -403,14 +403,7 @@ export function DuelLobby() {
                 </li>
               ))}
             </ul>
-            <LaunchRewardBanner
-              onPlay={() => {
-                setMode("battle");
-                document
-                  .querySelector(".strike-showcase")
-                  ?.scrollIntoView({ block: "nearest", behavior: "auto" });
-              }}
-            />
+            <LaunchRewardBanner />
           </div>
 
           <div className="strike-showcase">

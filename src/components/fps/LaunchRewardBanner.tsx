@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import {
   LAUNCH_REWARD,
   LAUNCH_REWARD_DAYS,
@@ -13,10 +13,10 @@ import {
  * The homepage's launch reward announcement (owner, 2026-12-02, under the PvPStrike facts): win a
  * battle royale match during the event and Sakura Rogue unlocks. Open, no panel (owner: "less
  * windows"): the character herself in a ready stance with an AWP and a SPAS-12 on her back (a
- * real render, scripts/store/render-previews.mjs), the countdown in days, one button. Hidden once
+ * real render, scripts/store/render-previews.mjs), and the countdown in days. Hidden once
  * the event is over.
  */
-export function LaunchRewardBanner({ onPlay }: { onPlay: () => void }) {
+export function LaunchRewardBanner() {
   // (The phase is worked out after mount: server and browser clocks must not disagree in markup.)
   const [phase, setPhase] = useState<LaunchRewardPhase | null>(null);
   useEffect(() => setPhase(launchRewardPhase()), []);
@@ -46,9 +46,6 @@ export function LaunchRewardBanner({ onPlay }: { onPlay: () => void }) {
       <p>
         <strong>{when}</strong> · yours for good, never sold in the Store.
       </p>
-      <button type="button" onClick={onPlay}>
-        Play Battle Royale <ArrowRight aria-hidden />
-      </button>
     </section>
   );
 }
