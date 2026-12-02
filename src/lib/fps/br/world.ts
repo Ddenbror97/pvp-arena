@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "crates-v1",
+  revision: "stairfill-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -426,7 +426,13 @@ export const WORLD_ASSETS = {
   // (art/blender/br/audit_solid_fill.mjs --ids, art/br/collision-patch-crates-v1.json): the voxel
   // build's 30 cm cells had left rows of boxes in the gaps between the crates and up to 30 cm
   // proud of their faces, where shots stopped in the air.
-  models: "/fps/br/models/models.crates-v1.json",
+  // stairfill-v1 (2026-12-02, owner: "fix the gap at the fortress", "its in some tower"): the
+  // fortress's stairs inside floor holes (the round and square towers, the sally port, the
+  // gatehouse, the keep, the barracks, the bell tower, the base's cellar stairs) drawn out to the
+  // holes' edges: their 0.1 m margins left a dark slit down to the storey below on each side of
+  // every flight (build_fortress.mjs `pad`, carried onto the published near LODs by
+  // carry_rebuild.mjs: added faces only). Near LODs only; collision unchanged (crates-v1).
+  models: "/fps/br/models/models.stairfill-v1.json",
   collision: "/fps/br/models/collision.crates-v1.json",
 } as const;
 
