@@ -73,16 +73,6 @@ def main():
     base = base * (1 - edge[:, None]) + np.array([0.2, 0.2, 0.22]) * edge[:, None]
     rough = rough * (1 - edge) + 0.2 * edge
     metal = np.maximum(metal, edge)
-    # buttpad stays a stippled rubber pad (it is what the shoulder sits on)
-    pad = pname == "StockButtpadGeometry"
-    st = hash_noise(P[pad], 0.0007)
-    base[pad] = 0.022 + 0.01 * st[:, None]
-    rough[pad] = 0.78
-    metal[pad] = 0
-    height[pad] = (st - 0.5) * 0.12e-3
-    glow[pad] = 0
-    star[pad] = 0
-
     write(out, size, g, idx, base, rough, metal, height, glow, phase, star, texel)
 
 

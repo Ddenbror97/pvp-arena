@@ -53,7 +53,7 @@ export async function resolveWeaponSkins(
   requested: unknown,
 ): Promise<WeaponSkinClaim> {
   try {
-    const want = Array.isArray(requested) ? requested.filter(isWeaponSkinId).slice(0, 4) : [];
+    const want = Array.isArray(requested) ? requested.filter(isWeaponSkinId).slice(0, 8) : [];
     const { data, error } = await (supabase as Rpc).rpc("fps_weapon_skins", {
       p_requested: want.length ? want : null,
     });

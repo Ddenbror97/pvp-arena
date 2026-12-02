@@ -1,7 +1,8 @@
--- FPS weapon skins (src/lib/fps/weapon-skins.ts): cosmetic finishes for the AK-47 and the M4 in
--- the 1v1, 5v5 and battle royale. Cosmetic only: no gameplay value is read from here.
+-- FPS weapon skins (src/lib/fps/weapon-skins.ts): cosmetic finishes for the AK-47, M4, AWP,
+-- Desert Eagle, SPAS-12 and MP5 in the 1v1, 5v5 and battle royale. Cosmetic only: no gameplay
+-- value is read from here.
 --
---  * cosmetics.type gains 'weapon_skin'; the two launch skins are added INACTIVE (not for sale,
+--  * cosmetics.type gains 'weapon_skin'; the six launch skins are added INACTIVE (not for sale,
 --    not granted, not equippable by players): released later by setting active = true and
 --    granting user_cosmetics rows (no payment or store is wired here).
 --  * fps_weapon_skin_equips: one equipped skin per gun per player, set by prestige_equip like
@@ -26,12 +27,32 @@ values
    'Violet and blue nebulae, drifting star fields and a spiral galaxy on the magazine.',
    'legendary', 'weapon_skin:m4_galaxy_rift',
    jsonb_build_object('skin', 'm4_galaxy_rift', 'gun', 'm4', 'collection', 'launch'),
+   false),
+  ('weapon_skin', 'AWP | Chroma Venom',
+   'Polished chrome with an oil-slick sheen of pink, violet, teal and green.',
+   'legendary', 'weapon_skin:awp_chroma_venom',
+   jsonb_build_object('skin', 'awp_chroma_venom', 'gun', 'awp', 'collection', 'launch'),
+   false),
+  ('weapon_skin', 'Desert Eagle | Holo Fade',
+   'Holographic chrome from rose to cyan, with glowing swirls on the grip.',
+   'legendary', 'weapon_skin:deagle_holo_fade',
+   jsonb_build_object('skin', 'deagle_holo_fade', 'gun', 'deagle', 'collection', 'launch'),
+   false),
+  ('weapon_skin', 'SPAS-12 | Cosmic Marble',
+   'Blue and violet marble swirled with light and scattered stars.',
+   'epic', 'weapon_skin:spas12_cosmic_marble',
+   jsonb_build_object('skin', 'spas12_cosmic_marble', 'gun', 'spas12', 'collection', 'launch'),
+   false),
+  ('weapon_skin', 'MP5 | Crystal Chrome',
+   'Liquid chrome wrapped in bands of faceted blue and violet crystal.',
+   'legendary', 'weapon_skin:mp5_crystal_chrome',
+   jsonb_build_object('skin', 'mp5_crystal_chrome', 'gun', 'mp5', 'collection', 'launch'),
    false)
 on conflict (asset_key) do nothing;
 
 create table if not exists public.fps_weapon_skin_equips (
   user_id uuid not null references auth.users (id) on delete cascade,
-  gun text not null check (gun in ('ak47', 'm4')),
+  gun text not null check (gun in ('ak47', 'm4', 'awp', 'deagle', 'spas12', 'mp5')),
   cosmetic_id uuid not null references public.cosmetics (id) on delete cascade,
   updated_at timestamptz not null default clock_timestamp(),
   primary key (user_id, gun)
@@ -77,7 +98,9 @@ begin
       where user_id = uid;
   elsif c.type = 'weapon_skin' then
     gun_key := c.metadata->>'gun';
-    if gun_key is null or gun_key not in ('ak47', 'm4') then raise exception 'BAD_REQUEST'; end if;
+    if gun_key is null or gun_key not in ('ak47', 'm4', 'awp', 'deagle', 'spas12', 'mp5') then
+      raise exception 'BAD_REQUEST';
+    end if;
     select exists (
       select 1 from public.fps_weapon_skin_equips
         where user_id = uid and gun = gun_key and cosmetic_id = c.id
@@ -131,8 +154,8 @@ begin
   end loop;
   if p_requested is null then return result; end if;
   admin := public.has_role(uid, 'admin');
-  -- requests override the equipped skin for their gun (at most 4, short keys only)
-  foreach wanted in array p_requested[1:4] loop
+  -- requests override the equipped skin for their gun (at most 8, short keys only)
+  foreach wanted in array p_requested[1:8] loop
     continue when wanted is null or char_length(wanted) > 40;
     select c.metadata->>'gun', c.metadata->>'skin' into row_gun, row_key
       from public.cosmetics c
@@ -143,7 +166,7 @@ begin
           or (c.active and exists (
             select 1 from public.user_cosmetics u where u.cosmetic_id = c.id and u.user_id = uid))
         );
-    if row_key is not null and row_gun in ('ak47', 'm4') then
+    if row_key is not null and row_gun in ('ak47', 'm4', 'awp', 'deagle', 'spas12', 'mp5') then
       result := result || jsonb_build_object(row_gun, row_key);
     end if;
     row_gun := null;

@@ -2,7 +2,7 @@
 
   npm run build (not needed) - run by hand after changing a design:
   node art/blender/weapon-skins/run.mjs dump <stem> /tmp/ws/data/<stem>.json   (for each gun file)
-  python3 -I art/blender/weapon-skins/build_skins.py /tmp/ws/data <carbon dir unused> public/fps/models/weapon-skins
+  python3 art/blender/weapon-skins/build_skins.py /tmp/ws/data - public/fps/models/weapon-skins [guns]
 
 Per skin: first-person/1v1 textures at three tiers (high 2048, medium 1024, low 512) on the
 authored gun, one 512 set on the lighter third-person world rifle, and the runtime UV
@@ -19,10 +19,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TMP = "/tmp/ws/build"
 
 SKINS = [
-    # skin file stem, gun stem, baker, uv attrs authored / world, split meshes
-    ("ak47-rainbow-overdrive", "ak47", "bake_ak47.py", "uv1", "uv1"),
-    ("m4a1-galaxy-rift", "m4a1", "bake_m4a1.py", "uv0", "uv0"),
+    # skin file stem, gun stem, baker (+ preset), uv attrs, first-person model stem
+    ("ak47-rainbow-overdrive", "ak47", ["bake_ak47.py"], "uv1", "ak47-authored"),
+    ("m4a1-galaxy-rift", "m4a1", ["bake_m4a1.py"], "uv0", "m4a1-authored"),
+    ("awp-chroma-venom", "awp", ["bake_generic.py", "iridescent", "awp"], "uv1,uv0", "awp-police"),
+    ("deagle-holo-fade", "deagle", ["bake_generic.py", "iridescent", "deagle"], "uv1,uv0", "deagle-police"),
+    ("spas12-cosmic-marble", "spas12", ["bake_generic.py", "marble", "spas12"], "uv1,uv0", "spas12-police"),
+    ("mp5-crystal-chrome", "mp5", ["bake_generic.py", "crystal", "mp5"], "uv1,uv0", "mp5-police"),
 ]
+# Meshes no skin touches: the AWP scope's glass, the SPAS-12's shell.
+SKIP = {"awp": "ScopeGeometry_3", "spas12": "ShellGeometry"}
 TIERS = {"high": 2048, "medium": 1024, "low": 512}
 SPLIT = {"m4a1": "CarryHandleGeometry"}
 
@@ -51,21 +57,25 @@ def main():
     data, _unused, out = (os.path.abspath(a) for a in sys.argv[1:4])
     os.makedirs(TMP, exist_ok=True)
     os.makedirs(out, exist_ok=True)
-    for skin, gun, baker, uva, uvw in SKINS:
-        weights = f"{gun}-weights.json"
+    only = set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None
+    for skin, gun, baker, uvs, fp in SKINS:
+        if only and gun not in only:
+            continue
+        weights = f"{gun}-weights.json" if os.path.exists(f"{HERE}/{gun}-weights.json") else "-"
         split = SPLIT.get(gun, "")
-        # first person / 1v1 (authored file)
-        uv = f"{TMP}/{gun}-authored-uv2.npz"
-        run("repack.py", f"{data}/{gun}-authored.json", uva, "2048", weights, uv, split)
-        os.replace(uv.replace(".npz", ".skinuv.bin"), f"{out}/{gun}-authored.skinuv.bin")
+        skip = [f"--skip={SKIP[gun]}"] if gun in SKIP else []
+        # first person / 1v1 (the authored file; both arm rigs share it)
+        uv = f"{TMP}/{fp}-uv2.npz"
+        run("repack.py", f"{data}/{fp}.json", uvs, "2048", weights, uv, split, *skip)
+        os.replace(uv.replace(".npz", ".skinuv.bin"), f"{out}/{fp}.skinuv.bin")
         for tier, size in TIERS.items():
-            run(baker, f"{data}/{gun}-authored.json", uv, str(size), f"{out}/{skin}-{tier}")
+            run(*baker, f"{data}/{fp}.json", uv, str(size), f"{out}/{skin}-{tier}")
             os.remove(f"{out}/{skin}-{tier}-linear.npz")
-        # third person (world rifle)
+        # third person (world model)
         uv = f"{TMP}/{gun}-world-uv2.npz"
-        run("repack.py", f"{data}/{gun}-world.json", uvw, "512", weights, uv, "", "--pad=3")
+        run("repack.py", f"{data}/{gun}-world.json", uvs, "512", weights, uv, "", "--pad=3", *skip)
         os.replace(uv.replace(".npz", ".skinuv.bin"), f"{out}/{gun}-world.skinuv.bin")
-        run(baker, f"{data}/{gun}-world.json", uv, "512", f"{out}/{skin}-world")
+        run(*baker, f"{data}/{gun}-world.json", uv, "512", f"{out}/{skin}-world")
         os.remove(f"{out}/{skin}-world-linear.npz")
     stars(f"{out}/stars.webp")
 

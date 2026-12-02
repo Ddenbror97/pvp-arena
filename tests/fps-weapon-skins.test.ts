@@ -9,6 +9,7 @@ import {
   WEAPON_SKIN_IDS,
   isWeaponSkinId,
   skinForGun,
+  skinTargetOf,
   weaponSkinByCode,
   weaponSkinCode,
 } from "@/lib/fps/weapon-skins";
@@ -71,6 +72,13 @@ describe("weapon skin registry", () => {
     }
   });
 
+  it("knows which gun a model file is; the Hunting Rifle (AWP rig, own model) has no skins", () => {
+    expect(skinTargetOf("/fps/models/awp-terrorist.glb")).toEqual({ gun: "awp", world: false });
+    expect(skinTargetOf("/fps/models/m4a1-world.glb")).toEqual({ gun: "m4", world: true });
+    expect(skinTargetOf("/fps/models/hunting-police.glb")).toBeNull();
+    expect(skinTargetOf("/fps/models/karambit.glb")).toBeNull();
+  });
+
   it("only gives a gun a skin made for it", () => {
     expect(skinForGun({ ak47: "ak47_rainbow_overdrive" }, "ak47")).toBe("ak47_rainbow_overdrive");
     // A skin filed under the wrong gun is ignored.
@@ -96,11 +104,18 @@ describe("weapon skin UV sidecars", () => {
   it("fit the shipped gun models mesh by mesh (same names, same vertex counts)", async () => {
     await MeshoptDecoder.ready;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    for (const files of Object.values(SKIN_MODEL_FILES))
-      for (const stem of Object.values(files)) {
+    // Every model file of a skinnable gun: both arm rigs share the first-person sidecar.
+    const models = readdirSync("public/fps/models")
+      .filter((f) => f.endsWith(".glb"))
+      .map((f) => ({ file: f.replace(/\.glb$/, ""), target: skinTargetOf(f) }))
+      .filter((m) => m.target);
+    expect(models.length).toBeGreaterThanOrEqual(16);
+    for (const { file: model, target } of models) {
+      const stem = SKIN_MODEL_FILES[target!.gun][target!.world ? "world" : "firstPerson"];
+      {
         const uvs = sidecar(stem);
         const gltf = await loader.parseAsync(
-          geometryOnly(readFileSync(`public/fps/models/${stem}.glb`)),
+          geometryOnly(readFileSync(`public/fps/models/${model}.glb`)),
           "",
         );
         let matched = 0;
@@ -110,14 +125,15 @@ describe("weapon skin UV sidecars", () => {
           if (!entry) return;
           matched++;
           const g = skinGeometry(mesh.geometry, entry, stem);
-          expect(g, `${stem} ${mesh.name}`).not.toBeNull();
+          expect(g, `${model} ${mesh.name}`).not.toBeNull();
           // Shared buffers: the skin adds uv2 and nothing else is copied (indexed meshes).
           if (!entry.corner)
             expect(g!.getAttribute("position")).toBe(mesh.geometry.getAttribute("position"));
           expect(g!.getAttribute("uv2").count).toBe(g!.getAttribute("position").count);
         });
-        expect(matched, stem).toBe(uvs.size);
+        expect(matched, model).toBe(uvs.size);
       }
+    }
   });
 
   it("keep every UV inside the atlas", () => {

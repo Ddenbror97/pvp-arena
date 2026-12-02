@@ -34,7 +34,7 @@ export const brAdmission = createServerFn({ method: "POST" })
       .object({
         skin: z.string().max(40).optional(),
         // Weapon skins wanted (skin-request.ts requestedWeaponSkins); used only if allowed.
-        wskins: z.array(z.string().max(40)).max(4).optional(),
+        wskins: z.array(z.string().max(40)).max(8).optional(),
       })
       .parse(raw ?? {}),
   )

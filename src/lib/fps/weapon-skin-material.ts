@@ -188,6 +188,8 @@ vec3 wsHue(float h) {
   return clamp(abs(k * 6.0 - 3.0) - 1.0, 0.0, 1.0);
 }`;
 
+const LOOK_CODE = { rainbow: 0, galaxy: 1, iridescent: 2, crystal: 3 } as const;
+
 function makeMaterial(
   skin: WeaponSkin,
   tier: SkinTier,
@@ -203,22 +205,28 @@ function makeMaterial(
     roughness: 1,
     metalness: 1,
   });
+  const look = LOOK_CODE[skin.look];
   const layers =
     skin.look === "galaxy" && starTex ? (tier === "high" ? 2 : tier === "medium" ? 1 : 0) : 0;
+  const palette = (
+    skin.palette ?? [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+      [1, 1, 1],
+    ]
+  ).map((c) => new THREE.Vector3(...c));
   const uniforms = {
     wsMask: { value: set.mask },
     wsPacked: { value: set.nrm },
     wsStars: { value: starTex },
+    wsPal: { value: palette },
     wsTime: clock,
     wsBoost: boostUniform(boost),
   };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.defines = {
-      ...shader.defines,
-      WS_GALAXY: skin.look === "galaxy" ? 1 : 0,
-      WS_STAR_LAYERS: layers,
-    };
+    shader.defines = { ...shader.defines, WS_LOOK: look, WS_STAR_LAYERS: layers };
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
@@ -226,9 +234,15 @@ function makeMaterial(
 uniform sampler2D wsMask;
 uniform sampler2D wsPacked;
 uniform sampler2D wsStars;
+uniform vec3 wsPal[4];
 uniform float wsTime;
 uniform float wsBoost;
-${HUE}`,
+${HUE}
+vec3 wsPalette(float f) {
+  float x = fract(f) * 4.0;
+  int i = int(floor(x));
+  return mix(wsPal[i], wsPal[(i + 1) % 4], smoothstep(0.0, 1.0, fract(x)));
+}`,
       )
       // Normal map: RG only (B and A carry roughness and metalness).
       .replace(
@@ -239,20 +253,32 @@ ${HUE}`,
       .replace(
         "#include <roughnessmap_fragment>",
         `vec4 wsPack = texture2D( wsPacked, vMapUv );
-float roughnessFactor = max( roughness * wsPack.b, 0.32 );`,
+#if WS_LOOK < 2
+float roughnessFactor = max( roughness * wsPack.b, 0.32 );
+#else
+float roughnessFactor = roughness * wsPack.b;
+#endif`,
       )
-      // Deep-space paint: a soft clear coat (30 % of the usual reflectance, also at grazing angles)
-      // so the sky and the sun do not wash the gun out to silver.
+      // Painted looks (rainbow, galaxy): a soft clear coat (30 % of the usual reflectance, also
+      // at grazing angles) so the sky and the sun do not wash the paint out to silver. The
+      // chrome looks keep their full reflections.
       .replace(
         "#include <lights_physical_fragment>",
-        "#include <lights_physical_fragment>\n\tmaterial.specularColor *= 0.3;\n\tmaterial.specularF90 = 0.3;",
+        `#include <lights_physical_fragment>
+#if WS_LOOK < 2
+	material.specularColor *= 0.3;
+	material.specularF90 = 0.3;
+#else
+	// coloured chrome: grazing reflections stay tinted instead of turning white
+	material.specularF90 = 0.55;
+#endif`,
       )
       .replace("#include <metalnessmap_fragment>", "float metalnessFactor = metalness * wsPack.a;")
       .replace(
         "#include <emissivemap_fragment>",
         `vec3 wsM = texture2D( wsMask, vMapUv ).rgb;
-#if WS_GALAXY == 1
-	// self-lit nebula and stars (the colour map), violet accents, a brighter pulse on reactions
+#if WS_LOOK == 1
+	// self-lit nebula / marble and stars (the colour map), violet accents, a pulse on reactions
 	totalEmissiveRadiance = diffuseColor.rgb * wsM.g * ( 2.2 + 1.6 * wsBoost )
 		+ vec3( 0.55, 0.15, 1.0 ) * wsM.b * 1.6;
 	#if WS_STAR_LAYERS > 0
@@ -268,6 +294,24 @@ float roughnessFactor = max( roughness * wsPack.b, 0.32 );`,
 		totalEmissiveRadiance += vec3( 0.8, 0.85, 1.0 ) * wsS * wsM.r * 0.9;
 	}
 	#endif
+#elif WS_LOOK == 2
+	// iridescent chrome: a thin-film sheen from the view angle and the baked swirl, drifting
+	// slowly; glowing swirls where mask B says (the Desert Eagle's grip)
+	{
+		float wsNdv = saturate( dot( normal, normalize( vViewPosition ) ) );
+		float wsF = wsM.g * 1.2 + ( 1.0 - wsNdv ) * 0.9 + wsTime / 40.0 + wsBoost * 0.3;
+		vec3 wsFilm = wsPalette( wsF );
+		// (squared: deep, saturated tints; a pale tint on chrome reads as plain silver)
+		vec3 wsTint = wsFilm * wsFilm;
+		diffuseColor.rgb = mix( diffuseColor.rgb, wsTint * ( 0.55 + 0.35 * diffuseColor.g ), wsM.r );
+		totalEmissiveRadiance = wsTint * wsM.b * ( 1.0 + 1.4 * wsBoost ) + wsTint * 0.12 * wsM.r;
+	}
+#elif WS_LOOK == 3
+	// crystal inlays: each crystal its own shade of the palette, shimmering slowly
+	{
+		vec3 wsGem = wsPalette( wsM.g + wsTime / 20.0 );
+		totalEmissiveRadiance = wsGem * wsGem * pow( wsM.r, 1.5 ) * ( 1.3 + 1.6 * wsBoost );
+	}
 #else
 	// rainbow: the flow phase becomes a hue moving down the gun; reload speeds the flow up,
 	// a kill and inspect brighten it
@@ -287,7 +331,8 @@ gl_FragColor = vec4(${debugView}, 1.0);`,
         );
       }
     )(material.onBeforeCompile);
-  material.customProgramCacheKey = () => `weapon-skin-${skin.look}-${normal ? 1 : 0}-${layers}`;
+  material.customProgramCacheKey = () =>
+    `weapon-skin-${look}-${normal ? 1 : 0}-${layers}${debugView ? `-${debugView}` : ""}`;
   return material;
 }
 

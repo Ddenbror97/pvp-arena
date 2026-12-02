@@ -98,6 +98,7 @@ import type { GrenadeSoundOptions } from "./grenades/grenade-audio";
 import { throwKindOf, type GrenadeType, type ThrowKind } from "./grenades/rules";
 import { releaseSharedRifleTextures } from "./rifle-materials";
 import { releaseWeaponSkins } from "./weapon-skin-material";
+import { skinForGun } from "./weapon-skins";
 import { litLookup } from "./shared-release";
 
 /**
@@ -1733,8 +1734,9 @@ export function mountArena(
       // your first-person rifles. Cheap when unchanged.
       for (const player of ["A", "B"] as const)
         characters[characterSide(state, player)].setWeaponSkins(state.wskins?.[player]);
-      authoredViews.ak.setWeaponSkin(seat ? (state.wskins?.[seat]?.ak47 ?? null) : null);
-      authoredViews.m4.setWeaponSkin(seat ? (state.wskins?.[seat]?.m4 ?? null) : null);
+      for (const view of Object.values(authoredViews))
+        if (typeof view === "object" && view && "skinGun" in view && view.skinGun)
+          view.setWeaponSkin(skinForGun(seat ? state.wskins?.[seat] : null, view.skinGun));
       // ...and lights up for a moment when you get a kill (the existing kill count).
       const kills = seat ? state.players[seat].kills : -1;
       if (skinKills >= 0 && kills > skinKills) authoredView.pulseWeaponSkin("kill");

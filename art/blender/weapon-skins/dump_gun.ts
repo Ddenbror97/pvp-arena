@@ -48,8 +48,13 @@ gltf.scene.traverse((o) => {
   const material = (Array.isArray(m.material) ? m.material[0] : m.material)!;
   if (SKIP.test(material.name)) return;
   const g = m.geometry;
-  const flat = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined, n: number) =>
-    a ? Array.from({ length: a.count * n }, (_, k) => a.getComponent(Math.floor(k / n), k % n)) : null;
+  const flat = (
+    a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined,
+    n: number,
+  ) =>
+    a
+      ? Array.from({ length: a.count * n }, (_, k) => a.getComponent(Math.floor(k / n), k % n))
+      : null;
   meshes.push({
     name: m.name,
     node: m.parent?.name ?? null,

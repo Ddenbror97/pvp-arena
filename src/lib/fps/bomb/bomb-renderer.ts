@@ -105,6 +105,7 @@ import type { GrenadeSoundOptions } from "../grenades/grenade-audio";
 import type { GrenadeType, ThrowKind } from "../grenades/rules";
 import { releaseSharedRifleTextures } from "../rifle-materials";
 import { releaseWeaponSkins } from "../weapon-skin-material";
+import { skinForGun } from "../weapon-skins";
 import { litLookup } from "../shared-release";
 
 /** The 1v1 renderer's camera and rifle framing (copied, not imported: that module is large). */
@@ -1828,8 +1829,9 @@ export function mountBombArena(
         self.hp > 0 || next.spectating === null
           ? self.wskins
           : next.players.find((p) => p.slot === next.spectating)?.wskins;
-      views.ak.setWeaponSkin(viewSkins?.ak47 ?? null);
-      views.m4.setWeaponSkin(viewSkins?.m4 ?? null);
+      for (const v of Object.values(views))
+        if (typeof v === "object" && v && "skinGun" in v && v.skinGun)
+          v.setWeaponSkin(skinForGun(viewSkins, v.skinGun));
       // A skinned rifle lights up for a moment on your kill (the existing kill count).
       if (skinKills >= 0 && self.kills > skinKills) view.pulseWeaponSkin("kill");
       skinKills = self.kills;

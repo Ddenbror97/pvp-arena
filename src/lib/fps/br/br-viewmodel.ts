@@ -291,9 +291,11 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
       }
       if (gun) fit(gun);
       // The gun's own weapon skin (inventory.ts Gun.skin; it belongs to the gun).
-      if (id === "ak47" || id === "m4") {
+      if (id && id in views) {
+        const view = views[id as keyof typeof views];
         const skin = weaponSkinByCode(gun?.skin ?? 0);
-        views[id].setWeaponSkin(skin?.gun === id ? skin.id : null, { attachments: true });
+        if (view.skinGun)
+          view.setWeaponSkin(skin?.gun === view.skinGun ? skin.id : null, { attachments: true });
       }
     },
     /** F: look the gun over (the SPAS-12; cosmetic, cut by a shot, a reload, aiming, a switch). */

@@ -1,7 +1,7 @@
 import { registerFirstPersonArms } from "./first-person-skin";
 import * as THREE from "three";
 import { applyWeaponSkin, pulseWeaponSkin, type SkinReaction } from "./weapon-skin-material";
-import type { SkinnableGun, WeaponSkinId } from "./weapon-skins";
+import { skinTargetOf, type SkinnableGun, type WeaponSkinId } from "./weapon-skins";
 import { retainAuthoredAsset, cloneAuthoredModel } from "./authored-assets";
 import {
   poseRifleHands,
@@ -457,9 +457,9 @@ export function createAuthoredViewmodel(
     loaded = false,
     instance: ReturnType<typeof cloneAuthoredModel> | undefined;
   // Weapon skin (weapon-skins.ts): wanted before or after the model loads; applied once loaded.
-  const skinGun: SkinnableGun | null =
-    variant.id === "ak" ? "ak47" : variant.id === "m4" ? "m4" : null;
-  const worldFile = /-world\.glb$/.test(variant.asset);
+  const skinTarget = skinTargetOf(variant.asset);
+  const skinGun: SkinnableGun | null = skinTarget?.gun ?? null;
+  const worldFile = !!skinTarget?.world;
   let wantedWeaponSkin: WeaponSkinId | null = null,
     skinAttachments = false;
   const applySkin = () => {
@@ -1142,9 +1142,12 @@ export function createAuthoredViewmodel(
     get loaded() {
       return loaded;
     },
+    /** The gun this model is, for weapon skins (null: a gun without skins). */
+    skinGun,
     /**
-     * Put a weapon skin on this gun (AK-47 and M4 only; null: the standard finish). Cosmetic
-     * only. `attachments`: battle royale, where the attachment fitter shows the M4's suppressor.
+     * Put a weapon skin on this gun (null: the standard finish; a skin for another gun is
+     * ignored). Cosmetic only. `attachments`: battle royale, where the attachment fitter shows
+     * the M4's suppressor.
      */
     setWeaponSkin(id: WeaponSkinId | null, options: { attachments?: boolean } = {}) {
       if (!skinGun) return;

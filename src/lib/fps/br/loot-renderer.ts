@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { WORLD_RIFLES } from "../model-assets";
 import { applyWeaponSkin } from "../weapon-skin-material";
-import { weaponSkinByCode } from "../weapon-skins";
+import { isSkinnableGun, weaponSkinByCode } from "../weapon-skins";
 import { OWN_MATRICES } from "./scene-transforms";
 import { loadAttachmentParts, normPart, sniperScope } from "./attachment-fit";
 import {
@@ -458,7 +458,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
     // A skinned gun keeps its skin on the ground (weapon-skins.ts; the pool's model wears it
     // while it lies here, the standard finish once it shows another gun).
     const skin = weaponSkinByCode(skinCode);
-    if (id === "ak47" || id === "m4")
+    if (isSkinnableGun(id))
       void applyWeaponSkin(slot.object, id, skin?.gun === id ? skin.id : null, {
         model: "world",
         tier: "world",

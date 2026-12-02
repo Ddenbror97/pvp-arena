@@ -20,6 +20,23 @@ def hue_rgb(h):
     return np.clip(np.abs(k * 6 - 3) - 1, 0, 1)
 
 
+PALETTES = {
+    "awp": [(1.0, 0.35, 0.75), (0.55, 0.3, 1.0), (0.2, 0.85, 0.8), (0.55, 0.95, 0.4)],
+    "deagle": [(1.0, 0.4, 0.8), (0.35, 0.8, 1.0), (0.75, 0.6, 1.0), (1.0, 0.6, 0.45)],
+    "crystal": [(0.1, 0.2, 1.0), (0.45, 0.25, 1.0), (0.15, 0.75, 1.0), (0.7, 0.3, 1.0)],
+}
+
+
+def cyc(stops, f):
+    """Cyclic blend through the colour stops (f in turns)."""
+    n = len(stops)
+    x = np.mod(f, 1.0) * n
+    i = np.floor(x).astype(int) % n
+    w = (x - np.floor(x))[:, None]
+    w = w * w * (3 - 2 * w)
+    return stops[i] * (1 - w) + stops[(i + 1) % n] * w
+
+
 def tex(img, uv):
     H, W = img.shape[:2]
     x = np.clip((uv[:, 0] * W - 0.5).astype(int), 0, W - 1)
@@ -53,10 +70,11 @@ def main():
     L = np.array([-0.4, 0.8, 0.6]); L /= np.linalg.norm(L)
     L2 = np.array([0.7, 0.2, 0.4]); L2 /= np.linalg.norm(L2)
     period = 6.0
-    for i, p in enumerate(parts):
-        if p.name in hidden:
+    names = [str(x) for x in z["names"]]
+    for p in parts:
+        if p.name in hidden or p.name not in names:
             continue
-        uv = z[f"p{i}"]
+        uv = z[f"p{names.index(p.name)}"]
         P = p.pos @ R.T
         Nv = p.nor @ R.T
         tri = p.index
@@ -106,7 +124,19 @@ def main():
             env = 0.12 + 0.18 * np.clip(nn[:, 1], 0, 1)
             fres = (1 - np.clip(nn @ view, 0, 1)) ** 5
             shade += env[:, None] * (diff_c + spec_c * (1 - rough[:, None]) * 1.5 + fres[:, None] * 0.25)
-            if mode == "nebula-rgb":
+            if mode in PALETTES:
+                stops = np.array(PALETTES[mode])
+                if mode in ("awp", "deagle"):
+                    ndv = np.clip(np.abs(nn @ view), 0, 1)
+                    f = mk[:, 1] * 1.2 + (1 - ndv) * 0.9 + t / 40
+                    film = cyc(stops, f)
+                    k = mk[:, 0:1]
+                    # recolour the chrome before shading (approximation: re-shade the reflection)
+                    shade = shade * (1 - k) + shade * film * 1.6 * k
+                    em = cyc(stops, f) * mk[:, 2:3] * 1.4
+                else:  # crystal
+                    em = cyc(stops, mk[:, 1] + t / 20) * (mk[:, 0:1] ** 1.5) * 1.8
+            elif mode == "nebula-rgb":
                 em = hue_rgb(mk[:, 1] * 1.5 - t / period) * (mk[:, 0:1] ** 1.8) * 1.1 + mk[:, 2:3] * 1.2
             elif mode == "galaxy":
                 pos = bc @ p.pos[tri[k]]

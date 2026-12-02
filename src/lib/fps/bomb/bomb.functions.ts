@@ -33,7 +33,7 @@ export const bombAdmission = createServerFn({ method: "POST" })
         // The character skin wanted (character-skins.ts requestedSkin); worn only if allowed.
         skin: z.string().max(40).optional(),
         // Weapon skins wanted (skin-request.ts requestedWeaponSkins); used only if allowed.
-        wskins: z.array(z.string().max(40)).max(4).optional(),
+        wskins: z.array(z.string().max(40)).max(8).optional(),
       })
       .parse(raw ?? {}),
   )

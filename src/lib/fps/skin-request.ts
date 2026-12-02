@@ -47,7 +47,7 @@ export function requestedWeaponSkins(): WeaponSkinId[] {
     return (window.localStorage.getItem("fps.wskins") ?? "")
       .split(",")
       .filter(isWeaponSkinId)
-      .slice(0, 4);
+      .slice(0, 8);
   } catch {
     return [];
   }

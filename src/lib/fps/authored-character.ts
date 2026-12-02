@@ -1900,18 +1900,16 @@ export function createCharacter(
       return wornSkin;
     },
     /**
-     * Weapon skins on this character's AK-47 and M4 (weapon-skins.ts; null or absent: the
-     * standard finish). Cosmetic only. `attachments`: battle royale (the attachment fitter
+     * Weapon skins on this character's guns (weapon-skins.ts; null or absent: the standard
+     * finish). Cosmetic only. `attachments`: battle royale (the attachment fitter
      * shows the M4's suppressor).
      */
     setWeaponSkins(
       skins: Partial<Record<SkinnableGun, WeaponSkinId>> | null | undefined,
       options: { attachments?: boolean } = {},
     ) {
-      for (const view of [weapon, alt]) {
-        if (!view) continue;
-        const gun = view.variant === "m4" ? "m4" : view.variant === "ak" ? "ak47" : null;
-        if (gun) view.setWeaponSkin(skinForGun(skins, gun), options);
+      for (const view of [weapon, alt, awp, smg, pistol, shotgun]) {
+        if (view?.skinGun) view.setWeaponSkin(skinForGun(skins, view.skinGun), options);
       }
     },
     /**

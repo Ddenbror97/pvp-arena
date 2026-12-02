@@ -9,7 +9,7 @@ and scales whole islands so the skin texture has an even, view-weighted density.
 Output: one uint16 UV pair per vertex for every mesh, in dump order. The game attaches
 it as the `uv2` attribute of the existing geometry (no new GLB, no new vertices).
 
-usage: python3 -I repack.py <dump.json> <uv attrs: uv1,uv0> <size> <weights.json|-> <out.npz> [split,meshes] [--pad=N]
+usage: python3 -I repack.py <dump.json> <uv attrs: uv1,uv0> <size> <weights.json|-> <out.npz> [split,meshes] [--pad=N] [--skip=meshes]
 
 Meshes listed in [split,meshes] get per-corner UVs (drawn unindexed for the skin).
 """
@@ -171,14 +171,18 @@ def write_sidecar(path, parts, uvs, split):
 def main():
     dump, attr, size, wpath, out = sys.argv[1:6]
     global PAD
-    args = [a for a in sys.argv[6:] if not a.startswith("--pad=")]
+    args = [a for a in sys.argv[6:] if not a.startswith("--")]
+    skip: list[str] = []
     for a in sys.argv[6:]:
         if a.startswith("--pad="):
             PAD = int(a[6:])
+        elif a.startswith("--skip="):
+            skip = a[7:].split(",")
     split = [s for s in (args[0].split(",") if args else []) if s]
     size = int(size)
     weights = {} if wpath == "-" else json.load(open(wpath))
-    parts = gunmesh.load(dump)
+    # Meshes the skin leaves alone (glass, a shotgun shell): not in the sidecar, so never skinned.
+    parts = [p for p in gunmesh.load(dump) if p.name not in skip]
     isls = collect(parts, attr, weights, split)
     lo, hi = 1.0, 1e6
     for _ in range(40):
