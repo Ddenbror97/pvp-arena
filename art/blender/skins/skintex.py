@@ -5,7 +5,7 @@ merged into one outfit mesh per rig, checks rendered and the GLB exported.
 
 Atlas cells (u0, v0, u1, v1; Blender UVs, v up). The garments' own UVs fill their cell.
 """
-import bpy, bmesh, json, math, os
+import bpy, bmesh, json, math, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -197,6 +197,9 @@ def gloss_to_rough(path, size):
 
 def paint_garments(atlas):
     c = atlas.cfg
+    if c.get("neon"):  # Neon Maverick paints its own (stylized.py)
+        import stylized
+        return stylized.paint_garments(atlas, sys.modules[__name__])
     pal = lambda k: [hexrgb(x) for x in c[k]]
     n = 1024
     for cell, tex, key, seed in (("shirt", "Material_17", "shirt", 1), ("trousers", "Material_16", "trousers", 2)):
@@ -471,6 +474,9 @@ def merge_parts(role, rig, parts, mat):
                 o.data.uv_layers.remove(o.data.uv_layers[1])
             o.data.uv_layers[0].name = "UVMap"
             objs.append(o)
+    if os.environ.get("SKIN_TRIS"):  # the triangle budget by part
+        tri = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
+        print(f"[{role}] triangles:", ", ".join(f"{o.name.split('-', 1)[-1]} {tri(o)}" for o in sorted(objs, key=tri, reverse=True)))
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)

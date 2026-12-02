@@ -274,3 +274,32 @@ used on the new parts.
 - Downloaded and evaluated, not used: *Military tactical suit*, *Game Ready low poly character
   tactical*, *Carbon Mask Low Poly* (DanlyVostok), *Balaclava - scarf as a hood - 3D scan*
   (Tijerín Art Studio), *Helmet Mask Shemagh Pack* (00amza); all CC BY 4.0.
+
+## Neon Maverick (skins/neon_maverick.glb)
+
+A stylized cartoon operator (owner's brief and concept), built with the same pipeline
+(art/blender/skins, stylized.py) on the Police and Terrorist skeletons, from the Gorka trousers
+above, the bodybuilder arms above (no tattoos) and the parts below. Made for this project: the
+sunglasses, the gaming headset, the rolled-down hood, the rolled cuffs, the open chest rig and its
+pouches, the belt, thigh holster, knee pads, drawstrings, fingerless glove shells, every texture
+(the hoodie's cotton, the camouflage, the sneakers' colours, the skin) and the emblems, which are
+the site's own PvP mark (public/brand).
+
+- **18x Stylized Men's Heads** (the head and its hair), Jungle Jim:
+  https://sketchfab.com/3d-models/18x-stylized-mens-heads-355aa1074b38452d92176f90a1aa8bb2
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: one head (swept-back blond hair, grin) welded, cut at the collar, fitted to each
+  character's head, decimated, skinned to the head and neck bones; its own texture.
+- **Hoodie**, Pieter Ferreira:
+  https://sketchfab.com/3d-models/hoodie-6dca9cd855a8441881f0b324236cf325
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: the hood cut off (a rolled hood modelled in its place), resized and warped to each
+  character, sleeves cut and rolled, decimated, unwrapped, skinned; our own purple cotton texture.
+- **Futuristic High Top Sneakers**, Alexei Ostapenko:
+  https://sketchfab.com/3d-models/futuristic-high-top-sneakers-39ee9f7b201a4c1f9138fa0fd6d163c0
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: one shoe's parts decimated and joined, fitted to each character's feet (the right one
+  mirrored), skinned; flat purple, white and black, the PvP mark on the tongue.
+- Downloaded and evaluated, not used: *Anubis high-top sneakers* (lpriep), *Stylized Gaming
+  Headphones with Microphone* (navyasngl), *Free Cartoon Game Man Character (Rigged)* (Canino3d),
+  *First-Person Arm & Hand - Fingerless Gloves* (Exactly); all CC BY 4.0.

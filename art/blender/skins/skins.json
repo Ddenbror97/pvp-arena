@@ -354,5 +354,152 @@
     },
     "mask_faces": 850,
     "neck_seal": true
+  },
+  "neon_maverick": {
+    "_comment": "Neon Maverick (owner's brief 2026-12-01, renamed from Purple Royale): a premium stylized cartoon operator. Blond swept-back hair, grin, black angular sunglasses, purple and black headset; purple hoodie (hood down, sleeves rolled up, drawstrings, the PvP mark on the chest, chevrons on the shoulders); black vest with the mark on its back; black cargo trousers with a dark purple camo, belt, thigh holster, knee pads with the mark; purple, white and black high-top sneakers with the mark on the tongue; black fingerless gloves. No POLICE patch (owner: 'no police logo on the cloth') and no plate carrier, an open chest rig (owner: 'no packback on him'). Every emblem is the site's PvP mark (owner: 'pvp logo instead of that crown, so it match our website'). See stylized.py.",
+    "neon": true,
+    "shirt": [
+      "#7825D9"
+    ],
+    "trousers": [
+      "#18181F"
+    ],
+    "vest": [
+      "#18181F"
+    ],
+    "boots": [
+      "#7825D9"
+    ],
+    "gloves": "#D49470",
+    "terrorist_kept": "#D49470",
+    "balaclava": false,
+    "gaiter": false,
+    "shemagh": false,
+    "police_patch": false,
+    "neck_seal": false,
+    "rough": {
+      "fabric": 0.85,
+      "vest": 0.8,
+      "hardware": 0.5,
+      "boots": 0.62,
+      "gloves": 0.7
+    },
+    "boot_source": "sneakers",
+    "boot_height": 0.17,
+    "head_faces": 3800,
+    "head_scale": 1.12,
+    "hoodie_faces": 4000,
+    "rib_faces": 900,
+    "roll_at": 0.32,
+    "cuff_width": 0.05,
+    "cuff_thick": 0.012,
+    "arm_faces": 1600,
+    "palette": {
+      "purple": "#7825D9",
+      "purple_bright": "#A64DFF",
+      "purple_dark": "#421578",
+      "black": "#18181F",
+      "white": "#F1EFF7",
+      "hair": "#E9AD42",
+      "skin": "#D49470",
+      "skin_dark": "#9A5E43",
+      "skin_red": "#C77560",
+      "ink": "#1E2328",
+      "webbing": "#26262E"
+    },
+    "cells": {
+      "shirt": [
+        0.0,
+        0.75,
+        0.5,
+        1.0
+      ],
+      "head": [
+        0.5,
+        0.625,
+        1.0,
+        1.0
+      ],
+      "trousers": [
+        0.0,
+        0.5,
+        0.5,
+        0.75
+      ],
+      "boots": [
+        0.5,
+        0.375,
+        0.75,
+        0.625
+      ],
+      "headset": [
+        0.75,
+        0.375,
+        1.0,
+        0.625
+      ],
+      "arms": [
+        0.5,
+        0.25,
+        0.75,
+        0.375
+      ],
+      "decals": [
+        0.75,
+        0.25,
+        1.0,
+        0.375
+      ],
+      "kept-police": [
+        0.5,
+        0.0,
+        0.75,
+        0.25
+      ],
+      "kept-terrorist": [
+        0.75,
+        0.0,
+        1.0,
+        0.25
+      ],
+      "gear": [
+        0.0,
+        0.0,
+        0.25,
+        0.25
+      ],
+      "rib": [
+        0.25,
+        0.125,
+        0.5,
+        0.25
+      ],
+      "headwear": [
+        0.25,
+        0.0,
+        0.5,
+        0.125
+      ],
+      "vest-police": [
+        0.0,
+        0.25,
+        0.25,
+        0.5
+      ],
+      "vest-terrorist": [
+        0.25,
+        0.25,
+        0.5,
+        0.5
+      ]
+    },
+    "pants_faces": 2300,
+    "back_mark_below": 0.25,
+    "hood_roll": 0.044,
+    "pants_top": 0.1,
+    "arm_in_cuff": 0.025,
+    "head_back": {
+      "terrorist": 0.03
+    }
   }
 }

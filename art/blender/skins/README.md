@@ -114,3 +114,23 @@ Sources (download as glTF into `sources/<folder>`; CC BY 4.0, credited in ATTRIB
 `skull` (Free Pack - Human Skull, PolyOne Studio), `bodybuilder` (bodybuilder man anatomy
 practice basemesh, AaronJOlson). Evaluated and not used: `suit`, `tactchar`, `carbon`
 (DanlyVostok), `balaclava` (Tijerín Art Studio), the helmet/mask/shemagh pack (00amza).
+
+## Neon Maverick (stylized.py)
+
+A stylized cartoon operator (owner's brief and concept, 2026-12-01). Same pipeline and the Gorka
+trousers (`pants_top`: cut under the hoodie, its bib showed through), with its own parts:
+
+| Part | How |
+| --- | --- |
+| head | Jungle Jim's swept-back blond, grinning head (`toonheads`, Object_72–74): welded, scaled eye to chin (`head_scale`: cartoon heads run big), its eyes at the rig's eyes, cut at the collar, `head_faces`; replaces the base head (no base mesh kept) |
+| sunglasses, headset | modelled here: angular wraparound glasses; over-ear cups (the PvP mark on each) on a band over the hair |
+| hoodie | Pieter Ferreira's `hoodie` (twice life size: scaled, then warped like the Gorka; a seam down the torso's side below the armpit), its hood cut off and a rolled hood modelled round the neck's back (`hood_roll`), sleeves cut at `roll_at` of the forearm with a rolled cuff; unwrapped in the download's own space (the same layout on both rigs) and baked (`fabric_shader`) |
+| forearms | the bodybuilder arms (no tattoos) from inside the rolled cuff to the wrist |
+| gloves | fingerless: a shell over the kept hands' palm, back and first finger joints (the kept hands recoloured to skin); a wrist band |
+| chest rig | instead of the plate carrier (owner: no backpack): a panel with four pouches across the belly, a band round the back, H shoulder straps; drawn as the vest (not in the battle royale), baked per rig (`vest-police`, `vest-terrorist`) |
+| belt, holster, knee pads, drawstrings | modelled here |
+| sneakers | Alexei Ostapenko's high tops (`sneakers`, `boot_source`): one shoe's parts in flat bands (purple upper, white sole and heel cup, black collar, counter and strap), the PvP mark on the tongue (turned back to read on the mirrored right shoe) |
+| marks | the site's PvP mark (`public/brand/arena-logo-email.png`) on the chest, the hoodie's back, the knee pads, the headset; chevrons on the sleeves |
+
+First person: `neon_maverick-forearm.webp` (cartoon skin, the rolled purple sleeve's edge at the
+elbow, a wrist band), black gloves.
