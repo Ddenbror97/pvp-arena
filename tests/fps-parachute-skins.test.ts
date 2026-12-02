@@ -27,8 +27,9 @@ describe("parachute skin registry", () => {
     expect(parseParachuteSkinId(42)).toBe("default");
     expect(parseParachuteSkinId("purple_dominion")).toBe("purple_dominion");
   });
-  it("is unpublished: admins only until the owner approves", () => {
-    expect(PARACHUTE_SKINS.purple_dominion.availability).toBe("dev");
+  it("is released as Violet Descent (on sale at $4.99, 20261202080000)", () => {
+    expect(PARACHUTE_SKINS.purple_dominion.name).toBe("Violet Descent");
+    expect(PARACHUTE_SKINS.purple_dominion.availability).toBe("released");
   });
 });
 
@@ -151,7 +152,7 @@ type GltfJson = {
   }[];
 };
 
-describe("Purple Dominion canopy (public/fps/br/models/canopy-purple_dominion.glb)", () => {
+describe("Violet Descent canopy (public/fps/br/models/canopy-purple_dominion.glb)", () => {
   it("is the default wing with textures: same shape budget, morphs, far stand-in, smoke nozzles", async () => {
     const file = "public/fps/br/models/canopy-purple_dominion.glb";
     expect(statSync(file).size).toBeLessThan(600 * 1024);

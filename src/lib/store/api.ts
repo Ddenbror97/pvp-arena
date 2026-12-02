@@ -57,7 +57,7 @@ export type StoreCatalog = {
   equippedSkin: CharacterSkinId | null;
   ownedParachutes: ParachuteSkinId[];
   equippedParachute: ParachuteSkinId | null;
-  /** Weapon skins (20261202080000), their own category. */
+  /** Weapon skins (20261202090000), their own category. */
   weaponSkins: WeaponSkinProduct[];
   ownedWeaponSkins: WeaponSkinId[];
   /** The skin equipped on each gun (guns without one are absent). */

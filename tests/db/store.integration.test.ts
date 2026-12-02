@@ -614,7 +614,9 @@ d("premium skin store (isolated schema)", () => {
         "shadow_operator",
         "desert_raider",
         "woodland_ghillie",
-        // Weapon skins (20261202080000), released at the owner's prices.
+        "neon_maverick",
+        "purple_dominion",
+        // Weapon skins (20261202090000), released at the owner's prices.
         "ak47_rainbow_overdrive",
         "m4_galaxy_rift",
         "awp_crimson_cosmos",
@@ -623,6 +625,22 @@ d("premium skin store (isolated schema)", () => {
         "spas12_cosmic_marble",
       ]);
       expect(anon.products[4]).toMatchObject({ price_cents: 2499, available: true });
+      // Released 2026-12-02 (20261202080000).
+      expect(anon.products[5]).toMatchObject({
+        kind: "character_skin",
+        skin: "neon_maverick",
+        price_cents: 1499,
+        available: true,
+        featured: false,
+      });
+      expect(anon.products[6]).toMatchObject({
+        kind: "parachute_skin",
+        skin: "purple_dominion",
+        name: "Violet Descent",
+        price_cents: 499,
+        available: true,
+        modes: ["br"],
+      });
       expect(anon.products[0]).toMatchObject({
         price_cents: 1599,
         currency: "USD",
@@ -729,30 +747,40 @@ d("premium skin store (isolated schema)", () => {
       expect(a.n).toBe(2);
     });
 
-    it("keeps the Purple Dominion canopy unpublished, and equips and signs canopies once released", async () => {
+    it("hides an unpublished canopy, and sells, equips and signs Violet Descent once released", async () => {
       const chute = async (uid: string, requested: string | null = null) =>
         (await as(uid, (tx) => tx`select pvp_test.fps_parachute_skin(${requested}) r`))[0].r as
           string | null;
       const u = await user("chute", 3000);
-      // Unpublished (20261202060000): hidden, not for sale, not equippable; admins may test it.
-      const anon = (await as(null, (tx) => tx`select pvp_test.store_catalog() r`, ""))[0].r;
-      expect(anon.products.map((p: { id: string }) => p.id)).not.toContain("purple_dominion");
-      expect(await buy(u, "purple_dominion", randomUUID(), 999)).toEqual({
-        ok: false,
-        code: "PRODUCT_UNAVAILABLE",
-      });
-      expect(await chute(u, "purple_dominion")).toBeNull();
-      expect(
-        await err(as(u, (tx) => tx`select pvp_test.locker_equip_parachute('purple_dominion')`)),
-      ).toMatch(/NOT_FOUND/);
-      expect(await chute(await admin(), "purple_dominion")).toBe("purple_dominion");
-      // Released (as a later migration and the admin console would), then bought at $9.99.
-      await sql`update pvp_test.cosmetics set active = true where asset_key = 'chute:purple_dominion'`;
-      await sql`update pvp_test.store_products set visible = true, available = true where id = 'purple_dominion'`;
+      // Unpublished (as 20261202070000 installed it): hidden, not for sale, not equippable;
+      // admins may still test it.
+      await sql`update pvp_test.store_products set visible = false, available = false where id = 'purple_dominion'`;
+      await sql`update pvp_test.cosmetics set active = false where asset_key = 'chute:purple_dominion'`;
       try {
-        expect(await buy(u, "purple_dominion", randomUUID(), 999)).toMatchObject({
+        const anon = (await as(null, (tx) => tx`select pvp_test.store_catalog() r`, ""))[0].r;
+        expect(anon.products.map((p: { id: string }) => p.id)).not.toContain("purple_dominion");
+        expect(await buy(u, "purple_dominion", randomUUID(), 499)).toEqual({
+          ok: false,
+          code: "PRODUCT_UNAVAILABLE",
+        });
+        expect(await chute(u, "purple_dominion")).toBeNull();
+        expect(
+          await err(as(u, (tx) => tx`select pvp_test.locker_equip_parachute('purple_dominion')`)),
+        ).toMatch(/NOT_FOUND/);
+        expect(await chute(await admin(), "purple_dominion")).toBe("purple_dominion");
+      } finally {
+        await sql`update pvp_test.cosmetics set active = true where asset_key = 'chute:purple_dominion'`;
+        await sql`update pvp_test.store_products set visible = true, available = true where id = 'purple_dominion'`;
+      }
+      // Released as Violet Descent (20261202080000): the old $9.99 is refused, bought at $4.99.
+      {
+        expect(await buy(u, "purple_dominion", randomUUID(), 999)).toEqual({
+          ok: false,
+          code: "PRICE_CHANGED",
+        });
+        expect(await buy(u, "purple_dominion", randomUUID(), 499)).toMatchObject({
           ok: true,
-          price_cents: 999,
+          price_cents: 499,
         });
         expect(await chute(u)).toBeNull();
         expect(
@@ -773,10 +801,26 @@ d("premium skin store (isolated schema)", () => {
         ).toMatch(/NOT_FOUND/);
         await as(u, (tx) => tx`select pvp_test.locker_equip_parachute('default')`);
         expect(await chute(u)).toBeNull();
-      } finally {
-        await sql`update pvp_test.store_products set visible = false, available = false where id = 'purple_dominion'`;
-        await sql`update pvp_test.cosmetics set active = false where asset_key = 'chute:purple_dominion'`;
       }
+    });
+
+    it("sells Neon Maverick at $14.99 and signs it into every mode", async () => {
+      const u = await user("neon", 2000);
+      expect(await buy(u, "neon_maverick", randomUUID(), 999)).toEqual({
+        ok: false,
+        code: "PRICE_CHANGED",
+      });
+      expect(await buy(u, "neon_maverick", randomUUID(), 1499)).toMatchObject({
+        ok: true,
+        skin: "neon_maverick",
+        price_cents: 1499,
+        balance_cents: 501,
+      });
+      await as(u, (tx) => tx`select pvp_test.locker_equip('neon_maverick')`);
+      for (const mode of ["duel", "bomb", "br"])
+        expect(
+          (await as(u, (tx) => tx`select pvp_test.fps_character_skin(null, ${mode}) r`))[0].r,
+        ).toBe("neon_maverick");
     });
   });
 
@@ -806,7 +850,7 @@ d("premium skin store (isolated schema)", () => {
         "shadow_operator",
         "desert_raider",
         "woodland_ghillie",
-        // The admin console lists hidden products too: the unpublished canopy (20261202060000).
+        "neon_maverick",
         "purple_dominion",
         "ak47_rainbow_overdrive",
         "m4_galaxy_rift",
@@ -816,12 +860,21 @@ d("premium skin store (isolated schema)", () => {
         "spas12_cosmic_marble",
       ]);
       expect(list[4]).toMatchObject({ price_cents: 2499, available: true, release_blocker: null });
+      // Both released 2026-12-02 (20261202080000).
       expect(list[5]).toMatchObject({
+        kind: "character_skin",
+        price_cents: 1499,
+        visible: true,
+        available: true,
+        cosmetic_active: true,
+      });
+      expect(list[6]).toMatchObject({
         kind: "parachute_skin",
-        price_cents: 999,
-        visible: false,
-        available: false,
-        cosmetic_active: false,
+        name: "Violet Descent",
+        price_cents: 499,
+        visible: true,
+        available: true,
+        cosmetic_active: true,
       });
       const update = (id: string, patch: unknown) =>
         adminCall(

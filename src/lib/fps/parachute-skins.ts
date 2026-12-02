@@ -46,7 +46,7 @@ export const PARACHUTE_SKINS: Readonly<Record<ParachuteSkinId, ParachuteSkin>> =
   purple_dominion: {
     id: "purple_dominion",
     code: 1,
-    name: "Purple Dominion",
+    name: "Violet Descent",
     description:
       "Own the skies. Descend beneath the signature PVPspinArena canopy, leaving twin trails of violet smoke across the battlefield.",
     rarity: "legendary",
@@ -56,7 +56,7 @@ export const PARACHUTE_SKINS: Readonly<Record<ParachuteSkinId, ParachuteSkin>> =
     asset: "/fps/br/models/canopy-purple_dominion.glb",
     smoke: { core: "#8a2be2", edge: "#c9a6ff" },
     preview: { swatch: ["#0E0C14", "#7C2BEA", "#B067FF", "#3B1078", "#B9BEC8"] },
-    availability: "dev",
+    availability: "released",
   },
 };
 
