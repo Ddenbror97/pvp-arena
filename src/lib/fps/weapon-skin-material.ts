@@ -270,7 +270,7 @@ float roughnessFactor = roughness * wsPack.b;
 	material.specularF90 = 0.15;
 #else
 	// coloured chrome: grazing reflections stay tinted instead of turning white
-	material.specularF90 = 0.3;
+	material.specularF90 = 0.2;
 #endif`,
       )
       .replace("#include <metalnessmap_fragment>", "float metalnessFactor = metalness * wsPack.a;")
@@ -301,10 +301,11 @@ float roughnessFactor = roughness * wsPack.b;
 		float wsNdv = saturate( dot( normal, normalize( vViewPosition ) ) );
 		float wsF = wsM.g + ( 1.0 - wsNdv ) * 0.1 + 0.03 * sin( wsTime * 0.4 ) + wsBoost * 0.3;
 		vec3 wsFilm = wsPalette( wsF );
-		// (squared: deep, saturated tints; a pale tint on chrome reads as plain silver)
-		vec3 wsTint = wsFilm * wsFilm;
-		diffuseColor.rgb = mix( diffuseColor.rgb, wsTint * ( 0.55 + 0.35 * diffuseColor.g ), wsM.r );
-		totalEmissiveRadiance = wsTint * wsM.b * ( 1.0 + 1.4 * wsBoost ) + wsTint * 0.22 * wsM.r;
+		// (cubed: deep, saturated tints; a pale tint on chrome reads as plain silver)
+		vec3 wsTint = wsFilm * wsFilm * wsFilm;
+		diffuseColor.rgb = mix( diffuseColor.rgb, wsTint * ( 0.75 + 0.25 * diffuseColor.g ), wsM.r );
+		// (anodised colour lit from within a little, so it stays vivid in shade and under a grey sky)
+		totalEmissiveRadiance = wsTint * wsM.b * ( 1.0 + 1.4 * wsBoost ) + wsTint * ( 0.2 + 0.9 * pow( 1.0 - wsNdv, 1.5 ) ) * wsM.r;
 	}
 #elif WS_LOOK == 3
 	// crystal inlays: each crystal its own shade of the palette, shimmering slowly
