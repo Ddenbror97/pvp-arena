@@ -185,7 +185,7 @@ export function SiteHeader({ className }: { className?: string }) {
               Rewards
             </Link>
           ) : null}
-          <Link to="/store" className={link}>
+          <Link to="/store" className={cn(link, "hidden [@media(any-pointer:fine)]:inline-flex")}>
             Store
           </Link>
         </nav>
@@ -543,10 +543,6 @@ export function MobileTabBar({ className }: { className?: string }) {
         }}
       >
         <Circle className="h-5 w-5" />8 Pool
-      </Link>
-      <Link to="/store" className={tab}>
-        <ShoppingBag className="h-5 w-5" />
-        Store
       </Link>
       <Link to="/fairness" className={tab}>
         <ShieldCheck className="h-5 w-5" />
