@@ -28,6 +28,7 @@ const SKINS = process.argv.slice(2).length
       "woodland_ghillie",
       "azrael_death_stalker",
       "the_enforcer",
+      "neon_maverick",
     ];
 
 /** Which rig the portrait card shows, and the pose (the art direction of each outfit). */
@@ -38,6 +39,7 @@ const CARD = {
   woodland_ghillie: { seat: "B", pose: "idle", yaw: -0.3, exposure: 1.3 },
   azrael_death_stalker: { seat: "B", pose: "aim", yaw: -0.35, exposure: 1.55 },
   the_enforcer: { seat: "A", pose: "aim", yaw: -0.35, exposure: 1.35 },
+  neon_maverick: { seat: "A", pose: "aim", yaw: -0.35, exposure: 1.2 },
 };
 
 const js = (

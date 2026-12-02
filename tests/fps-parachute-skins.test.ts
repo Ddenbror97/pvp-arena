@@ -27,8 +27,8 @@ describe("parachute skin registry", () => {
     expect(parseParachuteSkinId(42)).toBe("default");
     expect(parseParachuteSkinId("purple_dominion")).toBe("purple_dominion");
   });
-  it("is unpublished: admins only until the owner approves", () => {
-    expect(PARACHUTE_SKINS.purple_dominion.availability).toBe("dev");
+  it("is released (on sale at $9.99, 20261202080000)", () => {
+    expect(PARACHUTE_SKINS.purple_dominion.availability).toBe("released");
   });
 });
 

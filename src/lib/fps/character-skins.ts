@@ -172,7 +172,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     // art/blender/skins stylized.py: a stylized cartoon operator. His own head (swept-back
     // blond hair, grin) replaces the base head, so no base mesh is kept. The open chest rig is
     // the vest (not drawn in the battle royale, where armour is loot); no backpack, no POLICE
-    // patch (owner). Every emblem is the site's PvP mark. Suggested price $14.99: not on sale.
+    // patch (owner). Every emblem is the site's PvP mark. On sale at $14.99 (20261202080000).
     asset: "/fps/models/skins/neon_maverick.glb",
     keepBase: { police: [], terrorist: [] },
     firstPerson: {
@@ -181,7 +181,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       bareForearms: "/fps/models/skins/neon_maverick-forearm.webp",
     },
     preview: { swatch: ["#7825D9", "#A64DFF", "#18181F", "#F1EFF7", "#E9AD42"] },
-    availability: "dev",
+    availability: "released",
     collection: "stylized_operators",
   },
 };
