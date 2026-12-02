@@ -635,6 +635,56 @@ d("premium skin store (isolated schema)", () => {
         await sql`select count(*)::int n from pvp_test.audit_logs where actor_id = ${u}::uuid and action = 'locker_skin_equipped'`;
       expect(a.n).toBe(2);
     });
+
+    it("keeps the Purple Dominion canopy unpublished, and equips and signs canopies once released", async () => {
+      const chute = async (uid: string, requested: string | null = null) =>
+        (await as(uid, (tx) => tx`select pvp_test.fps_parachute_skin(${requested}) r`))[0].r as
+          string | null;
+      const u = await user("chute", 3000);
+      // Unpublished (20261202060000): hidden, not for sale, not equippable; admins may test it.
+      const anon = (await as(null, (tx) => tx`select pvp_test.store_catalog() r`, ""))[0].r;
+      expect(anon.products.map((p: { id: string }) => p.id)).not.toContain("purple_dominion");
+      expect(await buy(u, "purple_dominion", randomUUID(), 999)).toEqual({
+        ok: false,
+        code: "PRODUCT_UNAVAILABLE",
+      });
+      expect(await chute(u, "purple_dominion")).toBeNull();
+      expect(
+        await err(as(u, (tx) => tx`select pvp_test.locker_equip_parachute('purple_dominion')`)),
+      ).toMatch(/NOT_FOUND/);
+      expect(await chute(await admin(), "purple_dominion")).toBe("purple_dominion");
+      // Released (as a later migration and the admin console would), then bought at $9.99.
+      await sql`update pvp_test.cosmetics set active = true where asset_key = 'chute:purple_dominion'`;
+      await sql`update pvp_test.store_products set visible = true, available = true where id = 'purple_dominion'`;
+      try {
+        expect(await buy(u, "purple_dominion", randomUUID(), 999)).toMatchObject({
+          ok: true,
+          price_cents: 999,
+        });
+        expect(await chute(u)).toBeNull();
+        expect(
+          (await as(u, (tx) => tx`select pvp_test.locker_equip_parachute('purple_dominion') r`))[0]
+            .r,
+        ).toMatchObject({ equipped_parachute: "purple_dominion" });
+        expect(await chute(u)).toBe("purple_dominion");
+        const mine = (await as(u, (tx) => tx`select pvp_test.store_catalog() r`))[0].r;
+        expect(mine).toMatchObject({
+          owned_parachutes: ["purple_dominion"],
+          equipped_parachute: "purple_dominion",
+          owned_skins: [],
+          equipped_skin: null,
+        });
+        // The character skin slot is its own: a canopy is not an outfit.
+        expect(
+          await err(as(u, (tx) => tx`select pvp_test.locker_equip('purple_dominion')`)),
+        ).toMatch(/NOT_FOUND/);
+        await as(u, (tx) => tx`select pvp_test.locker_equip_parachute('default')`);
+        expect(await chute(u)).toBeNull();
+      } finally {
+        await sql`update pvp_test.store_products set visible = false, available = false where id = 'purple_dominion'`;
+        await sql`update pvp_test.cosmetics set active = false where asset_key = 'chute:purple_dominion'`;
+      }
+    });
   });
 
   describe("store admin", () => {
@@ -663,8 +713,17 @@ d("premium skin store (isolated schema)", () => {
         "shadow_operator",
         "desert_raider",
         "woodland_ghillie",
+        // The admin console lists hidden products too: the unpublished canopy (20261202060000).
+        "purple_dominion",
       ]);
       expect(list[4]).toMatchObject({ price_cents: 2499, available: true, release_blocker: null });
+      expect(list[5]).toMatchObject({
+        kind: "parachute_skin",
+        price_cents: 999,
+        visible: false,
+        available: false,
+        cosmetic_active: false,
+      });
       const update = (id: string, patch: unknown) =>
         adminCall(
           adm,

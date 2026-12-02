@@ -1,4 +1,5 @@
 import { isCharacterSkinId, type CharacterSkinId } from "./character-skins";
+import { isParachuteSkinId, type ParachuteSkinId } from "./parachute-skins";
 
 /**
  * The equipped skin lives on the server (the Locker, locker_equip): the admission request sends
@@ -22,4 +23,18 @@ export function requestedSkin(): CharacterSkinId | null {
 export function wantedSkin(): { skin?: CharacterSkinId } {
   const skin = requestedSkin();
   return skin && skin !== "default" ? { skin } : {};
+}
+
+/**
+ * The battle royale's parachute skin wanted for testing (`?chute=`), like `?skin=`: the server
+ * signs the equipped, owned canopy anyway; an admin may try any (parachute-skins.ts).
+ */
+export function wantedChute(): { chute?: ParachuteSkinId } {
+  if (typeof window === "undefined") return {};
+  try {
+    const q = new URLSearchParams(window.location.search).get("chute");
+    return isParachuteSkinId(q) && q !== "default" ? { chute: q } : {};
+  } catch {
+    return {};
+  }
 }

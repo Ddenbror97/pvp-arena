@@ -8,6 +8,7 @@ import * as THREE from "three";
  */
 import { validateBrAct, type BrAct } from "../../../src/lib/fps/br/actions";
 import { createBrArena, type BrArenaControls, type BrView } from "../../../src/lib/fps/br/br-arena";
+import { parseParachuteSkinId } from "../../../src/lib/fps/parachute-skins";
 import { decodeHeightfield } from "../../../src/lib/fps/br/heightfield";
 import { buildIsland } from "../../../src/lib/fps/br/island";
 import { decodeLandCover } from "../../../src/lib/fps/br/landcover";
@@ -313,6 +314,14 @@ const ready = (async () => {
   });
   const me = seatHuman(state, "local", "Me");
   const other = seatHuman(state, "remote", "Buddy");
+  // ?chute=<parachute skin>: both fly it (as their tickets would sign it; parachute-skins.ts).
+  const chute = parseParachuteSkinId(params.get("chute"));
+  if (chute !== "default") {
+    state.seats[me]!.chute = chute;
+    state.seats[other]!.chute = chute;
+    arena.setOwnChute(chute);
+  }
+  (window.sim as unknown as Record<string, unknown>).chute = () => arena.debug().chute;
   const queue: BrInput[] = [];
   /**
    * Over a lab's connection (net): the room's own input queue (workers/fps/br-input.ts), which

@@ -1,11 +1,16 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Backpack, Check, Rotate3d, Shirt, Star, Wallet } from "lucide-react";
+import { Backpack, Check, Rotate3d, Shirt, Star, Wallet, Wind } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
-import { storeCatalogQuery, type StoreCatalog, type StoreProduct } from "@/lib/store/api";
+import {
+  storeCatalogQuery,
+  type ParachuteProduct,
+  type StoreCatalog,
+  type StoreProduct,
+} from "@/lib/store/api";
 import { PurchaseDialog } from "./PurchaseDialog";
 import { InspectDialog, type InspectTarget } from "./InspectDialog";
 import { LockerPanel } from "./LockerPanel";
@@ -13,6 +18,7 @@ import { StoreSkeleton } from "./StoreSkeleton";
 import { ProductArt } from "./ProductArt";
 import {
   STORE_CATEGORIES,
+  chuteAccent,
   modesShort,
   modesText,
   rarityClass,
@@ -39,7 +45,12 @@ export function StorePage() {
 
   const data = catalog.data;
   const categories = useMemo(
-    () => STORE_CATEGORIES.filter((c) => data?.products.some((p) => p.kind === c.id)),
+    () =>
+      STORE_CATEGORIES.filter((c) =>
+        c.id === "parachute_skin"
+          ? Boolean(data?.parachutes.length)
+          : data?.products.some((p) => p.kind === c.id),
+      ),
     [data],
   );
   const tab: Tab =
@@ -64,17 +75,24 @@ export function StorePage() {
     );
   }
 
-  const product = buying ? (data.products.find((p) => p.id === buying) ?? null) : null;
-  const inspect = (p: StoreProduct) =>
-    setInspecting({
-      skin: p.skin,
+  const product = buying
+    ? (data.products.find((p) => p.id === buying) ??
+      data.parachutes.find((p) => p.id === buying) ??
+      null)
+    : null;
+  const inspect = (p: StoreProduct | ParachuteProduct) => {
+    const common = {
       name: p.name,
       description: p.description,
       rarity: p.rarity,
       modes: p.modes,
       priceCents: p.available ? p.priceCents : null,
       owned: p.owned,
-    });
+    };
+    setInspecting(
+      p.kind === "parachute_skin" ? { ...common, chute: p.chute } : { ...common, skin: p.skin },
+    );
+  };
   const featured = data.products.filter((p) => p.featured).slice(0, 2);
   const shelf = (cat: StoreCategory | null) =>
     data.products.filter((p) => (cat ? p.kind === cat : true));
@@ -85,15 +103,20 @@ export function StorePage() {
       id: c.id as Tab,
       label: c.label,
       short: c.short,
-      icon: Shirt,
-      count: data.products.filter((p) => p.kind === c.id).length,
+      icon: c.id === "parachute_skin" ? Wind : Shirt,
+      count:
+        c.id === "parachute_skin"
+          ? data.parachutes.length
+          : data.products.filter((p) => p.kind === c.id).length,
     })),
     {
       id: "locker",
       label: "My Locker",
       short: "Locker",
       icon: Backpack,
-      ...(data.signedIn ? { count: data.ownedSkins.length + 1 } : {}),
+      ...(data.signedIn
+        ? { count: data.ownedSkins.length + 1 + data.ownedParachutes.length + 1 }
+        : {}),
     },
   ];
 
@@ -191,32 +214,62 @@ export function StorePage() {
                 ))}
               </section>
             ) : null}
-            <section aria-labelledby="shelf-title">
-              <div className="mb-3 flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className="h-5 w-1.5 -skew-x-12 rounded-sm bg-primary shadow-[0_0_10px_rgb(139_53_236)]"
-                />
-                <h2
-                  id="shelf-title"
-                  className="font-display text-base uppercase italic tracking-wide sm:text-lg"
-                >
-                  {tab === "featured" ? "All skins" : "Character skins"}
-                </h2>
-              </div>
-              <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-                {shelf(tab === "featured" ? null : tab).map((p) => (
-                  <ProductCard
-                    key={p.id}
-                    product={p}
-                    equipped={data.equippedSkin === p.skin}
-                    onBuy={() => setBuying(p.id)}
-                    onInspect={() => inspect(p)}
-                    onLocker={() => go("locker")}
+            {tab !== "parachute_skin" ? (
+              <section aria-labelledby="shelf-title">
+                <div className="mb-3 flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="h-5 w-1.5 -skew-x-12 rounded-sm bg-primary shadow-[0_0_10px_rgb(139_53_236)]"
                   />
-                ))}
-              </ul>
-            </section>
+                  <h2
+                    id="shelf-title"
+                    className="font-display text-base uppercase italic tracking-wide sm:text-lg"
+                  >
+                    {tab === "featured" ? "All skins" : "Character skins"}
+                  </h2>
+                </div>
+                <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                  {shelf(tab === "featured" ? null : tab).map((p) => (
+                    <ProductCard
+                      key={p.id}
+                      product={p}
+                      equipped={data.equippedSkin === p.skin}
+                      onBuy={() => setBuying(p.id)}
+                      onInspect={() => inspect(p)}
+                      onLocker={() => go("locker")}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {(tab === "featured" || tab === "parachute_skin") && data.parachutes.length ? (
+              <section aria-labelledby="chutes-title" className={cn(tab === "featured" && "mt-8")}>
+                <div className="mb-3 flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="h-5 w-1.5 -skew-x-12 rounded-sm bg-primary shadow-[0_0_10px_rgb(139_53_236)]"
+                  />
+                  <h2
+                    id="chutes-title"
+                    className="font-display text-base uppercase italic tracking-wide sm:text-lg"
+                  >
+                    Parachutes
+                  </h2>
+                </div>
+                <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                  {data.parachutes.map((p) => (
+                    <ParachuteCard
+                      key={p.id}
+                      product={p}
+                      equipped={data.equippedParachute === p.chute}
+                      onBuy={() => setBuying(p.id)}
+                      onInspect={() => inspect(p)}
+                      onLocker={() => go("locker")}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
           </>
         )}
       </div>
@@ -237,7 +290,9 @@ export function StorePage() {
         onBuy={
           inspecting && !inspecting.owned
             ? () => {
-                const p = data.products.find((x) => x.skin === inspecting.skin);
+                const p = inspecting.chute
+                  ? data.parachutes.find((x) => x.chute === inspecting.chute)
+                  : data.products.find((x) => x.skin === inspecting.skin);
                 setInspecting(null);
                 if (p) setBuying(p.id);
               }
@@ -278,7 +333,7 @@ function PriceAction({
   onLocker,
   big = false,
 }: {
-  product: StoreProduct;
+  product: StoreProduct | ParachuteProduct;
   equipped: boolean;
   onBuy: () => void;
   onLocker: () => void;
@@ -440,6 +495,63 @@ function ProductCard({
           <p className="text-xs text-muted-foreground">
             Character skin · {modesShort(product.modes)}
           </p>
+        </div>
+        <div className="mt-auto">
+          <PriceAction product={product} equipped={equipped} onBuy={onBuy} onLocker={onLocker} />
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function ParachuteCard({
+  product,
+  equipped,
+  onBuy,
+  onInspect,
+  onLocker,
+}: {
+  product: ParachuteProduct;
+  equipped: boolean;
+  onBuy: () => void;
+  onInspect: () => void;
+  onLocker: () => void;
+}) {
+  const accent = chuteAccent(product.chute);
+  return (
+    <li className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#110b22] transition-colors hover:border-primary/50 focus-within:border-primary/60">
+      <button
+        type="button"
+        onClick={onInspect}
+        aria-label={`Inspect ${product.name} in 3D`}
+        className="relative block aspect-[4/3] overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        style={{
+          backgroundImage: `radial-gradient(ellipse 70% 70% at 50% 30%, ${accent}55, transparent 70%), linear-gradient(180deg, #4a5a86, #1d1236)`,
+        }}
+      >
+        <ProductArt
+          src={product.preview.card}
+          alt=""
+          width={800}
+          height={600}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
+        />
+        <span
+          className={cn(
+            "absolute top-2 left-2 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+            rarityClass(product.rarity),
+          )}
+        >
+          {rarityLabel(product.rarity)}
+        </span>
+        <span className="absolute top-2 right-2 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-black/45 text-foreground/80 backdrop-blur">
+          <Rotate3d className="h-4 w-4" aria-hidden />
+        </span>
+      </button>
+      <div className="flex flex-1 flex-col gap-3 border-t border-white/5 p-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-[15px] font-semibold">{product.name}</h3>
+          <p className="text-xs text-muted-foreground">Parachute · Battle Royale</p>
         </div>
         <div className="mt-auto">
           <PriceAction product={product} equipped={equipped} onBuy={onBuy} onLocker={onLocker} />

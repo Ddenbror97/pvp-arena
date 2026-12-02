@@ -9,15 +9,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
 import type { CharacterSkinId, SkinMode } from "@/lib/fps/character-skins";
+import type { ParachuteSkinId } from "@/lib/fps/parachute-skins";
 import type { ViewerPose, ViewerRig, ViewerView } from "./SkinViewer";
+import type { CanopyView } from "./CanopyViewer";
 import { MODE_LABEL, rarityClass, rarityLabel } from "./labels";
 import { cn } from "@/lib/utils";
 
 // three.js and the operator models load only when a player opens a preview.
 const SkinViewer = lazy(() => import("./SkinViewer"));
+const CanopyViewer = lazy(() => import("./CanopyViewer"));
 
-export type InspectTarget = {
-  skin: CharacterSkinId;
+type InspectCommon = {
   name: string;
   description: string;
   rarity: string;
@@ -25,6 +27,10 @@ export type InspectTarget = {
   priceCents: number | null;
   owned: boolean;
 };
+/** A character skin (on the operators) or a parachute skin (the canopy in flight). */
+export type InspectTarget =
+  | (InspectCommon & { skin: CharacterSkinId; chute?: undefined })
+  | (InspectCommon & { chute: ParachuteSkinId; skin?: undefined });
 
 /** The single 3D preview: mounted while open, disposed (renderer and models) when closed. */
 export function InspectDialog({
@@ -39,6 +45,7 @@ export function InspectDialog({
   const [rig, setRig] = useState<ViewerRig>("terrorist");
   const [pose, setPose] = useState<ViewerPose>("idle");
   const [view, setView] = useState<ViewerView>("third");
+  const [canopyView, setCanopyView] = useState<CanopyView>("orbit");
   if (!target) return null;
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -54,17 +61,27 @@ export function InspectDialog({
               </div>
             }
           >
-            <SkinViewer
-              skin={target.skin}
-              name={target.name}
-              fallback={`/store/skins/${target.skin}-card.webp`}
-              rig={rig}
-              pose={pose}
-              view={view}
-              onRig={setRig}
-              onPose={setPose}
-              onView={setView}
-            />
+            {target.chute ? (
+              <CanopyViewer
+                chute={target.chute}
+                name={target.name}
+                fallback={`/store/parachutes/${target.chute}-card.webp`}
+                view={canopyView}
+                onView={setCanopyView}
+              />
+            ) : (
+              <SkinViewer
+                skin={target.skin}
+                name={target.name}
+                fallback={`/store/skins/${target.skin}-card.webp`}
+                rig={rig}
+                pose={pose}
+                view={view}
+                onRig={setRig}
+                onPose={setPose}
+                onView={setView}
+              />
+            )}
           </Suspense>
         </div>
         <aside className="flex shrink-0 flex-col gap-3 lg:pt-8">
@@ -100,8 +117,9 @@ export function InspectDialog({
             </ul>
           </div>
           <p className="hidden text-xs text-muted-foreground lg:block">
-            Both sides wear it: Police and Terrorist, in third person and in your own first-person
-            view. Cosmetic only.
+            {target.chute
+              ? "Your canopy in Battle Royale: every player and spectator sees it and its smoke. Cosmetic only: the same glide, descent and steering as the standard canopy."
+              : "Both sides wear it: Police and Terrorist, in third person and in your own first-person view. Cosmetic only."}
           </p>
           <div className="mt-auto">
             {target.owned ? (

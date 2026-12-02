@@ -4,6 +4,7 @@ import {
   type CharacterSkinId,
   type SkinMode,
 } from "./character-skins";
+import { isParachuteSkinId, parseParachuteSkinId, type ParachuteSkinId } from "./parachute-skins";
 
 type Rpc = {
   rpc: (
@@ -39,3 +40,29 @@ export async function resolveCharacterSkin(
 
 /** The ticket claim for a resolved skin (nothing for the default). */
 export const skinClaim = (skin: CharacterSkinId) => (skin === "default" ? {} : { skin });
+
+/**
+ * The parachute skin a player may fly in this battle royale match (server side, before the
+ * ticket is signed): fps_parachute_skin answers from the database as the caller, like
+ * fps_character_skin (the requested canopy if owned, or any for an admin testing; else the
+ * equipped, owned one; else none). Any failure is the default: a cosmetic never stops a player
+ * joining.
+ */
+export async function resolveParachuteSkin(
+  supabase: unknown,
+  requested: unknown,
+): Promise<ParachuteSkinId> {
+  try {
+    const want = isParachuteSkinId(requested) && requested !== "default" ? requested : null;
+    const { data, error } = await (supabase as Rpc).rpc("fps_parachute_skin", {
+      p_requested: want,
+    });
+    if (error) return "default";
+    return parseParachuteSkinId(data);
+  } catch {
+    return "default";
+  }
+}
+
+/** The ticket claim for a resolved parachute skin (nothing for the default). */
+export const chuteClaim = (chute: ParachuteSkinId) => (chute === "default" ? {} : { chute });

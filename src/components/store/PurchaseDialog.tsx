@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
 import {
+  equipParachute,
   equipSkin,
   lockerError,
   needsFunds,
@@ -21,6 +22,7 @@ import {
   storeErrorMessage,
   type StoreCatalog,
   type StoreErrorCode,
+  type ParachuteProduct,
   type StoreProduct,
 } from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
@@ -45,7 +47,7 @@ export function PurchaseDialog({
   onClose,
   onLocker,
 }: {
-  product: StoreProduct | null;
+  product: StoreProduct | ParachuteProduct | null;
   catalog: StoreCatalog | undefined;
   userId: string | null;
   onClose: () => void;
@@ -92,7 +94,8 @@ export function PurchaseDialog({
     if (!product || phase.at !== "done") return;
     setPhase({ ...phase, equipped: "busy" });
     try {
-      await equipSkin(product.skin);
+      if (product.kind === "parachute_skin") await equipParachute(product.chute);
+      else await equipSkin(product.skin);
       void qc.invalidateQueries({ queryKey: ["store-catalog"] });
       setPhase({ ...phase, equipped: "yes" });
     } catch (error) {
@@ -130,7 +133,8 @@ export function PurchaseDialog({
                 {phase.at === "done" ? "It's yours" : product.name}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
-                Character skin · {modesText(product.modes)}
+                {product.kind === "parachute_skin" ? "Parachute" : "Character skin"} ·{" "}
+                {modesText(product.modes)}
               </DialogDescription>
             </DialogHeader>
           </div>
@@ -150,7 +154,9 @@ export function PurchaseDialog({
               </div>
               {phase.equipped === "yes" ? (
                 <p className="text-sm text-emerald-200">
-                  Equipped. You'll wear it from your next match.
+                  {product.kind === "parachute_skin"
+                    ? "Equipped. You'll fly it from your next Battle Royale match."
+                    : "Equipped. You'll wear it from your next match."}
                 </p>
               ) : null}
               {phase.equipError ? (
@@ -207,7 +213,7 @@ export function PurchaseDialog({
               </dl>
               {spendable !== null && !covered ? (
                 <p className="text-sm text-amber-200" role="status">
-                  You need {formatUsd(price - spendable)} more to buy this skin. Add funds to your
+                  You need {formatUsd(price - spendable)} more to buy this. Add funds to your
                   wallet, then come back: nothing is charged until you confirm.
                 </p>
               ) : null}

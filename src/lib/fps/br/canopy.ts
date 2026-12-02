@@ -133,7 +133,10 @@ export function createCanopy(template: CanopyTemplate) {
   root.add(body);
   const morphed: Array<THREE.Mesh | THREE.LineSegments> = [];
   let lines: THREE.Object3D | null = null;
+  // A skin's wingtip smoke canisters: their nozzles (canopy-smoke.ts lets the trails out there).
+  const nozzles: THREE.Object3D[] = [];
   body.traverse((o) => {
+    if (o.name === "SmokeL" || o.name === "SmokeR") nozzles.push(o);
     if (o instanceof THREE.LineSegments) lines = o;
     if (!(o instanceof THREE.Mesh || o instanceof THREE.LineSegments)) return;
     // Line.clone() does not copy morph weights (Mesh.clone() does): set them up per clone.
@@ -142,6 +145,10 @@ export function createCanopy(template: CanopyTemplate) {
   });
   return {
     root,
+    /** The smoke nozzles (left, right) of a skin that has them; empty for the default. */
+    nozzles,
+    /** Fully open and flying (not packed, not landed): the smoke runs only then. */
+    open: false,
     /**
      * Lines only up close: a metre-thin cord is a pixel at most past ~120 m, and a bundle of
      * one-pixel lines reads as a pale blob there.
@@ -177,10 +184,12 @@ export function createCanopy(template: CanopyTemplate) {
         dy = -0.6 * k;
         if (e >= 1) {
           root.visible = false;
+          this.open = false;
           return false;
         }
       }
       root.visible = true;
+      this.open = fill >= 0.9 && p.landed < 0;
       body.scale.set(sx, sy, sz);
       body.position.y = dy;
       body.rotation.set(rx, 0, rz);

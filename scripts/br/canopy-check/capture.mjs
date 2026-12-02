@@ -1,7 +1,8 @@
 /**
  * node scripts/br/canopy-check/capture.mjs [outDir] ['[[name, {view, deploy, brakeL…}], …]'] —
  * renders the parachute (entry.ts) from the QA angles and in the deploy, steer, dive and landing
- * poses.
+ * poses. SKIN=<parachute skin> [Q=low|balanced|high]: a canopy skin, with its smoke trails;
+ * W, H: the picture's size; SKY=1: no QA grid (the Store's art).
  */
 import { build } from "esbuild";
 import http from "node:http";
@@ -39,12 +40,43 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
-const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+// W×H (default 960×540): the picture's size.
+const [W, H] = [Number(process.env.W ?? 960), Number(process.env.H ?? 540)];
+const page = await browser.newPage({ viewport: { width: W, height: H } });
 page.on("pageerror", (e) => console.log("pageerror", e.message));
 page.on("console", (m) => m.type() === "error" && console.log("console", m.text()));
-await page.goto(`http://localhost:${server.address().port}/`);
+// `SKIN=purple_dominion` (and `Q=low|balanced|high`): a parachute skin and its smoke.
+await page.goto(
+  `http://localhost:${server.address().port}/?skin=${process.env.SKIN ?? ""}&q=${process.env.Q ?? "high"}&w=${W}&h=${H}&sky=${process.env.SKY ?? ""}&logdepth=${process.env.LOGDEPTH ?? ""}&pipeline=${process.env.PIPELINE ?? ""}&steady=${process.env.STEADY ?? ""}`,
+);
 await page.waitForFunction(() => window.ready, null, { timeout: 120_000 });
 await page.evaluate(() => window.ready);
+// --bench: 1/5/10/25/50 canopies, the skin against the default (BENCH_N, BENCH_S, Q);
+// BENCH_SHOT=1: a picture of each run's last frame (the run is left up: one run per page).
+if (process.argv.includes("--bench")) {
+  const out = [];
+  for (const n of (process.env.BENCH_N ?? "1,5,10,25,50").split(",").map(Number))
+    for (const skin of (
+      process.env.BENCH_SKINS ?? `default,${process.env.SKIN || "purple_dominion"}`
+    ).split(",")) {
+      const r = await page.evaluate((o) => window.bench(o), {
+        n,
+        seconds: Number(process.env.BENCH_S ?? 5),
+        skin,
+        q: process.env.Q ?? "high",
+        keep: Boolean(process.env.BENCH_SHOT),
+        noSmoke: Boolean(process.env.BENCH_NOSMOKE),
+      });
+      if (process.env.BENCH_SHOT)
+        await page.screenshot({ path: path.join(outDir, `bench-${n}-${skin}.png`) });
+      console.log(JSON.stringify(r));
+      out.push(r);
+    }
+  fs.writeFileSync(path.join(outDir, "bench.json"), JSON.stringify(out, null, 1));
+  await browser.close();
+  server.close();
+  process.exit(0);
+}
 const cases = JSON.parse(process.argv[3] ?? "null") ?? [
   ["1-rear", { view: "rear" }],
   ["2-side", { view: "side" }],
