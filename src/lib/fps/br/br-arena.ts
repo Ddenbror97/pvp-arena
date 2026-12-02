@@ -1,6 +1,12 @@
 import { setFirstPersonSkin } from "../first-person-skin";
-import { brChuteOf, brKnifeSkinOf, brSkinOf, brWeaponSkinOf } from "./match";
-import { isWeaponSkinId, WEAPON_SKINS, weaponSkinByCode, type WeaponSkinId } from "../weapon-skins";
+import { brChuteOf, brKnifeSkinOf, brSkinOf, brWeaponSkinOf, carriedSkins } from "./match";
+import {
+  isWeaponSkinId,
+  WEAPON_SKINS,
+  weaponSkinByCode,
+  type SkinnableGun,
+  type WeaponSkinId,
+} from "../weapon-skins";
 import type { CharacterSkinId } from "../character-skins";
 import { inVoid, voidSector } from "./mine";
 import { MINE_SECTORS } from "./mine-layout";
@@ -1573,6 +1579,15 @@ export function createBrArena(
    * backpack, left of it]. A main gun whose hands are busy (swimming, climbing, a rope, driving)
    * goes on the back too, on the side left free.
    */
+  /** Weapon skin codes as { gun: skin } (each code names its own gun; 0: none). */
+  function gunSkins(...codes: number[]) {
+    const out: Partial<Record<SkinnableGun, WeaponSkinId>> = {};
+    for (const c of codes) {
+      const skin = c ? weaponSkinByCode(c) : null;
+      if (skin && !out[skin.gun]) out[skin.gun] = skin.id;
+    }
+    return out;
+  }
   function carriedFor(
     o: { carried: number; gun: number; phase: string; vehicle: number },
     out: [CarryGun | null, CarryGun | null],
@@ -1581,8 +1596,8 @@ export function createBrArena(
       const id = code > 0 ? itemFromCode(code - 1) : undefined;
       return id && CARRY_GUNS.has(id) ? (id as CarryGun) : null;
     };
-    out[0] = worn(o.carried % 256);
-    out[1] = worn(Math.floor(o.carried / 256));
+    out[0] = worn(o.carried & 255);
+    out[1] = worn((o.carried >> 8) & 255);
     const busy = o.phase !== "ground" || o.vehicle !== -1;
     const held = busy ? worn(o.gun + 1) : null;
     if (held) {
@@ -1625,6 +1640,15 @@ export function createBrArena(
   const myBackBuf: [CarryGun | null, CarryGun | null] = [null, null];
   function myBackGear(k: BrKitView | null | undefined) {
     if (!k || k.dead) return { back: undefined, pack: 0, vest: 0 };
+    // Your own guns' skins on your figure too (owner, 2026-12-02: none showed on the guns on
+    // your back while driving).
+    me.setWeaponSkins(
+      {
+        ...gunSkins(k.guns[0]?.skin ?? 0, k.guns[1]?.skin ?? 0, k.guns[2]?.skin ?? 0),
+        ...(ownKnife ? { karambit: ownKnife } : {}),
+      },
+      { attachments: true },
+    );
     const worn = (g: { item: string } | null | undefined): CarryGun | null =>
       g && CARRY_GUNS.has(g.item) ? (g.item as CarryGun) : null;
     myBackBuf[0] = k.active === 0 ? null : worn(k.guns[0]);
@@ -4337,12 +4361,11 @@ export function createBrArena(
         // Their character skin (cheap when unchanged; a pooled body takes the new player's).
         slot.actor.setSkin(o.skin);
         // The weapon skin of the gun in their hands (cheap when unchanged).
-        const heldSkin = weaponSkinByCode(o.wskin);
+        // The weapon skins of the gun in their hands and of the guns on their back (cheap when
+        // unchanged): seen in their hands, on their back, on a bike or a rope alike.
+        const [backA, backB] = carriedSkins(o.carried);
         slot.actor.setWeaponSkins(
-          {
-            ...(heldSkin ? { [heldSkin.gun]: heldSkin.id } : {}),
-            ...(o.kskin ? { karambit: o.kskin } : {}),
-          },
+          { ...gunSkins(o.wskin, backA, backB), ...(o.kskin ? { karambit: o.kskin } : {}) },
           { attachments: true },
         );
         if (!o.rappel) slot.rappel.on = false;
@@ -4557,7 +4580,16 @@ export function createBrArena(
         slot.actor.update(dtMs, now, o.seat === povSeat ? povPitch : 0, !dead, o.crouched, {
           stance: o.stance,
           ...(o.prone > 0 && (o.phase === "ground" || dead) ? { prone: { t: o.prone } } : {}),
-          airborne: o.phase === "freefall" || o.phase === "parachute",
+          // Off the ground on foot (a jump, off a roof or a ledge): the legs hang, never the
+          // run cycle (owner: "the legs are running in the air"). Half a metre over the floor
+          // under them, so stairs and slopes stay a walk.
+          airborne:
+            o.phase === "freefall" ||
+            o.phase === "parachute" ||
+            (o.phase === "ground" &&
+              !dead &&
+              o.prone <= 0 &&
+              o.pos.y - solid().supportAt(o.pos.x, o.pos.z, 0.15, o.pos.y + 0.1) > 0.45),
           // In the water: the swimming stroke instead of the run.
           // How deep it is there: upright where the feet reach the bottom, the crawl beyond.
           // Watched in first person: only their arms, as they see them (swim-stroke.ts).

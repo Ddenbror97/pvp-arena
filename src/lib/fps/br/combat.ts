@@ -363,7 +363,9 @@ export function brSpread(
   const settle =
     h.aimSince > 0 && now >= h.aimSince ? Math.min(1, (now - h.aimSince) / d.adsSettleMs) : 0;
   const hip = d.hipSpreadDeg * Math.min(1, Math.max(0, laser));
-  const base = hip + (d.adsSpreadDeg - hip) * settle;
+  // In the air nothing steadies the gun (owner: jumping and shooting should be a lot of hip
+  // fire): aiming down the sights does not tighten it, and the laser's help is lost too.
+  const base = body.grounded ? hip + (d.adsSpreadDeg - hip) * settle : d.hipSpreadDeg;
   const moving =
     Math.hypot(input.forward, input.strafe) > 0.1 || Math.hypot(body.vx, body.vz) > 0.15;
   // Prone (prone.ts): lying still as steady as the crouch and no steadier, crawling as a
@@ -379,7 +381,7 @@ export function brSpread(
           : 2.5
     : 1;
   const stance = !body.grounded
-    ? 5
+    ? 7
     : flat
       ? PRONE.spread
       : lying(body)

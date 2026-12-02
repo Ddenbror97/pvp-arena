@@ -391,6 +391,10 @@ describe("BR hipfire and ADS", () => {
       expect(spread(1180)).toBeLessThan(ads);
       f.body.grounded = false;
       expect(spread(1180)).toBeGreaterThan(ads);
+      // In the air, aiming down the sights does not help: hip fire, widened 7× (owner,
+      // 2026-12-02: "jumping and shooting should have a lot of hip fire").
+      f.body.crouched = false;
+      expect(spread(1180)).toBeCloseTo((d.hipSpreadDeg * 7 * Math.PI) / 180);
       f.body.grounded = true;
       f.body.crouched = false;
       f.hands.sprayCount = 20;
