@@ -1,4 +1,4 @@
-import { BOMB_RULES, type Group, type Team } from "./rules";
+import { BOMB_RULES, gunInReach, type GroundGun, type Group, type Team } from "./rules";
 import { bombMap, bombsiteIn } from "./maps";
 import type { BombView, PublicPlayer } from "./snapshot";
 import { boltAction, type Primary } from "../primary";
@@ -55,11 +55,31 @@ export function aliveByTeam(view: BombView) {
   return out;
 }
 
-/** Objective prompt and progress for the recipient (null: nothing to show). */
-export function objective(
-  view: BombView,
-  serverNow: number,
-): { text: string; progress?: number; tone: "info" | "action" | "alert" } | null {
+type Prompt = { text: string; progress?: number; tone: "info" | "action" | "alert" };
+
+const GUN_NAMES = {
+  awp: "AWP",
+  mp5: "MP5",
+  hunting: "Hunting Rifle",
+  spas12: "SPAS-12",
+} as const;
+
+/** A gun on the floor's name ("rifle" is its side's: M4A1-S or AK-47). */
+export const groundGunName = (g: Pick<GroundGun, "primary" | "side">) =>
+  g.primary === "rifle" ? (g.side === "police" ? "M4A1-S" : "AK-47") : GUN_NAMES[g.primary];
+
+/**
+ * Objective prompt and progress for the recipient (null: nothing to show). A gun on the floor
+ * in reach is offered (E) unless the bomb asks for the key (plant / defuse).
+ */
+export function objective(view: BombView, serverNow: number): Prompt | null {
+  const bomb = bombObjective(view, serverNow);
+  if (bomb?.tone === "action" || view.phase !== "live" || view.self.hp <= 0) return bomb;
+  const gun = gunInReach(view.guns, view.self);
+  return gun ? { text: `Press E to pick up ${groundGunName(gun)}`, tone: "action" } : bomb;
+}
+
+function bombObjective(view: BombView, serverNow: number): Prompt | null {
   const me = myPlayer(view),
     self = view.self,
     b = view.bomb,

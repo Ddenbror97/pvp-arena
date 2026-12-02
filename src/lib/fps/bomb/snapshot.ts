@@ -76,6 +76,8 @@ export type BombView = {
   players: PublicPlayer[];
   /** Grenades in flight, smoke clouds and fires: public (everyone sees a grenade in the air). */
   grenades?: PublicGrenadeWorld;
+  /** Primaries on the floor (dead players' guns), picked up with E. */
+  guns?: import("./rules").GroundGun[];
   bomb:
     | { state: "carried" | "planting"; carrier?: number; plantStartedAt?: number }
     | { state: "dropped"; x?: number; y?: number; z?: number }
@@ -423,6 +425,8 @@ export function bombViewFor(
     winner: state.winner,
     players,
     ...(state.grenades ? { grenades: publicGrenadeWorld(state.grenades)! } : {}),
+    // Guns on the floor: public (each lies where a player died, which the kill feed tells).
+    ...(state.guns?.length ? { guns: state.guns } : {}),
     bomb,
     events,
   };
