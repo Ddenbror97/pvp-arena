@@ -3960,3 +3960,24 @@ button.br-inv-cell:hover,
     max-height: 220px;
   }
 }
+
+/* The launch reward on a win (BrEnd): Sakura Rogue unlocked. */
+.br-placement-reward {
+  display: grid;
+  gap: 2px;
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  max-width: 340px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgb(219 39 119 / 0.28), rgb(147 51 234 / 0.16));
+  border: 1px solid rgb(244 114 182 / 0.45);
+  animation: br-placement-rise 0.5s 0.9s both;
+}
+.br-placement-reward b {
+  font-size: 15px;
+  color: #fff;
+}
+.br-placement-reward span {
+  font-size: 12px;
+  color: #f9a8d4;
+}

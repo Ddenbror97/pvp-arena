@@ -831,6 +831,8 @@ d("live database permissions (read-only catalog checks)", () => {
       // Weapon skins (20261202090000): the ticket lookup and the Locker's per-gun equip.
       "fps_weapon_skins(text[])",
       "locker_equip_weapon(text)",
+      // The battle royale launch reward's window and the caller's progress (20261202160000).
+      "br_launch_reward()",
     ];
     const executable = async (role: string) => {
       const rows = await sql.begin(async (tx) => {
