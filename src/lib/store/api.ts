@@ -2,6 +2,13 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isCharacterSkinId, type CharacterSkinId, type SkinMode } from "@/lib/fps/character-skins";
 import { isParachuteSkinId, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
+import {
+  WEAPON_SKINS,
+  isSkinnableGun,
+  isWeaponSkinId,
+  type SkinnableGun,
+  type WeaponSkinId,
+} from "@/lib/fps/weapon-skins";
 
 /**
  * Premium Skin Store and Locker (supabase/migrations/20261202040100_store_locker.sql).
@@ -32,6 +39,13 @@ export type ParachuteProduct = Omit<StoreProduct, "kind" | "skin"> & {
   chute: ParachuteSkinId;
 };
 
+/** A weapon skin for sale (weapon-skins.ts): one gun, every mode. */
+export type WeaponSkinProduct = Omit<StoreProduct, "kind" | "skin"> & {
+  kind: "weapon_skin";
+  weaponSkin: WeaponSkinId;
+  gun: SkinnableGun;
+};
+
 export type StoreCatalog = {
   signedIn: boolean;
   purchasesOpen: boolean;
@@ -43,6 +57,11 @@ export type StoreCatalog = {
   equippedSkin: CharacterSkinId | null;
   ownedParachutes: ParachuteSkinId[];
   equippedParachute: ParachuteSkinId | null;
+  /** Weapon skins (20261202080000), their own category. */
+  weaponSkins: WeaponSkinProduct[];
+  ownedWeaponSkins: WeaponSkinId[];
+  /** The skin equipped on each gun (guns without one are absent). */
+  equippedWeaponSkins: Partial<Record<SkinnableGun, WeaponSkinId>>;
   /** user_available, cents (signed in only). */
   availableCents: number | null;
   /** What the Store can spend: available minus holds, deposit-backed only (signed in only). */
@@ -134,6 +153,16 @@ export function parseParachute(raw: unknown): ParachuteProduct | null {
   return base ? { ...base, kind: "parachute_skin", chute } : null;
 }
 
+/** A weapon skin product row (kind weapon_skin; its key in `skin`, a weapon skin id). */
+export function parseWeaponSkin(raw: unknown): WeaponSkinProduct | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const id = r["skin"];
+  if (r["kind"] !== "weapon_skin" || !isWeaponSkinId(id)) return null;
+  const base = parseCommon(r);
+  return base ? { ...base, kind: "weapon_skin", weaponSkin: id, gun: WEAPON_SKINS[id].gun } : null;
+}
+
 export function parseCatalog(raw: unknown): StoreCatalog {
   const r = (raw ?? {}) as Record<string, unknown>;
   const rows = Array.isArray(r["products"]) ? r["products"] : [];
@@ -149,6 +178,19 @@ export function parseCatalog(raw: unknown): StoreCatalog {
     (s): s is ParachuteSkinId => isParachuteSkinId(s) && s !== "default",
   );
   const chute = r["equipped_parachute"];
+  const weaponSkins = rows
+    .map(parseWeaponSkin)
+    .filter((p): p is WeaponSkinProduct => p !== null)
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
+  const ownedWeapons = (
+    Array.isArray(r["owned_weapon_skins"]) ? r["owned_weapon_skins"] : []
+  ).filter(isWeaponSkinId);
+  const equippedWeapons: Partial<Record<SkinnableGun, WeaponSkinId>> = {};
+  const rawEquipped = r["equipped_weapon_skins"];
+  if (rawEquipped && typeof rawEquipped === "object")
+    for (const [gun, id] of Object.entries(rawEquipped as Record<string, unknown>))
+      if (isSkinnableGun(gun) && isWeaponSkinId(id) && WEAPON_SKINS[id].gun === gun)
+        equippedWeapons[gun] = id;
   const owned = (Array.isArray(r["owned_skins"]) ? r["owned_skins"] : []).filter(
     (s): s is CharacterSkinId => isCharacterSkinId(s) && s !== "default",
   );
@@ -162,6 +204,9 @@ export function parseCatalog(raw: unknown): StoreCatalog {
     equippedSkin: isCharacterSkinId(equipped) && equipped !== "default" ? equipped : null,
     ownedParachutes: [...new Set(ownedChutes)],
     equippedParachute: isParachuteSkinId(chute) && chute !== "default" ? chute : null,
+    weaponSkins,
+    ownedWeaponSkins: [...new Set(ownedWeapons)],
+    equippedWeaponSkins: equippedWeapons,
     availableCents: int(r["available_cents"]),
     spendableCents: int(r["spendable_cents"]),
   };
@@ -243,6 +288,24 @@ export async function equipParachute(chute: ParachuteSkinId): Promise<ParachuteS
   if (error) throw error;
   const v = ((data ?? {}) as Record<string, unknown>)["equipped_parachute"];
   return isParachuteSkinId(v) && v !== "default" ? v : null;
+}
+
+/**
+ * Equip an owned weapon skin on its gun, or take a gun's skin off (`{ clear: gun }`). Applies
+ * from the player's next match. Returns what is equipped on every gun now.
+ */
+export async function equipWeaponSkin(
+  choice: WeaponSkinId | { clear: SkinnableGun },
+): Promise<Partial<Record<SkinnableGun, WeaponSkinId>>> {
+  const key = typeof choice === "string" ? choice : `default:${choice.clear}`;
+  const { data, error } = await supabase.rpc(
+    "locker_equip_weapon" as never,
+    { p_skin: key } as never,
+  );
+  if (error) throw error;
+  return parseCatalog({
+    equipped_weapon_skins: ((data ?? {}) as Record<string, unknown>)["equipped_weapon_skins"],
+  }).equippedWeaponSkins;
 }
 
 export function lockerError(error: unknown): string {

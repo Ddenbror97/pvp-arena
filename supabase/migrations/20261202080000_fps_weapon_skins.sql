@@ -51,7 +51,7 @@ values
 on conflict (asset_key) do nothing;
 
 create table if not exists public.fps_weapon_skin_equips (
-  user_id uuid not null references auth.users (id) on delete cascade,
+  user_id uuid not null,  -- (no foreign key, like user_cosmetics)
   gun text not null check (gun in ('ak47', 'm4', 'awp', 'deagle', 'spas12', 'mp5')),
   cosmetic_id uuid not null references public.cosmetics (id) on delete cascade,
   updated_at timestamptz not null default clock_timestamp(),
@@ -177,3 +177,132 @@ end $$;
 
 revoke all on function public.fps_weapon_skins(text[]) from public, anon;
 grant execute on function public.fps_weapon_skins(text[]) to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- The Store and the Locker (20261202040100, 20261202070000): weapon skins for sale (owner's
+-- prices, 2026-12-02: AK-47 and M4 $12.99, AWP $14.99, MP5, Desert Eagle and SPAS-12 $9.99),
+-- released: cosmetics active, products visible and available. Hiding or pausing one is the
+-- admin console (store_admin_update_product), as for every product.
+
+update public.cosmetics set active = true where type = 'weapon_skin';
+
+alter table public.store_products drop constraint if exists store_products_kind_check;
+alter table public.store_products
+  add constraint store_products_kind_check
+  check (kind in ('character_skin', 'parachute_skin', 'weapon_skin'));
+
+insert into public.store_products
+  (id, kind, cosmetic_id, name, description, price_cents, visible, available, featured, sort_order, modes, preview, release_blocker)
+select v.id, 'weapon_skin', c.id, c.name, c.description, v.price_cents, true, true, false, v.sort_order,
+  array['duel', 'bomb', 'br'],
+  jsonb_build_object('card', '/store/weapon-skins/' || v.id || '-card.webp'),
+  null
+from (values
+  ('ak47_rainbow_overdrive', 1299, 300),
+  ('m4_galaxy_rift', 1299, 301),
+  ('awp_crimson_cosmos', 1499, 302),
+  ('deagle_scarlet_nebula', 999, 303),
+  ('mp5_crystal_chrome', 999, 304),
+  ('spas12_cosmic_marble', 999, 305)
+) as v (id, price_cents, sort_order)
+join public.cosmetics c on c.asset_key = 'weapon_skin:' || v.id and c.type = 'weapon_skin'
+on conflict (id) do nothing;
+
+-- Equip an owned weapon skin on its gun, or clear a gun's skin ('default:<gun>', e.g.
+-- 'default:ak47'). From the next match. Same rules as fps_weapon_skin_equips via prestige_equip.
+create or replace function public.locker_equip_weapon(p_skin text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid; c cosmetics; wanted text := nullif(btrim(coalesce(p_skin, '')), ''); gun_key text;
+begin
+  u := public._store_user();
+  if wanted is null or char_length(wanted) > 40 then raise exception 'BAD_REQUEST'; end if;
+  if wanted like 'default:%' then
+    gun_key := substr(wanted, 9);
+    if gun_key not in ('ak47', 'm4', 'awp', 'deagle', 'spas12', 'mp5') then
+      raise exception 'BAD_REQUEST';
+    end if;
+    delete from fps_weapon_skin_equips where user_id = u and gun = gun_key;
+    perform public._audit(u, 'locker_weapon_skin_equipped', null,
+      jsonb_build_object('gun', gun_key, 'skin', 'default'));
+  else
+    select k.* into c from cosmetics k
+      where k.type = 'weapon_skin' and k.active and k.metadata->>'skin' = wanted;
+    if not found then raise exception 'NOT_FOUND'; end if;
+    if not exists (select 1 from user_cosmetics where user_id = u and cosmetic_id = c.id) then
+      raise exception 'NOT_OWNED';
+    end if;
+    gun_key := c.metadata->>'gun';
+    insert into fps_weapon_skin_equips (user_id, gun, cosmetic_id)
+      values (u, gun_key, c.id)
+      on conflict (user_id, gun) do update
+        set cosmetic_id = excluded.cosmetic_id, updated_at = clock_timestamp();
+    perform public._audit(u, 'locker_weapon_skin_equipped', null,
+      jsonb_build_object('gun', gun_key, 'skin', wanted, 'cosmetic', c.id));
+  end if;
+  return jsonb_build_object('ok', true, 'equipped_weapon_skins', public._equipped_weapon_skins(u));
+end $$;
+
+-- {"ak47": "ak47_rainbow_overdrive", ...}: the caller's equipped, owned, active weapon skins.
+create or replace function public._equipped_weapon_skins(p_user uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(e.gun, c.metadata->>'skin'), '{}'::jsonb)
+    from fps_weapon_skin_equips e
+    join cosmetics c on c.id = e.cosmetic_id and c.type = 'weapon_skin' and c.active
+    join user_cosmetics o on o.cosmetic_id = c.id and o.user_id = p_user
+    where e.user_id = p_user;
+$$;
+revoke all on function public._equipped_weapon_skins(uuid) from public, anon, authenticated;
+revoke all on function public.locker_equip_weapon(text) from public, anon, authenticated;
+grant execute on function public.locker_equip_weapon(text) to authenticated;
+
+-- store_catalog: as 20261202070000, plus the caller's weapon skins (owned_weapon_skins,
+-- equipped_weapon_skins).
+create or replace function public.store_catalog()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); dom money_domain_config; room jsonb; equipped text; equipped_chute text;
+begin
+  select * into dom from money_domain_config;
+  if uid is not null then
+    room := public._store_spendable(uid, dom.asset, dom.account_type);
+    select c.metadata->>'skin' into equipped
+      from user_prestige p
+      join cosmetics c on c.id = p.equipped_character_skin_id and c.type = 'character_skin' and c.active
+      join user_cosmetics o on o.cosmetic_id = c.id and o.user_id = uid
+      where p.user_id = uid;
+    select c.metadata->>'skin' into equipped_chute
+      from user_prestige p
+      join cosmetics c on c.id = p.equipped_parachute_skin_id and c.type = 'parachute_skin' and c.active
+      join user_cosmetics o on o.cosmetic_id = c.id and o.user_id = uid
+      where p.user_id = uid;
+  end if;
+  return jsonb_build_object(
+    'signed_in', uid is not null,
+    'purchases_open', public._play_domain_open(),
+    'products', coalesce((
+      select jsonb_agg(public._store_product_json(pr, c,
+          uid is not null and exists (select 1 from user_cosmetics o where o.user_id = uid and o.cosmetic_id = c.id))
+        order by pr.sort_order, pr.id)
+      from store_products pr join cosmetics c on c.id = pr.cosmetic_id
+      where pr.visible), '[]'::jsonb),
+    'owned_skins', case when uid is null then '[]'::jsonb else coalesce((
+      select jsonb_agg(c.metadata->>'skin' order by o.unlocked_at)
+      from user_cosmetics o join cosmetics c on c.id = o.cosmetic_id
+      where o.user_id = uid and c.type = 'character_skin' and c.active), '[]'::jsonb) end,
+    'equipped_skin', equipped,
+    'owned_parachutes', case when uid is null then '[]'::jsonb else coalesce((
+      select jsonb_agg(c.metadata->>'skin' order by o.unlocked_at)
+      from user_cosmetics o join cosmetics c on c.id = o.cosmetic_id
+      where o.user_id = uid and c.type = 'parachute_skin' and c.active), '[]'::jsonb) end,
+    'equipped_parachute', equipped_chute,
+    'owned_weapon_skins', case when uid is null then '[]'::jsonb else coalesce((
+      select jsonb_agg(c.metadata->>'skin' order by o.unlocked_at)
+      from user_cosmetics o join cosmetics c on c.id = o.cosmetic_id
+      where o.user_id = uid and c.type = 'weapon_skin' and c.active), '[]'::jsonb) end,
+    'equipped_weapon_skins', case when uid is null then '{}'::jsonb
+      else public._equipped_weapon_skins(uid) end,
+    'available_cents', (room->>'available')::bigint,
+    'spendable_cents', (room->>'spendable')::bigint
+  );
+end $$;
+revoke all on function public.store_catalog() from public, anon, authenticated;
+grant execute on function public.store_catalog() to anon, authenticated;

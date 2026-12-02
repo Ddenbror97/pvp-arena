@@ -21,14 +21,19 @@ const tier = (q.get("tier") ?? "high") as SkinTier;
 const W = +(q.get("w") ?? 1200),
   H = +(q.get("h") ?? 700);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const transparent = q.get("bg") === "none";
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  preserveDrawingBuffer: true,
+  alpha: transparent,
+});
 renderer.setSize(W, H);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = +(q.get("exposure") ?? 1);
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1d1c26);
+if (!transparent) scene.background = new THREE.Color(0x1d1c26);
 const pmrem = new THREE.PMREMGenerator(renderer);
 // An outdoor-like sky (blue overhead, bright haze at the horizon, dark ground) unless ?env=room.
 function skyScene() {

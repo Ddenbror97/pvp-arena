@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Backpack, Check, Rotate3d, Shirt, Star, Wallet, Wind } from "lucide-react";
+import { Backpack, Check, Crosshair, Rotate3d, Shirt, Star, Wallet, Wind } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
@@ -10,6 +10,7 @@ import {
   type ParachuteProduct,
   type StoreCatalog,
   type StoreProduct,
+  type WeaponSkinProduct,
 } from "@/lib/store/api";
 import { PurchaseDialog } from "./PurchaseDialog";
 import { InspectDialog, type InspectTarget } from "./InspectDialog";
@@ -18,7 +19,9 @@ import { StoreSkeleton } from "./StoreSkeleton";
 import { ProductArt } from "./ProductArt";
 import {
   STORE_CATEGORIES,
+  GUN_LABEL,
   chuteAccent,
+  weaponAccent,
   modesShort,
   modesText,
   rarityClass,
@@ -49,7 +52,9 @@ export function StorePage() {
       STORE_CATEGORIES.filter((c) =>
         c.id === "parachute_skin"
           ? Boolean(data?.parachutes.length)
-          : data?.products.some((p) => p.kind === c.id),
+          : c.id === "weapon_skin"
+            ? Boolean(data?.weaponSkins.length)
+            : data?.products.some((p) => p.kind === c.id),
       ),
     [data],
   );
@@ -78,6 +83,7 @@ export function StorePage() {
   const product = buying
     ? (data.products.find((p) => p.id === buying) ??
       data.parachutes.find((p) => p.id === buying) ??
+      data.weaponSkins.find((p) => p.id === buying) ??
       null)
     : null;
   const inspect = (p: StoreProduct | ParachuteProduct) => {
@@ -103,11 +109,13 @@ export function StorePage() {
       id: c.id as Tab,
       label: c.label,
       short: c.short,
-      icon: c.id === "parachute_skin" ? Wind : Shirt,
+      icon: c.id === "parachute_skin" ? Wind : c.id === "weapon_skin" ? Crosshair : Shirt,
       count:
         c.id === "parachute_skin"
           ? data.parachutes.length
-          : data.products.filter((p) => p.kind === c.id).length,
+          : c.id === "weapon_skin"
+            ? data.weaponSkins.length
+            : data.products.filter((p) => p.kind === c.id).length,
     })),
     {
       id: "locker",
@@ -115,7 +123,14 @@ export function StorePage() {
       short: "Locker",
       icon: Backpack,
       ...(data.signedIn
-        ? { count: data.ownedSkins.length + 1 + data.ownedParachutes.length + 1 }
+        ? {
+            count:
+              data.ownedSkins.length +
+              1 +
+              data.ownedParachutes.length +
+              1 +
+              data.ownedWeaponSkins.length,
+          }
         : {}),
     },
   ];
@@ -214,7 +229,7 @@ export function StorePage() {
                 ))}
               </section>
             ) : null}
-            {tab !== "parachute_skin" ? (
+            {tab !== "parachute_skin" && tab !== "weapon_skin" ? (
               <section aria-labelledby="shelf-title">
                 <div className="mb-3 flex items-center gap-2">
                   <span
@@ -236,6 +251,33 @@ export function StorePage() {
                       equipped={data.equippedSkin === p.skin}
                       onBuy={() => setBuying(p.id)}
                       onInspect={() => inspect(p)}
+                      onLocker={() => go("locker")}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {(tab === "featured" || tab === "weapon_skin") && data.weaponSkins.length ? (
+              <section aria-labelledby="weapons-title" className={cn(tab === "featured" && "mt-8")}>
+                <div className="mb-3 flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="h-5 w-1.5 -skew-x-12 rounded-sm bg-primary shadow-[0_0_10px_rgb(139_53_236)]"
+                  />
+                  <h2
+                    id="weapons-title"
+                    className="font-display text-base uppercase italic tracking-wide sm:text-lg"
+                  >
+                    Weapon skins
+                  </h2>
+                </div>
+                <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                  {data.weaponSkins.map((p) => (
+                    <WeaponCard
+                      key={p.id}
+                      product={p}
+                      equipped={data.equippedWeaponSkins[p.gun] === p.weaponSkin}
+                      onBuy={() => setBuying(p.id)}
                       onLocker={() => go("locker")}
                     />
                   ))}
@@ -333,7 +375,7 @@ function PriceAction({
   onLocker,
   big = false,
 }: {
-  product: StoreProduct | ParachuteProduct;
+  product: StoreProduct | ParachuteProduct | WeaponSkinProduct;
   equipped: boolean;
   onBuy: () => void;
   onLocker: () => void;
@@ -552,6 +594,58 @@ function ParachuteCard({
         <div className="min-w-0">
           <h3 className="truncate text-[15px] font-semibold">{product.name}</h3>
           <p className="text-xs text-muted-foreground">Parachute · Battle Royale</p>
+        </div>
+        <div className="mt-auto">
+          <PriceAction product={product} equipped={equipped} onBuy={onBuy} onLocker={onLocker} />
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/** A weapon skin card: the skinned gun on its glow, the gun and modes, the price. */
+function WeaponCard({
+  product,
+  equipped,
+  onBuy,
+  onLocker,
+}: {
+  product: WeaponSkinProduct;
+  equipped: boolean;
+  onBuy: () => void;
+  onLocker: () => void;
+}) {
+  const accent = weaponAccent(product.weaponSkin);
+  return (
+    <li className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#110b22] transition-colors hover:border-primary/50 focus-within:border-primary/60">
+      <div
+        className="relative block aspect-[4/3] overflow-hidden"
+        style={{
+          backgroundImage: `radial-gradient(ellipse 70% 60% at 50% 50%, ${accent}40, transparent 70%), linear-gradient(180deg, #1a1130, #0c0818)`,
+        }}
+      >
+        <ProductArt
+          src={product.preview.card}
+          alt={`${product.name} weapon skin`}
+          width={800}
+          height={600}
+          className="absolute inset-0 h-full w-full object-contain transition-transform duration-300 motion-safe:group-hover:scale-[1.04]"
+        />
+        <span
+          className={cn(
+            "absolute top-2 left-2 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+            rarityClass(product.rarity),
+          )}
+        >
+          {rarityLabel(product.rarity)}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-3 border-t border-white/5 p-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-[15px] font-semibold">{product.name}</h3>
+          <p className="text-xs text-muted-foreground">
+            {GUN_LABEL[product.gun]} · {modesShort(product.modes)}
+          </p>
         </div>
         <div className="mt-auto">
           <PriceAction product={product} equipped={equipped} onBuy={onBuy} onLocker={onLocker} />

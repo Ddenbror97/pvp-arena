@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
 import {
   equipParachute,
+  equipWeaponSkin,
   equipSkin,
   lockerError,
   needsFunds,
@@ -23,10 +24,11 @@ import {
   type StoreCatalog,
   type StoreErrorCode,
   type ParachuteProduct,
+  type WeaponSkinProduct,
   type StoreProduct,
 } from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
-import { modesText, rarityClass, rarityLabel } from "./labels";
+import { GUN_LABEL, modesText, rarityClass, rarityLabel } from "./labels";
 import { cn } from "@/lib/utils";
 
 type Phase =
@@ -47,7 +49,7 @@ export function PurchaseDialog({
   onClose,
   onLocker,
 }: {
-  product: StoreProduct | ParachuteProduct | null;
+  product: StoreProduct | ParachuteProduct | WeaponSkinProduct | null;
   catalog: StoreCatalog | undefined;
   userId: string | null;
   onClose: () => void;
@@ -95,6 +97,7 @@ export function PurchaseDialog({
     setPhase({ ...phase, equipped: "busy" });
     try {
       if (product.kind === "parachute_skin") await equipParachute(product.chute);
+      else if (product.kind === "weapon_skin") await equipWeaponSkin(product.weaponSkin);
       else await equipSkin(product.skin);
       void qc.invalidateQueries({ queryKey: ["store-catalog"] });
       setPhase({ ...phase, equipped: "yes" });
@@ -116,7 +119,12 @@ export function PurchaseDialog({
             alt=""
             width={600}
             height={760}
-            className="-mb-1 h-36 w-auto shrink-0 object-contain sm:h-44"
+            className={cn(
+              "-mb-1 shrink-0 object-contain",
+              product.kind === "weapon_skin"
+                ? "mb-4 h-28 w-40 sm:h-32 sm:w-48"
+                : "h-36 w-auto sm:h-44",
+            )}
             eager
           />
           <div className="min-w-0 pb-5">
@@ -133,8 +141,12 @@ export function PurchaseDialog({
                 {phase.at === "done" ? "It's yours" : product.name}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
-                {product.kind === "parachute_skin" ? "Parachute" : "Character skin"} ·{" "}
-                {modesText(product.modes)}
+                {product.kind === "parachute_skin"
+                  ? "Parachute"
+                  : product.kind === "weapon_skin"
+                    ? `${GUN_LABEL[product.gun]} skin`
+                    : "Character skin"}{" "}
+                · {modesText(product.modes)}
               </DialogDescription>
             </DialogHeader>
           </div>
@@ -156,7 +168,9 @@ export function PurchaseDialog({
                 <p className="text-sm text-emerald-200">
                   {product.kind === "parachute_skin"
                     ? "Equipped. You'll fly it from your next Battle Royale match."
-                    : "Equipped. You'll wear it from your next match."}
+                    : product.kind === "weapon_skin"
+                      ? `Equipped on your ${GUN_LABEL[product.gun]} from your next match.`
+                      : "Equipped. You'll wear it from your next match."}
                 </p>
               ) : null}
               {phase.equipError ? (

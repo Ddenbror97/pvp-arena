@@ -46,6 +46,8 @@ export type WeaponSkin = {
   look: WeaponSkinLook;
   /** File stem under /fps/models/weapon-skins/ for the textures. */
   textures: string;
+  /** The Store's glow colour for this skin's card (CSS). */
+  accent: string;
   /** iridescent and crystal: the four colours the sheen cycles through (linear RGB). */
   palette?: readonly [Rgb, Rgb, Rgb, Rgb];
   /**
@@ -61,6 +63,7 @@ export type WeaponSkin = {
 export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
   ak47_rainbow_overdrive: {
     id: "ak47_rainbow_overdrive",
+    accent: "#3ddc84",
     code: 1,
     gun: "ak47",
     name: "AK-47 | Rainbow Overdrive",
@@ -75,6 +78,7 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
   },
   m4_galaxy_rift: {
     id: "m4_galaxy_rift",
+    accent: "#7b5cff",
     code: 2,
     gun: "m4",
     name: "M4 | Galaxy Rift",
@@ -89,6 +93,7 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
   },
   awp_crimson_cosmos: {
     id: "awp_crimson_cosmos",
+    accent: "#ff4fa0",
     code: 3,
     gun: "awp",
     name: "AWP | Crimson Cosmos",
@@ -102,6 +107,7 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
   },
   deagle_scarlet_nebula: {
     id: "deagle_scarlet_nebula",
+    accent: "#e0234e",
     code: 4,
     gun: "deagle",
     name: "Desert Eagle | Scarlet Nebula",
@@ -115,6 +121,7 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
   },
   spas12_cosmic_marble: {
     id: "spas12_cosmic_marble",
+    accent: "#5b6cff",
     code: 5,
     gun: "spas12",
     name: "SPAS-12 | Cosmic Marble",
@@ -128,6 +135,7 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
   },
   mp5_crystal_chrome: {
     id: "mp5_crystal_chrome",
+    accent: "#2fb8ff",
     code: 6,
     gun: "mp5",
     name: "MP5 | Crystal Chrome",

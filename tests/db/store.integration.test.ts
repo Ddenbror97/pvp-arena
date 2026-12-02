@@ -614,6 +614,13 @@ d("premium skin store (isolated schema)", () => {
         "shadow_operator",
         "desert_raider",
         "woodland_ghillie",
+        // Weapon skins (20261202080000), released at the owner's prices.
+        "ak47_rainbow_overdrive",
+        "m4_galaxy_rift",
+        "awp_crimson_cosmos",
+        "deagle_scarlet_nebula",
+        "mp5_crystal_chrome",
+        "spas12_cosmic_marble",
       ]);
       expect(anon.products[4]).toMatchObject({ price_cents: 2499, available: true });
       expect(anon.products[0]).toMatchObject({
@@ -635,6 +642,65 @@ d("premium skin store (isolated schema)", () => {
         spendable_cents: 3000 - PRICE,
         equipped_skin: null,
       });
+    });
+
+    it("sells weapon skins at the owner's prices, equips one per gun and signs only owned ones", async () => {
+      const anon = (await as(null, (tx) => tx`select pvp_test.store_catalog() r`, ""))[0].r;
+      const price = (id: string) =>
+        anon.products.find((p: { id: string }) => p.id === id)?.price_cents;
+      expect(
+        [
+          "ak47_rainbow_overdrive",
+          "m4_galaxy_rift",
+          "awp_crimson_cosmos",
+          "deagle_scarlet_nebula",
+          "mp5_crystal_chrome",
+          "spas12_cosmic_marble",
+        ].map(price),
+      ).toEqual([1299, 1299, 1499, 999, 999, 999]);
+      const signed = async (uid: string, requested: string[] | null = null) =>
+        (await as(uid, (tx) => tx`select pvp_test.fps_weapon_skins(${requested}::text[]) r`))[0].r;
+      const u = await user("guns", 5000);
+      // Not owned: nothing to sign, nothing to equip.
+      expect(await signed(u, ["awp_crimson_cosmos"])).toEqual({});
+      expect(
+        await err(as(u, (tx) => tx`select pvp_test.locker_equip_weapon('awp_crimson_cosmos')`)),
+      ).toMatch(/NOT_OWNED/);
+      expect(await buy(u, "awp_crimson_cosmos", randomUUID(), 1499)).toMatchObject({
+        ok: true,
+        price_cents: 1499,
+      });
+      expect(await buy(u, "ak47_rainbow_overdrive", randomUUID(), 1299)).toMatchObject({
+        ok: true,
+      });
+      expect(await available(u)).toBe(5000 - 1499 - 1299);
+      // Bought, not yet equipped: a request is honoured (owned), the equipped set is empty.
+      expect(await signed(u)).toEqual({});
+      expect(await signed(u, ["awp_crimson_cosmos"])).toEqual({ awp: "awp_crimson_cosmos" });
+      expect(
+        (await as(u, (tx) => tx`select pvp_test.locker_equip_weapon('awp_crimson_cosmos') r`))[0].r,
+      ).toMatchObject({ equipped_weapon_skins: { awp: "awp_crimson_cosmos" } });
+      await as(u, (tx) => tx`select pvp_test.locker_equip_weapon('ak47_rainbow_overdrive')`);
+      expect(await signed(u)).toEqual({
+        awp: "awp_crimson_cosmos",
+        ak47: "ak47_rainbow_overdrive",
+      });
+      const mine = (await as(u, (tx) => tx`select pvp_test.store_catalog() r`))[0].r;
+      expect(mine.owned_weapon_skins).toEqual(["awp_crimson_cosmos", "ak47_rainbow_overdrive"]);
+      expect(mine.equipped_weapon_skins).toEqual({
+        awp: "awp_crimson_cosmos",
+        ak47: "ak47_rainbow_overdrive",
+      });
+      // Clearing one gun leaves the other.
+      await as(u, (tx) => tx`select pvp_test.locker_equip_weapon('default:awp')`);
+      expect(await signed(u)).toEqual({ ak47: "ak47_rainbow_overdrive" });
+      expect(
+        await err(as(u, (tx) => tx`select pvp_test.locker_equip_weapon('default:knife')`)),
+      ).toMatch(/BAD_REQUEST/);
+      // Someone else's request for a skin they do not own is ignored; an admin may test any.
+      const v = await user("guns2", 0);
+      expect(await signed(v, ["m4_galaxy_rift"])).toEqual({});
+      expect(await signed(await admin(), ["m4_galaxy_rift"])).toEqual({ m4: "m4_galaxy_rift" });
     });
 
     it("equips owned skins server-side, signs them into tickets, and honours the default", async () => {
@@ -742,6 +808,12 @@ d("premium skin store (isolated schema)", () => {
         "woodland_ghillie",
         // The admin console lists hidden products too: the unpublished canopy (20261202060000).
         "purple_dominion",
+        "ak47_rainbow_overdrive",
+        "m4_galaxy_rift",
+        "awp_crimson_cosmos",
+        "deagle_scarlet_nebula",
+        "mp5_crystal_chrome",
+        "spas12_cosmic_marble",
       ]);
       expect(list[4]).toMatchObject({ price_cents: 2499, available: true, release_blocker: null });
       expect(list[5]).toMatchObject({

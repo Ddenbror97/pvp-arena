@@ -5,9 +5,23 @@ import { Check, LoaderCircle, Rotate3d } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CHARACTER_SKINS, type CharacterSkinId } from "@/lib/fps/character-skins";
 import { PARACHUTE_SKINS, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
-import { equipParachute, equipSkin, lockerError, type StoreCatalog } from "@/lib/store/api";
+import { WEAPON_SKINS, type SkinnableGun, type WeaponSkinId } from "@/lib/fps/weapon-skins";
+import {
+  equipParachute,
+  equipSkin,
+  equipWeaponSkin,
+  lockerError,
+  type StoreCatalog,
+} from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
-import { DEFAULT_ART, modesText, rarityClass, rarityLabel } from "./labels";
+import {
+  DEFAULT_ART,
+  GUN_LABEL,
+  modesText,
+  rarityClass,
+  rarityLabel,
+  weaponAccent,
+} from "./labels";
 import type { InspectTarget } from "./InspectDialog";
 import { cn } from "@/lib/utils";
 
@@ -186,6 +200,7 @@ export function LockerPanel({
           </button>
         </div>
       ) : null}
+      <WeaponLocker catalog={catalog} />
       <ParachuteLocker catalog={catalog} onInspect={onInspect} />
     </div>
   );
@@ -320,6 +335,108 @@ function ParachuteLocker({
                     </Button>
                   ) : null}
                 </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** The Locker's weapon skins: each owned skin, equipped on its own gun (one per gun). */
+function WeaponLocker({ catalog }: { catalog: StoreCatalog }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState<WeaponSkinId | null>(null);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  if (!catalog.ownedWeaponSkins.length) return null;
+
+  async function toggle(id: WeaponSkinId, gun: SkinnableGun, on: boolean) {
+    setBusy(id);
+    setMessage(null);
+    try {
+      await equipWeaponSkin(on ? { clear: gun } : id);
+      await qc.invalidateQueries({ queryKey: ["store-catalog"] });
+      setMessage({
+        text: on
+          ? `Standard ${GUN_LABEL[gun]} selected. It applies from your next match.`
+          : `${WEAPON_SKINS[id].name} equipped. It applies from your next match.`,
+        error: false,
+      });
+    } catch (error) {
+      setMessage({ text: lockerError(error), error: true });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <section aria-labelledby="locker-weapons" className="space-y-3 pt-4">
+      <h2
+        id="locker-weapons"
+        className="font-display text-base uppercase italic tracking-wide sm:text-lg"
+      >
+        Weapon skins
+      </h2>
+      <p
+        className={cn("min-h-5 text-sm", message?.error ? "text-destructive" : "text-emerald-200")}
+        role="status"
+        aria-live="polite"
+      >
+        {message?.text ?? ""}
+      </p>
+      <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+        {catalog.ownedWeaponSkins.map((id) => {
+          const def = WEAPON_SKINS[id];
+          const on = catalog.equippedWeaponSkins[def.gun] === id;
+          return (
+            <li
+              key={id}
+              className={cn(
+                "relative flex flex-col overflow-hidden rounded-xl border bg-[linear-gradient(170deg,#1a1130,#0c0818)]",
+                on
+                  ? "border-primary/70 shadow-[0_0_24px_-6px_rgb(139_53_236/0.7)]"
+                  : "border-white/10",
+              )}
+            >
+              <div
+                className="relative aspect-[4/3] overflow-hidden"
+                style={{
+                  backgroundImage: `radial-gradient(ellipse 70% 60% at 50% 50%, ${weaponAccent(id)}40, transparent 70%)`,
+                }}
+              >
+                <ProductArt
+                  src={`/store/weapon-skins/${id}-card.webp`}
+                  alt={`${def.name} weapon skin`}
+                  width={800}
+                  height={600}
+                  className="absolute inset-0 h-full w-full object-contain"
+                />
+                {on ? (
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                    <Check className="h-3 w-3" aria-hidden /> Equipped
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex flex-1 flex-col gap-2 border-t border-white/5 bg-black/30 p-3">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{def.name}</p>
+                  <p className="text-xs text-muted-foreground">{GUN_LABEL[def.gun]} · All modes</p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="mt-auto min-h-10"
+                  variant={on ? "secondary" : "default"}
+                  disabled={busy !== null}
+                  onClick={() => void toggle(id, def.gun, on)}
+                  aria-label={on ? `Unequip ${def.name}` : `Equip ${def.name}`}
+                >
+                  {busy === id ? (
+                    <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+                  ) : null}
+                  {on ? "Unequip" : "Equip"}
+                </Button>
               </div>
             </li>
           );
