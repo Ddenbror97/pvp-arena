@@ -3,7 +3,7 @@
 Licensing manifest for the canopy skins in `src/lib/fps/parachute-skins.ts`. No third-party
 assets are used.
 
-- `canopy-purple_dominion.glb`: "Purple Dominion" by PvPSpinArena, original work.
+- `canopy-purple_dominion.glb`: "Violet Descent" (built as "Purple Dominion") by PvPSpinArena, original work.
   - Mesh: the game's own procedural ram-air wing, built by
     `node art/blender/br/build_canopy.mjs --skin purple_dominion`. It has the same shape,
     lines, morph targets and far stand-in as `canopy.glb`, plus two smoke canisters.
