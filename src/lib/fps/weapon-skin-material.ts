@@ -259,15 +259,15 @@ float roughnessFactor = max( roughness * wsPack.b, 0.32 );
 float roughnessFactor = roughness * wsPack.b;
 #endif`,
       )
-      // Painted looks (rainbow, galaxy): a soft clear coat (30 % of the usual reflectance, also
+      // Painted looks (rainbow, galaxy): a soft clear coat (15 % of the usual reflectance, also
       // at grazing angles) so the sky and the sun do not wash the paint out to silver. The
       // chrome looks keep their full reflections.
       .replace(
         "#include <lights_physical_fragment>",
         `#include <lights_physical_fragment>
 #if WS_LOOK < 2
-	material.specularColor *= 0.3;
-	material.specularF90 = 0.3;
+	material.specularColor *= 0.15;
+	material.specularF90 = 0.15;
 #else
 	// coloured chrome: grazing reflections stay tinted instead of turning white
 	material.specularF90 = 0.55;
@@ -279,7 +279,7 @@ float roughnessFactor = roughness * wsPack.b;
         `vec3 wsM = texture2D( wsMask, vMapUv ).rgb;
 #if WS_LOOK == 1
 	// self-lit nebula / marble and stars (the colour map), violet accents, a pulse on reactions
-	totalEmissiveRadiance = diffuseColor.rgb * wsM.g * ( 2.2 + 1.6 * wsBoost )
+	totalEmissiveRadiance = diffuseColor.rgb * wsM.g * ( 2.8 + 1.6 * wsBoost )
 		+ vec3( 0.55, 0.15, 1.0 ) * wsM.b * 1.6;
 	#if WS_STAR_LAYERS > 0
 	{
@@ -299,12 +299,12 @@ float roughnessFactor = roughness * wsPack.b;
 	// slowly; glowing swirls where mask B says (the Desert Eagle's grip)
 	{
 		float wsNdv = saturate( dot( normal, normalize( vViewPosition ) ) );
-		float wsF = wsM.g * 1.2 + ( 1.0 - wsNdv ) * 0.9 + wsTime / 40.0 + wsBoost * 0.3;
+		float wsF = wsM.g + ( 1.0 - wsNdv ) * 0.3 + wsTime / 60.0 + wsBoost * 0.3;
 		vec3 wsFilm = wsPalette( wsF );
 		// (squared: deep, saturated tints; a pale tint on chrome reads as plain silver)
 		vec3 wsTint = wsFilm * wsFilm;
 		diffuseColor.rgb = mix( diffuseColor.rgb, wsTint * ( 0.55 + 0.35 * diffuseColor.g ), wsM.r );
-		totalEmissiveRadiance = wsTint * wsM.b * ( 1.0 + 1.4 * wsBoost ) + wsTint * 0.12 * wsM.r;
+		totalEmissiveRadiance = wsTint * wsM.b * ( 1.0 + 1.4 * wsBoost ) + wsTint * 0.22 * wsM.r;
 	}
 #elif WS_LOOK == 3
 	// crystal inlays: each crystal its own shade of the palette, shimmering slowly
@@ -316,7 +316,7 @@ float roughnessFactor = roughness * wsPack.b;
 	// rainbow: the flow phase becomes a hue moving down the gun; reload speeds the flow up,
 	// a kill and inspect brighten it
 	float wsH = fract( wsM.g * ${RAINBOW_CYCLES.toFixed(2)} - wsTime / ${RAINBOW_PERIOD_S.toFixed(1)} - wsBoost * 0.35 );
-	totalEmissiveRadiance = wsHue( wsH ) * pow( wsM.r, 1.8 ) * ( 1.6 + 1.6 * wsBoost ) + vec3( wsM.b ) * 1.2;
+	totalEmissiveRadiance = wsHue( wsH ) * pow( wsM.r, 1.8 ) * ( 2.2 + 1.6 * wsBoost ) + vec3( wsM.b ) * 1.2;
 #endif`,
       );
   };

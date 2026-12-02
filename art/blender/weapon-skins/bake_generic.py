@@ -50,58 +50,60 @@ def voronoi(P, cell):
 
 
 def iridescent(P, N, pname, texel, opts):
+    """Glossy chrome; mask G is a smooth colour flow along the gun bent by large, gentle swirls
+    (reference: long clean gradients, not blotches). The shader adds a little view-angle shift."""
     n = len(P)
-    # large, smooth flowing swirls (the view angle adds the rest in the shader)
-    warp = np.stack([fbm(P, 0.12, 3, s) for s in (5, 9, 13)], -1) - 0.5
-    swirl = fbm(P + warp * 0.12, 0.16, 3, 21)
-    phase = np.clip((swirl - 0.3) / 0.4, 0, 1)
-    base = np.zeros((n, 3)) + 0.6 * (0.92 + 0.16 * hash_noise(P, 0.02, 3)[:, None])
-    rough = 0.1 + 0.08 * hash_noise(P, 0.01, 4)
+    zmin, zmax = P[:, 2].min(), P[:, 2].max()
+    along = (P[:, 2] - zmin) / max(zmax - zmin, 1e-6)
+    warp = np.stack([fbm(P, 0.3, 2, s) for s in (5, 9, 13)], -1) - 0.5
+    swirl = fbm(P + warp * 0.15, 0.25, 2, 21) - 0.5
+    phase = np.clip(along * 0.75 + swirl * 0.5 + 0.12, 0, 1)
+    base = np.zeros((n, 3)) + 0.6
+    rough = 0.08 + 0.05 * hash_noise(P, 0.03, 4)
     metal = np.ones(n)
+    height = np.zeros(n)
     strength = np.ones(n)
     glow = np.zeros(n)
-    for name in opts.get("dark", ()):
-        m = pname == name
-        base[m] *= 0.35
-        rough[m] = 0.45
-        strength[m] = 0.6
     grip = np.isin(pname, opts.get("grip", ())) & (P[:, 1] < opts.get("grip_below", 9.0)) & (
         P[:, 2] > opts.get("grip_behind", -9.0)
     )
     if grip.any():
-        # carved swirl panels that glow (reference: the grip's flowing pink pattern)
-        g = fbm(P[grip] + warp[grip] * 0.03, 0.025, 3, 33)
-        lines = 1 - np.abs(np.sin(g * 26))
-        glow[grip] = smoothstep(0.85, 0.99, lines) * 0.45
-        phase[grip] = np.clip(phase[grip] * 0.5 + g * 0.5, 0, 1)
-    return base, rough, metal, np.zeros(n), strength, phase, glow
+        # engraved flowing swirls on the grip panels (relief), their grooves glowing softly
+        g = fbm(P[grip] + warp[grip] * 0.05, 0.05, 3, 33)
+        lines = 1 - np.abs(np.sin(g * 14))
+        groove = smoothstep(0.82, 0.97, lines)
+        height[grip] = -groove * 0.25 * MM
+        glow[grip] = groove * 0.35
+    return base, rough, metal, height, strength, phase, glow
 
 
 MARBLE = [
-    (0.00, (0.010, 0.014, 0.080)),
-    (0.30, (0.030, 0.060, 0.330)),
-    (0.55, (0.090, 0.160, 0.780)),
-    (0.75, (0.380, 0.250, 0.900)),
-    (0.90, (0.800, 0.550, 0.950)),
-    (1.00, (0.980, 0.900, 1.000)),
+    (0.00, (0.010, 0.012, 0.070)),
+    (0.30, (0.030, 0.050, 0.300)),
+    (0.50, (0.080, 0.140, 0.750)),
+    (0.68, (0.330, 0.200, 0.900)),
+    (0.82, (0.750, 0.400, 0.950)),
+    (1.00, (0.980, 0.880, 1.000)),
 ]
 
 
 def marble(P, N, pname, texel, opts):
+    """Galaxy marble whose swirls stream along the gun (reference: long flowing streaks)."""
     n = len(P)
-    warp = np.stack([fbm(P, 0.05, 4, s) for s in (41, 43, 47)], -1) - 0.5
-    Q = P + warp * 0.09
-    swirl = fbm(Q, 0.06, 5, 51)
-    veins = 1 - np.abs(np.sin((Q[:, 2] * 18 + Q[:, 1] * 9 + swirl * 9)))
-    veins = smoothstep(0.86, 0.995, veins)
-    clouds = smoothstep(0.35, 0.75, swirl)
-    t = 0.18 + clouds * 0.6 + veins * 0.4
+    S = P * [1.0, 1.0, 0.3]                       # stretched along the barrel
+    warp = np.stack([fbm(S, 0.05, 4, s) for s in (41, 43, 47)], -1) - 0.5
+    Q = S + warp * 0.06
+    swirl = fbm(Q, 0.045, 5, 51)
+    veins = 1 - np.abs(np.sin(Q[:, 1] * 60 + swirl * 14))
+    veins = smoothstep(0.9, 0.995, veins)
+    clouds = smoothstep(0.32, 0.72, swirl)
+    t = 0.24 + clouds * 0.42 + veins * 0.28
     base = ramp(t, MARBLE)
     s = stars(P, texel, cell=0.0028, density=0.08)
     base = base + s[:, None] * 0.9
-    glow = np.clip(t * 1.1 - 0.15, 0, 1)
+    glow = np.clip(t * 1.15 - 0.2, 0, 1)
     glow = np.maximum(glow, s)
-    rough = np.full(n, 0.2)
+    rough = np.full(n, 0.15)
     metal = np.full(n, 0.05)
     return base, rough, metal, np.zeros(n), np.ones(n), glow, np.zeros(n)
 
@@ -120,7 +122,7 @@ def crystal(P, N, pname, texel, opts):
     # entire weapon"): cobalt to lilac, with soft darker smudges
     smudge = fbm(P, 0.05, 4, 61)
     tint = smoothstep(0.3, 0.7, fbm(P, 0.12, 2, 63))
-    cobalt, lilac = np.array([0.03, 0.07, 0.55]), np.array([0.25, 0.06, 0.6])
+    cobalt, lilac = np.array([0.3, 0.45, 1.0]), np.array([0.62, 0.42, 1.0])
     base = cobalt * (1 - tint[:, None]) + lilac * tint[:, None]
     base *= (0.7 + 0.35 * smoothstep(0.3, 0.7, smudge))[:, None]
     rough = 0.06 + 0.1 * (1 - smoothstep(0.3, 0.7, smudge))
@@ -156,8 +158,8 @@ def crystal(P, N, pname, texel, opts):
 PRESETS = {"iridescent": iridescent, "marble": marble, "crystal": crystal}
 OPTIONS = {
     "awp": {},
-    # the grip panels: the frame below the slide, behind the trigger guard
-    "deagle": {"grip": ("FrameGeometry_1",), "grip_below": -0.04, "grip_behind": -0.27},
+    # (engraved grip swirls tried and dropped: they read as cracks; the grip is clean chrome)
+    "deagle": {},
     "spas12": {},
     "mp5": {},
 }
