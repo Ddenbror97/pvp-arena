@@ -46,3 +46,34 @@ describe("M4 Galaxy Rift", () => {
     expect(WEAPON_SKINS.m4_galaxy_rift.hides).toEqual([]);
   });
 });
+
+describe("5v5 cosmetics through the rounds", () => {
+  it("keeps the character and weapon skins (and the picture) on a new round", async () => {
+    const { createBombMatch, startBombMatch, stepBombMatch } =
+      await import("../src/lib/fps/bomb/match");
+    const slots = Array.from({ length: 10 }, (_, i) => ({
+      id: `p${i}`,
+      name: `P${i}`,
+      bot: i !== 0,
+    }));
+    let now = 1_000_000;
+    const state = createBombMatch(slots, now, 7, "sandgate");
+    startBombMatch(state, now);
+    const me = state.players[0]!;
+    me.skin = "shadow_operator";
+    me.wskins = { ak47: "ak47_rainbow_overdrive", awp: "awp_crimson_cosmos" };
+    me.avatar = "https://example.com/a.png";
+    const round = state.round;
+    // The round ends (you died) and the next one starts.
+    state.phase = "round-end";
+    state.phaseEndsAt = now;
+    now += 100;
+    stepBombMatch(state, {}, now);
+    expect(state.round).toBe(round + 1);
+    const next = state.players[0]!;
+    expect(next).not.toBe(me);
+    expect(next.skin).toBe("shadow_operator");
+    expect(next.wskins).toEqual({ ak47: "ak47_rainbow_overdrive", awp: "awp_crimson_cosmos" });
+    expect(next.avatar).toBe("https://example.com/a.png");
+  });
+});

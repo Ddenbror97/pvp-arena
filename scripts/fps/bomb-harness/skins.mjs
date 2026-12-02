@@ -144,14 +144,15 @@ try {
   await page.evaluate(() => window.harness.set(0, { hp: 100 }));
   await expectAll("alive again: every gun skinned", true);
   // A new round (the room respawns everyone at freeze), then buy another gun.
-  await page.evaluate(() => {
+  // The room's own round change (match.ts startRound builds every player afresh).
+  const round = await page.evaluate(() => {
     const s = window.harness.state();
-    window.harness.set(0, { hp: 0 });
-    s.round += 1;
-    s.phase = "freeze";
-    s.phaseEndsAt = Date.now() + 60000;
-    window.harness.set(0, { hp: 100 });
+    window.harness.set(0, { hp: 0, dead: true });
+    s.phase = "round-end";
+    s.phaseEndsAt = Date.now();
+    return s.round;
   });
+  await page.waitForFunction((r) => window.harness.state().round > r, round, { timeout: 60000 });
   await expectAll("new round: every gun skinned", true);
   assert.equal(await page.evaluate(() => window.harness.buy("awp")), true, "bought the AWP");
   await expectAll("after buying: every gun skinned", true);
