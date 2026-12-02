@@ -26,9 +26,10 @@ def read_glb(path):
 def accessor(j, bin_, k):
     a = j["accessors"][k]
     bv = j["bufferViews"][a["bufferView"]]
-    assert not bv.get("byteStride"), "interleaved buffer views are not handled"
     dt = COMP[a["componentType"]]
     n = NCOMP[a["type"]]
+    assert bv.get("byteStride", n * np.dtype(dt).itemsize) == n * np.dtype(dt).itemsize, \
+        "interleaved buffer views are not handled"
     off = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
     arr = np.frombuffer(bytes(bin_[off:off + a["count"] * n * np.dtype(dt).itemsize]), dt).reshape(a["count"], n)
     return arr.copy()
@@ -38,6 +39,10 @@ def write_glb(path, j, bin_, replace):
     """`replace`: accessor index → new array (same component type): each gets its own buffer
     view's bytes; the buffer is laid out again, every view 4-byte aligned."""
     by_view = {j["accessors"][k]["bufferView"]: (k, arr) for k, arr in replace.items()}
+    assert len(by_view) == len(replace), "two replaced accessors share a buffer view"
+    for v, (k, _) in by_view.items():
+        shared = [i for i, a in enumerate(j["accessors"]) if a.get("bufferView") == v and i != k]
+        assert not shared, f"buffer view {v} is shared (accessors {k}, {shared})"
     out = bytearray()
     for v, bv in enumerate(j["bufferViews"]):
         if v in by_view:
@@ -45,6 +50,7 @@ def write_glb(path, j, bin_, replace):
             a = j["accessors"][k]
             data = np.ascontiguousarray(arr.astype(COMP[a["componentType"]])).tobytes()
             a["count"] = int(arr.shape[0])
+            a.pop("byteOffset", None)  # (its own view now, from its start)
             if "min" in a:
                 a["min"] = [float(x) for x in arr.min(0)]
                 a["max"] = [float(x) for x in arr.max(0)]
