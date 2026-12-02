@@ -1737,6 +1737,9 @@ export function mountArena(
       for (const view of Object.values(authoredViews))
         if (typeof view === "object" && view && "skinGun" in view && view.skinGun)
           view.setWeaponSkin(skinForGun(seat ? state.wskins?.[seat] : null, view.skinGun));
+      // ...and on your Karambit.
+      for (const view of Object.values(knifeViews))
+        view.setWeaponSkin(skinForGun(seat ? state.wskins?.[seat] : null, "karambit"));
       // ...and lights up for a moment when you get a kill (the existing kill count).
       const kills = seat ? state.players[seat].kills : -1;
       if (skinKills >= 0 && kills > skinKills) authoredView.pulseWeaponSkin("kill");

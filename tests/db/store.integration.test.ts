@@ -649,6 +649,10 @@ d("premium skin store (isolated schema)", () => {
         "spas12_cosmic_marble",
         // The Hunting Rifle's (20261202140000).
         "hunting_astral_gilt",
+        // The Karambit's (20261202150000).
+        "karambit_purple_haze",
+        "karambit_galaxy_emerald",
+        "karambit_emerald_dream",
       ]);
       expect(anon.products[4]).toMatchObject({ price_cents: 2499, available: true });
       // Released 2026-12-02 (20261202080000).
@@ -701,8 +705,11 @@ d("premium skin store (isolated schema)", () => {
           "mp5_crystal_chrome",
           "spas12_cosmic_marble",
           "hunting_astral_gilt",
+          "karambit_purple_haze",
+          "karambit_galaxy_emerald",
+          "karambit_emerald_dream",
         ].map(price),
-      ).toEqual([1299, 1299, 1499, 999, 999, 999, 999]);
+      ).toEqual([1299, 1299, 1499, 999, 999, 999, 999, 2999, 2999, 2999]);
       const signed = async (uid: string, requested: string[] | null = null) =>
         (await as(uid, (tx) => tx`select pvp_test.fps_weapon_skins(${requested}::text[]) r`))[0].r;
       const u = await user("guns", 5000);
@@ -753,6 +760,18 @@ d("premium skin store (isolated schema)", () => {
       expect(await signed(h)).toEqual({ hunting: "hunting_astral_gilt" });
       await as(h, (tx) => tx`select pvp_test.locker_equip_weapon('default:hunting')`);
       expect(await signed(h)).toEqual({});
+      // A Karambit skin (20261202150000): $29.99, on the knife beside a gun's.
+      const k = await user("knife", 4000);
+      expect(await buy(k, "karambit_emerald_dream", randomUUID(), 2999)).toMatchObject({
+        ok: true,
+      });
+      expect(await buy(k, "hunting_astral_gilt", randomUUID(), 999)).toMatchObject({ ok: true });
+      await as(k, (tx) => tx`select pvp_test.locker_equip_weapon('karambit_emerald_dream')`);
+      await as(k, (tx) => tx`select pvp_test.locker_equip_weapon('hunting_astral_gilt')`);
+      expect(await signed(k)).toEqual({
+        karambit: "karambit_emerald_dream",
+        hunting: "hunting_astral_gilt",
+      });
     });
 
     it("equips owned skins server-side, signs them into tickets, and honours the default", async () => {
@@ -894,6 +913,10 @@ d("premium skin store (isolated schema)", () => {
         "spas12_cosmic_marble",
         // The Hunting Rifle's (20261202140000).
         "hunting_astral_gilt",
+        // The Karambit's (20261202150000).
+        "karambit_purple_haze",
+        "karambit_galaxy_emerald",
+        "karambit_emerald_dream",
       ]);
       expect(list[4]).toMatchObject({ price_cents: 2499, available: true, release_blocker: null });
       // Both released 2026-12-02 (20261202080000).

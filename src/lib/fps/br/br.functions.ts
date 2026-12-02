@@ -125,5 +125,7 @@ export const brAdmission = createServerFn({ method: "POST" })
       skin,
       /** The canopy they will fly (the server's decision). */
       chute,
+      /** Their Karambit's skin (null: the standard knife; others see it from their row). */
+      knife: wskins.karambit ?? null,
     };
   });

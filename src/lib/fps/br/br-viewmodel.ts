@@ -1,7 +1,7 @@
 import { alignedSightPosition } from "./sight-alignment";
 import type { GrenadeCue } from "../grenades/grenade-audio";
 import * as THREE from "three";
-import { weaponSkinByCode } from "../weapon-skins";
+import { weaponSkinByCode, type WeaponSkinId } from "../weapon-skins";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   AK_VIEWMODEL,
@@ -307,6 +307,10 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         if (view.skinGun)
           view.setWeaponSkin(skin?.gun === view.skinGun ? skin.id : null, { attachments: true });
       }
+    },
+    /** Your Karambit's weapon skin (null: the standard knife). Cosmetic only. */
+    setKnifeSkin(id: WeaponSkinId | null) {
+      knife.setWeaponSkin(id);
     },
     /** F: look the gun over (the SPAS-12; cosmetic, cut by a shot, a reload, aiming, a switch). */
     gunInspect(now: number) {

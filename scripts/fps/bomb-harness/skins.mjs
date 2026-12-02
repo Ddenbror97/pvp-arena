@@ -64,6 +64,7 @@ const ALL = {
   spas12: "spas12_cosmic_marble",
   mp5: "mp5_crystal_chrome",
   hunting: "hunting_astral_gilt",
+  karambit: "karambit_galaxy_emerald",
 };
 const GUN = {
   ak: "ak47",
@@ -78,6 +79,8 @@ const GUN = {
   deagleP: "deagle",
   huntT: "hunting",
   huntP: "hunting",
+  "knife-terrorist": "karambit",
+  "knife-police": "karambit",
 };
 try {
   const page = await browser.newPage({ viewport: { width: 640, height: 400 } });
@@ -121,7 +124,7 @@ try {
         ([on]) => {
           const s = window.harness.diagnostics().weaponSkins ?? {};
           const keys = Object.keys(s);
-          return keys.length >= 12 && keys.every((k) => (on ? s[k].drawn > 0 : s[k].drawn === 0));
+          return keys.length >= 14 && keys.every((k) => (on ? s[k].drawn > 0 : s[k].drawn === 0));
         },
         [on],
         { timeout: 120000 },

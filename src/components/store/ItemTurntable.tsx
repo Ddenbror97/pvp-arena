@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createCharacter } from "@/lib/fps/authored-character";
 import { createWeaponKit } from "@/lib/fps/weapon";
-import { WORLD_RIFLES } from "@/lib/fps/model-assets";
+import { ARENA_MODELS, WORLD_RIFLES } from "@/lib/fps/model-assets";
 import { applyWeaponSkin } from "@/lib/fps/weapon-skin-material";
 import { createCanopy, loadCanopy } from "@/lib/fps/br/canopy";
 import { PARACHUTE_SKINS } from "@/lib/fps/parachute-skins";
@@ -113,7 +113,11 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
         actor.update(16, 0, 0, true, false);
         model = actor.root;
       } else if (gun && finish) {
-        model = (await loader.loadAsync(WORLD_RIFLES[gun === "ak47" ? "ak" : gun])).scene;
+        model = (
+          await loader.loadAsync(
+            gun === "karambit" ? ARENA_MODELS.karambit : WORLD_RIFLES[gun === "ak47" ? "ak" : gun],
+          )
+        ).scene;
         if (disposed) {
           disposeModel(model);
           return;

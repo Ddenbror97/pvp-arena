@@ -1,5 +1,5 @@
 import { CHARACTER_SKINS, skinFromCode, type CharacterSkinId } from "../character-skins";
-import { skinForGun, weaponSkinCode } from "../weapon-skins";
+import { knifeSkinByIndex, knifeSkinIndex, skinForGun, weaponSkinCode } from "../weapon-skins";
 import { PARACHUTE_SKINS, parachuteSkinFromCode, type ParachuteSkinId } from "../parachute-skins";
 import { dropBotInput, planDropBots, type DropBot } from "./drop-bots";
 import { BR_OCCLUDED } from "./remote-visibility";
@@ -3080,7 +3080,9 @@ function playerRow(s: BrSeat) {
       BR_SKIN_UNIT * skinCode(s) +
       BR_CHUTE_UNIT * chuteCode(s) +
       // 1048576 × the gun in hand's weapon skin code (weapon-skins.ts; bits 20–22, 0 = none).
-      BR_WEAPON_SKIN_UNIT * ((gun?.skin ?? 0) & 7),
+      BR_WEAPON_SKIN_UNIT * ((gun?.skin ?? 0) & 7) +
+      // 8388608 × the player's Karambit skin (knifeSkinIndex; bits 23–24, 0 = the standard knife).
+      BR_KNIFE_SKIN_UNIT * knifeCode(s),
     // The guns carried but not in hand, drawn on the back (owner, 2026-11-17: others must see
     // the shotgun on the back of a player holding the sniper): carriedRow.
     s.dead ? 0 : carriedRow(s.kit),
@@ -3128,6 +3130,14 @@ export function laserPitch(code: number) {
 export const BR_SKIN_UNIT = 32768;
 /** The gear field's weapon skin bits (the gun in hand), read with `brWeaponSkinOf`. */
 export const BR_WEAPON_SKIN_UNIT = 1048576;
+/** The gear field's Karambit skin bits (playerRow, bits 23–24), read with `brKnifeSkinOf`. */
+export const BR_KNIFE_SKIN_UNIT = 8388608;
+function knifeCode(s: Pick<BrSeat, "wskins" | "bot">) {
+  return s.bot ? 0 : knifeSkinIndex(skinForGun(s.wskins, "karambit")) & 3;
+}
+/** The Karambit skin a player row's gear field carries (null: the standard knife). */
+export const brKnifeSkinOf = (gear: number | undefined) =>
+  knifeSkinByIndex(Math.floor((gear ?? 0) / BR_KNIFE_SKIN_UNIT) & 3);
 /** The weapon skin code a player row's gear field carries for the gun in hand (0: none). */
 export const brWeaponSkinOf = (gear: number | undefined) =>
   Math.floor((gear ?? 0) / BR_WEAPON_SKIN_UNIT) & 7;

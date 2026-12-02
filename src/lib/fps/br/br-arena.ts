@@ -1,6 +1,6 @@
 import { setFirstPersonSkin } from "../first-person-skin";
-import { brChuteOf, brSkinOf, brWeaponSkinOf } from "./match";
-import { weaponSkinByCode } from "../weapon-skins";
+import { brChuteOf, brKnifeSkinOf, brSkinOf, brWeaponSkinOf } from "./match";
+import { isWeaponSkinId, WEAPON_SKINS, weaponSkinByCode, type WeaponSkinId } from "../weapon-skins";
 import type { CharacterSkinId } from "../character-skins";
 import { inVoid, voidSector } from "./mine";
 import { MINE_SECTORS } from "./mine-layout";
@@ -570,6 +570,8 @@ export type BrArenaControls = {
   setOwnSkin(skin: unknown): void;
   /** Your own parachute skin, as the server admitted you (brAdmission `chute`). */
   setOwnChute(chute: unknown): void;
+  /** Your Karambit's weapon skin (from the admission; null: the standard knife). */
+  setOwnKnife(skin: unknown): void;
   /** Inventory screen open: the cursor is free and the gun is lowered (movement continues). */
   setInventoryOpen(open: boolean): void;
   /** Send an inventory action (equip, drop, heal…) to the server. */
@@ -1413,6 +1415,8 @@ export function createBrArena(
    */
   let myCanopy: Canopy | null = null;
   let myChute: ParachuteSkinId = "default";
+  /** Your Karambit's skin (setOwnKnife). */
+  let ownKnife: WeaponSkinId | null = null;
   /** Which skin myCanopy was made of. */
   let myCanopyChute: ParachuteSkinId = "default";
   const wingTemplates = new Map<ParachuteSkinId, CanopyTemplate>();
@@ -1603,7 +1607,10 @@ export function createBrArena(
       });
     // The gun's weapon skin, on the gun and its Silencer and scopes.
     const skin = weaponSkinByCode(skinCode);
-    figureActor.setWeaponSkins(skin ? { [skin.gun]: skin.id } : null, { attachments: true });
+    figureActor.setWeaponSkins(
+      { ...(skin ? { [skin.gun]: skin.id } : {}), ...(ownKnife ? { karambit: ownKnife } : {}) },
+      { attachments: true },
+    );
     fitCharacterGun(figureActor, attachmentParts, optic, muzzle, laser, skin?.id ?? null);
     bareSnipers(figureActor);
     fitCharacterGear(figureActor, gear);
@@ -1978,6 +1985,7 @@ export function createBrArena(
       tier.tier === "low" ? MAP_SIZE : MAP_SIZE * 2,
     );
     viewmodel = createBrViewmodel(renderer, island.loader, base);
+    viewmodel.setKnifeSkin(ownKnife);
     viewmodel.onGrenadeCue = (cue) => audio.grenade(cue);
     viewmodel.onKnifeCue = (cue) => audio.knifeCue(cue);
     // Both are waited for below (they catch their own failures): their materials are compiled
@@ -3605,6 +3613,8 @@ export function createBrArena(
     wskin: number;
     /** The parachute skin (match.ts brChuteOf: bits 18–19). */
     chute: ParachuteSkinId;
+    /** Their Karambit's skin (match.ts brKnifeSkinOf: bits 23–24). */
+    kskin: WeaponSkinId | null;
     /** The Laser Sight on the gun in hand (match.ts laserRow): 0 none, 1 off, 2+ on. */
     laser: number;
     /** Taking Painkillers (1). */
@@ -4056,6 +4066,7 @@ export function createBrArena(
             skin: "default",
             wskin: 0,
             chute: "default",
+            kskin: null,
             laser: 0,
             pills: 0,
             carried: 0,
@@ -4130,6 +4141,7 @@ export function createBrArena(
         pose.skin = brSkinOf(state[11]);
         pose.wskin = brWeaponSkinOf(state[11]);
         pose.chute = brChuteOf(state[11]);
+        pose.kskin = brKnifeSkinOf(state[11]);
         pose.carried = state[12] ?? 0;
         pose.vehicle = state[8] ?? -1;
         pose.rappel = pose.phase === "rappel" ? readRappelRow(state, 13, pose.rappelSeen) : null;
@@ -4326,9 +4338,13 @@ export function createBrArena(
         slot.actor.setSkin(o.skin);
         // The weapon skin of the gun in their hands (cheap when unchanged).
         const heldSkin = weaponSkinByCode(o.wskin);
-        slot.actor.setWeaponSkins(heldSkin ? { [heldSkin.gun]: heldSkin.id } : null, {
-          attachments: true,
-        });
+        slot.actor.setWeaponSkins(
+          {
+            ...(heldSkin ? { [heldSkin.gun]: heldSkin.id } : {}),
+            ...(o.kskin ? { karambit: o.kskin } : {}),
+          },
+          { attachments: true },
+        );
         if (!o.rappel) slot.rappel.on = false;
         const back = carriedFor(o, slot.back),
           pack = (o.gear >> 4) & 3,
@@ -6598,6 +6614,11 @@ export function createBrArena(
       me.setSkin(skin);
       figureActor.setSkin(skin);
       setFirstPersonSkin(skin);
+    },
+    setOwnKnife(skin) {
+      ownKnife = isWeaponSkinId(skin) && WEAPON_SKINS[skin].gun === "karambit" ? skin : null;
+      viewmodel?.setKnifeSkin(ownKnife);
+      figureKey = "";
     },
     setOwnChute(chute) {
       myChute = parseParachuteSkinId(chute);

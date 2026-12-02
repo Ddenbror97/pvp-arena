@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { registerFirstPersonArms } from "./first-person-skin";
+import { applyWeaponSkin } from "./weapon-skin-material";
+import type { WeaponSkinId } from "./weapon-skins";
 import { cloneAuthoredModel, retainAuthoredAsset } from "./authored-assets";
 import {
   createGloveMaterial,
@@ -285,6 +287,13 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
     textures: [] as THREE.Texture[],
   };
   let unregisterArms: (() => void) | null = null;
+  // The knife's skin (weapon-skins.ts, gun "karambit"): wanted any time, drawn once loaded.
+  let knifeSkin: WeaponSkinId | null = null,
+    knifeLoaded = false;
+  const applyKnifeSkin = () => {
+    if (knifeLoaded && !stopped)
+      void applyWeaponSkin(knifeHolder, "karambit", knifeSkin, { model: "firstPerson", own: true });
+  };
   let stopped = false,
     loaded = false,
     animator: KarambitAnimator | null = null;
@@ -480,6 +489,8 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
       for (const material of materialsOf(knifeMesh)) {
         if (material instanceof THREE.MeshStandardMaterial) material.envMapIntensity = 1.15;
       }
+      knifeLoaded = true;
+      if (knifeSkin) applyKnifeSkin();
       for (const side of ["R", "L"] as const) {
         const s = KARAMBIT_STANCE[side];
         stanceTurn[side].copy(basisQuaternion(vec(s.arm), vec(s.palm)));
@@ -653,12 +664,23 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
       tip.updateWorldMatrix(true, false);
       return parent.worldToLocal(tip.getWorldPosition(target));
     },
+    /** The knife's weapon skin (null: the standard steel). Cosmetic only; cheap when unchanged. */
+    setWeaponSkin(id: WeaponSkinId | null) {
+      if (id === knifeSkin) return;
+      knifeSkin = id;
+      applyKnifeSkin();
+    },
+    get weaponSkin() {
+      return knifeSkin;
+    },
     /** Show for a shader compile (hidden roots are skipped by compileAsync). */
     prepareCompile(show: boolean) {
       if (!loaded) return;
       root.visible = show;
     },
     dispose() {
+      if (knifeLoaded && knifeSkin)
+        void applyWeaponSkin(knifeHolder, "karambit", null, { model: "firstPerson" });
       stopped = true;
       unregisterArms?.();
       animator?.dispose();

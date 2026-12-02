@@ -4,6 +4,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { describe, expect, it, vi } from "vitest";
 import {
+  KNIFE_SKINS,
+  knifeSkinByIndex,
+  knifeSkinIndex,
   SKIN_MODEL_FILES,
   WEAPON_SKINS,
   WEAPON_SKIN_IDS,
@@ -16,7 +19,14 @@ import {
 import { parseSkinUv, skinGeometry } from "@/lib/fps/weapon-skin-material";
 import { signAdmission, verifyAdmission, type Admission } from "@/lib/fps/ticket";
 import { resolveWeaponSkins, sanitizeWeaponSkins, weaponSkinClaim } from "@/lib/fps/skin.server";
-import { BR_SKIN_UNIT, BR_WEAPON_SKIN_UNIT, brSkinOf, brWeaponSkinOf } from "@/lib/fps/br/match";
+import {
+  BR_KNIFE_SKIN_UNIT,
+  BR_SKIN_UNIT,
+  BR_WEAPON_SKIN_UNIT,
+  brKnifeSkinOf,
+  brSkinOf,
+  brWeaponSkinOf,
+} from "@/lib/fps/br/match";
 import { newLoadout, pickUp, dropAll } from "@/lib/fps/br/inventory";
 import { lootRow } from "@/lib/fps/br/loot-world";
 
@@ -57,15 +67,26 @@ const sidecar = (stem: string) => {
 };
 
 describe("weapon skin registry", () => {
-  it("has unique ids and network codes that fit three bits; code 0 is no skin", () => {
+  it("has unique ids and network codes; a gun's fit three bits, the knife's its own index", () => {
     const codes = WEAPON_SKIN_IDS.map((id) => WEAPON_SKINS[id].code);
     expect(new Set(codes).size).toBe(codes.length);
-    for (const c of codes) {
+    for (const id of WEAPON_SKIN_IDS) {
+      const c = WEAPON_SKINS[id].code;
       expect(c).toBeGreaterThan(0);
-      expect(c).toBeLessThan(8);
+      if (WEAPON_SKINS[id].gun !== "karambit") expect(c).toBeLessThan(8);
     }
+    // The Karambit's (battle royale: 2 bits of their own, 1–3).
+    for (const id of KNIFE_SKINS) {
+      expect(WEAPON_SKINS[id].gun).toBe("karambit");
+      expect(knifeSkinByIndex(knifeSkinIndex(id))).toBe(id);
+      expect(knifeSkinIndex(id)).toBeLessThan(4);
+    }
+    expect(WEAPON_SKIN_IDS.filter((id) => WEAPON_SKINS[id].gun === "karambit")).toEqual([
+      ...KNIFE_SKINS,
+    ]);
+    expect(knifeSkinByIndex(0)).toBeNull();
     expect(weaponSkinByCode(0)).toBeNull();
-    expect(weaponSkinByCode(8)).toBeNull();
+    expect(weaponSkinByCode(11)).toBeNull();
     for (const id of WEAPON_SKIN_IDS) {
       expect(WEAPON_SKINS[id].id).toBe(id);
       expect(weaponSkinByCode(weaponSkinCode(id))?.id).toBe(id);
@@ -80,7 +101,8 @@ describe("weapon skin registry", () => {
       world: false,
     });
     expect(skinTargetOf("/fps/models/hunting-world.glb")).toEqual({ gun: "hunting", world: true });
-    expect(skinTargetOf("/fps/models/karambit.glb")).toBeNull();
+    expect(skinTargetOf("/fps/models/karambit.glb")).toEqual({ gun: "karambit", world: false });
+    expect(skinTargetOf("/fps/models/grenade.glb")).toBeNull();
   });
 
   it("only gives a gun a skin made for it", () => {
@@ -250,5 +272,17 @@ describe("weapon skins in the battle royale", () => {
         expect(Math.floor(gear / BR_SKIN_UNIT) & 7).toBe(charCode);
         expect(brSkinOf(gear)).toBe(brSkinOf(BR_SKIN_UNIT * charCode));
       }
+  });
+});
+
+describe("Karambit skins in the battle royale row (2026-12-02)", () => {
+  it("carry the knife's skin in bits 23–24 beside the other gear bits", () => {
+    const gear = 21 + 2 * BR_SKIN_UNIT + 3 * BR_WEAPON_SKIN_UNIT + 2 * BR_KNIFE_SKIN_UNIT;
+    expect(brKnifeSkinOf(gear)).toBe("karambit_galaxy_emerald");
+    expect(brWeaponSkinOf(gear)).toBe(3);
+    expect(brSkinOf(gear)).toBe(brSkinOf(2 * BR_SKIN_UNIT));
+    expect(brKnifeSkinOf(21)).toBeNull();
+    // Still an exact integer in any number type the row goes through.
+    expect(Number.isSafeInteger(gear + 3 * BR_KNIFE_SKIN_UNIT)).toBe(true);
   });
 });
