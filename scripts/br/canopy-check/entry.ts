@@ -35,7 +35,11 @@ const W = Number(params.get("w") ?? 960),
 // offscreen scene target, the steadying pass in the air and the present pass (scene-target.ts).
 const brPipeline = params.get("pipeline") === "br";
 const steadyOff = params.get("steady") === "off";
+// `&alpha=1`: a transparent background and no ground (the Store composites the island in).
+const alpha = params.get("alpha") === "1";
 const renderer = new THREE.WebGLRenderer({
+  alpha,
+  preserveDrawingBuffer: alpha,
   antialias: !brPipeline,
   logarithmicDepthBuffer: params.get("logdepth") === "1",
   reversedDepthBuffer: brPipeline,
@@ -59,6 +63,19 @@ scene.add(new THREE.HemisphereLight(0xe4eaff, 0x40382c, 2));
 const sun = new THREE.DirectionalLight(0xfff0d8, 1.8);
 sun.position.set(-2, 4, 3);
 scene.add(sun);
+if (alpha) {
+  scene.background = null;
+  scene.fog = null;
+}
+// `&bg=/path.jpg`: a picture behind everything (the Store's art: the island from the plane).
+const bgUrl = params.get("bg");
+if (bgUrl) {
+  scene.fog = null;
+  void new THREE.TextureLoader().loadAsync(bgUrl).then((t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    scene.background = t;
+  });
+}
 // Ground far below with a grid (the drop as seen from the canopy).
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2),
@@ -70,7 +87,11 @@ const grid = new THREE.GridHelper(4000, 200, 0x4c5a3a, 0x58683f);
 grid.position.y = -179.9;
 scene.add(grid);
 // `&sky=1`: no QA grid, a hazy ground far below (the Store's art).
-if (params.get("sky")) {
+if (alpha || bgUrl) {
+  ground.visible = false;
+  grid.visible = false;
+}
+if (params.get("sky") && !alpha) {
   grid.visible = false;
   ground.position.y = -600;
   (ground.material as THREE.MeshStandardMaterial).color.set(0x56684a);

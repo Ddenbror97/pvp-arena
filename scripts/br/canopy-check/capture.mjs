@@ -47,7 +47,7 @@ page.on("pageerror", (e) => console.log("pageerror", e.message));
 page.on("console", (m) => m.type() === "error" && console.log("console", m.text()));
 // `SKIN=purple_dominion` (and `Q=low|balanced|high`): a parachute skin and its smoke.
 await page.goto(
-  `http://localhost:${server.address().port}/?skin=${process.env.SKIN ?? ""}&q=${process.env.Q ?? "high"}&w=${W}&h=${H}&sky=${process.env.SKY ?? ""}&logdepth=${process.env.LOGDEPTH ?? ""}&pipeline=${process.env.PIPELINE ?? ""}&steady=${process.env.STEADY ?? ""}`,
+  `http://localhost:${server.address().port}/?skin=${process.env.SKIN ?? ""}&q=${process.env.Q ?? "high"}&w=${W}&h=${H}&sky=${process.env.SKY ?? ""}&logdepth=${process.env.LOGDEPTH ?? ""}&pipeline=${process.env.PIPELINE ?? ""}&steady=${process.env.STEADY ?? ""}&alpha=${process.env.ALPHA ?? ""}&bg=${process.env.BG ?? ""}`,
 );
 await page.waitForFunction(() => window.ready, null, { timeout: 120_000 });
 await page.evaluate(() => window.ready);
@@ -95,7 +95,10 @@ const cases = JSON.parse(process.argv[3] ?? "null") ?? [
 ];
 for (const [name, o] of cases) {
   await page.evaluate((x) => window.show(x), o);
-  await page.screenshot({ path: path.join(outDir, `${name}.png`) });
+  await page.screenshot({
+    path: path.join(outDir, `${name}.png`),
+    omitBackground: Boolean(process.env.ALPHA),
+  });
 }
 console.log("wrote", cases.length, "to", outDir);
 await browser.close();

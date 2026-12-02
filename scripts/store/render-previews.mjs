@@ -31,15 +31,20 @@ const SKINS = process.argv.slice(2).length
       "neon_maverick",
     ];
 
-/** Which rig the portrait card shows, and the pose (the art direction of each outfit). */
+/**
+ * Which rig the portrait card shows, and the pose (the art direction of each outfit). Every
+ * operator holds a rifle with an AWP and a SPAS-12 slung on the back (owner, 2026-12-02), turned
+ * so the slung guns show.
+ */
+const BACK = ["awp", "spas12"];
 const CARD = {
-  default: { seat: "A", pose: "aim", yaw: -0.35, exposure: 1.3 },
-  shadow_operator: { seat: "A", pose: "aim", yaw: -0.35, exposure: 1.5 },
-  desert_raider: { seat: "B", pose: "aim", yaw: -0.35, exposure: 1.1 },
-  woodland_ghillie: { seat: "B", pose: "idle", yaw: -0.3, exposure: 1.3 },
-  azrael_death_stalker: { seat: "B", pose: "aim", yaw: -0.35, exposure: 1.55 },
-  the_enforcer: { seat: "A", pose: "aim", yaw: -0.35, exposure: 1.35 },
-  neon_maverick: { seat: "A", pose: "aim", yaw: -0.35, exposure: 1.2 },
+  default: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.3 },
+  shadow_operator: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.5 },
+  desert_raider: { seat: "B", pose: "aim", yaw: -0.75, exposure: 1.1 },
+  woodland_ghillie: { seat: "B", pose: "aim", yaw: -0.75, exposure: 1.3 },
+  azrael_death_stalker: { seat: "B", pose: "aim", yaw: -0.75, exposure: 1.55 },
+  the_enforcer: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.35 },
+  neon_maverick: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.2 },
 };
 
 const js = (
@@ -100,7 +105,7 @@ async function save(png, name, width, height) {
 
 const card = await page(1200, 1520); // 600 x 760 at 2x
 for (const skin of SKINS) {
-  const c = CARD[skin] ?? { seat: "A", pose: "idle", yaw: -0.3 };
+  const c = CARD[skin] ?? { seat: "A", pose: "aim", yaw: -0.75 };
   await card.evaluate((o) => window.show(o), {
     seat: c.seat,
     skin,
@@ -109,7 +114,8 @@ for (const skin of SKINS) {
     light: "studio",
     yaw: c.yaw,
     exposure: c.exposure,
-    zoom: 1.45,
+    zoom: 1.25,
+    back: BACK,
   });
   await save(
     await card.locator("canvas").screenshot({ omitBackground: true }),
@@ -129,10 +135,11 @@ for (const skin of SKINS.filter((s) => s !== "default")) {
     pose: "aim",
     view: "front",
     light: "studio",
-    yaw: -0.3,
+    yaw: -0.7,
     offsetX: 0.95,
     exposure: (CARD[skin] ?? {}).exposure,
-    zoom: 1.3,
+    zoom: 1.2,
+    back: BACK,
   });
   await save(
     await hero.locator("canvas").screenshot({ omitBackground: true }),
