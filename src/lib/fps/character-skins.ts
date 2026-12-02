@@ -169,7 +169,8 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     rarity: "legendary",
     modes: ["duel", "bomb", "br"],
     rigs: ["police", "terrorist"],
-    // art/blender/skins stylized.py: a stylized cartoon operator. His own head (swept-back
+    // art/blender/skins stylized.py, finished by neon_finish.py (a closed hoodie, cuffs, hem
+    // band, painted gloves): a stylized cartoon operator. His own head (swept-back
     // blond hair, grin) replaces the base head, so no base mesh is kept. The open chest rig is
     // the vest (not drawn in the battle royale, where armour is loot); no backpack, no POLICE
     // patch (owner). Every emblem is the site's PvP mark. On sale at $14.99 (20261202080000).

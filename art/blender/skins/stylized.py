@@ -955,7 +955,9 @@ def chest_rig(role, rig, top, cfg):
     seg = 28
     for k in range(seg):
         a = 2 * math.pi * k / seg
-        d = np.array([math.sin(a), -math.cos(a), 0.0])
+        # (in ring()'s own angle: from +x toward +y; measured from the front instead, each
+        # radius went a quarter turn round and the band stood off the back)
+        d = np.array([math.cos(a), math.sin(a), 0.0])
         far = outermost(tree, C, d, 0.4)
         rad.append((far if far is not None else 0.14) + 0.006)
     parts.append(ring(f"{role}-rigband", C, np.array([0, 0, 1.0]), np.convolve(np.pad(rad, 1, mode="wrap"), np.ones(3) / 3, "valid"),
