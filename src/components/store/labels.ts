@@ -1,11 +1,13 @@
 import type { SkinMode } from "@/lib/fps/character-skins";
 import { CHARACTER_SKINS, type CharacterSkinId } from "@/lib/fps/character-skins";
 import { PARACHUTE_SKINS, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
+import { WEAPON_SKINS, type SkinnableGun, type WeaponSkinId } from "@/lib/fps/weapon-skins";
 import type { StoreProduct } from "@/lib/store/api";
 
 /** Store categories, in rail order. A category shows only when it has products. */
 export const STORE_CATEGORIES = [
   { id: "character_skin", label: "Character Skins", short: "Skins" },
+  { id: "weapon_skin", label: "Weapon Skins", short: "Weapons" },
   { id: "parachute_skin", label: "Parachutes", short: "Parachutes" },
 ] as const;
 export type StoreCategory = (typeof STORE_CATEGORIES)[number]["id"];
@@ -54,6 +56,21 @@ export function chuteAccent(chute: ParachuteSkinId) {
 
 /** The default outfit's art (Locker). */
 export const DEFAULT_ART = "/store/skins/default-card.webp";
+
+/** The gun a weapon skin is for, as players know it. */
+export const GUN_LABEL: Record<SkinnableGun, string> = {
+  ak47: "AK-47",
+  m4: "M4",
+  awp: "AWP",
+  deagle: "Desert Eagle",
+  spas12: "SPAS-12",
+  mp5: "MP5",
+};
+
+/** A weapon skin's accent for glows (weapon-skins.ts). */
+export function weaponAccent(id: WeaponSkinId) {
+  return WEAPON_SKINS[id]?.accent ?? "#8b35ec";
+}
 
 export function productCategory(p: StoreProduct): StoreCategory {
   return p.kind;

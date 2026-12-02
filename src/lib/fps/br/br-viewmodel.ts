@@ -1,6 +1,7 @@
 import { alignedSightPosition } from "./sight-alignment";
 import type { GrenadeCue } from "../grenades/grenade-audio";
 import * as THREE from "three";
+import { weaponSkinByCode } from "../weapon-skins";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   AK_VIEWMODEL,
@@ -289,6 +290,13 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         inspectAt = -1e9;
       }
       if (gun) fit(gun);
+      // The gun's own weapon skin (inventory.ts Gun.skin; it belongs to the gun).
+      if (id && id in views) {
+        const view = views[id as keyof typeof views];
+        const skin = weaponSkinByCode(gun?.skin ?? 0);
+        if (view.skinGun)
+          view.setWeaponSkin(skin?.gun === view.skinGun ? skin.id : null, { attachments: true });
+      }
     },
     /** F: look the gun over (the SPAS-12; cosmetic, cut by a shot, a reload, aiming, a switch). */
     gunInspect(now: number) {

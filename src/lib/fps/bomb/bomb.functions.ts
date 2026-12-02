@@ -32,6 +32,8 @@ export const bombAdmission = createServerFn({ method: "POST" })
         exclude: z.array(z.string().uuid()).max(8).default([]),
         // The character skin wanted (character-skins.ts requestedSkin); worn only if allowed.
         skin: z.string().max(40).optional(),
+        // Weapon skins wanted (skin-request.ts requestedWeaponSkins); used only if allowed.
+        wskins: z.array(z.string().max(40)).max(8).optional(),
       })
       .parse(raw ?? {}),
   )
@@ -76,14 +78,19 @@ export const bombAdmission = createServerFn({ method: "POST" })
       .maybeSingle();
     const name =
       typeof profile.data?.username === "string" ? profile.data.username.slice(0, 20) : "Player";
-    const { resolveCharacterSkin, skinClaim } = await import("../skin.server");
-    const skin = await resolveCharacterSkin(context.supabase, data.skin, "bomb");
+    const { resolveCharacterSkin, resolveWeaponSkins, skinClaim, weaponSkinClaim } =
+      await import("../skin.server");
+    const [skin, wskins] = await Promise.all([
+      resolveCharacterSkin(context.supabase, data.skin, "bomb"),
+      resolveWeaponSkins(context.supabase, data.wskins),
+    ]);
     const { signAdmission } = await import("../ticket");
     const ticket = await signAdmission(
       {
         v: 2,
         aud: "fps-bomb",
         ...skinClaim(skin),
+        ...weaponSkinClaim(wskins),
         matchId,
         sub: context.userId,
         sessionId,

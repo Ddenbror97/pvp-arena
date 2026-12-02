@@ -57,9 +57,10 @@ describe("BR server admission (public release)", () => {
     const result = await admit({ context: ctx });
     expect(result.matchId).toBe(matchId);
     expect(result.url).toContain(`wss://runtime.test/br/${matchId}/socket?ticket=`);
-    // No admin gate: the only database calls are the cosmetic lookups (character and parachute).
+    // No admin gate: the only database calls are the cosmetic lookups (character, parachute
+    // and weapon skins).
     for (const [fn] of ctx.supabase.rpc.mock.calls)
-      expect(["fps_character_skin", "fps_parachute_skin"]).toContain(fn);
+      expect(["fps_character_skin", "fps_parachute_skin", "fps_weapon_skins"]).toContain(fn);
     expect(fetch).toHaveBeenCalledWith(
       "https://runtime.test/internal/br/join",
       expect.objectContaining({ body: JSON.stringify({ sub: "real-user" }) }),

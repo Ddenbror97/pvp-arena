@@ -97,6 +97,8 @@ import type { GrenadeCue } from "./audio";
 import type { GrenadeSoundOptions } from "./grenades/grenade-audio";
 import { throwKindOf, type GrenadeType, type ThrowKind } from "./grenades/rules";
 import { releaseSharedRifleTextures } from "./rifle-materials";
+import { releaseWeaponSkins } from "./weapon-skin-material";
+import { skinForGun } from "./weapon-skins";
 import { litLookup } from "./shared-release";
 
 /**
@@ -544,6 +546,8 @@ export function mountArena(
     spas12: createShellCasings(1, SPAS12_CASING),
   };
   for (const pool of Object.values(casingPools)) viewScene.add(pool.mesh);
+  let skinReloading = false,
+    skinKills = -1;
   let inspectStart = -Infinity,
     drawStart = -Infinity,
     /** Client time of the last presented AWP shot (bolt cycle and case ejection). */
@@ -855,7 +859,10 @@ export function mountArena(
         authoredView.variant === "spas12")
     ) {
       const now = performance.now();
-      if (now - inspectStart > inspectMs()) inspectStart = now;
+      if (now - inspectStart > inspectMs()) {
+        inspectStart = now;
+        authoredView.pulseWeaponSkin("inspect");
+      }
     }
     if (code === "KeyR" || code === "Digit1" || code === "Digit2" || code === "Digit3")
       inspectStart = -Infinity;
@@ -1436,6 +1443,9 @@ export function mountArena(
       state && seat
         ? Math.max(0, state.players[seat].reloadUntil - (Date.now() + lastServerOffset))
         : 0;
+    // A skinned rifle reacts when a reload starts (weapon-skins.ts; cosmetic).
+    if (reloadRemaining > 0 && !skinReloading) authoredView.pulseWeaponSkin("reload");
+    skinReloading = reloadRemaining > 0;
     const ownPlayer = state && seat ? state.players[seat] : null;
     const ownGun = ownPlayer && isGun(ownPlayer.weapon) ? drawnGun(ownPlayer) : null;
     const reloadMs = ownGun
@@ -1720,6 +1730,17 @@ export function mountArena(
       for (const player of ["A", "B"] as const)
         characters[characterSide(state, player)].setSkin(state.skins?.[player]);
       setFirstPersonSkin(seat ? state.skins?.[seat] : undefined);
+      // Weapon skins (weapon-skins.ts): each player's on the guns of their character, yours on
+      // your first-person rifles. Cheap when unchanged.
+      for (const player of ["A", "B"] as const)
+        characters[characterSide(state, player)].setWeaponSkins(state.wskins?.[player]);
+      for (const view of Object.values(authoredViews))
+        if (typeof view === "object" && view && "skinGun" in view && view.skinGun)
+          view.setWeaponSkin(skinForGun(seat ? state.wskins?.[seat] : null, view.skinGun));
+      // ...and lights up for a moment when you get a kill (the existing kill count).
+      const kills = seat ? state.players[seat].kills : -1;
+      if (skinKills >= 0 && kills > skinKills) authoredView.pulseWeaponSkin("kill");
+      skinKills = kills;
       selectViewmodel(
         seat ? characterSide(state, seat) : null,
         seat ? primaryOf(state.players[seat]) : "rifle",
@@ -1955,6 +1976,7 @@ export function mountArena(
       // What the whole page shares, handed back so this renderer no longer listens on it and
       // can be collected once the match is over (shared-release.ts).
       releaseSharedRifleTextures();
+      releaseWeaponSkins();
       lookup?.dispose();
       renderer.dispose();
       // Each mount owns its context. Release the native drawing buffers on SPA

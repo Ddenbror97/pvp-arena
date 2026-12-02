@@ -104,6 +104,8 @@ import type { GrenadeCue } from "../audio";
 import type { GrenadeSoundOptions } from "../grenades/grenade-audio";
 import type { GrenadeType, ThrowKind } from "../grenades/rules";
 import { releaseSharedRifleTextures } from "../rifle-materials";
+import { releaseWeaponSkins } from "../weapon-skin-material";
+import { skinForGun } from "../weapon-skins";
 import { litLookup } from "../shared-release";
 
 /** The 1v1 renderer's camera and rifle framing (copied, not imported: that module is large). */
@@ -425,6 +427,7 @@ export function mountBombArena(
     deagleP: createAuthoredViewmodel(weaponGroup, true, DEAGLE_POLICE_VIEWMODEL),
   };
   let view = views.ak;
+  let skinKills = -1;
   /** A gun slot (primary 1 or sidearm 2) is drawn. */
   const isGun = (w: string | undefined) => w === "rifle" || w === "sidearm";
   const knifeViews = {
@@ -1354,6 +1357,7 @@ export function mountBombArena(
         // Their character skin (character-skins.ts; cheap when unchanged, and a pooled body
         // takes the new player's when slots change hands).
         actor.setSkin(p.skin);
+        actor.setWeaponSkins(p.wskins);
         let drawn = false;
         if (r.corpse) {
           const c = r.corpse,
@@ -1820,6 +1824,17 @@ export function mountBombArena(
           ? self.skin
           : next.players.find((p) => p.slot === next.spectating)?.skin,
       );
+      // Weapon skins on the first-person rifles: yours, or the watched teammate's.
+      const viewSkins =
+        self.hp > 0 || next.spectating === null
+          ? self.wskins
+          : next.players.find((p) => p.slot === next.spectating)?.wskins;
+      for (const v of Object.values(views))
+        if (typeof v === "object" && v && "skinGun" in v && v.skinGun)
+          v.setWeaponSkin(skinForGun(viewSkins, v.skinGun));
+      // A skinned rifle lights up for a moment on your kill (the existing kill count).
+      if (skinKills >= 0 && self.kills > skinKills) view.pulseWeaponSkin("kill");
+      skinKills = self.kills;
       spectatorPlayback.push(next);
       if (canMove()) for (const i of pending) predictMovement(predicted, i, TICK_MS, map);
       else pending = [];
@@ -2023,6 +2038,7 @@ export function mountBombArena(
       // What the whole page shares, handed back so this renderer no longer listens on it and
       // can be collected once the match is over (shared-release.ts).
       releaseSharedRifleTextures();
+      releaseWeaponSkins();
       lookup?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

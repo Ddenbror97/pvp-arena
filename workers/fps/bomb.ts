@@ -340,6 +340,9 @@ export class BombRoom {
     if (joining) {
       if (claims.skin) state.players[slot]!.skin = claims.skin;
       else delete state.players[slot]!.skin;
+      // Weapon skins likewise (verifyAdmission keeps only known skins on their gun).
+      if (claims.wskins) state.players[slot]!.wskins = claims.wskins;
+      else delete state.players[slot]!.wskins;
     }
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];

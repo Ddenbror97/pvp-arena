@@ -1,4 +1,5 @@
 import type { Armour, Worn } from "./armor";
+import { weaponSkinByCode } from "../weapon-skins";
 import { regenActive, regenOf, startRegen, type Regen } from "./regen";
 import { newTablet, PERK_EFFECT, perkOn, type TabletState } from "./perks";
 import {
@@ -27,6 +28,11 @@ export type Gun = {
   extMag?: ItemId | null;
   /** The Laser Sight, when fitted (items.ts laserHipScale). */
   laser?: ItemId | null;
+  /**
+   * Weapon skin code (weapon-skins.ts, 0/absent: none). Cosmetic only; it belongs to the gun,
+   * so it stays on it when dropped and picked up by someone else.
+   */
+  skin?: number;
 };
 /** One inventory slot: a stack (ammo, healing), or one spare armour item with its durability. */
 export type Stack = { item: ItemId; qty: number; durability?: number; tablet?: TabletState };
@@ -62,6 +68,8 @@ export type Loose = {
   muzzle?: ItemId | null;
   extMag?: ItemId | null;
   laser?: ItemId | null;
+  /** A gun's weapon skin code (Gun.skin). */
+  skin?: number;
   /** A tablet carries its own progress (perks.ts). */
   tablet?: TabletState;
   /** Dropped by a player (not rolled loot): the Scavenger bonus does not apply again. */
@@ -105,6 +113,7 @@ const looseFromGun = (g: Gun): Loose => ({
   muzzle: g.muzzle,
   ...(g.extMag ? { extMag: g.extMag } : {}),
   ...(g.laser ? { laser: g.laser } : {}),
+  ...(g.skin ? { skin: g.skin } : {}),
 });
 
 /** The carried tablet's state (its slots, while the perks are being chosen). */
@@ -170,7 +179,12 @@ const better = (a: Worn | Loose, b: Worn | null) =>
  * and leave the rest on the ground; better armour is worn (the old piece drops), anything else
  * is carried as a spare if there is room.
  */
-export function pickUp(l: Loadout, w: Loose): Outcome {
+export function pickUp(
+  l: Loadout,
+  w: Loose,
+  /** The picker's own skin code for a gun of this kind (used when the gun has none). */
+  ownSkin: (gun: WeaponId) => number = () => 0,
+): Outcome {
   if (l.hp <= 0) return fail("You are down");
   const d = def(w.item);
   switch (d.category) {
@@ -184,6 +198,8 @@ export function pickUp(l: Loadout, w: Loose): Outcome {
         ...(w.extMag && fitsGun(id, w.extMag) ? { extMag: w.extMag } : {}),
         ...(w.laser && fitsGun(id, w.laser) ? { laser: w.laser } : {}),
       };
+      const skin = w.skin && weaponSkinByCode(w.skin)?.gun === id ? w.skin : ownSkin(id);
+      if (skin) gun.skin = skin;
       gun.mag = Math.min(w.mag ?? 0, magSize(gun));
       if (isPistol(id)) {
         const old = l.guns[2];
@@ -448,7 +464,12 @@ export function dropFromBag(l: Loadout, index: number, qty?: number): Outcome {
  * matching slot, whatever tile of the card it was dropped on. What was fitted there goes into the
  * bag, or beside the player when the bag is full. Anything else is an ordinary pickUp.
  */
-export function pickUpOnto(l: Loadout, w: Loose, gun: GunSlot): Outcome {
+export function pickUpOnto(
+  l: Loadout,
+  w: Loose,
+  gun: GunSlot,
+  ownSkin?: (gun: WeaponId) => number,
+): Outcome {
   const d = def(w.item);
   if (
     d.category !== "optic" &&
@@ -456,7 +477,7 @@ export function pickUpOnto(l: Loadout, w: Loose, gun: GunSlot): Outcome {
     d.category !== "magazine" &&
     d.category !== "laser"
   )
-    return pickUp(l, w);
+    return pickUp(l, w, ownSkin);
   if (l.hp <= 0) return fail("You are down");
   const g = l.guns[gun];
   if (!g) return fail("No gun in that slot");

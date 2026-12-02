@@ -1,0 +1,10 @@
+{
+  "_note": "Texel weight per mesh for the skin atlas: what first person sees most gets more detail.",
+  "ReceiverGeometry": 1.0,
+  "MagazineGeometry": 1.45,
+  "CarryHandleGeometry": 0.85,
+  "ChargingHandleGeometry_1": 1.0,
+  "ChargingHandleGeometry_2": 1.0,
+  "Silencer__low001_Silencer001_0001": 0.75,
+  "Silencer__low001_Silencer001_0001_1": 0.75
+}

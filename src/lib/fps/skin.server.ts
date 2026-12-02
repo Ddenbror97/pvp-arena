@@ -4,6 +4,7 @@ import {
   type CharacterSkinId,
   type SkinMode,
 } from "./character-skins";
+import { WEAPON_SKINS, isWeaponSkinId, type SkinnableGun, type WeaponSkinId } from "./weapon-skins";
 import { isParachuteSkinId, parseParachuteSkinId, type ParachuteSkinId } from "./parachute-skins";
 
 type Rpc = {
@@ -40,6 +41,43 @@ export async function resolveCharacterSkin(
 
 /** The ticket claim for a resolved skin (nothing for the default). */
 export const skinClaim = (skin: CharacterSkinId) => (skin === "default" ? {} : { skin });
+
+export type WeaponSkinClaim = Partial<Record<SkinnableGun, WeaponSkinId>>;
+
+/**
+ * The weapon skins a player's guns carry in this match (server side, before signing): per gun,
+ * fps_weapon_skins answers as the caller: a requested skin they own (or, for testing, any if
+ * they are an admin), else the one they equipped and own. Any failure is no skins: a cosmetic
+ * never stops a player joining.
+ */
+export async function resolveWeaponSkins(
+  supabase: unknown,
+  requested: unknown,
+): Promise<WeaponSkinClaim> {
+  try {
+    const want = Array.isArray(requested) ? requested.filter(isWeaponSkinId).slice(0, 8) : [];
+    const { data, error } = await (supabase as Rpc).rpc("fps_weapon_skins", {
+      p_requested: want.length ? want : null,
+    });
+    if (error) return {};
+    return sanitizeWeaponSkins(data);
+  } catch {
+    return {};
+  }
+}
+
+/** Keep only known skins on the gun they are for (also the ticket's check). */
+export function sanitizeWeaponSkins(value: unknown): WeaponSkinClaim {
+  const out: WeaponSkinClaim = {};
+  if (!value || typeof value !== "object") return out;
+  for (const [gun, id] of Object.entries(value as Record<string, unknown>))
+    if (isWeaponSkinId(id) && WEAPON_SKINS[id].gun === gun) out[gun as SkinnableGun] = id;
+  return out;
+}
+
+/** The ticket claim for resolved weapon skins (nothing when there are none). */
+export const weaponSkinClaim = (skins: WeaponSkinClaim) =>
+  Object.keys(skins).length ? { wskins: skins } : {};
 
 /**
  * The parachute skin a player may fly in this battle royale match (server side, before the
