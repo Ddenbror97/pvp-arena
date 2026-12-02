@@ -8,6 +8,7 @@ import { AdminGate } from "@/components/admin/AdminGate";
 import { CryptoAdmin } from "@/components/wallet/CryptoAdmin";
 import { AntiCheatAdmin } from "./AntiCheatAdmin";
 import { PromoAdmin } from "@/components/admin/PromoAdmin";
+import { StoreAdmin } from "@/components/admin/StoreAdmin";
 import { PartnersAdmin } from "@/components/admin/PartnersAdmin";
 import { LeaderboardsAdmin } from "@/components/leaderboard/LeaderboardsAdmin";
 import { LedgerCashflow } from "@/components/admin/LedgerCashflow";
@@ -44,6 +45,7 @@ const NAV: { label: string; items: { id: AdminTab; label: string }[] }[] = [
       { id: "withdrawals", label: "Withdrawals" },
       { id: "ledger", label: "Ledger" },
       { id: "crypto", label: "Crypto rails" },
+      { id: "store", label: "Store" },
     ],
   },
   {
@@ -76,6 +78,8 @@ const BLURB: Record<AdminTab, string> = {
   partners: "Search an existing username or email, set the commission, then Make partner.",
   leaderboards: "Templates, campaign approval, funding checks, and payout exceptions.",
   promos: "Create codes and turn them on or off.",
+  store:
+    "Skin Store catalog (price, visibility, featured, order, modes) and sales: revenue per skin, purchasers, failures, ledger reconciliation.",
   prestige: "XP, cosmetics, and recent awards.",
   anticheat:
     "PvPStrike fair play: flagged players, restrictions and bans, appeals, and every automatic decision.",
@@ -283,6 +287,7 @@ function AdminDashboardInner() {
             {tab === "partners" && <PartnersAdmin />}
             {tab === "leaderboards" && <LeaderboardsAdmin />}
             {tab === "promos" && <PromoAdmin />}
+            {tab === "store" && <StoreAdmin />}
             {tab === "prestige" && <PrestigeAdmin />}
             {tab === "anticheat" && <AntiCheatAdmin />}
             {tab === "logs" && <Logs initialSearch={logFilter} />}

@@ -100,7 +100,7 @@ describe("public SEO facts", () => {
   it("publishes editorial and leaderboards in the sitemap list", () => {
     expect(STATIC_PATHS).toContain("/editorial");
     expect(STATIC_PATHS).toContain("/leaderboards");
-    for (const path of ["/wallet", "/auth", "/admin", "/prestige"]) {
+    for (const path of ["/wallet", "/auth", "/admin", "/prestige", "/rewards", "/store"]) {
       expect(STATIC_PATHS).not.toContain(path);
     }
   });

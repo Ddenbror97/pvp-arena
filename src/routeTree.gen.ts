@@ -30,9 +30,11 @@ import { Route as PoolRouteImport } from './routes/pool'
 import { Route as PrestigeRouteImport } from './routes/prestige'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResponsibleGamblingRouteImport } from './routes/responsible-gambling'
+import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as RouletteRouteImport } from './routes/roulette'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SlottRouteImport } from './routes/slott'
+import { Route as StoreRouteImport } from './routes/store'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
@@ -172,6 +174,11 @@ const ResponsibleGamblingRoute = ResponsibleGamblingRouteImport.update({
   path: '/responsible-gambling',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RewardsRoute = RewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RouletteRoute = RouletteRouteImport.update({
   id: '/roulette',
   path: '/roulette',
@@ -185,6 +192,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SlottRoute = SlottRouteImport.update({
   id: '/slott',
   path: '/slott',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoreRoute = StoreRouteImport.update({
+  id: '/store',
+  path: '/store',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -389,9 +401,11 @@ export interface FileRoutesByFullPath {
   '/prestige': typeof PrestigeRoute
   '/privacy': typeof PrivacyRoute
   '/responsible-gambling': typeof ResponsibleGamblingRoute
+  '/rewards': typeof RewardsRoute
   '/roulette': typeof RouletteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/slott': typeof SlottRouteWithChildren
+  '/store': typeof StoreRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -448,9 +462,11 @@ export interface FileRoutesByTo {
   '/prestige': typeof PrestigeRoute
   '/privacy': typeof PrivacyRoute
   '/responsible-gambling': typeof ResponsibleGamblingRoute
+  '/rewards': typeof RewardsRoute
   '/roulette': typeof RouletteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/slott': typeof SlottRouteWithChildren
+  '/store': typeof StoreRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -509,9 +525,11 @@ export interface FileRoutesById {
   '/prestige': typeof PrestigeRoute
   '/privacy': typeof PrivacyRoute
   '/responsible-gambling': typeof ResponsibleGamblingRoute
+  '/rewards': typeof RewardsRoute
   '/roulette': typeof RouletteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/slott': typeof SlottRouteWithChildren
+  '/store': typeof StoreRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
@@ -570,9 +588,11 @@ export interface FileRouteTypes {
     | '/prestige'
     | '/privacy'
     | '/responsible-gambling'
+    | '/rewards'
     | '/roulette'
     | '/sitemap.xml'
     | '/slott'
+    | '/store'
     | '/terms'
     | '/admin'
     | '/profile'
@@ -629,9 +649,11 @@ export interface FileRouteTypes {
     | '/prestige'
     | '/privacy'
     | '/responsible-gambling'
+    | '/rewards'
     | '/roulette'
     | '/sitemap.xml'
     | '/slott'
+    | '/store'
     | '/terms'
     | '/admin'
     | '/profile'
@@ -689,9 +711,11 @@ export interface FileRouteTypes {
     | '/prestige'
     | '/privacy'
     | '/responsible-gambling'
+    | '/rewards'
     | '/roulette'
     | '/sitemap.xml'
     | '/slott'
+    | '/store'
     | '/terms'
     | '/_authenticated/admin'
     | '/_authenticated/profile'
@@ -750,9 +774,11 @@ export interface RootRouteChildren {
   PrestigeRoute: typeof PrestigeRoute
   PrivacyRoute: typeof PrivacyRoute
   ResponsibleGamblingRoute: typeof ResponsibleGamblingRoute
+  RewardsRoute: typeof RewardsRoute
   RouletteRoute: typeof RouletteRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SlottRoute: typeof SlottRouteWithChildren
+  StoreRoute: typeof StoreRoute
   TermsRoute: typeof TermsRoute
   FpsMatchIdRoute: typeof FpsMatchIdRoute
   GamesGameIdRoute: typeof GamesGameIdRoute
@@ -923,6 +949,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResponsibleGamblingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rewards': {
+      id: '/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof RewardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/roulette': {
       id: '/roulette'
       path: '/roulette'
@@ -942,6 +975,13 @@ declare module '@tanstack/react-router' {
       path: '/slott'
       fullPath: '/slott'
       preLoaderRoute: typeof SlottRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/store': {
+      id: '/store'
+      path: '/store'
+      fullPath: '/store'
+      preLoaderRoute: typeof StoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1290,9 +1330,11 @@ const rootRouteChildren: RootRouteChildren = {
   PrestigeRoute: PrestigeRoute,
   PrivacyRoute: PrivacyRoute,
   ResponsibleGamblingRoute: ResponsibleGamblingRoute,
+  RewardsRoute: RewardsRoute,
   RouletteRoute: RouletteRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SlottRoute: SlottRouteWithChildren,
+  StoreRoute: StoreRoute,
   TermsRoute: TermsRoute,
   FpsMatchIdRoute: FpsMatchIdRoute,
   GamesGameIdRoute: GamesGameIdRoute,

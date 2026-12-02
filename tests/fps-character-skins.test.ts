@@ -121,11 +121,14 @@ describe("server-side skin resolution", () => {
   it("wears what the database allows, as the caller, and only known ids", async () => {
     const ok = db({ data: "shadow_operator", error: null });
     expect(await resolveCharacterSkin(ok, "shadow_operator", "duel")).toBe("shadow_operator");
-    expect(ok.rpc).toHaveBeenCalledWith("fps_character_skin", { p_requested: "shadow_operator" });
+    expect(ok.rpc).toHaveBeenCalledWith("fps_character_skin", {
+      p_requested: "shadow_operator",
+      p_mode: "duel",
+    });
     // An unknown request is not forwarded; the equipped skin (if any) still applies.
     const eq = db({ data: "desert_raider", error: null });
     expect(await resolveCharacterSkin(eq, "not-a-skin", "br")).toBe("desert_raider");
-    expect(eq.rpc).toHaveBeenCalledWith("fps_character_skin", { p_requested: null });
+    expect(eq.rpc).toHaveBeenCalledWith("fps_character_skin", { p_requested: null, p_mode: "br" });
   });
   it("falls back to the default on refusal, garbage, errors and a missing function", async () => {
     expect(

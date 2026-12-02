@@ -14,6 +14,7 @@ export const ADMIN_TABS = [
   "partners",
   "leaderboards",
   "promos",
+  "store",
   "prestige",
   "anticheat",
   "logs",

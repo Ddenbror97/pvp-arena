@@ -79,7 +79,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: ["Object_7"], terrorist: [] },
     firstPerson: { gloves: "#1b1d20", sleeves: "#25282c" },
     preview: { swatch: ["#17191C", "#292D32", "#34383D", "#50545A"] },
-    availability: "dev",
+    availability: "released",
     collection: "launch",
   },
   desert_raider: {
@@ -95,7 +95,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: ["Object_7"], terrorist: [] },
     firstPerson: { gloves: "#9c8763", sleeves: "#6f7249" },
     preview: { swatch: ["#B4A080", "#777A50", "#96815F", "#655541"] },
-    availability: "dev",
+    availability: "released",
     collection: "launch",
   },
   woodland_ghillie: {
@@ -114,7 +114,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: [], terrorist: [] },
     firstPerson: { gloves: "#4a5034", sleeves: "#56663b" },
     preview: { swatch: ["#35472B", "#56663B", "#6C7548", "#92855D", "#514636"] },
-    availability: "dev",
+    availability: "released",
     collection: "launch",
   },
   azrael_death_stalker: {
@@ -133,7 +133,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: [], terrorist: [] },
     firstPerson: { gloves: "#151617", sleeves: "#2a2c30" },
     preview: { swatch: ["#202226", "#52545A", "#C8C1AF", "#151617", "#383D35"] },
-    availability: "dev",
+    availability: "released",
     collection: "launch",
   },
   the_enforcer: {
@@ -156,7 +156,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       bareForearms: "/fps/models/skins/the_enforcer-forearm.webp",
     },
     preview: { swatch: ["#45494D", "#41483A", "#1C1E20", "#777B7D", "#594B3D"] },
-    availability: "dev",
+    availability: "released",
     collection: "launch",
   },
 };
