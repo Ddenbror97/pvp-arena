@@ -19,14 +19,14 @@ export function PreviewArt({ product }: { product: AnyProduct }) {
       width={800}
       height={760}
       eager
-      className="absolute inset-0 size-full object-contain p-5"
+      className={`absolute inset-0 size-full object-contain p-5 ${product.kind === "weapon_skin" && product.gun === "karambit" ? "-rotate-90" : ""}`}
     />
   );
 }
 
 export default function ItemTurntable({ product }: { product: AnyProduct }) {
   const host = useRef<HTMLDivElement>(null);
-  // Rifle models face edge-on at zero; start on their broad side like the card art.
+  // The -90° view presents the Karambit vertically, ring above its right-curving blade.
   const angle = useRef(product.kind === "weapon_skin" ? -Math.PI / 2 : 0);
   const redraw = useRef<(() => void) | null>(null);
   const drag = useRef<{ id: number; x: number } | null>(null);

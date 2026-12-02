@@ -1,0 +1,131 @@
+.store-purchase-celebration {
+  isolation: isolate;
+  animation: store-success-exit 2.6s ease-out both;
+}
+
+.store-purchase-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle,
+    rgb(157 95 255 / 23%) 0%,
+    rgb(8 7 20 / 20%) 45%,
+    transparent 75%
+  );
+  animation: store-success-flash 2.6s ease-out both;
+}
+
+.store-purchase-ring {
+  position: absolute;
+  width: min(68vmin, 560px);
+  aspect-ratio: 1;
+  border: 1px solid rgb(194 146 255 / 75%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 36px rgb(150 72 255 / 28%),
+    inset 0 0 26px rgb(150 72 255 / 18%);
+  animation: store-success-ring 1.35s ease-out both;
+}
+
+.store-purchase-ring-second {
+  animation-delay: 0.16s;
+}
+
+.store-purchase-card {
+  z-index: 1;
+  display: flex;
+  min-width: min(86vw, 340px);
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 26px 34px;
+  border: 1px solid rgb(201 166 255 / 47%);
+  border-radius: 20px;
+  color: #fff;
+  background: linear-gradient(150deg, rgb(37 28 65 / 96%), rgb(17 14 36 / 98%));
+  box-shadow:
+    0 25px 80px rgb(0 0 0 / 55%),
+    0 0 42px rgb(137 55 236 / 35%);
+  animation: store-success-card 2.6s ease-out both;
+}
+
+.store-purchase-card strong {
+  font-size: clamp(21px, 3vw, 28px);
+  letter-spacing: -0.03em;
+}
+
+.store-purchase-card > span:last-child {
+  color: #d4c3f5;
+  font-size: 14px;
+}
+
+.store-purchase-check {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: #d8ffe5;
+  background: rgb(37 188 105 / 22%);
+  box-shadow: 0 0 24px rgb(53 219 126 / 28%);
+}
+
+@keyframes store-success-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  65% {
+    opacity: 1;
+  }
+}
+
+@keyframes store-success-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.22);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes store-success-card {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.86);
+  }
+  16%,
+  78% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.02);
+  }
+}
+
+@keyframes store-success-exit {
+  0%,
+  88% {
+    visibility: visible;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-purchase-celebration,
+  .store-purchase-flash,
+  .store-purchase-ring,
+  .store-purchase-card {
+    animation: none;
+  }
+  .store-purchase-ring {
+    display: none;
+  }
+}

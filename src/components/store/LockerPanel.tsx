@@ -15,7 +15,6 @@ import {
 } from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
 import {
-  DEFAULT_ART,
   GUN_LABEL,
   chuteAccent,
   displayName,
@@ -34,10 +33,8 @@ type Entry = {
   portrait: boolean;
   accent: string;
   equipped: boolean;
-  /** The standard item: always there, cannot be taken off (only replaced). */
-  standard: boolean;
   equip: () => Promise<unknown>;
-  unequip: (() => Promise<unknown>) | null;
+  unequip: () => Promise<unknown>;
   equippedText: string;
 };
 
@@ -73,33 +70,24 @@ export function LockerPanel({
     );
   }
 
-  const characters: Entry[] = (["default", ...catalog.ownedSkins] as CharacterSkinId[]).map(
-    (skin) => {
-      const def = CHARACTER_SKINS[skin];
-      const on = (catalog.equippedSkin ?? "default") === skin;
-      return {
-        key: `c:${skin}`,
-        name: def.name,
-        subtitle:
-          skin === "default"
-            ? "Standard issue"
-            : def.collection === "founders_legacy"
-              ? `Founder Exclusive · ${modesShort(def.modes)}`
-              : `Character · ${modesShort(def.modes)}`,
-        art: skin === "default" ? DEFAULT_ART : `/store/skins/${skin}-card.webp`,
-        portrait: true,
-        accent: skinAccent(skin),
-        equipped: on,
-        standard: skin === "default",
-        equip: () => equipSkin(skin),
-        unequip: skin === "default" ? null : () => equipSkin("default"),
-        equippedText:
-          skin === "default"
-            ? "Default outfit selected."
-            : `${def.name} equipped. It applies from your next match.`,
-      };
-    },
-  );
+  const characters: Entry[] = catalog.ownedSkins.map((skin: CharacterSkinId) => {
+    const def = CHARACTER_SKINS[skin];
+    return {
+      key: `c:${skin}`,
+      name: def.name,
+      subtitle:
+        def.collection === "founders_legacy"
+          ? `Founder Exclusive · ${modesShort(def.modes)}`
+          : `Character · ${modesShort(def.modes)}`,
+      art: `/store/skins/${skin}-card.webp`,
+      portrait: true,
+      accent: skinAccent(skin),
+      equipped: catalog.equippedSkin === skin,
+      equip: () => equipSkin(skin),
+      unequip: () => equipSkin("default"),
+      equippedText: `${def.name} equipped. It applies from your next match.`,
+    };
+  });
   const weapons: Entry[] = catalog.ownedWeaponSkins.map((id: WeaponSkinId) => {
     const def = WEAPON_SKINS[id];
     const gun: SkinnableGun = def.gun;
@@ -111,34 +99,27 @@ export function LockerPanel({
       portrait: false,
       accent: weaponAccent(id),
       equipped: catalog.equippedWeaponSkins[gun] === id,
-      standard: false,
       equip: () => equipWeaponSkin(id),
       unequip: () => equipWeaponSkin({ clear: gun }),
       equippedText: `${def.name} equipped. It applies from your next match.`,
     };
   });
-  const chutes: Entry[] = (["default", ...catalog.ownedParachutes] as ParachuteSkinId[]).map(
-    (chute) => {
-      const def = PARACHUTE_SKINS[chute];
-      const product = catalog.parachutes.find((p) => p.chute === chute);
-      return {
-        key: `p:${chute}`,
-        name: product?.name ?? def.name,
-        subtitle: chute === "default" ? "Standard issue" : "Parachute · Battle Royale",
-        art: `/store/parachutes/${chute}-card.webp`,
-        portrait: false,
-        accent: chuteAccent(chute),
-        equipped: (catalog.equippedParachute ?? "default") === chute,
-        standard: chute === "default",
-        equip: () => equipParachute(chute),
-        unequip: chute === "default" ? null : () => equipParachute("default"),
-        equippedText:
-          chute === "default"
-            ? "Standard canopy selected."
-            : `${product?.name ?? def.name} equipped. It applies from your next Battle Royale match.`,
-      };
-    },
-  );
+  const chutes: Entry[] = catalog.ownedParachutes.map((chute: ParachuteSkinId) => {
+    const def = PARACHUTE_SKINS[chute];
+    const product = catalog.parachutes.find((p) => p.chute === chute);
+    return {
+      key: `p:${chute}`,
+      name: product?.name ?? def.name,
+      subtitle: "Parachute · Battle Royale",
+      art: `/store/parachutes/${chute}-card.webp`,
+      portrait: false,
+      accent: chuteAccent(chute),
+      equipped: catalog.equippedParachute === chute,
+      equip: () => equipParachute(chute),
+      unequip: () => equipParachute("default"),
+      equippedText: `${product?.name ?? def.name} equipped. It applies from your next Battle Royale match.`,
+    };
+  });
 
   async function run(entry: Entry, action: () => Promise<unknown>, text: string) {
     setBusy(entry.key);
@@ -185,7 +166,7 @@ export function LockerPanel({
             <h2 id={`locker-${s.id}`} className="mb-4 text-lg font-semibold tracking-tight">
               {s.title}
             </h2>
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 md:grid-cols-3 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
               {s.items.map((e) => (
                 <LockerTile
                   key={e.key}
@@ -193,8 +174,7 @@ export function LockerPanel({
                   busy={busy}
                   onToggle={() =>
                     void (e.equipped
-                      ? e.unequip &&
-                        run(e, e.unequip, `${e.name} unequipped. It applies from your next match.`)
+                      ? run(e, e.unequip, `${e.name} unequipped. It applies from your next match.`)
                       : run(e, e.equip, e.equippedText))
                   }
                 />
@@ -215,17 +195,12 @@ function LockerTile({
   busy: string | null;
   onToggle: () => void;
 }) {
-  const locked = entry.equipped && entry.standard;
   return (
-    <li className="flex flex-col">
+    <li className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#131222] shadow-[0_12px_32px_rgb(0_0_0/0.16)] transition-colors hover:border-violet-400/60 focus-within:border-violet-400/60">
       <div
-        className={cn(
-          "relative w-full overflow-hidden rounded-2xl ring-1 transition",
-          entry.portrait ? "aspect-square" : "aspect-[4/3]",
-          entry.equipped ? "ring-2 ring-primary" : "ring-white/[0.06]",
-        )}
+        className="relative aspect-[3/2] w-full overflow-hidden"
         style={{
-          backgroundImage: `radial-gradient(circle at 50% 62%, ${entry.accent}40, transparent 65%), linear-gradient(180deg, #17122c, #0e0a1f)`,
+          backgroundImage: `radial-gradient(circle at 50% 80%, ${entry.accent}48, transparent 68%), linear-gradient(180deg, #17152a, #0c0b1d)`,
         }}
       >
         <ProductArt
@@ -236,44 +211,47 @@ function LockerTile({
           className={cn(
             "absolute inset-0 h-full w-full",
             entry.portrait
-              ? "object-contain object-bottom pt-3"
+              ? "object-contain object-bottom pt-1"
               : entry.key.startsWith("p:")
                 ? "object-cover"
                 : "object-contain px-3 py-2",
           )}
         />
         {entry.equipped ? (
-          <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground">
-            <Check className="h-3 w-3" aria-hidden /> Equipped
+          <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md border border-violet-300/30 bg-violet-700/85 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur">
+            <Check className="size-3" aria-hidden /> Equipped
           </span>
         ) : null}
       </div>
-      <div className="mt-3 flex items-center justify-between gap-3 px-0.5">
-        <div className="min-w-0">
-          <p className="truncate text-[15px] font-medium leading-snug">{entry.name}</p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">{entry.subtitle}</p>
+      <div className="relative flex min-h-[4.25rem] w-full flex-col justify-between gap-1 border-t border-white/5 bg-[#11101f]/95 px-3 py-2.5">
+        <div className="flex min-w-0 items-center justify-between gap-1.5">
+          <p
+            className="min-w-0 truncate text-[13px] font-semibold leading-snug text-white"
+            title={entry.name}
+          >
+            {entry.name}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant={entry.equipped ? "secondary" : "default"}
+            className="min-h-7 h-7 shrink-0 rounded-md px-2 text-[11px]"
+            disabled={busy !== null}
+            onClick={onToggle}
+            aria-label={`${entry.equipped ? "Unequip" : "Equip"} ${entry.name}`}
+          >
+            {busy === entry.key ? (
+              <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+            ) : null}
+            {entry.equipped ? "Unequip" : "Equip"}
+          </Button>
         </div>
-        <Button
-          type="button"
-          size="sm"
-          variant={entry.equipped ? "secondary" : "default"}
-          className="min-h-9 shrink-0 rounded-full px-4"
-          disabled={busy !== null || locked}
-          onClick={onToggle}
-          aria-label={
-            locked
-              ? `${entry.name} equipped`
-              : entry.equipped
-                ? `Unequip ${entry.name}`
-                : `Equip ${entry.name}`
-          }
-        >
-          {busy === entry.key ? (
-            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
-          ) : null}
-          {locked ? "In use" : entry.equipped ? "Unequip" : "Equip"}
-        </Button>
+        <p className="truncate text-[11px] text-white/55">{entry.subtitle}</p>
       </div>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute right-0 bottom-0 size-5 bg-[linear-gradient(135deg,transparent_50%,rgb(139_53_236/0.85)_50%)] opacity-70"
+      />
     </li>
   );
 }
