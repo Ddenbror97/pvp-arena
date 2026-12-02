@@ -28,7 +28,38 @@ export const BOMB_RULES = {
   explosion: { lethal: 8, radius: 22, damage: 500 },
   /** Damage a player must deal to a victim killed by someone else to earn an assist. */
   assistDamage: 40,
+  /**
+   * The use key (plant / defuse) counts as still held this long after the last input that held
+   * it (owner, 2026-12-02: "Planting the bomb sometimes reset and timer starts over"): a tick
+   * with no new input from the player (one late or bunched packet) read as the key let go, and
+   * the 3.2 s plant started over. Letting go is seen on the next input that arrives.
+   */
+  useGraceMs: 300,
+  /** A dead player's primary on the floor: picked up with E within this reach (metres). */
+  gunPickupRadius: 1.6,
+  /** At most this many guns on the floor (the oldest goes). */
+  maxGroundGuns: 24,
 } as const;
+
+/**
+ * A primary on the floor (owner, 2026-12-02: "possible to pick up dead players weapon, like
+ * battle royale. click E to pick up"): dropped where its owner died, or by a player who took
+ * another; public, cleared every round.
+ */
+export interface GroundGun {
+  id: number;
+  primary: import("../primary").Primary;
+  /** Whose rifle it is (the "rifle" primary is the M4A1-S for the Police, the AK-47 otherwise). */
+  side: Team;
+  ammo: number;
+  reserve: number;
+  /** The weapon skin it wears (its dropper's, for that gun). */
+  skin?: import("../weapon-skins").WeaponSkinId;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
 
 export type Team = "police" | "terrorist";
 /**
@@ -147,12 +178,18 @@ export interface BombMatchState {
   events: BombEvent[];
   /** Grenades in flight, smoke clouds and fires (public; see grenades/world.ts). */
   grenades?: import("../grenades/world").GrenadeWorld;
+  /** Primaries on the floor (public). */
+  guns?: GroundGun[];
   server?: {
     lastStepAt: number;
     spreadSeed: number;
     rng: number;
     /** Fire exposure per slot. */
     burns?: Record<number, import("../grenades/world").Burn>;
+    /** Per slot: whether the last input held the use key, and when it came (useGraceMs). */
+    use?: Record<number, { held: boolean; at: number }>;
+    /** The next ground gun's id. */
+    nextGunId?: number;
   };
 }
 
@@ -162,3 +199,21 @@ export type BombInput = Input & { use?: boolean };
 /** How long `player`'s defuse takes (ms): 5 s with a kit, 10 s without. */
 export const defuseTime = (player: { defuseKit?: boolean } | undefined) =>
   player?.defuseKit ? BOMB_RULES.defuseKitMs : BOMB_RULES.defuseMs;
+
+/** The gun on the floor `p` would take with E (the nearest in reach), if any. */
+export function gunInReach(
+  guns: readonly GroundGun[] | undefined,
+  p: { x: number; y: number; z: number },
+): GroundGun | undefined {
+  let best: GroundGun | undefined,
+    bestD: number = BOMB_RULES.gunPickupRadius;
+  for (const g of guns ?? []) {
+    if (Math.abs(g.y - p.y) > 1.5) continue;
+    const d = Math.hypot(g.x - p.x, g.z - p.z);
+    if (d <= bestD) {
+      best = g;
+      bestD = d;
+    }
+  }
+  return best;
+}

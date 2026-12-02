@@ -289,7 +289,7 @@ describe("Bomb Defusal rules (5v5 practice)", () => {
     park(s, 2, bomb.x - 1.3, bomb.z);
     t = run(s, t, t + 4000, () => ({ 1: input({ use: true }), 2: input({ use: true }) }));
     expect(s.bomb).toMatchObject({ state: "planted", defuser: 1 });
-    t = run(s, t, t + 200, () => ({ 2: input({ use: true }) })); // 1 lets go, 2 takes over afresh
+    t = run(s, t, t + 200, () => ({ 1: input(), 2: input({ use: true }) })); // 1 lets go, 2 takes over afresh
     expect(s.bomb).toMatchObject({ defuser: 2 });
     t = run(s, t, t + BOMB_RULES.defuseMs - 500, () => ({ 2: input({ use: true }) }));
     expect(s.bomb.state).toBe("planted");
@@ -347,6 +347,96 @@ describe("Bomb Defusal rules (5v5 practice)", () => {
     park(s, other.slot, d.x + 0.4, d.z);
     run(s, tt, tt + 300);
     expect(s.bomb).toMatchObject({ state: "carried", carrier: other.slot });
+  });
+
+  it("a tick without a new input does not interrupt the plant (late packets: owner, 2026-12-02)", () => {
+    const s = match();
+    let t = live(s);
+    const c = (s.bomb as { carrier: number }).carrier;
+    const a = siteCentre("A");
+    park(s, c, a.x, a.z);
+    // Every third tick brings no input from the carrier (a bunched or late packet).
+    let n = 0;
+    t = run(s, t, t + BOMB_RULES.plantMs + 400, () =>
+      ++n % 3 === 0 ? {} : { [c]: input({ use: true }) },
+    );
+    expect(s.events.some((e) => e.type === "plant-abort")).toBe(false);
+    expect(s.bomb).toMatchObject({ state: "planted", site: "A" });
+  });
+
+  it("the plant still stops once inputs stop holding use, or none come for longer than the grace", () => {
+    const s = match();
+    let t = live(s);
+    const c = (s.bomb as { carrier: number }).carrier;
+    const a = siteCentre("A");
+    park(s, c, a.x, a.z);
+    t = run(s, t, t + 500, () => ({ [c]: input({ use: true }) }));
+    expect(s.bomb.state).toBe("planting");
+    t = run(s, t, t + BOMB_RULES.useGraceMs + 100);
+    expect(s.bomb.state).toBe("carried");
+  });
+
+  it("a dead player's primary falls where they died; E takes it and leaves your own in its place", () => {
+    const s = match();
+    let now = live(s);
+    park(s, 0, 0, -13);
+    park(s, 5, 0, -14);
+    Object.assign(s.players[5]!, { hp: 1, yaw: Math.PI, primary: "awp", ammo: 3, reserve: 20 });
+    stepBombMatch(s, { 0: input({ fire: true }) }, (now += TICK_MS));
+    expect(s.players[5]!.hp).toBe(0);
+    expect(s.guns).toHaveLength(1);
+    expect(s.guns![0]).toMatchObject({
+      primary: "awp",
+      ammo: 3,
+      reserve: 20,
+      side: teamOf(s, s.players[5]!),
+    });
+    // A human (bots keep their guns) walks onto it and presses E.
+    const me = s.players[1]!;
+    me.bot = false;
+    park(s, 1, s.guns![0]!.x + 0.5, s.guns![0]!.z);
+    const ammoBefore = me.ammo;
+    stepBombMatch(s, { 1: input({ use: true }) }, (now += TICK_MS));
+    expect(me.primary).toBe("awp");
+    expect(me).toMatchObject({ ammo: 3, reserve: 20, weapon: "rifle" });
+    expect(s.guns).toHaveLength(1);
+    expect(s.guns![0]).toMatchObject({ primary: "rifle", ammo: ammoBefore, side: "police" });
+    // Holding E does not swap back and forth: one press, one pickup.
+    stepBombMatch(s, { 1: input({ use: true }) }, (now += TICK_MS));
+    expect(me.primary).toBe("awp");
+    // Out of reach: nothing.
+    park(s, 1, s.guns![0]!.x + 3, s.guns![0]!.z);
+    stepBombMatch(s, { 1: input() }, (now += TICK_MS));
+    stepBombMatch(s, { 1: input({ use: true }) }, (now += TICK_MS));
+    expect(me.primary).toBe("awp");
+  });
+
+  it("the carrier on a bombsite plants with E rather than taking a gun; a new round clears the floor", () => {
+    const s = match();
+    let t = live(s);
+    const c = (s.bomb as { carrier: number }).carrier;
+    s.players[c]!.bot = false;
+    const a = siteCentre("A");
+    park(s, c, a.x, a.z);
+    s.guns = [
+      {
+        id: 99,
+        primary: "awp",
+        side: "police",
+        ammo: 5,
+        reserve: 30,
+        x: a.x,
+        y: 0,
+        z: a.z,
+        yaw: 0,
+      },
+    ];
+    t = run(s, t, t + 200, () => ({ [c]: input({ use: true }) }));
+    expect(s.bomb.state).toBe("planting");
+    expect(s.players[c]!.primary).toBeUndefined();
+    wipe(s, "police");
+    run(s, t, t + BOMB_RULES.roundEndMs + 500);
+    expect(s.guns).toEqual([]);
   });
 
   it("elimination: all Terrorists dead before a plant → Police; all Police dead → Terrorists", () => {

@@ -84,6 +84,7 @@ import type { BombView, PublicPlayer } from "./snapshot";
 import { sniperHidesCrosshair } from "./hud";
 import { warmPrograms } from "../program-warmup";
 import { createOperatorGunBatch } from "../operator-gun-batch";
+import { createGroundGuns } from "./ground-guns";
 import { SpectatorPlayback, spectatorGrenade } from "./spectator";
 import {
   AWP,
@@ -301,6 +302,8 @@ export function mountBombArena(
   }
   // The guns in the operators' hands: one draw call per part for all ten of them.
   const gunBatch = createOperatorGunBatch(scene, SLOT_COUNT);
+  // Dead players' guns on the floor (E picks one up).
+  const groundGuns = createGroundGuns(scene);
   let reflections: THREE.WebGLRenderTarget | undefined;
   const captureReflections = () => {
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -1829,6 +1832,7 @@ export function mountBombArena(
       predicted = { ...self } as Player;
       pending = pending.filter((i) => i.seq > self.lastSeq);
       latest = next;
+      groundGuns.sync(next.guns);
       // First-person gloves and sleeves: yours, or while you watch a teammate, theirs.
       setFirstPersonSkin(
         self.hp > 0 || next.spectating === null
@@ -2045,6 +2049,7 @@ export function mountBombArena(
       impacts.dispose();
       blood.dispose();
       gunBatch.dispose();
+      groundGuns.dispose();
       for (const actor of allActors) actor.dispose();
       overlay.remove();
       // What the whole page shares, handed back so this renderer no longer listens on it and

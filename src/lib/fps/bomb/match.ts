@@ -65,6 +65,7 @@ import { bombMapOf, bombsiteIn, gameMapOf, spawnY, type BombMapId } from "./maps
 import {
   BOMB_RULES,
   defuseTime,
+  gunInReach,
   SLOT_COUNT,
   groupOfSlot,
   teamOfGroup,
@@ -75,6 +76,8 @@ import {
   type RoundEndReason,
   type Team,
 } from "./rules";
+import type { Primary } from "../primary";
+import type { SkinnableGun } from "../weapon-skins";
 
 export type BombCombatPose = {
   x: number;
@@ -232,6 +235,8 @@ function startRound(state: BombMatchState, now: number) {
   // Last round's clouds, fires and grenades in the air are gone.
   state.grenades = emptyGrenadeWorld(state.grenades?.next ?? 1);
   delete state.server!.burns;
+  // Last round's guns on the floor are gone (each player starts with their own again).
+  state.guns = [];
   const terrorists = state.players.filter((p) => teamOf(state, p) === "terrorist");
   const humans = terrorists.filter((p) => !p.bot);
   const carriers = humans.length ? humans : terrorists;
@@ -620,6 +625,8 @@ function kill(
     text: `${killer?.name ?? cause} killed ${victim.name}`,
     at: now,
   });
+  // Their primary falls where they fell (picked up with E, like the battle royale's loot).
+  dropGun(state, victim);
   // The carrier drops the bomb where they fell (on the floor under them).
   const b = state.bomb;
   if ((b.state === "carried" || b.state === "planting") && b.carrier === victim.slot) {
@@ -712,6 +719,8 @@ export function stepBombMatch(
     state.players.map((p) => [p.slot, { x: p.x, y: p.y, z: p.z, crouched: !!p.crouched }]),
   );
   const accepted = new Map<number, BombInput>();
+  /** Slots whose use key went down this tick (the gun pickup takes a press, not a hold). */
+  const pressed = new Set<number>();
   for (const p of state.players) {
     if (!alive(p)) continue;
     const input = validateBombInput(inputs[p.slot]);
@@ -727,6 +736,9 @@ export function stepBombMatch(
       continue;
     }
     accepted.set(p.slot, input);
+    const use = (server.use ??= {});
+    if (input.use && !use[p.slot]?.held) pressed.add(p.slot);
+    use[p.slot] = { held: !!input.use, at: now };
     p.lastSeq = input.seq;
     p.yaw = input.yaw;
     p.pitch = input.pitch;
@@ -873,7 +885,8 @@ export function stepBombMatch(
       p.triggerHeld = input.fire;
     }
   if (live) stepBombGrenades(state, now);
-  if (live) objective(state, accepted, now);
+  if (live) objective(state, now);
+  if (live) for (const slot of pressed) pickUpGun(state, state.players[slot]!, now);
   if (state.phase !== "live") return state;
   // ---------------------------------------------------------------- round result
   const livingTeam = (team: Team) =>
@@ -896,8 +909,97 @@ export function stepBombMatch(
   return state;
 }
 
+/**
+ * Whether `slot` holds the use key: as its last input said, for BOMB_RULES.useGraceMs after it
+ * came (a tick without a new input is not the key let go).
+ */
+function holdsUse(state: BombMatchState, slot: number, now: number) {
+  const u = state.server?.use?.[slot];
+  return !!u && u.held && now - u.at <= BOMB_RULES.useGraceMs;
+}
+
+/** The skin id key of a primary (the rifle is its side's: M4A1-S or AK-47). */
+const skinGunOf = (primary: Primary, side: Team): SkinnableGun =>
+  primary === "rifle" ? (side === "police" ? "m4" : "ak47") : primary;
+
+/** `p`'s primary laid on the floor under them (its ammunition and skin with it). */
+function dropGun(state: BombMatchState, p: BombPlayer) {
+  const server = state.server!;
+  const primary = primaryOf(p);
+  const side = teamOf(state, p);
+  const skin = p.wskins?.[skinGunOf(primary, side)];
+  const guns = (state.guns ??= []);
+  guns.push({
+    id: (server.nextGunId = (server.nextGunId ?? 0) + 1),
+    primary,
+    side,
+    ammo: Math.max(0, p.ammo),
+    reserve: Math.max(0, p.reserve),
+    ...(skin ? { skin } : {}),
+    x: p.x,
+    y: p.y,
+    z: p.z,
+    // Lying across the way they faced, a little turned each time (two drops in one spot apart).
+    yaw: p.yaw + Math.PI / 2 + ((server.nextGunId * 0.7) % 1) - 0.5,
+  });
+  if (guns.length > BOMB_RULES.maxGroundGuns)
+    guns.splice(0, guns.length - BOMB_RULES.maxGroundGuns);
+}
+
+/**
+ * E pressed: the nearest gun on the floor in reach, swapped for the player's own primary (left
+ * where the taken one lay), with the ammunition it had. The bomb comes first: a carrier inside
+ * a bombsite plants and a Police player in reach of the planted bomb defuses instead.
+ */
+function pickUpGun(state: BombMatchState, p: BombPlayer, now: number) {
+  // (Bots keep their own guns: their use key is for the bomb.)
+  if (p.bot || !alive(p) || p.weapon === "grenade") return;
+  const b = state.bomb;
+  const team = teamOf(state, p);
+  if ((b.state === "carried" || b.state === "planting") && b.carrier === p.slot) {
+    if (bombsiteIn(bombMapOf(state), p.x, p.y, p.z)) return;
+  }
+  if (
+    b.state === "planted" &&
+    team === "police" &&
+    (b.defuser === p.slot ||
+      (Math.hypot(p.x - b.x, p.z - b.z) <= BOMB_RULES.defuseRadius && Math.abs(p.y - b.y) < 1.5))
+  )
+    return;
+  const gun = gunInReach(state.guns, p);
+  if (!gun) return;
+  const guns = state.guns!;
+  guns.splice(guns.indexOf(gun), 1);
+  dropGun(state, p);
+  const own = guns[guns.length - 1]!;
+  // The player's own gun lies where the taken one was.
+  own.x = gun.x;
+  own.y = gun.y;
+  own.z = gun.z;
+  own.yaw = gun.yaw;
+  applyPurchase(p, gun.primary, { magazine: gun.ammo, reserve: gun.reserve });
+  // (applyPurchase leaves the primary unchanged when it already matches with that ammunition.)
+  p.ammo = gun.ammo;
+  p.reserve = gun.reserve;
+  updateScope(p, false, now);
+  state.events.push({
+    type: "gun-picked",
+    slot: p.slot,
+    text: `${p.name} picked up ${PRIMARY_NAMES[gun.primary === "rifle" ? (gun.side === "police" ? "m4" : "ak") : gun.primary]}`,
+  });
+}
+
+const PRIMARY_NAMES = {
+  ak: "an AK-47",
+  m4: "an M4A1-S",
+  awp: "an AWP",
+  mp5: "an MP5",
+  hunting: "a Hunting Rifle",
+  spas12: "a SPAS-12",
+} as const;
+
 /** Pickup, planting and defusing (the use key), resolved after combat. */
-function objective(state: BombMatchState, inputs: Map<number, BombInput>, now: number) {
+function objective(state: BombMatchState, now: number) {
   const b = state.bomb;
   if (b.state === "dropped") {
     const candidates = state.players.filter(
@@ -920,7 +1022,7 @@ function objective(state: BombMatchState, inputs: Map<number, BombInput>, now: n
   }
   if (b.state === "carried" || b.state === "planting") {
     const p = state.players[b.carrier]!;
-    const use = !!inputs.get(p.slot)?.use;
+    const use = holdsUse(state, p.slot, now);
     const grounded = (p.velocityY ?? 0) === 0;
     const site = bombsiteIn(bombMapOf(state), p.x, p.y, p.z);
     if (b.state === "carried") {
@@ -962,7 +1064,7 @@ function objective(state: BombMatchState, inputs: Map<number, BombInput>, now: n
     Math.abs(p.y - b.y) < 1.5;
   if (b.defuser !== undefined) {
     const d = state.players[b.defuser]!;
-    if (!inReach(d) || !inputs.get(d.slot)?.use) {
+    if (!inReach(d) || !holdsUse(state, d.slot, now)) {
       delete b.defuser;
       delete b.defuseStartedAt;
       delete b.defuseMs;
@@ -981,7 +1083,7 @@ function objective(state: BombMatchState, inputs: Map<number, BombInput>, now: n
     } else return;
   }
   // One defuser at a time: the first Police player in reach holding use (lowest slot on ties).
-  const next = state.players.find((p) => inReach(p) && inputs.get(p.slot)?.use);
+  const next = state.players.find((p) => inReach(p) && holdsUse(state, p.slot, now));
   if (next) {
     b.defuser = next.slot;
     b.defuseStartedAt = now;
