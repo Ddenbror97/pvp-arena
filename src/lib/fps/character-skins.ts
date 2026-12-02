@@ -108,7 +108,8 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     rarity: "legendary",
     modes: ["duel", "bomb", "br"],
     rigs: ["police", "terrorist"],
-    // art/blender/ghillie: the suit replaces the whole body (its hood has its own face net), so
+    // art/blender/ghillie: the suit replaces the whole body (its hood has its own face net, with
+    // an eye slit and the Police head's eyes behind it: eyes.py), so
     // no base mesh is kept. No vest (nothing to drop in the battle royale). Team tape on both
     // upper arms: blue on Police, orange on Terrorist (5v5 sides stay apart).
     asset: "/fps/models/skins/woodland_ghillie.glb",
