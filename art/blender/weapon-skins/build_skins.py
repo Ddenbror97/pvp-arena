@@ -22,7 +22,7 @@ SKINS = [
     # skin file stem, gun stem, baker (+ preset), uv attrs, first-person model stem
     ("ak47-rainbow-overdrive", "ak47", ["bake_ak47.py"], "uv1", "ak47-authored"),
     ("m4a1-galaxy-rift", "m4a1", ["bake_m4a1.py"], "uv0", "m4a1-authored"),
-    ("awp-chroma-venom", "awp", ["bake_generic.py", "iridescent", "awp"], "uv1,uv0", "awp-police"),
+    ("awp-crimson-cosmos", "awp", ["bake_generic.py", "cosmos", "awp"], "uv1,uv0", "awp-police"),
     ("deagle-holo-fade", "deagle", ["bake_generic.py", "iridescent", "deagle"], "uv1,uv0", "deagle-police"),
     ("spas12-cosmic-marble", "spas12", ["bake_generic.py", "marble", "spas12"], "uv1,uv0", "spas12-police"),
     ("mp5-crystal-chrome", "mp5", ["bake_generic.py", "crystal", "mp5"], "uv1,uv0", "mp5-police"),

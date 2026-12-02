@@ -185,7 +185,60 @@ def crystal(P, N, pname, texel, opts):
     return base, rough, metal, height, glow, shade, np.zeros(n)
 
 
-PRESETS = {"iridescent": iridescent, "marble": marble, "crystal": crystal}
+def cosmos(P, N, pname, texel, opts):
+    """AWP "Crimson Cosmos" after the owner's reference: the stock is deep space, a pink-crimson
+    nebula glowing at the front of the handguard and fading back into navy, densely sprinkled
+    with white, gold and amber stars; the scope tube is a blue starfield; the barrel, action,
+    bolt and scope rings stay matte black (as in the reference)."""
+    n = len(P)
+    stock = np.isin(pname, ("StockGeometry_1", "StockGeometry_2"))
+    scope = np.isin(pname, ("ScopeGeometry_1", "ScopeGeometry_2"))
+    # the scope's tube (not its rings and turrets): close to the tube's axis
+    axis_y = 0.077
+    r = np.hypot(P[:, 0], P[:, 1] - axis_y)
+    # (not the turrets on top and the side, which stay black like the rings)
+    tube = scope & (r < 0.05) & (P[:, 1] > 0.035) & (P[:, 1] < 0.12) & (np.abs(P[:, 0]) < 0.048)
+    trigger = pname == "TriggerGeometry"
+    space = stock | tube | trigger
+    base = np.zeros((n, 3)) + 0.018
+    rough = np.full(n, 0.45)
+    metal = np.full(n, 0.3)
+    glow = np.zeros(n)
+    depth = np.zeros(n)
+    # nebula: domain-warped clouds, crimson-pink at the front of the stock fading to navy
+    w = np.stack([fbm(P, 0.06, 3, s) for s in (81, 83, 85)], -1) - 0.5
+    cloud = smoothstep(0.35, 0.75, fbm(P + w * 0.08, 0.05, 5, 87))
+    wisp = smoothstep(0.55, 0.8, fbm(P + w * 0.12, 0.02, 4, 89))
+    front = smoothstep(-0.45, -0.95, P[:, 2])                      # 1 at the handguard's tip
+    pinkness = np.clip(front * (0.35 + 0.8 * cloud), 0, 1)
+    navy = np.array([0.006, 0.010, 0.050]) + np.array([0.02, 0.03, 0.10]) * cloud[:, None]
+    pink = np.array([0.10, 0.012, 0.05]) + np.array([0.30, 0.08, 0.17]) * (0.4 * cloud + 0.6 * wisp)[:, None]
+    col = navy * (1 - pinkness[:, None]) + pink * pinkness[:, None]
+    # the scope tube: a cooler, bluer sky
+    col[tube] = (np.array([0.004, 0.012, 0.05]) + np.array([0.012, 0.04, 0.13]) * cloud[tube, None])
+    # stars: two sizes, white with some gold and amber ones
+    s_small = stars(P, texel, cell=0.007, density=0.85, size=2.2)
+    s_mid = stars(P - 0.21, texel, cell=0.015, density=0.5, size=4.0)
+    s_big = stars(P + 0.37, texel, cell=0.03, density=0.3, size=7.0)
+    hue = hash_noise(P, 0.004, 91)
+    tint = np.where((hue > 0.62)[:, None], np.array([1.0, 0.78, 0.45]), np.array([0.95, 0.95, 1.0]))
+    tint = np.where((hue > 0.82)[:, None], np.array([1.0, 0.55, 0.3]), tint)
+    st = np.clip(s_small * 0.9 + s_mid + s_big * 1.2, 0, 1.2)
+    col = col * (1 - np.clip(st, 0, 1)[:, None]) + st[:, None] * tint
+    base[space] = col[space]
+    rough[space] = 0.25
+    metal[space] = 0.05
+    glow[space] = np.clip(0.2 + 0.25 * pinkness + 0.15 * cloud, 0, 1)[space]
+    glow = np.where(space, np.maximum(glow, np.clip(st, 0, 1)), glow)
+    glow[tube] = np.maximum(0.1, np.clip(st[tube], 0, 1))
+    depth[space] = 1.0                                            # parallax stars (high tiers)
+    # the trigger in pink (as in the reference)
+    base[trigger] = [0.55, 0.16, 0.36]
+    glow[trigger] = 0.35
+    return base, rough, metal, np.zeros(n), depth, glow, np.zeros(n)
+
+
+PRESETS = {"iridescent": iridescent, "marble": marble, "crystal": crystal, "cosmos": cosmos}
 OPTIONS = {
     # pink chrome barrel, scope and bolt; oil-slick swirls over the stock and the action
     # (reference: magenta/violet metal, the stock swirling through teal, green and gold)

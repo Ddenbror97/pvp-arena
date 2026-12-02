@@ -213,7 +213,7 @@ def spiral(zz, yy, centre, tilt_deg=32.0, squash=1.55, arm_r=0.04, core_r=0.009,
     return arms * np.exp(-r / arm_r) * tex + np.exp(-(r / core_r) ** 2) * 1.4, r
 
 
-def stars(P, texel, cell=0.0026, density=0.07):
+def stars(P, texel, cell=0.0026, density=0.07, size=1.0):
     """One jittered star per cell (never crossing the cell, so no neighbour search); 0..1."""
     ci = np.floor(P / cell)
     hsh = (ci[:, 0].astype(np.int64) * 73856093) ^ (ci[:, 1].astype(np.int64) * 19349663) ^ \
@@ -225,6 +225,6 @@ def stars(P, texel, cell=0.0026, density=0.07):
     centre = (ci + 0.3 + 0.4 * np.stack([rnd(1), rnd(2), rnd(3)], -1)) * cell
     lit = rnd(4) < density
     mag_s = rnd(5) ** 6
-    rad = (0.35 + 0.75 * mag_s) * MM
+    rad = (0.35 + 0.75 * mag_s) * MM * size
     d = np.linalg.norm(P - centre, axis=1)
     return np.where(lit, np.clip(1 - smoothstep(rad * 0.3, rad + texel * 0.5, d), 0, 1) * (0.4 + 0.6 * mag_s), 0)
