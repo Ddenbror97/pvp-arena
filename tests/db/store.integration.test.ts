@@ -556,6 +556,33 @@ d("premium skin store (isolated schema)", () => {
       await untouched(u, 1100);
     });
 
+    it("keeps the partner-credit clawback lowering bonus next to the store branch", async () => {
+      // 20261202060000: a partner_credit with a negative user_available posting (a clawback)
+      // must reduce the bonus bucket, as production's live definition does.
+      const u = await user("clawback", 1000);
+      const bank = (
+        await sql`select pvp_test._system_account('external_custody', 'USD', 'real') id`
+      )[0].id as string;
+      const avail = (
+        await sql`select pvp_test._user_account(${u}::uuid, 'user_available'::pvp_test.account_kind, 'USD', 'real') id`
+      )[0].id as string;
+      const partnerTx = (cents: number) =>
+        sql.begin(async (tx) => {
+          const id = (
+            await tx`insert into pvp_test.ledger_transactions (kind, idempotency_key, account_type, user_id)
+              values ('partner_credit'::pvp_test.tx_kind, ${randomUUID()}, 'real', ${u}::uuid) returning id`
+          )[0].id as string;
+          await tx`select pvp_test._post(${id}::uuid, ${bank}::uuid, ${-cents}::bigint)`;
+          await tx`select pvp_test._post(${id}::uuid, ${avail}::uuid, ${cents}::bigint)`;
+        });
+      await partnerTx(500);
+      expect(await bucket(u)).toEqual({ e: "1000", b: "500" });
+      await partnerTx(-300);
+      expect(await bucket(u)).toEqual({ e: "1000", b: "200" });
+      expect((await buy(u)).ok).toBe(true);
+      expect(await bucket(u)).toEqual({ e: "1", b: "200" });
+    });
+
     it("keeps the incremental withdraw basis equal to a full ledger replay", async () => {
       const snapshot = async () =>
         sql`select user_id::text, eligible::bigint e, bonus::bigint b, deposits::bigint dep
