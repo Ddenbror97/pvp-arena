@@ -46,3 +46,25 @@ it("loads the baked island without building it and holds two matches inside the 
   expect(report.lowMB).toBeGreaterThan(40);
   expect(report.lowMB).toBeLessThan(HELD_BUDGET_MB);
 }, 180_000);
+
+it("keeps the bake when a file of it fails for a while, asking for that file again", async () => {
+  // Production, 2026-12-02: the 16 MB first chunk answered 500 now and then, and the room
+  // started the island over until one try went through (six minutes at 99 %).
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    [
+      "scripts/br/worker-memory/measure.mjs",
+      "--rooms=1",
+      "--ticks=60",
+      "--limit=0",
+      "--fail=3",
+      "--json",
+    ],
+    { maxBuffer: 16 * 1024 * 1024 },
+  );
+  const report = JSON.parse(stdout.slice(stdout.indexOf("{\n"))) as Report;
+  expect(report.bakeUnusable).toBeUndefined();
+  expect(report.island?.source).toBe("baked");
+  // Each file of the bake arrived once: nothing was downloaded again from the start.
+  expect(new Set(report.files).size).toBe(report.files.length);
+}, 180_000);
