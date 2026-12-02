@@ -1,0 +1,112 @@
+/**
+ * Character skins (cosmetic only): one registry for every mode (1v1 duel, 5v5 Bomb Defusal,
+ * battle royale), the server's validation, the client's loading and the first-person look.
+ *
+ * A skin is an outfit GLB built by art/blender/skins/build_skin.py: per rig ("police-rig",
+ * "terrorist-rig") one skinned mesh "<rig>-outfit" on exactly the base character's skeleton.
+ * The game binds it to the already loaded character's bones (authored-character.ts setSkin), so
+ * every animation, IK, hitbox, gear fit and the camera stay the base character's. Skins never
+ * change hitboxes, health, armour, speed, accuracy, recoil, footsteps, visibility or timing.
+ *
+ * Adding a skin: build its GLB (art/blender/skins/README.md), add an entry here (and its row in
+ * the cosmetics table, see supabase/migrations/*_fps_character_skins.sql), nothing else.
+ */
+export const CHARACTER_SKIN_IDS = ["default", "shadow_operator", "desert_raider"] as const;
+export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
+export type SkinRig = "police" | "terrorist";
+export type SkinMode = "duel" | "bomb" | "br";
+
+export type CharacterSkin = {
+  id: CharacterSkinId;
+  /** The BR player row's skin code (match.ts playerRow): stable once released, 0 = default. */
+  code: number;
+  name: string;
+  description: string;
+  rarity: "common" | "uncommon" | "rare" | "epic" | "legendary";
+  modes: readonly SkinMode[];
+  rigs: readonly SkinRig[];
+  /** The outfit GLB (both rigs); null: the base characters. */
+  asset: string | null;
+  /**
+   * Base meshes still drawn under the outfit, by name suffix (the Police head and face: the
+   * outfit only has the hands it recolours and, on the Terrorist, the masked head).
+   */
+  keepBase: Readonly<Record<SkinRig, readonly string[]>>;
+  /** First person: the gloves' and the sleeves' colours (sRGB), applied to the base textures. */
+  firstPerson: { gloves: string; sleeves: string } | null;
+  /** Shown in previews and the collection. */
+  preview: { swatch: readonly string[] };
+  /** "dev": admins only (testing); "released": wearable when owned. */
+  availability: "dev" | "released" | "retired";
+  collection?: string;
+};
+
+export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> = {
+  default: {
+    id: "default",
+    code: 0,
+    name: "Standard Issue",
+    description: "The side's own kit.",
+    rarity: "common",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    asset: null,
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: null,
+    preview: { swatch: [] },
+    availability: "released",
+  },
+  shadow_operator: {
+    id: "shadow_operator",
+    code: 1,
+    name: "Shadow Operator",
+    description:
+      "Matte black combat shirt, charcoal cargo trousers, black plate carrier and balaclava.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    asset: "/fps/models/skins/shadow_operator.glb",
+    keepBase: { police: ["Object_7"], terrorist: [] },
+    firstPerson: { gloves: "#1b1d20", sleeves: "#25282c" },
+    preview: { swatch: ["#17191C", "#292D32", "#34383D", "#50545A"] },
+    availability: "dev",
+    collection: "launch",
+  },
+  desert_raider: {
+    id: "desert_raider",
+    code: 2,
+    name: "Desert Raider",
+    description:
+      "Olive combat shirt, sand cargo trousers with reinforced knees, coyote plate carrier and shemagh.",
+    rarity: "epic",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    asset: "/fps/models/skins/desert_raider.glb",
+    keepBase: { police: ["Object_7"], terrorist: [] },
+    firstPerson: { gloves: "#9c8763", sleeves: "#6f7249" },
+    preview: { swatch: ["#B4A080", "#777A50", "#96815F", "#655541"] },
+    availability: "dev",
+    collection: "launch",
+  },
+};
+
+export function isCharacterSkinId(value: unknown): value is CharacterSkinId {
+  return typeof value === "string" && (CHARACTER_SKIN_IDS as readonly string[]).includes(value);
+}
+
+/** Any input → a known skin id; unknown, malformed or retired ids fall back to the default. */
+export function parseSkinId(value: unknown): CharacterSkinId {
+  if (!isCharacterSkinId(value)) return "default";
+  return CHARACTER_SKINS[value].availability === "retired" ? "default" : value;
+}
+
+/** The skin a player is drawn in for this mode (an outfit not made for the mode: default). */
+export function skinForMode(value: unknown, mode: SkinMode): CharacterSkinId {
+  const id = parseSkinId(value);
+  return CHARACTER_SKINS[id].modes.includes(mode) ? id : "default";
+}
+
+export function skinFromCode(code: number): CharacterSkinId {
+  for (const id of CHARACTER_SKIN_IDS) if (CHARACTER_SKINS[id].code === code) return id;
+  return "default";
+}

@@ -1,3 +1,4 @@
+import { registerFirstPersonArms } from "./first-person-skin";
 import * as THREE from "three";
 import { retainAuthoredAsset, cloneAuthoredModel } from "./authored-assets";
 import {
@@ -456,6 +457,7 @@ export function createAuthoredViewmodel(
   const ownedGeometry: THREE.BufferGeometry[] = [],
     ownedTextures: THREE.Texture[] = [],
     ownedMaterials: THREE.Material[] = [];
+  let unregisterArms: (() => void) | null = null;
   const muzzle = new THREE.Vector3(),
     gripLeft = new THREE.Vector3(),
     gripRight = new THREE.Vector3(),
@@ -657,14 +659,23 @@ export function createAuthoredViewmodel(
             );
           return meshes;
         };
-        for (const side of ["L", "R"] as const)
+        const dressed: THREE.Mesh[] = [];
+        for (const side of ["L", "R"] as const) {
+          const meshes = dress(fitted[side], {
+            gloves: `fitted-rifle-gloves-${side}`,
+            forearm: `continuous-rifle-forearms-${side}`,
+            prefix: `rifle-arm-${side}`,
+          });
+          dressed.push(...meshes);
           (side === "L" ? supportContent : variant.boltAction ? triggerArm : weaponContent).add(
-            ...dress(fitted[side], {
-              gloves: `fitted-rifle-gloves-${side}`,
-              forearm: `continuous-rifle-forearms-${side}`,
-              prefix: `rifle-arm-${side}`,
-            }),
+            ...meshes,
           );
+        }
+        // Your character skin's gloves and sleeves (first-person-skin.ts): materials only.
+        unregisterArms = registerFirstPersonArms(
+          material,
+          dressed.filter((m) => m.name.endsWith("-sleeve")),
+        );
         root.userData["wristCuffs"] = fitted.cuffs;
         arm.visible = false;
         const handNode = instance.root.getObjectByName("Hand_L")!;
@@ -1158,6 +1169,7 @@ export function createAuthoredViewmodel(
     },
     dispose() {
       stopped = true;
+      unregisterArms?.();
       instance?.dispose();
       for (const geometry of ownedGeometry) geometry.dispose();
       for (const material of ownedMaterials) material.dispose();

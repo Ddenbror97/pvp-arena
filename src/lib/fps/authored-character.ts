@@ -45,6 +45,8 @@ import { quietWhileHidden } from "./quiet-hidden";
 import type { KnifeAttack } from "./protocol";
 import { GRENADE_TYPES, type GrenadeType, type ThrowKind } from "./grenades/rules";
 import { painkillerHold } from "./br/painkiller-anim";
+import { CHARACTER_SKINS, parseSkinId, type CharacterSkinId } from "./character-skins";
+import { bindOutfit, outfitSource, retainSkinAsset } from "./character-skin-mesh";
 
 /** A gun that can be worn on the back (the Desert Eagle stays in the thigh holster). */
 export type CarryGun = "ak47" | "m4" | "awp" | "hunting" | "mp5" | "spas12";
@@ -661,7 +663,9 @@ export function createCharacter(
     for (const side of ["Left", "Right"]) bones.get(side + "Arm")?.traverse((o) => arm.add(o));
     const skins: THREE.SkinnedMesh[] = [];
     instance?.root.traverse((o) => {
-      if ((o as THREE.SkinnedMesh).isSkinnedMesh) skins.push(o as THREE.SkinnedMesh);
+      // The meshes drawn now (a skin's outfit, or the base body it hides).
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.visible && o.name !== "swim-view-arms")
+        skins.push(o as THREE.SkinnedMesh);
     });
     const arms: THREE.SkinnedMesh[] = [];
     for (const skin of skins) {
@@ -875,24 +879,7 @@ export function createCharacter(
           root.worldToLocal(chestRestP.setFromMatrixPosition(chest.matrixWorld));
           rotation(root, worldQ).invert();
           chestRestQInverse.copy(worldQ.multiply(rotation(chest, parentQ))).invert();
-          // This operator's own back at the mounts: the rearmost skin beside the spine at
-          // chest height (the gear's surfaces are given past it).
-          const v = new THREE.Vector3();
-          let back = 0.12;
-          instance?.root.traverse((o) => {
-            const m = o as THREE.SkinnedMesh;
-            if (!m.isSkinnedMesh) return;
-            m.skeleton.update();
-            const pos = m.geometry.attributes["position"] as THREE.BufferAttribute;
-            for (let i = 0; i < pos.count; i += 2) {
-              m.getVertexPosition(i, v);
-              root.worldToLocal(v.applyMatrix4(m.matrixWorld)).sub(chestRestP);
-              if (Math.abs(Math.abs(v.x) - BACK_MOUNT.x) < 0.06 && Math.abs(v.y) < 0.18)
-                back = Math.max(back, v.z);
-            }
-          });
-          backSurface = back;
-          root.userData["backSurface"] = back;
+          measureBack();
         }
       }
       const rootRotation = root.getWorldQuaternion(new THREE.Quaternion()).invert();
@@ -982,6 +969,7 @@ export function createCharacter(
         }
       for (const side of sides) bones.get(side + "Hand")?.scale.setScalar(HAND_SCALE);
       loaded = true;
+      applySkin();
     })
     .catch((error) =>
       console.warn("Authored character unavailable; retaining the existing rig.", error),
@@ -1786,11 +1774,129 @@ export function createCharacter(
       );
     root.updateWorldMatrix(true, true);
   };
+  /**
+   * This operator's own back at the gun mounts: the rearmost drawn skin beside the spine at
+   * chest height (the gear's surfaces are given past it). Measured at load and again when the
+   * outfit changes (a skin's plate carrier sits further back than the base shirt).
+   */
+  function measureBack() {
+    const v = new THREE.Vector3();
+    let back = 0.12;
+    root.updateWorldMatrix(true, true);
+    instance?.root.traverse((o) => {
+      const m = o as THREE.SkinnedMesh;
+      if (!m.isSkinnedMesh || !m.visible || m.name === "swim-view-arms") return;
+      m.skeleton.update();
+      const pos = m.geometry.attributes["position"] as THREE.BufferAttribute;
+      const range = m.geometry.drawRange,
+        index = m.geometry.index;
+      // Only the drawn triangles' corners (the battle royale's outfit leaves its vest out).
+      const used = index && range.count !== Infinity ? new Set<number>() : null;
+      if (used && index)
+        for (let k = range.start; k < Math.min(index.count, range.start + range.count); k++)
+          used.add(index.getX(k));
+      for (let i = 0; i < pos.count; i += 2) {
+        if (used && !used.has(i)) continue;
+        m.getVertexPosition(i, v);
+        root.worldToLocal(v.applyMatrix4(m.matrixWorld)).sub(chestRestP);
+        if (Math.abs(Math.abs(v.x) - BACK_MOUNT.x) < 0.06 && Math.abs(v.y) < 0.18)
+          back = Math.max(back, v.z);
+      }
+    });
+    backSurface = back;
+    root.userData["backSurface"] = back;
+  }
+  // ------------------------------------------------------------------ character skin
+  /**
+   * The outfit worn (character-skins.ts): bound to this rig's own bones, the base meshes it
+   * covers hidden. Changed only between lives (spawn, a new match, a reconnect), never mid-fight
+   * by the callers; a missing or failing file leaves the base character on.
+   */
+  let wantedSkin: CharacterSkinId = "default",
+    wornSkin: CharacterSkinId = "default",
+    skinToken = 0;
+  let outfit: { mesh: THREE.SkinnedMesh; dispose(): void } | null = null,
+    outfitAsset: { release(): void } | null = null;
+  const baseShown = new Map<THREE.Object3D, boolean>();
+  function showBase(keep: readonly string[] | null) {
+    instance?.root.traverse((o) => {
+      const m = o as THREE.SkinnedMesh;
+      if (!m.isSkinnedMesh || m.userData["skinOutfit"] || m.name === "swim-view-arms") return;
+      if (!baseShown.has(m)) baseShown.set(m, m.visible);
+      m.visible = keep === null ? baseShown.get(m)! : keep.some((k) => m.name.endsWith(k));
+    });
+  }
+  function dropOutfit() {
+    outfit?.dispose();
+    outfit = null;
+    outfitAsset?.release();
+    outfitAsset = null;
+  }
+  function resetViewArms() {
+    for (const m of viewArms ?? []) m.removeFromParent();
+    viewArms = null;
+  }
+  function applySkin() {
+    if (!loaded || stopped || wantedSkin === wornSkin) return;
+    const id = wantedSkin,
+      token = ++skinToken,
+      skin = CHARACTER_SKINS[id],
+      rig = police ? "police" : "terrorist";
+    if (!skin.asset || !skin.rigs.includes(rig)) {
+      dropOutfit();
+      showBase(null);
+      wornSkin = id;
+      root.userData["skin"] = id;
+      resetViewArms();
+      measureBack();
+      return;
+    }
+    const asset = retainSkinAsset(skin.asset);
+    asset.ready
+      .then((gltf) => {
+        if (stopped || token !== skinToken) return asset.release();
+        const source = outfitSource(gltf.scene, rig);
+        const bound =
+          source && instance
+            ? bindOutfit(source, instance.root, { noVest: !!options.bareHead })
+            : null;
+        if (!bound) {
+          asset.release();
+          console.warn(`Skin ${id}: no outfit for the ${rig} rig; the base character stays.`);
+          return;
+        }
+        dropOutfit();
+        outfit = bound;
+        outfitAsset = asset;
+        showBase(skin.keepBase[rig]);
+        wornSkin = id;
+        root.userData["skin"] = id;
+        resetViewArms();
+        measureBack();
+      })
+      .catch((error) => {
+        asset.release();
+        console.warn(`Skin ${id} unavailable; the base character stays.`, error);
+      });
+  }
   return {
     root,
     ready,
     get loaded() {
       return loaded;
+    },
+    /**
+     * Wear a character skin (any input: unknown ids are the default). Takes effect once the
+     * character and the skin's file are loaded; call it at spawn, not mid-fight.
+     */
+    setSkin(id: unknown) {
+      wantedSkin = parseSkinId(id);
+      if (wantedSkin === wornSkin) skinToken++;
+      else applySkin();
+    },
+    /** The skin drawn now (the default until a wanted one has loaded). */
+    get skin() {
+      return wornSkin;
     },
     /**
      * Length of the death animation (ms) when this rig plays it, else 0: the caller then tips
@@ -2652,6 +2758,7 @@ export function createCharacter(
     },
     dispose() {
       stopped = true;
+      dropOutfit();
       if (!loaded) fallback.dispose();
       instance?.dispose();
       weapon.dispose();

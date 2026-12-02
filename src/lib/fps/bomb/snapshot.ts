@@ -27,6 +27,8 @@ export type PublicPlayer = Pick<
   "slot" | "group" | "name" | "bot" | "kills" | "deaths" | "assists" | "headshots" | "primary"
 > & {
   avatar?: string;
+  /** The character skin (character-skins.ts); absent: the default. Cosmetic only. */
+  skin?: import("../character-skins").CharacterSkinId;
   team: Team;
   alive: boolean;
   /** Pose: present for teammates always, for enemies only while revealed. */
@@ -203,6 +205,7 @@ export function bombViewFor(
       group: p.group,
       name: p.name,
       ...(p.avatar ? { avatar: p.avatar } : {}),
+      ...(p.skin ? { skin: p.skin } : {}),
       bot: p.bot,
       kills: p.kills,
       deaths: p.deaths,

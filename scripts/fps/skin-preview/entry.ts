@@ -1,0 +1,478 @@
+import * as THREE from "three";
+import { createCharacter } from "@/lib/fps/authored-character";
+import { createWeaponKit } from "@/lib/fps/weapon";
+import { loadLocomotion } from "@/lib/fps/locomotion";
+import { deathPose } from "@/lib/fps/death-presentation";
+import { loadDeathClip } from "@/lib/fps/death-clip";
+import { loadProneClip } from "@/lib/fps/prone-clip";
+import { fitCharacterGear } from "@/lib/fps/br/character-gear";
+import { CHARACTER_SKIN_IDS, type CharacterSkinId } from "@/lib/fps/character-skins";
+import { setFirstPersonSkin } from "@/lib/fps/first-person-skin";
+import { AK_VIEWMODEL, M4_VIEWMODEL, createAuthoredViewmodel } from "@/lib/fps/authored-viewmodel";
+
+/**
+ * Character skin preview (art/blender/skins, character-skins.ts): the game's own characters,
+ * update loop and motion states, in any skin, pose, light and view.
+ *
+ *  - capture.mjs drives window.show(...) for the screenshot sheets and window.bench(...) for
+ *    the frame-time comparison;
+ *  - opened in a browser with ?ui (serve.mjs), a panel: rig, skin, pose, light, battle royale
+ *    gear, side-by-side; drag to turn, wheel to zoom.
+ */
+const W = Number(new URLSearchParams(location.search).get("w") ?? 960),
+  H = Number(new URLSearchParams(location.search).get("h") ?? 540);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const hemi = new THREE.HemisphereLight(0xe4eaff, 0x40382c, 2);
+const sun = new THREE.DirectionalLight(0xfff0d8, 1.8);
+sun.position.set(3, 5, 2);
+const lamp = new THREE.PointLight(0xffc98a, 0, 8, 2);
+lamp.position.set(1.2, 2.2, -1.4);
+scene.add(hemi, sun, lamp);
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(30, 48).rotateX(-Math.PI / 2),
+  new THREE.MeshStandardMaterial({ color: 0x6a6a60, roughness: 1 }),
+);
+scene.add(ground);
+
+/** Lighting presets: the conditions the owner asked the skins to read in. */
+const LIGHTS = {
+  day: { bg: 0xb7c6d4, sky: 0xe4eaff, gnd: 0x40382c, hemi: 2, sun: 1.8, lamp: 0, floor: 0x6a6a60 },
+  "dark-interior": {
+    bg: 0x14161a,
+    sky: 0x8090a8,
+    gnd: 0x1a1814,
+    hemi: 0.35,
+    sun: 0,
+    lamp: 6,
+    floor: 0x2b2a27,
+  },
+  forest: {
+    bg: 0x5d6e52,
+    sky: 0xc8dcb4,
+    gnd: 0x2c3a22,
+    hemi: 1.4,
+    sun: 0.9,
+    lamp: 0,
+    floor: 0x3e4a2e,
+  },
+  mountain: {
+    bg: 0xa9b3bd,
+    sky: 0xe9eef6,
+    gnd: 0x6f6a62,
+    hemi: 1.8,
+    sun: 2.2,
+    lamp: 0,
+    floor: 0x7c7870,
+  },
+  sand: {
+    bg: 0xd9c7a0,
+    sky: 0xfff2d8,
+    gnd: 0xb59a6c,
+    hemi: 1.6,
+    sun: 2.4,
+    lamp: 0,
+    floor: 0xc2a878,
+  },
+  industrial: {
+    bg: 0x6f7377,
+    sky: 0xc7ccd2,
+    gnd: 0x3b3c3d,
+    hemi: 1.1,
+    sun: 0.6,
+    lamp: 2,
+    floor: 0x55585b,
+  },
+  mine: {
+    bg: 0x0b0a09,
+    sky: 0x40382c,
+    gnd: 0x0b0a09,
+    hemi: 0.12,
+    sun: 0,
+    lamp: 9,
+    floor: 0x26211c,
+  },
+} as const;
+type Light = keyof typeof LIGHTS;
+function light(name: Light) {
+  const l = LIGHTS[name] ?? LIGHTS.day;
+  scene.background = new THREE.Color(l.bg);
+  hemi.color.set(l.sky);
+  hemi.groundColor.set(l.gnd);
+  hemi.intensity = l.hemi;
+  sun.intensity = l.sun;
+  lamp.intensity = l.lamp;
+  (ground.material as THREE.MeshStandardMaterial).color.set(l.floor);
+}
+
+const kit = createWeaponKit();
+type Actor = ReturnType<typeof createCharacter>;
+const actors = new Map<string, Actor>();
+function actor(seat: "A" | "B", skin: CharacterSkinId, br: boolean) {
+  const key = `${seat}|${skin}|${br}`;
+  let a = actors.get(key);
+  if (!a) {
+    a = createCharacter(seat, null, kit, { worldRifle: true, bothRifles: br, bareHead: br });
+    a.setSkin(skin);
+    actors.set(key, a);
+  }
+  return a;
+}
+/** Resolves when every rig and skin is drawn (the skin's file is loaded and bound). */
+async function settled(a: Actor, skin: CharacterSkinId) {
+  await a.ready;
+  for (let i = 0; i < 600 && a.skin !== skin; i++) await new Promise((r) => setTimeout(r, 25));
+}
+
+type Pose =
+  | "idle"
+  | "aim"
+  | "run"
+  | "sprint"
+  | "strafe"
+  | "crouch"
+  | "crouch-walk"
+  | "reload"
+  | "prone"
+  | "crawl"
+  | "swim"
+  | "canopy"
+  | "bike"
+  | "zip"
+  | "jump"
+  | "death";
+const POSES: Pose[] = [
+  "idle",
+  "aim",
+  "run",
+  "sprint",
+  "strafe",
+  "crouch",
+  "crouch-walk",
+  "reload",
+  "prone",
+  "crawl",
+  "swim",
+  "canopy",
+  "bike",
+  "zip",
+  "jump",
+  "death",
+];
+
+/** Run the game's update for `t` seconds of a pose; the root ends where the motion took it. */
+function pose(a: Actor, p: Pose, t = 1.2) {
+  a.root.position.set(0, 0, 0);
+  a.root.rotation.set(0, 0, 0);
+  const steps = Math.round(t * 60);
+  const move = { run: 5.6, sprint: 7, strafe: 2.4, "crouch-walk": 1.4, crawl: 0.9 } as Record<
+    string,
+    number
+  >;
+  const v = move[p] ?? 0,
+    sideways = p === "strafe";
+  a.resetMotion(v, sideways ? 1 : 0, sideways ? 0 : -1);
+  for (let i = 0; i <= steps; i++) {
+    const now = i * (1000 / 60);
+    if (sideways) a.root.position.x += v / 60;
+    else a.root.position.z -= v / 60;
+    if (p === "death") {
+      const c = deathPose(Math.max(0, now - 200), 0, 0, a.deathClipMs);
+      if (now > 200) a.root.position.y = c.height;
+      a.update(1000 / 60, now, 0, now <= 200, false, now > 200 ? { death: c.progress } : {});
+      continue;
+    }
+    const motion: Parameters<Actor["update"]>[5] =
+      p === "prone" || p === "crawl"
+        ? { prone: { t: 1 } }
+        : p === "swim"
+          ? { swim: true, primary: "none" }
+          : p === "canopy"
+            ? { canopy: { pullL: 0.35, pullR: 0.15, flare: 0, toggleY: 2.15 } }
+            : p === "bike"
+              ? {
+                  seated: {
+                    drop: 0.33,
+                    lean: 0.32,
+                    foot: [0.2, 0.3, -0.5],
+                    handL: [-0.29, 1.0, -0.58],
+                    handR: [0.29, 1.0, -0.58],
+                    grip: { fingers: [0, 0, -1], back: [0, 1, 0] },
+                  },
+                  primary: "none",
+                }
+              : p === "zip"
+                ? { zip: { handle: [0, 2.25, 0], reach: 1, tuck: 0.2 } }
+                : p === "reload"
+                  ? { reloading: true }
+                  : p === "jump"
+                    ? { airborne: true }
+                    : {};
+    if (p === "jump") a.root.position.y = 0.35;
+    a.update(
+      1000 / 60,
+      now,
+      p === "aim" ? -0.25 : 0,
+      true,
+      p === "crouch" || p === "crouch-walk",
+      motion,
+    );
+  }
+}
+
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 500);
+const VIEWS: Record<string, [number, number, number]> = {
+  front: [0, 1.05, -5.4],
+  back: [0, 1.15, 5.4],
+  left: [-5.4, 1.05, 0],
+  right: [5.4, 1.05, 0],
+  diag: [3.6, 1.35, -3.9],
+  "back-diag": [-3.6, 1.45, 3.9],
+  above: [0.01, 6.2, 1.2],
+  below: [3.6, -0.6, -2.6],
+  close: [0.7, 1.55, -1.5],
+};
+function aim(view: string, target: THREE.Vector3, zoom = 1) {
+  const e = VIEWS[view] ?? VIEWS["front"]!;
+  cam.position.set(target.x + e[0] / zoom, e[1] + (target.y - 0.9) * 0.5, target.z + e[2] / zoom);
+  cam.lookAt(target.x, view === "close" ? 1.5 : view === "above" ? 0.4 : target.y, target.z);
+}
+function centre(a: Actor) {
+  const box = new THREE.Box3().setFromObject(a.root);
+  return box.isEmpty() ? new THREE.Vector3(0, 0.9, 0) : box.getCenter(new THREE.Vector3());
+}
+
+declare global {
+  interface Window {
+    ready: Promise<unknown>;
+    skins: readonly string[];
+    poses: readonly string[];
+    show: (o: {
+      seat: "A" | "B";
+      skin: CharacterSkinId;
+      pose?: Pose;
+      view?: string;
+      light?: Light;
+      br?: boolean;
+      /** Battle royale gear code: helmet + 4 × vest + 16 × backpack levels (match.ts). */
+      gear?: number;
+      /** Side by side: these skins in a row (the same rig and pose). */
+      row?: CharacterSkinId[];
+      zoom?: number;
+    }) => Promise<{ tris: number; calls: number }>;
+    /** Your own first-person gun and arms (the AK: Terrorist sleeves, the M4: Police) in a skin. */
+    firstPerson: (o: {
+      gun: "ak" | "m4";
+      skin: CharacterSkinId;
+      light?: Light;
+    }) => Promise<unknown>;
+    bench: (o: {
+      seat: "A" | "B" | "mixed";
+      skin: CharacterSkinId;
+      n: number;
+      seconds: number;
+    }) => Promise<unknown>;
+  }
+}
+window.skins = CHARACTER_SKIN_IDS;
+window.poses = POSES;
+window.ready = Promise.all([loadLocomotion(), loadDeathClip(), loadProneClip()]);
+
+window.show = async ({
+  seat,
+  skin,
+  pose: p = "idle",
+  view = "front",
+  light: l = "day",
+  br = false,
+  gear = 0,
+  row,
+  zoom = 1,
+}) => {
+  light(l);
+  for (const a of actors.values()) a.root.removeFromParent();
+  const list = row ?? [skin];
+  const shown: Actor[] = [];
+  for (const [i, s] of list.entries()) {
+    const a = actor(seat, s, br);
+    await settled(a, s);
+    scene.add(a.root);
+    pose(a, p);
+    a.root.position.x += (i - (list.length - 1) / 2) * 1.25;
+    if (br) fitCharacterGear(a, gear);
+    shown.push(a);
+  }
+  const c = shown.length === 1 ? centre(shown[0]!) : new THREE.Vector3(0, 0.9, 0);
+  aim(view, c, list.length > 1 ? zoom / (0.55 * list.length) : zoom);
+  renderer.info.reset();
+  renderer.render(scene, cam);
+  return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls };
+};
+
+/**
+ * Frame time with `n` operators running in place (the game's update and draw), after a warm-up.
+ * Relative numbers only: headless software rendering is not a graphics card.
+ */
+window.bench = async ({ seat, skin, n, seconds }) => {
+  light("day");
+  for (const a of actors.values()) a.root.removeFromParent();
+  const crowd: Actor[] = [];
+  for (let i = 0; i < n; i++) {
+    const s: "A" | "B" = seat === "mixed" ? (i % 2 ? "B" : "A") : seat;
+    const a = createCharacter(s, null, kit, { worldRifle: true });
+    a.setSkin(skin);
+    crowd.push(a);
+  }
+  for (const [i, a] of crowd.entries()) {
+    await settled(a, skin);
+    scene.add(a.root);
+    a.root.position.set((i % 10) * 1.3 - 6, 0, -Math.floor(i / 10) * 1.6 - 3);
+    a.resetMotion(0, 0, -1);
+  }
+  cam.position.set(0, 4.5, 9);
+  cam.lookAt(0, 0.8, -6);
+  const frames: number[] = [];
+  let now = 0;
+  const t0 = performance.now();
+  // Warm-up: shader compile and first uploads (reported apart: the spawn hitch).
+  const w0 = performance.now();
+  for (const a of crowd) a.update(16, now, 0, true, false);
+  renderer.render(scene, cam);
+  const firstFrame = performance.now() - w0;
+  while (performance.now() - t0 < seconds * 1000) {
+    const f0 = performance.now();
+    now += 16.7;
+    for (const a of crowd) a.update(16.7, now, 0, true, false);
+    renderer.render(scene, cam);
+    renderer.getContext().finish();
+    frames.push(performance.now() - f0);
+  }
+  renderer.info.reset();
+  renderer.render(scene, cam);
+  const info = {
+    calls: renderer.info.render.calls,
+    tris: renderer.info.render.triangles,
+    textures: renderer.info.memory.textures,
+    geometries: renderer.info.memory.geometries,
+    programs: renderer.info.programs?.length ?? 0,
+  };
+  for (const a of crowd) {
+    a.root.removeFromParent();
+    a.dispose();
+  }
+  frames.sort((a, b) => a - b);
+  const avg = frames.reduce((s, f) => s + f, 0) / frames.length;
+  const worst1 = frames.slice(Math.floor(frames.length * 0.99));
+  const low1 = worst1.reduce((s, f) => s + f, 0) / Math.max(1, worst1.length);
+  return {
+    n,
+    skin,
+    seat,
+    frames: frames.length,
+    avgMs: avg,
+    fps: 1000 / avg,
+    low1Fps: 1000 / low1,
+    firstFrameMs: firstFrame,
+    ...info,
+  };
+};
+
+const fpCam = new THREE.PerspectiveCamera(60, W / H, 0.01, 100);
+fpCam.layers.enableAll();
+for (const l of [hemi, sun, lamp]) l.layers.enableAll();
+const fpViews = new Map<string, ReturnType<typeof createAuthoredViewmodel>>();
+window.firstPerson = async ({ gun, skin, light: l = "day" }) => {
+  light(l);
+  for (const a of actors.values()) a.root.removeFromParent();
+  scene.add(fpCam);
+  for (const v of fpViews.values()) v.root.visible = false;
+  let view = fpViews.get(gun);
+  if (!view) {
+    const holder = new THREE.Group();
+    // Where the 1v1 renderer holds the first-person weapon (renderer.ts weaponGroup).
+    holder.position.set(0.24, -0.3, -0.48);
+    fpCam.add(holder);
+    view = createAuthoredViewmodel(holder, true, gun === "m4" ? M4_VIEWMODEL : AK_VIEWMODEL);
+    fpViews.set(gun, view);
+    await view.ready;
+  }
+  view.root.visible = true;
+  setFirstPersonSkin(skin);
+  fpCam.position.set(0, 1.6, 0);
+  fpCam.rotation.set(0, 0, 0);
+  fpCam.updateMatrixWorld(true);
+  renderer.render(scene, fpCam);
+  return { gun, skin };
+};
+
+// Interactive panel (?ui): pick and look round.
+if (new URLSearchParams(location.search).has("ui")) {
+  const state = {
+    seat: "A" as "A" | "B",
+    skin: "shadow_operator" as CharacterSkinId,
+    pose: "idle" as Pose,
+    light: "day" as Light,
+    br: false,
+    gear: 0,
+    side: false,
+    yaw: 0,
+    zoom: 1,
+  };
+  const panel = document.createElement("div");
+  panel.style.cssText =
+    "position:fixed;top:8px;left:8px;background:#000a;color:#fff;font:12px sans-serif;padding:8px;display:grid;gap:4px";
+  const select = (label: string, values: readonly string[], key: keyof typeof state) => {
+    const s = document.createElement("select");
+    for (const v of values) s.add(new Option(`${label}: ${v}`, v));
+    s.value = String(state[key]);
+    s.onchange = () => {
+      (state as Record<string, unknown>)[key] =
+        key === "gear"
+          ? Number(s.value)
+          : key === "br" || key === "side"
+            ? s.value === "true"
+            : s.value;
+      void redraw();
+    };
+    panel.append(s);
+  };
+  select("rig", ["A", "B"], "seat");
+  select("skin", CHARACTER_SKIN_IDS, "skin");
+  select("pose", POSES, "pose");
+  select("light", Object.keys(LIGHTS), "light");
+  select("battle royale", ["false", "true"], "br");
+  select("gear", ["0", "1", "5", "21", "42", "63"], "gear");
+  select("side by side", ["false", "true"], "side");
+  document.body.append(panel);
+  const redraw = async () => {
+    await window.show({
+      seat: state.seat,
+      skin: state.skin,
+      pose: state.pose,
+      light: state.light,
+      br: state.br,
+      gear: state.gear,
+      ...(state.side ? { row: [...CHARACTER_SKIN_IDS] } : {}),
+      zoom: state.zoom,
+    });
+  };
+  let drag: number | null = null;
+  renderer.domElement.onpointerdown = (e) => (drag = e.clientX);
+  window.onpointerup = () => (drag = null);
+  window.onpointermove = (e) => {
+    if (drag === null) return;
+    state.yaw += (e.clientX - drag) * 0.01;
+    drag = e.clientX;
+    for (const a of actors.values()) a.root.rotation.y = state.yaw;
+    renderer.render(scene, cam);
+  };
+  renderer.domElement.onwheel = (e) => {
+    state.zoom = Math.min(4, Math.max(0.5, state.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+    void redraw();
+  };
+  void window.ready.then(redraw);
+}

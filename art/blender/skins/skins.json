@@ -1,0 +1,101 @@
+{
+  "_comment": "Per-skin look for build_skin.py. Colours are sRGB hex (the owner's palette, 2026-12-01); each garment keeps its fabric's light/dark detail. shirt/trousers: [fabric, reinforcement panels].",
+  "shadow_operator": {
+    "shirt": [
+      "#1E2125",
+      "#2B2E33"
+    ],
+    "trousers": [
+      "#24272B",
+      "#2E3236"
+    ],
+    "vest": [
+      "#1E2023",
+      "#50545A"
+    ],
+    "boots": [
+      "#141618"
+    ],
+    "gloves": "#17191C",
+    "terrorist_kept": "#1A1C1F",
+    "balaclava": true,
+    "rough": {
+      "fabric": 0.9,
+      "vest": 0.82,
+      "hardware": 0.55,
+      "boots": 0.62,
+      "gloves": 0.78
+    },
+    "wear": 0.1,
+    "contrast": 1.15,
+    "normal_strength": 0.85,
+    "boot_height": 0.24,
+    "shemagh": false,
+    "police_patch": true,
+    "vest_fit": {
+      "width_pad": 0.05,
+      "depth_pad": 0.07,
+      "bottom": -0.02,
+      "top": 0.0,
+      "forward": -0.012
+    },
+    "balaclava_color": "#18191C",
+    "gaiter": true,
+    "detail_range": [
+      0.55,
+      1.6
+    ]
+  },
+  "desert_raider": {
+    "shirt": [
+      "#777A50",
+      "#8E8461"
+    ],
+    "trousers": [
+      "#B4A080",
+      "#9A8868"
+    ],
+    "vest": [
+      "#96815F",
+      "#655541"
+    ],
+    "boots": [
+      "#A08A68"
+    ],
+    "gloves": "#A48E6A",
+    "terrorist_kept": "#8A7656",
+    "shemagh_colors": [
+      "#C5B698",
+      "#655541"
+    ],
+    "rough": {
+      "fabric": 0.9,
+      "vest": 0.84,
+      "hardware": 0.6,
+      "boots": 0.72,
+      "gloves": 0.82
+    },
+    "wear": 0.12,
+    "contrast": 1.05,
+    "normal_strength": 0.85,
+    "dust": {
+      "color": "#C5B698",
+      "amount": 0.16
+    },
+    "boot_height": 0.22,
+    "balaclava": false,
+    "shemagh": true,
+    "police_patch": true,
+    "vest_fit": {
+      "width_pad": 0.05,
+      "depth_pad": 0.07,
+      "bottom": -0.02,
+      "top": 0.0,
+      "forward": -0.012
+    },
+    "detail_range": [
+      0.62,
+      1.3
+    ]
+  }
+}

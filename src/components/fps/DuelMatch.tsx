@@ -58,6 +58,7 @@ import { DEAGLE } from "@/lib/fps/sidearm";
 import { duelBuyWindow, primaryStats } from "@/lib/fps/simulation";
 import { primaryOf, type Primary } from "@/lib/fps/primary";
 import { reloadIfStale } from "@/lib/build-freshness";
+import { wantedSkin } from "@/lib/fps/skin-request";
 import {
   DEFAULT_STRIKE_SETTINGS,
   readStrikeSettings,
@@ -395,7 +396,7 @@ export function DuelMatch({
         if (await reloadIfStale()) return new Promise<never>(() => {});
         return (
           (!spectate && takeDuelEntry(userId, matchId)) ||
-          admission({ data: { matchId, spectate } })
+          admission({ data: { matchId, spectate, ...wantedSkin() } })
         );
       },
       address: (ticket) => ticket.url,

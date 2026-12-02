@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Execute the server handler with an authenticated middleware context, without browser transport.
 vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => ({ middleware: () => ({ handler: (handler: unknown) => handler }) }),
+  createServerFn: () => ({
+    middleware: () => {
+      const chain = { validator: () => chain, handler: (handler: unknown) => handler };
+      return chain;
+    },
+  }),
 }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@/integrations/supabase/live-session", () => ({ requireLiveSession: {} }));
@@ -52,7 +57,8 @@ describe("BR server admission (public release)", () => {
     const result = await admit({ context: ctx });
     expect(result.matchId).toBe(matchId);
     expect(result.url).toContain(`wss://runtime.test/br/${matchId}/socket?ticket=`);
-    expect(ctx.supabase.rpc).not.toHaveBeenCalled();
+    // No admin gate: the only database call is the cosmetic skin lookup (character skins).
+    for (const [fn] of ctx.supabase.rpc.mock.calls) expect(fn).toBe("fps_character_skin");
     expect(fetch).toHaveBeenCalledWith(
       "https://runtime.test/internal/br/join",
       expect.objectContaining({ body: JSON.stringify({ sub: "real-user" }) }),

@@ -103,7 +103,14 @@ export const duelAction = createServerFn({ method: "POST" })
 export const duelAdmission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
   .validator((raw: unknown) =>
-    z.object({ matchId: z.string().uuid(), spectate: z.boolean().default(false) }).parse(raw),
+    z
+      .object({
+        matchId: z.string().uuid(),
+        spectate: z.boolean().default(false),
+        // The character skin wanted (character-skins.ts requestedSkin); worn only if allowed.
+        skin: z.string().max(40).optional(),
+      })
+      .parse(raw),
   )
   .handler(async ({ data, context }) => {
     const r = await runtime();
@@ -148,11 +155,16 @@ export const duelAdmission = createServerFn({ method: "POST" })
     // Passed through even if this app build doesn't know it: the match page then asks the player
     // to reload rather than loading another map.
     const mapId = typeof room?.mapId === "string" ? room.mapId : DEFAULT_MAP_ID;
+    const { resolveCharacterSkin, skinClaim } = await import("./skin.server");
+    const skin = data.spectate
+      ? "default"
+      : await resolveCharacterSkin(context.supabase, data.skin, "duel");
     const { signAdmission } = await import("./ticket");
     const ticket = await signAdmission(
       {
         v: 2,
         aud: "fps-duel",
+        ...skinClaim(skin),
         matchId: match.id,
         sub: context.userId,
         sessionId,
@@ -167,5 +179,7 @@ export const duelAdmission = createServerFn({ method: "POST" })
       url: `${r.origin.replace(/^http/, "ws")}/matches/${match.id}/socket?ticket=${encodeURIComponent(ticket)}`,
       expiresAt: Date.now() + 60_000,
       mapId,
+      /** The skin the room will show this player in (the server's decision). */
+      skin,
     };
   });

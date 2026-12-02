@@ -1,3 +1,4 @@
+import { setFirstPersonSkin } from "../first-person-skin";
 import { readStrikeBinds, strikeKey, type StrikeBinds } from "../key-bindings";
 import { clampPitch, mouseLook, moveAxes, PITCH_LIMIT, wrapYaw } from "@/lib/fps/look";
 import { isMacOS, MouseResampler } from "@/lib/fps/mouse-resample";
@@ -1350,6 +1351,9 @@ export function mountBombArena(
         r.label.style.display = "none";
         if (p.slot === latest.you) continue;
         const actor = actorOf(p);
+        // Their character skin (character-skins.ts; cheap when unchanged, and a pooled body
+        // takes the new player's when slots change hands).
+        actor.setSkin(p.skin);
         let drawn = false;
         if (r.corpse) {
           const c = r.corpse,
@@ -1810,6 +1814,12 @@ export function mountBombArena(
       predicted = { ...self } as Player;
       pending = pending.filter((i) => i.seq > self.lastSeq);
       latest = next;
+      // First-person gloves and sleeves: yours, or while you watch a teammate, theirs.
+      setFirstPersonSkin(
+        self.hp > 0 || next.spectating === null
+          ? self.skin
+          : next.players.find((p) => p.slot === next.spectating)?.skin,
+      );
       spectatorPlayback.push(next);
       if (canMove()) for (const i of pending) predictMovement(predicted, i, TICK_MS, map);
       else pending = [];

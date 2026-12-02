@@ -1,3 +1,4 @@
+import { setFirstPersonSkin } from "./first-person-skin";
 import { readStrikeBinds, strikeKey, type StrikeBinds } from "./key-bindings";
 import { warmPrograms } from "./program-warmup";
 import { clampPitch, mouseLook, moveAxes, PITCH_LIMIT, wrapYaw } from "@/lib/fps/look";
@@ -1714,6 +1715,11 @@ export function mountArena(
       );
       visibility = frame.visibility ?? { A: true, B: true };
       seat = assignedSeat;
+      // Character skins (character-skins.ts): each player's on the character of the side they
+      // play now (sides swap at half time); yours in first person too.
+      for (const player of ["A", "B"] as const)
+        characters[characterSide(state, player)].setSkin(state.skins?.[player]);
+      setFirstPersonSkin(seat ? state.skins?.[seat] : undefined);
       selectViewmodel(
         seat ? characterSide(state, seat) : null,
         seat ? primaryOf(state.players[seat]) : "rifle",

@@ -1,3 +1,5 @@
+import { isCharacterSkinId, type CharacterSkinId } from "./character-skins";
+
 export type Admission = {
   v: 2;
   /** 1v1 duel rooms accept only "fps-duel"; Bomb Defusal rooms only "fps-bomb"; battle royale
@@ -14,6 +16,11 @@ export type Admission = {
   name?: string;
   /** Public profile image, presentation only; never used for authorization. */
   avatar?: string;
+  /**
+   * The character skin to draw this player in (character-skins.ts), resolved and ownership-checked
+   * by the app server (fps_character_skin) before signing. Absent: the default. Cosmetic only.
+   */
+  skin?: CharacterSkinId;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -77,6 +84,9 @@ export async function verifyAdmission(
       c.exp > now + 65_000
     )
       return null;
+    // An unknown skin id (a newer app, a retired skin) is not a reason to refuse the player:
+    // they are drawn in the default.
+    if (c.skin !== undefined && (!isCharacterSkinId(c.skin) || c.skin === "default")) delete c.skin;
     return c;
   } catch {
     return null;

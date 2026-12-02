@@ -1,3 +1,6 @@
+import { setFirstPersonSkin } from "../first-person-skin";
+import { brSkinOf } from "./match";
+import type { CharacterSkinId } from "../character-skins";
 import { inVoid, voidSector } from "./mine";
 import { MINE_SECTORS } from "./mine-layout";
 import { MINE_WATER } from "./mine-surface";
@@ -558,6 +561,8 @@ export type BrArenaControls = {
   setViewDistance(metres: number): void;
   setVolume(value: number): void;
   setScenePresented(presented: boolean): void;
+  /** Your own character skin, as the server admitted you (br.functions brAdmission `skin`). */
+  setOwnSkin(skin: unknown): void;
   /** Inventory screen open: the cursor is free and the gun is lowered (movement continues). */
   setInventoryOpen(open: boolean): void;
   /** Send an inventory action (equip, drop, heal…) to the server. */
@@ -3506,6 +3511,8 @@ export function createBrArena(
     optic: number;
     muzzle: number;
     gear: number;
+    /** The character skin (match.ts brSkinOf: the gear field's bits 15–17). */
+    skin: CharacterSkinId;
     /** The Laser Sight on the gun in hand (match.ts laserRow): 0 none, 1 off, 2+ on. */
     laser: number;
     /** Taking Painkillers (1). */
@@ -3943,6 +3950,7 @@ export function createBrArena(
             optic: -1,
             muzzle: -1,
             gear: 0,
+            skin: "default",
             laser: 0,
             pills: 0,
             carried: 0,
@@ -4014,6 +4022,7 @@ export function createBrArena(
         pose.gear = (state[11] ?? 0) & 63;
         pose.laser = ((state[11] ?? 0) >> 6) & 255;
         pose.pills = ((state[11] ?? 0) >> 14) & 1;
+        pose.skin = brSkinOf(state[11]);
         pose.carried = state[12] ?? 0;
         pose.vehicle = state[8] ?? -1;
         pose.rappel = pose.phase === "rappel" ? readRappelRow(state, 13, pose.rappelSeen) : null;
@@ -4206,6 +4215,8 @@ export function createBrArena(
       if (slot) {
         const root = slot.actor.root;
         root.visible = true;
+        // Their character skin (cheap when unchanged; a pooled body takes the new player's).
+        slot.actor.setSkin(o.skin);
         if (!o.rappel) slot.rappel.on = false;
         const back = carriedFor(o, slot.back),
           pack = (o.gear >> 4) & 3,
@@ -6451,6 +6462,11 @@ export function createBrArena(
     },
     setScenePresented(presented) {
       scenePresented = presented;
+    },
+    setOwnSkin(skin) {
+      me.setSkin(skin);
+      figureActor.setSkin(skin);
+      setFirstPersonSkin(skin);
     },
     setInventoryOpen(open) {
       if (open) flight.holdPitch(false);

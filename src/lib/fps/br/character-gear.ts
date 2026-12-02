@@ -247,9 +247,12 @@ function skinnedBox(root: THREE.Object3D, headBones: Set<THREE.Object3D>, band?:
       sw = g.getAttribute("skinWeight");
     if (!si || !sw) return;
     const bones = o.skeleton.bones;
-    const count = index ? index.count : g.getAttribute("position").count;
+    // The drawn part only (a skin's outfit leaves its vest out in the battle royale).
+    const all = index ? index.count : g.getAttribute("position").count;
+    const from = Math.max(0, g.drawRange.start),
+      count = Math.min(all, from + g.drawRange.count);
     const seen = new Set<number>();
-    for (let k = 0; k < count; k++) {
+    for (let k = from; k < count; k++) {
       const i = index ? index.getX(k) : k;
       if (seen.has(i)) continue;
       seen.add(i);
@@ -381,6 +384,8 @@ const MODEL_FIT = {
 } as const;
 
 type Rig = {
+  /** The skin (character-skins.ts) it was fitted on: another outfit is fitted again. */
+  skin?: string;
   code: number;
   /** Built with the loaded models (otherwise the procedural stand-ins; rebuilt once they load). */
   models: boolean;
@@ -411,7 +416,8 @@ export function resetCharacterGearFits() {
 const kindOf = (root: THREE.Object3D) => {
   root.updateWorldMatrix(true, false);
   const s = root.getWorldScale(new THREE.Vector3());
-  return `${root.name}|${models ? "models" : "kit"}|${root.userData["bareHead"] ? "bare" : "own"}|${s.x.toFixed(4)},${s.y.toFixed(4)},${s.z.toFixed(4)}`;
+  // The outfit (character-skins.ts) changes the head and chest the pieces are fitted to.
+  return `${root.name}|${String(root.userData["skin"] ?? "default")}|${models ? "models" : "kit"}|${root.userData["bareHead"] ? "bare" : "own"}|${s.x.toFixed(4)},${s.y.toFixed(4)},${s.z.toFixed(4)}`;
 };
 /** A copy of a fitted piece for this character's own bone: the same place on the same bone. */
 const wear = (piece: THREE.Group, bone: THREE.Object3D) => {
@@ -561,7 +567,8 @@ function bindObject(
 export function fitCharacterGear(character: { root: THREE.Object3D }, code: number) {
   const root = character.root;
   let rig = rigs.get(root);
-  if (rig && !rig.models && models) {
+  const skin = String(root.userData["skin"] ?? "default");
+  if (rig && ((!rig.models && models) || (rig.skin ?? "default") !== skin)) {
     for (const slot of ["helmet", "vest", "backpack"] as const)
       for (const h of rig.pieces[slot]) h.removeFromParent();
     rig.hat?.removeFromParent();
@@ -589,6 +596,8 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
       };
       root.userData["helmetFit"] = first.helmetFit;
       root.userData["torsoFit"] = first.torsoFit;
+      rig.skin = skin;
+      rig.skin = skin;
       rigs.set(root, rig);
     }
   }
@@ -764,6 +773,7 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
         backpack: levels.map(packModel),
       },
     };
+    rig.skin = skin;
     rigs.set(root, rig);
     if (root.name)
       fitted.set(kind, {

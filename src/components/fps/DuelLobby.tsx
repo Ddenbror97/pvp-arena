@@ -34,6 +34,7 @@ import { StrikeModePicker, type StrikeMode } from "./StrikeModePicker";
 import { useBrAccess } from "@/lib/fps/br/use-access";
 import "./strike-lobby.css";
 import "./strike-mode-lobby.css";
+import { wantedSkin } from "@/lib/fps/skin-request";
 
 type OpenRoom = DuelLobbyData["open"][number];
 const FACTS = [
@@ -272,7 +273,7 @@ export function DuelLobby() {
         await prepareDuelEntry(
           userId!,
           id,
-          await admitDuel({ data: { matchId: id, spectate: false } }),
+          await admitDuel({ data: { matchId: id, spectate: false, ...wantedSkin() } }),
         );
         await navigate({ to: "/fps/$matchId", params: { matchId: id } });
       } else setPanel("games");
@@ -314,7 +315,7 @@ export function DuelLobby() {
     warmBombLoadingImage();
     reserveArenaPointer("bomb");
     try {
-      await prepareBombEntry(userId, await admitBomb({ data: { exclude: [] } }));
+      await prepareBombEntry(userId, await admitBomb({ data: { exclude: [], ...wantedSkin() } }));
       await navigate({ to: "/fps-bomb" });
     } catch (e) {
       releaseArenaPointer();
@@ -354,7 +355,7 @@ export function DuelLobby() {
       await prepareDuelEntry(
         userId,
         result.id,
-        await admitDuel({ data: { matchId: result.id, spectate: false } }),
+        await admitDuel({ data: { matchId: result.id, spectate: false, ...wantedSkin() } }),
       );
       await navigate({ to: "/fps/$matchId", params: { matchId: result.id } });
       keys.current.delete("practice");

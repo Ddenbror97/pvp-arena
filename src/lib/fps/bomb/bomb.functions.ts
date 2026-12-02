@@ -27,7 +27,13 @@ async function runtime() {
 export const bombAdmission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
   .validator((raw: unknown) =>
-    z.object({ exclude: z.array(z.string().uuid()).max(8).default([]) }).parse(raw ?? {}),
+    z
+      .object({
+        exclude: z.array(z.string().uuid()).max(8).default([]),
+        // The character skin wanted (character-skins.ts requestedSkin); worn only if allowed.
+        skin: z.string().max(40).optional(),
+      })
+      .parse(raw ?? {}),
   )
   .handler(async ({ data, context }) => {
     const r = await runtime();
@@ -70,11 +76,14 @@ export const bombAdmission = createServerFn({ method: "POST" })
       .maybeSingle();
     const name =
       typeof profile.data?.username === "string" ? profile.data.username.slice(0, 20) : "Player";
+    const { resolveCharacterSkin, skinClaim } = await import("../skin.server");
+    const skin = await resolveCharacterSkin(context.supabase, data.skin, "bomb");
     const { signAdmission } = await import("../ticket");
     const ticket = await signAdmission(
       {
         v: 2,
         aud: "fps-bomb",
+        ...skinClaim(skin),
         matchId,
         sub: context.userId,
         sessionId,
@@ -96,5 +105,7 @@ export const bombAdmission = createServerFn({ method: "POST" })
       map: isBombMapId(map) ? map : bombMapFor(matchId),
       url: `${r.origin.replace(/^http/, "ws")}/bomb/${matchId}/socket?ticket=${encodeURIComponent(ticket)}`,
       expiresAt: Date.now() + 60_000,
+      /** The skin the room will show this player in (the server's decision). */
+      skin,
     };
   });

@@ -1,3 +1,4 @@
+import { CHARACTER_SKINS, skinFromCode, type CharacterSkinId } from "../character-skins";
 import { dropBotInput, planDropBots, type DropBot } from "./drop-bots";
 import { BR_OCCLUDED } from "./remote-visibility";
 import {
@@ -221,6 +222,8 @@ export type BrSeat = Fighter & {
   id: string;
   name: string;
   avatar?: string;
+  /** The character skin (character-skins.ts) from the human's signed ticket; bots: none. */
+  skin?: import("../character-skins").CharacterSkinId;
   bot: boolean;
   /** Last applied input sequence (humans). */
   seq: number;
@@ -3054,11 +3057,14 @@ function playerRow(s: BrSeat) {
     // Worn gear shown on the character: helmet + 4 × vest + 16 × backpack level (0 = none),
     // 64 × the laser on the gun in hand (laserRow, 0–128), and 16384 while taking Painkillers
     // (nearby players hear it: the client plays its sounds from when the bit appears).
+    // 32768 × the character skin's code (character-skins.ts; bits 15–17, 0 = the default):
+    // cosmetic, sent with the gear so it arrives with the player and on a change only.
     wornLevel(s.kit.armour.helmet?.item) +
       4 * wornLevel(s.kit.armour.vest?.item) +
       16 * wornLevel(s.kit.backpack) +
       64 * laserRow(s) +
-      (s.hands.heal?.item === "painkillers" && !s.dead ? 16384 : 0),
+      (s.hands.heal?.item === "painkillers" && !s.dead ? 16384 : 0) +
+      BR_SKIN_UNIT * skinCode(s),
     // The guns carried but not in hand, drawn on the back (owner, 2026-11-17: others must see
     // the shotgun on the back of a player holding the sniper): carriedRow.
     s.dead ? 0 : carriedRow(s.kit),
@@ -3100,6 +3106,16 @@ export function laserRow(
 /** The view pitch a laserRow code carries (radians), or null with the beam off. */
 export function laserPitch(code: number) {
   return code >= 2 ? ((code - 2) / 126) * 3 - 1.5 : null;
+}
+
+/** The gear field's skin bits (playerRow): code × BR_SKIN_UNIT, read with `brSkinOf`. */
+export const BR_SKIN_UNIT = 32768;
+function skinCode(s: Pick<BrSeat, "skin" | "bot">) {
+  return s.bot || !s.skin ? 0 : (CHARACTER_SKINS[s.skin]?.code ?? 0) & 7;
+}
+/** The skin a player row's gear field carries. */
+export function brSkinOf(gear: number | undefined): CharacterSkinId {
+  return skinFromCode(Math.floor((gear ?? 0) / BR_SKIN_UNIT) & 7);
 }
 
 export function carriedRow(kit: BrSeat["kit"]) {

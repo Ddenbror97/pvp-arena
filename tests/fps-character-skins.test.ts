@@ -1,0 +1,222 @@
+import { readFileSync, existsSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import {
+  CHARACTER_SKINS,
+  CHARACTER_SKIN_IDS,
+  isCharacterSkinId,
+  parseSkinId,
+  skinForMode,
+  skinFromCode,
+} from "@/lib/fps/character-skins";
+import { signAdmission, verifyAdmission, type Admission } from "@/lib/fps/ticket";
+import { resolveCharacterSkin, skinClaim } from "@/lib/fps/skin.server";
+import { BR_SKIN_UNIT, brSkinOf } from "@/lib/fps/br/match";
+import { assignSlot, createBombMatch } from "@/lib/fps/bomb/match";
+
+/** The JSON chunk of a GLB (glTF 2.0 binary). */
+function glb(path: string) {
+  const b = readFileSync(path);
+  const n = b.readUInt32LE(12);
+  const json = JSON.parse(b.subarray(20, 20 + n).toString("utf8"));
+  const bin = b.subarray(20 + n + 8);
+  const floats = (accessor: number) => {
+    const a = json.accessors[accessor],
+      v = json.bufferViews[a.bufferView];
+    const off = (v.byteOffset ?? 0) + (a.byteOffset ?? 0);
+    return new Float32Array(
+      bin.buffer.slice(bin.byteOffset + off, bin.byteOffset + off + a.count * 16 * 4),
+    );
+  };
+  return { json, floats, bytes: b.length };
+}
+
+describe("character skin registry", () => {
+  it("has unique ids and BR codes that fit the row's three bits; the default is code 0", () => {
+    const codes = CHARACTER_SKIN_IDS.map((id) => CHARACTER_SKINS[id].code);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const c of codes) {
+      expect(c).toBeGreaterThanOrEqual(0);
+      expect(c).toBeLessThan(8);
+    }
+    expect(CHARACTER_SKINS.default.code).toBe(0);
+    expect(CHARACTER_SKINS.default.asset).toBeNull();
+    for (const id of CHARACTER_SKIN_IDS) {
+      const s = CHARACTER_SKINS[id];
+      expect(s.id).toBe(id);
+      expect(skinFromCode(s.code)).toBe(id);
+      if (s.asset) expect(existsSync(`public${s.asset}`), s.asset).toBe(true);
+      for (const c of Object.values(s.firstPerson ?? {})) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+  });
+  it("turns anything unknown into the default, never an error", () => {
+    expect(parseSkinId("shadow_operator")).toBe("shadow_operator");
+    for (const bad of [undefined, null, 1, "", "SHADOW_OPERATOR", "../x", { id: "desert_raider" }])
+      expect(parseSkinId(bad)).toBe("default");
+    expect(isCharacterSkinId("default")).toBe(true);
+    expect(skinForMode("desert_raider", "br")).toBe("desert_raider");
+    expect(skinFromCode(7)).toBe("default");
+  });
+});
+
+describe("skin in the admission ticket", () => {
+  const secret = "a".repeat(64);
+  const claims: Admission = {
+    v: 2,
+    aud: "fps-bomb",
+    matchId: crypto.randomUUID(),
+    sub: crypto.randomUUID(),
+    nonce: crypto.randomUUID(),
+    role: "player",
+    exp: 61_000,
+    sessionId: crypto.randomUUID(),
+    authExpiresAt: 3_600_000,
+  };
+  it("keeps a known skin and drops an unknown one without refusing the ticket", async () => {
+    const ok = await verifyAdmission(
+      await signAdmission({ ...claims, skin: "desert_raider" }, secret),
+      secret,
+      1000,
+      "fps-bomb",
+    );
+    expect(ok?.skin).toBe("desert_raider");
+    const odd = await verifyAdmission(
+      await signAdmission({ ...claims, skin: "golden_god" as never }, secret),
+      secret,
+      1000,
+      "fps-bomb",
+    );
+    expect(odd).not.toBeNull();
+    expect(odd?.skin).toBeUndefined();
+    const plain = await verifyAdmission(
+      await signAdmission({ ...claims, skin: "default" }, secret),
+      secret,
+      1000,
+      "fps-bomb",
+    );
+    expect(plain?.skin).toBeUndefined();
+  });
+  it("cannot be changed by the client: the skin is inside the signature", async () => {
+    const t = await signAdmission({ ...claims, skin: "shadow_operator" }, secret);
+    const [body, sig] = t.split(".");
+    const forged = JSON.parse(Buffer.from(body!, "base64url").toString());
+    forged.skin = "desert_raider";
+    const tampered = `${Buffer.from(JSON.stringify(forged)).toString("base64url")}.${sig}`;
+    expect(await verifyAdmission(tampered, secret, 1000, "fps-bomb")).toBeNull();
+  });
+});
+
+describe("server-side skin resolution", () => {
+  const db = (result: { data: unknown; error: unknown } | Error) => ({
+    rpc: vi.fn(() => (result instanceof Error ? Promise.reject(result) : Promise.resolve(result))),
+  });
+  it("wears what the database allows, as the caller, and only known ids", async () => {
+    const ok = db({ data: "shadow_operator", error: null });
+    expect(await resolveCharacterSkin(ok, "shadow_operator", "duel")).toBe("shadow_operator");
+    expect(ok.rpc).toHaveBeenCalledWith("fps_character_skin", { p_requested: "shadow_operator" });
+    // An unknown request is not forwarded; the equipped skin (if any) still applies.
+    const eq = db({ data: "desert_raider", error: null });
+    expect(await resolveCharacterSkin(eq, "not-a-skin", "br")).toBe("desert_raider");
+    expect(eq.rpc).toHaveBeenCalledWith("fps_character_skin", { p_requested: null });
+  });
+  it("falls back to the default on refusal, garbage, errors and a missing function", async () => {
+    expect(
+      await resolveCharacterSkin(db({ data: null, error: null }), "desert_raider", "bomb"),
+    ).toBe("default");
+    expect(await resolveCharacterSkin(db({ data: "x'; drop", error: null }), null, "bomb")).toBe(
+      "default",
+    );
+    expect(
+      await resolveCharacterSkin(db({ data: null, error: { code: "PGRST202" } }), null, "bomb"),
+    ).toBe("default");
+    expect(await resolveCharacterSkin(db(new Error("timeout")), null, "bomb")).toBe("default");
+    expect(skinClaim("default")).toEqual({});
+    expect(skinClaim("desert_raider")).toEqual({ skin: "desert_raider" });
+  });
+});
+
+describe("skin in the battle royale player row", () => {
+  it("rides above the gear, laser and Painkillers bits, which read as before", () => {
+    const gear = 3 + 4 * 2 + 16 * 1; // helmet 3, vest 2, pack 1
+    const laser = 100,
+      pills = 1;
+    for (const id of CHARACTER_SKIN_IDS) {
+      const field = gear + 64 * laser + 16384 * pills + BR_SKIN_UNIT * CHARACTER_SKINS[id].code;
+      expect(field & 63).toBe(gear);
+      expect((field >> 6) & 255).toBe(laser);
+      expect((field >> 14) & 1).toBe(pills);
+      expect(brSkinOf(field)).toBe(id);
+    }
+    expect(brSkinOf(undefined)).toBe("default");
+  });
+});
+
+describe("skin in Bomb Defusal", () => {
+  it("belongs to the human: a bot taking the slot back is drawn in the default", () => {
+    const state = createBombMatch(
+      Array.from({ length: 10 }, (_, slot) => ({
+        id: `bot-${slot}`,
+        name: `BOT ${slot}`,
+        bot: true,
+      })),
+      0,
+    );
+    assignSlot(state, 0, { id: crypto.randomUUID(), name: "Player", bot: false });
+    state.players[0]!.skin = "shadow_operator";
+    assignSlot(state, 0, { id: "bot-0", name: "BOT 0", bot: true });
+    expect(state.players[0]!.skin).toBeUndefined();
+  });
+});
+
+describe("skin files (art/blender/skins build output)", () => {
+  const BASE = {
+    police: "public/fps/models/police-swat.glb",
+    terrorist: "public/fps/models/terrorist-fighter.glb",
+  };
+  for (const id of CHARACTER_SKIN_IDS) {
+    const skin = CHARACTER_SKINS[id];
+    if (!skin.asset) continue;
+    const file = glb(`public${skin.asset}`);
+    it(`${id}: one outfit per rig, on the base skeleton's bones and bind pose`, () => {
+      for (const rig of ["police", "terrorist"] as const) {
+        const base = glb(BASE[rig]);
+        const baseJoints = new Map<string, number>();
+        base.json.skins[0].joints.forEach((j: number, i: number) =>
+          baseJoints.set(base.json.nodes[j].name, i),
+        );
+        const baseInv = base.floats(base.json.skins[0].inverseBindMatrices);
+        const node = file.json.nodes.find((n: { name?: string }) => n.name === `${rig}-outfit`);
+        expect(node, `${rig}-outfit`).toBeTruthy();
+        const sk = file.json.skins[node.skin];
+        const inv = file.floats(sk.inverseBindMatrices);
+        sk.joints.forEach((j: number, i: number) => {
+          const name = file.json.nodes[j].name as string;
+          const b = baseJoints.get(name);
+          expect(b, `${rig}: bone ${name} is not in the base skeleton`).toBeDefined();
+          // The same bind pose: the inverse bind matrices' translations agree to a millimetre.
+          for (const k of [12, 13, 14])
+            expect(Math.abs(inv[i * 16 + k]! - baseInv[b! * 16 + k]!)).toBeLessThan(1e-3);
+        });
+        // At most four influences (JOINTS_0/WEIGHTS_0 only) and no extra skeleton.
+        const prim = file.json.meshes[node.mesh].primitives[0];
+        expect(Object.keys(prim.attributes).filter((k) => k.startsWith("JOINTS_"))).toEqual([
+          "JOINTS_0",
+        ]);
+        expect(file.json.meshes[node.mesh].primitives).toHaveLength(1);
+        // The vest's triangles last: a whole triangle count inside the index buffer.
+        const count = file.json.accessors[prim.indices].count;
+        const vestStart = node.extras?.vestStart;
+        expect(vestStart % 3).toBe(0);
+        expect(vestStart).toBeGreaterThan(0);
+        expect(vestStart).toBeLessThan(count);
+        // Geometry budget: within 16k triangles per rig (the base Police alone is 19.5k).
+        expect(count / 3).toBeLessThan(16_000);
+      }
+    });
+    it(`${id}: one material, at most three textures, and a small download`, () => {
+      expect(file.json.materials).toHaveLength(1);
+      expect(file.json.images.length).toBeLessThanOrEqual(3);
+      for (const im of file.json.images) expect(im.mimeType).toBe("image/webp");
+      expect(file.bytes).toBeLessThan(3 * 1024 * 1024);
+    });
+  }
+});
