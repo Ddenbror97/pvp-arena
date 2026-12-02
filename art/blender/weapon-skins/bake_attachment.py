@@ -7,7 +7,7 @@ fields as on the gun, so the parts read as one finish. Units are the fitter's (2
 the same as the guns', so the patterns keep their scale.
 
 usage: python3 -I bake_attachment.py <skin> <attachment> <dump.json> <uv2.npz> <size> <out prefix>
-  skin: rainbow | galaxy | cosmos | scarlet | marble | crystal
+  skin: rainbow | galaxy | cosmos | scarlet | marble | crystal | astral
   attachment: silencer | scope-4x | scope-6x | scope-15x
 """
 import sys
@@ -63,13 +63,16 @@ def generic(preset):
         opts = {"full": True}
         if preset == "cosmos":
             opts = {"all": True, "pink": COSMOS_PINK.get(att, 0.0)}
+        if preset == "astral":
+            # tighter gold ribbons on the small parts, smaller constellations
+            opts = {"period": 0.16, "ribbon": 0.022, "cell": 0.06}
         return PRESETS[preset](P, N, pname, texel, opts)
 
     return bake
 
 
 LOOKS = {"rainbow": rainbow, "galaxy": galaxy}
-for _p in ("cosmos", "scarlet", "marble", "crystal"):
+for _p in ("cosmos", "scarlet", "marble", "crystal", "astral"):
     LOOKS[_p] = generic(_p)
 
 
@@ -123,6 +126,14 @@ def main():
         metal = np.maximum(metal, rim)
         rough = rough * (1 - rim) + 0.08 * rim
         r = r * (1 - rim)
+    elif look == "astral":
+        from bake_generic import GOLD
+
+        rim = np.clip(edge * 2.6, 0, 1)
+        base = base * (1 - rim[:, None]) + GOLD * rim[:, None]
+        gch = gch * (1 - rim)
+        r = r * (1 - rim)
+        b = np.maximum(b, rim)
     else:
         base = base * (1 - edge[:, None] * 0.5)
     write(out, size, g, idx, base, rough, metal, height, r, gch, b, texel)

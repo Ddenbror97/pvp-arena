@@ -55,6 +55,7 @@ export const GUN_LABEL: Record<SkinnableGun, string> = {
   deagle: "Desert Eagle",
   spas12: "SPAS-12",
   mp5: "MP5",
+  hunting: "Hunting Rifle",
 };
 
 /** A weapon skin's accent for glows (weapon-skins.ts). */

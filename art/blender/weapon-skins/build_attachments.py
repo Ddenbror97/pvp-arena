@@ -31,6 +31,7 @@ SKINS = [
     ("deagle-scarlet-nebula", "scarlet", ("silencer",)),
     ("spas12-cosmic-marble", "marble", ("silencer",)),
     ("mp5-crystal-chrome", "crystal", ("silencer", "scope-4x", "scope-6x")),
+    ("hunting-astral-gilt", "astral", ("silencer", "scope-4x", "scope-6x", "scope-15x")),
 ]
 SIZES = {"high": 1024, "low": 512}
 
