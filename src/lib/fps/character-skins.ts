@@ -16,6 +16,8 @@ export const CHARACTER_SKIN_IDS = [
   "shadow_operator",
   "desert_raider",
   "woodland_ghillie",
+  "azrael_death_stalker",
+  "the_enforcer",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -37,8 +39,11 @@ export type CharacterSkin = {
    * outfit only has the hands it recolours and, on the Terrorist, the masked head).
    */
   keepBase: Readonly<Record<SkinRig, readonly string[]>>;
-  /** First person: the gloves' and the sleeves' colours (sRGB), applied to the base textures. */
-  firstPerson: { gloves: string; sleeves: string } | null;
+  /**
+   * First person: the gloves' and the sleeves' colours (sRGB), applied to the base textures;
+   * `bareForearms`: no sleeves, the forearms drawn with this map (skin and ink) instead.
+   */
+  firstPerson: { gloves: string; sleeves: string; bareForearms?: string } | null;
   /** Shown in previews and the collection. */
   preview: { swatch: readonly string[] };
   /** "dev": admins only (testing); "released": wearable when owned. */
@@ -109,6 +114,48 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: [], terrorist: [] },
     firstPerson: { gloves: "#4a5034", sleeves: "#56663b" },
     preview: { swatch: ["#35472B", "#56663B", "#6C7548", "#92855D", "#514636"] },
+    availability: "dev",
+    collection: "launch",
+  },
+  azrael_death_stalker: {
+    id: "azrael_death_stalker",
+    code: 4,
+    name: "Azrael — Death Stalker",
+    description:
+      "Weathered charcoal hood and torn cloak over dark tactical kit, behind a fitted bone skull mask.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins premium.py: the skull mask, the hood with its cowl and the torn cloak
+    // (its six cosmetic bones swung by character-cloak.ts) over a black balaclava (Police) or the
+    // Terrorist's own masked head; no base mesh kept. POLICE patch on the Police vest.
+    asset: "/fps/models/skins/azrael_death_stalker.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: { gloves: "#151617", sleeves: "#2a2c30" },
+    preview: { swatch: ["#202226", "#52545A", "#C8C1AF", "#151617", "#383D35"] },
+    availability: "dev",
+    collection: "launch",
+  },
+  the_enforcer: {
+    id: "the_enforcer",
+    code: 5,
+    name: "The Enforcer",
+    description:
+      "Gunmetal welded face plate, bare tattooed arms, industrial shoulder plates and a heavy plate carrier.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // premium.py: bare muscular arms (original tattoos), the face plate on its strap and the
+    // shoulder plates over a sleeveless shirt. The shoulder plates go with the vest (not drawn
+    // in the battle royale, where armour is loot).
+    asset: "/fps/models/skins/the_enforcer.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#141516",
+      sleeves: "#1c1e20",
+      bareForearms: "/fps/models/skins/the_enforcer-forearm.webp",
+    },
+    preview: { swatch: ["#45494D", "#41483A", "#1C1E20", "#777B7D", "#594B3D"] },
     availability: "dev",
     collection: "launch",
   },

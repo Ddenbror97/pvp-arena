@@ -250,3 +250,27 @@ the balaclava (made from the Police head), the neck gaiter and the shemagh are o
   https://sketchfab.com/3d-models/clothing-asset-pack-74d6c1687d764468a9a427732ca664ab
   CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 - The base characters under the outfits: see "Police and Terrorist characters" (dolon56, fake gman).
+
+## Premium character skins (skins/azrael_death_stalker.glb, skins/the_enforcer.glb)
+
+Built with the same pipeline (art/blender/skins, premium.py) on the Police and Terrorist
+skeletons, from the Gorka, plate carrier and boot above plus the parts below. Original designs:
+the skull mask is cut from a skull mesh to a fitted face mask (brow to jaw, open sockets), 4 mm
+thick, its bone texture baked from our own shader; the hood with its cowl, the torn cloak and its
+cosmetic bones, the Enforcer's welded face plate and strap, his shoulder plates, all the tattoos,
+the metal and skin textures and the knit neck are made for this project. No downloaded texture is
+used on the new parts.
+
+- **Free Pack - Human Skull** (the skull mask's shape), PolyOne Studio:
+  https://sketchfab.com/3d-models/free-pack-human-skull-16c47e71dc594ae2ac81ed99a8e3f94c
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: one skull's front cut to a mask, fitted to each character's face, decimated, thickened.
+- **bodybuilder man anatomy practice basemesh** (the Enforcer's bare arms), AaronJOlson:
+  https://sketchfab.com/3d-models/bodybuilder-man-anatomy-practice-basemesh-67f60a34b71e497ead72645e8c5e9151
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: the arms cut off at the deltoids, resized to a human profile, warped to each
+  character's arm bones, decimated, skinned to the characters' arm bones, textured with our own
+  skin and tattoos.
+- Downloaded and evaluated, not used: *Military tactical suit*, *Game Ready low poly character
+  tactical*, *Carbon Mask Low Poly* (DanlyVostok), *Balaclava - scarf as a hood - 3D scan*
+  (Tijerín Art Studio), *Helmet Mask Shemagh Pack* (00amza); all CC BY 4.0.

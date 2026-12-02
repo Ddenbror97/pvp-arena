@@ -530,7 +530,8 @@ export function createAuthoredViewmodel(
   // duty sleeves, and the third-person rifles have no arms at all. Made up front it cost each
   // of a match's viewmodels (about 20 in 1v1, 50 in 5v5, 95 in battle royale) a 512 x 1024 canvas
   // of veins drawn and blurred (15 ms and 2 MB each) and a load of the skin photo.
-  let skin: THREE.Material | null = null;
+  let skin: THREE.Material | null = null,
+    bareStandIn: THREE.Material | null = null;
   const ready = asset.ready
     .then((gltf) => {
       if (stopped) return;
@@ -635,9 +636,14 @@ export function createAuthoredViewmodel(
             meshes.push(mesh);
           };
           add(built.gloves, material, names.gloves);
-          // Under the jacket sleeve the bare forearm is never visible: skip it.
-          if (jacket) built.skin.dispose();
-          else
+          // Under the jacket sleeve the bare forearm is not drawn, but kept (hidden, a plain
+          // stand-in material: no skin textures made for it) for a character skin with bare arms
+          // (first-person-skin.ts: The Enforcer's tattooed forearms).
+          if (jacket) {
+            if (!bareStandIn) ownedMaterials.push((bareStandIn = new THREE.MeshStandardMaterial()));
+            add(built.skin, bareStandIn, names.forearm);
+            meshes[meshes.length - 1]!.visible = false;
+          } else
             add(
               built.skin,
               (skin ??= createSkinMaterial({ materials: ownedMaterials, textures: ownedTextures })),
@@ -675,6 +681,7 @@ export function createAuthoredViewmodel(
         unregisterArms = registerFirstPersonArms(
           material,
           dressed.filter((m) => m.name.endsWith("-sleeve")),
+          dressed.filter((m) => m.name.startsWith("continuous-rifle-forearms")),
         );
         root.userData["wristCuffs"] = fitted.cuffs;
         arm.visible = false;

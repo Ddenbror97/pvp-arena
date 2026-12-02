@@ -47,6 +47,7 @@ import { GRENADE_TYPES, type GrenadeType, type ThrowKind } from "./grenades/rule
 import { painkillerHold } from "./br/painkiller-anim";
 import { CHARACTER_SKINS, parseSkinId, type CharacterSkinId } from "./character-skins";
 import { bindOutfit, outfitSource, retainSkinAsset } from "./character-skin-mesh";
+import { createCloak, type Cloak } from "./character-cloak";
 
 /** A gun that can be worn on the back (the Desert Eagle stays in the thigh holster). */
 export type CarryGun = "ak47" | "m4" | "awp" | "hunting" | "mp5" | "spas12";
@@ -1816,7 +1817,10 @@ export function createCharacter(
     wornSkin: CharacterSkinId = "default",
     skinToken = 0;
   let outfit: { mesh: THREE.SkinnedMesh; dispose(): void } | null = null,
-    outfitAsset: { release(): void } | null = null;
+    outfitAsset: { release(): void } | null = null,
+    cloak: Cloak | null = null;
+  const cloakVelocity = new THREE.Vector3();
+  let cloakY = Number.NaN;
   const baseShown = new Map<THREE.Object3D, boolean>();
   function showBase(keep: readonly string[] | null) {
     instance?.root.traverse((o) => {
@@ -1829,6 +1833,7 @@ export function createCharacter(
   function dropOutfit() {
     outfit?.dispose();
     outfit = null;
+    cloak = null;
     outfitAsset?.release();
     outfitAsset = null;
   }
@@ -1868,6 +1873,9 @@ export function createCharacter(
         dropOutfit();
         outfit = bound;
         outfitAsset = asset;
+        // Azrael's cloak (character-cloak.ts): its cosmetic bones swung from this character's
+        // own movement.
+        cloak = createCloak(bound.cosmetic);
         showBase(skin.keepBase[rig]);
         wornSkin = id;
         root.userData["skin"] = id;
@@ -2735,6 +2743,23 @@ export function createCharacter(
       ) {
         root.updateWorldMatrix(true, true);
         placeCarried(motion, empty || holdingKnife || holdingNade ? null : held, 0);
+      }
+      if (cloak) {
+        // The body's own movement this frame (m/s, world): the cloak trails it.
+        const dy = Number.isNaN(cloakY) ? 0 : root.position.y - cloakY;
+        cloakY = root.position.y;
+        cloakVelocity.set(dx / seconds, Math.max(-60, Math.min(60, dy / seconds)), dz / seconds);
+        if (cloakVelocity.lengthSq() > 900) cloakVelocity.setLength(30);
+        root.updateWorldMatrix(true, true);
+        cloak.update(seconds, cloakVelocity, {
+          seated: !!motion.seated,
+          along:
+            lyingDown ||
+            swimming ||
+            (climbing && !!ladderRig) ||
+            (roping && !!ropeRig) ||
+            (rappelling && !!rappelRig),
+        });
       }
       headCenter.setFromMatrixPosition(bones.get("Head")!.matrixWorld);
       topCenter.setFromMatrixPosition(bones.get("HeadTop_End")!.matrixWorld);

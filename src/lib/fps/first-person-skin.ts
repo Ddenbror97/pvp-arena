@@ -11,21 +11,32 @@ import { CHARACTER_SKINS, parseSkinId, type CharacterSkinId } from "./character-
  * fabric's light and dark: seams, knuckle pads, folds), then shared by every viewmodel; nothing
  * is made per frame or per gun.
  */
-type Arms = { gloves: THREE.MeshStandardMaterial; sleeves: THREE.Mesh[] };
+type Arms = { gloves: THREE.MeshStandardMaterial; sleeves: THREE.Mesh[]; forearms: THREE.Mesh[] };
 const registered = new Set<Arms>();
 const glovesBase = new WeakMap<
   THREE.MeshStandardMaterial,
   { map: THREE.Texture | null; color: THREE.Color }
 >();
 const sleeveBase = new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>();
+const forearmBase = new WeakMap<
+  THREE.Mesh,
+  { material: THREE.Material | THREE.Material[]; visible: boolean }
+>();
+/** Bare forearms by their map (The Enforcer: skin and tattoos), shared by every viewmodel. */
+const bareSkins = new Map<string, THREE.MeshStandardMaterial>();
 const recoloured = new Map<string, THREE.Texture>();
 const sleeveSkins = new Map<string, THREE.Material>();
 let current: CharacterSkinId = "default";
 
-export function registerFirstPersonArms(gloves: THREE.MeshStandardMaterial, sleeves: THREE.Mesh[]) {
-  const arms: Arms = { gloves, sleeves };
+export function registerFirstPersonArms(
+  gloves: THREE.MeshStandardMaterial,
+  sleeves: THREE.Mesh[],
+  forearms: THREE.Mesh[] = [],
+) {
+  const arms: Arms = { gloves, sleeves, forearms };
   glovesBase.set(gloves, { map: gloves.map, color: gloves.color.clone() });
   for (const s of sleeves) sleeveBase.set(s, s.material);
+  for (const f of forearms) forearmBase.set(f, { material: f.material, visible: f.visible });
   registered.add(arms);
   if (current !== "default") dress(arms, current);
   return () => {
@@ -57,11 +68,30 @@ function dress(arms: Arms, id: CharacterSkinId) {
     arms.gloves.color.set(0xffffff);
   } else arms.gloves.color.set(look.gloves);
   arms.gloves.needsUpdate = true;
+  // Bare arms (The Enforcer): no sleeves, the forearms drawn in the skin's own skin and ink.
+  const bare = look?.bareForearms ?? null;
   for (const sleeve of arms.sleeves) {
     const original = sleeveBase.get(sleeve)!;
+    sleeve.visible = !bare;
     sleeve.material =
       look && !Array.isArray(original) ? sleeveMaterial(original, look.sleeves) : original;
   }
+  for (const forearm of arms.forearms) {
+    const original = forearmBase.get(forearm)!;
+    forearm.material = bare ? bareMaterial(bare) : original.material;
+    forearm.visible = bare ? true : original.visible;
+  }
+}
+
+function bareMaterial(url: string) {
+  let m = bareSkins.get(url);
+  if (m) return m;
+  const map = new THREE.TextureLoader().load(url);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  m = new THREE.MeshStandardMaterial({ map, roughness: 0.55, metalness: 0 });
+  bareSkins.set(url, m);
+  return m;
 }
 
 function sleeveMaterial(source: THREE.Material, colour: string) {
@@ -140,6 +170,11 @@ function recolour(texture: THREE.Texture, colour: string): THREE.Texture | null 
 export function disposeFirstPersonSkins() {
   for (const t of recoloured.values()) t.dispose();
   for (const m of sleeveSkins.values()) m.dispose();
+  for (const m of bareSkins.values()) {
+    m.map?.dispose();
+    m.dispose();
+  }
   recoloured.clear();
   sleeveSkins.clear();
+  bareSkins.clear();
 }
