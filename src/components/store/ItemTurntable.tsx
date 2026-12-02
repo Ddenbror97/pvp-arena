@@ -19,7 +19,7 @@ export function PreviewArt({ product }: { product: AnyProduct }) {
       width={800}
       height={760}
       eager
-      className={`absolute inset-0 size-full object-contain p-5 ${product.kind === "weapon_skin" && product.gun === "karambit" ? "-rotate-90" : ""}`}
+      className="absolute inset-0 size-full object-contain p-5"
     />
   );
 }

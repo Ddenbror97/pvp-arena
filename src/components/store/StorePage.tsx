@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Crosshair, Grid2X2, Package, Shirt, ShoppingBag, Wind } from "lucide-react";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
 import { storeCatalogQuery, type StoreCatalog } from "@/lib/store/api";
 import { PurchaseDialog } from "./PurchaseDialog";
+import { PurchaseCelebration } from "./PurchaseCelebration";
 import { LockerPanel } from "./LockerPanel";
 import { StoreSkeleton } from "./StoreSkeleton";
 import { ProductArt } from "./ProductArt";
@@ -28,7 +29,14 @@ export function StorePage() {
   const navigate = useNavigate({ from: "/store" });
   const catalog = useQuery(storeCatalogQuery(userId));
   const [buying, setBuying] = useState<string | null>(null);
+  const [celebration, setCelebration] = useState<{ category: string; id: number } | null>(null);
   const openedFrom = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!celebration) return;
+    const timeout = window.setTimeout(() => setCelebration(null), 3200);
+    return () => window.clearTimeout(timeout);
+  }, [celebration]);
 
   const data = catalog.data;
   const shelves = useMemo(() => (data ? shelvesOf(data) : []), [data]);
@@ -192,12 +200,17 @@ export function StorePage() {
         catalog={data}
         userId={userId}
         onClose={() => setBuying(null)}
+        onPurchased={(category) => {
+          setBuying(null);
+          setCelebration({ category, id: Date.now() });
+        }}
         onRestoreFocus={() => openedFrom.current?.focus()}
         onLocker={() => {
           setBuying(null);
           go("locker");
         }}
       />
+      {celebration && <PurchaseCelebration key={celebration.id} category={celebration.category} />}
     </div>
   );
 }
@@ -236,7 +249,6 @@ function ItemTile({
   const accent = itemAccent(product);
   const portrait = product.kind === "character_skin";
   const photo = product.kind === "parachute_skin";
-  const knife = product.kind === "weapon_skin" && product.gun === "karambit";
   const status = product.owned ? (equipped ? "Equipped" : "Owned") : null;
   return (
     <li>
@@ -263,14 +275,12 @@ function ItemTile({
             width={portrait ? 600 : 800}
             height={portrait ? 760 : 600}
             className={cn(
-              "absolute inset-0 h-full w-full transition-transform duration-500",
-              knife
-                ? "-rotate-90 scale-[0.75] object-contain motion-safe:group-hover:scale-[0.78]"
-                : portrait
-                  ? "object-contain object-bottom pt-1 motion-safe:group-hover:scale-[1.04]"
-                  : photo
-                    ? "object-cover motion-safe:group-hover:scale-[1.04]"
-                    : "object-contain px-3 py-2 motion-safe:group-hover:scale-[1.04]",
+              "absolute inset-0 h-full w-full transition-transform duration-500 motion-safe:group-hover:scale-[1.04]",
+              portrait
+                ? "object-contain object-bottom pt-1"
+                : photo
+                  ? "object-cover"
+                  : "object-contain px-3 py-2",
             )}
           />
           {status ? (

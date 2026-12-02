@@ -31,7 +31,6 @@ type Entry = {
   subtitle: string;
   art: string;
   portrait: boolean;
-  knife: boolean;
   accent: string;
   equipped: boolean;
   equip: () => Promise<unknown>;
@@ -82,7 +81,6 @@ export function LockerPanel({
           : `Character · ${modesShort(def.modes)}`,
       art: `/store/skins/${skin}-card.webp`,
       portrait: true,
-      knife: false,
       accent: skinAccent(skin),
       equipped: catalog.equippedSkin === skin,
       equip: () => equipSkin(skin),
@@ -99,7 +97,6 @@ export function LockerPanel({
       subtitle: `${GUN_LABEL[gun]} · All modes`,
       art: `/store/weapon-skins/${id}-card.webp`,
       portrait: false,
-      knife: gun === "karambit",
       accent: weaponAccent(id),
       equipped: catalog.equippedWeaponSkins[gun] === id,
       equip: () => equipWeaponSkin(id),
@@ -116,7 +113,6 @@ export function LockerPanel({
       subtitle: "Parachute · Battle Royale",
       art: `/store/parachutes/${chute}-card.webp`,
       portrait: false,
-      knife: false,
       accent: chuteAccent(chute),
       equipped: catalog.equippedParachute === chute,
       equip: () => equipParachute(chute),
@@ -214,13 +210,11 @@ function LockerTile({
           height={entry.portrait ? 760 : 600}
           className={cn(
             "absolute inset-0 h-full w-full",
-            entry.knife
-              ? "-rotate-90 scale-[0.75] object-contain"
-              : entry.portrait
-                ? "object-contain object-bottom pt-1"
-                : entry.key.startsWith("p:")
-                  ? "object-cover"
-                  : "object-contain px-3 py-2",
+            entry.portrait
+              ? "object-contain object-bottom pt-1"
+              : entry.key.startsWith("p:")
+                ? "object-cover"
+                : "object-contain px-3 py-2",
           )}
         />
         {entry.equipped ? (
