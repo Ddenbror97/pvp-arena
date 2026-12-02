@@ -3599,6 +3599,10 @@ export function createBrArena(
    * canopy opens (`opening` 1 → 0), damped, never into the ground. The view's pitch is held
    * between looking well down and a little up, so the camera never sits inside the canopy.
    * Yours in the air, and a spectator's view of a flier.
+   *
+   * Under a canopy (`canopy` 0 → 1 as it fills) the view rises over it and looks down on its
+   * top, where a canopy skin is seen (owner, 2026-12-01: "more from above … i will build skins
+   * to the parachute and needs to be displayed"), with the pilot below its back edge.
    */
   function airChase(
     rig: ChaseRig,
@@ -3609,18 +3613,20 @@ export function createBrArena(
     viewPitch: number,
     heading: number,
     opening: number,
+    canopy: number,
     diving: number,
     roll: number,
     dtMs: number,
   ) {
-    // Far enough back that the whole wing is in the frame (owner, 2026-12-01: "the parachute
-    // is slightly too zoomed in"). The canopy's top is 7.3 m above the feet: from 6.4 m back
-    // and 2.5 m up it sat 40° above the view's centre, past the top of the 75° view; from
-    // 8.4 m back and 3 m up it sits about 28° up, with the pilot below the centre.
+    // Free fall: 8.4 m back, a little above, looking a little down. Under the canopy: as far
+    // back, 31° above the canopy's middle (4.5 m over the feet), so the camera is about 8.9 m
+    // up, over the canopy's top (7.3 m), and looks down on it: the wing fills the middle of
+    // the view, the pilot below its back edge.
     const dist = 8.4 + 3.5 * opening + 0.9 * diving;
-    const camPitch = Math.max(-0.75, Math.min(0.3, viewPitch)) - 0.14 - 0.22 * diving;
+    const tilt = 0.14 + 0.41 * canopy;
+    const camPitch = Math.max(-0.75, Math.min(0.3, viewPitch)) - tilt - 0.22 * diving;
     const lead = 2.2 * diving;
-    const rise = 3;
+    const rise = 3 + 1.5 * canopy;
     const pivotY = py + rise - 1.2 * diving;
     // The offset from the pilot is what is damped (no snapping), not the camera's place in
     // the world: the camera moves with them at any speed, only its orbit eases.
@@ -5042,7 +5048,8 @@ export function createBrArena(
       // further back, its aim led ahead along the way the pilot and wing swing, so you see the
       // pilot, the whole wing out in front and the ground coming up.
       const diving = underCanopy ? Math.max(0, Math.min(1, mySwing.angle / DIVE_SWING)) : 0;
-      airChase(myChase, px, py, pz, yaw, pitch, chuteHeading, opening, diving, bank, dtMs);
+      const canopy = underCanopy ? 1 - opening : 0;
+      airChase(myChase, px, py, pz, yaw, pitch, chuteHeading, opening, canopy, diving, bank, dtMs);
     } else {
       myChase.set = false;
       const seen = viewPose.body;
@@ -5447,6 +5454,7 @@ export function createBrArena(
           watchCam.pitch,
           under ? tr.h : watchCam.yaw,
           under ? Math.max(0, 1 - (now - tr.since) / (DEPLOY_S * 1000)) : 0,
+          under ? Math.min(1, (now - tr.since) / (DEPLOY_S * 1000)) : 0,
           under ? Math.max(0, Math.min(1, tr.swing.angle / DIVE_SWING)) : 0,
           under ? tr.roll : 0,
           dtMs,
