@@ -87,7 +87,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     code: 2,
     name: "Desert Raider",
     description:
-      "Olive combat shirt, sand cargo trousers with reinforced knees, coyote plate carrier and shemagh.",
+      "Olive combat shirt, sand cargo trousers with reinforced knees, coyote plate carrier and a sand-brown balaclava.",
     rarity: "epic",
     modes: ["duel", "bomb", "br"],
     rigs: ["police", "terrorist"],
