@@ -56,7 +56,7 @@ export const PARACHUTE_SKINS: Readonly<Record<ParachuteSkinId, ParachuteSkin>> =
     asset: "/fps/br/models/canopy-purple_dominion.glb",
     smoke: { core: "#8a2be2", edge: "#c9a6ff" },
     preview: { swatch: ["#0E0C14", "#7C2BEA", "#B067FF", "#3B1078", "#B9BEC8"] },
-    availability: "dev",
+    availability: "released",
   },
 };
 
