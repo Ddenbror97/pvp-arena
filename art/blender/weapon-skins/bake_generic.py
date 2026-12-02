@@ -201,6 +201,11 @@ def cosmos(P, N, pname, texel, opts):
     tube = scope & (r < 0.05) & (P[:, 1] > 0.035) & (P[:, 1] < 0.12) & (np.abs(P[:, 0]) < 0.048)
     trigger = pname == "TriggerGeometry"
     space = stock | tube | trigger
+    if opts.get("all"):
+        # a battle royale attachment (bake_attachment.py): all of it is space, pink nebula
+        # (opts["pink"]) or the scope tube's blue starfield
+        space = np.ones(n, bool)
+        tube = space if not opts.get("pink") else np.zeros(n, bool)
     base = np.zeros((n, 3)) + 0.018
     rough = np.full(n, 0.45)
     metal = np.full(n, 0.3)
@@ -211,6 +216,8 @@ def cosmos(P, N, pname, texel, opts):
     cloud = smoothstep(0.35, 0.75, fbm(P + w * 0.08, 0.05, 5, 87))
     wisp = smoothstep(0.55, 0.8, fbm(P + w * 0.12, 0.02, 4, 89))
     front = smoothstep(-0.45, -0.95, P[:, 2])                      # 1 at the handguard's tip
+    if opts.get("pink"):
+        front = np.full(n, opts["pink"])
     pinkness = np.clip(front * (0.35 + 0.8 * cloud), 0, 1)
     navy = np.array([0.006, 0.010, 0.050]) + np.array([0.02, 0.03, 0.10]) * cloud[:, None]
     pink = np.array([0.10, 0.012, 0.05]) + np.array([0.30, 0.08, 0.17]) * (0.4 * cloud + 0.6 * wisp)[:, None]

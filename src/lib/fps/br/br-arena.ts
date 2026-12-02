@@ -1593,6 +1593,7 @@ export function createBrArena(
     optic: ItemId | null,
     muzzle: ItemId | null,
     laser: ItemId | null = null,
+    skinCode = 0,
   ) {
     // Settled at the ready (the same pose as the old picture), the knife when no gun.
     for (let i = 0; i < 40; i++)
@@ -1600,7 +1601,10 @@ export function createBrArena(
         primary,
         weapon: primary === "none" ? "knife" : "rifle",
       });
-    fitCharacterGun(figureActor, attachmentParts, optic, muzzle, laser);
+    // The gun's weapon skin, on the gun and its Silencer and scopes.
+    const skin = weaponSkinByCode(skinCode);
+    figureActor.setWeaponSkins(skin ? { [skin.gun]: skin.id } : null, { attachments: true });
+    fitCharacterGun(figureActor, attachmentParts, optic, muzzle, laser, skin?.id ?? null);
     bareSnipers(figureActor);
     fitCharacterGear(figureActor, gear);
     figureActor.root.updateMatrixWorld(true);
@@ -4602,6 +4606,8 @@ export function createBrArena(
             itemFromCode(o.optic) ?? null,
             itemFromCode(o.muzzle) ?? null,
             o.laser > 0 ? "laser" : null,
+            // The held gun's weapon skin on its Silencer and scope too.
+            weaponSkinByCode(o.wskin)?.id ?? null,
           );
           fitCharacterGear(slot.actor, o.gear);
         }
@@ -6285,7 +6291,7 @@ export function createBrArena(
     // few seconds after opening, while late models such as worn gear finish loading).
     if (inventoryOpen && figure && kit) {
       const { gear, gun } = figureState(kit);
-      const key = `${gear}|${gun?.item ?? "-"}|${gun?.optic ?? "-"}|${gun?.muzzle ?? "-"}|${gun?.laser ?? "-"}|${!!attachmentParts}|${gearModelsReady()}`;
+      const key = `${gear}|${gun?.item ?? "-"}|${gun?.optic ?? "-"}|${gun?.muzzle ?? "-"}|${gun?.laser ?? "-"}|${gun?.skin ?? 0}|${!!attachmentParts}|${gearModelsReady()}`;
       if (!figureOpenedAt) figureOpenedAt = now;
       const settling =
         now - figureOpenedAt < 4000 && Math.floor((now - figureOpenedAt) / 1000) !== figureSecond;
@@ -6298,6 +6304,7 @@ export function createBrArena(
           gun?.optic ?? null,
           gun?.muzzle ?? null,
           gun?.laser ?? null,
+          gun?.skin ?? 0,
         );
         void figure.render().then((url) => {
           if (!url) return;

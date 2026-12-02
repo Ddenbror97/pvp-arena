@@ -196,12 +196,22 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
   let laserEmitter: THREE.Object3D | null = null;
   function fit(gun: Gun) {
     const id = gun.item as Variant;
-    const key = `${id}:${gun.optic}:${gun.muzzle}:${gun.laser ?? null}`;
+    const skin = weaponSkinByCode(gun.skin ?? 0)?.id ?? null;
+    const key = `${id}:${gun.optic}:${gun.muzzle}:${gun.laser ?? null}:${skin}`;
     const mount = mountFor(id);
     if (!mount || key === fitted) return;
     fitted = key;
     removeAttachments(fittedParts);
-    const r = fitAttachments(mount, id, parts, gun.optic, gun.muzzle, {}, gun.laser ?? null);
+    // The gun's weapon skin goes on its Silencer and scopes too.
+    const r = fitAttachments(
+      mount,
+      id,
+      parts,
+      gun.optic,
+      gun.muzzle,
+      { skin: { id: skin, model: "firstPerson" } },
+      gun.laser ?? null,
+    );
     fittedParts.push(...r.added);
     opticAim = r.opticAim;
     opticMesh = r.opticMesh;
