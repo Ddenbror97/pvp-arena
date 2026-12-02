@@ -169,3 +169,62 @@ def write(out, size, g, idx, base, rough, metal, height, strip, phase, accent, t
     Image.fromarray(u8(mask)).save(f"{out}-mask.webp", lossless=True, method=6)
     np.savez_compressed(f"{out}-linear.npz", color=col.astype(np.float16), nrm=nrm.astype(np.float16),
                         mask=mask.astype(np.float16))
+
+
+def fbm(P, scale, octaves, seed):
+    out = 0.0
+    amp = 0.5
+    tot = 0.0
+    for o in range(octaves):
+        out = out + amp * hash_noise(P, scale / (2.03 ** o), seed + o * 7)
+        tot += amp
+        amp *= 0.5
+    return out / tot
+
+
+def ramp(t, stops):
+    t = np.clip(t, 0, 1)
+    xs = np.array([s[0] for s in stops])
+    cs = np.array([s[1] for s in stops])
+    return np.stack([np.interp(t, xs, cs[:, c]) for c in range(3)], -1)
+
+
+def nebula_field(P):
+    """Domain-warped nebula in model space: (t in 0..1 for a colour ramp, glow 0..1, warp vector)."""
+    warp = np.stack([fbm(P, 0.05, 3, s) for s in (11, 23, 37)], -1) - 0.5
+    Q = P + warp * 0.05
+    dens = smoothstep(0.36, 0.74, fbm(Q, 0.07, 5, 3))
+    lanes = smoothstep(0.42, 0.62, fbm(Q * [1, 1, 0.6], 0.025, 4, 51))
+    hot = smoothstep(0.62, 0.85, fbm(Q, 0.03, 4, 77)) * dens
+    t = dens * (0.55 + 0.45 * lanes) * 0.86 + hot * 0.25
+    glow = np.clip(t * 1.2 - 0.25, 0, 1)
+    return t, glow, warp
+
+
+def spiral(zz, yy, centre, tilt_deg=32.0, squash=1.55, arm_r=0.04, core_r=0.009, P=None):
+    """Two-armed log spiral galaxy in a side plane (z, y); brightness 0..~1.4."""
+    dz, dy = zz - centre[0], yy - centre[1]
+    th = np.deg2rad(tilt_deg)
+    a, b = np.cos(th) * dz - np.sin(th) * dy, (np.sin(th) * dz + np.cos(th) * dy) * squash
+    r = np.hypot(a, b)
+    ang = np.arctan2(b, a)
+    arms = (0.5 + 0.5 * np.cos(2 * (ang - np.log(np.maximum(r, 1e-4) / 0.004) * 2.4))) ** 3
+    tex = 1.0 if P is None else (0.6 + 0.6 * fbm(P, 0.01, 3, 91))
+    return arms * np.exp(-r / arm_r) * tex + np.exp(-(r / core_r) ** 2) * 1.4, r
+
+
+def stars(P, texel, cell=0.0026, density=0.07):
+    """One jittered star per cell (never crossing the cell, so no neighbour search); 0..1."""
+    ci = np.floor(P / cell)
+    hsh = (ci[:, 0].astype(np.int64) * 73856093) ^ (ci[:, 1].astype(np.int64) * 19349663) ^ \
+          (ci[:, 2].astype(np.int64) * 83492791)
+
+    def rnd(k):
+        return (((hsh * (k * 2654435761 + 1)) >> 7) & 0xFFFF) / 65535.0
+
+    centre = (ci + 0.3 + 0.4 * np.stack([rnd(1), rnd(2), rnd(3)], -1)) * cell
+    lit = rnd(4) < density
+    mag_s = rnd(5) ** 6
+    rad = (0.35 + 0.75 * mag_s) * MM
+    d = np.linalg.norm(P - centre, axis=1)
+    return np.where(lit, np.clip(1 - smoothstep(rad * 0.3, rad + texel * 0.5, d), 0, 1) * (0.4 + 0.6 * mag_s), 0)

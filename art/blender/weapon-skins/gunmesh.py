@@ -75,7 +75,7 @@ def gbuffer(parts, uv_attr, size, materials=None):
         if uv is None:
             continue
         tri = p.index
-        uvt = uv[tri]                      # (T,3,2)
+        uvt = uv.reshape(-1, 3, 2) if len(uv) == 3 * len(tri) and len(uv) != len(p.pos) else uv[tri]
         pt = p.pos[tri]                    # (T,3,3)
         nt = p.nor[tri]
         # per-triangle tangent frame (dP/du, dP/dv) in UV units

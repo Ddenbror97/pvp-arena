@@ -9,7 +9,9 @@ and scales whole islands so the skin texture has an even, view-weighted density.
 Output: one uint16 UV pair per vertex for every mesh, in dump order. The game attaches
 it as the `uv2` attribute of the existing geometry (no new GLB, no new vertices).
 
-usage: python3 -I repack.py <dump.json> <uv attr: uv0|uv1> <size> <weights.json|-> <out.npz>
+usage: python3 -I repack.py <dump.json> <uv attr: uv0|uv1> <size> <weights.json|-> <out.npz> [split,meshes]
+
+Meshes listed in [split,meshes] get per-corner UVs (drawn unindexed for the skin).
 """
 import json
 import sys
@@ -40,9 +42,48 @@ class Island:
     pass
 
 
-def collect(parts, attr, weights):
+def split_charts(pi, p, w):
+    """Per-corner charts for a mesh whose authored UVs are unusable (the M4's plain-colour carry
+    handle): faces grouped by their dominant normal axis, each connected group projected onto
+    that axis plane. The game draws this mesh unindexed for the skin (a few hundred triangles)."""
+    pt = p.pos[p.index]
+    fn = np.cross(pt[:, 1] - pt[:, 0], pt[:, 2] - pt[:, 0])
+    ax = np.argmax(np.abs(fn), 1)
+    sgn = np.sign(fn[np.arange(len(fn)), ax])
+    group = ax * 2 + (sgn > 0)
+    key = np.round(p.pos * 1e5).astype(np.int64)
+    _, weld = np.unique(key, axis=0, return_inverse=True)
+    weld = weld.reshape(-1)[p.index]
+    out = []
+    for gid in np.unique(group):
+        tris = np.nonzero(group == gid)[0]
+        t = weld[tris]
+        n = weld.max() + 1
+        r = np.r_[t[:, 0], t[:, 1], t[:, 2]]
+        c = np.r_[t[:, 1], t[:, 2], t[:, 0]]
+        _, lab = connected_components(coo_matrix((np.ones(len(r)), (r, c)), shape=(n, n)), directed=False)
+        tl = lab[t[:, 0]]
+        a = gid // 2
+        plane = [(2, 1), (2, 0), (0, 1)][a]
+        for k in np.unique(tl):
+            isl = Island()
+            isl.part = pi
+            isl.tris = tris[tl == k]
+            q = pt[isl.tris][:, :, list(plane)].reshape(-1, 2)
+            isl.local = q - q.min(0)
+            isl.ext = isl.local.max(0)
+            isl.scale = w
+            isl.corner = True
+            out.append(isl)
+    return out
+
+
+def collect(parts, attr, weights, split=()):
     out = []
     for pi, p in enumerate(parts):
+        if p.name in split:
+            out.extend(split_charts(pi, p, weights.get(p.name, weights.get(p.material, 1.0))))
+            continue
         uv = getattr(p, attr)
         if uv is None:
             raise SystemExit(f"{p.name} has no {attr}")
@@ -113,10 +154,11 @@ def pack(isls, size, density):
 
 def main():
     dump, attr, size, wpath, out = sys.argv[1:6]
+    split = tuple(sys.argv[6].split(",")) if len(sys.argv) > 6 else ()
     size = int(size)
     weights = {} if wpath == "-" else json.load(open(wpath))
     parts = gunmesh.load(dump)
-    isls = collect(parts, attr, weights)
+    isls = collect(parts, attr, weights, split)
     lo, hi = 1.0, 1e6
     for _ in range(40):
         mid = np.sqrt(lo * hi)
@@ -125,15 +167,20 @@ def main():
         else:
             lo = mid
     place = pack(isls, size, lo)
-    uvs = [np.zeros((len(p.pos), 2)) for p in parts]
+    uvs = [np.zeros((len(p.index) * 3 if p.name in split else len(p.pos), 2)) for p in parts]
     for i, isl in enumerate(isls):
         px, py = place[i]
-        uvs[isl.part][isl.verts] = (isl.local * isl.scale * lo + [px, py]) / size
+        uv = (isl.local * isl.scale * lo + [px, py]) / size
+        if getattr(isl, "corner", False):
+            corners = (isl.tris[:, None] * 3 + np.arange(3)).reshape(-1)
+            uvs[isl.part][corners] = uv
+        else:
+            uvs[isl.part][isl.verts] = uv
     print("re-projected islands:", sum(getattr(i, "projected", False) for i in isls))
     print(f"islands {len(isls)}  density {lo:.0f} texels per weighted metre "
           f"({1000 / lo:.2f} mm/texel at weight 1)")
     np.savez_compressed(out, **{f"p{i}": u for i, u in enumerate(uvs)},
-                        names=np.array([p.name for p in parts]))
+                        names=np.array([p.name for p in parts]), split=np.array(list(split) or [""]))
 
 
 if __name__ == "__main__":

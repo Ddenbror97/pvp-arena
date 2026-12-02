@@ -32,6 +32,7 @@ def main():
     t = float(sys.argv[7]) if len(sys.argv) > 7 else 0.0
     Wpx = int(sys.argv[8]) if len(sys.argv) > 8 else 1400
     mode = sys.argv[9] if len(sys.argv) > 9 else "rainbow"
+    hidden = set(sys.argv[10].split(",")) if len(sys.argv) > 10 else set()
     parts = gunmesh.load(dump)
     z = np.load(uvpath)
     bake = np.load(f"{prefix}-linear.npz")
@@ -40,7 +41,7 @@ def main():
     Ry = np.array([[np.cos(yaw), 0, np.sin(yaw)], [0, 1, 0], [-np.sin(yaw), 0, np.cos(yaw)]])
     Rx = np.array([[1, 0, 0], [0, np.cos(pitch), -np.sin(pitch)], [0, np.sin(pitch), np.cos(pitch)]])
     R = Rx @ Ry
-    allp = np.concatenate([p.pos for p in parts]) @ R.T
+    allp = np.concatenate([p.pos for p in parts if p.name not in hidden]) @ R.T
     lo, hi = allp.min(0), allp.max(0)
     ss = 2
     S = (Wpx * ss - 80 * ss) / (hi[0] - lo[0])
@@ -53,12 +54,14 @@ def main():
     L2 = np.array([0.7, 0.2, 0.4]); L2 /= np.linalg.norm(L2)
     period = 6.0
     for i, p in enumerate(parts):
+        if p.name in hidden:
+            continue
         uv = z[f"p{i}"]
         P = p.pos @ R.T
         Nv = p.nor @ R.T
         tri = p.index
         pt = P[tri]
-        ut = uv[tri]
+        ut = uv.reshape(-1, 3, 2) if len(uv) == 3 * len(tri) and len(uv) != len(P) else uv[tri]
         e1, e2 = pt[:, 1] - pt[:, 0], pt[:, 2] - pt[:, 0]
         d1, d2 = ut[:, 1] - ut[:, 0], ut[:, 2] - ut[:, 0]
         det = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]
@@ -103,7 +106,9 @@ def main():
             env = 0.12 + 0.18 * np.clip(nn[:, 1], 0, 1)
             fres = (1 - np.clip(nn @ view, 0, 1)) ** 5
             shade += env[:, None] * (diff_c + spec_c * (1 - rough[:, None]) * 1.5 + fres[:, None] * 0.25)
-            if mode == "galaxy":
+            if mode == "nebula-rgb":
+                em = hue_rgb(mk[:, 1] * 1.5 - t / period) * (mk[:, 0:1] ** 1.8) * 1.1 + mk[:, 2:3] * 1.2
+            elif mode == "galaxy":
                 pos = bc @ p.pos[tri[k]]
                 acc = np.array([0.55, 0.15, 1.0]) * (1 - np.clip((pos[:, 2] + 1.6) / 1.9, 0, 1))[:, None] + \
                     np.array([0.2, 0.85, 1.0]) * np.clip((pos[:, 2] + 1.6) / 1.9, 0, 1)[:, None]

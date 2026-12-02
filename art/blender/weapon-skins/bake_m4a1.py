@@ -19,7 +19,7 @@ import sys
 import numpy as np
 
 import gunmesh
-from skinlib import MM, Side, edge_curvature, hash_noise, seg_dist, smoothstep, write
+from skinlib import MM, Side, edge_curvature, fbm, hash_noise, nebula_field, ramp, seg_dist, smoothstep, spiral, stars, write
 
 # ---------------------------------------------------------------- design (m4-side.png pixels)
 HANDGUARD_PX = (566, 818)
@@ -29,42 +29,16 @@ GRIP_CUT_PX = (1072, 258)       # texels behind x and below y belong to the pist
 STOCK_PX = (1182, 1444)
 BARREL_AXIS_Y = 0.0067
 
-ACCENTS = [
-    # handguard: lines along the top and bottom of the galaxy band
-    (("ReceiverGeometry",), [(570, 126), (814, 126)], False),
-    (("ReceiverGeometry",), [(570, 194), (814, 194)], False),
-    # upper receiver: frame around the panel, stepping down to the magazine well
-    (("ReceiverGeometry",), [(858, 120), (1156, 120), (1156, 205), (1060, 205), (1040, 230),
-                             (970, 230), (955, 284), (858, 284)], True),
-    # stock: top line and the angled lower edge
-    (("ReceiverGeometry",), [(1188, 152), (1438, 150)], False),
-    (("ReceiverGeometry",), [(1245, 245), (1350, 262), (1420, 320)], False),
-    # carry handle: one line along the top
-    (("CarryHandleGeometry",), [(896, 62), (1118, 62)], False),
-    # magazine: edge line down the front
-    (("MagazineGeometry",), [(872, 282), (860, 350), (846, 430)], False),
-]
+# Accent outlines on the galaxy were removed at the owner's request (2026-12-01): the nebula
+# runs uninterrupted over the whole gun. Accent (mask B) stays only on the violet tips and
+# the suppressor rings.
+ACCENTS = []
+# The skin takes the M4's built-in suppressor off (owner's call, 2026-12-01). It only comes back
+# when a battle royale player fits the Silencer attachment, so it keeps a matching look.
+HIDDEN = ("Silencer__low001_Silencer001_0001", "Silencer__low001_Silencer001_0001_1")
 SUPPRESSOR_RINGS_PX = (100, 118, 236, 262)
 SPIRAL_PX = (895, 372)          # magazine spiral galaxy centre
 ACCENT_HALF = 1.1 * MM
-
-
-def fbm(P, scale, octaves, seed):
-    out = 0.0
-    amp = 0.5
-    tot = 0.0
-    for o in range(octaves):
-        out = out + amp * hash_noise(P, scale / (2.03 ** o), seed + o * 7)
-        tot += amp
-        amp *= 0.5
-    return out / tot
-
-
-def ramp(t, stops):
-    t = np.clip(t, 0, 1)
-    xs = np.array([s[0] for s in stops])
-    cs = np.array([s[1] for s in stops])
-    return np.stack([np.interp(t, xs, cs[:, c]) for c in range(3)], -1)
 
 
 NEBULA = [
@@ -126,50 +100,26 @@ def main():
         & (yy < yx(RECEIVER_Y_PX[0])) & (yy > yx(RECEIVER_Y_PX[1])) & ~grip
     stock = recv & outward & (zz > zx(STOCK_PX[0])) & (zz < zx(STOCK_PX[1]))
     mag = is_("MagazineGeometry")
-    panel = (hg | body | stock | mag).astype(float)
+    # the whole gun is galaxy (owner's call, 2026-12-01); the regions above only steer details
+    panel = (~is_(*HIDDEN)).astype(float)
+    del hg, body, stock
 
     # ---- nebula: domain-warped fbm in model space
-    warp = np.stack([fbm(P, 0.05, 3, s) for s in (11, 23, 37)], -1) - 0.5
-    Q = P + warp * 0.05
-    dens = fbm(Q, 0.07, 5, 3)
-    dens = smoothstep(0.36, 0.74, dens)
-    lanes = smoothstep(0.42, 0.62, fbm(Q * [1, 1, 0.6], 0.025, 4, 51))      # dark dust lanes
-    hot = smoothstep(0.62, 0.85, fbm(Q, 0.03, 4, 77)) * dens               # bright cores
-    t = dens * (0.55 + 0.45 * lanes) * 0.86 + hot * 0.25
+    t, glow, _ = nebula_field(P)
     neb = ramp(t, NEBULA)
     # large-scale hue drift: some clouds lean blue/cyan, others magenta
     hue = smoothstep(0.38, 0.62, fbm(P, 0.16, 2, 131))
-    blue = ramp(t, BLUE)
-    neb = neb * (1 - hue[:, None]) + blue * hue[:, None]
-    glow = np.clip(t * 1.2 - 0.25, 0, 1)
+    neb = neb * (1 - hue[:, None]) + ramp(t, BLUE) * hue[:, None]
 
     # spiral galaxy on the magazine sides
-    c = side.zy([SPIRAL_PX])[0]
-    dz, dy = zz - c[0], yy - c[1]
-    th = np.deg2rad(32)
-    a, b = np.cos(th) * dz - np.sin(th) * dy, (np.sin(th) * dz + np.cos(th) * dy) * 1.55
-    r = np.hypot(a, b)
-    ang = np.arctan2(b, a)
-    arms = (0.5 + 0.5 * np.cos(2 * (ang - np.log(np.maximum(r, 1e-4) / 0.004) * 2.4))) ** 3
-    sp = arms * np.exp(-r / 0.04) * (0.6 + 0.6 * fbm(P, 0.01, 3, 91)) + np.exp(-(r / 0.009) ** 2) * 1.4
+    sp, r = spiral(zz, yy, side.zy([SPIRAL_PX])[0], P=P)
     sp = np.where(mag & (r < 0.08), sp, 0)
     spc = ramp(np.clip(sp, 0, 1.2) / 1.2, [(0, (0, 0, 0)), (0.25, (0.25, 0.06, 0.55)), (0.55, (0.75, 0.25, 0.75)),
                                            (0.8, (0.85, 0.75, 1.0)), (1, (1, 0.95, 0.9))])
     neb = neb + spc * 0.9
     glow = np.maximum(glow, np.clip(sp, 0, 1))
 
-    # baked stars: one jittered point per 2.6 mm cell, ~18 % of cells lit
-    cell = 0.0026
-    ci = np.floor(P / cell)
-    hsh = (ci[:, 0].astype(np.int64) * 73856093) ^ (ci[:, 1].astype(np.int64) * 19349663) ^ \
-          (ci[:, 2].astype(np.int64) * 83492791)
-    rnd = lambda k: (((hsh * (k * 2654435761 + 1)) >> 7) & 0xFFFF) / 65535.0  # noqa: E731
-    centre = (ci + 0.3 + 0.4 * np.stack([rnd(1), rnd(2), rnd(3)], -1)) * cell
-    lit = rnd(4) < 0.07
-    mag_s = rnd(5) ** 6
-    rad = (0.35 + 0.75 * mag_s) * MM
-    dstar = np.linalg.norm(P - centre, axis=1)
-    star = np.where(lit, np.clip(1 - smoothstep(rad * 0.3, rad + texel * 0.5, dstar), 0, 1) * (0.4 + 0.6 * mag_s), 0)
+    star = stars(P, texel)
     neb = neb + star[:, None] * np.array([0.9, 0.9, 1.0])
     glow = np.maximum(glow, star)
 
@@ -189,17 +139,18 @@ def main():
 
     # polished edges on the black metal
     curv = edge_curvature(g, size)[idx]
-    edge = smoothstep(250, 600, curv) * (~pm)
-    base = base * (1 - edge[:, None]) + np.array([0.30, 0.28, 0.36]) * edge[:, None]
-    rough = rough * (1 - edge) + 0.22 * edge
+    edge = smoothstep(250, 600, curv) * 0.6
+    base = base * (1 - edge[:, None]) + np.array([0.22, 0.16, 0.34]) * edge[:, None]
+    rough = rough * (1 - edge) + 0.2 * edge
     metal = np.maximum(metal, edge)
 
-    # suppressor: dark violet-tinted gunmetal, end cap and charging handle tip anodised violet
-    sup = is_("Silencer__low001_Silencer001_0001")
+    # suppressor (only seen with the BR Silencer attachment): dark violet gunmetal, violet end cap
+    sup = is_(HIDDEN[0])
     base[sup] = np.array([0.035, 0.03, 0.05]) * (0.9 + 0.2 * an[sup, None])
     rough[sup] = 0.4
     metal[sup] = 0.8
-    vio = is_("Silencer__low001_Silencer001_0001_1", "ChargingHandleGeometry_2")
+    # end cap and charging handle tip: anodised violet accent
+    vio = is_(HIDDEN[1], "ChargingHandleGeometry_2")
     base[vio] = [0.16, 0.04, 0.34]
     rough[vio] = 0.3
     metal[vio] = 0.9
@@ -220,8 +171,7 @@ def main():
         d, _ = seg_dist(zy[sel], side.zy(pts), closed)
         add_line(d, sel)
     for px in SUPPRESSOR_RINGS_PX:
-        sel = sup
-        add_line(np.abs(P[sel, 2] - zx(px)) * 1.2, sel)
+        add_line(np.abs(P[sup, 2] - zx(px)) * 1.2, sup)
     accent[vio] = np.maximum(accent[vio], 0.35 + 0.4 * smoothstep(0.3, 0.8, hash_noise(P[vio], 0.004, 8)))
 
     lines = accent > 0.5
