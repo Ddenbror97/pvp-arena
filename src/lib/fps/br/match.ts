@@ -3159,11 +3159,25 @@ export function brChuteOf(gear: number | undefined): ParachuteSkinId {
 }
 
 export function carriedRow(kit: BrSeat["kit"]) {
-  const code = (i: 0 | 1) => {
+  const back = (i: 0 | 1) => {
     const g = kit.guns[i];
-    return g && kit.active !== i ? itemCode(g.item) + 1 : 0;
+    return g && kit.active !== i ? g : null;
   };
-  return code(0) + 256 * code(1);
+  const code = (i: 0 | 1) => {
+    const g = back(i);
+    return g ? itemCode(g.item) + 1 : 0;
+  };
+  // Each back gun's weapon skin code (weapon-skins.ts, 0 none; bits 16–18 and 19–21): everyone
+  // sees the skins on the guns worn on the back too (owner, 2026-12-02), read by `carriedSkins`.
+  const skin = (i: 0 | 1) => (back(i)?.skin ?? 0) & 7;
+  return code(0) + 256 * code(1) + BR_CARRIED_SKIN_UNIT * (skin(0) + 8 * skin(1));
+}
+/** The carried field's first skin bit (carriedRow). */
+export const BR_CARRIED_SKIN_UNIT = 65536;
+/** The weapon skin codes of the two guns a carried field wears on the back. */
+export function carriedSkins(carried: number): [number, number] {
+  const k = Math.floor((carried || 0) / BR_CARRIED_SKIN_UNIT);
+  return [k & 7, (k >> 3) & 7];
 }
 
 export function brViewFor(
