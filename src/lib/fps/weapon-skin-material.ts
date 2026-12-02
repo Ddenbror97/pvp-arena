@@ -270,7 +270,7 @@ float roughnessFactor = roughness * wsPack.b;
 	material.specularF90 = 0.15;
 #else
 	// coloured chrome: grazing reflections stay tinted instead of turning white
-	material.specularF90 = 0.55;
+	material.specularF90 = 0.3;
 #endif`,
       )
       .replace("#include <metalnessmap_fragment>", "float metalnessFactor = metalness * wsPack.a;")
@@ -299,7 +299,7 @@ float roughnessFactor = roughness * wsPack.b;
 	// slowly; glowing swirls where mask B says (the Desert Eagle's grip)
 	{
 		float wsNdv = saturate( dot( normal, normalize( vViewPosition ) ) );
-		float wsF = wsM.g + ( 1.0 - wsNdv ) * 0.3 + wsTime / 60.0 + wsBoost * 0.3;
+		float wsF = wsM.g + ( 1.0 - wsNdv ) * 0.1 + 0.03 * sin( wsTime * 0.4 ) + wsBoost * 0.3;
 		vec3 wsFilm = wsPalette( wsF );
 		// (squared: deep, saturated tints; a pale tint on chrome reads as plain silver)
 		vec3 wsTint = wsFilm * wsFilm;
@@ -310,7 +310,7 @@ float roughnessFactor = roughness * wsPack.b;
 	// crystal inlays: each crystal its own shade of the palette, shimmering slowly
 	{
 		vec3 wsGem = wsPalette( wsM.g + wsTime / 20.0 );
-		totalEmissiveRadiance = wsGem * wsGem * pow( wsM.r, 1.5 ) * ( 1.3 + 1.6 * wsBoost );
+		totalEmissiveRadiance = wsGem * wsGem * pow( wsM.r, 1.3 ) * ( 1.6 + 1.6 * wsBoost );
 	}
 #else
 	// rainbow: the flow phase becomes a hue moving down the gun; reload speeds the flow up,

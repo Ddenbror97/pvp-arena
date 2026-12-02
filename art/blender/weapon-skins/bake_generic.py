@@ -50,118 +50,158 @@ def voronoi(P, cell):
 
 
 def iridescent(P, N, pname, texel, opts):
-    """Glossy chrome; mask G is a smooth colour flow along the gun bent by large, gentle swirls
-    (reference: long clean gradients, not blotches). The shader adds a little view-angle shift."""
+    """Polished anodised chrome. Mask G picks the colour from the skin's palette (the shader
+    adds a little view-angle shift and a slow drift): parts in opts["solid"] take one colour
+    (opts["solid_phase"]); the rest get liquid oil-slick swirls that run through the palette
+    and back (a smooth triangle, never wrapping, so filtering leaves no seams)."""
     n = len(P)
     zmin, zmax = P[:, 2].min(), P[:, 2].max()
     along = (P[:, 2] - zmin) / max(zmax - zmin, 1e-6)
-    warp = np.stack([fbm(P, 0.3, 2, s) for s in (5, 9, 13)], -1) - 0.5
-    swirl = fbm(P + warp * 0.15, 0.25, 2, 21) - 0.5
-    phase = np.clip(along * 0.75 + swirl * 0.5 + 0.12, 0, 1)
+    S = P * [1.0, 1.0, 0.6]
+    w1 = np.stack([fbm(S, 0.09, 3, s) for s in (5, 9, 13)], -1) - 0.5
+    w2 = np.stack([fbm(S + w1 * 0.1, 0.06, 3, s) for s in (15, 17, 19)], -1) - 0.5
+    swirl = fbm(S + w2 * 0.12, opts.get("swirl_scale", 0.07), 3, 21)
+    k = opts.get("swirl_bands", 9.0)
+    phase = opts.get("swirl_span", 0.75) * (0.5 + 0.5 * np.sin((swirl - 0.5) * k * 2 * np.pi + along * opts.get("along", 3.0)))
+    phase = phase + opts.get("swirl_offset", 0.0)
+    if opts.get("holo"):
+        # holographic: each facet its own colour from its orientation, with a soft gradient
+        # down the gun (reference: copper, pink, violet and cyan changing face to face)
+        d = np.array([0.55, 0.75, -0.35])
+        phase = 0.5 + 0.42 * np.sin((N @ d) * 3.2 + along * 2.4 + (swirl - 0.5) * 3.0)
+    solid = np.isin(pname, opts.get("solid", ()))
+    if "solid_below_z" in opts:
+        solid |= np.isin(pname, opts.get("solid_front", ())) & (P[:, 2] < opts["solid_below_z"])
+    phase[solid] = opts.get("solid_phase", 0.0) + 0.04 * np.abs(fbm(P[solid], 0.2, 2, 23) - 0.5)
+    for name, ph in opts.get("part_phase", {}).items():
+        phase[pname == name] = ph
     base = np.zeros((n, 3)) + 0.6
     rough = 0.08 + 0.05 * hash_noise(P, 0.03, 4)
     metal = np.ones(n)
-    height = np.zeros(n)
-    strength = np.ones(n)
     glow = np.zeros(n)
     grip = np.isin(pname, opts.get("grip", ())) & (P[:, 1] < opts.get("grip_below", 9.0)) & (
         P[:, 2] > opts.get("grip_behind", -9.0)
     )
     if grip.any():
-        # engraved flowing swirls on the grip panels (relief), their grooves glowing softly
-        g = fbm(P[grip] + warp[grip] * 0.05, 0.05, 3, 33)
-        lines = 1 - np.abs(np.sin(g * 14))
-        groove = smoothstep(0.82, 0.97, lines)
-        height[grip] = -groove * 0.25 * MM
-        glow[grip] = groove * 0.35
-    return base, rough, metal, height, strength, phase, glow
+        # the grip panels: a flowing pink/cyan grain that glows a little (reference)
+        G = P[grip] * [1.0, 0.35, 1.0]
+        wg = np.stack([fbm(G, 0.05, 3, s) for s in (71, 73, 75)], -1) - 0.5
+        grain = fbm(G + wg * 0.06, 0.045, 3, 77)
+        bands = 0.5 + 0.5 * np.sin((grain - 0.5) * 3 * 2 * np.pi)
+        # deep magenta with violet and cyan streams through it
+        phase[grip] = 0.25 + 0.55 * bands ** 2
+        glow[grip] = 0.08 + 0.22 * bands ** 2
+        base[grip] = (0.25 + 0.3 * bands)[:, None]
+    return base, rough, metal, np.zeros(n), np.ones(n), np.clip(phase, 0, 1), glow
 
 
+# (Kept deep: the shader adds the colour again as glow, and ACES tone mapping washes bright,
+# saturated colours toward white.)
 MARBLE = [
-    (0.00, (0.010, 0.012, 0.070)),
-    (0.30, (0.030, 0.050, 0.300)),
-    (0.50, (0.080, 0.140, 0.750)),
-    (0.68, (0.330, 0.200, 0.900)),
-    (0.82, (0.750, 0.400, 0.950)),
-    (1.00, (0.980, 0.880, 1.000)),
+    (0.00, (0.004, 0.006, 0.050)),
+    (0.35, (0.012, 0.030, 0.220)),
+    (0.60, (0.050, 0.070, 0.420)),
+    (0.80, (0.160, 0.080, 0.450)),
+    (1.00, (0.300, 0.150, 0.500)),
 ]
 
 
 def marble(P, N, pname, texel, opts):
-    """Galaxy marble whose swirls stream along the gun (reference: long flowing streaks)."""
+    """SPAS-12 "Cosmic Marble" after the owner's reference: luminous blue/violet ink marbling
+    (three levels of domain warping give the flowing swirls), fine bright lilac filaments
+    streaming through it, scattered stars. Bright and saturated: it glows (mask G)."""
     n = len(P)
-    S = P * [1.0, 1.0, 0.3]                       # stretched along the barrel
-    warp = np.stack([fbm(S, 0.05, 4, s) for s in (41, 43, 47)], -1) - 0.5
-    Q = S + warp * 0.06
-    swirl = fbm(Q, 0.045, 5, 51)
-    veins = 1 - np.abs(np.sin(Q[:, 1] * 60 + swirl * 14))
-    veins = smoothstep(0.9, 0.995, veins)
-    clouds = smoothstep(0.32, 0.72, swirl)
-    t = 0.24 + clouds * 0.42 + veins * 0.28
-    base = ramp(t, MARBLE)
-    s = stars(P, texel, cell=0.0028, density=0.08)
-    base = base + s[:, None] * 0.9
-    glow = np.clip(t * 1.15 - 0.2, 0, 1)
+    S = P * [1.0, 1.0, 0.55]
+    w1 = np.stack([fbm(S, 0.07, 3, s) for s in (41, 43, 47)], -1) - 0.5
+    w2 = np.stack([fbm(S + w1 * 0.12, 0.05, 3, s) for s in (53, 59, 61)], -1) - 0.5
+    v = fbm(S + w2 * 0.14, 0.05, 4, 67)
+    v = np.clip((v - 0.28) / 0.44, 0, 1)
+    fil = 1 - np.abs(np.sin(v * 34 + w2[:, 0] * 6))
+    fil = smoothstep(0.88, 0.995, fil) * smoothstep(0.25, 0.6, v)
+    base = ramp(v, MARBLE)
+    base = base * (1 - fil[:, None] * 0.7) + np.array([0.45, 0.22, 0.6]) * (fil[:, None] * 0.7)
+    s = stars(P, texel, cell=0.006, density=0.12)
+    base = base + s[:, None] * np.array([0.95, 0.9, 1.0])
+    s = s * 0.5
+    glow = np.clip(0.35 + 0.35 * v + fil * 0.3, 0, 1)
     glow = np.maximum(glow, s)
-    rough = np.full(n, 0.15)
+    rough = np.full(n, 0.12)
     metal = np.full(n, 0.05)
     return base, rough, metal, np.zeros(n), np.ones(n), glow, np.zeros(n)
 
 
-GEMS = [
-    (0.00, (0.10, 0.20, 1.00)),
-    (0.35, (0.45, 0.25, 1.00)),
-    (0.65, (0.15, 0.75, 1.00)),
-    (1.00, (0.70, 0.30, 1.00)),
-]
-
-
 def crystal(P, N, pname, texel, opts):
+    """MP5 "Crystal Chrome" after the owner's reference: bright liquid chrome (silver with a
+    blue-violet cast, darker smoky streaks flowing through it, a magenta-red glint on the
+    bevels) wrapped by slanted ribbons of black-set crystal shards in deep blue, violet and
+    cyan. Units are the model's (2 per metre)."""
     n = len(P)
-    # liquid chrome tinted all over (owner, 2026-12-01: "all weapons should have color on the
-    # entire weapon"): cobalt to lilac, with soft darker smudges
-    smudge = fbm(P, 0.05, 4, 61)
-    tint = smoothstep(0.3, 0.7, fbm(P, 0.12, 2, 63))
-    cobalt, lilac = np.array([0.3, 0.45, 1.0]), np.array([0.62, 0.42, 1.0])
-    base = cobalt * (1 - tint[:, None]) + lilac * tint[:, None]
-    base *= (0.7 + 0.35 * smoothstep(0.3, 0.7, smudge))[:, None]
-    rough = 0.06 + 0.1 * (1 - smoothstep(0.3, 0.7, smudge))
+    # liquid chrome
+    S = P * [1.0, 1.0, 0.45]
+    warp = np.stack([fbm(S, 0.08, 3, s) for s in (61, 62, 63)], -1) - 0.5
+    flow = fbm(S + warp * 0.12, 0.05, 4, 64)
+    flow2 = fbm(S + warp * 0.2, 0.03, 3, 67)
+    # dark smoky streaks flowing through the chrome (two layers, as in the reference)
+    smoke = np.maximum(
+        smoothstep(0.2, 0.02, np.abs(flow - 0.5)) * 0.9, smoothstep(0.1, 0.0, np.abs(flow2 - 0.5)) * 0.7
+    )
+    cast = smoothstep(0.3, 0.7, fbm(P, 0.2, 2, 65))
+    warmth = smoothstep(0.55, 0.8, fbm(P, 0.16, 2, 68))
+    silver = np.array([0.86, 0.87, 0.95]) * (1 - cast[:, None]) + np.array([0.62, 0.66, 1.0]) * cast[:, None]
+    silver = silver * (1 - warmth[:, None] * 0.6) + np.array([0.8, 0.42, 0.58]) * (warmth[:, None] * 0.6)
+    base = silver * (1 - smoke[:, None]) + np.array([0.06, 0.06, 0.12]) * smoke[:, None]
+    rough = 0.05 + 0.3 * smoke
     metal = np.ones(n)
     height = np.zeros(n)
-    # crystal bands winding round the gun (a slanted plane wave, warped a little)
-    d = np.array([0.0, 0.55, 1.0])
-    d /= np.linalg.norm(d)
-    u = P @ d + (fbm(P, 0.08, 2, 65) - 0.5) * 0.05 + P[:, 0] * 0.6
-    period = opts.get("band_period", 0.26)
-    f = np.abs(np.mod(u / period, 1.0) - 0.5) * period            # distance to band centre (m)
-    half = opts.get("band_half", 0.03)
+    # slanted ribbons (z + 0.8 y = const), wavy, wrapping round the gun
+    u = P[:, 2] + 0.8 * P[:, 1] + (fbm(P, 0.15, 2, 66) - 0.5) * 0.08
+    period = opts.get("band_period", 0.34)
+    half = opts.get("band_half", 0.036)
+    f = np.abs(np.mod(u / period + 0.3, 1.0) - 0.5) * period / np.hypot(1, 0.8)
     band = 1 - smoothstep(half - texel, half + texel, f)
-    d1, d2, cid = voronoi(P, 0.009)
-    edge = smoothstep(0.0005, 0.0014, d2 - d1)                     # 0 on the grout lines
+    if opts.get("full"):
+        # owner, 2026-12-01: "the MP5 should have full color not stripes": crystal everywhere
+        band = np.ones(n)
+    # shards: 3D Voronoi cells, black grout between them, each its own colour and facet
+    d1, d2, cid = voronoi(P, 0.017)
+    grout = smoothstep(0.0008, 0.002, d2 - d1)                         # 0 on the grout
     shade = cell_hash(cid, 7)
-    bright = 0.55 + 0.45 * cell_hash(cid, 9)
-    # each crystal a facet: a tilted plane in height
+    # mostly dark shards, a few catching the light (the reference is deep, not pastel)
+    bright = 0.15 + 0.85 * cell_hash(cid, 9) ** 1.6
     g = np.stack([cell_hash(cid, 11), cell_hash(cid, 12), cell_hash(cid, 13)], -1) - 0.5
-    facet = np.sum((P - (cid + 0.5) * 0.009) * g, 1)
+    facet = np.sum((P - (cid + 0.5) * 0.017) * g, 1)
+    # a light streak across each shard (its facet catching a highlight)
+    bright = bright * (0.7 + 0.6 * smoothstep(-0.004, 0.006, facet))
     inb = band > 0
-    base[inb] = base[inb] * (1 - band[inb, None]) + (np.array([0.02, 0.02, 0.06]) * band[inb, None])
-    rough[inb] = rough[inb] * (1 - band[inb]) + 0.08 * band[inb]
-    metal[inb] = metal[inb] * (1 - band[inb]) + 0.2 * band[inb]
-    height = height + band * (facet * 0.08 - (1 - edge) * 0.25 * MM)
-    glow = band * edge * bright
-    # a thin bright rim where the crystal band meets the chrome
-    rim = smoothstep(half - 2 * texel - 0.0015, half - texel, f) * (f < half + texel)
-    base = base + (rim * 0.15)[:, None]
+    k = band[inb, None]
+    base[inb] = base[inb] * (1 - k) + np.array([0.012, 0.012, 0.03]) * k
+    rough[inb] = rough[inb] * (1 - band[inb]) + 0.3 * band[inb]
+    metal[inb] = metal[inb] * (1 - band[inb])
+    height = height + band * (facet * 0.06 - (1 - grout) * 0.4 * MM)
+    glow = band * grout * bright
+    # bevels catch a magenta-red glint (the reference's warm rim)
     return base, rough, metal, height, glow, shade, np.zeros(n)
 
 
 PRESETS = {"iridescent": iridescent, "marble": marble, "crystal": crystal}
 OPTIONS = {
-    "awp": {},
-    # (engraved grip swirls tried and dropped: they read as cracks; the grip is clean chrome)
-    "deagle": {},
+    # pink chrome barrel, scope and bolt; oil-slick swirls over the stock and the action
+    # (reference: magenta/violet metal, the stock swirling through teal, green and gold)
+    "awp": {
+        "solid": ("ScopeGeometry_1", "ScopeGeometry_2", "BoltGeometry", "BoltHandleGeometry", "TriggerGeometry"),
+        "solid_front": ("ReceiverGeometry",),
+        "solid_below_z": -0.9,
+        "solid_phase": 0.0,
+        "part_phase": {"MagazineGeometry": 0.42},
+        "swirl_bands": 2.2,
+        "swirl_scale": 0.16,
+        "along": 1.5,
+    },
+    # holographic chrome; the grip panels (the frame below the slide, behind the trigger
+    # guard) carry a glowing pink/cyan grain
+    "deagle": {"holo": True, "grip": ("FrameGeometry_1",), "grip_below": -0.05, "grip_behind": -0.27},
     "spas12": {},
-    "mp5": {},
+    "mp5": {"full": True},
 }
 
 
@@ -185,7 +225,16 @@ def main():
     # dark rims on bevels keep the shapes readable on bright finishes
     curv = edge_curvature(g, size)[idx]
     edge = smoothstep(300, 700, curv) * 0.35
-    base = base * (1 - edge[:, None] * 0.5)
+    if preset == "crystal":
+        # the reference's magenta-red glint along the chrome's bevels
+        # chrome-edged shards: the bevels stay polished blue-silver metal
+        rim = np.clip(edge * 2.5, 0, 1)
+        base = base * (1 - rim[:, None]) + np.array([0.62, 0.66, 1.0]) * rim[:, None]
+        metal = np.maximum(metal, rim)
+        rough = rough * (1 - rim) + 0.08 * rim
+        r = r * (1 - rim)
+    else:
+        base = base * (1 - edge[:, None] * 0.5)
     write(out, size, g, idx, base, rough, metal, height, r, gch, b, texel)
 
 

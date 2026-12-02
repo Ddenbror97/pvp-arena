@@ -34,7 +34,7 @@ values
    jsonb_build_object('skin', 'awp_chroma_venom', 'gun', 'awp', 'collection', 'launch'),
    false),
   ('weapon_skin', 'Desert Eagle | Holo Fade',
-   'Holographic chrome from rose to cyan, with glowing swirls on the grip.',
+   'Holographic chrome in copper, rose, violet and cyan, with a glowing grain on the grip.',
    'legendary', 'weapon_skin:deagle_holo_fade',
    jsonb_build_object('skin', 'deagle_holo_fade', 'gun', 'deagle', 'collection', 'launch'),
    false),
@@ -44,7 +44,7 @@ values
    jsonb_build_object('skin', 'spas12_cosmic_marble', 'gun', 'spas12', 'collection', 'launch'),
    false),
   ('weapon_skin', 'MP5 | Crystal Chrome',
-   'Liquid chrome wrapped in bands of faceted blue and violet crystal.',
+   'Liquid chrome wrapped in ribbons of black-set blue, violet and cyan crystal.',
    'legendary', 'weapon_skin:mp5_crystal_chrome',
    jsonb_build_object('skin', 'mp5_crystal_chrome', 'gun', 'mp5', 'collection', 'launch'),
    false)
