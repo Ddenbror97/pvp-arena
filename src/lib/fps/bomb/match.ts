@@ -142,6 +142,11 @@ function freshPlayer(state: BombMatchState, base: BombPlayer): BombPlayer {
     slot: base.slot,
     group: base.group,
     name: base.name,
+    // Who the player is stays through the rounds: their picture and their cosmetics (owner,
+    // 2026-12-02: "i died new round no skins is working").
+    ...(base.avatar ? { avatar: base.avatar } : {}),
+    ...(base.skin ? { skin: base.skin } : {}),
+    ...(base.wskins ? { wskins: base.wskins } : {}),
     bot: base.bot,
     kills: base.kills,
     headshots: base.headshots,
