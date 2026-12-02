@@ -576,6 +576,9 @@ export class BrRoom {
     if (state.phase === "waiting" || state.phase === "starting") {
       if (claims.skin) state.seats[seat]!.skin = claims.skin;
       else delete state.seats[seat]!.skin;
+      // The parachute skin likewise (parachute-skins.ts; cosmetic, drawn by each client).
+      if (claims.chute) state.seats[seat]!.chute = claims.chute;
+      else delete state.seats[seat]!.chute;
     }
     // The same user's older socket: replaced when it is this page's (a reconnect) or the
     // player asked to play here; another page that plays the seat keeps it (seat-claim.ts).

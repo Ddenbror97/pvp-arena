@@ -1,10 +1,12 @@
 import type { SkinMode } from "@/lib/fps/character-skins";
 import { CHARACTER_SKINS, type CharacterSkinId } from "@/lib/fps/character-skins";
+import { PARACHUTE_SKINS, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
 import type { StoreProduct } from "@/lib/store/api";
 
 /** Store categories, in rail order. A category shows only when it has products. */
 export const STORE_CATEGORIES = [
   { id: "character_skin", label: "Character Skins", short: "Skins" },
+  { id: "parachute_skin", label: "Parachutes", short: "Parachutes" },
 ] as const;
 export type StoreCategory = (typeof STORE_CATEGORIES)[number]["id"];
 
@@ -42,6 +44,12 @@ export function rarityClass(rarity: string) {
 export function skinAccent(skin: CharacterSkinId) {
   const swatch = CHARACTER_SKINS[skin]?.preview.swatch ?? [];
   return swatch[2] ?? swatch[0] ?? "#8b35ec";
+}
+
+/** A canopy's accent (parachute-skins.ts palette). */
+export function chuteAccent(chute: ParachuteSkinId) {
+  const swatch = PARACHUTE_SKINS[chute]?.preview.swatch ?? [];
+  return swatch[2] ?? swatch[1] ?? "#8b35ec";
 }
 
 /** The default outfit's art (Locker). */

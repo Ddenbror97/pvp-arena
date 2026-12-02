@@ -1,4 +1,5 @@
 import { CHARACTER_SKINS, skinFromCode, type CharacterSkinId } from "../character-skins";
+import { PARACHUTE_SKINS, parachuteSkinFromCode, type ParachuteSkinId } from "../parachute-skins";
 import { dropBotInput, planDropBots, type DropBot } from "./drop-bots";
 import { BR_OCCLUDED } from "./remote-visibility";
 import {
@@ -224,6 +225,8 @@ export type BrSeat = Fighter & {
   avatar?: string;
   /** The character skin (character-skins.ts) from the human's signed ticket; bots: none. */
   skin?: import("../character-skins").CharacterSkinId;
+  /** The parachute skin (parachute-skins.ts) from the human's signed ticket; bots: none. */
+  chute?: ParachuteSkinId;
   bot: boolean;
   /** Last applied input sequence (humans). */
   seq: number;
@@ -3059,12 +3062,14 @@ function playerRow(s: BrSeat) {
     // (nearby players hear it: the client plays its sounds from when the bit appears).
     // 32768 × the character skin's code (character-skins.ts; bits 15–17, 0 = the default):
     // cosmetic, sent with the gear so it arrives with the player and on a change only.
+    // 262144 × the parachute skin's code (parachute-skins.ts; bits 18–19) the same way.
     wornLevel(s.kit.armour.helmet?.item) +
       4 * wornLevel(s.kit.armour.vest?.item) +
       16 * wornLevel(s.kit.backpack) +
       64 * laserRow(s) +
       (s.hands.heal?.item === "painkillers" && !s.dead ? 16384 : 0) +
-      BR_SKIN_UNIT * skinCode(s),
+      BR_SKIN_UNIT * skinCode(s) +
+      BR_CHUTE_UNIT * chuteCode(s),
     // The guns carried but not in hand, drawn on the back (owner, 2026-11-17: others must see
     // the shotgun on the back of a player holding the sniper): carriedRow.
     s.dead ? 0 : carriedRow(s.kit),
@@ -3116,6 +3121,15 @@ function skinCode(s: Pick<BrSeat, "skin" | "bot">) {
 /** The skin a player row's gear field carries. */
 export function brSkinOf(gear: number | undefined): CharacterSkinId {
   return skinFromCode(Math.floor((gear ?? 0) / BR_SKIN_UNIT) & 7);
+}
+/** The gear field's parachute skin bits (playerRow, bits 18–19), read with `brChuteOf`. */
+export const BR_CHUTE_UNIT = 262144;
+function chuteCode(s: Pick<BrSeat, "chute" | "bot">) {
+  return s.bot || !s.chute ? 0 : (PARACHUTE_SKINS[s.chute]?.code ?? 0) & 3;
+}
+/** The parachute skin a player row's gear field carries. */
+export function brChuteOf(gear: number | undefined): ParachuteSkinId {
+  return parachuteSkinFromCode(Math.floor((gear ?? 0) / BR_CHUTE_UNIT) & 3);
 }
 
 export function carriedRow(kit: BrSeat["kit"]) {

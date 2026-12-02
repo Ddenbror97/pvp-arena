@@ -50,7 +50,7 @@ import {
 import { reloadIfStale } from "@/lib/build-freshness";
 import "./duel.css";
 import "./br.css";
-import { wantedSkin } from "@/lib/fps/skin-request";
+import { wantedChute, wantedSkin } from "@/lib/fps/skin-request";
 
 /** How long the first frame may take after the island is ready, per window (s × 1000). */
 const STARTUP_WINDOW_MS = 120_000;
@@ -270,7 +270,7 @@ export function BrMatch() {
         let deadline: ReturnType<typeof setTimeout> | undefined;
         try {
           return await Promise.race([
-            admission({ data: wantedSkin() }),
+            admission({ data: { ...wantedSkin(), ...wantedChute() } }),
             new Promise<never>((_, reject) => {
               deadline = setTimeout(() => reject(new Error("Admission timed out")), 15_000);
             }),
@@ -282,6 +282,8 @@ export function BrMatch() {
       address(ticket) {
         // The skin the server admitted you in (others see the same, from your row).
         arena.current?.setOwnSkin(ticket.skin);
+        // Your canopy's skin likewise (others see it from your row; parachute-skins.ts).
+        arena.current?.setOwnChute(ticket.chute);
         const url = new URL(ticket.url);
         url.searchParams.set("worldRevision", WORLD_ASSETS.revision);
         url.searchParams.set("rulesVersion", String(BR_RULESET_VERSION));

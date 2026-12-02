@@ -824,6 +824,10 @@ d("live database permissions (read-only catalog checks)", () => {
       "store_admin_products()",
       "store_admin_update(text,jsonb)",
       "store_admin_report(timestamp with time zone,timestamp with time zone)",
+      // Parachute skins (20261202060000): the canopy the app server signs into the caller's
+      // battle royale ticket, and the Locker's canopy slot (live session).
+      "fps_parachute_skin(text)",
+      "locker_equip_parachute(text)",
     ];
     const executable = async (role: string) => {
       const rows = await sql.begin(async (tx) => {

@@ -1,4 +1,5 @@
 import { isCharacterSkinId, type CharacterSkinId } from "./character-skins";
+import { isParachuteSkinId, type ParachuteSkinId } from "./parachute-skins";
 
 export type Admission = {
   v: 2;
@@ -21,6 +22,11 @@ export type Admission = {
    * by the app server (fps_character_skin) before signing. Absent: the default. Cosmetic only.
    */
   skin?: CharacterSkinId;
+  /**
+   * Battle royale: the parachute skin (parachute-skins.ts), resolved and ownership-checked by the
+   * app server (fps_parachute_skin) like the character skin. Absent: the default canopy.
+   */
+  chute?: ParachuteSkinId;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -87,6 +93,8 @@ export async function verifyAdmission(
     // An unknown skin id (a newer app, a retired skin) is not a reason to refuse the player:
     // they are drawn in the default.
     if (c.skin !== undefined && (!isCharacterSkinId(c.skin) || c.skin === "default")) delete c.skin;
+    if (c.chute !== undefined && (!isParachuteSkinId(c.chute) || c.chute === "default"))
+      delete c.chute;
     return c;
   } catch {
     return null;

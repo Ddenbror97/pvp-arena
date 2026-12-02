@@ -4,16 +4,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Check, LoaderCircle, Rotate3d } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CHARACTER_SKINS, type CharacterSkinId } from "@/lib/fps/character-skins";
-import { equipSkin, lockerError, type StoreCatalog } from "@/lib/store/api";
+import { PARACHUTE_SKINS, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
+import { equipParachute, equipSkin, lockerError, type StoreCatalog } from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
 import { DEFAULT_ART, modesText, rarityClass, rarityLabel } from "./labels";
 import type { InspectTarget } from "./InspectDialog";
 import { cn } from "@/lib/utils";
 
 /**
- * My Locker: every character skin the player owns, plus the default outfit (always there).
- * Equipping is saved on the server (locker_equip) and is what the next match signs into the
- * player's ticket; a match in progress keeps the outfit it started with.
+ * My Locker: every character skin the player owns, plus the default outfit (always there), and
+ * their parachutes (the standard canopy always there). Equipping is saved on the server
+ * (locker_equip, locker_equip_parachute) and is what the next match signs into the player's
+ * ticket; a match in progress keeps what it started with.
  */
 export function LockerPanel({
   catalog,
@@ -184,6 +186,145 @@ export function LockerPanel({
           </button>
         </div>
       ) : null}
+      <ParachuteLocker catalog={catalog} onInspect={onInspect} />
     </div>
+  );
+}
+
+/** The Locker's canopies: the standard one and those owned; Battle Royale only. */
+function ParachuteLocker({
+  catalog,
+  onInspect,
+}: {
+  catalog: StoreCatalog;
+  onInspect: (t: InspectTarget) => void;
+}) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState<ParachuteSkinId | null>(null);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const equipped: ParachuteSkinId = catalog.equippedParachute ?? "default";
+  const items: ParachuteSkinId[] = ["default", ...catalog.ownedParachutes];
+
+  async function fly(chute: ParachuteSkinId) {
+    setBusy(chute);
+    setMessage(null);
+    try {
+      await equipParachute(chute);
+      await qc.invalidateQueries({ queryKey: ["store-catalog"] });
+      setMessage({
+        text:
+          chute === "default"
+            ? "Standard canopy selected. It applies from your next Battle Royale match."
+            : `${PARACHUTE_SKINS[chute].name} equipped. It applies from your next Battle Royale match.`,
+        error: false,
+      });
+    } catch (error) {
+      setMessage({ text: lockerError(error), error: true });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <section aria-labelledby="locker-chutes" className="space-y-3 pt-4">
+      <h2
+        id="locker-chutes"
+        className="font-display text-base uppercase italic tracking-wide sm:text-lg"
+      >
+        Parachutes
+      </h2>
+      <p
+        className={cn("min-h-5 text-sm", message?.error ? "text-destructive" : "text-emerald-200")}
+        role="status"
+        aria-live="polite"
+      >
+        {message?.text ?? ""}
+      </p>
+      <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+        {items.map((chute) => {
+          const def = PARACHUTE_SKINS[chute];
+          const product = catalog.parachutes.find((p) => p.chute === chute);
+          const on = equipped === chute;
+          return (
+            <li
+              key={chute}
+              className={cn(
+                "relative flex flex-col overflow-hidden rounded-xl border bg-[linear-gradient(170deg,#1a1130,#0c0818)]",
+                on
+                  ? "border-primary/70 shadow-[0_0_24px_-6px_rgb(139_53_236/0.7)]"
+                  : "border-white/10",
+              )}
+            >
+              <div className="relative aspect-[4/3] overflow-hidden bg-[linear-gradient(180deg,#4a5a86,#1d1236)]">
+                <ProductArt
+                  src={`/store/parachutes/${chute}-card.webp`}
+                  alt={`${def.name} canopy`}
+                  width={800}
+                  height={600}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                {on ? (
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                    <Check className="h-3 w-3" aria-hidden /> Equipped
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex flex-1 flex-col gap-2 border-t border-white/5 bg-black/30 p-3">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{def.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {chute === "default" ? "Standard issue" : "Battle Royale"}
+                  </p>
+                </div>
+                <div className="mt-auto flex gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="min-h-10 flex-1"
+                    variant={on ? "secondary" : "default"}
+                    disabled={busy !== null || (on && chute === "default")}
+                    onClick={() => void fly(on ? "default" : chute)}
+                    aria-label={
+                      on && chute !== "default"
+                        ? `Unequip ${def.name}`
+                        : on
+                          ? "Standard canopy equipped"
+                          : `Equip ${def.name}`
+                    }
+                  >
+                    {busy === chute || (on && busy === "default") ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+                    ) : null}
+                    {on ? (chute === "default" ? "Equipped" : "Unequip") : "Equip"}
+                  </Button>
+                  {chute !== "default" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      className="min-h-10"
+                      aria-label={`Inspect ${def.name} in 3D`}
+                      onClick={() =>
+                        onInspect({
+                          chute,
+                          name: def.name,
+                          description: product?.description ?? def.description,
+                          rarity: def.rarity,
+                          modes: ["br"],
+                          priceCents: null,
+                          owned: true,
+                        })
+                      }
+                    >
+                      <Rotate3d className="h-4 w-4" aria-hidden />
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

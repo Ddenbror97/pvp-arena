@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isCharacterSkinId, type CharacterSkinId, type SkinMode } from "@/lib/fps/character-skins";
+import { isParachuteSkinId, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
 
 /**
  * Premium Skin Store and Locker (supabase/migrations/20261202040100_store_locker.sql).
@@ -25,12 +26,23 @@ export type StoreProduct = {
   owned: boolean;
 };
 
+/** A parachute skin for sale (Battle Royale only; parachute-skins.ts). */
+export type ParachuteProduct = Omit<StoreProduct, "kind" | "skin"> & {
+  kind: "parachute_skin";
+  chute: ParachuteSkinId;
+};
+
 export type StoreCatalog = {
   signedIn: boolean;
   purchasesOpen: boolean;
+  /** Character skins. */
   products: StoreProduct[];
+  /** Parachute skins (20261202060000), their own category. */
+  parachutes: ParachuteProduct[];
   ownedSkins: CharacterSkinId[];
   equippedSkin: CharacterSkinId | null;
+  ownedParachutes: ParachuteSkinId[];
+  equippedParachute: ParachuteSkinId | null;
   /** user_available, cents (signed in only). */
   availableCents: number | null;
   /** What the Store can spend: available minus holds, deposit-backed only (signed in only). */
@@ -72,12 +84,10 @@ const int = (v: unknown) => {
 };
 const MODES: readonly SkinMode[] = ["duel", "bomb", "br"];
 
-export function parseProduct(raw: unknown): StoreProduct | null {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
-  const skin = r["skin"];
+/** The fields every product has (price, flags, modes, art), or null for a malformed row. */
+function parseCommon(r: Record<string, unknown>): Omit<StoreProduct, "kind" | "skin"> | null {
   const price = int(r["price_cents"]);
-  if (!isCharacterSkinId(skin) || skin === "default" || price === null || price <= 0) return null;
+  if (price === null || price <= 0) return null;
   const preview = (r["preview"] ?? {}) as Record<string, unknown>;
   const path = (v: unknown) =>
     typeof v === "string" && /^\/store\/[a-z0-9_/-]{1,80}\.(webp|avif|png|jpg)$/.test(v)
@@ -87,8 +97,6 @@ export function parseProduct(raw: unknown): StoreProduct | null {
   const hero = path(preview["hero"]);
   return {
     id: String(r["id"]),
-    kind: "character_skin",
-    skin,
     name: String(r["name"] ?? ""),
     description: String(r["description"] ?? ""),
     rarity: String(r["rarity"] ?? ""),
@@ -104,12 +112,43 @@ export function parseProduct(raw: unknown): StoreProduct | null {
   };
 }
 
+/** A character skin product (rows of another kind: null). */
+export function parseProduct(raw: unknown): StoreProduct | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const skin = r["skin"];
+  if ((r["kind"] ?? "character_skin") !== "character_skin") return null;
+  if (!isCharacterSkinId(skin) || skin === "default") return null;
+  const base = parseCommon(r);
+  return base ? { ...base, kind: "character_skin", skin } : null;
+}
+
+/** A parachute product row (kind parachute_skin; its key in `skin`, a parachute skin id). */
+export function parseParachute(raw: unknown): ParachuteProduct | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const chute = r["skin"];
+  if (r["kind"] !== "parachute_skin" || !isParachuteSkinId(chute) || chute === "default")
+    return null;
+  const base = parseCommon(r);
+  return base ? { ...base, kind: "parachute_skin", chute } : null;
+}
+
 export function parseCatalog(raw: unknown): StoreCatalog {
   const r = (raw ?? {}) as Record<string, unknown>;
-  const products = (Array.isArray(r["products"]) ? r["products"] : [])
+  const rows = Array.isArray(r["products"]) ? r["products"] : [];
+  const products = rows
     .map(parseProduct)
     .filter((p): p is StoreProduct => p !== null)
     .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
+  const parachutes = rows
+    .map(parseParachute)
+    .filter((p): p is ParachuteProduct => p !== null)
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
+  const ownedChutes = (Array.isArray(r["owned_parachutes"]) ? r["owned_parachutes"] : []).filter(
+    (s): s is ParachuteSkinId => isParachuteSkinId(s) && s !== "default",
+  );
+  const chute = r["equipped_parachute"];
   const owned = (Array.isArray(r["owned_skins"]) ? r["owned_skins"] : []).filter(
     (s): s is CharacterSkinId => isCharacterSkinId(s) && s !== "default",
   );
@@ -118,8 +157,11 @@ export function parseCatalog(raw: unknown): StoreCatalog {
     signedIn: r["signed_in"] === true,
     purchasesOpen: r["purchases_open"] === true,
     products,
+    parachutes,
     ownedSkins: [...new Set(owned)],
     equippedSkin: isCharacterSkinId(equipped) && equipped !== "default" ? equipped : null,
+    ownedParachutes: [...new Set(ownedChutes)],
+    equippedParachute: isParachuteSkinId(chute) && chute !== "default" ? chute : null,
     availableCents: int(r["available_cents"]),
     spendableCents: int(r["spendable_cents"]),
   };
@@ -190,6 +232,17 @@ export async function equipSkin(skin: CharacterSkinId): Promise<CharacterSkinId 
   if (error) throw error;
   const v = ((data ?? {}) as Record<string, unknown>)["equipped_skin"];
   return isCharacterSkinId(v) && v !== "default" ? v : null;
+}
+
+/** Equip an owned canopy, or "default". Applies from the player's next Battle Royale match. */
+export async function equipParachute(chute: ParachuteSkinId): Promise<ParachuteSkinId | null> {
+  const { data, error } = await supabase.rpc(
+    "locker_equip_parachute" as never,
+    { p_chute: chute } as never,
+  );
+  if (error) throw error;
+  const v = ((data ?? {}) as Record<string, unknown>)["equipped_parachute"];
+  return isParachuteSkinId(v) && v !== "default" ? v : null;
 }
 
 export function lockerError(error: unknown): string {

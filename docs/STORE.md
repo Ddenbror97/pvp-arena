@@ -116,6 +116,28 @@ can read or write `store_products`, `store_purchases` or `store_purchase_failure
    `STORE_CATEGORIES` (`src/components/store/labels.ts`) and its grant step in
    `store_purchase`. The rail shows a category only when it has visible products.
 
+## Parachutes (20261202060000)
+
+Parachute skins are their own category (`kind 'parachute_skin'`, Battle Royale only), on the
+same ledger, purchase function and audit as the character skins.
+
+* Registry: `src/lib/fps/parachute-skins.ts` (the canopy GLB, its smoke colours, a two-bit code
+  for the BR player row). Canopies are built by `art/blender/br/build_canopy.mjs --skin <id>`
+  from the default wing (same shape, deploy, steering, dive and landing) with
+  `canopy_skin_textures.py`'s textures; the smoke is `src/lib/fps/br/canopy-smoke.ts`, drawn by
+  every client from the canopies it draws. Only the skin's code is synced.
+* Locker: `locker_equip_parachute(p_chute)` (the canopy slot, `'default'` clears it);
+  `fps_parachute_skin(p_requested)` signs the canopy into the battle royale ticket (`chute`).
+  `?chute=` on the BR page is a testing request (admins may fly any canopy).
+* `store_catalog()` adds `owned_parachutes` and `equipped_parachute`; the Store shows a
+  Parachutes page when a parachute product is visible, and My Locker always lists the standard
+  canopy and the owned ones.
+* Purple Dominion: added unpublished (cosmetic inactive, product hidden and unavailable,
+  $9.99 suggested). Releasing it: a migration sets the cosmetic active, then the admin console
+  makes the product visible and available. Art: `public/store/parachutes/` (rendered from the
+  game's canopy by `SKY=1 SKIN=<id> W=… H=… node scripts/br/canopy-check/capture.mjs`).
+  Licensing: `public/fps/br/models/ATTRIBUTION-parachutes.md` (all original work).
+
 ## Woodland Ghillie (fairness review)
 
 A full ghillie suit (burlap strips, leaf cloth, netted hood) is camouflage: in the woodland and
