@@ -3613,15 +3613,20 @@ export function createBrArena(
     roll: number,
     dtMs: number,
   ) {
-    const dist = 6.4 + 3.5 * opening + 0.9 * diving;
+    // Far enough back that the whole wing is in the frame (owner, 2026-12-01: "the parachute
+    // is slightly too zoomed in"). The canopy's top is 7.3 m above the feet: from 6.4 m back
+    // and 2.5 m up it sat 40° above the view's centre, past the top of the 75° view; from
+    // 8.4 m back and 3 m up it sits about 28° up, with the pilot below the centre.
+    const dist = 8.4 + 3.5 * opening + 0.9 * diving;
     const camPitch = Math.max(-0.75, Math.min(0.3, viewPitch)) - 0.14 - 0.22 * diving;
     const lead = 2.2 * diving;
-    const pivotY = py + 2.5 - 1.2 * diving;
+    const rise = 3;
+    const pivotY = py + rise - 1.2 * diving;
     // The offset from the pilot is what is damped (no snapping), not the camera's place in
     // the world: the camera moves with them at any speed, only its orbit eases.
     const ox = Math.sin(viewYaw) * Math.cos(camPitch) * dist,
       oz = Math.cos(viewYaw) * Math.cos(camPitch) * dist,
-      oy = 2.5 - Math.sin(camPitch) * dist;
+      oy = rise - Math.sin(camPitch) * dist;
     if (!rig.set) rig.cam.set(ox, oy, oz);
     rig.set = true;
     rig.cam.lerp(forward.set(ox, oy, oz), 1 - Math.exp(-dtMs / 90));
