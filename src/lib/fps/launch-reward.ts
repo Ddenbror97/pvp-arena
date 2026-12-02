@@ -28,3 +28,13 @@ export function launchRewardDate(at: number) {
     timeZone: "America/Sao_Paulo",
   });
 }
+
+const DAY = 86_400_000;
+
+/** Whole days the event lasts (90). */
+export const LAUNCH_REWARD_DAYS = Math.round((LAUNCH_REWARD.endsAt - LAUNCH_REWARD.startsAt) / DAY);
+
+/** Days left while it runs, counted up ("ends in 90 days" on its first day, 1 on its last). */
+export function launchRewardDaysLeft(now = Date.now()) {
+  return Math.max(0, Math.ceil((LAUNCH_REWARD.endsAt - now) / DAY));
+}

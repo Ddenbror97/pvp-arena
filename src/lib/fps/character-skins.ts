@@ -19,6 +19,7 @@ export const CHARACTER_SKIN_IDS = [
   "azrael_death_stalker",
   "the_enforcer",
   "neon_maverick",
+  "sakura_rogue",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -185,6 +186,31 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     preview: { swatch: ["#7825D9", "#A64DFF", "#18181F", "#F1EFF7", "#E9AD42"] },
     availability: "released",
     collection: "stylized_operators",
+  },
+  sakura_rogue: {
+    id: "sakura_rogue",
+    code: 7,
+    name: "Sakura Rogue",
+    description:
+      "Founder Exclusive: black tactical crop top with sakura embroidery, cargo trousers marked 桜, pink-laced combat boots, cherry-blossom tattoos and a high pink-streaked ponytail.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins sakura.py: a female mercenary (CC4 base "Anna", CC BY) fitted to both
+    // rigs by her own weights, the skeletons unchanged, so hitboxes, animation and camera are
+    // the base characters'. Her own head, hair and body replace the base meshes (none kept).
+    // Never sold: the launch reward for winning one Battle Royale from 6 Dec 2026 to 6 Mar
+    // 2027 (20261202160000_br_launch_reward_sakura_rogue.sql). No vest (nothing to hide in BR).
+    asset: "/fps/models/skins/sakura_rogue.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#141416",
+      sleeves: "#16161a",
+      bareForearms: "/fps/models/skins/sakura_rogue-forearm.webp",
+    },
+    preview: { swatch: ["#141416", "#2A2A30", "#EE549E", "#B07258", "#B9205F"] },
+    availability: "released",
+    collection: "founders_legacy",
   },
 };
 

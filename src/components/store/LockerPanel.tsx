@@ -80,7 +80,12 @@ export function LockerPanel({
       return {
         key: `c:${skin}`,
         name: def.name,
-        subtitle: skin === "default" ? "Standard issue" : `Character · ${modesShort(def.modes)}`,
+        subtitle:
+          skin === "default"
+            ? "Standard issue"
+            : def.collection === "founders_legacy"
+              ? `Founder Exclusive · ${modesShort(def.modes)}`
+              : `Character · ${modesShort(def.modes)}`,
         art: skin === "default" ? DEFAULT_ART : `/store/skins/${skin}-card.webp`,
         portrait: true,
         accent: skinAccent(skin),

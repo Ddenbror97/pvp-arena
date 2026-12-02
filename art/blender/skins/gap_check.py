@@ -48,6 +48,24 @@ for o in base:
         drawn.append(o)
 
 T.POSES["turn"] = [("Neck", (0, 0, 1), 35), ("Head", (0, 0, 1), 30), ("Head", (1, 0, 0), -15)]
+def inside(tree, o, d, far=3.0):
+    n, t, p = 0, 0.0, Vector(o)
+    while t < far:
+        hit = tree.ray_cast(p, Vector(d), far - t)
+        if hit[0] is None:
+            break
+        n += 1
+        t += hit[3] + 1e-4
+        p = hit[0] + Vector(d) * 1e-4
+    return n % 2 == 1
+
+
+def axis_inside(tree, c):
+    """Whether a point of the line is inside what is drawn (most of 6 directions agree)."""
+    dirs = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+    return sum(inside(tree, c, np.array(d, float)) for d in dirs) >= 4
+
+
 bad = 0
 for pose in POSES:
     T.apply_pose(rig, pose)
@@ -55,10 +73,13 @@ for pose in POSES:
     tree, _ = S.bvh_of(drawn)
     J = {b.name: np.array(rig.matrix_world @ pb.head) for b, pb in zip(rig.data.bones, rig.pose.bones)}
     a, b = J["Spine2"], J["HeadTop_End"]
-    gaps = []
+    gaps, skipped = [], 0
     for k in range(40):
         t = 0.35 + 0.6 * k / 39  # from the collar's height to the crown
         c = a + (b - a) * t
+        if not axis_inside(tree, c):  # the head turned off the straight line: no ray there counts
+            skipped += 1
+            continue
         for deg in range(0, 360, 6):
             for elev in (-25, 0, 25):
                 e = math.radians(elev)
@@ -67,7 +88,7 @@ for pose in POSES:
                 hit = tree.ray_cast(start, -d, 0.6)
                 if hit[0] is None:
                     gaps.append((round(float(c[2]), 3), deg, elev))
-    print(f"[{ROLE} {pose}] rays {40 * 60 * 3}, see-through {len(gaps)}", gaps[:12])
+    print(f"[{ROLE} {pose}] rays {(40 - skipped) * 60 * 3}, see-through {len(gaps)}" + (f" (line outside the head/neck at {skipped} of 40 heights)" if skipped else ""), gaps[:12])
     bad += len(gaps)
 S.pose(rig, {})
 sys.exit(1 if bad else 0)

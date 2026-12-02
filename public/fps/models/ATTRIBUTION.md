@@ -303,3 +303,26 @@ the site's own PvP mark (public/brand).
 - Downloaded and evaluated, not used: *Anubis high-top sneakers* (lpriep), *Stylized Gaming
   Headphones with Microphone* (navyasngl), *Free Cartoon Game Man Character (Rigged)* (Canino3d),
   *First-Person Arm & Hand - Fingerless Gloves* (Exactly); all CC BY 4.0.
+
+## Sakura Rogue (skins/sakura_rogue.glb)
+
+A female mercenary, the Founder's Legacy launch reward (owner's brief and concept), built with
+the same pipeline (art/blender/skins, sakura.py) on the unchanged Police and Terrorist skeletons.
+Made for this project: the hair (the scalp lifted and painted, the high ponytail, the scrunchie),
+the lashes, the makeup and the sakura face mark, the face's reshaping, the crop top, the cargo
+trousers, the belt and pouches, the harness, the dog tags, the arm bands, the bracers, the
+drop-leg holster, the pink thigh strap, the knee pads, the combat boots, the tattoos, the
+fingerless gloves (painted), every garment texture and the first-person forearm map.
+
+- **Anna Ipati (animated)** (the body, the head and the eyes, and their skin weights), Jungle Jim:
+  https://sketchfab.com/3d-models/anna-ipati-animated-9ef7dbea47854f49b496e8c0a8332157
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: read in its bind pose and fitted to each character's skeleton by its own weights;
+  the face reshaped (lips, nose, cheekbones, jaw); the hair, eyelashes, teeth, tongue, nails,
+  underwear and the skin under the clothes removed; decimated; its skin textures warmed, the
+  face made up, hair, tattoos and gloves painted on, the irises browned.
+- The 桜 printed on the trousers is set in **Noto Serif CJK JP Bold** (Google, Adobe; SIL Open
+  Font License 1.1: https://openfontlicense.org), rendered into the texture.
+- Downloaded and evaluated, not used: 24 other CC BY 4.0 models (female bases, ponytail hair,
+  tops, trousers, boots, gloves, first-person arms, dog tags); none of their geometry or
+  textures ships.

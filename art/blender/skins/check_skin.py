@@ -5,7 +5,8 @@ meshes (the Police head) with the skin's outfit, posed, rendered from any side.
   python check_skin.py -- <skin.glb> <police|terrorist> <out prefix> [--poses rest,aim,...]
          [--views front:0,back:180,...] [--centre x,y,z] [--scale 2.1] [--size 480] [--base]
 
---base renders the unchanged base character instead (for before/after sheets).
+--base renders the unchanged base character instead (for before/after sheets); --no-base draws
+none of the base meshes (skins that replace the whole character).
 """
 import bpy, json, math, os, sys
 import numpy as np
@@ -50,8 +51,10 @@ if "--base" not in argv:
         if o.type == "ARMATURE" or (o.type == "MESH" and not o.name.startswith(ROLE)):
             bpy.data.objects.remove(o)
     # The skin hides the base body; the Police head (Object_7) stays.
+    # --no-base: the skin replaces every base mesh (keepBase [] in the registry).
+    keep = "@none" if "--no-base" in argv else ("Object_7" if ROLE == "police" else "@none")
     for o in base:
-        if o.type == "MESH" and not o.name.endswith("Object_7" if ROLE == "police" else "@none"):
+        if o.type == "MESH" and not o.name.endswith(keep):
             o.hide_render = True
 files = []
 for pose in POSES:
