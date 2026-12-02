@@ -28,6 +28,7 @@ const KIND_LABEL: Record<string, string> = {
   promo_reward: "Promo reward",
   withdrawal: "Withdrawal",
   refund: "Refund",
+  store_purchase: "Store purchase",
 };
 
 type FundingEvent = {
@@ -415,8 +416,11 @@ export function LedgerHistory({ userId }: { userId: string }) {
                 memo: string | null;
                 game_id: number | null;
               } | null;
+              // Promo rewards and Store purchases carry their own label in the memo
+              // ("Store Purchase — Shadow Operator").
               const kind =
-                tx?.kind === "promo_reward" && tx.memo && tx.memo !== "Promo reward"
+                (tx?.kind === "promo_reward" && tx.memo && tx.memo !== "Promo reward") ||
+                (tx?.kind === "store_purchase" && tx.memo)
                   ? tx.memo
                   : (KIND_LABEL[tx?.kind ?? ""] ?? tx?.kind);
               return (

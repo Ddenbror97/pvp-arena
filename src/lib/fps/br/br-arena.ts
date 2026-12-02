@@ -1,5 +1,5 @@
 import { setFirstPersonSkin } from "../first-person-skin";
-import { brSkinOf, brWeaponSkinOf } from "./match";
+import { brChuteOf, brSkinOf, brWeaponSkinOf } from "./match";
 import { weaponSkinByCode } from "../weapon-skins";
 import type { CharacterSkinId } from "../character-skins";
 import { inVoid, voidSector } from "./mine";
@@ -95,8 +95,11 @@ import {
   loadCanopy,
   swingStep,
   type Canopy,
+  type CanopyTemplate,
   type Swing,
 } from "./canopy";
+import { createCanopySmoke, LOW_AGL, type CanopySmoke } from "./canopy-smoke";
+import { PARACHUTE_SKINS, parseParachuteSkinId, type ParachuteSkinId } from "../parachute-skins";
 import { BrRemoteTimeline } from "./lag";
 import { SnapshotClock } from "../network";
 import { reloadLengthMs, reloadProgress, shellStage } from "./reload-progress";
@@ -565,6 +568,8 @@ export type BrArenaControls = {
   setScenePresented(presented: boolean): void;
   /** Your own character skin, as the server admitted you (br.functions brAdmission `skin`). */
   setOwnSkin(skin: unknown): void;
+  /** Your own parachute skin, as the server admitted you (brAdmission `chute`). */
+  setOwnChute(chute: unknown): void;
   /** Inventory screen open: the cursor is free and the gun is lowered (movement continues). */
   setInventoryOpen(open: boolean): void;
   /** Send an inventory action (equip, drop, heal…) to the server. */
@@ -591,6 +596,8 @@ export type BrArenaControls = {
     geometries: number;
     textures: number;
     programs: number;
+    /** Your canopy's skin as drawn, whether it is open, and its smoke so far (parachute-lab). */
+    chute: { skin: string; open: boolean; nozzles: number; smoke: Record<string, unknown> | null };
     /** Hardware tier this arena was created with, why, and the GPU's name (quality-tier.ts). */
     tier: string;
     tierReason: string;
@@ -1398,11 +1405,82 @@ export function createBrArena(
   /** Supply drops keep the round cargo canopy; players fly the ram-air wing (canopy.ts). */
   let chuteTemplate: THREE.Object3D | null = null;
   let crateTemplate: THREE.Object3D | null = null;
-  /** Your own canopy, those of the nearest others (full) and the rest (one instanced draw). */
+  /**
+   * Your own canopy, those of the nearest others (full) and the rest (one instanced draw per
+   * canopy skin). Parachute skins (parachute-skins.ts) load when a flier wearing one is first
+   * seen (yours at once): their shaders are compiled off the frame, and until then the default
+   * canopy stands in. Cosmetic: the canopy is drawn on the same motion whatever its skin.
+   */
   let myCanopy: Canopy | null = null;
-  let wingTemplate: Parameters<typeof createCanopy>[0] | null = null;
-  const canopyPool: Canopy[] = [];
-  let farCanopies: ReturnType<typeof createFarCanopies> | null = null;
+  let myChute: ParachuteSkinId = "default";
+  /** Which skin myCanopy was made of. */
+  let myCanopyChute: ParachuteSkinId = "default";
+  const wingTemplates = new Map<ParachuteSkinId, CanopyTemplate>();
+  const wingLoading = new Set<ParachuteSkinId>();
+  let islandBase: URL | null = null;
+  const canopyPools = new Map<ParachuteSkinId, { list: Canopy[]; used: number }>();
+  const farCanopies = new Map<ParachuteSkinId, ReturnType<typeof createFarCanopies>>();
+  /** Coloured smoke, one instanced draw per smoke colour (canopy-smoke.ts). */
+  const smokes = new Map<ParachuteSkinId, CanopySmoke>();
+  const smokeQuality = tier.tier === "low" ? "low" : tier.tier === "balanced" ? "balanced" : "high";
+  /** A skin's template when it is ready; else it starts loading and the default stands in. */
+  const wingFor = (id: ParachuteSkinId): { id: ParachuteSkinId; t: CanopyTemplate } | null => {
+    const t = wingTemplates.get(id);
+    if (t) return { id, t };
+    const asset = PARACHUTE_SKINS[id].asset;
+    if (asset && !wingLoading.has(id) && island && islandBase) {
+      wingLoading.add(id);
+      void loadCanopy(island.loader, new URL(asset.replace(/^\//, ""), islandBase).href)
+        .then(async (template) => {
+          if (disposed) return;
+          // Its materials compiled before it is first drawn (no hitch as it comes into view).
+          const probe = createCanopy(template);
+          scene.add(probe.root);
+          await renderer.compileAsync(probe.root, camera, scene).catch(() => {});
+          scene.remove(probe.root);
+          if (disposed) return;
+          const smoke = PARACHUTE_SKINS[id].smoke;
+          if (smoke && !smokes.has(id)) {
+            const fx = createCanopySmoke(smokeQuality, smoke);
+            scene.add(fx.mesh);
+            smokes.set(id, fx);
+          }
+          const far = createFarCanopies(template, MAX_PLAYERS);
+          scene.add(far.mesh);
+          farCanopies.set(id, far);
+          wingTemplates.set(id, template);
+        })
+        .catch(() => {});
+    }
+    const d = wingTemplates.get("default");
+    return d ? { id: "default", t: d } : null;
+  };
+  /** A pooled full canopy of this skin for this frame (the pools are reset each frame). */
+  const pooledCanopy = (id: ParachuteSkinId, t: CanopyTemplate) => {
+    let pool = canopyPools.get(id);
+    if (!pool) canopyPools.set(id, (pool = { list: [], used: 0 }));
+    let c = pool.list[pool.used];
+    if (!c) {
+      c = createCanopy(t);
+      pool.list.push(c);
+      scene.add(c.root);
+    }
+    pool.used++;
+    return c;
+  };
+  const smokeAt = new THREE.Vector3();
+  /** The smoke from an open canopy's nozzles (a skin that has them), above LOW_AGL. */
+  const canopySmoke = (c: Canopy, id: ParachuteSkinId, key: number, now: number) => {
+    const fx = smokes.get(id);
+    if (!fx || !c.open || !c.root.visible || !c.nozzles.length) return;
+    c.root.updateMatrixWorld(true);
+    for (let i = 0; i < c.nozzles.length; i++) {
+      c.nozzles[i]!.getWorldPosition(smokeAt);
+      const agl = smokeAt.y - solid().hf.heightAt(smokeAt.x, smokeAt.z);
+      if (agl < LOW_AGL) continue;
+      fx.emit(key * 2 + i, smokeAt, camera.position.distanceTo(smokeAt), now / 1000);
+    }
+  };
   /**
    * Each flier's canopy, read from their synced motion: when it began to open and when they
    * landed (for the deploy and collapse animations), heading, turn rate and sink rate (steering,
@@ -1951,12 +2029,16 @@ export function createBrArena(
     chuteTemplate = chute;
     crateTemplate = crate;
     if (wing) {
-      wingTemplate = wing;
+      wingTemplates.set("default", wing);
+      islandBase = new URL(base);
       myCanopy = createCanopy(wing);
       myCanopy.root.visible = false;
       scene.add(myCanopy.root);
-      farCanopies = createFarCanopies(wing, MAX_PLAYERS);
-      scene.add(farCanopies.mesh);
+      const far = createFarCanopies(wing, MAX_PLAYERS);
+      farCanopies.set("default", far);
+      scene.add(far.mesh);
+      // Your own skin's canopy loads now (it is drawn the moment you jump).
+      if (myChute !== "default") wingFor(myChute);
     }
     progress(0.96, "Preparing shaders");
     camera.position.set(0, 900, 0);
@@ -3515,8 +3597,10 @@ export function createBrArena(
     gear: number;
     /** The character skin (match.ts brSkinOf: the gear field's bits 15–17). */
     skin: CharacterSkinId;
-    /** The gun in hand's weapon skin code (match.ts brWeaponSkinOf: bits 18–20; 0 none). */
+    /** The gun in hand's weapon skin code (match.ts brWeaponSkinOf: bits 20–22; 0 none). */
     wskin: number;
+    /** The parachute skin (match.ts brChuteOf: bits 18–19). */
+    chute: ParachuteSkinId;
     /** The Laser Sight on the gun in hand (match.ts laserRow): 0 none, 1 off, 2+ on. */
     laser: number;
     /** Taking Painkillers (1). */
@@ -3603,6 +3687,10 @@ export function createBrArena(
    * canopy opens (`opening` 1 → 0), damped, never into the ground. The view's pitch is held
    * between looking well down and a little up, so the camera never sits inside the canopy.
    * Yours in the air, and a spectator's view of a flier.
+   *
+   * Under a canopy (`canopy` 0 → 1 as it fills) the view rises over it and looks down on its
+   * top, where a canopy skin is seen (owner, 2026-12-01: "more from above … i will build skins
+   * to the parachute and needs to be displayed"), with the pilot below its back edge.
    */
   function airChase(
     rig: ChaseRig,
@@ -3613,19 +3701,26 @@ export function createBrArena(
     viewPitch: number,
     heading: number,
     opening: number,
+    canopy: number,
     diving: number,
     roll: number,
     dtMs: number,
   ) {
-    const dist = 6.4 + 3.5 * opening + 0.9 * diving;
-    const camPitch = Math.max(-0.75, Math.min(0.3, viewPitch)) - 0.14 - 0.22 * diving;
+    // Free fall: 8.4 m back, a little above, looking a little down. Under the canopy: as far
+    // back, 31° above the canopy's middle (4.5 m over the feet), so the camera is about 8.9 m
+    // up, over the canopy's top (7.3 m), and looks down on it: the wing fills the middle of
+    // the view, the pilot below its back edge.
+    const dist = 8.4 + 3.5 * opening + 0.9 * diving;
+    const tilt = 0.14 + 0.41 * canopy;
+    const camPitch = Math.max(-0.75, Math.min(0.3, viewPitch)) - tilt - 0.22 * diving;
     const lead = 2.2 * diving;
-    const pivotY = py + 2.5 - 1.2 * diving;
+    const rise = 3 + 1.5 * canopy;
+    const pivotY = py + rise - 1.2 * diving;
     // The offset from the pilot is what is damped (no snapping), not the camera's place in
     // the world: the camera moves with them at any speed, only its orbit eases.
     const ox = Math.sin(viewYaw) * Math.cos(camPitch) * dist,
       oz = Math.cos(viewYaw) * Math.cos(camPitch) * dist,
-      oy = 2.5 - Math.sin(camPitch) * dist;
+      oy = rise - Math.sin(camPitch) * dist;
     if (!rig.set) rig.cam.set(ox, oy, oz);
     rig.set = true;
     rig.cam.lerp(forward.set(ox, oy, oz), 1 - Math.exp(-dtMs / 90));
@@ -3956,6 +4051,7 @@ export function createBrArena(
             gear: 0,
             skin: "default",
             wskin: 0,
+            chute: "default",
             laser: 0,
             pills: 0,
             carried: 0,
@@ -4029,6 +4125,7 @@ export function createBrArena(
         pose.pills = ((state[11] ?? 0) >> 14) & 1;
         pose.skin = brSkinOf(state[11]);
         pose.wskin = brWeaponSkinOf(state[11]);
+        pose.chute = brChuteOf(state[11]);
         pose.carried = state[12] ?? 0;
         pose.vehicle = state[8] ?? -1;
         pose.rappel = pose.phase === "rappel" ? readRappelRow(state, 13, pose.rappelSeen) : null;
@@ -4122,7 +4219,8 @@ export function createBrArena(
     }
     for (const slot of actors) if (!near.has(slot.seat)) slot.seat = -1;
     // Canopies: track every flier (deploy, steering, sink, landing) from their motion.
-    farCanopies?.begin();
+    for (const far of farCanopies.values()) far.begin();
+    for (const pool of canopyPools.values()) pool.used = 0;
     let fullCanopies = 0;
     const sec = dtMs / 1000;
     for (const o of others) {
@@ -4183,13 +4281,9 @@ export function createBrArena(
         ((flying ? Math.max(-1, Math.min(1, tr.turn / DROP.parachute.turnRate)) * 0.21 : 0) -
           tr.roll) *
         (1 - Math.exp(-dtMs / 180));
-      if (fullCanopies < NEAR_CANOPIES && (near.has(o.seat) || o.d < 400 * 400) && wingTemplate) {
-        let c = canopyPool[fullCanopies];
-        if (!c) {
-          c = createCanopy(wingTemplate);
-          canopyPool.push(c);
-          scene.add(c.root);
-        }
+      const wing = wingFor(o.chute);
+      if (fullCanopies < NEAR_CANOPIES && (near.has(o.seat) || o.d < 400 * 400) && wing) {
+        const c = pooledCanopy(wing.id, wing.t);
         fullCanopies++;
         chuteHarness.set(tr.x, tr.y + HARNESS_Y, tr.z);
         hangCanopy(c.root, chuteHarness, tr.h, tr.swing.angle, tr.roll);
@@ -4202,10 +4296,13 @@ export function createBrArena(
           dive,
           time: now / 1000 + o.seat,
         });
-      } else if (flying) farCanopies?.add(o.pos, tr.h, (brakeL - brakeR) * 0.16, 1);
+        canopySmoke(c, wing.id, o.seat, now);
+      } else if (flying && wing)
+        farCanopies.get(wing.id)?.add(o.pos, tr.h, (brakeL - brakeR) * 0.16, 1);
     }
-    for (let i = fullCanopies; i < canopyPool.length; i++) canopyPool[i]!.root.visible = false;
-    farCanopies?.end();
+    for (const pool of canopyPools.values())
+      for (let i = pool.used; i < pool.list.length; i++) pool.list[i]!.root.visible = false;
+    for (const far of farCanopies.values()) far.end();
     rappelRopes?.begin();
     for (const o of others) {
       let slot = near.has(o.seat) ? actors.find((s) => s.seat === o.seat) : undefined;
@@ -4651,6 +4748,17 @@ export function createBrArena(
     );
     // Into a turn the system banks (the pilot swings out under the wing).
     const systemRoll = underCanopy ? bank * 1.5 : 0;
+    // Your canopy in your skin once it is ready (the default until then).
+    if (myCanopy && myCanopyChute !== myChute) {
+      const mine = wingFor(myChute);
+      if (mine && mine.id !== myCanopyChute) {
+        scene.remove(myCanopy.root);
+        myCanopy = createCanopy(mine.t);
+        myCanopy.root.visible = false;
+        scene.add(myCanopy.root);
+        myCanopyChute = mine.id;
+      }
+    }
     if (myCanopy) {
       if (underCanopy) {
         // In first person the lines meet a metre higher, above the view (never across it), and
@@ -4671,6 +4779,7 @@ export function createBrArena(
           dive: diveEase,
           time: now / 1000,
         });
+        canopySmoke(myCanopy, myCanopyChute, 1000, now);
       } else if (myLanded && now - myLanded.at < COLLAPSE_S * 1000) {
         chuteHarness.set(myLanded.x, myLanded.y + HARNESS_Y, myLanded.z);
         hangCanopy(myCanopy.root, chuteHarness, myLanded.h, 0, 0);
@@ -4684,6 +4793,8 @@ export function createBrArena(
         });
       } else myCanopy.root.visible = false;
     }
+    // This frame's new smoke puffs (yours and the others' canopies above) up to the GPU.
+    for (const fx of smokes.values()) fx.end(now / 1000);
     // The zip-line (zipline.ts): your ride as drawn this frame, on the preview's sub-step clock.
     const riding = body.phase === "zip" && !kit?.dead;
     if (riding && !zipRiding) {
@@ -5048,7 +5159,8 @@ export function createBrArena(
       // further back, its aim led ahead along the way the pilot and wing swing, so you see the
       // pilot, the whole wing out in front and the ground coming up.
       const diving = underCanopy ? Math.max(0, Math.min(1, mySwing.angle / DIVE_SWING)) : 0;
-      airChase(myChase, px, py, pz, yaw, pitch, chuteHeading, opening, diving, bank, dtMs);
+      const canopy = underCanopy ? 1 - opening : 0;
+      airChase(myChase, px, py, pz, yaw, pitch, chuteHeading, opening, canopy, diving, bank, dtMs);
     } else {
       myChase.set = false;
       const seen = viewPose.body;
@@ -5453,6 +5565,7 @@ export function createBrArena(
           watchCam.pitch,
           under ? tr.h : watchCam.yaw,
           under ? Math.max(0, 1 - (now - tr.since) / (DEPLOY_S * 1000)) : 0,
+          under ? Math.min(1, (now - tr.since) / (DEPLOY_S * 1000)) : 0,
           under ? Math.max(0, Math.min(1, tr.swing.angle / DIVE_SWING)) : 0,
           under ? tr.roll : 0,
           dtMs,
@@ -6479,6 +6592,10 @@ export function createBrArena(
       figureActor.setSkin(skin);
       setFirstPersonSkin(skin);
     },
+    setOwnChute(chute) {
+      myChute = parseParachuteSkinId(chute);
+      if (myChute !== "default") wingFor(myChute);
+    },
     setInventoryOpen(open) {
       if (open) flight.holdPitch(false);
       inventoryOpen = open;
@@ -6515,6 +6632,12 @@ export function createBrArena(
         /** Your own figure and canopy as drawn (parachute-lab.mjs), and the view's heading. */
         figure: me.root,
         canopy: myCanopy?.root ?? null,
+        chute: {
+          skin: myCanopyChute,
+          open: myCanopy?.open ?? false,
+          nozzles: myCanopy?.nozzles.length ?? 0,
+          smoke: smokes.get(myCanopyChute)?.stats() ?? null,
+        },
         yaw,
         pending: pending.length,
         loot: loot?.items.size ?? 0,

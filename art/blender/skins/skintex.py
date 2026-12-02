@@ -5,7 +5,7 @@ merged into one outfit mesh per rig, checks rendered and the GLB exported.
 
 Atlas cells (u0, v0, u1, v1; Blender UVs, v up). The garments' own UVs fill their cell.
 """
-import bpy, bmesh, json, math, os
+import bpy, bmesh, json, math, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -89,6 +89,8 @@ class Atlas:
         self.normal = np.zeros((SIZE["normal"], SIZE["normal"], 3), np.float32) + [0.5, 0.5, 1.0]
         self.mr = np.zeros((SIZE["mr"], SIZE["mr"], 3), np.float32) + [0, 0.88, 0]
         self.done = set()
+        self.baked = {}  # premium parts' maps by cell (shared by both rigs)
+        CELLS.update({k: tuple(v) for k, v in cfg.get("cells", {}).items()})
 
     def rect(self, cell, size):
         u0, v0, u1, v1 = CELLS[cell] if isinstance(cell, str) else cell
@@ -195,6 +197,9 @@ def gloss_to_rough(path, size):
 
 def paint_garments(atlas):
     c = atlas.cfg
+    if c.get("neon"):  # Neon Maverick paints its own (stylized.py)
+        import stylized
+        return stylized.paint_garments(atlas, sys.modules[__name__])
     pal = lambda k: [hexrgb(x) for x in c[k]]
     n = 1024
     for cell, tex, key, seed in (("shirt", "Material_17", "shirt", 1), ("trousers", "Material_16", "trousers", 2)):
@@ -300,7 +305,7 @@ def place_parts(atlas, role, parts, body):
         else:
             set_uv(o, to_cell("vest"))
     for o in parts["headwear"]:
-        if "balaclava" in o.name or "gaiter" in o.name:
+        if "balaclava" in o.name or "gaiter" in o.name or o.name.endswith("-neck"):
             set_uv(o, to_cell("headwear"))
             if "headwear" not in atlas.done:
                 paint_knit(atlas)
@@ -310,6 +315,15 @@ def place_parts(atlas, role, parts, body):
                 paint_shemagh(atlas)
     for o in parts["kept"]:
         paint_kept(atlas, role, o, body)
+    for o, cell in parts.get("premium", []) + parts.get("premium_vest", []):
+        set_uv(o, to_cell(cell))
+        if cell not in atlas.done:
+            m = atlas.baked[cell]
+            rough = m.get("rough")
+            atlas.paste(cell, color=m["color"], normal=m.get("normal"),
+                        rough=rough[..., 0] if rough is not None else None,
+                        metal=m["metal"][..., 0] if "metal" in m else 0.0)
+            atlas.done.add(cell)
 
 
 PATCH_CELL = (0.5 + 0.25 * 0.0, 0.25 * 0.78, 0.5 + 0.25 * 1.0, 0.25 * 1.0)
@@ -336,7 +350,13 @@ def paint_knit(atlas):
     """Rib-knit balaclava: the pack's knit fabric detail (its mask's colour map, luminance only)
     tiled, with vertical ribs in the normal map."""
     c = atlas.cfg
-    a = load_rgb(src("pack", "textures", "add.001_baseColor.png"), 1024)[400:656, 40:296]
+    pack = src("pack", "textures", "add.001_baseColor.png")
+    if os.path.exists(pack) and not c.get("knit_procedural"):
+        a = load_rgb(pack, 1024)[400:656, 40:296]
+    else:  # a knit's grain without the pack: fine noise
+        rng = np.random.default_rng(5)
+        n = rng.random((64, 64)).astype(np.float32)
+        a = np.dstack([resize(n, (256, 256))] * 3) * 0.5 + 0.25
     L = lum(a)
     L = L / max(L.mean(), 1e-3)
     tile = np.tile(L, (2, 2))
@@ -436,17 +456,17 @@ def paint_kept(atlas, role, o, body):
 
 def merge_parts(role, rig, parts, mat):
     """Join the parts into one mesh, the vest (and its patches) last in the index buffer."""
-    order = ["kept", "shirt", "trousers", "boots", "headwear", "vest"]
+    order = ["kept", "shirt", "trousers", "boots", "headwear", "premium", "vest", "premium_vest"]
     marker = bpy.data.materials.get("vest-marker") or bpy.data.materials.new("vest-marker")
     objs = []
     for k in order:
-        for o in parts[k]:
+        for o in (parts.get(k, []) if not k.startswith("premium") else [x[0] for x in parts.get(k, [])]):
             for m in list(o.modifiers):
                 o.modifiers.remove(m)
             o.data.materials.clear()
             o.data.materials.append(mat)
             o.data.materials.append(marker)  # slot 1 marks the vest while sorting
-            idx = 1 if k == "vest" else 0
+            idx = 1 if k in ("vest", "premium_vest") else 0
             for p in o.data.polygons:
                 p.material_index = idx
             # One UV layer, named alike, so the join keeps them together.
@@ -454,6 +474,9 @@ def merge_parts(role, rig, parts, mat):
                 o.data.uv_layers.remove(o.data.uv_layers[1])
             o.data.uv_layers[0].name = "UVMap"
             objs.append(o)
+    if os.environ.get("SKIN_TRIS"):  # the triangle budget by part
+        tri = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
+        print(f"[{role}] triangles:", ", ".join(f"{o.name.split('-', 1)[-1]} {tri(o)}" for o in sorted(objs, key=tri, reverse=True)))
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)

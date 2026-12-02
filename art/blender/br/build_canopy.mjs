@@ -20,8 +20,27 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Document, NodeIO } from "@gltf-transform/core";
+import { EXTTextureWebP } from "@gltf-transform/extensions";
 
-const OUT = path.resolve("public/fps/br/models/canopy.glb");
+/**
+ * Canopy skins (parachute-skins.ts): `--skin <id>` builds the same wing with texture
+ * coordinates, the skin's textures (canopy_skin_textures.py, in canopy-skins/), smoke canisters
+ * at the wingtips with their nozzles as "SmokeL"/"SmokeR", and writes canopy-<id>.glb. Without
+ * it, the default canopy as before (vertex colours, no textures).
+ */
+const SKIN = process.argv.includes("--skin")
+  ? process.argv[process.argv.indexOf("--skin") + 1]
+  : null;
+const OUT = path.resolve(`public/fps/br/models/${SKIN ? `canopy-${SKIN}` : "canopy"}.glb`);
+// The skin textures' layout (canopy_skin_textures.py; glTF image space, y down).
+const UVR = {
+  top: [0, 0.5],
+  bottom: [0.5, 0.875],
+  ribs: [0.875, 0.953],
+  inlet: [0.953, 0.977],
+  canister: [0.977, 1],
+};
+const vy = (r, f) => UVR[r][0] + (UVR[r][1] - UVR[r][0]) * f;
 
 const SPAN = 8.4,
   CHORD = 3.0,
@@ -77,6 +96,7 @@ function brake(u, t, side) {
 // ------------------------------------------------------------------ wing mesh
 const pos = [],
   col = [],
+  uvs = [],
   idx = [];
 const tBrakeL = [],
   tBrakeR = [],
@@ -85,9 +105,10 @@ const OLIVE = [0.17, 0.19, 0.13],
   BLACK = [0.07, 0.075, 0.07],
   SEAM = 0.55,
   INLET = [0.02, 0.02, 0.02];
-const vert = (p, c, u, t) => {
+const vert = (p, c, u, t, uv = [0, 0]) => {
   pos.push(...p);
   col.push(...c);
+  uvs.push(...uv);
   const l = brake(u, t, -1),
     r = brake(u, t, 1);
   tBrakeL.push(...l);
@@ -102,8 +123,9 @@ const tAt = (j) => {
   return v * v * 0.35 + v * 0.65; // denser at the leading edge
 };
 for (let cell = 0; cell < CELLS; cell++) {
-  // Panels alternate olive and black (the reference's dark military canopy).
-  const base = cell % 2 ? BLACK : OLIVE;
+  // Panels alternate olive and black (the reference's dark military canopy); a skin's texture
+  // carries its own colours (the vertex colours keep only the light).
+  const base = SKIN ? [1, 1, 1] : cell % 2 ? BLACK : OLIVE;
   for (const s of [1, -1]) {
     const grid = [];
     for (let i = 0; i <= SPAN_SEG; i++) {
@@ -118,15 +140,18 @@ for (let cell = 0; cell < CELLS; cell++) {
           Math.sin(Math.PI * f) *
           (s > 0 ? 0.075 : -0.035) *
           Math.sin(Math.PI * Math.min(1, tt * 1.2 + 0.05));
-        const seam = Math.min(f, 1 - f) < 0.07 || tt > 0.97 ? SEAM : 1;
+        const seam = SKIN ? 1 : Math.min(f, 1 - f) < 0.07 || tt > 0.97 ? SEAM : 1;
         // The underside reads lit from within (light through the cells), not as a black slab.
-        const shade = (s > 0 ? 1 : 1.9) * seam * (0.92 + 0.08 * Math.sin(tt * 9 + cell));
+        const shade = SKIN
+          ? (s > 0 ? 1 : 1.35) * (0.94 + 0.06 * Math.sin(tt * 9 + cell))
+          : (s > 0 ? 1 : 1.9) * seam * (0.92 + 0.08 * Math.sin(tt * 9 + cell));
         row.push(
           vert(
             wing(u, tt, s, bulge),
             base.map((v) => v * shade),
             u,
             tt,
+            [(u + 1) / 2, s > 0 ? vy("top", tt) : vy("bottom", (tt - 0.07) / 0.93)],
           ),
         );
       }
@@ -151,8 +176,10 @@ for (let r = 0; r <= CELLS; r++) {
     prevL = -1;
   for (let j = 0; j <= 10; j++) {
     const t = 0.07 + (j / 10) * 0.9;
-    const up = vert(wing(u, t, 1), RIB, u, t),
-      lo = vert(wing(u, t, -1), RIB, u, t);
+    const rc = SKIN ? [0.9, 0.9, 0.9] : RIB,
+      ru = (r + 0.05 + ((t - 0.07) / 0.9) * 0.9) / (CELLS + 1);
+    const up = vert(wing(u, t, 1), rc, u, t, [ru, vy("ribs", 0.04)]),
+      lo = vert(wing(u, t, -1), rc, u, t, [ru, vy("ribs", 0.96)]);
     if (prevU >= 0) idx.push(prevU, up, prevL, up, lo, prevL);
     prevU = up;
     prevL = lo;
@@ -163,11 +190,58 @@ for (let cell = 0; cell < CELLS; cell++)
   for (let i = 0; i < SPAN_SEG; i++) {
     const u0 = ((cell + i / SPAN_SEG) / CELLS) * 2 - 1,
       u1 = ((cell + (i + 1) / SPAN_SEG) / CELLS) * 2 - 1;
-    const a = vert(wing(u0, 0.0, 1), INLET, u0, 0),
-      b = vert(wing(u1, 0.0, 1), INLET, u1, 0),
-      c = vert(wing(u1, 0.07, -1), INLET, u1, 0.07),
-      d = vert(wing(u0, 0.07, -1), INLET, u0, 0.07);
+    const ic = SKIN ? [1, 1, 1] : INLET;
+    const a = vert(wing(u0, 0.0, 1), ic, u0, 0, [(u0 + 1) / 2, vy("inlet", 0.1)]),
+      b = vert(wing(u1, 0.0, 1), ic, u1, 0, [(u1 + 1) / 2, vy("inlet", 0.1)]),
+      c = vert(wing(u1, 0.07, -1), ic, u1, 0.07, [(u1 + 1) / 2, vy("inlet", 0.9)]),
+      d = vert(wing(u0, 0.07, -1), ic, u0, 0.07, [(u0 + 1) / 2, vy("inlet", 0.9)]);
     idx.push(a, b, d, b, c, d);
+  }
+// Skins: a smoke canister under each wingtip (its nozzle at the back: where the trail starts).
+const nozzles = [];
+if (SKIN)
+  for (const side of [-1, 1]) {
+    const u = side * 0.97,
+      t = 0.55;
+    const under = wing(u, t, -1);
+    const a = u * theta; // the arc's outward normal there
+    const nx = Math.sin(a),
+      ny = Math.cos(a);
+    const c = [under[0] - nx * 0.1, under[1] - ny * 0.1, under[2]];
+    const R = 0.06,
+      L = 0.34,
+      SEG = 12;
+    const ring = (z, r, v) => {
+      const out = [];
+      for (let k = 0; k <= SEG; k++) {
+        const ang = (2 * Math.PI * k) / SEG;
+        // round the chord axis (z), in the plane of the arc's normal and the span
+        const dx = Math.cos(ang) * r,
+          dn = Math.sin(ang) * r;
+        out.push(
+          vert([c[0] + dx * ny + dn * nx, c[1] - dx * nx + dn * ny, c[2] + z], [1, 1, 1], u, t, [
+            k / SEG,
+            vy("canister", v),
+          ]),
+        );
+      }
+      return out;
+    };
+    const rings = [
+      ring(-L / 2, R * 0.6, 0.05),
+      ring(-L / 2 + 0.04, R, 0.3),
+      ring(L / 2 - 0.04, R, 0.7),
+      ring(L / 2, R * 0.75, 0.95),
+    ];
+    for (let q = 0; q < rings.length - 1; q++)
+      for (let k = 0; k < SEG; k++) {
+        const p0 = rings[q][k],
+          p1 = rings[q][k + 1],
+          p2 = rings[q + 1][k + 1],
+          p3 = rings[q + 1][k];
+        idx.push(p0, p1, p3, p1, p2, p3);
+      }
+    nozzles.push([c[0], c[1], c[2] + L / 2 + 0.02]);
   }
 const wingTris = idx.length / 3;
 
@@ -235,6 +309,7 @@ for (const side of [-1, 1]) {
 
 // ------------------------------------------------------------------ far stand-in
 const fpos = [],
+  fuv = [],
   fidx = [];
 const FU = 8,
   FT = 4;
@@ -245,6 +320,7 @@ for (const s of [1, -1]) {
       const u = (i / FU) * 2 - 1,
         t = j / FT;
       fpos.push(...wing(u, s < 0 ? 0.07 + t * 0.93 : t, s));
+      fuv.push((u + 1) / 2, s > 0 ? vy("top", t) : vy("bottom", t));
     }
   for (let i = 0; i < FU; i++)
     for (let j = 0; j < FT; j++) {
@@ -258,6 +334,17 @@ for (const s of [1, -1]) {
 // ------------------------------------------------------------------ glTF
 const doc = new Document();
 const buffer = doc.createBuffer();
+const SKIN_DIR = path.resolve("art/blender/br/canopy-skins");
+const image = (name) => {
+  doc.createExtension(EXTTextureWebP).setRequired(true);
+  return doc
+    .createTexture(name)
+    .setImage(fs.readFileSync(path.join(SKIN_DIR, `${SKIN}-${name}.webp`)))
+    .setMimeType("image/webp");
+};
+const skinMaps = SKIN ? { color: image("color"), emissive: image("emissive") } : null;
+/** A skin's cords: dark violet (the default's olive-grey). */
+const CORD = SKIN ? [0.16, 0.08, 0.26, 1] : [0.3, 0.3, 0.28, 1];
 const acc = (type, arr, ctor = Float32Array) =>
   doc.createAccessor().setType(type).setArray(new ctor(arr)).setBuffer(buffer);
 const fabric = doc
@@ -266,9 +353,15 @@ const fabric = doc
   .setRoughnessFactor(0.92)
   .setMetallicFactor(0)
   .setDoubleSided(true);
+if (skinMaps)
+  fabric
+    .setBaseColorTexture(skinMaps.color)
+    .setEmissiveTexture(skinMaps.emissive)
+    .setEmissiveFactor([1, 1, 1])
+    .setRoughnessFactor(0.86);
 const cord = doc
   .createMaterial("Cord")
-  .setBaseColorFactor([0.3, 0.3, 0.28, 1])
+  .setBaseColorFactor(CORD)
   .setRoughnessFactor(1)
   .setMetallicFactor(0);
 const names = ["brakeL", "brakeR", "flare"];
@@ -281,6 +374,7 @@ const wingPrim = doc
   .setAttribute("COLOR_0", acc("VEC3", col))
   .setIndices(acc("SCALAR", idx, Uint32Array))
   .setMaterial(fabric);
+if (SKIN) wingPrim.setAttribute("TEXCOORD_0", acc("VEC2", uvs));
 wingPrim.addTarget(target("brakeL", tBrakeL));
 wingPrim.addTarget(target("brakeR", tBrakeR));
 wingPrim.addTarget(target("flare", tFlare));
@@ -309,19 +403,32 @@ const farPrim = doc
   .setAttribute("POSITION", acc("VEC3", fpos))
   .setIndices(acc("SCALAR", fidx, Uint32Array))
   .setMaterial(
-    doc
-      .createMaterial("FabricFar")
-      .setBaseColorFactor([0.1, 0.11, 0.09, 1])
-      .setRoughnessFactor(1)
-      .setMetallicFactor(0)
-      .setDoubleSided(true),
+    SKIN
+      ? doc
+          .createMaterial("FabricFar")
+          .setBaseColorTexture(skinMaps.color)
+          .setEmissiveTexture(skinMaps.emissive)
+          .setEmissiveFactor([1, 1, 1])
+          .setRoughnessFactor(1)
+          .setMetallicFactor(0)
+          .setDoubleSided(true)
+      : doc
+          .createMaterial("FabricFar")
+          .setBaseColorFactor([0.1, 0.11, 0.09, 1])
+          .setRoughnessFactor(1)
+          .setMetallicFactor(0)
+          .setDoubleSided(true),
   );
+if (SKIN) farPrim.setAttribute("TEXCOORD_0", acc("VEC2", fuv));
 const farMesh = doc.createMesh("CanopyFar").addPrimitive(farPrim);
 
 const scene = doc.createScene("Canopy");
 scene.addChild(doc.createNode("Canopy").setMesh(wingMesh));
 scene.addChild(doc.createNode("Lines").setMesh(lineMesh));
 scene.addChild(doc.createNode("CanopyFar").setMesh(farMesh));
+nozzles.forEach((p, i) =>
+  scene.addChild(doc.createNode(i ? "SmokeR" : "SmokeL").setTranslation(p)),
+);
 doc.getRoot().setDefaultScene(scene);
 
 // Normals for the wing (smooth, from the triangles).
@@ -349,7 +456,7 @@ doc.getRoot().setDefaultScene(scene);
   wingPrim.setAttribute("NORMAL", acc("VEC3", n));
 }
 
-await new NodeIO().write(OUT, doc);
+await new NodeIO().registerExtensions([EXTTextureWebP]).write(OUT, doc);
 console.log(
-  `canopy.glb: wing ${wingTris} triangles, ${lpos.length / 6} lines, far ${fidx.length / 3} triangles, ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`,
+  `${path.basename(OUT)}: wing ${wingTris} triangles, ${lpos.length / 6} lines, far ${fidx.length / 3} triangles, ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`,
 );

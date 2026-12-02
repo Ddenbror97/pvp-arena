@@ -72,18 +72,51 @@ export function bindOutfit(
   source: THREE.SkinnedMesh,
   root: THREE.Object3D,
   options: { noVest: boolean },
-): { mesh: THREE.SkinnedMesh; dispose(): void } | null {
+): { mesh: THREE.SkinnedMesh; cosmetic: THREE.Bone[]; dispose(): void } | null {
   const { joints, bindMatrix, parent } = baseJoints(root);
   if (!bindMatrix || !parent) return null;
   const bones: THREE.Bone[] = [],
-    inverses: THREE.Matrix4[] = [];
-  for (const b of source.skeleton.bones) {
+    inverses: THREE.Matrix4[] = [],
+    cosmetic: THREE.Bone[] = [];
+  const bindOf = new Map<string, THREE.Matrix4>(); // bone name → its bind (world-at-rest) matrix
+  source.skeleton.bones.forEach((b, i) => {
+    const name = b.name.replace(/_\d+$/, "");
+    const j = joints.get(b.name) ?? joints.get(name);
+    bindOf.set(name, (j ? j.inverse : source.skeleton.boneInverses[i]!).clone().invert());
+  });
+  for (let i = 0; i < source.skeleton.bones.length; i++) {
+    const b = source.skeleton.bones[i]!;
     // Both rigs' skeletons are in one file: GLTFLoader suffixes the second's repeated names
     // ("Hips" → "Hips_1"), as the game's own bone lookup strips them.
-    const j = joints.get(b.name) ?? joints.get(b.name.replace(/_\d+$/, ""));
-    if (!j) return null;
-    bones.push(j.bone);
-    inverses.push(j.inverse.clone());
+    const name = b.name.replace(/_\d+$/, "");
+    const j = joints.get(b.name) ?? joints.get(name);
+    if (j) {
+      bones.push(j.bone);
+      inverses.push(j.inverse.clone());
+      continue;
+    }
+    // A cosmetic bone of the outfit's own (Azrael's cloak: cloak_*): hung from its parent in the
+    // character's skeleton at its bind place, posed by the game (character-cloak.ts). Never a
+    // gameplay bone: hitboxes, IK and animation do not see it.
+    if (!COSMETIC_BONE.test(name)) return null;
+    const parentName = (b.parent?.name ?? "").replace(/_\d+$/, "");
+    const parent =
+      cosmetic.find((c) => c.name === parentName) ?? joints.get(parentName)?.bone ?? null;
+    const parentBind = bindOf.get(parentName);
+    if (!parent || !parentBind) return null;
+    const bone = new THREE.Bone();
+    bone.name = name;
+    // At rest: parent's bind × local = this bone's bind.
+    parentBind
+      .clone()
+      .invert()
+      .multiply(bindOf.get(name)!)
+      .decompose(bone.position, bone.quaternion, bone.scale);
+    bone.userData["cosmetic"] = true;
+    parent.add(bone);
+    cosmetic.push(bone);
+    bones.push(bone);
+    inverses.push(source.skeleton.boneInverses[i]!.clone());
   }
   const material = (source.material as THREE.Material).clone();
   const mesh = new THREE.SkinnedMesh(
@@ -100,13 +133,18 @@ export function bindOutfit(
   parent.add(mesh);
   return {
     mesh,
+    cosmetic,
     dispose() {
       mesh.removeFromParent();
+      for (const c of cosmetic) c.removeFromParent();
       material.dispose();
       skeleton.dispose();
     },
   };
 }
+
+/** The outfit's own cosmetic bones (never the game's skeleton): Azrael's cloak chains. */
+export const COSMETIC_BONE = /^cloak_[A-Z]\d$/;
 
 /** Load (shared, ref-counted) a skin file; the caller releases it with the outfit. */
 export function retainSkinAsset(url: string) {

@@ -33,6 +33,7 @@ export const brAdmission = createServerFn({ method: "POST" })
     z
       .object({
         skin: z.string().max(40).optional(),
+        chute: z.string().max(40).optional(),
         // Weapon skins wanted (skin-request.ts requestedWeaponSkins); used only if allowed.
         wskins: z.array(z.string().max(40)).max(8).optional(),
       })
@@ -81,10 +82,17 @@ export const brAdmission = createServerFn({ method: "POST" })
       .maybeSingle();
     const name =
       typeof profile.data?.username === "string" ? profile.data.username.slice(0, 20) : "Player";
-    const { resolveCharacterSkin, resolveWeaponSkins, skinClaim, weaponSkinClaim } =
-      await import("../skin.server");
-    const [skin, wskins] = await Promise.all([
+    const {
+      resolveCharacterSkin,
+      skinClaim,
+      resolveParachuteSkin,
+      chuteClaim,
+      resolveWeaponSkins,
+      weaponSkinClaim,
+    } = await import("../skin.server");
+    const [skin, chute, wskins] = await Promise.all([
       resolveCharacterSkin(context.supabase, (data as { skin?: string } | undefined)?.skin, "br"),
+      resolveParachuteSkin(context.supabase, (data as { chute?: string } | undefined)?.chute),
       resolveWeaponSkins(context.supabase, (data as { wskins?: string[] } | undefined)?.wskins),
     ]);
     const { signAdmission } = await import("../ticket");
@@ -93,6 +101,7 @@ export const brAdmission = createServerFn({ method: "POST" })
         v: 2,
         aud: "fps-br",
         ...skinClaim(skin),
+        ...chuteClaim(chute),
         ...weaponSkinClaim(wskins),
         matchId,
         sub: context.userId,
@@ -114,5 +123,7 @@ export const brAdmission = createServerFn({ method: "POST" })
       expiresAt: Date.now() + 60_000,
       /** The skin the room will show this player in (the server's decision). */
       skin,
+      /** The canopy they will fly (the server's decision). */
+      chute,
     };
   });

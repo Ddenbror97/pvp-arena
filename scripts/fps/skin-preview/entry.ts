@@ -21,7 +21,13 @@ import { AK_VIEWMODEL, M4_VIEWMODEL, createAuthoredViewmodel } from "@/lib/fps/a
  */
 const W = Number(new URLSearchParams(location.search).get("w") ?? 960),
   H = Number(new URLSearchParams(location.search).get("h") ?? 540);
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+/** ?alpha: a transparent background and no floor (the Store's preview art, scripts/store). */
+const ALPHA = new URLSearchParams(location.search).has("alpha");
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  preserveDrawingBuffer: true,
+  alpha: ALPHA,
+});
 renderer.setSize(W, H);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -38,6 +44,13 @@ const ground = new THREE.Mesh(
   new THREE.MeshStandardMaterial({ color: 0x6a6a60, roughness: 1 }),
 );
 scene.add(ground);
+ground.visible = !ALPHA;
+/** Studio rim lights (the "studio" preset only): violet from behind left, cool from the right. */
+const rimL = new THREE.DirectionalLight(0xa66bff, 0),
+  rimR = new THREE.DirectionalLight(0x9fc4ff, 0);
+rimL.position.set(-3, 3, 3);
+rimR.position.set(3.5, 2.5, 2.5);
+scene.add(rimL, rimR);
 
 /** Lighting presets: the conditions the owner asked the skins to read in. */
 const LIGHTS = {
@@ -96,11 +109,25 @@ const LIGHTS = {
     lamp: 9,
     floor: 0x26211c,
   },
+  /** Store art: a soft key from the front, strong coloured rims (with ?alpha). */
+  studio: {
+    bg: 0x120a24,
+    sky: 0xe2deff,
+    gnd: 0x3a2656,
+    hemi: 2.1,
+    sun: 3.4,
+    lamp: 0,
+    floor: 0x1a1030,
+  },
 } as const;
 type Light = keyof typeof LIGHTS;
 function light(name: Light) {
   const l = LIGHTS[name] ?? LIGHTS.day;
-  scene.background = new THREE.Color(l.bg);
+  scene.background = ALPHA ? null : new THREE.Color(l.bg);
+  rimL.intensity = name === "studio" ? 6 : 0;
+  rimR.intensity = name === "studio" ? 3.5 : 0;
+  renderer.toneMappingExposure = name === "studio" ? 1.45 : 1;
+  sun.position.set(...((name === "studio" ? [1.5, 4, -3] : [3, 5, 2]) as [number, number, number]));
   hemi.color.set(l.sky);
   hemi.groundColor.set(l.gnd);
   hemi.intensity = l.hemi;
@@ -262,6 +289,16 @@ declare global {
       gear?: number;
       /** Side by side: these skins in a row (the same rig and pose). */
       row?: CharacterSkinId[];
+      /** Side by side: both rigs in the same skin (Police left, Terrorist right). */
+      pair?: boolean;
+      /** Turn the character(s), radians (0: facing the front camera). */
+      yaw?: number;
+      /** Slide the framing sideways (metres; positive puts the characters further right). */
+      offsetX?: number;
+      /** Tone-mapping exposure for this shot (light outfits want less than dark ones). */
+      exposure?: number;
+      /** Metres between side-by-side characters (default 1.25). */
+      spacing?: number;
       zoom?: number;
     }) => Promise<{ tris: number; calls: number }>;
     /** Your own first-person gun and arms (the AK: Terrorist sleeves, the M4: Police) in a skin. */
@@ -291,22 +328,35 @@ window.show = async ({
   br = false,
   gear = 0,
   row,
+  pair = false,
+  yaw = 0,
+  offsetX = 0,
+  exposure,
+  spacing = 1.25,
   zoom = 1,
 }) => {
   light(l);
+  if (exposure !== undefined) renderer.toneMappingExposure = exposure;
   for (const a of actors.values()) a.root.removeFromParent();
-  const list = row ?? [skin];
+  const list: ["A" | "B", CharacterSkinId][] = pair
+    ? [
+        ["A", skin],
+        ["B", skin],
+      ]
+    : (row ?? [skin]).map((s) => [seat, s]);
   const shown: Actor[] = [];
-  for (const [i, s] of list.entries()) {
-    const a = actor(seat, s, br);
+  for (const [i, [rig, s]] of list.entries()) {
+    const a = actor(rig, s, br);
     await settled(a, s);
     scene.add(a.root);
     pose(a, p);
-    a.root.position.x += (i - (list.length - 1) / 2) * 1.25;
+    a.root.position.x += (i - (list.length - 1) / 2) * spacing;
+    a.root.rotation.y += yaw;
     if (br) fitCharacterGear(a, gear);
     shown.push(a);
   }
   const c = shown.length === 1 ? centre(shown[0]!) : new THREE.Vector3(0, 0.9, 0);
+  c.x += offsetX;
   aim(view, c, list.length > 1 ? zoom / (0.55 * list.length) : zoom);
   renderer.info.reset();
   renderer.render(scene, cam);

@@ -2,7 +2,7 @@
 -- Desert Eagle, SPAS-12 and MP5 in the 1v1, 5v5 and battle royale. Cosmetic only: no gameplay
 -- value is read from here.
 --
---  * cosmetics.type gains 'weapon_skin'; the six launch skins are added INACTIVE (not for sale,
+--  * cosmetics.type gains 'weapon_skin' (keeping 'parachute_skin' from 20261202070000); the six launch skins are added INACTIVE (not for sale,
 --    not granted, not equippable by players): released later by setting active = true and
 --    granting user_cosmetics rows (no payment or store is wired here).
 --  * fps_weapon_skin_equips: one equipped skin per gun per player, set by prestige_equip like
@@ -14,7 +14,7 @@
 alter table public.cosmetics drop constraint if exists cosmetics_type_check;
 alter table public.cosmetics
   add constraint cosmetics_type_check
-  check (type in ('frame', 'crown', 'character_skin', 'weapon_skin'));
+  check (type in ('frame', 'crown', 'character_skin', 'parachute_skin', 'weapon_skin'));
 
 insert into public.cosmetics (type, name, description, rarity, asset_key, metadata, active)
 values

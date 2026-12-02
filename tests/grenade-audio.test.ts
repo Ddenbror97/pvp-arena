@@ -21,11 +21,13 @@ describe("grenade sounds", () => {
       expect(grenadeLevel(kind, 300)).toBe(0);
       expect(grenadeLevel(kind, 5, true)).toBeLessThan(grenadeLevel(kind, 5));
     }
-    // An HE: full within 6 m, about half at 12, a quarter at 24, faint but there across a map.
-    expect(grenadeLevel("he", 6)).toBe(1);
-    expect(grenadeLevel("he", 12)).toBeCloseTo(0.5, 2);
-    expect(grenadeLevel("he", 24)).toBeCloseTo(0.25, 2);
-    expect(grenadeLevel("he", 60)).toBeGreaterThan(0.05);
+    // An HE: full within 10 m, then gently down: 57 % at 20, 42 % at 30, heard across a map.
+    expect(grenadeLevel("he", 10)).toBe(1);
+    expect(grenadeLevel("he", 20)).toBeCloseTo(0.574, 2);
+    expect(grenadeLevel("he", 30)).toBeCloseTo(0.415, 2);
+    expect(grenadeLevel("he", 60)).toBeGreaterThan(0.2);
+    // Louder at every distance than the first distance model (6 m, power 1).
+    for (const d of [8, 15, 30, 60, 90]) expect(grenadeLevel("he", d)).toBeGreaterThan(6 / d);
     // A bounce is a close sound; a blast carries.
     expect(grenadeLevel("bounce", 30)).toBeLessThan(grenadeLevel("he", 30) / 4);
   });

@@ -1,5 +1,6 @@
 import { isCharacterSkinId, type CharacterSkinId } from "./character-skins";
 import { WEAPON_SKINS, isWeaponSkinId, type SkinnableGun, type WeaponSkinId } from "./weapon-skins";
+import { isParachuteSkinId, type ParachuteSkinId } from "./parachute-skins";
 
 export type Admission = {
   v: 2;
@@ -27,6 +28,11 @@ export type Admission = {
    * (fps_weapon_skins) before signing. Absent: none. Cosmetic only.
    */
   wskins?: Partial<Record<SkinnableGun, WeaponSkinId>>;
+  /**
+   * Battle royale: the parachute skin (parachute-skins.ts), resolved and ownership-checked by the
+   * app server (fps_parachute_skin) like the character skin. Absent: the default canopy.
+   */
+  chute?: ParachuteSkinId;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -101,6 +107,8 @@ export async function verifyAdmission(
       if (Object.keys(kept).length) c.wskins = kept;
       else delete c.wskins;
     }
+    if (c.chute !== undefined && (!isParachuteSkinId(c.chute) || c.chute === "default"))
+      delete c.chute;
     return c;
   } catch {
     return null;

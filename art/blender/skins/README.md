@@ -1,4 +1,4 @@
-# Character skins (Shadow Operator, Desert Raider)
+# Character skins (Shadow Operator, Desert Raider, Azrael — Death Stalker, The Enforcer)
 
 Cosmetic outfits for the Police and Terrorist characters, built from downloaded Sketchfab
 clothing (CC BY 4.0, credited in `public/fps/models/ATTRIBUTION.md`) and fitted offline to the
@@ -57,7 +57,8 @@ node ../../../scripts/fps/skin-preview/capture.mjs build/preview --sheets --benc
 4. fits the plate carrier round the shirt (scaled to the chest, then pushed out of it), the
    boots to the feet (length and width of the game's foot, sole on the floor), the headwear
    (Shadow Operator: a balaclava offset 4 mm from the head with the eye opening cut, and a knit
-   neck gaiter; Desert Raider: a shemagh round the neck with its tail on the chest);
+   neck gaiter; Desert Raider: the same balaclava, gaiter and knit neck seal in sand-brown, with an even
+   procedural knit (`knit_procedural`); its shemagh is off until it is modelled as a garment);
 5. keeps layers apart (`skinlib.push_out`: collar off the neck, cuffs off the gloves, shirt over
    the trousers, vest over the shirt), relaxing only what moved;
 6. **transfers the body's skin weights** (nearest face, interpolated), smooths them, limits them
@@ -85,3 +86,51 @@ Colours, roughness, wear and fit settings per skin are in `skins.json` (the owne
 5. Credit the sources in `public/fps/models/ATTRIBUTION.md`; run `tests/fps-character-skins.test.ts`.
 
 Nothing else changes: every mode, the server's checks and the sync read the registry.
+
+
+## Premium skins (premium.py): Azrael — Death Stalker, The Enforcer
+
+Same pipeline and the same garments (shirt, trousers, vest, boots), plus parts of their own,
+each baked from a procedural Cycles shader into its atlas cell (`cells` in `skins.json`; both rigs
+share each part's UV layout, so it is baked once):
+
+| Skin | Parts |
+| --- | --- |
+| `azrael_death_stalker` | skull mask (the front of PolyOne's skull cut to a mask: brow to jaw, open sockets, fitted to the face, 7 mm off it, 4 mm thick, bone shader); hood and cowl (a grid round the head cast in onto the head, the mask and the shoulders, a tunnel and brim round the face, torn hem); torn cloak down the back (asymmetrical, long on the left) on six cosmetic bones `cloak_<R|M|L><1|2>` hung from `Spine2` (swung in game by `src/lib/fps/character-cloak.ts`); black balaclava without eye holes (the sockets read dark) |
+| `the_enforcer` | bare muscular arms (AaronJOlson's bodybuilder study: cut at the deltoids, resized to `ARM_PROFILE`, warped onto the arm bones, the body's arm weights, skin and original tattoos); welded gunmetal face plate with an eye slit, vents and rivets, on a strap; three-lame shoulder plates (drawn with the vest: not in the battle royale); sleeveless shirt (`sleeveless`: the Gorka's sleeves cut at its seam); the first-person forearm map `the_enforcer-forearm.webp` |
+
+`neck_seal` (both, and Shadow Operator): a knit neck from inside the collar up under the jaw,
+the collar drawn in round it (owner, 2026-12-01: "Ensure there is no gap at the head/neck
+section"). Check it with:
+
+```bash
+python gap_check.py -- build/the_enforcer.glb police     # rays at the neck and head from all round,
+python gap_check.py -- build/the_enforcer.glb terrorist  # rest / aim / head turned: 0 see-through
+```
+
+`SKIN_FAST=1` skips the bakes (flat maps) for quick geometry iterations.
+
+Sources (download as glTF into `sources/<folder>`; CC BY 4.0, credited in ATTRIBUTION.md):
+`skull` (Free Pack - Human Skull, PolyOne Studio), `bodybuilder` (bodybuilder man anatomy
+practice basemesh, AaronJOlson). Evaluated and not used: `suit`, `tactchar`, `carbon`
+(DanlyVostok), `balaclava` (Tijerín Art Studio), the helmet/mask/shemagh pack (00amza).
+
+## Neon Maverick (stylized.py)
+
+A stylized cartoon operator (owner's brief and concept, 2026-12-01). Same pipeline and the Gorka
+trousers (`pants_top`: cut under the hoodie, its bib showed through), with its own parts:
+
+| Part | How |
+| --- | --- |
+| head | Jungle Jim's swept-back blond, grinning head (`toonheads`, Object_72–74): welded, scaled eye to chin (`head_scale`: cartoon heads run big), its eyes at the rig's eyes, cut at the collar, `head_faces`; replaces the base head (no base mesh kept) |
+| sunglasses, headset | modelled here: angular wraparound glasses; over-ear cups (the PvP mark on each) on a band over the hair |
+| hoodie | Pieter Ferreira's `hoodie` (twice life size: scaled, then warped like the Gorka; a seam down the torso's side below the armpit), its hood cut off and a rolled hood modelled round the neck's back (`hood_roll`), sleeves cut at `roll_at` of the forearm with a rolled cuff; unwrapped in the download's own space (the same layout on both rigs) and baked (`fabric_shader`) |
+| forearms | the bodybuilder arms (no tattoos) from inside the rolled cuff to the wrist |
+| gloves | fingerless: a shell over the kept hands' palm, back and first finger joints (the kept hands recoloured to skin); a wrist band |
+| chest rig | instead of the plate carrier (owner: no backpack): a panel with four pouches across the belly, a band round the back, H shoulder straps; drawn as the vest (not in the battle royale), baked per rig (`vest-police`, `vest-terrorist`) |
+| belt, holster, knee pads, drawstrings | modelled here |
+| sneakers | Alexei Ostapenko's high tops (`sneakers`, `boot_source`): one shoe's parts in flat bands (purple upper, white sole and heel cup, black collar, counter and strap), the PvP mark on the tongue (turned back to read on the mirrored right shoe) |
+| marks | the site's PvP mark (`public/brand/arena-logo-email.png`) on the chest, the hoodie's back, the knee pads, the headset; chevrons on the sleeves |
+
+First person: `neon_maverick-forearm.webp` (cartoon skin, the rolled purple sleeve's edge at the
+elbow, a wrist band), black gloves.

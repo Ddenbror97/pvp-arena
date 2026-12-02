@@ -16,6 +16,9 @@ export const CHARACTER_SKIN_IDS = [
   "shadow_operator",
   "desert_raider",
   "woodland_ghillie",
+  "azrael_death_stalker",
+  "the_enforcer",
+  "neon_maverick",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -37,8 +40,11 @@ export type CharacterSkin = {
    * outfit only has the hands it recolours and, on the Terrorist, the masked head).
    */
   keepBase: Readonly<Record<SkinRig, readonly string[]>>;
-  /** First person: the gloves' and the sleeves' colours (sRGB), applied to the base textures. */
-  firstPerson: { gloves: string; sleeves: string } | null;
+  /**
+   * First person: the gloves' and the sleeves' colours (sRGB), applied to the base textures;
+   * `bareForearms`: no sleeves, the forearms drawn with this map (skin and ink) instead.
+   */
+  firstPerson: { gloves: string; sleeves: string; bareForearms?: string } | null;
   /** Shown in previews and the collection. */
   preview: { swatch: readonly string[] };
   /** "dev": admins only (testing); "released": wearable when owned. */
@@ -74,7 +80,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: ["Object_7"], terrorist: [] },
     firstPerson: { gloves: "#1b1d20", sleeves: "#25282c" },
     preview: { swatch: ["#17191C", "#292D32", "#34383D", "#50545A"] },
-    availability: "dev",
+    availability: "released",
     collection: "launch",
   },
   desert_raider: {
@@ -82,7 +88,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     code: 2,
     name: "Desert Raider",
     description:
-      "Olive combat shirt, sand cargo trousers with reinforced knees, coyote plate carrier and shemagh.",
+      "Olive combat shirt, sand cargo trousers with reinforced knees, coyote plate carrier and a sand-brown balaclava.",
     rarity: "epic",
     modes: ["duel", "bomb", "br"],
     rigs: ["police", "terrorist"],
@@ -90,7 +96,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: ["Object_7"], terrorist: [] },
     firstPerson: { gloves: "#9c8763", sleeves: "#6f7249" },
     preview: { swatch: ["#B4A080", "#777A50", "#96815F", "#655541"] },
-    availability: "dev",
+    availability: "released",
     collection: "launch",
   },
   woodland_ghillie: {
@@ -109,8 +115,74 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: [], terrorist: [] },
     firstPerson: { gloves: "#4a5034", sleeves: "#56663b" },
     preview: { swatch: ["#35472B", "#56663B", "#6C7548", "#92855D", "#514636"] },
-    availability: "dev",
+    availability: "released",
     collection: "launch",
+  },
+  azrael_death_stalker: {
+    id: "azrael_death_stalker",
+    code: 4,
+    name: "Azrael — Death Stalker",
+    description:
+      "Weathered charcoal hood and torn cloak over dark tactical kit, behind a fitted bone skull mask.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins premium.py: the skull mask, the hood with its cowl and the torn cloak
+    // (its six cosmetic bones swung by character-cloak.ts) over a black balaclava (Police) or the
+    // Terrorist's own masked head; no base mesh kept. POLICE patch on the Police vest.
+    asset: "/fps/models/skins/azrael_death_stalker.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: { gloves: "#151617", sleeves: "#2a2c30" },
+    preview: { swatch: ["#202226", "#52545A", "#C8C1AF", "#151617", "#383D35"] },
+    availability: "released",
+    collection: "launch",
+  },
+  the_enforcer: {
+    id: "the_enforcer",
+    code: 5,
+    name: "The Enforcer",
+    description:
+      "Gunmetal welded face plate, bare tattooed arms, industrial shoulder plates and a heavy plate carrier.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // premium.py: bare muscular arms (original tattoos), the face plate on its strap and the
+    // shoulder plates over a sleeveless shirt. The shoulder plates go with the vest (not drawn
+    // in the battle royale, where armour is loot).
+    asset: "/fps/models/skins/the_enforcer.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#141516",
+      sleeves: "#1c1e20",
+      bareForearms: "/fps/models/skins/the_enforcer-forearm.webp",
+    },
+    preview: { swatch: ["#45494D", "#41483A", "#1C1E20", "#777B7D", "#594B3D"] },
+    availability: "released",
+    collection: "launch",
+  },
+  neon_maverick: {
+    id: "neon_maverick",
+    code: 6,
+    name: "Neon Maverick",
+    description:
+      "Purple hoodie with rolled sleeves, black chest rig, camo cargo trousers, high-tops, shades and a gaming headset.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins stylized.py: a stylized cartoon operator. His own head (swept-back
+    // blond hair, grin) replaces the base head, so no base mesh is kept. The open chest rig is
+    // the vest (not drawn in the battle royale, where armour is loot); no backpack, no POLICE
+    // patch (owner). Every emblem is the site's PvP mark. Suggested price $14.99: not on sale.
+    asset: "/fps/models/skins/neon_maverick.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#1b1b22",
+      sleeves: "#7825d9",
+      bareForearms: "/fps/models/skins/neon_maverick-forearm.webp",
+    },
+    preview: { swatch: ["#7825D9", "#A64DFF", "#18181F", "#F1EFF7", "#E9AD42"] },
+    availability: "dev",
+    collection: "stylized_operators",
   },
 };
 

@@ -570,11 +570,19 @@ export class BrRoom {
     if (typeof claims.avatar === "string" && claims.avatar.length <= 2048)
       state.seats[seat]!.avatar = claims.avatar;
     else delete state.seats[seat]!.avatar;
-    // The character skin from the signed ticket (verifyAdmission keeps only known ids).
-    if (claims.skin) state.seats[seat]!.skin = claims.skin;
-    else delete state.seats[seat]!.skin;
-    if (claims.wskins) state.seats[seat]!.wskins = claims.wskins;
-    else delete state.seats[seat]!.wskins;
+    // The character skin from the signed ticket (verifyAdmission keeps only known ids), taken
+    // until take-off (warm-up included). In flight and on the ground a reconnect keeps it: a
+    // Locker change made during the match waits for the next one.
+    if (state.phase === "waiting" || state.phase === "starting") {
+      if (claims.skin) state.seats[seat]!.skin = claims.skin;
+      else delete state.seats[seat]!.skin;
+      // The parachute skin likewise (parachute-skins.ts; cosmetic, drawn by each client).
+      if (claims.chute) state.seats[seat]!.chute = claims.chute;
+      else delete state.seats[seat]!.chute;
+      // Weapon skins likewise (weapon-skins.ts): put on the guns they pick up without one.
+      if (claims.wskins) state.seats[seat]!.wskins = claims.wskins;
+      else delete state.seats[seat]!.wskins;
+    }
     // The same user's older socket: replaced when it is this page's (a reconnect) or the
     // player asked to play here; another page that plays the seat keeps it (seat-claim.ts).
     const page = pageName(url.searchParams.get("page"));

@@ -6,6 +6,7 @@
  *
  *   node scripts/br/client-sim/parachute-lab.mjs [out.json] [--chromium=/path]
  *     [--only=exit,keyTurn] [--net=lan] [--fps=60] [--hz=15] [--draw] [--shots=dir]
+ *     [--chute=purple_dominion] [--shot-wait=ms]
  *
  * One connection and one frame rate a run (the exit from the drop plane happens once a match).
  * Without --draw the GL draw calls are no-ops once the match is live (as spectate-lab.mjs).
@@ -81,6 +82,8 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 page.on("pageerror", (e) => console.log("pageerror", String(e)));
+if (process.env.CONSOLE)
+  page.on("console", (m) => m.type() === "error" && console.log("console", m.text().slice(0, 600)));
 await page.addInitScript(() => {
   // (The page cannot take the pointer: br-arena.ts reads this instead.)
   window.__brAssumeLock = true;
@@ -150,10 +153,14 @@ await page.addInitScript(() => {
         : new Promise((done) => waits.push({ at: virtual + ms, done })),
   };
 });
-await page.goto(`http://127.0.0.1:${server.address().port}/?vehicles=1&immortal=1`, {
-  waitUntil: "domcontentloaded",
-  timeout: 120000,
-});
+// --chute=<parachute skin>: you and the other player fly it (its canopy and smoke drawn).
+await page.goto(
+  `http://127.0.0.1:${server.address().port}/?vehicles=1&immortal=1&chute=${arg("chute", "")}`,
+  {
+    waitUntil: "domcontentloaded",
+    timeout: 120000,
+  },
+);
 await page.waitForFunction(() => window.sim, null, { timeout: 180000 });
 await page.evaluate(() => window.sim.ready);
 await page.mouse.click(480, 270);
@@ -571,8 +578,10 @@ for (const name of names) {
   if (shots && (!only || only.includes(name))) {
     fs.mkdirSync(shots, { recursive: true });
     await page.evaluate(() => (window.__noDraw = false));
-    await page.evaluate(() => window.__clock.wait(400));
+    await page.evaluate((ms) => window.__clock.wait(ms), Number(arg("shot-wait", 400)));
     await page.screenshot({ path: path.join(shots, `${name}-${NET}-${FPS}.png`) });
+    if (arg("chute"))
+      console.log("chute", JSON.stringify(await page.evaluate(() => window.sim.chute())));
     await page.evaluate((d) => (window.__noDraw = !d), draw);
   }
   if (name === "exit") console.log("play", await page.evaluate(() => window.lab.toPlay()));

@@ -1,0 +1,11 @@
+Model Information:
+* title:	Balaclava - scarf as a hood - 3D scan
+* source:	https://sketchfab.com/3d-models/balaclava-scarf-as-a-hood-3d-scan-5c037f1a66634c5ea25ad8e87a4c3923
+* author:	Tijerín Art Studio (https://sketchfab.com/tijerin_art)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Balaclava - scarf as a hood - 3D scan" (https://sketchfab.com/3d-models/balaclava-scarf-as-a-hood-3d-scan-5c037f1a66634c5ea25ad8e87a4c3923) by Tijerín Art Studio (https://sketchfab.com/tijerin_art) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -11,6 +11,7 @@ import {
 import { signAdmission, verifyAdmission, type Admission } from "@/lib/fps/ticket";
 import { resolveCharacterSkin, skinClaim } from "@/lib/fps/skin.server";
 import { BR_SKIN_UNIT, brSkinOf } from "@/lib/fps/br/match";
+import { COSMETIC_BONE } from "@/lib/fps/character-skin-mesh";
 import { assignSlot, createBombMatch } from "@/lib/fps/bomb/match";
 
 /** The JSON chunk of a GLB (glTF 2.0 binary). */
@@ -45,7 +46,15 @@ describe("character skin registry", () => {
       expect(s.id).toBe(id);
       expect(skinFromCode(s.code)).toBe(id);
       if (s.asset) expect(existsSync(`public${s.asset}`), s.asset).toBe(true);
-      for (const c of Object.values(s.firstPerson ?? {})) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
+      if (s.firstPerson) {
+        expect(s.firstPerson.gloves).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(s.firstPerson.sleeves).toMatch(/^#[0-9a-f]{6}$/i);
+        if (s.firstPerson.bareForearms)
+          expect(
+            existsSync(`public${s.firstPerson.bareForearms}`),
+            s.firstPerson.bareForearms,
+          ).toBe(true);
+      }
     }
   });
   it("turns anything unknown into the default, never an error", () => {
@@ -112,11 +121,14 @@ describe("server-side skin resolution", () => {
   it("wears what the database allows, as the caller, and only known ids", async () => {
     const ok = db({ data: "shadow_operator", error: null });
     expect(await resolveCharacterSkin(ok, "shadow_operator", "duel")).toBe("shadow_operator");
-    expect(ok.rpc).toHaveBeenCalledWith("fps_character_skin", { p_requested: "shadow_operator" });
+    expect(ok.rpc).toHaveBeenCalledWith("fps_character_skin", {
+      p_requested: "shadow_operator",
+      p_mode: "duel",
+    });
     // An unknown request is not forwarded; the equipped skin (if any) still applies.
     const eq = db({ data: "desert_raider", error: null });
     expect(await resolveCharacterSkin(eq, "not-a-skin", "br")).toBe("desert_raider");
-    expect(eq.rpc).toHaveBeenCalledWith("fps_character_skin", { p_requested: null });
+    expect(eq.rpc).toHaveBeenCalledWith("fps_character_skin", { p_requested: null, p_mode: "br" });
   });
   it("falls back to the default on refusal, garbage, errors and a missing function", async () => {
     expect(
@@ -190,6 +202,8 @@ describe("skin files (art/blender/skins build output)", () => {
         const inv = file.floats(sk.inverseBindMatrices);
         sk.joints.forEach((j: number, i: number) => {
           const name = file.json.nodes[j].name as string;
+          // The outfit's own cosmetic bones (Azrael's cloak): hung from the skeleton by the game.
+          if (COSMETIC_BONE.test(name)) return;
           const b = baseJoints.get(name);
           expect(b, `${rig}: bone ${name} is not in the base skeleton`).toBeDefined();
           // The same bind pose: the inverse bind matrices' translations agree to a millimetre.
@@ -212,8 +226,18 @@ describe("skin files (art/blender/skins build output)", () => {
           expect(vestStart).toBeGreaterThan(0);
           expect(vestStart).toBeLessThan(count);
         }
-        // Geometry budget: within 16k triangles per rig (the base Police alone is 19.5k).
-        expect(count / 3).toBeLessThan(16_000);
+        // Geometry budget: what is drawn for the rig, the outfit and the base meshes it keeps (the
+        // Police head under the launch skins' balaclavas), within 22k triangles: the stock Police
+        // alone draws 19.5k.
+        let kept = 0;
+        for (const keep of skin.keepBase[rig]) {
+          const n = base.json.nodes.find(
+            (x: { name?: string; mesh?: number }) => x.name?.endsWith(keep) && x.mesh !== undefined,
+          );
+          for (const p of base.json.meshes[n.mesh].primitives)
+            kept += base.json.accessors[p.indices].count / 3;
+        }
+        expect(count / 3 + kept).toBeLessThan(22_000);
       }
     });
     it(`${id}: one material, at most three textures, and a small download`, () => {

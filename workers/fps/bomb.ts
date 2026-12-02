@@ -321,6 +321,7 @@ export class BombRoom {
       const a = old.deserializeAttachment() as Attachment;
       if (a.sub === claims.sub) old.close(4001, "Replaced by a new connection");
     }
+    const joining = slot < 0;
     if (slot < 0) {
       // Take a bot's slot on the team with fewer humans (ties, such as the first player: random).
       const group = joinGroup(state);
@@ -333,11 +334,16 @@ export class BombRoom {
     const avatar = claims.avatar;
     if (typeof avatar === "string" && avatar.length <= 2048) state.players[slot]!.avatar = avatar;
     else delete state.players[slot]!.avatar;
-    // The character skin from the signed ticket (verifyAdmission keeps only known ids).
-    if (claims.skin) state.players[slot]!.skin = claims.skin;
-    else delete state.players[slot]!.skin;
-    if (claims.wskins) state.players[slot]!.wskins = claims.wskins;
-    else delete state.players[slot]!.wskins;
+    // The character skin from the signed ticket (verifyAdmission keeps only known ids), taken
+    // when the player joins this match. A reconnect keeps it: a Locker change made during the
+    // match waits for the next one.
+    if (joining) {
+      if (claims.skin) state.players[slot]!.skin = claims.skin;
+      else delete state.players[slot]!.skin;
+      // Weapon skins likewise (verifyAdmission keeps only known skins on their gun).
+      if (claims.wskins) state.players[slot]!.wskins = claims.wskins;
+      else delete state.players[slot]!.wskins;
+    }
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     this.ctx.acceptWebSocket(server);

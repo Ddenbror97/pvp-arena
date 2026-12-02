@@ -20,7 +20,16 @@ describe("idle warm-up scope", () => {
       "/8-ball-pool",
     ])
       expect(warmScope(path), path).toBe("all");
-    for (const path of ["/fps-duel", "/leaderboards", "/prestige", "/wallet", "/profile", "/auth"])
+    for (const path of [
+      "/fps-duel",
+      "/leaderboards",
+      "/prestige",
+      "/rewards",
+      "/store",
+      "/wallet",
+      "/profile",
+      "/auth",
+    ])
       expect(warmScope(path), path).toBe("all");
     expect(warmScope("/invite/abc")).toBe("all");
   });

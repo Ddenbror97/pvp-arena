@@ -39,7 +39,7 @@ export const GRENADE_CUES: Record<GrenadeCue, { sample: GrenadeSample; gain: num
   throw: { sample: "nadeThrow", gain: 0.22 },
   bounce: { sample: "nadeBounce", gain: 0.4 },
   "bounce-can": { sample: "nadeBounceCan", gain: 0.4 },
-  he: { sample: "heBlast", gain: 0.85 },
+  he: { sample: "heBlast", gain: 0.95 },
   smoke: { sample: "smokePop", gain: 0.5 },
   "smoke-hiss": { sample: "smokeHiss", gain: 0.22 },
   fire: { sample: "fireBurst", gain: 0.55 },
@@ -50,14 +50,17 @@ export const GRENADE_CUES: Record<GrenadeCue, { sample: GrenadeSample; gain: num
 /**
  * How far each grenade sound carries and how it falls off, the same for every player in every
  * mode (2026-11-30, owner: "ensure the sound of the grenade depends on distance for all
- * players, louder if close"): full level within `ref` m, then down by the distance (6 dB for
- * each doubling) to nothing at `range` (br/spatial-audio.ts distanceGain, the battle royale's
- * model for every placed sound), the air taking its highs as it goes. An HE is as loud as it
- * gets within 6 m, half that at 12 m, a quarter at 24 m, and still heard, deep, across a 5v5
- * map. (1v1/5v5 had it at 89 % 10 m away and 69 % at 30 m.)
+ * players, louder if close"): full level within `ref` m, then down by the distance to nothing
+ * at `range` (br/spatial-audio.ts distanceGain, the battle royale's model for every placed
+ * sound), the air taking its highs as it goes.
+ *
+ * An HE is as loud as it gets within 10 m, then falls more gently than the other sounds
+ * (power 0.8): 57 % at 20 m, 42 % at 30 m, 24 % at 60 m, and still heard, deep, across a 5v5
+ * map; its recording also plays about 1 dB louder. (Owner, 2026-12-01: "slightly too low now". With the first distance model, 6 m and
+ * power 1, it was 60 % at 10 m and 20 % at 30 m; before any, 89 % at 10 m and 69 % at 30 m.)
  */
 export function grenadeHearing(kind: GrenadeCue): { range: number; falloff: Falloff } {
-  if (kind === "he") return { range: 140, falloff: { ref: 6, power: 1, air: 240 } };
+  if (kind === "he") return { range: 160, falloff: { ref: 10, power: 0.8, air: 260 } };
   if (kind === "smoke" || kind === "fire" || kind === "fizzle")
     return { range: 60, falloff: { ref: 3, power: 1, air: 160 } };
   if (kind === "smoke-hiss" || kind === "fire-crackle")
@@ -131,7 +134,7 @@ function fireStretch(skip = 0): { offset: number; duration: number } {
  */
 export function grenadeVoices(kind: GrenadeCue, has: (name: string) => boolean): GrenadeVoice[] {
   const cue = GRENADE_CUES[kind];
-  if (kind === "he" && has("heRecorded")) return [{ sample: "heRecorded", gain: 0.9 }];
+  if (kind === "he" && has("heRecorded")) return [{ sample: "heRecorded", gain: 1 }];
   // The smoke: the can hissing out while the cloud grows with it (rules.ts smoke.expandMs),
   // once; until the recording is decoded, the synthesized pop and a hiss.
   if (kind === "smoke")

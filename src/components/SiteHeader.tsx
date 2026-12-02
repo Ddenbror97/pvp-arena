@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Circle,
   Crosshair,
+  ShoppingBag,
 } from "lucide-react";
 import { arenaLogo } from "@/assets/media";
 import { TokenMark } from "@/components/wallet/TokenMark";
@@ -180,10 +181,13 @@ export function SiteHeader({ className }: { className?: string }) {
             Fairness
           </Link>
           {showWallet ? (
-            <Link to="/prestige" className={link}>
-              Prestige
+            <Link to="/rewards" className={link}>
+              Rewards
             </Link>
           ) : null}
+          <Link to="/store" className={link}>
+            Store
+          </Link>
         </nav>
         <div className="flex h-11 min-w-0 items-center justify-end gap-1.5 sm:ml-auto sm:min-w-[17.5rem] sm:shrink-0 sm:gap-3">
           {!showWallet ? (
@@ -539,6 +543,10 @@ export function MobileTabBar({ className }: { className?: string }) {
         }}
       >
         <Circle className="h-5 w-5" />8 Pool
+      </Link>
+      <Link to="/store" className={tab}>
+        <ShoppingBag className="h-5 w-5" />
+        Store
       </Link>
       <Link to="/fairness" className={tab}>
         <ShieldCheck className="h-5 w-5" />
