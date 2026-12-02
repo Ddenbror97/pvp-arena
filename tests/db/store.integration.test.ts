@@ -647,6 +647,8 @@ d("premium skin store (isolated schema)", () => {
         "deagle_scarlet_nebula",
         "mp5_crystal_chrome",
         "spas12_cosmic_marble",
+        // The Hunting Rifle's (20261202140000).
+        "hunting_astral_gilt",
       ]);
       expect(anon.products[4]).toMatchObject({ price_cents: 2499, available: true });
       // Released 2026-12-02 (20261202080000).
@@ -698,8 +700,9 @@ d("premium skin store (isolated schema)", () => {
           "deagle_scarlet_nebula",
           "mp5_crystal_chrome",
           "spas12_cosmic_marble",
+          "hunting_astral_gilt",
         ].map(price),
-      ).toEqual([1299, 1299, 1499, 999, 999, 999]);
+      ).toEqual([1299, 1299, 1499, 999, 999, 999, 999]);
       const signed = async (uid: string, requested: string[] | null = null) =>
         (await as(uid, (tx) => tx`select pvp_test.fps_weapon_skins(${requested}::text[]) r`))[0].r;
       const u = await user("guns", 5000);
@@ -743,6 +746,13 @@ d("premium skin store (isolated schema)", () => {
       const v = await user("guns2", 0);
       expect(await signed(v, ["m4_galaxy_rift"])).toEqual({});
       expect(await signed(await admin(), ["m4_galaxy_rift"])).toEqual({ m4: "m4_galaxy_rift" });
+      // The Hunting Rifle's skin (20261202140000): bought at $9.99, equipped on its own gun.
+      const h = await user("hunt", 2000);
+      expect(await buy(h, "hunting_astral_gilt", randomUUID(), 999)).toMatchObject({ ok: true });
+      await as(h, (tx) => tx`select pvp_test.locker_equip_weapon('hunting_astral_gilt')`);
+      expect(await signed(h)).toEqual({ hunting: "hunting_astral_gilt" });
+      await as(h, (tx) => tx`select pvp_test.locker_equip_weapon('default:hunting')`);
+      expect(await signed(h)).toEqual({});
     });
 
     it("equips owned skins server-side, signs them into tickets, and honours the default", async () => {
@@ -882,6 +892,8 @@ d("premium skin store (isolated schema)", () => {
         "deagle_scarlet_nebula",
         "mp5_crystal_chrome",
         "spas12_cosmic_marble",
+        // The Hunting Rifle's (20261202140000).
+        "hunting_astral_gilt",
       ]);
       expect(list[4]).toMatchObject({ price_cents: 2499, available: true, release_blocker: null });
       // Both released 2026-12-02 (20261202080000).

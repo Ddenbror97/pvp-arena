@@ -22,17 +22,19 @@ export const WEAPON_SKIN_IDS = [
   "deagle_scarlet_nebula",
   "spas12_cosmic_marble",
   "mp5_crystal_chrome",
+  "hunting_astral_gilt",
 ] as const;
 export type WeaponSkinId = (typeof WEAPON_SKIN_IDS)[number];
 /** The guns that can carry a skin, by the weapon ids the match code uses. */
-export const SKINNABLE_GUNS = ["ak47", "m4", "awp", "deagle", "spas12", "mp5"] as const;
+export const SKINNABLE_GUNS = ["ak47", "m4", "awp", "deagle", "spas12", "mp5", "hunting"] as const;
 export type SkinnableGun = (typeof SKINNABLE_GUNS)[number];
 /**
  * rainbow: the colour is a hue flowing down the gun; galaxy: self-lit nebula / marble with
  * depth stars; iridescent: chrome whose sheen changes with the view angle; crystal: chrome
- * with glowing crystal inlays.
+ * with glowing crystal inlays; gilded: the galaxy with polished gold where mask B says (gold
+ * drawn with its own studio reflections, as the chrome looks).
  */
-export type WeaponSkinLook = "rainbow" | "galaxy" | "iridescent" | "crystal";
+export type WeaponSkinLook = "rainbow" | "galaxy" | "iridescent" | "crystal" | "gilded";
 type Rgb = readonly [number, number, number];
 
 export type WeaponSkin = {
@@ -154,6 +156,21 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
     availability: "dev",
     collection: "launch",
   },
+  // Owner's reference, 2026-12-02 (the Hunting Rifle: battle royale, and bought in 1v1 / 5v5).
+  hunting_astral_gilt: {
+    id: "hunting_astral_gilt",
+    accent: "#a45cff",
+    code: 7,
+    gun: "hunting",
+    name: "Hunting Rifle | Astral Gilt",
+    description: "A violet galaxy traced with constellations, wound in cracked gold filigree.",
+    rarity: "legendary",
+    look: "gilded",
+    textures: "hunting-astral-gilt",
+    hides: [],
+    availability: "dev",
+    collection: "launch",
+  },
 };
 
 /**
@@ -167,6 +184,7 @@ export const SKIN_MODEL_FILES = {
   deagle: { firstPerson: "deagle-police", world: "deagle-world" },
   spas12: { firstPerson: "spas12-police", world: "spas12-world" },
   mp5: { firstPerson: "mp5-police", world: "mp5-world" },
+  hunting: { firstPerson: "hunting-police", world: "hunting-world" },
 } as const satisfies Record<SkinnableGun, { firstPerson: string; world: string }>;
 
 /**

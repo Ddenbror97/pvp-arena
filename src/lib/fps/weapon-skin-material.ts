@@ -165,8 +165,7 @@ export function preloadWeaponSkin(id: WeaponSkinId, model: SkinModel) {
   const tier = weaponSkinTier(model);
   void textures(skin, tier).catch(() => {});
   void uvFile(SKIN_MODEL_FILES[skin.gun][model]).catch(() => {});
-  if (skin.look === "galaxy" && (tier === "high" || tier === "medium"))
-    void stars().catch(() => {});
+  if (starry(skin) && (tier === "high" || tier === "medium")) void stars().catch(() => {});
 }
 
 // ---------------------------------------------------------------- material
@@ -194,7 +193,9 @@ vec3 wsHue(float h) {
   return clamp(abs(k * 6.0 - 3.0) - 1.0, 0.0, 1.0);
 }`;
 
-const LOOK_CODE = { rainbow: 0, galaxy: 1, iridescent: 2, crystal: 3 } as const;
+const LOOK_CODE = { rainbow: 0, galaxy: 1, iridescent: 2, crystal: 3, gilded: 4 } as const;
+/** Looks with depth stars under the coat (mask R). */
+const starry = (skin: WeaponSkin) => skin.look === "galaxy" || skin.look === "gilded";
 
 function makeMaterial(
   skin: WeaponSkin,
@@ -212,8 +213,7 @@ function makeMaterial(
     metalness: 1,
   });
   const look = LOOK_CODE[skin.look];
-  const layers =
-    skin.look === "galaxy" && starTex ? (tier === "high" ? 2 : tier === "medium" ? 1 : 0) : 0;
+  const layers = starry(skin) && starTex ? (tier === "high" ? 2 : tier === "medium" ? 1 : 0) : 0;
   const palette = (
     skin.palette ?? [
       [1, 0, 0],
@@ -259,7 +259,7 @@ vec3 wsPalette(float f) {
       .replace(
         "#include <roughnessmap_fragment>",
         `vec4 wsPack = texture2D( wsPacked, vMapUv );
-#if WS_LOOK < 2
+#if WS_LOOK < 2 || WS_LOOK == 4
 float roughnessFactor = max( roughness * wsPack.b, 0.32 );
 #else
 float roughnessFactor = roughness * wsPack.b;
@@ -271,7 +271,7 @@ float roughnessFactor = roughness * wsPack.b;
       .replace(
         "#include <lights_physical_fragment>",
         `#include <lights_physical_fragment>
-#if WS_LOOK < 2
+#if WS_LOOK < 2 || WS_LOOK == 4
 	material.specularColor *= 0.15;
 	material.specularF90 = 0.15;
 #else
@@ -327,6 +327,39 @@ float roughnessFactor = roughness * wsPack.b;
 		totalEmissiveRadiance = ( wsTint * wsStudio * 1.1 + mix( wsTint, vec3( 1.0 ), 0.5 ) * wsHot * 0.6 ) * wsM.r
 			+ wsTint * wsM.b * ( 1.0 + 1.4 * wsBoost );
 		totalEmissiveRadiance *= 1.0 + wsBoost * 0.6;
+	}
+#elif WS_LOOK == 4
+	// gilded galaxy (Hunting Rifle Astral Gilt): the self-lit galaxy and depth stars of look 1,
+	// and polished gold where mask B says. The painted coat would dull gold to khaki, so the
+	// gold carries its own studio reflections (as the chrome looks), tinted by its baked colour.
+	{
+		vec3 wsGold = diffuseColor.rgb;
+		totalEmissiveRadiance = diffuseColor.rgb * wsM.g * ( 2.8 + 1.6 * wsBoost );
+		#if WS_STAR_LAYERS > 0
+		{
+			vec3 wsV = normalize( vViewPosition ) * tbn;
+			vec2 wsPar = wsV.xy / max( wsV.z, 0.35 );
+			vec2 wsBase = vMapUv * 18.0;
+			float wsS = texture2D( wsStars, wsBase - wsPar * 0.05 + vec2( wsTime * ( 2.0 / ${CLOCK_LOOP_S}.0 ), 0.0 ) ).g;
+			#if WS_STAR_LAYERS > 1
+			wsS += 0.7 * texture2D( wsStars, wsBase * 1.7 - wsPar * 0.2 + vec2( 0.0, wsTime * ( 3.0 / ${CLOCK_LOOP_S}.0 ) ) ).b;
+			#endif
+			totalEmissiveRadiance += vec3( 0.8, 0.85, 1.0 ) * wsS * wsM.r * 0.9;
+		}
+		#endif
+		vec3 wsE = normalize( vViewPosition );
+		vec3 wsN = faceforward( normal, -wsE, normal );
+		float wsNdv = saturate( dot( wsN, wsE ) );
+		vec3 wsR = reflect( -wsE, wsN );
+		float wsStudio = 0.3
+			+ 0.9 * smoothstep( 0.45, 0.95, wsR.y )
+			+ 0.35 * smoothstep( -0.3, 0.4, wsR.y )
+			+ 0.6 * smoothstep( 0.7, 0.98, abs( wsR.x ) )
+			+ 0.4 * pow( 1.0 - wsNdv, 3.0 );
+		float wsHot = smoothstep( 0.93, 0.995, wsR.y ) + smoothstep( 0.95, 0.998, abs( wsR.x ) ) * 0.6;
+		diffuseColor.rgb = mix( diffuseColor.rgb, wsGold * 0.3, wsM.b );
+		totalEmissiveRadiance += ( wsGold * wsGold * 1.7 * wsStudio
+			+ vec3( 1.0, 0.86, 0.55 ) * wsHot * 0.55 ) * wsM.b * ( 1.0 + 0.5 * wsBoost );
 	}
 #elif WS_LOOK == 3
 	// crystal inlays: each crystal its own shade of the palette, shimmering slowly
@@ -481,7 +514,7 @@ export async function applyWeaponSkin(
   const uvStem = options.part ? `att-${options.part}` : SKIN_MODEL_FILES[gun][options.model];
   let material: THREE.Material, uvs: UvFile;
   try {
-    const wantStars = skin.look === "galaxy" && (tier === "high" || tier === "medium");
+    const wantStars = starry(skin) && (tier === "high" || tier === "medium");
     const [set, file, starTex] = await Promise.all([
       textures(skin, tier, options.part),
       uvFile(uvStem),

@@ -275,7 +275,111 @@ def scarlet(P, N, pname, texel, opts):
     return col, rough, metal, np.zeros(n), np.ones(n), glow, np.zeros(n)
 
 
-PRESETS = {"iridescent": iridescent, "marble": marble, "crystal": crystal, "cosmos": cosmos, "scarlet": scarlet}
+# Hunting Rifle "Astral Gilt" (owner's reference, 2026-12-02): purple galaxy with constellations
+# under ornate gold ribbons that wind round the barrel and the stock, the gold cracked with
+# glowing violet veins.
+ASTRAL = [
+    (0.00, (0.020, 0.004, 0.070)),
+    (0.30, (0.080, 0.012, 0.200)),
+    (0.55, (0.220, 0.040, 0.420)),
+    (0.75, (0.420, 0.110, 0.620)),
+    (0.90, (0.620, 0.320, 0.800)),
+    (1.00, (0.850, 0.700, 0.950)),
+]
+GOLD = np.array([0.95, 0.62, 0.16])
+
+
+def constellations(P, cell, half):
+    """Constellations drawn on the side view (z, y; the gun is thin, so both sides share them):
+    one anchor star per 2D cell (some empty), lines to the anchors of neighbouring cells.
+    Returns (line 0..1, anchor star 0..1)."""
+    Q = P[:, [2, 1]]
+    base = np.floor(Q / cell)
+    line = np.zeros(len(P))
+    star = np.zeros(len(P))
+
+    def h(ci, k):
+        return cell_hash(np.c_[ci, np.zeros(len(ci))], k)
+
+    def anchor(ci):
+        return (ci + 0.15 + 0.7 * np.stack([h(ci, 31), h(ci, 32)], -1)) * cell
+
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            ci = base + [dx, dy]
+            on = h(ci, 34) < 0.6
+            a = anchor(ci)
+            d = np.linalg.norm(Q - a, axis=1)
+            star = np.maximum(star, np.where(on, 1 - smoothstep(half * 1.5, half * 3.5, d), 0))
+            for k, step in ((35, (1, 0)), (36, (0, 1)), (37, (1, 1)), (38, (1, -1))):
+                cj = ci + step
+                link = on & (h(cj, 34) < 0.6) & (h(ci, k) < 0.38)
+                b = anchor(cj)
+                ab = b - a
+                t = np.clip(np.sum((Q - a) * ab, 1) / np.maximum(np.sum(ab * ab, 1), 1e-12), 0, 1)
+                dist = np.linalg.norm(Q - (a + ab * t[:, None]), axis=1)
+                line = np.maximum(line, np.where(link, 1 - smoothstep(half * 0.35, half, dist), 0))
+    return line, star
+
+
+def astral(P, N, pname, texel, opts):
+    n = len(P)
+    # ---- galaxy: violet / magenta nebula, glowing, dusted with stars
+    w1 = np.stack([fbm(P, 0.06, 3, s) for s in (151, 153, 157)], -1) - 0.5
+    Q = P + w1 * 0.08
+    cloud = smoothstep(0.32, 0.78, fbm(Q, 0.05, 5, 159))
+    hot = smoothstep(0.6, 0.85, fbm(Q, 0.025, 4, 163)) * cloud
+    t = np.clip(0.18 + 0.6 * cloud + 0.35 * hot, 0, 1)
+    col = ramp(t, ASTRAL)
+    dust = stars(P, texel, cell=0.006, density=0.6, size=1.4)
+    big = stars(P + 0.31, texel, cell=0.02, density=0.25, size=3.2)
+    line, anchor = constellations(P, opts.get("cell", 0.09), 1.8 * MM)
+    st = np.clip(dust * 0.8 + big + anchor, 0, 1.2)
+    col = col * (1 - np.clip(st, 0, 1)[:, None]) + st[:, None] * np.array([1.0, 0.95, 1.0])
+    col = col * (1 - line[:, None] * 0.85) + np.array([0.9, 0.85, 1.0]) * (line[:, None] * 0.85)
+    glow = np.clip(0.22 + 0.3 * cloud + 0.3 * hot, 0, 1)
+    glow = np.maximum(glow, np.maximum(np.clip(st, 0, 1), line * 0.9))
+    # ---- gold: wavy ribbons winding round the gun (two families), the trim parts, the edges
+    u1 = P[:, 2] * 1.0 + np.arctan2(P[:, 0], P[:, 1] - opts.get("axis_y", 0.0)) * 0.05 \
+        + (fbm(P, 0.12, 3, 171) - 0.5) * 0.18
+    u2 = P[:, 2] * 0.7 - P[:, 1] * 1.6 + (fbm(P, 0.1, 3, 173) - 0.5) * 0.16
+    per1, per2 = opts.get("period", 0.28), 0.52
+    w = opts.get("ribbon", 0.03) * (0.7 + 0.6 * fbm(P, 0.08, 2, 175))
+    # the barrel is wound tighter (reference: mostly gold forward of the action)
+    if "barrel_z" in opts:
+        w = w * (1 + 1.8 * smoothstep(opts["barrel_z"], opts["barrel_z"] - 0.3, P[:, 2]))
+    f1 = np.abs(np.mod(u1 / per1, 1.0) - 0.5) * per1
+    f2 = np.abs(np.mod(u2 / per2 + 0.21, 1.0) - 0.5) * per2
+    rib = np.maximum(1 - smoothstep(w - texel, w + texel, f1),
+                     (1 - smoothstep(w * 0.7 - texel, w * 0.7 + texel, f2)) * (fbm(P, 0.15, 2, 177) > 0.45))
+    gold = np.maximum(rib, np.isin(pname, opts.get("gold", ())).astype(float))
+    # each ribbon raised and rounded: bright along its crown, dark brown at its edges
+    prof = np.where(f1 < w, f1 / np.maximum(w, 1e-6), np.clip(f2 / np.maximum(w * 0.7, 1e-6), 0, 1))
+    crown = np.where(rib > 0, 1.2 - 0.95 * prof ** 2 + 0.4 * np.exp(-((prof - 0.3) / 0.12) ** 2), 1.0)
+    # cracked gold: violet veins between Voronoi cells
+    d1, d2, cid = voronoi(P, 0.035)
+    vein = (1 - smoothstep(0.0006, 0.0018, d2 - d1)) * (cell_hash(cid, 41) < 0.6)
+    vein *= smoothstep(0.35, 0.6, fbm(P, 0.07, 2, 179))
+    # Gold as polished metal under the paint's soft coat: the shine is baked (lighter facing up
+    # and on the brushed streaks, darker below and in the recesses), with a warm highlight.
+    patina = 0.7 + 0.5 * fbm(P * [1, 1, 0.2], 0.01, 3, 181)
+    up = np.clip(0.5 + 0.5 * N[:, 1], 0, 1)
+    shine = (0.7 + 0.35 * up) * crown
+    gcol = GOLD * (patina * shine)[:, None] + np.array([0.35, 0.22, 0.06]) * (up ** 6)[:, None]
+    gcol = gcol * (1 - vein[:, None]) + np.array([0.30, 0.04, 0.85]) * vein[:, None]
+    g = gold[:, None]
+    base = col * (1 - g) + gcol * g
+    rough = 0.25 * (1 - gold) + (0.3 + 0.15 * (1 - patina)) * gold
+    metal = 0.05 * (1 - gold)
+    height = gold * 0.5 * MM - vein * gold * 0.4 * MM
+    depth = 1 - gold                      # parallax stars only in the galaxy
+    # mask B: the gold (the shader's polished gold); the veins in it glow violet (mask G)
+    glow = glow * (1 - gold) + 0.45 * vein * gold
+    accent = gold * (1 - vein)
+    return base, rough, metal, height, depth, glow, accent
+
+
+PRESETS = {"astral": astral, "iridescent": iridescent, "marble": marble, "crystal": crystal, "cosmos": cosmos, "scarlet": scarlet}
 OPTIONS = {
     # pink chrome barrel, scope and bolt; oil-slick swirls over the stock and the action
     # (reference: magenta/violet metal, the stock swirling through teal, green and gold)
@@ -295,6 +399,12 @@ OPTIONS = {
     "deagle": {"holo": True, "grip": ("FrameGeometry_1",), "grip_below": -0.05, "grip_behind": -0.27},
     "spas12": {},
     "mp5": {"full": True},
+    # gold trim: bolt and handle, trigger, the butt plate and spacer, the scope's ends
+    "hunting": {
+        "gold": ("BoltGeometry_1", "BoltGeometry_2", "HandleGeometry", "TriggerBlade", "Stock_2", "Stock_3", "Stock_4"),
+        "axis_y": 0.0,
+        "barrel_z": -0.75,
+    },
 }
 
 
@@ -326,6 +436,14 @@ def main():
         metal = np.maximum(metal, rim)
         rough = rough * (1 - rim) + 0.08 * rim
         r = r * (1 - rim)
+    elif preset == "astral":
+        # gold trim along every edge (the reference's gilded outlines)
+        rim = np.clip(edge * 2.6, 0, 1)
+        base = base * (1 - rim[:, None]) + GOLD * rim[:, None]
+        gch = gch * (1 - rim)
+        b = np.maximum(b, rim)
+        r = r * (1 - rim)
+        rough = rough * (1 - rim) + 0.28 * rim
     else:
         base = base * (1 - edge[:, None] * 0.5)
     write(out, size, g, idx, base, rough, metal, height, r, gch, b, texel)

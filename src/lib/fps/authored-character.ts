@@ -1916,7 +1916,7 @@ export function createCharacter(
       skins: Partial<Record<SkinnableGun, WeaponSkinId>> | null | undefined,
       options: { attachments?: boolean } = {},
     ) {
-      for (const view of [weapon, alt, awp, smg, pistol, shotgun]) {
+      for (const view of [weapon, alt, awp, hunting, smg, pistol, shotgun]) {
         if (view?.skinGun) view.setWeaponSkin(skinForGun(skins, view.skinGun), options);
       }
     },

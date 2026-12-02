@@ -111,6 +111,13 @@ if (id) {
     ...(part ? { part, attachments: true } : {}),
   });
 }
+// Meshes the skin did not reach (inspection: a gun part left in its standard finish).
+gun.traverse((o) => {
+  const m = o as THREE.Mesh;
+  if (!m.isMesh || !m.visible || !id) return;
+  const name = (Array.isArray(m.material) ? m.material[0] : m.material)?.name ?? "";
+  if (!name.startsWith("WeaponSkin:")) console.log(`unskinned: ${m.name} (${name})`);
+});
 const box = new THREE.Box3();
 gun.updateMatrixWorld(true);
 gun.traverse((o) => {

@@ -65,17 +65,21 @@ describe("weapon skin registry", () => {
       expect(c).toBeLessThan(8);
     }
     expect(weaponSkinByCode(0)).toBeNull();
-    expect(weaponSkinByCode(7)).toBeNull();
+    expect(weaponSkinByCode(8)).toBeNull();
     for (const id of WEAPON_SKIN_IDS) {
       expect(WEAPON_SKINS[id].id).toBe(id);
       expect(weaponSkinByCode(weaponSkinCode(id))?.id).toBe(id);
     }
   });
 
-  it("knows which gun a model file is; the Hunting Rifle (AWP rig, own model) has no skins", () => {
+  it("knows which gun a model file is (the Hunting Rifle too: Astral Gilt, 2026-12-02)", () => {
     expect(skinTargetOf("/fps/models/awp-terrorist.glb")).toEqual({ gun: "awp", world: false });
     expect(skinTargetOf("/fps/models/m4a1-world.glb")).toEqual({ gun: "m4", world: true });
-    expect(skinTargetOf("/fps/models/hunting-police.glb")).toBeNull();
+    expect(skinTargetOf("/fps/models/hunting-police.glb")).toEqual({
+      gun: "hunting",
+      world: false,
+    });
+    expect(skinTargetOf("/fps/models/hunting-world.glb")).toEqual({ gun: "hunting", world: true });
     expect(skinTargetOf("/fps/models/karambit.glb")).toBeNull();
   });
 

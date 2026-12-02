@@ -26,9 +26,10 @@ SKINS = [
     ("deagle-scarlet-nebula", "deagle", ["bake_generic.py", "scarlet", "deagle"], "uv1,uv0", "deagle-police"),
     ("spas12-cosmic-marble", "spas12", ["bake_generic.py", "marble", "spas12"], "uv1,uv0", "spas12-police"),
     ("mp5-crystal-chrome", "mp5", ["bake_generic.py", "crystal", "mp5"], "uv1,uv0", "mp5-police"),
+    ("hunting-astral-gilt", "hunting", ["bake_generic.py", "astral", "hunting"], "uv0", "hunting-police"),
 ]
 # Meshes no skin touches: the AWP scope's glass, the SPAS-12's shell.
-SKIP = {"awp": "ScopeGeometry_3", "spas12": "ShellGeometry"}
+SKIP = {"awp": "ScopeGeometry_3", "spas12": "ShellGeometry", "hunting": "ScopeGeometry_2,Metal_2"}
 TIERS = {"high": 2048, "medium": 1024, "low": 512}
 SPLIT = {"m4a1": "CarryHandleGeometry"}
 
