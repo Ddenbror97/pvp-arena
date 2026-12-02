@@ -73,7 +73,7 @@ const report = { shots: [], bench: [] };
 if (args.includes("--sheets")) {
   const skins = (
     process.env.SKINS ??
-    "shadow_operator,desert_raider,woodland_ghillie,azrael_death_stalker,the_enforcer"
+    "shadow_operator,desert_raider,woodland_ghillie,azrael_death_stalker,the_enforcer,neon_maverick"
   ).split(",");
   for (const seat of ["A", "B"])
     for (const skin of skins) {
@@ -146,6 +146,7 @@ if (args.includes("--quick")) {
           "woodland_ghillie",
           "azrael_death_stalker",
           "the_enforcer",
+          "neon_maverick",
         ],
         view: "front",
       }),
@@ -161,6 +162,7 @@ if (args.includes("--quick")) {
           "woodland_ghillie",
           "azrael_death_stalker",
           "the_enforcer",
+          "neon_maverick",
         ],
         view: "back",
       }),
@@ -177,6 +179,7 @@ if (args.includes("--quick")) {
             "woodland_ghillie",
             "azrael_death_stalker",
             "the_enforcer",
+            "neon_maverick",
           ],
           pose,
           view: "diag",
@@ -194,6 +197,7 @@ if (args.includes("--bench")) {
       "woodland_ghillie",
       "azrael_death_stalker",
       "the_enforcer",
+      "neon_maverick",
     ]) {
       const r = await page.evaluate((o) => window.bench(o), { seat: "mixed", skin, n, seconds });
       console.log(JSON.stringify(r));

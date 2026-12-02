@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import skinlib as S
 import skintex as T
 import premium as PM
+import stylized as ST
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 SKIN, OUT = argv[0], argv[1]
@@ -191,6 +192,8 @@ def build_role(role, atlas):
     gorka = S.bake_world(S.import_gltf(src("gorka", "scene.gltf")))
     top = next(o for o in gorka if g["parts"]["top"] in o.name)
     pants = next(o for o in gorka if g["parts"]["pants"] in o.name)
+    if CFG.get("pants_faces"):  # (a budget: the Neon Maverick's head and hoodie take more)
+        PM.decimate(pants, CFG["pants_faces"])
     comp = components(top)
     P = S.verts(top)
     # The Enforcer's shirt is sleeveless: everything past the sleeve seam (in the garment's own
@@ -209,14 +212,25 @@ def build_role(role, atlas):
         delete_verts(top, sleeve)
     S.set_verts(pants, S.warp(S.verts(pants), land, dst, S.LEG_SEGMENTS))
     lift_crotch(pants, BP, body_dom, J)
+    if CFG.get("pants_top"):  # (the Gorka's bib: under a hoodie it showed through)
+        delete_verts(pants, S.verts(pants)[:, 2] > J["Hips"][2] + CFG["pants_top"])
     top.name, pants.name = f"{role}-shirt", f"{role}-trousers"
+    neon = None
+    if CFG.get("neon"):  # Neon Maverick: the hoodie instead of the Gorka's top (stylized.py)
+        bpy.data.objects.remove(top)
+        top, rib = ST.hoodie(role, rig, CFG)
+        # The cartoon head replaces the game's (fitted to it: the Police's own head mesh, the
+        # Terrorist's head in its body), before the layering so the collar fits round its neck.
+        head = ST.toon_head(role, rig, head_mesh if head_mesh is not None else body, CFG)
+        neon = {"rib": rib, "head": head}
 
     # Body parts that stay (hands; the masked head on the Terrorist), as their own mesh.
-    keep_dom = np.array([is_hand(n) or (head_mesh is None and is_head(n)) for n in body_dom])
+    keep_dom = np.array([is_hand(n) or (head_mesh is None and is_head(n) and not CFG.get("neon"))
+                         for n in body_dom])
     remnant = duplicate(body, f"{role}-kept")
     keep = [all(keep_dom[v] for v in p.vertices) for p in remnant.data.polygons]
     keep_faces(remnant, keep)
-    kept_surface = [remnant] + ([head_mesh] if head_mesh else [])
+    kept_surface = [remnant] + ([neon["head"]] if neon else [head_mesh] if head_mesh else [])
 
     # ---- boots ---------------------------------------------------------------------------
     boots = fit_boots(role, rig, body, body_dom, BP)
@@ -246,7 +260,8 @@ def build_role(role, atlas):
         k in b.name for k in ("UpLeg", "Leg", "Foot", "Toe", "Head", "Eye", "Jaw"))})
 
     # ---- vest ----------------------------------------------------------------------------
-    vest = fit_vest(role, rig, top)
+    # (Neon Maverick wears an open chest rig instead, built with its parts: neon_parts.)
+    vest = fit_vest(role, rig, top) if neon is None else None
     # ---- headwear --------------------------------------------------------------------------
     headwear = []
     if CFG.get("balaclava") and head_mesh is not None:
@@ -260,6 +275,8 @@ def build_role(role, atlas):
 
     # ---- the premium skins' own parts (premium.py) ----------------------------------------
     premium, premium_vest = [], []
+    if neon is not None:
+        premium, premium_vest = neon_parts(role, rig, atlas, head_mesh, remnant, top, pants, body, neon)
     if CFG.get("azrael"):
         premium = azrael_parts(role, rig, atlas, headwear, head_mesh, remnant, top, vest)
     if CFG.get("enforcer"):
@@ -272,10 +289,11 @@ def build_role(role, atlas):
 
     parts = {
         "shirt": [top], "trousers": [pants], "boots": boots, "headwear": headwear,
-        "kept": [remnant], "vest": [vest] + patches, "premium": premium,
+        "kept": [remnant], "vest": ([vest] if vest is not None else []) + patches, "premium": premium,
         "premium_vest": premium_vest,
     }
-    return rig, base, parts, body, head_mesh, others
+    # (Neon Maverick's cartoon head replaces the Police's own: none of the base is kept.)
+    return rig, base, parts, body, None if neon else head_mesh, others
 
 
 def tuck_into_boots(pants, boots):
@@ -350,7 +368,10 @@ def tighten_collar(top, kept, J):
 
 
 def fit_boots(role, rig, body, body_dom, BP):
-    raw = S.bake_world(S.import_gltf(src("boot", "scene.gltf")))[0]
+    if CFG.get("boot_source") == "sneakers":  # Neon Maverick: the high tops (stylized.py)
+        raw = ST.sneaker_source(CFG)
+    else:
+        raw = S.bake_world(S.import_gltf(src(CFG.get("boot_source", "boot"), "scene.gltf")))[0]
     P = S.verts(raw) * 0.01  # centimetres
     # Toes to -y: the shaft (top) is over the heel.
     shaft = P[P[:, 2] > np.percentile(P[:, 2], 75)]
@@ -381,6 +402,8 @@ def fit_boots(role, rig, body, body_dom, BP):
         S.set_verts(b, Q)
         if sx < 0:
             flip_faces(b)
+            if CFG.get("boot_source") == "sneakers":
+                ST.unmirror_tongue(b)
         S.transfer_weights(b, body, rig, smooth=1)
         restrict_weights(b, {f"{side}Leg", f"{side}Foot", f"{side}ToeBase"} & set(rig.data.bones.keys()) or {f"{side}Foot"})
         out.append(b)
@@ -813,6 +836,158 @@ def enforcer_parts(role, rig, atlas, headwear, remnant, top, vest, body):
     return out, vest_parts
 
 
+# ---- Neon Maverick ------------------------------------------------------------------------
+
+
+def neon_parts(role, rig, atlas, head_mesh, remnant, top, pants, body, neon):
+    """Neon Maverick (stylized.py): the cartoon head (fitted in build_role), sunglasses and the
+    gaming headset; the hoodie's look baked (and its ribbing's); bare forearms below the rolled
+    sleeves; fingerless gloves over the game's own hands; belt, thigh holster, knee pads,
+    drawstrings; the PvP marks (chest, the vest's back, the knee pads) and shoulder chevrons."""
+    J = S.bone_heads(rig)
+    bones = set(rig.data.bones.keys())
+    pal = CFG["palette"]
+    baked = atlas.baked
+    out, out_vest = [], []
+
+    def gear(o, band):
+        ST.uv_into(o, ST.sub(ST.GEAR_BANDS[band], (0.02, 0.15, 0.98, 0.85)))
+        return (o, "gear")
+
+    def decal(o, k):
+        ST.uv_into(o, ST.sub(ST.DECALS[k], (0.004, 0.004, 0.996, 0.996)))
+        return (o, "decals")
+
+    def follow(o, src, allowed, smooth=1):
+        S.transfer_weights(o, src, rig, smooth=smooth)
+        restrict_weights(o, set(allowed) & bones)
+
+    if "gear" not in baked:
+        baked["gear"] = ST.gear_maps(CFG)
+        baked["decals"] = {"color": ST.decals_texture(CFG), "rough": np.full((8, 8, 3), 0.72, np.float32)}
+        baked["headset"] = {"color": ST.headset_texture(CFG), "rough": np.full((8, 8, 3), 0.45, np.float32)}
+
+    # ---- head, sunglasses, headset ----------------------------------------------------------
+    head = neon["head"]
+    if "head" not in baked:
+        baked["head"] = {"color": ST.head_texture(head), "rough": np.full((8, 8, 3), 0.62, np.float32)}
+    out.append((head, "head"))
+    out.append(gear(ST.sunglasses(role, rig, head, CFG), "lens"))
+    out.append((ST.headset(role, rig, head, CFG), "headset"))
+
+    # ---- bare forearms under the rolled sleeves -------------------------------------------------
+    arms = PM.muscular_arms(role, rig, body, CFG)
+    for a, side in zip(arms, ("Left", "Right")):
+        b_, c_ = J[f"{side}ForeArm"], J[f"{side}Hand"]
+        u = (c_ - b_) / np.linalg.norm(c_ - b_)
+        # Only below the sleeve: from 2.5 cm inside the rolled cuff (a bodybuilder's elbow is
+        # wider than the sleeve and showed through it).
+        cut = b_ + (c_ - b_) * CFG.get("roll_at", 0.32)
+        PM.delete_verts(a, (S.verts(a) - cut) @ u < -CFG.get("arm_in_cuff", 0.025))
+    for x in bpy.context.view_layer.objects:
+        x.select_set(False)
+    for a in arms:
+        a.select_set(True)
+    bpy.context.view_layer.objects.active = arms[0]
+    bpy.ops.object.join()
+    arm_obj = bpy.context.view_layer.objects.active
+    arm_obj.name = f"{role}-arms"
+    for m in list(arm_obj.modifiers):
+        arm_obj.modifiers.remove(m)
+    arm_obj.modifiers.new("Armature", "ARMATURE").object = rig
+    PM.uv_fill(arm_obj, 0.004)
+    # The sleeves and their rolled cuffs ride over the forearms.
+    tree, _ = S.bvh_of([arm_obj])
+    Pt, moved = S.push_out(S.verts(top), tree, 0.005, reach=0.04)
+    S.set_verts(top, S.relax(top, Pt, iters=1, factor=0.3, mask=moved))
+    if "arms" not in baked:
+        img = bpy.data.images.new("no-ink", 4, 4)  # black: no tattoos on this one
+        img.colorspace_settings.name = "Non-Color"
+        baked["arms"] = PM.bake(arm_obj, lambda nt: PM.skin_shader(nt, CFG, img), 512)
+    out.append((arm_obj, "arms"))
+
+    # ---- the hoodie's look, its ribbing -------------------------------------------------------
+    rib = neon["rib"]
+    P = S.verts(rib)
+    tree_p, _ = S.bvh_of([pants])
+    P, _m = S.push_out(P, tree_p, 0.009, reach=0.06, mask=P[:, 2] < J["Spine1"][2])
+    S.set_verts(rib, P)
+    top_bones = {b for b in bones if not any(k in b for k in ("UpLeg", "Leg", "Foot", "Toe", "Head", "Eye", "Jaw"))}
+    follow(rib, body, top_bones, smooth=2)
+    if "shirt" not in baked:
+        baked["shirt"] = PM.bake(top, lambda nt: ST.fabric_shader(nt, CFG, pal["purple"], pal["purple_dark"]), 1024)
+        baked["rib"] = PM.bake(rib, lambda nt: ST.fabric_shader(nt, CFG, pal["purple_dark"], pal["black"], rib=True), 512)
+    out.append((rib, "rib"))
+
+    # ---- fingerless gloves, wrist straps ------------------------------------------------------
+    for g in ST.glove_shells(role, rig, remnant, CFG):
+        out.append(gear(g, "black"))
+    # A band over the wrist, where the forearm (cut short of the hand) meets the glove: sized
+    # from the forearm just above it.
+    tree_a, _ = S.bvh_of([arm_obj])
+    for side in ("Left", "Right"):
+        b_, c_ = J[f"{side}ForeArm"], J[f"{side}Hand"]
+        u = (c_ - b_) / np.linalg.norm(c_ - b_)
+        cc = c_ - u * CFG.get("strap_back", 0.022)
+        radii = ST.radii_round(tree_a, c_ - u * 0.034, u, 0.004, reach=0.1)
+        r = ST.ring(f"{role}-wrist-{side}", cc, u, radii, 0.028, 0.003)
+        follow(r, body, {f"{side}ForeArm", f"{side}Hand"})
+        out.append(gear(r, "purple"))
+
+    # ---- belt, thigh holster, knee pads, drawstrings ------------------------------------------
+    belt, buckle, *rest = ST.belt_and_holster(role, rig, pants, CFG)
+    follow(belt, pants, {"Hips", "Spine", "LeftUpLeg", "RightUpLeg"})
+    out.append(gear(belt, "black"))
+    PM.planar_uv(buckle)
+    PM.weight_to(buckle, rig, lambda p: {"Hips": 1.0})
+    out.append(gear(buckle, "metal"))
+    for o in rest:  # the holster's straps and pouch, on the right thigh
+        if not o.data.uv_layers or "holster" in o.name:
+            PM.planar_uv(o)
+        PM.weight_to(o, rig, lambda p: {"RightUpLeg": 1.0})
+        out.append(gear(o, "black"))
+    for pad, side in zip(ST.knee_pads(role, rig, pants, CFG), ("Left", "Right")):
+        follow(pad, pants, {f"{side}UpLeg", f"{side}Leg"})
+        out.append(decal(pad, "knee"))
+    for cord in ST.drawstrings(role, rig, top, CFG):
+        follow(cord, top, {"Spine1", "Spine2", "Neck"})
+        out.append(gear(cord, "white"))
+
+    # ---- the marks: the hoodie's chest, its shoulders' chevrons, the vest's back ---------------
+    w, h = ST.PATCH["chest"]
+    chest = ST.emblem_patch(role, "chest-mark", [top], np.array([0.0, J["Spine2"][1], J["Neck"][2] - CFG.get("chest_mark_below", 0.21)]),
+                            (0, -1, 0), w, h)
+    follow(chest, top, {"Spine1", "Spine2"})
+    out.append(decal(chest, "chest"))
+    w, h = ST.PATCH["chevron"]
+    for side in ("Left", "Right"):
+        a_, b_ = J[f"{side}Arm"], J[f"{side}ForeArm"]
+        d = (b_ - a_) / np.linalg.norm(b_ - a_)
+        n = np.array([-d[2], 0.0, d[0]]) if side == "Left" else np.array([d[2], 0.0, -d[0]])
+        ch = ST.emblem_patch(role, f"chevron-{side}", [top], a_ + (b_ - a_) * 0.38, n, w, h, up=-d, cols=6, rows=5)
+        follow(ch, top, {f"{side}Arm", f"{side}Shoulder"})
+        out.append(decal(ch, "chevron"))
+    # ---- the open chest rig (no plate carrier: owner, "no packback on him") ------------------
+    chest_rig, hardware = ST.chest_rig(role, rig, top, CFG)
+    torso = {"Hips", "Spine", "Spine1", "Spine2", "Neck", "LeftShoulder", "RightShoulder"}
+    follow(chest_rig, top, torso)
+    follow(hardware, top, torso)
+    ST.smart_uv(chest_rig, 0.008)
+    cell = f"vest-{role}"  # each rig's own (its own shape baked)
+    baked[cell] = PM.bake(chest_rig, lambda nt: ST.fabric_shader(nt, CFG, pal["webbing"], pal["black"], knit=300.0), 512)
+    out_vest.append((chest_rig, cell))
+    out_vest.append(gear(hardware, "metal"))
+    # The mark on the hoodie's back, between the straps.
+    w, h = ST.PATCH["back"]
+    back = ST.emblem_patch(role, "back-mark", [top], np.array([0.0, J["Spine2"][1], J["Neck"][2] - CFG.get("back_mark_below", 0.23)]),
+                           (0, 1, 0), w, h)
+    follow(back, top, {"Spine1", "Spine2"})
+    out.append(decal(back, "back"))
+    print(f"[{role}] neon: head {len(head.data.polygons)}, arms {len(arm_obj.data.polygons)}, "
+          f"parts {sum(len(o.data.polygons) for o, _ in out)} faces")
+    return out, out_vest
+
+
 def arms_split(arm_obj, rig):
     """The joined arms as two temporary meshes (left: x > 0) for fitting the plates."""
     out = []
@@ -870,9 +1045,9 @@ def main():
     if BLEND:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))
     T.export(OUT, report, SKIN, CFG)
-    if CFG.get("enforcer"):  # the first-person bare forearm (character-skins.ts bareForearms)
+    if CFG.get("enforcer") or CFG.get("neon"):  # the first-person bare forearm (character-skins.ts bareForearms)
         fp = os.path.join(os.path.dirname(os.path.abspath(OUT)), f"{SKIN}-forearm.webp")
-        PM.forearm_texture(CFG).save(fp, quality=86)
+        (ST if CFG.get("neon") else PM).forearm_texture(CFG).save(fp, quality=86)
         print("FOREARM", fp)
 
 

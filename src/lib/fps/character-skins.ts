@@ -18,6 +18,7 @@ export const CHARACTER_SKIN_IDS = [
   "woodland_ghillie",
   "azrael_death_stalker",
   "the_enforcer",
+  "neon_maverick",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -158,6 +159,30 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     preview: { swatch: ["#45494D", "#41483A", "#1C1E20", "#777B7D", "#594B3D"] },
     availability: "dev",
     collection: "launch",
+  },
+  neon_maverick: {
+    id: "neon_maverick",
+    code: 6,
+    name: "Neon Maverick",
+    description:
+      "Purple hoodie with rolled sleeves, black chest rig, camo cargo trousers, high-tops, shades and a gaming headset.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins stylized.py: a stylized cartoon operator. His own head (swept-back
+    // blond hair, grin) replaces the base head, so no base mesh is kept. The open chest rig is
+    // the vest (not drawn in the battle royale, where armour is loot); no backpack, no POLICE
+    // patch (owner). Every emblem is the site's PvP mark. Suggested price $14.99: not on sale.
+    asset: "/fps/models/skins/neon_maverick.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#1b1b22",
+      sleeves: "#7825d9",
+      bareForearms: "/fps/models/skins/neon_maverick-forearm.webp",
+    },
+    preview: { swatch: ["#7825D9", "#A64DFF", "#18181F", "#F1EFF7", "#E9AD42"] },
+    availability: "dev",
+    collection: "stylized_operators",
   },
 };
 

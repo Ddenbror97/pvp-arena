@@ -1,0 +1,11 @@
+Model Information:
+* title:	Futuristic High Top Sneakers
+* source:	https://sketchfab.com/3d-models/futuristic-high-top-sneakers-39ee9f7b201a4c1f9138fa0fd6d163c0
+* author:	Alexei Ostapenko (https://sketchfab.com/alexanders823)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Futuristic High Top Sneakers" (https://sketchfab.com/3d-models/futuristic-high-top-sneakers-39ee9f7b201a4c1f9138fa0fd6d163c0) by Alexei Ostapenko (https://sketchfab.com/alexanders823) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
