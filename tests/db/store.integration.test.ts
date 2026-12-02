@@ -629,7 +629,8 @@ d("premium skin store (isolated schema)", () => {
       expect(anon.products[6]).toMatchObject({
         kind: "parachute_skin",
         skin: "purple_dominion",
-        price_cents: 999,
+        name: "Violet Descent",
+        price_cents: 499,
         available: true,
         modes: ["br"],
       });
@@ -680,7 +681,7 @@ d("premium skin store (isolated schema)", () => {
       expect(a.n).toBe(2);
     });
 
-    it("hides an unpublished canopy, and sells, equips and signs Purple Dominion once released", async () => {
+    it("hides an unpublished canopy, and sells, equips and signs Violet Descent once released", async () => {
       const chute = async (uid: string, requested: string | null = null) =>
         (await as(uid, (tx) => tx`select pvp_test.fps_parachute_skin(${requested}) r`))[0].r as
           string | null;
@@ -692,7 +693,7 @@ d("premium skin store (isolated schema)", () => {
       try {
         const anon = (await as(null, (tx) => tx`select pvp_test.store_catalog() r`, ""))[0].r;
         expect(anon.products.map((p: { id: string }) => p.id)).not.toContain("purple_dominion");
-        expect(await buy(u, "purple_dominion", randomUUID(), 999)).toEqual({
+        expect(await buy(u, "purple_dominion", randomUUID(), 499)).toEqual({
           ok: false,
           code: "PRODUCT_UNAVAILABLE",
         });
@@ -705,11 +706,15 @@ d("premium skin store (isolated schema)", () => {
         await sql`update pvp_test.cosmetics set active = true where asset_key = 'chute:purple_dominion'`;
         await sql`update pvp_test.store_products set visible = true, available = true where id = 'purple_dominion'`;
       }
-      // Released (20261202080000): bought at $9.99.
+      // Released as Violet Descent (20261202080000): the old $9.99 is refused, bought at $4.99.
       {
-        expect(await buy(u, "purple_dominion", randomUUID(), 999)).toMatchObject({
+        expect(await buy(u, "purple_dominion", randomUUID(), 999)).toEqual({
+          ok: false,
+          code: "PRICE_CHANGED",
+        });
+        expect(await buy(u, "purple_dominion", randomUUID(), 499)).toMatchObject({
           ok: true,
-          price_cents: 999,
+          price_cents: 499,
         });
         expect(await chute(u)).toBeNull();
         expect(
@@ -793,7 +798,8 @@ d("premium skin store (isolated schema)", () => {
       });
       expect(list[6]).toMatchObject({
         kind: "parachute_skin",
-        price_cents: 999,
+        name: "Violet Descent",
+        price_cents: 499,
         visible: true,
         available: true,
         cosmetic_active: true,

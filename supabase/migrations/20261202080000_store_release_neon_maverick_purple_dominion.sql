@@ -3,8 +3,9 @@
 --  * Neon Maverick (character skin, 20261202050000): cosmetic active, and a new product at its
 --    suggested $14.99, shown after the launch skins. Art: public/store/skins/neon_maverick-*
 --    (scripts/store/render-previews.mjs).
---  * Purple Dominion (parachute skin, 20261202070000): cosmetic active, product visible and
---    available at its installed $9.99 (the Parachutes page appears once it is visible).
+--  * The canopy installed as Purple Dominion (parachute skin, 20261202070000, id
+--    purple_dominion): renamed Violet Descent and priced $4.99 (owner), cosmetic active,
+--    product visible and available (the Parachutes page appears once it is visible).
 --
 -- Prices, visibility and order stay editable in the admin console (Money -> Store).
 
@@ -23,6 +24,12 @@ from public.cosmetics c
 where c.asset_key = 'skin:neon_maverick' and c.type = 'character_skin'
 on conflict (id) do nothing;
 
+update public.cosmetics
+  set name = 'Violet Descent',
+      metadata = metadata || jsonb_build_object('suggested_price_usd', 4.99)
+  where asset_key = 'chute:purple_dominion' and type = 'parachute_skin';
+
 update public.store_products
-  set visible = true, available = true, updated_at = clock_timestamp()
+  set name = 'Violet Descent', price_cents = 499, visible = true, available = true,
+      updated_at = clock_timestamp()
   where id = 'purple_dominion' and release_blocker is null;

@@ -27,7 +27,7 @@ it enforces, how to add a product, and the Woodland Ghillie fairness review.
 | Desert Raider | $9.99 | yes | |
 | Woodland Ghillie | $24.99 | yes | released by the owner after the fairness review (below) |
 | Neon Maverick | $14.99 | yes | released 2026-12-02 (`20261202080000`); stylized operator, not camouflage |
-| Purple Dominion (parachute) | $9.99 | yes | released 2026-12-02 (`20261202080000`); Battle Royale only |
+| Violet Descent (parachute) | $4.99 | yes | released 2026-12-02 (`20261202080000`); Battle Royale only; id `purple_dominion` |
 
 Fairness notes for the two premium skins: Azrael is as dark as Shadow Operator (charcoal), with
 a bone-white skull mask that stands out; The Enforcer shows bare skin and gunmetal. Neither is
@@ -134,9 +134,10 @@ same ledger, purchase function and audit as the character skins.
 * `store_catalog()` adds `owned_parachutes` and `equipped_parachute`; the Store shows a
   Parachutes page when a parachute product is visible, and My Locker always lists the standard
   canopy and the owned ones.
-* Purple Dominion: added unpublished (cosmetic inactive, product hidden and unavailable), then
-  released by the owner on 2026-12-02 at $9.99: `20261202080000` sets the cosmetic active and
-  the product visible and available. Art: `public/store/parachutes/` (rendered from the
+* Violet Descent (id `purple_dominion`, built as "Purple Dominion"): added unpublished (cosmetic
+  inactive, product hidden and unavailable), then renamed and released by the owner on
+  2026-12-02 at $4.99: `20261202080000` renames it, sets the cosmetic active and the product
+  visible and available. Art: `public/store/parachutes/` (rendered from the
   game's canopy by `SKY=1 SKIN=<id> W=… H=… node scripts/br/canopy-check/capture.mjs`).
   Licensing: `public/fps/br/models/ATTRIBUTION-parachutes.md` (all original work).
 

@@ -46,7 +46,7 @@ export const PARACHUTE_SKINS: Readonly<Record<ParachuteSkinId, ParachuteSkin>> =
   purple_dominion: {
     id: "purple_dominion",
     code: 1,
-    name: "Purple Dominion",
+    name: "Violet Descent",
     description:
       "Own the skies. Descend beneath the signature PVPspinArena canopy, leaving twin trails of violet smoke across the battlefield.",
     rarity: "legendary",
