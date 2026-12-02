@@ -11,7 +11,12 @@ import { dedup, prune, quantize, reorder, textureCompress } from "@gltf-transfor
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
 
-const [src, out, max = "1024", quality = "85"] = process.argv.slice(2);
+const flags = process.argv.slice(2).filter((a) => a.startsWith("--"));
+const [src, out, max = "1024", quality = "85"] = process.argv
+  .slice(2)
+  .filter((a) => !a.startsWith("--"));
+// --no-meshopt: the skin system's files (tests read their buffers directly).
+const MESHOPT = !flags.includes("--no-meshopt");
 const KEEP = /^(NORMAL|TANGENT|TEXCOORD_\d+|JOINTS_\d+|WEIGHTS_\d+)$/;
 await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
@@ -35,9 +40,10 @@ await doc.transform(
   reorder({ encoder: MeshoptEncoder }),
   quantize({ pattern: KEEP }),
 );
-doc
-  .createExtension(EXTMeshoptCompression)
-  .setRequired(true)
-  .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
+if (MESHOPT)
+  doc
+    .createExtension(EXTMeshoptCompression)
+    .setRequired(true)
+    .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
 await io.write(out, doc);
 console.log("packed", out, fs.statSync(out).size, "bytes");

@@ -71,16 +71,15 @@ Note: the uploader states the mesh is not their own work ("all credits goes to t
 made counter strike"); the listed license may therefore not be valid. Review before public
 release.
 
-## Woodland Ghillie skin (skins/ghillie-police.glb, skins/ghillie-terrorist.glb)
+## Woodland Ghillie skin (skins/woodland_ghillie.glb)
 
 This work is based on "Full Ghillie Suits"
 (https://sketchfab.com/3d-models/full-ghillie-suits-d9120c3d7bcd478a9af85143ffd27ebf)
 by darlak97 (https://sketchfab.com/darlak97), licensed under CC BY 4.0
 (http://creativecommons.org/licenses/by/4.0/). Modified: the woodland strip shell and base layers
 baked from its animation, fitted and skinned to the Police and Terrorist skeletons, re-textured
-(new woodland atlas and normal map), team armbands added, LODs made by thinning the strips
-(art/blender/ghillie). The first-person sleeve (skins/ghillie-sleeve.glb) is original work
-(art/blender/arms/build_jacket_sleeve.py, ghillie variant).
+(new woodland atlas and normal map), team armbands added, thinned to 70 % of the strips
+(art/blender/ghillie).
 
 ## CROSSFIRE helicopter wreck (in crossfire.glb)
 
