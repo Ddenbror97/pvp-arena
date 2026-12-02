@@ -202,12 +202,16 @@ describe("skin files (art/blender/skins build output)", () => {
           "JOINTS_0",
         ]);
         expect(file.json.meshes[node.mesh].primitives).toHaveLength(1);
-        // The vest's triangles last: a whole triangle count inside the index buffer.
+        // The vest's triangles last: a whole triangle count inside the index buffer. (An outfit
+        // without a vest, the Woodland Ghillie, has no vestStart: character-skin-mesh.ts draws
+        // all of it everywhere.)
         const count = file.json.accessors[prim.indices].count;
         const vestStart = node.extras?.vestStart;
-        expect(vestStart % 3).toBe(0);
-        expect(vestStart).toBeGreaterThan(0);
-        expect(vestStart).toBeLessThan(count);
+        if (vestStart !== undefined) {
+          expect(vestStart % 3).toBe(0);
+          expect(vestStart).toBeGreaterThan(0);
+          expect(vestStart).toBeLessThan(count);
+        }
         // Geometry budget: within 16k triangles per rig (the base Police alone is 19.5k).
         expect(count / 3).toBeLessThan(16_000);
       }

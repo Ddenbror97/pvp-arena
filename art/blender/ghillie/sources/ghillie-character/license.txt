@@ -1,0 +1,11 @@
+Model Information:
+* title:	Ghillie Character
+* source:	https://sketchfab.com/3d-models/ghillie-character-4b7b27483724406d93fa8a68606062d5
+* author:	Jake.Collinson (https://sketchfab.com/Jake.Collinson)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Ghillie Character" (https://sketchfab.com/3d-models/ghillie-character-4b7b27483724406d93fa8a68606062d5) by Jake.Collinson (https://sketchfab.com/Jake.Collinson) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,11 @@
+Model Information:
+* title:	soldier uniform
+* source:	https://sketchfab.com/3d-models/soldier-uniform-1047140aa64b4c0e923e1f20306eb625
+* author:	Marko1937 (https://sketchfab.com/Marko1937)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "soldier uniform" (https://sketchfab.com/3d-models/soldier-uniform-1047140aa64b4c0e923e1f20306eb625) by Marko1937 (https://sketchfab.com/Marko1937) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

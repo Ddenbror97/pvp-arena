@@ -11,7 +11,12 @@
  * Adding a skin: build its GLB (art/blender/skins/README.md), add an entry here (and its row in
  * the cosmetics table, see supabase/migrations/*_fps_character_skins.sql), nothing else.
  */
-export const CHARACTER_SKIN_IDS = ["default", "shadow_operator", "desert_raider"] as const;
+export const CHARACTER_SKIN_IDS = [
+  "default",
+  "shadow_operator",
+  "desert_raider",
+  "woodland_ghillie",
+] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
 export type SkinMode = "duel" | "bomb" | "br";
@@ -85,6 +90,25 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     keepBase: { police: ["Object_7"], terrorist: [] },
     firstPerson: { gloves: "#9c8763", sleeves: "#6f7249" },
     preview: { swatch: ["#B4A080", "#777A50", "#96815F", "#655541"] },
+    availability: "dev",
+    collection: "launch",
+  },
+  woodland_ghillie: {
+    id: "woodland_ghillie",
+    code: 3,
+    name: "Woodland Ghillie",
+    description:
+      "Full woodland ghillie suit: layered burlap strips and leaf cloth over a camouflage under-suit, with a netted hood and team-coloured arm tape.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/ghillie: the suit replaces the whole body (its hood has its own face net), so
+    // no base mesh is kept. No vest (nothing to drop in the battle royale). Team tape on both
+    // upper arms: blue on Police, orange on Terrorist (5v5 sides stay apart).
+    asset: "/fps/models/skins/woodland_ghillie.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: { gloves: "#4a5034", sleeves: "#56663b" },
+    preview: { swatch: ["#35472B", "#56663B", "#6C7548", "#92855D", "#514636"] },
     availability: "dev",
     collection: "launch",
   },

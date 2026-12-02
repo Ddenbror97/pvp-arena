@@ -1,0 +1,11 @@
+Model Information:
+* title:	Full Ghillie Suits
+* source:	https://sketchfab.com/3d-models/full-ghillie-suits-d9120c3d7bcd478a9af85143ffd27ebf
+* author:	darlak97 (https://sketchfab.com/darlak97)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Full Ghillie Suits" (https://sketchfab.com/3d-models/full-ghillie-suits-d9120c3d7bcd478a9af85143ffd27ebf) by darlak97 (https://sketchfab.com/darlak97) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
