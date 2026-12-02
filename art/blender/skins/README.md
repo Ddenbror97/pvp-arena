@@ -57,7 +57,8 @@ node ../../../scripts/fps/skin-preview/capture.mjs build/preview --sheets --benc
 4. fits the plate carrier round the shirt (scaled to the chest, then pushed out of it), the
    boots to the feet (length and width of the game's foot, sole on the floor), the headwear
    (Shadow Operator: a balaclava offset 4 mm from the head with the eye opening cut, and a knit
-   neck gaiter; Desert Raider: a shemagh round the neck with its tail on the chest);
+   neck gaiter; Desert Raider: the same balaclava, gaiter and knit neck seal in sand-brown, with an even
+   procedural knit (`knit_procedural`); its shemagh is off until it is modelled as a garment);
 5. keeps layers apart (`skinlib.push_out`: collar off the neck, cuffs off the gloves, shirt over
    the trousers, vest over the shirt), relaxing only what moved;
 6. **transfers the body's skin weights** (nearest face, interpolated), smooths them, limits them

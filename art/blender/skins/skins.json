@@ -84,8 +84,12 @@
       "amount": 0.16
     },
     "boot_height": 0.22,
-    "balaclava": false,
-    "shemagh": true,
+    "balaclava": true,
+    "shemagh": false,
+    "gaiter": true,
+    "neck_seal": true,
+    "balaclava_color": "#3A3226",
+    "knit_procedural": true,
     "police_patch": true,
     "vest_fit": {
       "width_pad": 0.05,
