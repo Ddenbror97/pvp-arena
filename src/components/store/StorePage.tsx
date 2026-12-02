@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Check, Wallet } from "lucide-react";
+import { Check, Wallet } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
@@ -25,7 +25,7 @@ type Tab = "featured" | StoreCategory | "locker";
 /**
  * The Store (redesign, owner 2026-12-02: "cleaner, more modern; no 3D view, no rarity
  * markers"). One sticky tab bar (Featured, a tab per category that has items, My Locker), a
- * single hero on Featured, then calm grids of item tiles: the art on its own colour, the name,
+ * single hero on Featured, then every item by category in calm grids of item tiles: the art on its own colour, the name,
  * what it is, the price. A tile opens the purchase sheet; owned items say so. Nothing rotates,
  * counts down or nags: no timers, discounts or scarcity.
  */
@@ -153,18 +153,8 @@ export function StorePage() {
                     <h2 id={`shelf-${s.id}`} className="text-lg font-semibold tracking-tight">
                       {s.label}
                     </h2>
-                    {s.items.length > 4 ? (
-                      <button
-                        type="button"
-                        onClick={() => go(s.id)}
-                        className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        See all {s.items.length}
-                        <ArrowRight className="h-4 w-4" aria-hidden />
-                      </button>
-                    ) : null}
                   </div>
-                  <Grid>{s.items.slice(0, 4).map(tile)}</Grid>
+                  <Grid>{s.items.map(tile)}</Grid>
                 </section>
               ))}
             </div>
