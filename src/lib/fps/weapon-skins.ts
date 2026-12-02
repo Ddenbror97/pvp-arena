@@ -87,7 +87,8 @@ export const WEAPON_SKINS: Readonly<Record<WeaponSkinId, WeaponSkin>> = {
     rarity: "legendary",
     look: "galaxy",
     textures: "m4a1-galaxy-rift",
-    hides: ["Silencer__low001_Silencer001_0001", "Silencer__low001_Silencer001_0001_1"],
+    // The suppressor stays on, in the galaxy too (owner, 2026-12-02).
+    hides: [],
     availability: "dev",
     collection: "launch",
   },

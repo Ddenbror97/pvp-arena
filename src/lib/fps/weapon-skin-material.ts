@@ -396,6 +396,8 @@ type Saved = {
   geometry: THREE.BufferGeometry;
   material: THREE.Material | THREE.Material[];
   visible: boolean;
+  /** The skin hid this mesh (skin.hides). */
+  hidden: boolean;
 };
 type Applied = {
   token: number;
@@ -426,7 +428,8 @@ function restore(root: THREE.Object3D, state: Applied) {
   for (const s of state.saved) {
     s.mesh.geometry = s.geometry;
     s.mesh.material = s.material;
-    s.mesh.visible = s.visible;
+    // Only what the skin hid: the BR attachment fitter owns the M4 suppressor's visibility.
+    if (s.hidden) s.mesh.visible = s.visible;
   }
   state.saved = [];
   if (state.tip) state.tip.node.position.copy(state.tip.position);
@@ -520,6 +523,7 @@ export async function applyWeaponSkin(
       geometry: mesh.geometry,
       material: mesh.material,
       visible: mesh.visible,
+      hidden: !options.attachments && skin.hides.includes(mesh.name),
     });
     mesh.geometry = geometry;
     mesh.material = material;
@@ -567,4 +571,28 @@ export function releaseWeaponSkins() {
   // (Shared buffers are uploaded again by whichever renderer draws them next.)
   for (const geometry of madeGeometries) geometry.dispose();
   for (const p of sharedMaterials.values()) void p.then((m) => m.dispose());
+}
+
+/**
+ * Tests and harnesses: for each viewmodel (with `skinGun`), the skin it wants and how many of its
+ * meshes are drawn in a skin material now. Walks the scene graph; never called per frame.
+ */
+export function weaponSkinDiagnostics(views: Record<string, unknown>) {
+  const out: Record<string, { wanted: string | null; drawn: number }> = {};
+  for (const [key, v] of Object.entries(views)) {
+    const view = v as {
+      skinGun?: string | null;
+      weaponSkin?: string | null;
+      root?: THREE.Object3D;
+    };
+    if (!view?.skinGun || !view.root) continue;
+    let drawn = 0;
+    view.root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+      if ((o as THREE.Mesh).isMesh && !Array.isArray(m) && m?.name.startsWith("WeaponSkin:"))
+        drawn++;
+    });
+    out[key] = { wanted: view.weaponSkin ?? null, drawn };
+  }
+  return out;
 }

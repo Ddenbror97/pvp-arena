@@ -30,13 +30,12 @@ STOCK_PX = (1182, 1444)
 BARREL_AXIS_Y = 0.0067
 
 # Accent outlines on the galaxy were removed at the owner's request (2026-12-01): the nebula
-# runs uninterrupted over the whole gun. Accent (mask B) stays only on the violet tips and
-# the suppressor rings.
+# runs uninterrupted over the whole gun, suppressor included. Accent (mask B) stays only on
+# the violet charging handle tip.
 ACCENTS = []
-# The skin takes the M4's built-in suppressor off (owner's call, 2026-12-01). It only comes back
-# when a battle royale player fits the Silencer attachment, so it keeps a matching look.
-HIDDEN = ("Silencer__low001_Silencer001_0001", "Silencer__low001_Silencer001_0001_1")
-SUPPRESSOR_RINGS_PX = (100, 118, 236, 262)
+# The M4's own suppressor, shown in 1v1 and 5v5 and with the battle royale Silencer: galaxy like
+# the rest of the gun (owner, 2026-12-02: "it should also have the same skin color on it").
+SUPPRESSOR = ("Silencer__low001_Silencer001_0001", "Silencer__low001_Silencer001_0001_1")
 SPIRAL_PX = (895, 372)          # magazine spiral galaxy centre
 ACCENT_HALF = 1.1 * MM
 
@@ -101,7 +100,7 @@ def main():
     stock = recv & outward & (zz > zx(STOCK_PX[0])) & (zz < zx(STOCK_PX[1]))
     mag = is_("MagazineGeometry")
     # the whole gun is galaxy (owner's call, 2026-12-01); the regions above only steer details
-    panel = (~is_(*HIDDEN)).astype(float)
+    panel = np.ones(n)
     del hg, body, stock
 
     # ---- nebula: domain-warped fbm in model space
@@ -144,13 +143,8 @@ def main():
     rough = rough * (1 - edge) + 0.2 * edge
     metal = np.maximum(metal, edge)
 
-    # suppressor (only seen with the BR Silencer attachment): dark violet gunmetal, violet end cap
-    sup = is_(HIDDEN[0])
-    base[sup] = np.array([0.035, 0.03, 0.05]) * (0.9 + 0.2 * an[sup, None])
-    rough[sup] = 0.4
-    metal[sup] = 0.8
-    # end cap and charging handle tip: anodised violet accent
-    vio = is_(HIDDEN[1], "ChargingHandleGeometry_2")
+    # charging handle tip: anodised violet accent
+    vio = is_("ChargingHandleGeometry_2")
     base[vio] = [0.16, 0.04, 0.34]
     rough[vio] = 0.3
     metal[vio] = 0.9
@@ -170,8 +164,6 @@ def main():
         sel = is_(*pn) & (outward | is_("CarryHandleGeometry"))
         d, _ = seg_dist(zy[sel], side.zy(pts), closed)
         add_line(d, sel)
-    for px in SUPPRESSOR_RINGS_PX:
-        add_line(np.abs(P[sup, 2] - zx(px)) * 1.2, sup)
     accent[vio] = np.maximum(accent[vio], 0.35 + 0.4 * smoothstep(0.3, 0.8, hash_noise(P[vio], 0.004, 8)))
 
     lines = accent > 0.5

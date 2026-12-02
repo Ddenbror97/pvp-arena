@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { registerFirstPersonArms } from "./first-person-skin";
 import { cloneAuthoredModel, retainAuthoredAsset } from "./authored-assets";
 import {
   createGloveMaterial,
@@ -283,6 +284,7 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
     materials: [] as THREE.Material[],
     textures: [] as THREE.Texture[],
   };
+  let unregisterArms: (() => void) | null = null;
   let stopped = false,
     loaded = false,
     animator: KarambitAnimator | null = null;
@@ -422,6 +424,8 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
       const sleeves = sleeveParts(instance.root, variant.arms, owned.geometry);
       // A full-length duty sleeve covers the forearm; only the rolled olive sleeve shows skin.
       const skin = sleeves.duty ? null : createSkinMaterial(owned);
+      // Your character skin on these arms too (first-person-skin.ts): gloves and sleeves.
+      const skinSleeves: THREE.Mesh[] = [];
       for (const [side, morphs] of [
         ["R", rightMorphs],
         ["L", leftMorphs],
@@ -456,9 +460,11 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
         hand.forearm.position.copy(hand.rest);
         hand.armContent.position.copy(hand.rest).negate();
         hand.armContent.add(...armParts);
+        skinSleeves.push(...armParts.filter((m) => m.material !== skin));
       }
       // The sleeves keep using this clone's materials; it is disposed with the viewmodel.
       holder.removeFromParent();
+      unregisterArms = registerFirstPersonArms(gloveMaterial, skinSleeves);
 
       // Knife: ring on the curled index finger, handle through the fist.
       knifeInstance = cloneAuthoredModel(knifeGltf.scene);
@@ -654,6 +660,7 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
     },
     dispose() {
       stopped = true;
+      unregisterArms?.();
       animator?.dispose();
       knifeInstance?.dispose();
       armsInstance?.dispose();
