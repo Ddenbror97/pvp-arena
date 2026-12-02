@@ -7,6 +7,7 @@ export function ArenaLoadingScreen({
   mapName = "Dustfront",
   modeName,
   image = STRIKE_LOADING_IMAGE,
+  showStep = false,
 }: {
   progress: number;
   label: string;
@@ -20,6 +21,8 @@ export function ArenaLoadingScreen({
   onRetry?: (() => void) | undefined;
   /** The retry button's words. */
   retryLabel?: string | undefined;
+  /** Show the current step under the title, each new one fading in (battle royale). */
+  showStep?: boolean;
 }) {
   const percent = Math.max(0, Math.min(100, progress));
   return (
@@ -49,9 +52,16 @@ export function ArenaLoadingScreen({
           </div>
         </div>
         <div className="duel-loading-status">
-          <span role="status" className={modeName ? "sr-only" : undefined}>
-            {label}
-          </span>
+          {showStep ? (
+            // (Keyed by the words: each step fades in as the last one is replaced.)
+            <span role="status" key={label} className="duel-loading-step">
+              {label}
+            </span>
+          ) : (
+            <span role="status" className={modeName ? "sr-only" : undefined}>
+              {label}
+            </span>
+          )}
           <span>{percent}%</span>
         </div>
         <div

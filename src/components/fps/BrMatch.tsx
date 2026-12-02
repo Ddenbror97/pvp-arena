@@ -27,7 +27,7 @@ import {
   type BrBinds,
 } from "@/lib/fps/br/br-settings";
 import { detectBrTier } from "@/lib/fps/br/quality-tier";
-import { BR_LOADING_IMAGE, warmBrLoadingImage } from "@/lib/fps/br/loading";
+import { BR_LOADING_IMAGE, loadBrArena, warmBrLoadingImage } from "@/lib/fps/br/loading";
 import { TacticalMap } from "./TacticalMap";
 import {
   BrCanopyGauges,
@@ -59,24 +59,6 @@ const STARTUP_WINDOW_MS = 120_000;
  * (the island built on the server, workers/fps/br.ts) takes seconds to tens of seconds.
  */
 const STARTUP_STALLS = 4;
-
-// The arena only ever runs in a browser. Without the server branch the site Worker's build
-// followed this import() and carried the whole game client (2.8 MB) and three.js; with it the
-// bundler drops the import from the server build and leaves the browser's untouched. The same
-// guard is on the 5v5 and 1v1 renderers and on MetaMask's library (BombMatch.tsx,
-// renderer-loader.ts, web3/metamask.ts): the Worker's upload went from 15.5 MB to 8.3 MB.
-let arenaModule: Promise<typeof import("@/lib/fps/br/br-arena")> | undefined;
-const loadArena = () =>
-  (arenaModule ??= (
-    import.meta.env.SSR
-      ? Promise.reject<never>(new Error("browser only"))
-      : import("@/lib/fps/br/br-arena")
-  ).catch(async (e) => {
-    arenaModule = undefined;
-    // (The chunk of a build that is no longer deployed: the page reloads into the new one.)
-    if (await reloadIfStale()) await new Promise<never>(() => {});
-    throw e;
-  }));
 
 /** Battle royale practice on Project Island: 100 seats (bots fill the rest), joined via the lobby. */
 export function BrMatch() {
@@ -163,12 +145,24 @@ export function BrMatch() {
     setHud(null);
     setError(null);
     setGraphics(null);
-    setProgress({ value: 0, label: "Loading Project Island" });
+    // The game's code first (about 1 MB, and three.js): seconds, or 20 s right after a deploy.
+    // The bar eases toward 6 % meanwhile, so the screen is never still at 0 % (owner,
+    // 2026-12-02: "stuck at 0%"); the island's own steps take over when it is in.
+    setProgress({ value: 0, label: "Downloading the game" });
+    const downloadStarted = performance.now();
+    const creep = setInterval(() => {
+      const t = (performance.now() - downloadStarted) / 1000;
+      const value = Math.round(6 * (1 - Math.exp(-t / 8)));
+      setProgress((p) =>
+        p.label === "Downloading the game" && value > p.value ? { ...p, value } : p,
+      );
+    }, 400);
     // A page from before a deploy reloads into the deployed build before it spends tens of
     // seconds on the island (the admission checks again; a match server may have changed too).
     void reloadIfStale()
-      .then((reloading) => (reloading ? new Promise<never>(() => {}) : loadArena()))
+      .then((reloading) => (reloading ? new Promise<never>(() => {}) : loadBrArena()))
       .then(({ createBrArena }) => {
+        clearInterval(creep);
         if (stopped || !host.current) return;
         const a = createBrArena(host.current, location.origin + "/", (value, label) => {
           if (!stopped && !failed.current)
@@ -206,6 +200,7 @@ export function BrMatch() {
         });
       })
       .catch(() => {
+        clearInterval(creep);
         if (!stopped) {
           failed.current = true;
           setError("The island assets are unavailable. Please return to the lobby.");
@@ -216,6 +211,7 @@ export function BrMatch() {
       });
     return () => {
       stopped = true;
+      clearInterval(creep);
       arena.current?.dispose();
       arena.current = null;
     };
@@ -529,6 +525,7 @@ export function BrMatch() {
           retryLabel={retryLabel}
           mapName="Project Island"
           modeName="Browser Royale"
+          showStep
           image={BR_LOADING_IMAGE}
         />
       )}
