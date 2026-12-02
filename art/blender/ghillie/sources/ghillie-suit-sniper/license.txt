@@ -1,0 +1,11 @@
+Model Information:
+* title:	Ghillie Suit Sniper
+* source:	https://sketchfab.com/3d-models/ghillie-suit-sniper-b49a99c29e65494d966d3b314c60d61d
+* author:	Mateusz Woliński (https://sketchfab.com/jeandiz)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Ghillie Suit Sniper" (https://sketchfab.com/3d-models/ghillie-suit-sniper-b49a99c29e65494d966d3b314c60d61d) by Mateusz Woliński (https://sketchfab.com/jeandiz) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
