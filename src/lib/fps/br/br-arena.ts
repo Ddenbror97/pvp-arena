@@ -1953,6 +1953,8 @@ export function createBrArena(
       nearDrawn,
       { owner: paneOwners(island.island.layout), drawn: island.closeDrawn },
       island.lodChanges,
+      // (And fade in and out with them: lod-fade.ts.)
+      { clock: island.fadeClock, code: island.paneFade, pin: island.fadePin },
     );
     // The rail fences: a broken section's placement hidden, its planks one instanced draw,
     // compiled now (never mid-fight).
@@ -2095,6 +2097,10 @@ export function createBrArena(
     gunBatch.prime();
     try {
       await renderer.compileAsync(scene, camera);
+      // The buildings' fading twins (lod-fade.ts): sent to the driver now, compiled in the
+      // background while the match starts; the LODs fade from when they are ready (until
+      // then a change is at once, as before). Not waited for: ~120 programs.
+      void island.compileFades(renderer, camera, scene).catch(() => {});
     } finally {
       gunBatch.update();
     }

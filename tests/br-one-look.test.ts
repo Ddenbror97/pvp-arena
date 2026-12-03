@@ -128,20 +128,18 @@ describe("the glass in a building's pictures", () => {
   it("is the alpha of a middle LOD's colours where its faces were matched to the near LOD", async () => {
     // Every building's middle LOD is a picture of the near one: on the middle atlas, or its
     // own faces in the picture's colours (looks-v2: looks-v1 with the rooms in the shade a
-    // room is seen in from far off, interior-style.ts ROOM_SHADE; roofs-v1: the towers' looks-v2
-    // with their railings' pane bottoms out and lifted tops' walls raised, roof_fixes.mjs), or
-    // textured as the near LOD is.
+    // room is seen in from far off, interior-style.ts ROOM_SHADE; roofs-v1: looks-v2 with the
+    // geometry fixes of caps-v1 and roof_fixes.mjs, the towers' railings' pane bottoms out and
+    // lifted tops' walls raised, the town kit's coping undersides closed: the same materials,
+    // and the same pictures byte for byte, the town kit's now inside the file), or textured as
+    // the near LOD is. (Until 2026-12-03 a textured roofs-v1 was not counted: 190 of 248.)
     let matched = 0,
       atlas = 0;
     for (const [id, m] of Object.entries(manifest.models)) {
       if (!BUILDINGS.includes(m.ring ?? m.class) || m.lods.length < 3) continue;
       const mid = m.lods[1]!;
       if (mid.facade) atlas++;
-      else if (
-        /\.looks-v2\.lod1\.glb$/.test(mid.file) ||
-        (/\.roofs-v1\.lod1\.glb$/.test(mid.file) && !(mid.textureMB > 0))
-      )
-        matched++;
+      else if (/\.(looks-v2|roofs-v1)\.lod1\.glb$/.test(mid.file)) matched++;
       // (The rest: textured as the near LOD is, or the near LOD itself.)
       else expect(mid.textureMB > 0 || mid.file === m.lods[0]!.file, id).toBe(true);
     }

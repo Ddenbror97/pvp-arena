@@ -8,6 +8,15 @@ import { ORIGIN, repaints, weathers, type BuildingWeather } from "./building-wea
 import { drawGlassApart, finishGlass, glassOfAlpha, NO_GLASS, splitGlass } from "./facade-glass";
 import { applyWindowFrames, isWindowFrames } from "./window-frames";
 import {
+  createFadeVariants,
+  fadeCode,
+  fadeTexture,
+  LOD_FADE,
+  pinFade,
+  type FadeClock,
+  type FadeVariants,
+} from "./lod-fade";
+import {
   applyFloorFinish,
   applyInteriorStyle,
   applyRoomShade,
@@ -178,6 +187,24 @@ export const LOD_HYSTERESIS = 1.08;
  */
 export const FAR_HYSTERESIS = 1.04;
 /**
+ * The classes whose changes of LOD cross-fade (lod-fade.ts): the buildings, and what is seen
+ * through their windows (furniture, a store's fit-out). A building's change to or from nothing
+ * is its far proxy's handover, 1.5 km out at the least (far-buildings.ts), and stays as it
+ * was; the furniture fades in and out at its far ring too (FADE_EDGES). Where each change
+ * happens is unchanged: by distance, the same for every player.
+ */
+export const FADE_CLASSES = new Set([
+  "building",
+  "dwelling",
+  "shop",
+  "outbuilding",
+  "hero",
+  "structure",
+  "furniture",
+  "fitout",
+]);
+const FADE_EDGES = new Set(["furniture", "fitout"]);
+/**
  * The far atlas' mip levels (of the atlas as it was baked) over which a far LOD's wall fades
  * from its texture to its mean colour. The atlas packs a view of one building against views of
  * others with 12 texels of gutter between them (build_facades.mjs), so its mips are a building's
@@ -253,6 +280,17 @@ function farFacadeMaterial(
  * LODs' textures are about 450 MB of video memory.)
  */
 const WARM_AHEAD = 1.7;
+/**
+ * And from where the camera will be this many seconds on (final render audit, 2026-12-03):
+ * WARM_AHEAD is a share of the ring, so its lead in time shrinks with speed. A house's near
+ * LOD went up 70 m before its ring: 11 s ahead on foot, 2 s in a car at 33 m/s, 1.2 s in the
+ * plane, and a furnished room's pieces half a second ahead of a car, with Downtown's dozens of
+ * kinds of them coming at once and 2 ms a frame to upload them in. Measured from where the
+ * camera is headed as well, what is ahead goes up as long before it is drawn at any speed;
+ * nothing behind or beside the way is uploaded sooner. Presentation only: what is drawn, and
+ * where, is unchanged.
+ */
+const WARM_LEAD = 3;
 /**
  * Far LODs are batched only for models placed at most this many times. A BatchedMesh draws
  * with WebGL multi-draw, which Chrome on Windows (ANGLE/D3D11) runs as one real draw call per
@@ -353,6 +391,16 @@ type LodMeshes = {
   bounds: Float64Array;
   /** Batched (props-batch.ts): this LOD draws as `geometry` in batch `batch`. */
   batched?: { batch: number; geometry: number };
+  /** Per member, the fade code its instance carries (lod-fade.ts; 0: drawn whole). */
+  codes: Float32Array;
+  /** The drawn instances' codes: one attribute, shared by the LOD's meshes (null: no fades). */
+  fade: THREE.InstancedBufferAttribute | null;
+  /** And their fades' pins (lod-fade.ts pinFade: x, y, z, distance), sent while any fades. */
+  fadeAt: THREE.InstancedBufferAttribute | null;
+  /** Of the instances drawn, how many fade: their draws use the materials' fading twins. */
+  fading: number;
+  /** Each mesh's own material (`fading`: its twin is drawn instead). */
+  main: THREE.Material[];
 };
 type ModelState = {
   id: string;
@@ -366,6 +414,22 @@ type ModelState = {
   lods: Array<LodMeshes | null | "loading">;
   /** The LOD each placement's distance last chose (-1: none), for LOD_HYSTERESIS. */
   level: Int8Array;
+  /** Its changes of LOD cross-fade (FADE_CLASSES), and to and from nothing too (FADE_EDGES). */
+  fades: boolean;
+  fadeEdges: boolean;
+  /**
+   * Per placement, the LOD it is fading out of (-1: none, or from nothing) and when the fade
+   * began (fade clock, s; -Infinity: none). Both stand until the model is selected again
+   * after the fade has ended (`fadeEnd`).
+   */
+  from: Int8Array;
+  since: Float32Array;
+  /** Per placement, where its fade's pattern is pinned (lod-fade.ts pinFade: 4 floats each). */
+  pin: Float32Array;
+  /** Its LODs' bounds, in its own frame: what a pin is the nearest point of. */
+  box: THREE.Box3;
+  /** When its last fade ends (fade clock; 0: none). */
+  fadeEnd: number;
 };
 
 export type PropsControls = {
@@ -398,6 +462,30 @@ export type PropsControls = {
   lodChanges: () => number;
   /** The LOD the last pass chose for placement `index`: 0 near, 1 middle, 2 far, -1 none. */
   levelOf: (index: number) => number;
+  /** Whether placement `index` is drawn at its near or middle LOD (or fading out of them). */
+  closeDrawn: (index: number) => boolean;
+  /** The LOD placement `index` is fading out of, drawn beside `levelOf`'s (-1: none). */
+  fadingFrom: (index: number) => number;
+  /**
+   * The fade code (lod-fade.ts) for what goes with placement `index`'s near LOD (its windows'
+   * panes), or with its near and middle ones (`close`: the towers' planned panes): fading in
+   * or out with them, or 0.
+   */
+  paneFade: (index: number, close: boolean) => number;
+  /** Where placement `index`'s fade is pinned (lod-fade.ts pinFade), written to `out` at `at`. */
+  fadePin: (index: number, out: Float32Array, at: number) => void;
+  /** The fade clock (lod-fade.ts), for shaders that fade along with the LODs. */
+  fadeClock: FadeClock;
+  /**
+   * Compile the fading twins of every draw that can fade (lod-fade.ts). Resolves when they are
+   * ready, and from then on changes of LOD fade (until then they are at once, as before: so
+   * the game can let them compile in the background, the loading screen not waiting for them).
+   */
+  compileFades: (
+    renderer: THREE.WebGLRenderer,
+    camera: THREE.Camera,
+    scene: THREE.Scene,
+  ) => Promise<void>;
   /** Whether placement `index`'s far proxy is showing (null: it has none, or not built yet). */
   proxyShown: (index: number) => boolean | null;
   /**
@@ -422,6 +510,9 @@ export type PropsControls = {
     /** The proxies beyond the far rings (far-buildings.ts): buildings and triangles in the mesh. */
     farBuildings: number;
     farTriangles: number;
+    /** Instances drawn fading (lod-fade.ts), and the draws on a fading twin for them. */
+    fades: number;
+    fadeDraws: number;
     /** Largest triangle contributors this frame: "model.lodN" → triangles. */
     top: Record<string, number>;
   };
@@ -497,6 +588,9 @@ export function createProps(
     detail = worldTextureScale() >= 1,
     weather = null,
     ground = null,
+    fades = true,
+    pinned = true,
+    warmLead = WARM_LEAD,
   }: {
     preload?: boolean;
     /** Close-up surface grain on the buildings' near LOD (building-detail.ts; off: low tier). */
@@ -509,6 +603,12 @@ export function createProps(
     farFacades?: THREE.Texture | null;
     /** The terrain's height at a point (m), for the camera's height above it (AIR_VIEW). */
     ground?: ((x: number, z: number) => number) | null;
+    /** Buildings and furniture cross-fade from LOD to LOD (lod-fade.ts; off: as before). */
+    fades?: boolean;
+    /** Their pattern pinned to them (lod-fade.ts pinFade; off: fixed to the screen). */
+    pinned?: boolean;
+    /** WARM_LEAD (s; 0: textures warmed from where the camera is only, as before). */
+    warmLead?: number;
   } = {},
 ): PropsControls {
   const root = new THREE.Group();
@@ -551,6 +651,13 @@ export function createProps(
       airFar: m.air === "far",
       lods: m.lods.map(() => null),
       level: new Int8Array(byModel.get(id)!.length).fill(-1),
+      fades: fades && FADE_CLASSES.has(cls),
+      fadeEdges: fades && FADE_EDGES.has(cls),
+      from: new Int8Array(byModel.get(id)!.length).fill(-1),
+      since: new Float32Array(byModel.get(id)!.length).fill(-Infinity),
+      pin: new Float32Array(byModel.get(id)!.length * 4),
+      box: new THREE.Box3(),
+      fadeEnd: 0,
     });
   }
   let loadedFiles = 0;
@@ -617,6 +724,11 @@ export function createProps(
           }
   };
   const grain = detail ? createBuildingDetail(Math.min(8, worldAnisotropy())) : null;
+  /** The fade clock (s since the props were made) and the materials' fading twins. */
+  let fadesLive = false;
+  const clockStart = performance.now();
+  const fadeClock: FadeClock = { value: 0 };
+  const twins: FadeVariants = createFadeVariants(fadeClock);
   /** Free a GLTF's GPU-side objects (a LOD that arrived after dispose, or one being replaced). */
   const freeGltf = (root: THREE.Object3D) => {
     root.traverse((o) => {
@@ -804,6 +916,7 @@ export function createProps(
         .copy(mesh.geometry.boundingBox!)
         .applyMatrix4(mesh.matrixWorld)
         .getBoundingSphere(ball);
+      state.box.union(extent);
       reach = Math.max(reach, ball.center.length() + ball.radius);
       for (const own of twoPasses(mesh.material)) {
         // The far and middle LODs that draw alike, with one material (props-batch.ts). Not the
@@ -822,16 +935,37 @@ export function createProps(
         local.push(mesh.matrixWorld.clone());
       }
     });
+    // (A model that cross-fades: each instance's fade code, one attribute for all its meshes.)
+    const fade = state.fades
+      ? new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1)
+      : null;
+    const fadeAt = state.fades
+      ? new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4)
+      : null;
+    if (fade && fadeAt) {
+      fade.setUsage(THREE.DynamicDrawUsage);
+      fadeAt.setUsage(THREE.DynamicDrawUsage);
+      for (const m of meshes) {
+        m.geometry.setAttribute("_fade", fade);
+        m.geometry.setAttribute("_fadeAt", fadeAt);
+      }
+    }
     state.lods[level] = {
       meshes,
       local,
       tris: manifest.models[state.id]!.lods[level]!.tris,
       count: 0,
+      // (In a fade a placement is in two LODs, never twice in one.)
       members: new Int32Array(capacity),
       inside: new Uint8Array(capacity),
       seen: 0,
       reach,
       bounds: new Float64Array(6),
+      codes: new Float32Array(capacity),
+      fade,
+      fadeAt,
+      fading: 0,
+      main: meshes.map((m) => m.material as THREE.Material),
     };
     loadedFiles++;
     dirty = true;
@@ -842,6 +976,49 @@ export function createProps(
   /** Far-LOD batches, and per batch and model the instance id of each placement (-1: none). */
   const batches: THREE.BatchedMesh[] = [];
   const batchIds = new Map<string, Int32Array[]>();
+  /**
+   * Per batch, its instances' fade codes (lod-fade.ts: a texel each, read by the batch's
+   * fading twin), how many of them fade, and its own material.
+   */
+  const batchFades: Array<{
+    ids: { value: THREE.DataTexture };
+    fading: number;
+    main: THREE.Material;
+    /** Whether any model in it cross-fades (FADE_CLASSES): only then has it a twin. */
+    fades: boolean;
+  }> = [];
+  /** A batched instance's fade code, and its pin (`pin` at `from`) when it fades. */
+  const setBatchCode = (
+    k: number,
+    at: number,
+    code: number,
+    pin: Float32Array | null = null,
+    from = 0,
+  ) => {
+    const f = batchFades[k]!;
+    const data = f.ids.value.image.data as Float32Array;
+    const old = data[at * 8]!;
+    const moved =
+      code !== 0 &&
+      pin !== null &&
+      (data[at * 8 + 4] !== pin[from] ||
+        data[at * 8 + 5] !== pin[from + 1] ||
+        data[at * 8 + 6] !== pin[from + 2] ||
+        data[at * 8 + 7] !== pin[from + 3]);
+    if (old === code && !moved) return;
+    data[at * 8] = code;
+    if (moved) data.set(pin!.subarray(from, from + 4), at * 8 + 4);
+    f.ids.value.needsUpdate = true;
+    f.fading += (code !== 0 ? 1 : 0) - (old !== 0 ? 1 : 0);
+  };
+  /** Each batch drawn with its fading twin while any instance in it fades, else its own. */
+  const syncBatches = () => {
+    for (let k = 0; k < batches.length; k++) {
+      const f = batchFades[k]!;
+      const want = f.fading > 0 ? twins.variant(f.main, f.ids) : f.main;
+      if (batches[k]!.material !== want) batches[k]!.material = want;
+    }
+  };
   const batchFarLods = () => {
     if (stopped) return;
     const members: Array<{ lod: LodMeshes; state: ModelState }> = [];
@@ -868,6 +1045,12 @@ export function createProps(
     for (const b of built) {
       const k = batches.length;
       batches.push(b.mesh);
+      batchFades.push({
+        ids: { value: fadeTexture(b.mesh.maxInstanceCount) },
+        fading: 0,
+        main: b.mesh.material as THREE.Material,
+        fades: b.members.some((i) => members[i]!.state.fades),
+      });
       root.add(b.mesh);
       for (const i of b.members) {
         const { lod, state } = members[i]!;
@@ -879,9 +1062,11 @@ export function createProps(
         const im = lod.meshes[0]!;
         root.remove(im);
         im.geometry.dispose();
-        materialShare.release(im.material as THREE.Material);
+        materialShare.release(lod.main[0] ?? (im.material as THREE.Material));
         im.dispose();
         lod.meshes = [];
+        lod.main = [];
+        lod.fade = lod.fadeAt = null;
         let ids = batchIds.get(state.id);
         if (!ids) batchIds.set(state.id, (ids = []));
         if (!ids[k]) ids[k] = new Int32Array(byModel.get(state.id)!.length).fill(-1);
@@ -949,13 +1134,31 @@ export function createProps(
    */
   const order = [...states.values()].sort((a, b) => b.base[2] - a.base[2]).map((s) => s.id);
   let cursor = -1,
-    passInstances = 0;
+    passInstances = 0,
+    /** The pass in progress changes everything at once (a jump, a capture): no fades. */
+    passInstant = true;
   const pass = new THREE.Vector3();
   /** Placements gone for the match (setGone), and whether there are any. */
   const gone = new Uint8Array(placements.length);
   let anyGone = false;
+  /** The models with a fade in progress (selected again once it has ended: `update`). */
+  const fadingModels = new Set<ModelState>();
   let passed = false;
-  const startPass = () => {
+  /** The camera's velocity between the last two passes (m/s), and where it heads (WARM_LEAD). */
+  const velocity = new THREE.Vector3(),
+    ahead = new THREE.Vector3();
+  let passAt = 0;
+  const startPass = (instant = false) => {
+    // How fast the camera moves, from pass to pass (a jump is not a motion: none).
+    const at = performance.now();
+    if (passed && !instant && at > passAt)
+      velocity
+        .subVectors(cam, pass)
+        .divideScalar((at - passAt) / 1000)
+        .clampLength(0, 120);
+    else velocity.set(0, 0, 0);
+    passAt = at;
+    ahead.copy(cam).addScaledVector(velocity, warmLead);
     passed = true;
     pass.copy(cam);
     last.copy(cam);
@@ -976,21 +1179,28 @@ export function createProps(
     cursor = 0;
     passInstances = 0;
   };
-  const selectModel = (id: string) => {
+  /**
+   * Select model `id`'s LODs from the pass's origin. `instant`: every change at once, no fade
+   * (a jump, a still capture, the first pass).
+   */
+  const selectModel = (id: string, instant = false) => {
     const state = states.get(id)!;
     for (const lod of state.lods)
       if (lod && lod !== "loading") {
-        lod.count = lod.seen = 0;
+        lod.count = lod.seen = lod.fading = 0;
         lod.bounds.fill(Infinity, 0, 3).fill(-Infinity, 3);
         for (const m of lod.meshes) m.count = 0;
       }
     const ids = batchIds.get(id);
-    /** Hide placement i in every batch except `keep`. */
-    const hideBatched = (i: number, keep = -1) => {
+    /** Hide placement i in every batch except `keep` and `also`. */
+    const hideBatched = (i: number, keep = -1, also = -1) => {
       if (!ids) return;
       for (let k = 0; k < ids.length; k++) {
         const slot = ids[k];
-        if (k !== keep && slot && slot[i]! >= 0) batches[k]!.setVisibleAt(slot[i]!, false);
+        if (k !== keep && k !== also && slot && slot[i]! >= 0) {
+          batches[k]!.setVisibleAt(slot[i]!, false);
+          setBatchCode(k, slot[i]!, 0);
+        }
       }
     };
     const list = byModel.get(id)!;
@@ -1025,14 +1235,77 @@ export function createProps(
     ];
     const farHold = FAR_CLASSES.has(state.cls) ? r2 * FAR_HYSTERESIS ** 2 : r2;
     const chosen = state.level;
+    const { from, since } = state;
+    const now = fadeClock.value,
+      span = LOD_FADE.seconds;
+    let fadeEnd = 0;
     const w0 = (state.ring[0] * WARM_AHEAD) ** 2,
       w1 = (mid * WARM_AHEAD) ** 2;
     const numbers = anyGone ? indexOf.get(id)! : null;
+    /** The LOD loaded for `level` (the next coarser one meanwhile), or null. */
+    const drawable = (level: number) => {
+      if (level < 0) return null;
+      if (!state.lods[level]) void load(state, level);
+      while (level < state.lods.length && (!state.lods[level] || state.lods[level] === "loading"))
+        level++;
+      const lod = state.lods[level];
+      return lod && lod !== "loading" ? lod : null;
+    };
+    /** Draw placement i in `lod`, its instance carrying fade `code` (0: whole). */
+    const put = (lod: LodMeshes, i: number, p: Placement, code: number) => {
+      // Drawn if the view guard holds it (view-guard.ts), which `cut` keeps true as the view
+      // turns. (Its proxy stays folded and its textures are warmed either way: a placement
+      // behind the player is as selected as one ahead.)
+      const seen = guard.has(p.x, p.y, p.z, lod.reach);
+      lod.inside[lod.count] = seen ? 1 : 0;
+      lod.codes[lod.count] = code;
+      lod.members[lod.count++] = i;
+      passInstances++;
+      if (seen) lod.seen++;
+      if (lod.batched) {
+        const { batch: k, geometry } = lod.batched;
+        const batch = batches[k]!,
+          slot = ids![k]!;
+        if (slot[i]! < 0) {
+          slot[i] = batch.addInstance(geometry);
+          batch.setMatrixAt(slot[i]!, matrix.fromArray(mats, i * 16));
+          if (!seen) batch.setVisibleAt(slot[i]!, false);
+        } else {
+          if (batch.getGeometryIdAt(slot[i]!) !== geometry)
+            batch.setGeometryIdAt(slot[i]!, geometry);
+          batch.setVisibleAt(slot[i]!, seen);
+        }
+        setBatchCode(k, slot[i]!, code, state.pin, i * 4);
+        return;
+      }
+      if (!seen) return;
+      const b = lod.bounds;
+      if (p.x < b[0]!) b[0] = p.x;
+      if (p.y < b[1]!) b[1] = p.y;
+      if (p.z < b[2]!) b[2] = p.z;
+      if (p.x > b[3]!) b[3] = p.x;
+      if (p.y > b[4]!) b[4] = p.y;
+      if (p.z > b[5]!) b[5] = p.z;
+      if (lod.fade && lod.meshes.length) {
+        const at = lod.meshes[0]!.count;
+        lod.fade.array[at] = code;
+        if (code) {
+          lod.fading++;
+          lod.fadeAt!.array.set(state.pin.subarray(i * 4, i * 4 + 4), at * 4);
+        }
+      }
+      matrix.fromArray(mats, i * 16);
+      for (let k = 0; k < lod.meshes.length; k++) {
+        const m = lod.meshes[k]!;
+        m.setMatrixAt(m.count++, placed.multiplyMatrices(matrix, lod.local[k]!));
+      }
+    };
     for (let i = 0; i < list.length; i++) {
       const p = list[i]!;
       if (numbers && gone[numbers[i]!]) {
         if (chosen[i] !== -1) lodChanges++;
-        chosen[i] = -1;
+        chosen[i] = from[i] = -1;
+        since[i] = -Infinity;
         hideBatched(i);
         if (proxied) farBuildings!.setDrawn(proxied[i]!, false);
         continue;
@@ -1069,78 +1342,94 @@ export function createProps(
       const was = chosen[i]!;
       if (was >= 0 && was < 2 && level > was && (was === 0 ? n2 : a2) <= hold[was]!) level = was;
       else if (was === 2 && level < 0 && a2 <= farHold) level = 2;
-      if (level !== was) lodChanges++;
-      chosen[i] = level;
-      // Approaching a nearer LOD: its textures go up ahead of it.
-      if (level !== 0 && Math.min(d2, n2) <= w1) {
-        const near = state.lods[n2 <= w0 ? 0 : 1];
-        if (near && near !== "loading") queueWarm(near);
+      if (level !== was) {
+        lodChanges++;
+        // A change cross-fades (lod-fade.ts) from the LOD drawn until now, or from nothing.
+        if (!state.fades || !fadesLive || instant || (!state.fadeEdges && (was < 0 || level < 0))) {
+          from[i] = -1;
+          since[i] = -Infinity;
+        } else if (now < since[i]! + span && level === from[i]) {
+          // Back to the LOD it was leaving: from where that fade had got to.
+          from[i] = was;
+          since[i] = now - (span - (now - since[i]!));
+        } else {
+          from[i] = was;
+          since[i] = now;
+          // Its pattern pinned where it is nearest the eye now (lod-fade.ts pinFade).
+          if (pinned) pinFade(state.pin, i * 4, pass, p, state.box);
+        }
       }
-      if (level < 0) {
-        hideBatched(i);
-        if (proxied) farBuildings!.setDrawn(proxied[i]!, false);
-        continue;
+      chosen[i] = level;
+      // Approaching a nearer LOD: its textures go up ahead of it (from here, and from where
+      // the camera is headed: WARM_LEAD).
+      if (level !== 0) {
+        const hx = (anchor ? anchor[i * 3]! : p.x) - ahead.x,
+          hy = (anchor ? anchor[i * 3 + 1]! : p.y) - ahead.y,
+          hz = (anchor ? anchor[i * 3 + 2]! : p.z) - ahead.z;
+        const h2 = Math.min(n2, hx * hx + hy * hy + hz * hz);
+        if (Math.min(d2, h2) <= w1) {
+          const near = state.lods[h2 <= w0 ? 0 : 1];
+          if (near && near !== "loading") queueWarm(near);
+        }
+      }
+      // A fade over: the old LOD is not drawn again, and the new one is drawn whole.
+      if (since[i]! > -Infinity && now >= since[i]! + span) {
+        if (from[i]! >= 0) lodChanges++;
+        from[i] = -1;
+        since[i] = -Infinity;
       }
       // Ask for the right LOD; draw the best one available meanwhile (never nothing).
-      if (!state.lods[level]) void load(state, level);
-      while (level < state.lods.length && (!state.lods[level] || state.lods[level] === "loading"))
-        level++;
-      const lod = state.lods[level];
-      if (!lod || lod === "loading") {
+      const lodIn = drawable(level);
+      let lodOut = from[i]! >= 0 ? drawable(from[i]!) : null;
+      let code = 0;
+      if (since[i]! > -Infinity) {
+        // (Nothing to fade from but itself, or the two in one batch with one instance each.)
+        if (
+          lodOut === lodIn ||
+          (lodOut?.batched && lodIn?.batched && lodOut.batched.batch === lodIn.batched.batch)
+        )
+          lodOut = null;
+        else if (lodOut || from[i]! < 0) code = fadeCode(since[i]!, true);
+        if (code) fadeEnd = Math.max(fadeEnd, since[i]! + span);
+      }
+      if (!lodIn && !lodOut) {
         hideBatched(i);
         if (proxied) farBuildings!.setDrawn(proxied[i]!, false);
         continue;
       }
       if (proxied) farBuildings!.setDrawn(proxied[i]!, true);
-      // Selected; drawn if the view guard holds it (view-guard.ts), which `cut` keeps true as
-      // the view turns. (Its proxy stays folded and its textures are warmed either way: a
-      // placement behind the player is as selected as one ahead.)
-      const seen = guard.has(p.x, p.y, p.z, lod.reach);
-      lod.inside[lod.count] = seen ? 1 : 0;
-      lod.members[lod.count++] = i;
-      passInstances++;
-      if (seen) lod.seen++;
-      if (lod.batched) {
-        const { batch: k, geometry } = lod.batched;
-        const batch = batches[k]!,
-          slot = ids![k]!;
-        hideBatched(i, k);
-        if (slot[i]! < 0) {
-          slot[i] = batch.addInstance(geometry);
-          batch.setMatrixAt(slot[i]!, matrix.fromArray(mats, i * 16));
-          if (!seen) batch.setVisibleAt(slot[i]!, false);
-        } else {
-          if (batch.getGeometryIdAt(slot[i]!) !== geometry)
-            batch.setGeometryIdAt(slot[i]!, geometry);
-          batch.setVisibleAt(slot[i]!, seen);
-        }
-        continue;
-      }
-      hideBatched(i);
-      if (!seen) continue;
-      const b = lod.bounds;
-      if (p.x < b[0]!) b[0] = p.x;
-      if (p.y < b[1]!) b[1] = p.y;
-      if (p.z < b[2]!) b[2] = p.z;
-      if (p.x > b[3]!) b[3] = p.x;
-      if (p.y > b[4]!) b[4] = p.y;
-      if (p.z > b[5]!) b[5] = p.z;
-      matrix.fromArray(mats, i * 16);
-      for (let k = 0; k < lod.meshes.length; k++) {
-        const m = lod.meshes[k]!;
-        m.setMatrixAt(m.count++, placed.multiplyMatrices(matrix, lod.local[k]!));
-      }
+      hideBatched(i, lodIn?.batched?.batch ?? -1, lodOut?.batched?.batch ?? -1);
+      if (lodIn) put(lodIn, i, p, code);
+      if (lodOut) put(lodOut, i, p, -code);
     }
+    state.fadeEnd = fadeEnd;
+    if (fadeEnd) fadingModels.add(state);
+    else fadingModels.delete(state);
     for (const lod of state.lods)
       if (lod && lod !== "loading") {
         fitSphere(lod);
-        for (const m of lod.meshes) {
+        for (let k = 0; k < lod.meshes.length; k++) {
+          const m = lod.meshes[k]!;
           m.visible = m.count > 0;
           m.instanceMatrix.clearUpdateRanges();
           m.instanceMatrix.addUpdateRange(0, m.count * 16);
           m.instanceMatrix.needsUpdate = true;
+          // (Its fading twin while any instance it draws fades: lod-fade.ts.)
+          m.material = lod.fading ? twins.variant(lod.main[k]!) : lod.main[k]!;
+        }
+        if (lod.fade && lod.meshes.length) {
+          lod.fade.clearUpdateRanges();
+          lod.fade.addUpdateRange(0, lod.meshes[0]!.count);
+          lod.fade.needsUpdate = true;
+          // (The pins only while something fades: read for a fading instance alone.)
+          if (lod.fading && lod.fadeAt) {
+            lod.fadeAt.clearUpdateRanges();
+            lod.fadeAt.addUpdateRange(0, lod.meshes[0]!.count * 4);
+            lod.fadeAt.needsUpdate = true;
+          }
         }
       }
+    if (ids) syncBatches();
   };
   /**
    * One sphere round what a LOD draws now. A model's instances stand in a ring round the
@@ -1199,15 +1488,34 @@ export function createProps(
           continue;
         }
         const mats = placedMatrices.get(state.id)!;
+        const { codes, fade, fadeAt } = lod;
+        const pin = state.pin;
         let n = kept;
         for (let s = first; s < lod.count; s++) {
           if (!inside[s]) continue;
           matrix.fromArray(mats, members[s]! * 16);
           for (let k = 0; k < lod.meshes.length; k++)
             lod.meshes[k]!.setMatrixAt(n, placed.multiplyMatrices(matrix, lod.local[k]!));
+          if (fade) fade.array[n] = codes[s]!;
+          if (fadeAt && codes[s])
+            fadeAt.array.set(pin.subarray(members[s]! * 4, members[s]! * 4 + 4), n * 4);
           n++;
         }
         lod.seen = n;
+        if (fade) {
+          lod.fading = 0;
+          for (let s = 0; s < lod.count; s++) if (inside[s] && codes[s]) lod.fading++;
+          if (n > kept) {
+            fade.addUpdateRange(kept, n - kept);
+            fade.needsUpdate = true;
+            if (lod.fading && fadeAt) {
+              fadeAt.addUpdateRange(kept * 4, (n - kept) * 4);
+              fadeAt.needsUpdate = true;
+            }
+          }
+          for (let k = 0; k < lod.meshes.length; k++)
+            lod.meshes[k]!.material = lod.fading ? twins.variant(lod.main[k]!) : lod.main[k]!;
+        }
         b.fill(Infinity, 0, 3).fill(-Infinity, 3);
         for (let s = 0; s < lod.count; s++) {
           if (!inside[s]) continue;
@@ -1260,9 +1568,72 @@ export function createProps(
     nearDrawn(index) {
       const p = placements[index];
       const state = p && states.get(p.model);
-      if (!state || state.level[slot[index]!] !== 0) return false;
+      if (!state) return false;
+      // (Or fading out of it.)
+      const k = slot[index]!;
+      if (state.level[k] !== 0 && state.from[k] !== 0) return false;
       const near = state.lods[0];
       return !!near && near !== "loading";
+    },
+    fadingFrom(index) {
+      const p = placements[index];
+      const state = p && states.get(p.model);
+      return state ? state.from[slot[index]!]! : -1;
+    },
+    closeDrawn(index) {
+      const p = placements[index];
+      const state = p && states.get(p.model);
+      if (!state) return false;
+      const k = slot[index]!;
+      const level = state.level[k]!,
+        from = state.from[k]!;
+      return level === 0 || level === 1 || from === 0 || from === 1;
+    },
+    paneFade(index, close) {
+      const p = placements[index];
+      const state = p && states.get(p.model);
+      if (!state) return 0;
+      const k = slot[index]!;
+      const since = state.since[k]!,
+        level = state.level[k]!,
+        from = state.from[k]!;
+      if (!(since > -Infinity) || from < 0) return 0;
+      const now = close ? level === 0 || level === 1 : level === 0;
+      const was = close ? from === 0 || from === 1 : from === 0;
+      return now === was ? 0 : fadeCode(since, now);
+    },
+    fadePin(index, out, at) {
+      const p = placements[index];
+      const state = p && states.get(p.model);
+      if (!state) out.fill(0, at, at + 4);
+      else out.set(state.pin.subarray(slot[index]! * 4, slot[index]! * 4 + 4), at);
+    },
+    fadeClock,
+    compileFades(renderer, camera, scene) {
+      // Every draw that can fade, on its fading twin for the compile (then back): no shader is
+      // compiled mid-match the first time a building fades.
+      const swapped: Array<[THREE.Mesh, THREE.Material | THREE.Material[]]> = [];
+      for (const state of states.values())
+        for (const lod of state.lods) {
+          if (!lod || lod === "loading" || !lod.fade) continue;
+          lod.meshes.forEach((m, k) => {
+            swapped.push([m, m.material]);
+            m.material = twins.variant(lod.main[k]!);
+          });
+        }
+      batches.forEach((b, k) => {
+        if (!batchFades[k]!.fades) return;
+        swapped.push([b, b.material]);
+        b.material = twins.variant(batchFades[k]!.main, batchFades[k]!.ids);
+      });
+      if (!swapped.length) return Promise.resolve();
+      const compiled = renderer.compileAsync(root, camera, scene);
+      for (const [m, material] of swapped) m.material = material;
+      // (Until they are, every change is at once, as it was: a twin first used before it is
+      // compiled would stall that frame.)
+      return compiled.then(() => {
+        if (!stopped) fadesLive = true;
+      });
     },
     setViewCut(on) {
       guard.enable(on);
@@ -1290,6 +1661,7 @@ export function createProps(
       }
     },
     update(camera, full = false) {
+      fadeClock.value = (performance.now() - clockStart) / 1000;
       cam.setFromMatrixPosition(camera.matrixWorld);
       // The view has left the guard (a turn past its margin, a step back out of it, a wider
       // view): stood round the view as it is now, and everything selected cut to it, before
@@ -1298,33 +1670,50 @@ export function createProps(
         guard.set(camera);
         cut();
       }
+      const t0 = performance.now();
       // Distances in all three directions: LODs are chosen by 3D distance, so falling or riding
       // a lift straight up or down changes them as much as walking does. (Until 2026-11-14 only
       // sideways movement counted: after a dive straight down, a town kept the LODs chosen from
       // 1 km up, bare far blocks and no fences or cars, until you drifted 8 m sideways.)
       if (cursor < 0) {
-        if (!dirty && cam.distanceTo(last) < RESELECT) return;
-        startPass();
+        if (dirty || cam.distanceTo(last) >= RESELECT) {
+          // (A jump or a still capture changes everything at once: nothing to fade from.)
+          passInstant = full || cam.distanceTo(last) > JUMP;
+          startPass(passInstant);
+        }
       } else if (full || cam.distanceTo(pass) > JUMP) {
-        startPass(); // a jump: start over from here, all at once
+        startPass(true); // a jump: start over from here, all at once
         full = true;
+        passInstant = true;
       }
       // A pass walks every placement (33 k): spread over frames a model at a time, about
       // SLICE_MS a frame, so no single frame pays for all of it (2026-11-09: 4 ms median and
       // up to 46 ms in one frame every 8 m of movement before).
-      const t0 = performance.now();
-      while (cursor < order.length) {
-        selectModel(order[cursor++]!);
-        if (!full && performance.now() - t0 > SLICE_MS) break;
+      if (cursor >= 0) {
+        while (cursor < order.length) {
+          selectModel(order[cursor++]!, passInstant);
+          if (!full && performance.now() - t0 > SLICE_MS) break;
+        }
+        if (cursor >= order.length) {
+          cursor = -1;
+          instances = passInstances;
+        }
       }
-      if (cursor >= order.length) {
-        cursor = -1;
-        instances = passInstances;
-      }
+      // Between passes, the models whose fades have ended are selected again: the LOD faded
+      // from is no longer drawn, and the one faded to draws whole, with the model's own
+      // materials (lod-fade.ts). In the same slice of the frame.
+      if (cursor < 0 && fadingModels.size)
+        for (const state of fadingModels) {
+          if (state.fadeEnd > fadeClock.value) continue;
+          selectModel(state.id);
+          if (performance.now() - t0 > SLICE_MS) break;
+        }
     },
     stats() {
       let draws = 0,
-        triangles = 0;
+        triangles = 0,
+        fades = 0,
+        fadeDraws = 0;
       const per: Array<[string, number]> = [];
       for (const state of states.values())
         state.lods.forEach((lod, level) => {
@@ -1333,9 +1722,15 @@ export function createProps(
           if (n) draws += lod.meshes.length;
           triangles += n * lod.tris;
           if (n) per.push([`${state.id}.lod${level}`, n * lod.tris]);
+          fades += lod.fading;
+          if (lod.fading) fadeDraws += lod.meshes.length;
         });
       // A batch is one multi-draw call (WebGL multi-draw; three falls back to one per range).
       for (const b of batches) if (b.visible) draws++;
+      batchFades.forEach((f) => {
+        fades += f.fading;
+        if (f.fading) fadeDraws++;
+      });
       per.sort((a, b) => b[1] - a[1]);
       return {
         instances,
@@ -1346,6 +1741,8 @@ export function createProps(
         loadedFiles,
         farBuildings: farBuildings?.buildings ?? 0,
         farTriangles: farBuildings?.triangles ?? 0,
+        fades,
+        fadeDraws,
         top: Object.fromEntries(per.slice(0, 6)),
       };
     },
@@ -1353,16 +1750,20 @@ export function createProps(
       stopped = true;
       grain?.dispose();
       farBuildings?.dispose();
-      for (const b of batches) {
-        (b.material as THREE.Material).dispose();
+      batches.forEach((b, k) => {
+        batchFades[k]!.main.dispose();
+        batchFades[k]!.ids.value.dispose();
         b.dispose();
-      }
+      });
+      twins.dispose();
       for (const state of states.values())
         for (const lod of state.lods)
           if (lod && lod !== "loading")
-            for (const m of lod.meshes) {
+            lod.meshes.forEach((m, k) => {
               m.geometry.dispose();
-              const mats = Array.isArray(m.material) ? m.material : [m.material];
+              // (Its own material, not the fading twin it may be drawing with: twins.dispose.)
+              const own = lod.main[k] ?? m.material;
+              const mats = Array.isArray(own) ? own : [own];
               for (const mat of mats) {
                 // (The facade atlas is the caller's: island-scene.ts disposes it once.)
                 for (const v of Object.values(mat))
@@ -1370,7 +1771,7 @@ export function createProps(
                 mat.dispose();
               }
               m.dispose();
-            }
+            });
     },
   };
 }

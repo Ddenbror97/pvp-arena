@@ -74,6 +74,37 @@ declare global {
         dtMs: number,
         watch?: number[],
       ) => Promise<Record<string, number> & { levels: number[] }>;
+      /**
+       * `frame`, and what its updates changed on screen (scripts/br/explorer/lod-pop.mjs): the
+       * view drawn first as the last frame left everything (its LODs, panes, doors), from
+       * this frame's eye, then drawn as the match draws the frame. The difference is what the
+       * frame's own changes put on screen, apart from the camera's motion: a LOD that pops is
+       * a patch of changed pixels; a crossfade spreads it over frames. `pop`: pixels whose
+       * luma moved more than 6 and more than 20 (of 255), its sum, and the box round the
+       * second (x0, y0, x1, y1; none: -1). `keep`: also the two pictures, as PNG data URLs.
+       */
+      popFrame: (
+        pos: number[],
+        look: number[],
+        dtMs: number,
+        watch?: number[],
+        keep?: boolean,
+      ) => Promise<
+        Record<string, number> & {
+          levels: number[];
+          pop: { faint: number; clear: number; sum: number; box: number[] };
+          before?: string;
+          after?: string;
+        }
+      >;
+      /** The last frame's LOD fades checked pixel by pixel (see fadeViews below). */
+      fadeViews: (keep?: boolean) => Promise<{
+        differing: number;
+        incoming: number;
+        outgoing: number;
+        neither: number;
+        picture?: string;
+      }>;
     };
   }
 }
@@ -169,7 +200,15 @@ let torchFx: ReturnType<typeof createTorchFlames> | null = null;
 const ready = (async () => {
   const t0 = performance.now();
   // The same island the match draws and the server collides against (island-scene.ts).
-  islandScene = await loadIslandScene(base);
+  // (?fade=0: the buildings change LOD at once, as before 2026-12-03: lod-fade.ts. ?lead=0:
+  // their textures warmed from where the camera is only, as before: WARM_LEAD. ?pin=0: the
+  // fades' pattern fixed to the screen, not pinned to the buildings: lod-fade.ts pinFade.)
+  const lead = new URLSearchParams(location.search).get("lead");
+  islandScene = await loadIslandScene(base, undefined, undefined, {
+    fades: new URLSearchParams(location.search).get("fade") !== "0",
+    pinned: new URLSearchParams(location.search).get("pin") !== "0",
+    ...(lead === null ? {} : { warmLead: Number(lead) }),
+  });
   // Buildings and props all round the camera, as before the view cut (view-guard.ts): ?cut=off,
   // to compare pictures and draw statistics against.
   if (new URLSearchParams(location.search).get("cut") === "off") islandScene.setViewCut(false);
@@ -203,6 +242,14 @@ const ready = (async () => {
       new URLSearchParams(location.search).get("panefollow") === "0"
         ? null
         : () => islandScene.lodChanges(),
+      // (?fade=0: the LODs change at once, as before 2026-12-03.)
+      new URLSearchParams(location.search).get("fade") === "0"
+        ? null
+        : {
+            clock: islandScene.fadeClock,
+            code: (i, close) => islandScene.paneFade(i, close),
+            pin: (i, out, at) => islandScene.fadePin(i, out, at),
+          },
     );
   // Doors as a match starts them (seed 1).
   const doorSet = islandScene.island.doors;
@@ -217,7 +264,12 @@ const ready = (async () => {
   // As in 1v1/5v5: every shader compiled before Ready, so nothing compiles mid-match.
   islandScene.update(camera, true);
   await renderer.compileAsync(scene, camera);
-  (window as unknown as { loadMs: number }).loadMs = performance.now() - t0;
+  // (The LOD fades' shaders, which the game compiles behind its loading screen: lod-fade.ts.)
+  const t1 = performance.now();
+  await islandScene.compileFades(renderer, camera, scene);
+  const timing = window as unknown as { loadMs: number; fadeCompileMs: number };
+  timing.fadeCompileMs = performance.now() - t1;
+  timing.loadMs = performance.now() - t0;
 })();
 
 function resize() {
@@ -234,15 +286,8 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
-function draw(match = 0) {
-  // (As the match: the panes before the LOD pass, and the textures ahead uploaded.)
-  if (match) panesFx?.update(match);
-  const { selectMs } = islandScene.update(camera);
-  panesFx?.follow();
-  if (match) islandScene.warm(renderer);
-  else panesFx?.update(16);
-  torchFx?.update(performance.now(), camera);
-  gpu.begin();
+/** Render and present the scene as it stands (nothing updated). */
+function present(steady = true) {
   renderer.render(scene, camera);
   const calls = renderer.info.render.calls,
     triangles = renderer.info.render.triangles;
@@ -256,14 +301,58 @@ function draw(match = 0) {
       : 0,
     // ?steady=1: the air's steadying pass (scene-target.ts STEADY), as the game runs it aloft;
     // ?steady=foot: as it runs on foot (STEADY.foot).
-    steadyMode.on
+    steady && steadyMode.on
       ? steadyMode.foot
         ? { camera, strength: STEADY.strength, ...STEADY.foot, lite: steadyMode.lite }
         : { camera, strength: STEADY.strength, lite: steadyMode.lite }
       : null,
   );
+  return { calls, triangles };
+}
+
+/** The presented picture's pixels (RGBA, bottom row first). */
+function readPicture(out?: Uint8Array) {
+  const gl = renderer.getContext();
+  const w = gl.drawingBufferWidth,
+    h = gl.drawingBufferHeight;
+  const buf = out && out.length === w * h * 4 ? out : new Uint8Array(w * h * 4);
+  // (The scene target stands bound for the next frame's scene pass: put back after.)
+  const bound = renderer.getRenderTarget();
+  renderer.setRenderTarget(null);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+  renderer.setRenderTarget(bound);
+  return { buf, w, h };
+}
+
+/** A picture as a PNG data URL (top row first). */
+function pictureUrl(buf: Uint8Array, w: number, h: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const img = ctx.createImageData(w, h);
+  for (let y = 0; y < h; y++)
+    img.data.set(buf.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+  ctx.putImageData(img, 0, 0);
+  return canvas.toDataURL("image/png");
+}
+
+function draw(match = 0) {
+  // (As the match: the panes before the LOD pass, and the textures ahead uploaded.)
+  if (match) panesFx?.update(match);
+  const { selectMs } = islandScene.update(camera);
+  panesFx?.follow();
+  if (match) islandScene.warm(renderer);
+  else panesFx?.update(16);
+  torchFx?.update(performance.now(), camera);
+  gpu.begin();
+  // (Textures first uploaded by this frame's draw, not ahead of it by the warm-up: a stall.)
+  const uploaded = renderer.info.memory.textures;
+  const { calls, triangles } = present();
+  const late = renderer.info.memory.textures - uploaded;
   gpu.end();
   return {
+    late,
     ...(islandScene.stats() as Record<string, number>),
     calls,
     triangles,
@@ -532,5 +621,119 @@ window.explorer = {
       levels: watch.map((i) => (islandScene.nearDrawn(i) ? 0 : islandScene.closeDrawn(i) ? 1 : 2)),
     };
   },
+  async popFrame(pos, look, dtMs, watch = [], keep = false) {
+    await ready;
+    interactive = false;
+    camera.position.set(pos[0]!, pos[1]!, pos[2]!);
+    camera.lookAt(look[0]!, look[1]!, look[2]!);
+    camera.updateMatrixWorld();
+    // As the last frame left everything, from this frame's eye (no steadying: its history
+    // is the match's frames only).
+    present(false);
+    const before = readPicture(popBefore);
+    popBefore = before.buf;
+    doorsFx?.update(dtMs, performance.now() + 1e6, camera.position);
+    const stats = draw(dtMs);
+    const after = readPicture(popAfter);
+    popAfter = after.buf;
+    const { w, h } = after;
+    let faint = 0,
+      clear = 0,
+      sum = 0,
+      x0 = w,
+      y0 = h,
+      x1 = -1,
+      y1 = -1;
+    const a = before.buf,
+      b = after.buf;
+    for (let i = 0, n = w * h; i < n; i++) {
+      const k = i * 4;
+      const d = Math.abs(
+        0.2126 * (b[k]! - a[k]!) +
+          0.7152 * (b[k + 1]! - a[k + 1]!) +
+          0.0722 * (b[k + 2]! - a[k + 2]!),
+      );
+      if (d <= 6) continue;
+      faint++;
+      sum += d;
+      if (d <= 20) continue;
+      clear++;
+      const x = i % w,
+        y = h - 1 - Math.floor(i / w);
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    return {
+      ...stats,
+      levels: watch.map((i) => (islandScene.nearDrawn(i) ? 0 : islandScene.closeDrawn(i) ? 1 : 2)),
+      pop: { faint, clear, sum: Math.round(sum), box: clear ? [x0, y0, x1, y1] : [-1, -1, -1, -1] },
+      ...(keep ? { before: pictureUrl(a, w, h), after: pictureUrl(b, w, h) } : {}),
+    };
+  },
+  /**
+   * The last frame drawn again three ways (lod-fade.ts): as it was, with every fade at its end
+   * (the incoming LODs whole) and at its start (the outgoing ones whole). Where those two
+   * differ, each pixel drawn should be one of them: `incoming`, `outgoing`, or `neither` (a
+   * hole in the fade, or both drawn over each other). `keep`: and a picture of it (the frame
+   * in grey, incoming magenta, outgoing green, neither red). Best with ?sharpen=off: the
+   * sharpening mixes each pixel with its neighbours.
+   */
+  async fadeViews(keep = false) {
+    await ready;
+    const clock = islandScene.fadeClock,
+      now = clock.value;
+    present(false);
+    const { buf: drawn, w, h } = readPicture();
+    clock.value = now + 1e4;
+    present(false);
+    const ends = readPicture().buf;
+    clock.value = now - 1e4;
+    present(false);
+    const starts = readPicture().buf;
+    clock.value = now;
+    const luma = (b: Uint8Array, k: number) =>
+      0.2126 * b[k]! + 0.7152 * b[k + 1]! + 0.0722 * b[k + 2]!;
+    let differing = 0,
+      incoming = 0,
+      outgoing = 0,
+      neither = 0;
+    const show = keep ? new Uint8Array(w * h * 4) : null;
+    for (let i = 0, n = w * h; i < n; i++) {
+      const k = i * 4;
+      const a = luma(drawn, k),
+        e = luma(ends, k),
+        s = luma(starts, k);
+      let colour: [number, number, number] | null = null;
+      if (Math.abs(e - s) > 20) {
+        differing++;
+        if (Math.abs(a - e) <= 6) {
+          incoming++;
+          colour = [255, 0, 255];
+        } else if (Math.abs(a - s) <= 6) {
+          outgoing++;
+          colour = [0, 200, 0];
+        } else {
+          neither++;
+          colour = [255, 0, 0];
+        }
+      }
+      if (show) {
+        const g = a * 0.6;
+        show.set(colour ?? [g, g, g], k);
+        show[k + 3] = 255;
+      }
+    }
+    return {
+      differing,
+      incoming,
+      outgoing,
+      neither,
+      ...(show ? { picture: pictureUrl(show, w, h) } : {}),
+    };
+  },
 };
+/** popFrame's two pictures (kept between frames: 2 MB each at 960 × 540). */
+let popBefore: Uint8Array | undefined, popAfter: Uint8Array | undefined;
 void RENDER_CAP;
