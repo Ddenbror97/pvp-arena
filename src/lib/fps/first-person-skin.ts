@@ -74,7 +74,9 @@ function dress(arms: Arms, id: CharacterSkinId) {
   const base = glovesBase.get(arms.gloves)!;
   // The skin's own maps for this glove texture's UV layout (painted per shared glove texture):
   // drawn as painted, without the charcoal glove's tuning (authored-viewmodel createGloveMaterial).
-  const own = base.map ? look?.gloveMaps?.[String(base.map.userData["sharedKey"] ?? "")] : undefined;
+  const own = base.map
+    ? look?.gloveMaps?.[String(base.map.userData["sharedKey"] ?? "")]
+    : undefined;
   const charcoal = arms.gloves.userData["gloveCharcoal"] as { value: number } | undefined;
   if (charcoal) charcoal.value = own ? 0 : 1;
   arms.gloves.normalMap = own ? gloveMap(own.normalMap, base.normalMap, false) : base.normalMap;

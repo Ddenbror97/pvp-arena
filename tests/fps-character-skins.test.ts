@@ -290,3 +290,29 @@ describe("skin files (art/blender/skins build output)", () => {
     });
   }
 });
+
+describe("Whiskey Rose license manifest", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/whiskey_rose.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+  };
+  it("lists only files that exist, each source with its committed CC BY licence and credit", () => {
+    expect(isCharacterSkinId(manifest.skin)).toBe(true);
+    expect(manifest.files).toContain(`public${CHARACTER_SKINS.whiskey_rose.asset}`);
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(source.license).toBe("CC-BY-4.0");
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain("CC-BY-4.0");
+      expect(credits, source.title).toContain(source.url);
+    }
+  });
+});

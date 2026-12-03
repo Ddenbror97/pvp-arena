@@ -19,7 +19,8 @@ bone maps (sakura_body), so hitboxes, animation, IK and the camera stay the base
 4. Per rig: everything mapped onto the rig; alixor22's cowboy boots fitted to the rig's own
    feet, the jeans tucked into them.
 5. One atlas (whiskey_tex), one material; the hat's triangles last (`hatStart` in the node's
-   extras: the battle royale leaves the hat off while a helmet is worn).
+   extras, unused by the game: the hat is always worn, since a character skin shows only the
+   backpack in battle royale, character-gear.ts).
 """
 import bpy, json, math, os, sys, time
 import numpy as np
