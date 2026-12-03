@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerFirstPersonArms, setFirstPersonSkin } from "../src/lib/fps/first-person-skin";
+import { CHARACTER_SKINS } from "../src/lib/fps/character-skins";
 import { WEAPON_SKINS } from "../src/lib/fps/weapon-skins";
 
 const arms = (forearms: boolean) => {
@@ -38,6 +39,24 @@ describe("first-person character skin", () => {
     expect(knife.sleeve.visible).toBe(true);
     rifle.off();
     knife.off();
+  });
+});
+
+describe("first-person watch", () => {
+  afterEach(() => setFirstPersonSkin("default"));
+
+  it("is the default outfit's: no skin wears it on any gun (owner, 2026-12-03, Azrael)", () => {
+    vi.spyOn(THREE.TextureLoader.prototype, "load").mockReturnValue(new THREE.Texture());
+    const watch = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial());
+    const off = registerFirstPersonArms(new THREE.MeshStandardMaterial(), [], [], [watch]);
+    expect(watch.visible).toBe(true);
+    for (const skin of Object.keys(CHARACTER_SKINS).filter((id) => id !== "default")) {
+      setFirstPersonSkin(skin);
+      expect(watch.visible, skin).toBe(false);
+    }
+    setFirstPersonSkin("default");
+    expect(watch.visible).toBe(true);
+    off();
   });
 });
 

@@ -2860,8 +2860,8 @@ export function createBrArena(
       }
     }
     nadeButtons.tapLeft = nadeButtons.tapRight = false;
-    // In the aircraft (aircraft-client.ts): the keys are its controls. E gets out (the server
-    // refuses an unsafe exit), F the engine (or, as the passenger with the pilot's seat empty,
+    // In the aircraft (aircraft-client.ts): the keys are its controls. E gets out (at any time:
+    // with the parachute in the air), F the engine (or, as the passenger with the pilot's seat empty,
     // moving over to it), G the flaps, C the camera, Alt held looks around.
     if (flight.seat !== null) {
       for (const c of [binds.primary, binds.secondary, binds.pistol, binds.knife, binds.grenade])

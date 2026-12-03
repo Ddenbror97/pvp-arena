@@ -310,6 +310,7 @@ export type EquipSlot =
   | "optic2"
   | "muzzle0"
   | "muzzle1"
+  | "muzzle2"
   | "mag0"
   | "mag1"
   | "mag2"
@@ -331,6 +332,7 @@ export const EQUIP_SLOTS: readonly EquipSlot[] = [
   "optic2",
   "muzzle0",
   "muzzle1",
+  "muzzle2",
   "mag0",
   "mag1",
   "mag2",

@@ -74,7 +74,6 @@ import {
 } from "./vehicles";
 import {
   aircraftRow,
-  heightAboveGround,
   impactDamage,
   seatAt,
   stepAircraft,
@@ -907,7 +906,7 @@ export function stepBrMatch(
       continue; // driven below
     }
     if (s.cockpit !== undefined) {
-      // A bot in the cockpit (its human left): out as soon as that is safe.
+      // A bot in the cockpit (its human left): out at once.
       if (s.bot) leaveAircraft(state, world, meta, s);
       continue; // flown below
     }
@@ -1918,9 +1917,11 @@ function placeOccupant(a: Aircraft, s: BrSeat) {
 }
 
 /**
- * Get out (E): on the ground below walking speed beside the door, in the water into it, in the
- * air at least EXIT.bailAgl over the ground with the parachute (open at once, as on leaving the
- * drop plane); anything else is unsafe and refused. Returns the refusal (null: out).
+ * Get out (E), at any time (owner, 2026-12-03: "make it possible to exit the airplane any time,
+ * remove the not safe to exit"): on the ground beside the door, whatever the speed; in the water
+ * into it; in the air, however low, with the parachute open at once (as on leaving the drop
+ * plane; the canopy's flare sets a low bail-out down gently). Refused only when every spot
+ * beside the door on the ground is walled in. Returns the refusal (null: out).
  */
 function leaveAircraft(
   state: BrMatchState,
@@ -1935,7 +1936,6 @@ function leaveAircraft(
   }
   const seat = s.cockpit;
   const b = s.body;
-  const speed = Math.hypot(a.vx, a.vy, a.vz);
   if (a.wet) {
     const p = bailSpot(a, seat);
     const bottom = world.hf.heightAt(p.x, p.z);
@@ -1947,8 +1947,7 @@ function leaveAircraft(
     state.events.push({ seat: s.seat, phase: "swim" });
     return null;
   }
-  const down = onGround(world, a);
-  if (down && speed < EXIT.groundSpeed) {
+  if (onGround(world, a)) {
     for (const p of exitSpots(a, seat)) {
       const y = world.supportAt(p.x, p.z, 0.35, p.y + 1.2);
       if (Math.abs(y - p.y) > 1.5 || world.blocked(p.x, y, p.z, 1.8, 0.35)) continue;
@@ -1959,23 +1958,21 @@ function leaveAircraft(
     }
     return "No room to get out";
   }
-  if (!down && heightAboveGround(world, a) >= EXIT.bailAgl) {
-    // Bail out: off the wing's edge with the aircraft's own speed, under the canopy at once,
-    // as on leaving the drop plane (owner, 2026-11-27: "the parachute sometimes fails to
-    // deploy immediately, causing the character to appear to run in mid-air": above
-    // DROP.autoDeployAgl this was a freefall, which has neither a canopy nor a pose of its
-    // own, down to 300 m over the ground). The opening canopy brakes the fall and the
-    // aircraft's speed (drop.ts vertEase, ease).
-    const p = bailSpot(a, seat);
-    const sink = Math.max(DROP.parachute.exitDown, Math.min(DROP.parachute.diveDown, -a.vy));
-    clearCockpit(state, s);
-    Object.assign(b, { x: p.x, y: p.y, z: p.z, vx: a.vx, vz: a.vz, velocityY: -sink });
-    b.phase = "parachute";
-    b.grounded = false;
-    state.events.push({ seat: s.seat, phase: "parachute" });
-    return null;
-  }
-  return down ? "Slow down to get out" : "Exit unsafe";
+  // Bail out: off the wing's edge with the aircraft's own speed, under the canopy at once,
+  // as on leaving the drop plane (owner, 2026-11-27: "the parachute sometimes fails to
+  // deploy immediately, causing the character to appear to run in mid-air": above
+  // DROP.autoDeployAgl this was a freefall, which has neither a canopy nor a pose of its
+  // own, down to 300 m over the ground). The opening canopy brakes the fall and the
+  // aircraft's speed (drop.ts vertEase, ease).
+  const p = bailSpot(a, seat);
+  p.y = Math.max(p.y, world.supportAt(p.x, p.z, 0.35, p.y + 1.2));
+  const sink = Math.max(DROP.parachute.exitDown, Math.min(DROP.parachute.diveDown, -a.vy));
+  clearCockpit(state, s);
+  Object.assign(b, { x: p.x, y: p.y, z: p.z, vx: a.vx, vz: a.vz, velocityY: -sink });
+  b.phase = "parachute";
+  b.grounded = false;
+  state.events.push({ seat: s.seat, phase: "parachute" });
+  return null;
 }
 
 /** The aircraft's acts: board (E), move over (F as passenger), the engine (F), get out (E). */

@@ -1141,6 +1141,7 @@ const SLOT_LABEL: Record<EquipSlot, string> = {
   optic2: "Optic",
   muzzle0: "Muzzle",
   muzzle1: "Muzzle",
+  muzzle2: "Muzzle",
   mag0: "Magazine",
   mag1: "Magazine",
   mag2: "Magazine",
@@ -1190,6 +1191,7 @@ const GHOST: Record<EquipSlot, string> = {
   optic2: "sight-red",
   muzzle0: "silencer",
   muzzle1: "silencer",
+  muzzle2: "silencer",
   mag0: "mag-ext",
   mag1: "mag-ext",
   mag2: "mag-ext",
@@ -1371,8 +1373,8 @@ export function BrInventory({
         </div>
         <div className="br-inv-att">
           {tile(`optic${i}` as EquipSlot)}
-          {/* The pistol takes no muzzle device. */}
-          {i < 2 && tile(`muzzle${i}` as EquipSlot)}
+          {/* The pistol's muzzle slot too: the Desert Eagle takes the Silencer (items.ts). */}
+          {tile(`muzzle${i}` as EquipSlot)}
           {tile(`mag${i}` as EquipSlot)}
           {tile(`laser${i}` as EquipSlot)}
         </div>
@@ -2043,14 +2045,7 @@ export function BrFlight({ hud }: { hud: BrHud }) {
     f.engine !== "dead" && f.fuel > 0 && f.fuel < 0.15 && "LOW FUEL",
     f.health < 0.3 ? "AIRFRAME CRITICAL" : f.health < 0.6 ? "AIRFRAME DAMAGED" : null,
   ].filter((w): w is string => !!w);
-  const exit =
-    f.exit === "ground"
-      ? "Exit"
-      : f.exit === "parachute"
-        ? "Bail out"
-        : f.exit === "slow"
-          ? "Exit · slow down"
-          : "Exit unsafe";
+  const exit = f.exit === "parachute" ? "Bail out" : "Exit";
   return (
     <div className="br-flight" role="status" aria-label="Aircraft instruments">
       <div className="br-flight-tape left">
@@ -2160,7 +2155,7 @@ export function BrFlight({ hud }: { hud: BrHud }) {
             </span>
           )
         )}
-        <span className={f.exit === "unsafe" || f.exit === "slow" ? "unsafe" : ""}>
+        <span>
           <kbd>E</kbd> {exit}
         </span>
       </div>

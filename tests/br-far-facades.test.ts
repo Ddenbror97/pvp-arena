@@ -211,6 +211,10 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
           )
         )
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
+        // (roofs-v1, 2026-12-03: the towers' railing panes' bottoms taken out, a few fewer;
+        // elsewhere the same triangles moved, roof_fixes.mjs and offset_coplanar.mjs.)
+        else if (/\.roofs-v1\.lod\d\.glb$/.test(l.file))
+          expect(l.tris, id).toBeGreaterThanOrEqual(was.tris - 8);
         // The lift shaft cut out of the lobbies' floors and the pool decks (shaft-v1): the
         // floors split round it, a few more triangles.
         else if (/\.shaft-v1\.lod\d\.glb$/.test(l.file))

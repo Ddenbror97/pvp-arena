@@ -8,7 +8,7 @@ import {
   type Aircraft,
   type FlightInput,
 } from "./aircraft";
-import { EXIT, nearDoor } from "./aircraft-world";
+import { EXIT, nearDoor, onGround } from "./aircraft-world";
 import type { StaticWorld } from "./static-world";
 import type { WorldMeta } from "./world";
 
@@ -576,8 +576,8 @@ export type FlightHud = {
   heading: number;
   brake: boolean;
   grounded: boolean;
-  /** Getting out now: allowed on the ground, with the parachute, or refused. */
-  exit: "ground" | "parachute" | "unsafe" | "slow";
+  /** Getting out now (always allowed): stepping out on the ground, or with the parachute. */
+  exit: "ground" | "parachute";
   camera: string;
   /** The passenger may move over (the pilot's seat is empty). */
   canTakeControls: boolean;
@@ -588,7 +588,6 @@ export function flightHud(world: StaticWorld, a: Aircraft, seat: 0 | 1, camera: 
   const att = attitude(a);
   const agl = heightAboveGround(world, a);
   const burn = AIRCRAFT.idleBurn + (1 - AIRCRAFT.idleBurn) * a.throttle;
-  const speed = Math.hypot(a.vx, a.vy, a.vz);
   return {
     seat,
     kt: ae.V * 1.94384,
@@ -608,15 +607,7 @@ export function flightHud(world: StaticWorld, a: Aircraft, seat: 0 | 1, camera: 
     heading: ((((-att.heading * 180) / Math.PI) % 360) + 360) % 360,
     brake: a.brake,
     grounded: a.grounded,
-    exit: a.wet
-      ? "ground"
-      : agl < 0.7 && speed < EXIT.groundSpeed
-        ? "ground"
-        : agl < 0.7
-          ? "slow"
-          : agl >= EXIT.bailAgl
-            ? "parachute"
-            : "unsafe",
+    exit: a.wet || onGround(world, a) ? "ground" : "parachute",
     camera: FLIGHT_CAMERAS[camera]!.name,
     canTakeControls: seat === 1 && a.pilot < 0,
   };
