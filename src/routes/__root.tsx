@@ -255,6 +255,7 @@ function RootComponent() {
   const fpsLobby = pathname === "/";
   // The Store runs edge to edge (its own category rail and panels), like the game lobbies.
   const store = pathname === "/store" || pathname === "/store/";
+  const rewards = pathname === "/rewards" || pathname === "/rewards/";
   useLayoutEffect(() => {
     if (!slottLobby) return;
     const apply = () =>
@@ -295,8 +296,8 @@ function RootComponent() {
                   ? "duel-root"
                   : fpsLobby
                     ? "w-full p-0"
-                    : store
-                      ? "store-main w-full max-w-none overflow-x-clip p-0 min-h-[calc(100dvh-3.5rem)] sm:min-h-[calc(100dvh-4rem)]"
+                    : store || rewards
+                      ? `${store ? "store-main" : "rewards-main"} w-full max-w-none overflow-x-clip p-0 min-h-[calc(100dvh-3.5rem)] sm:min-h-[calc(100dvh-4rem)]`
                       : pokerTable
                         ? "poker-root"
                         : pokerLobby
