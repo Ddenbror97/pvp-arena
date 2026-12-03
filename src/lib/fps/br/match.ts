@@ -3066,7 +3066,8 @@ function playerRow(s: BrSeat) {
     // Worn gear shown on the character: helmet + 4 × vest + 16 × backpack level (0 = none),
     // 64 × the laser on the gun in hand (laserRow, 0–128), and 16384 while taking Painkillers
     // (nearby players hear it: the client plays its sounds from when the bit appears).
-    // 32768 × the character skin's code (character-skins.ts; bits 15–17, 0 = the default):
+    // 32768 × the character skin's code's low three bits (character-skins.ts; bits 15–17, 0 =
+    // the default), its fourth bit at 33554432 (bit 25: codes 8–15, from Whiskey Rose on):
     // cosmetic, sent with the gear so it arrives with the player and on a change only.
     // 262144 × the parachute skin's code (parachute-skins.ts; bits 18–19) the same way.
     wornLevel(s.kit.armour.helmet?.item) +
@@ -3074,7 +3075,7 @@ function playerRow(s: BrSeat) {
       16 * wornLevel(s.kit.backpack) +
       64 * laserRow(s) +
       (s.hands.heal?.item === "painkillers" && !s.dead ? 16384 : 0) +
-      BR_SKIN_UNIT * skinCode(s) +
+      brSkinBits(skinCode(s)) +
       BR_CHUTE_UNIT * chuteCode(s) +
       // 1048576 × the gun in hand's weapon skin code (weapon-skins.ts; bits 20–22, 0 = none).
       BR_WEAPON_SKIN_UNIT * ((gun?.skin ?? 0) & 7) +
@@ -3123,8 +3124,16 @@ export function laserPitch(code: number) {
   return code >= 2 ? ((code - 2) / 126) * 3 - 1.5 : null;
 }
 
-/** The gear field's skin bits (playerRow): code × BR_SKIN_UNIT, read with `brSkinOf`. */
+/**
+ * The gear field's skin bits (playerRow): the code's low three bits × BR_SKIN_UNIT (bits 15–17),
+ * its fourth × BR_SKIN_HI_UNIT (bit 25, above the Karambit's bits 23–24), read with `brSkinOf`.
+ * Codes 0–7 read exactly as before the fourth bit was added.
+ */
 export const BR_SKIN_UNIT = 32768;
+export const BR_SKIN_HI_UNIT = 33554432;
+/** A skin code (0–15) as the gear field carries it. */
+export const brSkinBits = (code: number) =>
+  BR_SKIN_UNIT * (code & 7) + BR_SKIN_HI_UNIT * ((code >> 3) & 1);
 /** The gear field's weapon skin bits (the gun in hand), read with `brWeaponSkinOf`. */
 export const BR_WEAPON_SKIN_UNIT = 1048576;
 /** The gear field's Karambit skin bits (playerRow, bits 23–24), read with `brKnifeSkinOf`. */
@@ -3139,11 +3148,14 @@ export const brKnifeSkinOf = (gear: number | undefined) =>
 export const brWeaponSkinOf = (gear: number | undefined) =>
   Math.floor((gear ?? 0) / BR_WEAPON_SKIN_UNIT) & 7;
 function skinCode(s: Pick<BrSeat, "skin" | "bot">) {
-  return s.bot || !s.skin ? 0 : (CHARACTER_SKINS[s.skin]?.code ?? 0) & 7;
+  return s.bot || !s.skin ? 0 : (CHARACTER_SKINS[s.skin]?.code ?? 0) & 15;
 }
 /** The skin a player row's gear field carries. */
 export function brSkinOf(gear: number | undefined): CharacterSkinId {
-  return skinFromCode(Math.floor((gear ?? 0) / BR_SKIN_UNIT) & 7);
+  const g = gear ?? 0;
+  return skinFromCode(
+    (Math.floor(g / BR_SKIN_UNIT) & 7) + 8 * (Math.floor(g / BR_SKIN_HI_UNIT) & 1),
+  );
 }
 /** The gear field's parachute skin bits (playerRow, bits 18–19), read with `brChuteOf`. */
 export const BR_CHUTE_UNIT = 262144;

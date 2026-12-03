@@ -10,7 +10,16 @@ import {
 } from "@/lib/fps/character-skins";
 import { signAdmission, verifyAdmission, type Admission } from "@/lib/fps/ticket";
 import { resolveCharacterSkin, skinClaim } from "@/lib/fps/skin.server";
-import { BR_SKIN_UNIT, brSkinOf } from "@/lib/fps/br/match";
+import {
+  BR_CHUTE_UNIT,
+  BR_KNIFE_SKIN_UNIT,
+  BR_SKIN_HI_UNIT,
+  BR_SKIN_UNIT,
+  BR_WEAPON_SKIN_UNIT,
+  brSkinBits,
+  brSkinOf,
+  brWeaponSkinOf,
+} from "@/lib/fps/br/match";
 import { COSMETIC_BONE } from "@/lib/fps/character-skin-mesh";
 import { assignSlot, createBombMatch } from "@/lib/fps/bomb/match";
 
@@ -32,12 +41,12 @@ function glb(path: string) {
 }
 
 describe("character skin registry", () => {
-  it("has unique ids and BR codes that fit the row's three bits; the default is code 0", () => {
+  it("has unique ids and BR codes that fit the row's four bits; the default is code 0", () => {
     const codes = CHARACTER_SKIN_IDS.map((id) => CHARACTER_SKINS[id].code);
     expect(new Set(codes).size).toBe(codes.length);
     for (const c of codes) {
       expect(c).toBeGreaterThanOrEqual(0);
-      expect(c).toBeLessThan(8);
+      expect(c).toBeLessThan(16);
     }
     expect(CHARACTER_SKINS.default.code).toBe(0);
     expect(CHARACTER_SKINS.default.asset).toBeNull();
@@ -153,13 +162,28 @@ describe("skin in the battle royale player row", () => {
     const laser = 100,
       pills = 1;
     for (const id of CHARACTER_SKIN_IDS) {
-      const field = gear + 64 * laser + 16384 * pills + BR_SKIN_UNIT * CHARACTER_SKINS[id].code;
+      const field = gear + 64 * laser + 16384 * pills + brSkinBits(CHARACTER_SKINS[id].code);
       expect(field & 63).toBe(gear);
       expect((field >> 6) & 255).toBe(laser);
       expect((field >> 14) & 1).toBe(pills);
       expect(brSkinOf(field)).toBe(id);
     }
     expect(brSkinOf(undefined)).toBe("default");
+  });
+  it("keeps codes 0–7 where they were and carries 8–15 in bit 25, clear of the other skins' bits", () => {
+    for (let code = 0; code < 8; code++) expect(brSkinBits(code)).toBe(BR_SKIN_UNIT * code);
+    for (let code = 0; code < 16; code++) {
+      const bits = brSkinBits(code);
+      // Parachute (18–19), weapon skin (20–22) and Karambit (23–24) bits untouched.
+      expect(Math.floor(bits / BR_CHUTE_UNIT) & 3).toBe(0);
+      expect(brWeaponSkinOf(bits)).toBe(0);
+      expect(Math.floor(bits / BR_KNIFE_SKIN_UNIT) & 3).toBe(0);
+      const all = bits + BR_CHUTE_UNIT * 3 + BR_WEAPON_SKIN_UNIT * 7 + BR_KNIFE_SKIN_UNIT * 3;
+      expect(
+        (Math.floor(all / BR_SKIN_UNIT) & 7) + 8 * (Math.floor(all / BR_SKIN_HI_UNIT) & 1),
+      ).toBe(code);
+      expect(Number.isSafeInteger(all)).toBe(true);
+    }
   });
 });
 
