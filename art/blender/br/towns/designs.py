@@ -291,8 +291,20 @@ def cornice(vname, tint, h=0.45, depth=0.32, sides=("front", "left", "right", "b
     return f
 
 
+def band_doors(B, v, s, y, h):
+    """The doorways a string course at y..y+h on v's side s would run across: (a0, a1) each."""
+    out = []
+    for L in range(v.floors):
+        for q in B.wall_holes(v, s, L, B.side_state(v, s, L)[1]):
+            if q[5] == "door" and q[2] < y + h and q[3] > y:
+                out.append((q[0], q[1]))
+    return out
+
+
 def band(vname, y, tint, sides=("front", "left", "right", "back"), h=0.18, depth=0.06):
-    """A string course round the walls at height y."""
+    """A string course round the walls at height y, broken at the doorways it meets (owner,
+    2026-12-03: "a white line crossed over the door gap", a Prairie house's sill band across its
+    front door: the course was one bar the side's length)."""
     def f(B):
         v = B.by[vname]
         for s in sides:
@@ -300,9 +312,16 @@ def band(vname, y, tint, sides=("front", "left", "right", "back"), h=0.18, depth
             o = g["out"]
             sg = o[0] + o[2]
             p = g["plane"]
-            b = ([v.x0 - depth, y, p, v.x1 + depth, y + h, p + sg * depth] if g["axis"] == "x"
-                 else [p, y, v.z0, p + sg * depth, y + h, v.z1])
-            B.k.box(b, "paint", tint, "near", collide=False)
+            a0, a1 = (v.x0 - depth, v.x1 + depth) if g["axis"] == "x" else (v.z0, v.z1)
+            doors = band_doors(B, v, s, y, h)
+            cuts = sorted({a0, a1, *[c for d in doors for c in d if a0 < c < a1]})
+            for i in range(len(cuts) - 1):
+                a, b = cuts[i], cuts[i + 1]
+                if any(d[0] < (a + b) / 2 < d[1] for d in doors):
+                    continue
+                bb = ([a, y, p, b, y + h, p + sg * depth] if g["axis"] == "x"
+                      else [p, y, a, p + sg * depth, y + h, b])
+                B.k.box(bb, "paint", tint, "near", collide=False)
     return f
 
 

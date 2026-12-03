@@ -202,8 +202,10 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // vertices.)
         // (stairfill-v1, 2026-12-02: the fortress's stairs drawn out to their floor holes'
         // edges, carry_rebuild.mjs: the strips' triangles more.)
+        // (bands-v1, 2026-12-03: string courses opened at the doorways they ran across,
+        // open_bands.mjs: the cut pieces and the courses' new ends, a few more.)
         else if (
-          /\.(gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|rooms-v2|stairfill-v1)\.lod\d\.glb$/.test(
+          /\.(gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|rooms-v2|stairfill-v1|bands-v1)\.lod\d\.glb$/.test(
             l.file,
           )
         )

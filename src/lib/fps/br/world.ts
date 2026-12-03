@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "stairfill-v1",
+  revision: "bands-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -432,8 +432,16 @@ export const WORLD_ASSETS = {
   // holes' edges: their 0.1 m margins left a dark slit down to the storey below on each side of
   // every flight (build_fortress.mjs `pad`, carried onto the published near LODs by
   // carry_rebuild.mjs: added faces only). Near LODs only; collision unchanged (crates-v1).
-  models: "/fps/br/models/models.stairfill-v1.json",
-  collision: "/fps/br/models/collision.crates-v1.json",
+  // bands-v1 (2026-12-03, owner: "when i open the door in to the house there is a white line
+  // crossed over the door gap"): the town kit's string courses broken at the doorways they ran
+  // across (designs.band; art/blender/br/open_bands.mjs on the published near LODs): the
+  // Prairie and Tudor houses, the diner, Millhaven's block and container flats, the Victorian,
+  // the school. Near LODs only; collision unchanged (crates-v1).
+  models: "/fps/br/models/models.bands-v1.json",
+  // collision.bands-v1.json is crates-v1's collision unchanged, relabelled bands-v1: the client
+  // refuses a models/collision pair whose worldRevision differs (assertIslandRevision), and
+  // stairfill-v1 had shipped its models against crates-v1's label. Same boxes, so the ruleset stays.
+  collision: "/fps/br/models/collision.bands-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
