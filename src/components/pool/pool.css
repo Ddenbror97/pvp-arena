@@ -256,6 +256,10 @@
   font-family: var(--font-display); font-size: 0.72rem; font-weight: 700;
 }
 .pool-join:disabled { cursor: wait; opacity: 0.7; }
+.pool-row-actions { display: inline-flex; align-items: center; gap: 0.3rem; }
+.pool-cancel { height: 1.9rem; padding: 0 0.55rem; border: 1px solid rgb(192 132 252 / 40%); border-radius: 0.55rem; background: rgb(8 6 22 / 72%); color: #e9d5ff; font-family: var(--font-display); font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+.pool-cancel:disabled { opacity: 0.6; cursor: wait; }
+.pool-cancel:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pool-refresh {
   display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border-radius: 0.6rem; cursor: pointer;
   border: 1px solid rgb(168 85 247 / 48%); background: rgb(124 58 237 / 20%); color: #e9d5ff;
@@ -447,6 +451,8 @@ html.pool-noscroll, html.pool-noscroll body { overflow: hidden; overscroll-behav
   border: 1px solid rgb(255 255 255 / 14%); background: rgb(10 8 20 / 76%); color: #fff; font-size: 0.82rem;
 }
 .pool-leave { padding: 0 0.9rem; }
+.pool-leave[type="button"] { cursor: pointer; }
+.pool-leave[type="button"]:disabled { opacity: 0.6; cursor: wait; }
 .pool-gear { width: 2.4rem; justify-content: center; padding: 0; }
 .pool-chat {
   --card: rgb(8 6 18 / 90%);

@@ -13,7 +13,7 @@ export const POOL_FAQS = [
   },
   {
     q: "What fee does the match take?",
-    a: "When a match settles, 5% of the pot is the fee and the winner receives the other 95%. A $10 versus $10 match is a $20 pot, a $1 fee, and $19 to the winner. If nobody joins within 24 hours, the stake is refunded and no fee is charged.",
+    a: "When a match settles, 5% of the pot is the fee and the winner receives the other 95%. A $10 versus $10 match is a $20 pot, a $1 fee, and $19 to the winner. Before anyone joins, the creator can cancel for a full refund. An unjoined table also refunds after 24 hours, with no fee.",
   },
   {
     q: "How do you prove a match was fair?",
@@ -21,7 +21,7 @@ export const POOL_FAQS = [
   },
   {
     q: "What does a crypto 8 ball pool wager cost?",
-    a: "You choose any amount from $1 to $50. Quick amounts are $1, $2, $5, $10, $25 and $50. Bitcoin, USDC or ETH on Base can fund the US-dollar balance. They are not a separate playable balance. Promo credit and partner credit can fund a stake. Deposited or won money is used first, and bonus you lose to the other player stays bonus.",
+    a: "You choose any amount from $1 to $50. Bitcoin, USDC or ETH on Base can fund the US-dollar balance; the pool entry itself uses withdrawable cash. Promo and partner credit cannot fund a pool stake.",
   },
   {
     q: "Is betting on pool legal?",

@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { useAuth } from "@/lib/auth";
 import { STAKES, fetchMyPool, poolMessage, usePoolLobby, type OpenTable } from "@/lib/pool/api";
 import { formatCents, parseStakeDollars, stakeQuote } from "@/lib/pool/copy";
-import { enterPool } from "@/lib/pool/pool.functions";
+import { cancelPool, enterPool } from "@/lib/pool/pool.functions";
 import { SHOWCASE_AIM, SHOWCASE_BALLS, SHOWCASE_POWER } from "@/lib/pool/showcase";
 import "./practice.css";
 
@@ -117,11 +117,13 @@ export function PoolLobby() {
   const qc = useQueryClient();
   const lobby = usePoolLobby();
   const open = useServerFn(enterPool);
+  const cancel = useServerFn(cancelPool);
   const [draft, setDraft] = useState("5");
   const [accepted, setAccepted] = useState(false);
   const [panel, setPanel] = useState<"games" | "create">("games");
   const [selected, setSelected] = useState<OpenTable | null>(null);
   const [busy, setBusy] = useState<number | "play" | null>(null);
+  const [cancelBusy, setCancelBusy] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const keys = useRef(new Map<string, string>());
   const seenStatus = useRef<string | null>(null);
@@ -212,6 +214,28 @@ export function PoolLobby() {
   const createGame = () => {
     if (stake == null || !accepted || !lobby.data?.enabled) return;
     void enter({ stake });
+  };
+
+  const cancelTable = async (matchId: number) => {
+    if (cancelBusy != null || busy != null) return;
+    setCancelBusy(matchId);
+    try {
+      const result = await cancel({ data: { matchId } });
+      if (!result.ok) {
+        toast.error(poolMessage(result.error));
+        return;
+      }
+      await Promise.allSettled([
+        qc.invalidateQueries({ queryKey: ["pool-lobby"] }),
+        qc.invalidateQueries({ queryKey: ["pool-mine", userId] }),
+        qc.invalidateQueries({ queryKey: ["wallet"] }),
+      ]);
+      toast.success("Table cancelled. Your entry was refunded.");
+    } catch {
+      toast.error(poolMessage("REQUEST_FAILED"));
+    } finally {
+      setCancelBusy(null);
+    }
   };
 
   return (
@@ -366,15 +390,26 @@ export function PoolLobby() {
                           <BallPips />
                         </div>
                         {own ? (
-                          <Link
-                            to="/pool/$matchId"
-                            params={{ matchId: String(table.id) }}
-                            className="pool-join"
-                            onMouseEnter={warmMatch}
-                            onFocus={warmMatch}
-                          >
-                            Open
-                          </Link>
+                          <div className="pool-row-actions">
+                            <Link
+                              to="/pool/$matchId"
+                              params={{ matchId: String(table.id) }}
+                              className="pool-join"
+                              onMouseEnter={warmMatch}
+                              onFocus={warmMatch}
+                            >
+                              Open
+                            </Link>
+                            <button
+                              type="button"
+                              className="pool-cancel"
+                              disabled={busy != null || cancelBusy != null}
+                              onClick={() => void cancelTable(table.id)}
+                              aria-label={`Cancel ${formatCents(table.stake)} table and refund entry`}
+                            >
+                              {cancelBusy === table.id ? "Cancelling…" : "Cancel"}
+                            </button>
+                          </div>
                         ) : (
                           <button
                             type="button"

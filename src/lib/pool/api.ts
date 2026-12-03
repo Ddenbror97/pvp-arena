@@ -86,8 +86,8 @@ const MESSAGES: Record<string, string> = {
   CASH_ONLY_BUY_IN: "Pool uses withdrawable cash. Bonus credit is not a stake.",
   ALREADY_IN_MATCH: "Finish your current match first.",
   TOO_MANY_OPEN_GAMES: "You already have three tables waiting.",
-  CANCEL_DISABLED:
-    "A waiting table stays open until someone joins. An empty table refunds after 24 hours.",
+  MATCH_NOT_CANCELLABLE: "This table has already started or closed. It cannot be cancelled.",
+  MATCH_NOT_FOUND: "This table is no longer available.",
   MATCH_NOT_OPEN: "That table was just taken, or it closed.",
   OWN_TABLE: "That table is yours. Open it and wait for an opponent.",
   RATE_LIMITED: "Too many new tables. Wait a few minutes.",

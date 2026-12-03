@@ -14,7 +14,7 @@ export const guide: Guide = {
   facts: [
     "This site's 8-ball is call-pocket on the 8 only. WPA 8-ball, effective 21 October 2026, is call-shot.",
     "The fee is 5% of the pot. The winner is credited 95% when the match settles.",
-    "Stakes are $1, $2, $5, $10, $25, and $50. An unmatched table refunds the stake after 24 hours, with no fee.",
+    "Players choose any stake from $1 to $50. The creator can cancel an unjoined table for a full refund; an unmatched table also refunds after 24 hours.",
     "New matches store the current physics id on the rack. An older match stays on the id it was played with.",
     "Published by PVPspinArena. Rules last checked on 22 October 2026.",
   ],
@@ -86,7 +86,7 @@ If you learned on a league night, read the list before you stake. A safety you e
       title: "What the settled-match list is",
       body: `The lobby prints finished matches it actually has: winner, payout, pot, and fee. The published fee is 5% of the pot, and the live lobby reports that rate from the server. The list does not print a break-win rate. This page will not invent one. A monthly "pool stats" box that made up matches played, average pot, or a break percentage would be a fake original. The original data is the list, and it is empty when no match has settled.
 
-Stakes are $1, $2, $5, $10, $25 and $50. Promo credit and partner credit can fund a stake. Deposited money is used first. There is no house opponent. The playing surface is 2.54 m by 1.27 m. New matches store the current physics id on the rack. An older match stays on the physics it was played with.
+Choose any stake from $1 to $50. Pool entries use withdrawable cash; promo and partner credit cannot fund a stake. There is no house opponent. The playing surface is 2.54 m by 1.27 m. New matches store the current physics id on the rack. An older match stays on the physics it was played with.
 
 No weekly crypto tournament is published here yet. A leaderboard of invented brackets would be the same kind of fake. When a bracket exists, it can have a page. Until then the settled list is the public record.
 
@@ -112,7 +112,7 @@ See also: [pool hustling](/guides/pool-hustling).`,
     },
     {
       q: "What if the other player never joins?",
-      a: "If nobody matches the stake within 24 hours, the stake is refunded and no fee is charged. After the break, the match is played out under the written rules.",
+      a: "You can cancel your waiting table before anyone joins and get the full stake back. If nobody joins within 24 hours, the stake is also refunded with no fee. After an opponent joins, the match plays under the written rules.",
     },
     {
       q: "Is betting on pool legal?",
