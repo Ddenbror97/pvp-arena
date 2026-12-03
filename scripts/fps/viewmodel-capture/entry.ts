@@ -16,6 +16,27 @@ import {
   createKarambitViewmodel,
   KARAMBIT_VIEWMODEL_REST,
 } from "../../../src/lib/fps/karambit-viewmodel";
+import { setFirstPersonSkin } from "../../../src/lib/fps/first-person-skin";
+
+/**
+ * --skin=<id> (capture.mjs): your character skin's first-person gloves and forearms (first-person-
+ * skin.ts), its maps waited for before the first shot.
+ */
+async function wearSkin(root: THREE.Object3D) {
+  const skin = (globalThis as { __fpSkin?: string }).__fpSkin;
+  if (!skin) return;
+  setFirstPersonSkin(skin);
+  const unloaded = () => {
+    let missing = 0;
+    root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      for (const t of [m?.map, m?.normalMap]) if (t && !t.image) missing++;
+    });
+    return missing;
+  };
+  for (let waited = 0; unloaded() > 0 && waited < 8000; waited += 50)
+    await new Promise((done) => setTimeout(done, 50));
+}
 
 type Shot = {
   clip: string;
@@ -88,6 +109,7 @@ window.viewmodelCapture = async (variantId, shots, w, h, fov = 60) => {
   const created = performance.now();
   const vm = createKarambitViewmodel(group, variantId === "m4" ? M4_VIEWMODEL : AK_VIEWMODEL);
   await vm.ready;
+  await wearSkin(vm.root);
   console.warn(`READY ${(performance.now() - created).toFixed(0)} ms`);
   vm.root.visible = true;
   const out: Record<string, { image: string; calls: number; triangles: number }> = {};
@@ -290,6 +312,7 @@ window.rifleCapture = async (variantId, shots, w, h, fov = 60, guardTwist) => {
     guardTwist === undefined ? base : { ...base, guard: { ...base.guard, handTwist: guardTwist } };
   const vm = createAuthoredViewmodel(group, true, variant);
   await vm.ready;
+  await wearSkin(vm.root);
   const out: Record<string, { image: string; calls: number; triangles: number }> = {};
   const casings = createShellCasings(0, variantId === "m4" ? M4_CASING : AK_CASING);
   scene.add(casings.mesh);

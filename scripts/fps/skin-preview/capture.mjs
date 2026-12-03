@@ -5,6 +5,7 @@
  *            poses (run, crouch, prone, crawl, swim, canopy, bike, zip, reload, death), the
  *            lighting presets and the battle royale gear; PNG sheets per rig and skin.
  *  --bench   frame time, draw calls and triangles with 1/2/10/25/50 operators, default vs skins.
+ *  SKINS / BENCH_SKINS (comma lists) pick the skins; BENCH_N the crowd sizes, BENCH_S seconds.
  *  --serve   keep the page up for a browser: http://localhost:<port>/?ui
  * Headless Chromium on SwiftShader (software): relative numbers only, not a graphics card.
  */
@@ -190,15 +191,10 @@ if (args.includes("--quick")) {
 if (args.includes("--bench")) {
   const seconds = Number(process.env.BENCH_S ?? 4);
   for (const n of (process.env.BENCH_N ?? "1,2,10,25,50").split(",").map(Number))
-    for (const skin of [
-      "default",
-      "shadow_operator",
-      "desert_raider",
-      "woodland_ghillie",
-      "azrael_death_stalker",
-      "the_enforcer",
-      "neon_maverick",
-    ]) {
+    for (const skin of (
+      process.env.BENCH_SKINS ??
+      "default,shadow_operator,desert_raider,woodland_ghillie,azrael_death_stalker,the_enforcer,neon_maverick"
+    ).split(",")) {
       const r = await page.evaluate((o) => window.bench(o), { seat: "mixed", skin, n, seconds });
       console.log(JSON.stringify(r));
       report.bench.push(r);

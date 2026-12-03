@@ -2,6 +2,7 @@
  * Render the first-person Karambit at chosen clip times in headless Chromium.
  *   node scripts/fps/viewmodel-capture/capture.mjs <ak|m4> <outDir> <shots.json> [--chromium=/path] [--size=960x540] [--fov=60] [--weapon=rifle]
  * shots.json: [{ "clip": "karambit_idle", "t": 0.5, "name": "idle" }, ...]
+ * --skin=<id>: in your character skin's first-person gloves and forearms (first-person-skin.ts).
  */
 import { build } from "esbuild";
 import http from "node:http";
@@ -75,6 +76,7 @@ if (flag("keep-thumb"))
   await page.addInitScript((v) => (globalThis.__keepThumbL = v), Number(flag("keep-thumb")));
 if (flag("relax-l"))
   await page.addInitScript((v) => (globalThis.__relaxL = v), JSON.parse(flag("relax-l")));
+if (flag("skin")) await page.addInitScript((v) => (globalThis.__fpSkin = v), flag("skin"));
 if (flag("grip"))
   await page.addInitScript((v) => (globalThis.__grip = v), JSON.parse(flag("grip")));
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
