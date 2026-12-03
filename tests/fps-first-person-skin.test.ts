@@ -42,6 +42,52 @@ describe("first-person character skin", () => {
   });
 });
 
+describe("first-person fingerless gloves (Whiskey Rose)", () => {
+  afterEach(() => {
+    setFirstPersonSkin("default");
+    vi.restoreAllMocks();
+  });
+
+  it("swaps in the maps painted for this glove texture, drawn as painted; restores the glove after", () => {
+    vi.spyOn(THREE.TextureLoader.prototype, "load").mockImplementation((url: string) => {
+      const t = new THREE.Texture();
+      t.name = url;
+      return t;
+    });
+    const glove = (key: string) => {
+      const map = new THREE.Texture(),
+        normalMap = new THREE.Texture();
+      map.userData["sharedKey"] = key;
+      map.flipY = false;
+      const gloves = new THREE.MeshStandardMaterial({ map, normalMap });
+      const charcoal = { value: 1 };
+      gloves.userData["gloveCharcoal"] = charcoal;
+      return { gloves, map, normalMap, charcoal };
+    };
+    const maps = CHARACTER_SKINS.whiskey_rose.firstPerson!.gloveMaps!;
+    const [key] = Object.keys(maps);
+    const rifle = glove(key!),
+      other = glove("shared-unknown");
+    const offs = [rifle, other].map((g) => registerFirstPersonArms(g.gloves, [], []));
+    setFirstPersonSkin("whiskey_rose");
+    expect(rifle.gloves.map?.name).toBe(maps[key!]!.map);
+    expect(rifle.gloves.map?.flipY).toBe(false); // sampled as the glTF texture it replaces
+    expect(rifle.gloves.map?.colorSpace).toBe(THREE.SRGBColorSpace);
+    expect(rifle.gloves.normalMap?.name).toBe(maps[key!]!.normalMap);
+    expect(rifle.gloves.normalMap?.colorSpace).toBe(THREE.NoColorSpace);
+    expect(rifle.charcoal.value).toBe(0);
+    // A glove texture it was not painted for: the brown recolour (none under node: the base),
+    // with the charcoal tuning on and the base normals.
+    expect(other.gloves.normalMap).toBe(other.normalMap);
+    expect(other.charcoal.value).toBe(1);
+    setFirstPersonSkin("default");
+    expect(rifle.gloves.map).toBe(rifle.map);
+    expect(rifle.gloves.normalMap).toBe(rifle.normalMap);
+    expect(rifle.charcoal.value).toBe(1);
+    for (const off of offs) off();
+  });
+});
+
 describe("first-person watch", () => {
   afterEach(() => setFirstPersonSkin("default"));
 

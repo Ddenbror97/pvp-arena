@@ -20,6 +20,7 @@ export const CHARACTER_SKIN_IDS = [
   "the_enforcer",
   "neon_maverick",
   "sakura_rogue",
+  "whiskey_rose",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -43,9 +44,17 @@ export type CharacterSkin = {
   keepBase: Readonly<Record<SkinRig, readonly string[]>>;
   /**
    * First person: the gloves' and the sleeves' colours (sRGB), applied to the base textures;
-   * `bareForearms`: no sleeves, the forearms drawn with this map (skin and ink) instead.
+   * `bareForearms`: no sleeves, the forearms drawn with this map (skin and ink) instead;
+   * `gloveMaps`: the gloves drawn with these maps instead (by the shared glove texture they are
+   * painted for, viewmodel-shared.json's key: the rifles' and the pistol's hands), as painted
+   * (Whiskey Rose's fingerless gloves); a glove texture with none is recoloured to `gloves`.
    */
-  firstPerson: { gloves: string; sleeves: string; bareForearms?: string } | null;
+  firstPerson: {
+    gloves: string;
+    sleeves: string;
+    bareForearms?: string;
+    gloveMaps?: Readonly<Record<string, { map: string; normalMap: string }>>;
+  } | null;
   /** Shown in previews and the collection. */
   preview: { swatch: readonly string[] };
   /** "dev": admins only (testing); "released": wearable when owned. */
@@ -211,6 +220,43 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     preview: { swatch: ["#141416", "#2A2A30", "#EE549E", "#B07258", "#B9205F"] },
     availability: "released",
     collection: "founders_legacy",
+  },
+  whiskey_rose: {
+    id: "whiskey_rose",
+    code: 8,
+    name: "Whiskey Rose",
+    description:
+      "A modern Western bounty hunter: brown leather cowboy hat, ivory tank top, cartridge bandolier, worn dark denim, a tooled belt with an engraved silver buckle, a thigh holster, stitched Western boots, turquoise jewellery and a rose tattoo.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins whiskey.py: her own face and build on the CC4 base "Anna" (CC BY), as
+    // Sakura Rogue's, fitted to both rigs by her own weights; the skeletons are unchanged, so
+    // hitboxes, animation and camera are the base characters'. The hat is part of the outfit
+    // (cosmetic, no hitbox); in the battle royale only her backpack shows of the loot (owner,
+    // 2026-12-03), like every skin. Unreleased: admins only until the owner approves (store
+    // product unpublished, suggested $14.99, Western Legends).
+    asset: "/fps/models/skins/whiskey_rose.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#5C3820",
+      sleeves: "#5C3820",
+      bareForearms: "/fps/models/skins/whiskey_rose-forearm.webp",
+      // Fingerless leather gloves: her fingers bare from just past the first knuckle.
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/whiskey_rose-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/whiskey_rose-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/whiskey_rose-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/whiskey_rose-gloves-pistol-normal.webp",
+        },
+      },
+    },
+    preview: { swatch: ["#5C3820", "#EFE8DA", "#27344F", "#B9B9BE", "#2FA89A"] },
+    availability: "dev",
+    collection: "western_legends",
   },
 };
 

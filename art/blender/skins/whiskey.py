@@ -36,9 +36,9 @@ import skintex as T
 REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
 BASE = {"police": "police-swat.glb", "terrorist": "terrorist-fighter.glb"}
 SRC = os.path.join(S.HERE, "sources")
-BUDGET = {  # triangles per part (each rig)
-    "skin": 8400, "top": 1150, "jeans": 3000, "ponytail": 700, "hat": 2300, "belt": 480,
-    "boot": 1150, "buckle": 700,
+BUDGET = {  # triangles per part (each rig); the whole outfit stays under the game's 22k per rig
+    "skin": 7900, "top": 1150, "jeans": 2600, "ponytail": 700, "hat": 1700, "belt": 480,
+    "boot": 950, "buckle": 450,
 }
 T0 = time.time()
 FAST = "--fast" in sys.argv

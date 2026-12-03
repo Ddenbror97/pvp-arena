@@ -1008,9 +1008,18 @@ def forearm_texture(skin_rgb, prims_img=None, w=1024, h=512, seed=12):
     lz = br & (np.abs(u - 0.32) < 0.035) & (a > 0.15) & (a < 0.85)
     lace = lz & ((np.abs((u - 0.32) / 0.035 - (2 * t - 1)) < 0.28) | (np.abs((u - 0.32) / 0.035 + (2 * t - 1)) < 0.28))
     lc = np.where(lace[..., None], np.array([0.12, 0.07, 0.04]), lc)
-    con = br & (np.hypot((u - 0.5) * 3.2, a - 0.5) < 0.16)
-    ring = con & (np.hypot((u - 0.5) * 3.2, a - 0.5) > 0.1)
-    lc = np.where(con[..., None], np.array([0.7, 0.7, 0.72]) * (0.8 + 0.3 * ring[..., None]), lc)
+    # The concho: a scalloped, engraved silver rim round a turquoise stone (her jewellery), lit
+    # from above so it reads as a raised boss, not a flat white disc.
+    cr = np.hypot((u - 0.5) * 3.2, a - 0.5)
+    cth = np.arctan2(a - 0.5, (u - 0.5) * 3.2)
+    con = br & (cr < 0.13 * (1 + 0.06 * np.cos(cth * 12)))
+    stone = con & (cr < 0.075)
+    lit = 0.78 + 0.22 * np.clip(-(a - 0.5) / 0.13, -1, 1)
+    engrave = 0.82 + 0.18 * (np.sin(cth * 24) > 0.2)
+    silver = np.array([0.5, 0.5, 0.53]) * (lit * engrave)[..., None]
+    turq = np.array([0.16, 0.5, 0.47]) * (0.85 + 0.15 * n2[..., None]) * lit[..., None]
+    lc = np.where(con[..., None], np.where(stone[..., None], turq, silver), lc)
+    lc = np.where((br & (np.abs(cr - 0.075) < 0.008))[..., None], np.array([0.22, 0.22, 0.24]), lc)
     col = np.where(br[..., None], lc, col)
     sh = np.clip((v - top) / 0.03, 0, 1)
     col = np.where(br[..., None], col, col * (0.75 + 0.25 * sh[..., None]))
@@ -1044,7 +1053,9 @@ def first_person(out, log):
     sk = cell[cell.shape[0] // 2:, :].reshape(-1, 3)
     sk = sk[(sk.sum(1) > 0.6) & (sk[:, 0] > sk[:, 2])]
     tone = np.median(sk, 0)
-    fa = forearm_texture(tone)
+    # A shade deeper than the atlas: the bare forearm is the closest surface to the camera's
+    # light (fitted-rifle-hands.ts), so at the atlas's tone it read paler than her fingers.
+    fa = forearm_texture(tone * np.array([0.84, 0.82, 0.8], np.float32))
     fp = os.path.join(os.path.dirname(os.path.abspath(out)), "whiskey_rose-forearm.webp")
     fa.save(fp, quality=86)
     log("first-person forearm", fp, tone.round(3))

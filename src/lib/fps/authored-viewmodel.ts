@@ -1315,10 +1315,16 @@ export function createGloveMaterial(source: THREE.MeshStandardMaterial, detail =
     // lift above would otherwise turn into white streaks across the back of the hand; the
     // stitching stays lighter than the fabric, just not white.
     const knee = (1.6 * detail).toFixed(3);
+    // 1: the tuning below for the charcoal tactical glove; 0: a character skin's own glove map
+    // drawn as painted (first-person-skin.ts: Whiskey Rose's bare fingers would turn grey).
+    const charcoal = { value: 1 };
+    material.userData["gloveCharcoal"] = charcoal;
     material.onBeforeCompile = (shader) => {
+      shader.uniforms["gloveCharcoal"] = charcoal;
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <map_fragment>",
         `#include <map_fragment>
+        vec3 gloveMap = diffuseColor.rgb;
         diffuseColor.rgb = diffuseColor.rgb / (vec3(1.0) + ${knee} * diffuseColor.rgb);
         // One neutral charcoal for the whole glove: the thumb's panel is baked a warmer, darker
         // brown than the back of the hand and read as a different glove.
@@ -1327,9 +1333,11 @@ export function createGloveMaterial(source: THREE.MeshStandardMaterial, detail =
         diffuseColor.rgb = pow(diffuseColor.rgb, vec3(0.88));
         // The fingers' and thumb's knit panels are baked much darker than the back of the hand,
         // so the thumb read as a black worm from another glove: lift them to the hand's tone.
-        diffuseColor.rgb *= mix(1.0, 1.35, clamp(vGloveDigit, 0.0, 1.0));`,
+        diffuseColor.rgb *= mix(1.0, 1.35, clamp(vGloveDigit, 0.0, 1.0));
+        diffuseColor.rgb = mix(gloveMap, diffuseColor.rgb, gloveCharcoal);`,
       );
-      shader.fragmentShader = "varying float vGloveDigit;\n" + shader.fragmentShader;
+      shader.fragmentShader =
+        "varying float vGloveDigit;\nuniform float gloveCharcoal;\n" + shader.fragmentShader;
       shader.vertexShader = shader.vertexShader
         .replace(
           "#include <common>",
@@ -1340,7 +1348,7 @@ export function createGloveMaterial(source: THREE.MeshStandardMaterial, detail =
       // the sky-lit back of the hand: keep most of the light's brightness, little of its tint.
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
-        `outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722))), outgoingLight, 0.35);
+        `outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722))), outgoingLight, mix(1.0, 0.35, gloveCharcoal));
         #include <opaque_fragment>`,
       );
     };
