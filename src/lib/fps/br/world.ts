@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "bands-v1",
+  revision: "caps-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -437,11 +437,16 @@ export const WORLD_ASSETS = {
   // across (designs.band; art/blender/br/open_bands.mjs on the published near LODs): the
   // Prairie and Tudor houses, the diner, Millhaven's block and container flats, the Victorian,
   // the school. Near LODs only; collision unchanged (crates-v1).
-  models: "/fps/br/models/models.bands-v1.json",
-  // collision.bands-v1.json is crates-v1's collision unchanged, relabelled bands-v1: the client
-  // refuses a models/collision pair whose worldRevision differs (assertIslandRevision), and
-  // stairfill-v1 had shipped its models against crates-v1's label. Same boxes, so the ruleset stays.
-  collision: "/fps/br/models/collision.bands-v1.json",
+  // caps-v1 (2026-12-03, owner: "found two more gaps", Crossroads' adobe courtyard): the town
+  // kit's caps that overhang their walls (the stair houses' flat roofs, 12 cm; the parapets'
+  // copings, 4 cm) drawn with their undersides (townkit.py; art/blender/br/close_caps.mjs on the
+  // published near and middle LODs of 58 designs): seen from below, the open underside showed
+  // the sky between a wall and its cap, and the stair house's roof read as floating.
+  models: "/fps/br/models/models.caps-v1.json",
+  // The collision is crates-v1's unchanged, relabelled with each models revision: the client
+  // refuses a models/collision pair whose worldRevision differs (assertIslandRevision). Same
+  // boxes, so the ruleset stays.
+  collision: "/fps/br/models/collision.caps-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

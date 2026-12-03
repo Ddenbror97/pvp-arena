@@ -57,7 +57,7 @@ class Kit:
         self.parts = []
         self.solids = []
 
-    def box(self, b, m, tint=(1, 1, 1), lod="shell", collide=True, visible=True, skip=(), faces=None):
+    def box(self, b, m, tint=(1, 1, 1), lod="shell", collide=True, visible=True, skip=(), faces=None, cap=False):
         x0, x1 = sorted((b[0], b[3]))
         y0, y1 = sorted((b[1], b[4]))
         z0, z1 = sorted((b[2], b[5]))
@@ -68,6 +68,9 @@ class Kit:
             self.parts.append(
                 {"t": "box", "b": bb, "m": m, "tint": tuple(tint), "lod": lod, "skip": set(skip), "faces": faces or {}}
             )
+            if cap:
+                # A cap that overhangs its walls (cap_fixes.py lists them for the published models).
+                self.parts[-1]["cap"] = True
         if collide:
             self.solids.append(bb)
 
@@ -689,8 +692,10 @@ class Building:
             self.run(ax, a0, a1, c0, c1, top, HY, holes, wm, wtint, {inner: ("int", INT)}, lod="shell")
         roof = H.get("roof", "flat")
         if roof == "flat":
+            # Its underside drawn: the slab overhangs the walls by 12 cm, and from the roof deck
+            # the open underside read as the roof floating over the walls (owner, 2026-12-03).
             k.box([rx0 - 0.12, HY, rz0 - 0.12, rx1 + 0.12, HY + 0.2, rz1 + 0.12], "concrete", (0.55, 0.55, 0.53),
-                  "shell", skip={"bottom"})
+                  "shell", cap=True)
             far.box([rx0, top, rz0, rx1, HY + 0.2, rz1], wm, wtint, "far", collide=False, skip={"bottom"})
         else:
             rm, rt = H.get("roofMat", ("metal", (0.4, 0.42, 0.44)))
@@ -986,7 +991,10 @@ class Building:
                     o = 0.04
                     cb = ([a0 - (o if s in ("front", "back") else 0), top + ph, g["c0"] - o, a1 + (o if s in ("front", "back") else 0), top + ph + 0.08, g["c1"] + o]
                           if g["axis"] == "x" else [g["c0"] - o, top + ph, a0, g["c1"] + o, top + ph + 0.08, a1])
-                    k.box(cb, "concrete", cop, "shell", collide=False, skip={"bottom"})
+                    # Its underside drawn: it overhangs the parapet by 4 cm each side, and from
+                    # below the open underside showed the sky as a line along the wall's top
+                    # (owner, 2026-12-03: "found two more gaps", Crossroads' adobe courtyard).
+                    k.box(cb, "concrete", cop, "shell", collide=False, cap=True)
                 else:
                     # A rail: posts every 1.5 m, two rails, solid to 1.05 m for players.
                     rt = R.get("railTint", (0.18, 0.18, 0.2))
