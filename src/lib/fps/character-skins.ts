@@ -280,6 +280,17 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       gloves: "#30331f",
       sleeves: "#a89386",
       bareForearms: "/fps/models/skins/mad_joker-forearm.webp",
+      // Olive fingerless gloves, open from the middle joint (whiskey_fp_gloves.py, his options).
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/mad_joker-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/mad_joker-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/mad_joker-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/mad_joker-gloves-pistol-normal.webp",
+        },
+      },
     },
     preview: { swatch: ["#E6E3DA", "#B3201C", "#4A4D33", "#6B6352", "#141414"] },
     availability: "released",
