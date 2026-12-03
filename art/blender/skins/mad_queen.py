@@ -37,8 +37,8 @@ import skintex as T
 
 REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
 BASE = SK.BASE
-BUDGET = {  # triangles per part (each rig)
-    "skin": 9400, "top": 1300, "shorts": 2600, "jacket": 4400, "ponytail": 1300, "belt": 600,
+BUDGET = {  # triangles per part (each rig); the whole outfit stays under the game's 22k per rig
+    "skin": 7500, "top": 1050, "shorts": 1850, "jacket": 3350, "ponytail": 950, "belt": 480,
 }
 T0 = time.time()
 FAST = "--fast" in sys.argv
@@ -111,7 +111,7 @@ def weights(objs, extras):
         elif k == "shorts" or k.startswith(("strap", "kneestrap", "kneepad")):
             G.weights_from(o, full, smooth_iters=2, only=lambda n: SD.has(n, SD.LEG_BONES + SD.HIP_BONES))
         elif k == "belt":
-            G.weights_from(o, full, smooth_iters=2, only=hipish)
+            pass  # (from the shorts, below)
         elif k.startswith(("wrist-", "wstud")):
             G.weights_from(o, full, smooth_iters=1, only=lambda n: SD.has(n, ("Forearm", "Hand")))
         elif k.startswith(("buckle", "pouch")):
@@ -128,6 +128,9 @@ def weights(objs, extras):
         elif k.startswith(("lash", "haircuff")):
             G.rigid(o, {"Head": 1.0})
     follow_jacket(objs["top"], objs["jacket"])
+    # The belt moves as the shorts it is on (their own weights, not the skin's hips only: on the
+    # Terrorist the waistband otherwise came out over it).
+    G.weights_from(objs["belt"], objs["shorts"], smooth_iters=1)
     for tail, cuff, base, path in extras["tails"]:
         ponytail_weights(tail, path)
     for o in objs.values():
@@ -146,28 +149,31 @@ def vgroups(o):
     return names, W
 
 
-def set_vgroups(o, names, W, limit=4):
+def set_vgroups(o, names, W, limit=4, rows=None):
+    """Replace `o`'s groups by `names` with weights W (per vertex x name), the `rows` given
+    (default all) limited to their `limit` strongest and renormalised, the rest as they are."""
     for g in list(o.vertex_groups):
         o.vertex_groups.remove(g)
     keep = np.argsort(-W, axis=1)[:, :limit]
     Wk = np.zeros_like(W)
     np.put_along_axis(Wk, keep, np.take_along_axis(W, keep, 1), 1)
     Wk /= np.maximum(Wk.sum(1, keepdims=True), 1e-9)
+    if rows is not None:
+        Wk = np.where(rows[:, None], Wk, W)
     groups = [o.vertex_groups.new(name=n) for n in names]
     for gi, g in enumerate(groups):
         for vi in np.nonzero(Wk[:, gi] > 1e-4)[0]:
             g.add([int(vi)], float(Wk[vi, gi]), "REPLACE")
 
 
-def follow_jacket(top, jk):
-    """Where the jacket hides the top (its sides and back, under the fronts, the straps), the top
-    takes the jacket's own weights, so the two move as one and the gap between them holds in
-    every pose; where it shows between the fronts it keeps the body's (blended over 3 cm)."""
-    names_a, Wa = vgroups(top)
-    tmp = top.copy()
-    tmp.data = top.data.copy()
+def follow(under, over, h, smooth_iters=1):
+    """`under` takes `over`'s own weights (from its nearest face) by `h` per vertex (0 keeps its
+    own), so a layer and what lies under it move as one and the gap between them holds."""
+    names_a, Wa = vgroups(under)
+    tmp = under.copy()
+    tmp.data = under.data.copy()
     G.link(tmp)
-    G.weights_from(tmp, jk, smooth_iters=1)
+    G.weights_from(tmp, over, smooth_iters=smooth_iters)
     names_b, Wb = vgroups(tmp)
     bpy.data.objects.remove(tmp)
     names = sorted(set(names_a) | set(names_b))
@@ -177,13 +183,35 @@ def follow_jacket(top, jk):
         A[:, names.index(n)] = Wa[:, k]
     for k, n in enumerate(names_b):
         B[:, names.index(n)] = Wb[:, k]
+    h = np.clip(h, 0, 1)
+    h = h * h * (3 - 2 * h)
+    # Only what takes some of `over`'s changes (the rest keeps all its influences: the fit to
+    # each rig reads every one of them).
+    set_vgroups(under, names, A * (1 - h[:, None]) + B * h[:, None], rows=h > 0)
+
+
+def follow_jacket(top, jk):
+    """Where the jacket hides the top (its sides and back, under the fronts, the straps), the top
+    takes the jacket's own weights, so the two move as one and the gap between them holds in
+    every pose; where it shows between the fronts it keeps the body's (blended over 3 cm)."""
     P = S.verts(top)
     open_w = np.interp(P[:, 2], [1.08, 1.2, 1.32, 1.4, 1.48], [0.085, 0.07, 0.05, 0.035, 0.0])
-    under = np.abs(P[:, 0]) - open_w - 0.015
-    h = np.clip(under / 0.03, 0, 1)
-    h = np.where(P[:, 1] > 0.03, 1.0, h)
-    h = (h * h * (3 - 2 * h))[:, None]
-    set_vgroups(top, names, A * (1 - h) + B * h)
+    h = np.clip((np.abs(P[:, 0]) - open_w - 0.015) / 0.03, 0, 1)
+    follow(top, jk, np.where(P[:, 1] > 0.03, 1.0, h))
+
+
+def follow_shorts(skin, shorts):
+    """The skin left under the shorts' edges (the margin under the waistband and the leg hems)
+    takes the shorts' weights from 6 mm in: the shorts follow the hips and thighs only, and the
+    lower back and seat under them otherwise came out through the waistband and the seat when
+    the spine bent (the bike's lean) or the hips folded (a deep crouch)."""
+    P = S.verts(skin)
+    part = SD.part_of_faces(skin)
+    vpart = np.empty(len(P), object)
+    for p, k in zip(skin.data.polygons, part):
+        vpart[list(p.vertices)] = k
+    h = np.clip(D.shorts_field(P) / 0.006, 0, 1) * np.isin(vpart, ["body", "leg"])
+    follow(skin, shorts, h)
 
 
 def ponytail_weights(tail, path):
@@ -221,7 +249,9 @@ def covered(skin, top_field, Lc):
     legbody = np.isin(vpart, ["leg", "body"])
     tv, sv = top_field(V), D.shorts_field(V)
     vin = (torso & (tv > 0.014)) | (legbody & (sv > 0.035))
-    vin |= (vpart == "leg") & (V[:, 2] < 0.24)  # inside the boots (their tops at 0.29)
+    vin |= (vpart == "leg") & (V[:, 2] < 0.235)  # inside the boots (their tops at 0.29 or more)
+    # The crotch, between the leg openings: a deep crouch pressed it out through the shorts.
+    vin |= legbody & (sv > 0.0) & (np.abs(V[:, 0]) < 0.05) & (V[:, 2] < 0.93)
     # Under the jacket: the upper arms to the rolled cuff, the back and sides of the torso.
     armv = vpart == "arm"
     for side in ("Left", "Right"):
@@ -229,16 +259,17 @@ def covered(skin, top_field, Lc):
         u = el - sh
         t = ((V - sh) @ u) / (u @ u)
         d, _ = S.point_segment_distance(V, sh, el)
-        vin |= armv & (t > 0.18) & (t < 1.01) & (d < 0.08)
+        vin |= armv & (t > 0.06) & (t < 1.01) & (d < 0.08)
         u2 = wr - el
         t2 = ((V - el) @ u2) / (u2 @ u2)
         d2, _ = S.point_segment_distance(V, el, wr)
         vin |= armv & (t2 > -0.01) & (t2 < 0.3) & (d2 < 0.07)
     back = (vpart == "body") & (V[:, 2] > 1.14) & (V[:, 2] < 1.37) & ((V[:, 1] > 0.0) | (np.abs(V[:, 0]) > 0.135))
+    back |= (vpart == "body") & (V[:, 2] >= 1.37) & (V[:, 2] < 1.43) & (np.abs(V[:, 0]) > 0.135)  # the armpits' fronts
     vin |= back
     # The skin under the straps over the shoulders stays: the straps are cut away there
     # (cut_straps), the skin is what the open collar shows.
-    vin &= ~(STRAP_CUT(V) & (vpart != "arm"))
+    vin &= ~(STRAP_CUT(V) & (np.abs(V[:, 0]) < 0.11) & (vpart != "arm"))
     return vin
 
 
@@ -246,12 +277,17 @@ STRAP_CUT = lambda V: (V[:, 2] > 1.36) & (np.abs(V[:, 0]) > 0.05) & (np.abs(V[:,
 
 
 def cut_straps(top):
-    """The top's straps over the shoulders, under the jacket's shoulders in every pose: taken
-    away (they came out through the jacket's shoulders when the arms rise, the clavicles lifting
-    them and the jacket's collar holding it back)."""
+    """The top where the jacket hides it in every pose, taken away: its straps (they came out
+    through the jacket's shoulders and fronts when the arms rise, the clavicles lifting them and
+    the collar holding the jacket back) and its sides under the arms (the jacket's underarm folds
+    in through them when the arms come down). Its front between the jacket's fronts and its hem
+    all round stay."""
     P = S.verts(top)
-    inside = STRAP_CUT(P) & (P[:, 2] > 1.375)
-    G.delete_faces(top, np.array([all(inside[list(p.vertices)]) for p in top.data.polygons]))
+    ax = np.abs(P[:, 0])
+    sides = (P[:, 2] > 1.2) & (((ax > 0.105) & (P[:, 1] > -0.06)) | (ax > 0.115))
+    straps = (P[:, 2] > 1.30) & (ax > 0.07)  # all of each strap: the jacket's fronts cover them
+    inside = straps | sides
+    G.delete_faces(top, np.array([any(inside[list(p.vertices)]) for p in top.data.polygons]))
 
 
 def cut_skin(skin, top_field, Lc):
@@ -261,7 +297,7 @@ def cut_skin(skin, top_field, Lc):
     P = S.verts(skin)
     N = G.vertex_normals(skin)
     tv, sv = top_field(P), D.shorts_field(P)
-    pull = np.maximum(np.clip(tv / 0.012, 0, 1), np.clip(sv / 0.012, 0, 1)) * 0.0025
+    pull = np.maximum(np.clip(tv / 0.012, 0, 1) * 0.0025, np.clip(sv / 0.012, 0, 1) * 0.005)
     S.set_verts(skin, P - N * pull[:, None])
 
 
@@ -339,6 +375,7 @@ def budget_skin(skin, top_field, Lc, target):
 
 def budgets(objs, extras, Lc):
     objs["skin"] = budget_skin(objs["skin"], extras["top_field"], Lc, BUDGET["skin"])
+    log("shorts lining dropped", D.drop_lining(objs["shorts"], extras["full"]))
     G.decimate_to(objs["shorts"], BUDGET["shorts"])
     G.decimate_to(objs["jacket"], BUDGET["jacket"])
     G.decimate_to(objs["belt"], BUDGET["belt"])
@@ -346,11 +383,13 @@ def budgets(objs, extras, Lc):
         if k.startswith("ponytail"):
             G.decimate_to(o, BUDGET["ponytail"])
         elif k.startswith(("haircuff", "cuff-")):
-            G.decimate_to(o, 220)
+            G.decimate_to(o, 160)
         elif k.startswith(("strap", "kneestrap", "choker", "wrist-")):
-            G.decimate_to(o, 200)
-        elif k.startswith(("chain", "hoop")):
-            G.decimate_to(o, 120)
+            G.decimate_to(o, 140)
+        elif k.startswith(("chain", "hoop", "pouch", "droppouch")):
+            G.decimate_to(o, 100 if k.startswith(("chain", "hoop")) else 130)
+        elif k == "kneepad":
+            G.decimate_to(o, 460)
 
 
 def clear_layers(objs, full):
@@ -358,7 +397,7 @@ def clear_layers(objs, full):
     it covers once more, the jacket off the top's outside and the skin, the belt off the shorts."""
     skin_tree = G.bvh(objs["skin"])
     D.clear_of(objs["jacket"], [(D.outer_bvh(objs["top"], full), 0.006), (skin_tree, 0.008)])
-    D.clear_of(objs["belt"], [(D.outer_bvh(objs["shorts"], full), 0.0025)])
+    D.clear_of(objs["belt"], [(D.outer_bvh(objs["shorts"], full), 0.004)])
     # Each hoop through its lobe as the skin now is (the budget simplified the ear): its top
     # 1.5 mm inside the lobe's surface nearest it.
     for k, o in objs.items():
@@ -442,7 +481,7 @@ _BOOT = {}
 def boot_source():
     if "o" in _BOOT:
         return _BOOT["o"]
-    o, _ = D.combat_boot()
+    o, _ = D.combat_boot(sides=24)
     o.hide_render = True
     _BOOT["o"] = o
     return o
@@ -486,7 +525,30 @@ def fit_rig(role, objs, Lc):
     Lg, police = SB.game_landmarks(rig)
     M = SB.bone_maps(Lc, Lg, police)
     fitted = {k: SB.fit_object(o, role, rig, M, police) for k, o in objs.items()}
-    for b in fit_boots(role, rig, base):
+    # The maps blend each bone's own scale over the hips and thighs, which creased the shorts'
+    # leather (worst on the Terrorist's wider hips): smoothed on the rig, hems held, then kept
+    # off the skin as built (6 mm).
+    sh = fitted["shorts"]
+    rim = np.zeros(len(sh.data.vertices), bool)
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(sh.data)
+    for v in bm.verts:
+        rim[v.index] = v.is_boundary
+    bm.free()
+    S.set_verts(sh, S.relax(sh, S.verts(sh), iters=3, factor=0.5, mask=~rim))
+    D.clear_of(sh, [(G.bvh(fitted["skin"]), 0.006)])
+    # Each rig's maps carry the belt and the waistband under it a little differently (on the
+    # Terrorist's hips the waistband came out over the belt at rest): cleared again on the rig.
+    D.clear_of(fitted["belt"], [(D.outer_bvh(fitted["shorts"], fitted["skin"]), 0.004)])
+    # The boots' tops at least 2.5 cm over the leg skin's cut edge as this rig's maps put it
+    # (the Police's longer shins lifted it to the boots' rim).
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(fitted["skin"].data)
+    rim = max(v.co.z for v in bm.verts if v.is_boundary and v.co.z < 0.45)
+    bm.free()
+    for b in fit_boots(role, rig, base, height=max(0.29, rim + 0.025)):
         fitted[b.name] = b
     for o in base:
         if o.type == "MESH":
@@ -510,6 +572,7 @@ def main():
     budgets(objs, extras, Lc)
     clear_layers(objs, extras["full"])
     cut_straps(objs["top"])
+    follow_shorts(objs["skin"], objs["shorts"])
     log("layers cleared")
     bpy.data.objects.remove(extras["full"])
     for k, o in objs.items():

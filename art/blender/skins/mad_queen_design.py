@@ -580,6 +580,25 @@ def outer_bvh(o, body):
     return BVHTree.FromPolygons([tuple(x) for x in P], [tuple(t) for t in keep])
 
 
+def drop_lining(o, body, reach=0.05):
+    """Take away a closed garment's lining (the faces turned to the body: along its normal the
+    body is nearer than behind it), leaving its outside one sheet; the material is two-sided,
+    and the lining's triangles go to the outside instead. A face with the body neither way
+    (a rim) stays."""
+    P = S.verts(o)
+    tree = G.bvh(body)
+    drop = np.zeros(len(o.data.polygons), bool)
+    for k, poly in enumerate(o.data.polygons):
+        c, n = np.array(poly.center), np.array(poly.normal)
+        f = tree.ray_cast(Vector(c + n * 1e-4), Vector(n), reach)[3]
+        b = tree.ray_cast(Vector(c - n * 1e-4), Vector(-n), reach)[3]
+        f = np.inf if f is None else f
+        b = np.inf if b is None else b
+        drop[k] = f < b
+    G.delete_faces(o, drop)
+    return int(drop.sum())
+
+
 def clear_of(o, surfaces, iters=4):
     """Move `o`'s vertices out to at least each margin off each (BVH, margin) surface, one
     surface at a time so a point between two is never pushed off the nearer only; relax what
@@ -617,7 +636,7 @@ def belt(sh):
     """A 4 cm studded leather belt on the shorts' waistband with a crown buckle; a small pouch on
     her left hip."""
     tree = G.bvh(sh)
-    band = G.ring_band(tree, (0, 0.01, 0.93), (0, 0.01, 1.02), 0.38, 0.72, 0.0012, 0.005, "src-belt", sides=48, rows=3)
+    band = G.ring_band(tree, (0, 0.01, 0.93), (0, 0.01, 1.02), 0.38, 0.72, 0.0012, 0.005, "src-belt", sides=40, rows=3)
     bt = G.bvh(band)
     loc, nor = G.cast(bt, (0, -0.5, 0.968), (0, 1, 0), 1.0)
     buckle = crown_plate(loc + nor * 0.002, nor, (0, 0, 1), 0.06, 0.045, 0.007, "src-buckle")
@@ -743,7 +762,7 @@ def arm_gear(skin, Lc):
         a, b = np.asarray(Lc[side + "ForeArm"]), np.asarray(Lc[side + "Hand"])
         band = G.ring_band(tree, a, b, 0.8, 0.93, 0.0015, 0.0045, f"src-wrist-{side}", sides=26, rows=3)
         out.append(band)
-        out += studs(G.bvh(band), a, b, 0.865, 9, f"src-wstud-{side}", 0.0032)
+        out += studs(G.bvh(band), a, b, 0.865, 7, f"src-wstud-{side}", 0.0032)
     return out
 
 

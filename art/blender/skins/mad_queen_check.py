@@ -65,6 +65,26 @@ def through(Q, I, cover, pk, reach=0.03):
     return out
 
 
+def unmoved(P, Q, I, outer, pk, tol=0.002):
+    """Of a pose's pokes, those whose place against the garment is as at rest (signed distance to
+    its nearest outer face within `tol`): a triangle that has not moved against the garment is not
+    out through it (rigid together, a large triangle across a rim the scan met from outside)."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    same = set()
+    trees = [BVHTree.FromPolygons([tuple(x) for x in X], [tuple(t) for t in I[outer]]) for X in (P, Q)]
+
+    def signed(X, tree, c):
+        loc, nor, _, _ = tree.find_nearest(Vector(c))
+        return None if loc is None else float(np.dot(c - np.array(loc), np.array(nor)))
+
+    for t in pk:
+        a, b = (signed(X, tr, X[I[t]].mean(0)) for X, tr in zip((P, Q), trees))
+        if a is not None and b is not None and abs(a - b) < tol:
+            same.add(t)
+    return same
+
+
 def check(path, where=False, rigs=("police", "terrorist")):
     j, bin_ = read_glb(path)
     total = 0
@@ -111,6 +131,8 @@ def check(path, where=False, rigs=("police", "terrorist")):
                 outer, behind = base[name]
                 pk, _, flipped = LY.scan(Q, I, cover, under, outer, P, A)
                 bad = {t: d for t, (d, _) in through(Q, I, cover, pk).items() if t in behind}
+                for t in unmoved(P, Q, I, outer, bad):
+                    del bad[t]
                 total += len(bad) + len(flipped)
                 if flipped:
                     line.append(f"{name} turned over {len(flipped)}")
