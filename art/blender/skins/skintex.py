@@ -603,7 +603,9 @@ def checks(out_dir, skin, built):
     print("checks written to", out_dir)
 
 
-def export(out, report, skin, cfg):
+def export(out, report, skin, cfg, attributes=False):
+    """`attributes`: also write the meshes' custom attributes named with a leading "_" (mad_joker.py's
+    "_lod" for skin_lods.mjs, which removes it again)."""
     bpy.ops.object.select_all(action="DESELECT")
     keep = []
     for o in bpy.data.objects:
@@ -620,6 +622,7 @@ def export(out, report, skin, cfg):
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_skins=True,
                               export_animations=False, export_image_format="WEBP",
                               export_image_quality=88, export_materials="EXPORT", export_extras=True,
-                              use_selection=True, export_def_bones=False, export_tangents=False)
+                              use_selection=True, export_def_bones=False, export_tangents=False,
+                              export_attributes=attributes)
     print("EXPORTED", out)
     print("REPORT", json.dumps(report))

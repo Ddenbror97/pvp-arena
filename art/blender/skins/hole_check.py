@@ -7,6 +7,15 @@ ankle); a ray that reaches the axis without meeting a surface looks into the cha
 hole). Prints the holes per part and pose; exits non-zero on any.
 
   python hole_check.py -- <skin.glb> <police|terrorist> [--keep Object_7] [--poses rest,aim,crouch]
+         [--escape] [--lod N]
+
+--escape: a ray's start counts only if it is out in the open (some direction from it leaves the
+scene without meeting a surface). Without it, a start sealed inside the body (e.g. in the torso
+under a closed top, whose skin is cut away, aiming through the open shoulder at the upper arm's
+line) passes the odd-crossings test, since a closed shell's two walls make an even count: such a
+ray finds nothing to stop it, yet no camera can stand there.
+
+--lod N: check the outfit's level of detail N (skin_lods.mjs) instead of the full mesh.
 """
 import math
 import os
@@ -39,6 +48,8 @@ AXES = {
     "right shin": ("RightLeg", "RightFoot", (0.15, 0.9), 0.35),
 }
 VERBOSE = "--where" in argv
+ESCAPE = "--escape" in argv
+LOD = int(argv[argv.index("--lod") + 1]) if "--lod" in argv else 0  # level of detail (skin_lods.mjs)
 
 S.reset()
 base = S.import_gltf(os.path.join(REPO, "public", "fps", "models", BASE[ROLE]))
@@ -46,7 +57,7 @@ rig = next(o for o in base if o.type == "ARMATURE")
 skin = S.import_gltf(GLB)
 drawn = []
 for o in skin:
-    if o.type == "MESH" and o.name.startswith(ROLE):
+    if S.outfit_level(o, ROLE, LOD):
         for m in o.modifiers:
             if m.type == "ARMATURE":
                 m.object = rig
@@ -55,7 +66,7 @@ for o in skin:
         o.matrix_world = mw
         drawn.append(o)
 for o in list(skin):
-    if o.type == "ARMATURE" or (o.type == "MESH" and not o.name.startswith(ROLE)):
+    if o.type == "ARMATURE" or (o.type == "MESH" and not S.outfit_level(o, ROLE, LOD)):
         bpy.data.objects.remove(o)
 for o in base:
     if o.type == "MESH" and any(o.name.endswith(k) for k in KEEP):
@@ -72,6 +83,16 @@ def inside(tree, o, d, far=3.0):
         t += hit[3] + 1e-4
         p = hit[0] + Vector(d) * 1e-4
     return n % 2 == 1
+
+
+ESC_DIRS = [np.array(d, float) / np.linalg.norm(d) for d in
+            ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1), (1, 1, 1), (-1, 1, 1), (1, -1, 1),
+             (-1, -1, 1), (1, 1, -1), (-1, 1, -1), (1, -1, -1), (-1, -1, -1))]
+
+
+def in_open(tree, o):
+    """Whether a camera could stand at `o`: some direction from it leaves without a hit."""
+    return any(tree.ray_cast(Vector(o), Vector(d), 5.0)[0] is None for d in ESC_DIRS)
 
 
 def axis_inside(tree, c):
@@ -110,6 +131,8 @@ for pose in POSES:
                     d /= np.linalg.norm(d)
                     o = c + d * reach
                     if inside(tree, o, d):  # (a ray starting inside the cloth proves nothing)
+                        continue
+                    if ESCAPE and not in_open(tree, o):  # (nor one sealed inside the body)
                         continue
                     rays += 1
                     if tree.ray_cast(Vector(o), Vector(-d), reach)[0] is None:

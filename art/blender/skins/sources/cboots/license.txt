@@ -1,0 +1,11 @@
+Model Information:
+* title:	combat boots
+* source:	https://sketchfab.com/3d-models/combat-boots-0b7c0b20382a4343933f7de5699af79e
+* author:	Marko1937 (https://sketchfab.com/Marko1937)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "combat boots" (https://sketchfab.com/3d-models/combat-boots-0b7c0b20382a4343933f7de5699af79e) by Marko1937 (https://sketchfab.com/Marko1937) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

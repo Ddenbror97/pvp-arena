@@ -5,6 +5,7 @@ off the body, transfer the body's skin weights, and pose the rig for checks.
 
 Everything runs in Blender's space after glTF import: metres, z up, the character facing -y.
 """
+import re
 import bpy, bmesh, json, math, os
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
@@ -15,6 +16,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def outfit_level(o, role, lod=0):
+    """Whether `o` is the skin's outfit mesh for `role` at level of detail `lod` (skin_lods.mjs:
+    "<role>-outfit" is the full one, "<role>-lod<N>-outfit" the lighter ones), so a check never
+    draws two levels at once (they would cover each other's holes)."""
+    if o.type != "MESH":
+        return False
+    if lod:
+        return re.match(rf"{role}-lod{lod}-outfit", o.name) is not None
+    return o.name.startswith(role) and re.search(r"-lod\d+-outfit", o.name) is None
 
 
 def import_gltf(path):

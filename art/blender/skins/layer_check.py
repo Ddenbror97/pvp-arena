@@ -40,6 +40,8 @@ def check(path, where=False):
     for node in j["nodes"]:
         if "mesh" not in node or not node.get("name", "").endswith("-outfit"):
             continue
+        if "-lod" in node["name"]:  # a level of detail (skin_lods.mjs): checked by hole_check --lod
+            continue
         rig = node["name"].split("-")[0]
         prim = j["meshes"][node["mesh"]]["primitives"][0]
         att = prim["attributes"]
