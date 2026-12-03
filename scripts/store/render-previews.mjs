@@ -30,6 +30,7 @@ const SKINS = process.argv.slice(2).length
       "the_enforcer",
       "neon_maverick",
       "sakura_rogue",
+      "whiskey_rose",
     ];
 
 /**
@@ -47,6 +48,7 @@ const CARD = {
   the_enforcer: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.35 },
   neon_maverick: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.2 },
   sakura_rogue: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.25 },
+  whiskey_rose: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.3 },
 };
 /**
  * The homepage's launch reward announcement (owner: "a cool pose on the character with two guns

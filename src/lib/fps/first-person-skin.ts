@@ -20,7 +20,7 @@ type Arms = {
 const registered = new Set<Arms>();
 const glovesBase = new WeakMap<
   THREE.MeshStandardMaterial,
-  { map: THREE.Texture | null; color: THREE.Color }
+  { map: THREE.Texture | null; normalMap: THREE.Texture | null; color: THREE.Color }
 >();
 const sleeveBase = new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>();
 const forearmBase = new WeakMap<
@@ -30,6 +30,8 @@ const forearmBase = new WeakMap<
 /** Bare forearms by their map (The Enforcer: skin and tattoos), shared by every viewmodel. */
 const bareSkins = new Map<string, THREE.MeshStandardMaterial>();
 const recoloured = new Map<string, THREE.Texture>();
+/** A skin's own glove maps (Whiskey Rose's fingerless gloves), by url, shared. */
+const gloveMaps = new Map<string, THREE.Texture>();
 const sleeveSkins = new Map<string, THREE.Material>();
 let current: CharacterSkinId = "default";
 
@@ -40,7 +42,11 @@ export function registerFirstPersonArms(
   watches: THREE.Mesh[] = [],
 ) {
   const arms: Arms = { gloves, sleeves, forearms, watches };
-  glovesBase.set(gloves, { map: gloves.map, color: gloves.color.clone() });
+  glovesBase.set(gloves, {
+    map: gloves.map,
+    normalMap: gloves.normalMap,
+    color: gloves.color.clone(),
+  });
   for (const s of sleeves) sleeveBase.set(s, s.material);
   for (const f of forearms) forearmBase.set(f, { material: f.material, visible: f.visible });
   registered.add(arms);
@@ -66,9 +72,20 @@ export function firstPersonSkin() {
 function dress(arms: Arms, id: CharacterSkinId) {
   const look = CHARACTER_SKINS[id].firstPerson;
   const base = glovesBase.get(arms.gloves)!;
+  // The skin's own maps for this glove texture's UV layout (painted per shared glove texture):
+  // drawn as painted, without the charcoal glove's tuning (authored-viewmodel createGloveMaterial).
+  const own = base.map
+    ? look?.gloveMaps?.[String(base.map.userData["sharedKey"] ?? "")]
+    : undefined;
+  const charcoal = arms.gloves.userData["gloveCharcoal"] as { value: number } | undefined;
+  if (charcoal) charcoal.value = own ? 0 : 1;
+  arms.gloves.normalMap = own ? gloveMap(own.normalMap, base.normalMap, false) : base.normalMap;
   if (!look) {
     arms.gloves.map = base.map;
     arms.gloves.color.copy(base.color);
+  } else if (own && base.map) {
+    arms.gloves.map = gloveMap(own.map, base.map, true);
+    arms.gloves.color.set(0xffffff);
   } else if (base.map) {
     arms.gloves.map = recolour(base.map, look.gloves) ?? base.map;
     arms.gloves.color.set(0xffffff);
@@ -93,6 +110,24 @@ function dress(arms: Arms, id: CharacterSkinId) {
   // on the wrist once a gun was picked up; on bare forearms it stood off the skin, sized for the
   // hidden sleeve). Every arm of a skin is the same: the knife, grenades and pills have none.
   for (const watch of arms.watches) watch.visible = !look;
+}
+
+/** A skin's glove map, sampled as the texture it replaces (flip, wrap); shared by url. */
+function gloveMap(url: string, like: THREE.Texture | null, colour: boolean) {
+  let map = gloveMaps.get(url);
+  if (map) return map;
+  map = new THREE.TextureLoader().load(url);
+  map.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  if (like) {
+    map.flipY = like.flipY;
+    map.wrapS = like.wrapS;
+    map.wrapT = like.wrapT;
+    map.anisotropy = like.anisotropy;
+    map.repeat.copy(like.repeat);
+    map.offset.copy(like.offset);
+  }
+  gloveMaps.set(url, map);
+  return map;
 }
 
 function bareMaterial(url: string) {
@@ -188,12 +223,14 @@ function recolour(texture: THREE.Texture, colour: string): THREE.Texture | null 
 /** Leaving the game (renderer disposed): drop the recoloured copies; made again when needed. */
 export function disposeFirstPersonSkins() {
   for (const t of recoloured.values()) t.dispose();
+  for (const t of gloveMaps.values()) t.dispose();
   for (const m of sleeveSkins.values()) m.dispose();
   for (const m of bareSkins.values()) {
     m.map?.dispose();
     m.dispose();
   }
   recoloured.clear();
+  gloveMaps.clear();
   sleeveSkins.clear();
   bareSkins.clear();
 }

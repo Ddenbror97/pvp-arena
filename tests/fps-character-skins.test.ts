@@ -10,7 +10,16 @@ import {
 } from "@/lib/fps/character-skins";
 import { signAdmission, verifyAdmission, type Admission } from "@/lib/fps/ticket";
 import { resolveCharacterSkin, skinClaim } from "@/lib/fps/skin.server";
-import { BR_SKIN_UNIT, brSkinOf } from "@/lib/fps/br/match";
+import {
+  BR_CHUTE_UNIT,
+  BR_KNIFE_SKIN_UNIT,
+  BR_SKIN_HI_UNIT,
+  BR_SKIN_UNIT,
+  BR_WEAPON_SKIN_UNIT,
+  brSkinBits,
+  brSkinOf,
+  brWeaponSkinOf,
+} from "@/lib/fps/br/match";
 import { COSMETIC_BONE } from "@/lib/fps/character-skin-mesh";
 import { assignSlot, createBombMatch } from "@/lib/fps/bomb/match";
 
@@ -31,13 +40,21 @@ function glb(path: string) {
   return { json, floats, bytes: b.length };
 }
 
+/** The viewmodels' first-person glove textures (their "arms" material), by shared-pack key. */
+const gloveKeys = Object.values(
+  JSON.parse(readFileSync("public/fps/models/viewmodel-shared.json", "utf8")) as Record<
+    string,
+    Record<string, Record<string, string>>
+  >,
+).map((file) => file["arms"]?.["baseColorTexture"]);
+
 describe("character skin registry", () => {
-  it("has unique ids and BR codes that fit the row's three bits; the default is code 0", () => {
+  it("has unique ids and BR codes that fit the row's four bits; the default is code 0", () => {
     const codes = CHARACTER_SKIN_IDS.map((id) => CHARACTER_SKINS[id].code);
     expect(new Set(codes).size).toBe(codes.length);
     for (const c of codes) {
       expect(c).toBeGreaterThanOrEqual(0);
-      expect(c).toBeLessThan(8);
+      expect(c).toBeLessThan(16);
     }
     expect(CHARACTER_SKINS.default.code).toBe(0);
     expect(CHARACTER_SKINS.default.asset).toBeNull();
@@ -54,6 +71,14 @@ describe("character skin registry", () => {
             existsSync(`public${s.firstPerson.bareForearms}`),
             s.firstPerson.bareForearms,
           ).toBe(true);
+        // A skin's own glove maps: each painted for a glove texture the viewmodels really use
+        // (viewmodel-shared.json's key; a rebuilt pack changes keys, and the map would then
+        // silently fall back to the recolour), and both files shipped.
+        for (const [key, maps] of Object.entries(s.firstPerson.gloveMaps ?? {})) {
+          expect(gloveKeys, key).toContain(key);
+          for (const url of [maps.map, maps.normalMap])
+            expect(existsSync(`public${url}`), url).toBe(true);
+        }
       }
     }
   });
@@ -64,7 +89,8 @@ describe("character skin registry", () => {
     expect(isCharacterSkinId("default")).toBe(true);
     expect(skinForMode("desert_raider", "br")).toBe("desert_raider");
     expect(skinFromCode(7)).toBe("sakura_rogue");
-    expect(skinFromCode(8)).toBe("default");
+    expect(skinFromCode(8)).toBe("whiskey_rose");
+    expect(skinFromCode(15)).toBe("default");
   });
 });
 
@@ -153,13 +179,28 @@ describe("skin in the battle royale player row", () => {
     const laser = 100,
       pills = 1;
     for (const id of CHARACTER_SKIN_IDS) {
-      const field = gear + 64 * laser + 16384 * pills + BR_SKIN_UNIT * CHARACTER_SKINS[id].code;
+      const field = gear + 64 * laser + 16384 * pills + brSkinBits(CHARACTER_SKINS[id].code);
       expect(field & 63).toBe(gear);
       expect((field >> 6) & 255).toBe(laser);
       expect((field >> 14) & 1).toBe(pills);
       expect(brSkinOf(field)).toBe(id);
     }
     expect(brSkinOf(undefined)).toBe("default");
+  });
+  it("keeps codes 0–7 where they were and carries 8–15 in bit 25, clear of the other skins' bits", () => {
+    for (let code = 0; code < 8; code++) expect(brSkinBits(code)).toBe(BR_SKIN_UNIT * code);
+    for (let code = 0; code < 16; code++) {
+      const bits = brSkinBits(code);
+      // Parachute (18–19), weapon skin (20–22) and Karambit (23–24) bits untouched.
+      expect(Math.floor(bits / BR_CHUTE_UNIT) & 3).toBe(0);
+      expect(brWeaponSkinOf(bits)).toBe(0);
+      expect(Math.floor(bits / BR_KNIFE_SKIN_UNIT) & 3).toBe(0);
+      const all = bits + BR_CHUTE_UNIT * 3 + BR_WEAPON_SKIN_UNIT * 7 + BR_KNIFE_SKIN_UNIT * 3;
+      expect(
+        (Math.floor(all / BR_SKIN_UNIT) & 7) + 8 * (Math.floor(all / BR_SKIN_HI_UNIT) & 1),
+      ).toBe(code);
+      expect(Number.isSafeInteger(all)).toBe(true);
+    }
   });
 });
 
@@ -248,4 +289,30 @@ describe("skin files (art/blender/skins build output)", () => {
       expect(file.bytes).toBeLessThan(3 * 1024 * 1024);
     });
   }
+});
+
+describe("Whiskey Rose license manifest", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/whiskey_rose.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+  };
+  it("lists only files that exist, each source with its committed CC BY licence and credit", () => {
+    expect(isCharacterSkinId(manifest.skin)).toBe(true);
+    expect(manifest.files).toContain(`public${CHARACTER_SKINS.whiskey_rose.asset}`);
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(source.license).toBe("CC-BY-4.0");
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain("CC-BY-4.0");
+      expect(credits, source.title).toContain(source.url);
+    }
+  });
 });

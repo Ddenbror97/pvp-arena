@@ -3637,7 +3637,7 @@ export function createBrArena(
     optic: number;
     muzzle: number;
     gear: number;
-    /** The character skin (match.ts brSkinOf: the gear field's bits 15–17). */
+    /** The character skin (match.ts brSkinOf: the gear field's bits 15–17 and 25). */
     skin: CharacterSkinId;
     /** The gun in hand's weapon skin code (match.ts brWeaponSkinOf: bits 20–22; 0 none). */
     wskin: number;

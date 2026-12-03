@@ -63,6 +63,9 @@ async function attachShared(url: string, gltf: GLTF, entry: AssetEntry) {
         const texture = byKey.get(key);
         if (!texture) continue;
         sharedTextures.add(texture);
+        // Its key (viewmodel-shared.json): a character skin's first-person glove maps are
+        // painted for one shared glove texture's UV layout (first-person-skin.ts).
+        texture.userData["sharedKey"] = key;
         for (const prop of GLTF_SLOTS[gltfSlot] ?? []) {
           const placeholder = standard[prop];
           // The placeholder's sampling settings (set by the glTF) are the ones the real
