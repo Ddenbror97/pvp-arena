@@ -180,6 +180,36 @@ def pony_dir(sx):
     return np.array([math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)])
 
 
+EARS = []  # each ear's centre (set by scalp from her own head)
+
+
+def find_ears(P, headv):
+    """Each ear's centre: in from the outermost point of the head at ear height."""
+    out = []
+    for sx in (1, -1):
+        m = headv & (P[:, 2] > 1.53) & (P[:, 2] < 1.63) & (P[:, 0] * sx > 0)
+        rim = P[m][np.argmax(P[m, 0] * sx)]
+        out.append(rim + np.array([-0.012 * sx, -0.008, -0.022]))
+    return out
+
+
+def ear_mask(P):
+    """1 on each ear and a few millimetres round it (the hair is pulled up off the ears), soft."""
+    e = np.zeros(len(P))
+    for c in EARS:
+        d = P - c
+        r = np.sqrt((d[:, 1] / 0.027) ** 2 + (d[:, 2] / 0.044) ** 2)
+        side = (P[:, 0] * np.sign(c[0]) > 0.045)
+        t = np.clip((1.25 - r) / 0.3, 0, 1)
+        e = np.maximum(e, t * t * (3 - 2 * t) * side)
+    return e
+
+
+def hair_amount(P):
+    """Sakura's hairline with the ears left bare."""
+    return SD.hair_amount(P) * (1 - ear_mask(P))
+
+
 def scalp(skin):
     """The scalp lifted off the skull as hair: nothing at the hairline, up to 7 mm under the
     hair, gathered toward each ponytail's base (combed up from the parting and the nape)."""
@@ -190,7 +220,8 @@ def scalp(skin):
             headv[list(p.vertices)] = True
     P = S.verts(skin)
     N = G.vertex_normals(skin)
-    h = SD.hair_amount(P) * headv
+    EARS[:] = find_ears(P, headv)
+    h = hair_amount(P) * headv
     D = P - HEAD_C
     Dn = D / np.maximum(np.linalg.norm(D, axis=1, keepdims=True), 1e-9)
     near = np.maximum(*(np.clip((Dn @ pony_dir(sx) - 0.72) / 0.28, 0, 1) for sx in (1, -1)))
@@ -454,6 +485,17 @@ def load_jacket():
         if o is not mesh:
             bpy.data.objects.remove(o)
     mesh.name = "src-jacket"
+    # Its pattern pieces (fronts, back, sleeves, collar, lapels) come as separate sheets that only
+    # touch along the seams: welded there (UVs stay per corner), so no pose can pull a seam
+    # open; then the few small holes left in it (vents, a snap's eyelet) closed.
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=12)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(mesh.data)
+    bm.free()
+    mesh.data.update()
     return mesh
 
 
@@ -495,22 +537,65 @@ def jacket(skin, top, Lc):
     G.triangulate(o)
     G.iso_cut(o, jfield)
     G.smooth_boundary(o, 3, 0.4)
+    bm = bmesh.new()  # a pinhole the cut or a non-manifold seam left
+    bm.from_mesh(o.data)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=8)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
     # Off the top and the body: 7 mm clear of each (the shell grows inward 2.5 mm). The top first
     # (it stands off the skin over the bust), each surface on its own so a point between them is
     # never pushed off the nearer one only.
+    clear_of(o, [(outer_bvh(top, skin), 0.0085), (G.bvh(skin), 0.0105)])
+    return o
+
+
+def outer_bvh(o, body):
+    """A BVH of the outside of a closed garment `o` (the faces whose normal points away from the
+    `body` object's surface; its inside and rim left out, normals turned outward), so a point
+    behind the garment (between it and the body) reads as inside it, not outside its lining."""
+    from mathutils.bvhtree import BVHTree
     P = S.verts(o)
-    t_top, t_skin = G.bvh(top), G.bvh(skin)
-    for it in range(4):
+    tris = []
+    for poly in o.data.polygons:
+        vs = list(poly.vertices)
+        tris += [(vs[0], vs[k], vs[k + 1]) for k in range(1, len(vs) - 1)]
+    tris = np.array(tris)
+    a, b, c = P[tris[:, 0]], P[tris[:, 1]], P[tris[:, 2]]
+    cen = (a + b + c) / 3
+    fn = np.cross(b - a, c - a)
+    fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
+    tree = G.bvh(body)
+    step = 0.002
+    keep = []
+    for k in range(len(tris)):
+        dp = tree.find_nearest(Vector(cen[k] + fn[k] * step))
+        dm = tree.find_nearest(Vector(cen[k] - fn[k] * step))
+        if dp[0] is None or dm[0] is None:
+            continue
+        if dp[3] - dm[3] > step:
+            keep.append(tris[k])
+    keep = np.array(keep)
+    return BVHTree.FromPolygons([tuple(x) for x in P], [tuple(t) for t in keep])
+
+
+def clear_of(o, surfaces, iters=4):
+    """Move `o`'s vertices out to at least each margin off each (BVH, margin) surface, one
+    surface at a time so a point between two is never pushed off the nearer only; relax what
+    moved, then push once more so relaxing cannot draw anything back in."""
+    P = S.verts(o)
+    for it in range(iters):
         moved_any = np.zeros(len(P), bool)
-        for tr, margin in ((t_top, 0.0085), (t_skin, 0.0105)):
-            P2, moved = S.push_out(P, tr, margin, reach=0.06)
-            P = P2
+        for tr, margin in surfaces:
+            P, moved = S.push_out(P, tr, margin, reach=0.06)
             moved_any |= moved
         if not moved_any.any():
             break
         P = S.relax(o, P, iters=1, factor=0.35, mask=moved_any)
+    for tr, margin in surfaces:
+        P, _ = S.push_out(P, tr, margin, reach=0.06)
     S.set_verts(o, P)
-    return o
 
 
 def rolled_cuffs(jk, Lc):
@@ -532,7 +617,7 @@ def belt(sh):
     """A 4 cm studded leather belt on the shorts' waistband with a crown buckle; a small pouch on
     her left hip."""
     tree = G.bvh(sh)
-    band = G.ring_band(tree, (0, 0.01, 0.93), (0, 0.01, 1.02), 0.38, 0.72, 0.0012, 0.005, "src-belt", sides=60, rows=4)
+    band = G.ring_band(tree, (0, 0.01, 0.93), (0, 0.01, 1.02), 0.38, 0.72, 0.0012, 0.005, "src-belt", sides=48, rows=3)
     bt = G.bvh(band)
     loc, nor = G.cast(bt, (0, -0.5, 0.968), (0, 1, 0), 1.0)
     buckle = crown_plate(loc + nor * 0.002, nor, (0, 0, 1), 0.06, 0.045, 0.007, "src-buckle")

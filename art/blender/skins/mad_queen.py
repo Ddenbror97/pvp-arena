@@ -38,7 +38,7 @@ import skintex as T
 REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
 BASE = SK.BASE
 BUDGET = {  # triangles per part (each rig)
-    "skin": 9400, "top": 1300, "shorts": 1700, "jacket": 4400, "ponytail": 1300, "belt": 420,
+    "skin": 9400, "top": 1300, "shorts": 2600, "jacket": 4400, "ponytail": 1300, "belt": 600,
 }
 T0 = time.time()
 FAST = "--fast" in sys.argv
@@ -122,14 +122,68 @@ def weights(objs, extras):
             G.rigid(o, {"NeckTwist01": 1.0})
         elif k.startswith("pendant"):
             G.rigid(o, {"Spine02": 1.0})
-        elif k.startswith(("hoop", "lash", "haircuff")):
+        elif k.startswith("hoop"):  # as the lobe it hangs from (fitted with it, not apart)
+            P = S.verts(o)
+            G.rigid(o, G.weights_at(full, P[np.argmax(P[:, 2])]))
+        elif k.startswith(("lash", "haircuff")):
             G.rigid(o, {"Head": 1.0})
+    follow_jacket(objs["top"], objs["jacket"])
     for tail, cuff, base, path in extras["tails"]:
         ponytail_weights(tail, path)
     for o in objs.values():
         if any(g.name.startswith("CC_Base_") for g in o.vertex_groups):
             for g in o.vertex_groups:
                 g.name = SB.short(g.name)
+
+
+def vgroups(o):
+    """(names, weights per vertex x group) of an object's vertex groups."""
+    names = [g.name for g in o.vertex_groups]
+    W = np.zeros((len(o.data.vertices), len(names)))
+    for v in o.data.vertices:
+        for g in v.groups:
+            W[v.index, g.group] = g.weight
+    return names, W
+
+
+def set_vgroups(o, names, W, limit=4):
+    for g in list(o.vertex_groups):
+        o.vertex_groups.remove(g)
+    keep = np.argsort(-W, axis=1)[:, :limit]
+    Wk = np.zeros_like(W)
+    np.put_along_axis(Wk, keep, np.take_along_axis(W, keep, 1), 1)
+    Wk /= np.maximum(Wk.sum(1, keepdims=True), 1e-9)
+    groups = [o.vertex_groups.new(name=n) for n in names]
+    for gi, g in enumerate(groups):
+        for vi in np.nonzero(Wk[:, gi] > 1e-4)[0]:
+            g.add([int(vi)], float(Wk[vi, gi]), "REPLACE")
+
+
+def follow_jacket(top, jk):
+    """Where the jacket hides the top (its sides and back, under the fronts, the straps), the top
+    takes the jacket's own weights, so the two move as one and the gap between them holds in
+    every pose; where it shows between the fronts it keeps the body's (blended over 3 cm)."""
+    names_a, Wa = vgroups(top)
+    tmp = top.copy()
+    tmp.data = top.data.copy()
+    G.link(tmp)
+    G.weights_from(tmp, jk, smooth_iters=1)
+    names_b, Wb = vgroups(tmp)
+    bpy.data.objects.remove(tmp)
+    names = sorted(set(names_a) | set(names_b))
+    A = np.zeros((len(Wa), len(names)))
+    B = np.zeros_like(A)
+    for k, n in enumerate(names_a):
+        A[:, names.index(n)] = Wa[:, k]
+    for k, n in enumerate(names_b):
+        B[:, names.index(n)] = Wb[:, k]
+    P = S.verts(top)
+    open_w = np.interp(P[:, 2], [1.08, 1.2, 1.32, 1.4, 1.48], [0.085, 0.07, 0.05, 0.035, 0.0])
+    under = np.abs(P[:, 0]) - open_w - 0.015
+    h = np.clip(under / 0.03, 0, 1)
+    h = np.where(P[:, 1] > 0.03, 1.0, h)
+    h = (h * h * (3 - 2 * h))[:, None]
+    set_vgroups(top, names, A * (1 - h) + B * h)
 
 
 def ponytail_weights(tail, path):
@@ -166,8 +220,8 @@ def covered(skin, top_field, Lc):
     torso = np.isin(vpart, ["body", "arm", "leg"])
     legbody = np.isin(vpart, ["leg", "body"])
     tv, sv = top_field(V), D.shorts_field(V)
-    vin = (torso & (tv > 0.014)) | (legbody & (sv > 0.03))
-    vin |= (vpart == "leg") & (V[:, 2] < 0.2)  # inside the boots
+    vin = (torso & (tv > 0.014)) | (legbody & (sv > 0.035))
+    vin |= (vpart == "leg") & (V[:, 2] < 0.24)  # inside the boots (their tops at 0.29)
     # Under the jacket: the upper arms to the rolled cuff, the back and sides of the torso.
     armv = vpart == "arm"
     for side in ("Left", "Right"):
@@ -182,7 +236,22 @@ def covered(skin, top_field, Lc):
         vin |= armv & (t2 > -0.01) & (t2 < 0.3) & (d2 < 0.07)
     back = (vpart == "body") & (V[:, 2] > 1.14) & (V[:, 2] < 1.37) & ((V[:, 1] > 0.0) | (np.abs(V[:, 0]) > 0.135))
     vin |= back
+    # The skin under the straps over the shoulders stays: the straps are cut away there
+    # (cut_straps), the skin is what the open collar shows.
+    vin &= ~(STRAP_CUT(V) & (vpart != "arm"))
     return vin
+
+
+STRAP_CUT = lambda V: (V[:, 2] > 1.36) & (np.abs(V[:, 0]) > 0.05) & (np.abs(V[:, 0]) < 0.2)
+
+
+def cut_straps(top):
+    """The top's straps over the shoulders, under the jacket's shoulders in every pose: taken
+    away (they came out through the jacket's shoulders when the arms rise, the clavicles lifting
+    them and the jacket's collar holding it back)."""
+    P = S.verts(top)
+    inside = STRAP_CUT(P) & (P[:, 2] > 1.375)
+    G.delete_faces(top, np.array([all(inside[list(p.vertices)]) for p in top.data.polygons]))
 
 
 def cut_skin(skin, top_field, Lc):
@@ -198,7 +267,7 @@ def cut_skin(skin, top_field, Lc):
 
 def decimate_skin(skin, target):
     """The skin to the budget with every region keeping its share: the face and eyes most, then
-    the hands, the head, the legs (bare under the fishnets), the arms and torso; the scalp least."""
+    the hands and ears, the head, the legs (bare under the fishnets), the arms and torso; the scalp least."""
     P = S.verts(skin)
     part = SD.part_of_faces(skin)
     vpart = np.empty(len(P), object)
@@ -207,14 +276,15 @@ def decimate_skin(skin, target):
     az, el = SD.head_angles(P)
     head = vpart == "head"
     face = head & (np.abs(az) < 62) & (el > -50) & (el < 24)
-    scalp = head & (SD.hair_amount(P) > 0.5)
+    scalp = head & (D.hair_amount(P) > 0.5)
+    ears = head & (D.ear_mask(P) > 0.3)
     hands = np.zeros(len(P), bool)
     for v in skin.data.vertices:
         for gg in v.groups:
             n = skin.vertex_groups[gg.group].name
             if gg.weight > 0.5 and SD.has(n, ("Hand", "Thumb", "Index", "Mid", "Ring", "Pinky")):
                 hands[v.index] = True
-    w = np.select([face | (vpart == "eye"), hands, scalp, head, vpart == "leg", np.isin(vpart, ["arm", "body"])],
+    w = np.select([face | (vpart == "eye"), hands | ears, scalp, head, vpart == "leg", np.isin(vpart, ["arm", "body"])],
                   [1.0, 0.75, 0.2, 0.5, 0.4, 0.35], 0.0)
     g = skin.vertex_groups.new(name="_protect")
     for i in np.nonzero(w > 0)[0]:
@@ -281,6 +351,23 @@ def budgets(objs, extras, Lc):
             G.decimate_to(o, 200)
         elif k.startswith(("chain", "hoop")):
             G.decimate_to(o, 120)
+
+
+def clear_layers(objs, full):
+    """After the budgets (decimation moves surfaces by millimetres): every garment clear of what
+    it covers once more, the jacket off the top's outside and the skin, the belt off the shorts."""
+    skin_tree = G.bvh(objs["skin"])
+    D.clear_of(objs["jacket"], [(D.outer_bvh(objs["top"], full), 0.006), (skin_tree, 0.008)])
+    D.clear_of(objs["belt"], [(D.outer_bvh(objs["shorts"], full), 0.0025)])
+    # Each hoop through its lobe as the skin now is (the budget simplified the ear): its top
+    # 1.5 mm inside the lobe's surface nearest it.
+    for k, o in objs.items():
+        if k.startswith("hoop"):
+            P = S.verts(o)
+            t = P[np.argmax(P[:, 2])]
+            loc, nor, _, _ = skin_tree.find_nearest(Vector(t), 0.05)
+            if loc is not None:
+                S.set_verts(o, P + (np.array(loc) - np.array(nor) * 0.0015 - t))
 
 
 # ---- shape pass: flat colours in her bind space ------------------------------------------------
@@ -421,6 +508,9 @@ def main():
     weights(objs, extras)
     log("weights")
     budgets(objs, extras, Lc)
+    clear_layers(objs, extras["full"])
+    cut_straps(objs["top"])
+    log("layers cleared")
     bpy.data.objects.remove(extras["full"])
     for k, o in objs.items():
         log(f"  {k:18s} {G.tris(o):6d}")

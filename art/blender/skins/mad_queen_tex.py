@@ -19,7 +19,7 @@ G = SD.G
 CELLS = {
     "head": (0.0, 0.5, 0.5, 1.0), "jacket": (0.5, 0.5, 1.0, 1.0), "leg": (0.0, 0.0, 0.5, 0.5),
     "body": (0.5, 0.25, 0.75, 0.5), "arm": (0.75, 0.25, 1.0, 0.5),
-    "shorts": (0.5, 0.125, 0.625, 0.25), "top": (0.625, 0.125, 0.75, 0.25),
+    "shorts": (0.5, 0.125, 0.625, 0.25), "top": (0.8125, 0.0, 1.0, 0.125),
     "boots": (0.75, 0.125, 0.875, 0.25), "hair": (0.875, 0.125, 1.0, 0.25),
     "kneepad": (0.5, 0.0, 0.625, 0.125), "eye": (0.625, 0.0625, 0.6875, 0.125),
     "band": (0.6875, 0.0625, 0.75, 0.125), "gear-black": (0.625, 0.0, 0.6875, 0.0625),
@@ -128,7 +128,7 @@ def paint_scalp(col, pos, nrm, mask, bases, seed=4):
     each ponytail's base (each half of the head to its own), slightly darker roots, a soft natural
     hairline."""
     Q = pos[mask]
-    h = SD.hair_amount(Q).astype(np.float32)
+    h = D.hair_amount(Q).astype(np.float32)
     out = col.copy()
     hair = np.zeros((len(Q), 3), np.float32)
     r = np.random.default_rng(seed)
@@ -421,16 +421,22 @@ def paint_jacket(src_dir, pos, nrm, mask, Lc, size):
     L = base.mean(-1)
     metal = (base[..., 1] > 0.28) & (base[..., 1] > base[..., 2] * 0.9) | (L > 0.55)
     shade = np.clip(L / max(np.median(L[mask & ~metal]) if (mask & ~metal).any() else 0.2, 1e-3), 0.4, 1.8)
-    # Which texels are sleeve / collar (by where they lie on her).
-    sleeve = np.zeros(mask.shape, bool)
-    for side, sg in (("Left", 1), ("Right", -1)):
-        a, b = np.asarray(Lc[side + "Arm"]), np.asarray(Lc[side + "ForeArm"])
-        u = b - a
-        t = ((pos - a) @ u) / (u @ u)
-        sleeve |= mask & (pos[..., 0] * sg > a[0] * sg + 0.01) & (t > 0.08)
-    collar = mask & (pos[..., 2] > 1.415)
-    lapel = mask & (pos[..., 1] < -0.04) & (np.abs(pos[..., 0]) < 0.13) & (pos[..., 2] > 1.25)
-    crimson = sleeve | collar | lapel
+    # Colour blocking by the source's own pattern pieces (its UV islands), so every colour change
+    # falls on a seam: the sleeves (set in at the shoulder), the collar band and the four lapel
+    # pieces crimson; the fronts, the back and the snap tabs black.
+    from scipy import ndimage
+    lab, n = ndimage.label(mask)
+    total = max(int(mask.sum()), 1)
+    crimson = np.zeros(mask.shape, bool)
+    for i in range(1, n + 1):
+        m = lab == i
+        share = m.sum() / total
+        med = np.median(pos[m], 0)
+        sleeve = abs(med[0]) > 0.2
+        collar = med[2] > 1.42 and abs(med[0]) < 0.05
+        lapel = share < 0.03 and 1.3 < med[2] < 1.4 and abs(med[0]) < 0.13  # (and its tips)
+        if sleeve or collar or lapel:
+            crimson |= m
     col = LEATHER * 1.15 * shade[..., None]
     col = np.where(crimson[..., None], CRIMSON * shade[..., None] * 1.05, col)
     col = np.where(metal[..., None], GOLD * np.clip(L, 0.5, 1.2)[..., None], col)
@@ -454,11 +460,37 @@ def paint_jacket(src_dir, pos, nrm, mask, Lc, size):
     return np.clip(col, 0, 1).astype(np.float32), nm, rough.astype(np.float32), met
 
 
+def top_uv(o):
+    """The top unwrapped round the torso (a cylinder about her middle, the seam at the back under
+    the jacket): the front, which shows between the jacket's fronts, gets three quarters of the
+    width and the body below the straps most of the height (its cell is 384 x 256)."""
+    me = o.data
+    P = S.verts(o)
+    lv = np.empty(len(me.loops), int)
+    me.loops.foreach_get("vertex_index", lv)
+    q = P[lv]
+    az = np.degrees(np.arctan2(q[:, 0], -(q[:, 1] - D.Y_MID)))
+    u = np.interp(az, [-180, -70, 70, 180], [0, 0.12, 0.88, 1])
+    z0, z1 = P[:, 2].min(), P[:, 2].max()
+    v = np.interp(q[:, 2], [z0, 1.36, z1], [0, 0.85, 1])
+    for poly in me.polygons:
+        li = list(poly.loop_indices)
+        if np.ptp(u[li]) > 0.5:  # across the back seam: onto the side most of it is on
+            lo = u[li] < 0.5
+            u[li] = np.where(lo, 1.0, u[li]) if lo.sum() * 2 < len(li) else np.where(lo, u[li], 0.0)
+    uv = np.stack([u, v], 1).astype(np.float32)
+    me.uv_layers.active.data.foreach_set("uv", uv.ravel())
+
+
 def paint_top(pos, nrm, mask, Lc):
     """White cotton tank: a fine rib knit, dirt toward the hem, a hand-painted black crown across the
     front with drips, small worn holes (skin and shadow showing) and a frayed hem."""
     from scipy import ndimage
     h, w = mask.shape
+    # The shell's inside shares the outside's texels (top_uv) and may be the one rastered last:
+    # turn every normal outward from her middle so the print's facing test sees the outside.
+    rad = np.stack([pos[..., 0], pos[..., 1] - D.Y_MID, np.zeros(mask.shape, np.float32)], -1)
+    nrm = nrm * np.where((nrm * rad).sum(-1) < 0, -1.0, 1.0)[..., None]
     k = X.knit(mask.shape, 61, 1.6)
     col = np.array([0.88, 0.86, 0.82], np.float32) * (0.9 + 0.12 * k[..., None])
     dirt = rng_noise(mask.shape, 18, 62) * np.clip((1.2 - pos[..., 2]) / 0.09, 0, 1)
@@ -500,16 +532,25 @@ def paint_shorts(pos, nrm, mask, Lc):
     H = grain * 0.2
     rough = np.full(mask.shape, 0.42, np.float32)
     metal = np.zeros(mask.shape, np.float32)
-    panel = mask & (np.abs(az - 92) < 13)
+    # The crimson side panels, laced across in black through gold eyelets (coarse enough to read
+    # at a distance: a cross every 3 cm).
+    da = np.abs(az - 92)
+    panel = mask & (da < 15)
     col = np.where(panel[..., None], CRIMSON * (0.8 + 0.4 * grain[..., None]), col)
-    edge = mask & (np.abs(np.abs(az - 92) - 13) < 1.2)
-    col = np.where(edge[..., None], col * 0.6, col)
+    edge = mask & (np.abs(da - 15) < 1.4)
+    col = np.where(edge[..., None], col * 0.45, col)
     H = np.where(edge, H - 0.5, H)
     z = pos[..., 2]
-    lacing = panel & (np.abs(((z * 55) % 1.0) - np.abs(az - 92) / 26 - 0.0) < 0.09) | \
-        panel & (np.abs(((z * 55) % 1.0) - (1 - np.abs(az - 92) / 26)) < 0.09)
-    col = np.where(lacing[..., None], np.array([0.06, 0.02, 0.025]), col)
+    f = (z * 33) % 1.0
+    t = np.clip(da / 22, 0, 0.5)
+    lacing = panel & (da < 11.5) & ((np.abs(f - 0.5 + t) < 0.075) | (np.abs(f - 0.5 - t) < 0.075))
+    col = np.where(lacing[..., None], np.array([0.025, 0.02, 0.022]), col)
     H = np.where(lacing, H + 0.6, H)
+    eyelet = panel & (np.abs(da - 11.5) < 1.6) & (np.minimum(f, 1 - f) < 0.09)
+    col = np.where(eyelet[..., None], GOLD, col)
+    metal = np.where(eyelet, 0.9, metal)
+    rough = np.where(eyelet, 0.3, rough)
+    H = np.where(eyelet, H + 0.8, H)
     # Front pockets: a curved opening from the waistband to the side.
     pocket = mask & (az > 25) & (az < 75) & (np.abs(z - (0.975 - (az - 25) / 50 * 0.07)) < 0.0015)
     col = np.where(pocket[..., None], col * 0.4, col)
@@ -537,7 +578,7 @@ def paint_hair_tail(shape):
     h, w = shape
     v, u = np.mgrid[0:h, 0:w].astype(np.float32)
     u /= w
-    v /= h
+    v = 1 - v / h  # image rows run top-down; the clumps' v runs from the cuff (UV v 0, the bottom)
     r = np.random.default_rng(81)
     n = np.zeros(shape, np.float32)
     for f, amp in ((19, 0.4), (37, 0.3), (71, 0.25), (127, 0.2)):
@@ -807,8 +848,8 @@ def build(objs, boot, Lc, J, bases, fast=False):
     A.paste("jacket", color=dilate(col, mask), normal=nm, rough=rough, metal=met)
     uv_into(jk, "jacket")
     top = objs["top"]
-    X.smart_uv(top)
-    pos, nrm, mask = X.raster(top, 512 // k)
+    top_uv(top)
+    pos, nrm, mask = X.raster(top, 768 // k)
     col, nm, rough = paint_top(pos, nrm, mask, Lc)
     A.paste("top", color=dilate(col, mask), normal=nm, rough=rough)
     uv_into(top, "top")
