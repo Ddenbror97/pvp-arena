@@ -67,7 +67,7 @@ Play safe off the break when the 8 is already near their pocket and your first s
       title: "Equal stakes on a 9-foot surface",
       body: `The playing surface is 2.54 m by 1.27 m, the size of a 9-foot playing surface. Break speed that felt right on a 7-foot bar box will run long here. That is a feel issue, not a published formula for power. A tip position cannot guarantee a wing ball under every rack and stroke. Cue weight in the 18 to 21 ounce shop-talk range is not a WPA break specification, and this site does not sell the stick.
 
-Both players post $1, $2, $5, $10, $25, or $50. No FargoRate adjusts the break. No APA skill level shortens the rack. A fair money match is equal stakes. You call a pocket only when you shoot the 8. Ordinary balls may drop anywhere. Jump shots are not a button, and they are often illegal under bar rules anyway. Win the rack the rules name, or do not.`,
+Both players post the same cash stake, from $1 to $50. No FargoRate adjusts the break. No APA skill level shortens the rack. A fair money match is equal stakes. You call a pocket only when you shoot the 8. Ordinary balls may drop anywhere. Jump shots are not a button, and they are often illegal under bar rules anyway. Win the rack the rules name, or do not.`,
     },
   ],
   faqs: [

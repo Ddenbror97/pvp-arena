@@ -161,12 +161,6 @@ d("pool ledger (isolated schema)", () => {
       from pvp_test.pool_matches where id = ${created.match_id}
     `;
     expect(life.secs).toBe(86400);
-    await expect(
-      as(a, async (tx) => {
-        await tx`select pvp_test.pool_cancel(${created.match_id})`;
-      }),
-    ).rejects.toThrow(/CANCEL_DISABLED/);
-
     await sql`
       update pvp_test.pool_matches
       set expires_at = clock_timestamp() - interval '1 second'
@@ -185,6 +179,11 @@ d("pool ledger (isolated schema)", () => {
     const joined = await sit(b, again.match_id, joinKey);
     expect(joined.role).toBe("joined");
     expect(Number(joined.match_id)).toBe(again.match_id);
+    await expect(
+      as(a, async (tx) => {
+        await tx`select pvp_test.pool_cancel(${again.match_id})`;
+      }),
+    ).rejects.toThrow(/MATCH_NOT_CANCELLABLE/);
     const retried = await sit(b, again.match_id, joinKey);
     expect(retried.duplicate).toBe(true);
     expect(retried.role).toBe("joined");
@@ -223,6 +222,51 @@ d("pool ledger (isolated schema)", () => {
     const [once] =
       await sql`select count(*)::int c from pvp_test.ledger_transactions where game_id = ${joined.match_id} and kind = 'pool_settlement'`;
     expect(once.c).toBe(1);
+  });
+
+  it("lets only the creator cancel an unjoined table and refunds once", async () => {
+    const creator = await newUser("pool-cancel-creator");
+    const outsider = await newUser("pool-cancel-outsider");
+    const before = await bal(creator);
+    const created = await as(creator, async (tx) => {
+      const [row] = await tx`select pvp_test.pool_matchmake(500, ${randomUUID()}) r`;
+      return row.r as { match_id: number };
+    });
+    expect(await bal(creator)).toBe(before - 500);
+
+    await expect(
+      as(outsider, async (tx) => {
+        await tx`select pvp_test.pool_cancel(${created.match_id})`;
+      }),
+    ).rejects.toThrow(/MATCH_NOT_FOUND/);
+
+    const cancelled = await as(creator, async (tx) => {
+      const [row] = await tx`select pvp_test.pool_cancel(${created.match_id}) r`;
+      return row.r as { cancelled: boolean; duplicate: boolean };
+    });
+    expect(cancelled).toMatchObject({ cancelled: true, duplicate: false });
+    expect(await bal(creator)).toBe(before);
+    expect(await bal(creator, "user_locked")).toBe(0);
+
+    const retry = await as(creator, async (tx) => {
+      const [row] = await tx`select pvp_test.pool_cancel(${created.match_id}) r`;
+      return row.r as { cancelled: boolean; duplicate: boolean };
+    });
+    expect(retry).toMatchObject({ cancelled: true, duplicate: true });
+    const [result] = await sql`
+      select m.status, m.cancel_reason, count(*)::int refunds,
+             coalesce(sum(p.fee), 0)::int fees
+      from pvp_test.pool_matches m
+      join pvp_test.pool_payouts p on p.match_id = m.id
+      where m.id = ${created.match_id}
+      group by m.id
+    `;
+    expect(result).toMatchObject({
+      status: "CANCELLED",
+      cancel_reason: "CREATOR_CANCELLED",
+      refunds: 1,
+      fees: 0,
+    });
   });
 
   it("forfeits a live table to the opponent instead of returning 90%", async () => {

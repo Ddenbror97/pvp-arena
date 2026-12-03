@@ -27,7 +27,7 @@ The guide exists so the cash version of two players has a page that states the f
     {
       id: "accounts",
       title: "Two seats, two logins, one stake each",
-      body: `You cannot both sit on the same account. The reason is ordinary: the stake has to come from two places, and the winner has to be a different seat from the loser. If one login plays both sides, there is nothing to settle and nobody for the replay to pay. A friend who wants the match creates a seat and matches the stake. Matching means the same dollars, chosen from $1, $2, $5, $10, $25, and $50.
+      body: `You cannot both sit on the same account. The reason is ordinary: the stake has to come from two places, and the winner has to be a different seat from the loser. If one login plays both sides, there is nothing to settle and nobody for the replay to pay. A friend who wants the match creates a seat and matches the stake. Matching means the same amount, chosen from $1 to $50.
 
 There is no handicap inside that match. No FargoRate shortens one side. No APA skill level gives games. A fair money match is equal stakes. If you wanted to spot your friend a race to 3 against your race to 5, you are describing a league scoresheet, not this button. Play even, or play the league, and do not mix the vocabulary in one pot.`,
     },
@@ -37,7 +37,7 @@ There is no handicap inside that match. No FargoRate shortens one side. No APA s
       body: `### One account each
 
 - Use two accounts. Sharing one is not a match.
-- Match the stake exactly. The list is $1, $2, $5, $10, $25, and $50.
+- Match the stake exactly. The creator can enter any amount from $1 to $50.
 - Expect settlement from the replay, not from a DM.
 - Call a pocket only when the ball is the 8.
 - Treat three timeouts as a forfeit of that seat.

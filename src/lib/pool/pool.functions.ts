@@ -125,6 +125,16 @@ export const enterPool = createServerFn({ method: "POST" })
     return { ok: true as const, matchId, role, duplicate: row?.duplicate === true };
   });
 
+export const cancelPool = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth, requireLiveSession])
+  .validator((input: unknown) => z.object({ matchId: z.number().int().positive() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const user = context.supabase as unknown as Rpc;
+    const result = await user.rpc("pool_cancel", { p_match: data.matchId });
+    if (result.error) return { ok: false as const, error: rpcError(result.error) };
+    return { ok: true as const };
+  });
+
 export const openPool = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, requireLiveSession])
   .validator((input: unknown) => z.object({ matchId: z.number().int().positive() }).parse(input))

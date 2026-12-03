@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CircleHelp, Settings, Volume2, VolumeX } from "lucide-react";
@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { poolMessage, poolNudge, poolTouch, usePoolState, type PoolView } from "@/lib/pool/api";
-import { nudgePoolStandIn, openPool, submitPoolShot } from "@/lib/pool/pool.functions";
+import { cancelPool, nudgePoolStandIn, openPool, submitPoolShot } from "@/lib/pool/pool.functions";
 import {
   planStandInShot,
   STAND_IN_CUE_MS,
@@ -130,12 +130,14 @@ function useCountdown(deadline: string | null, serverNow: string | undefined) {
 
 export function PoolMatch({ matchId }: { matchId: number }) {
   const { userId } = useAuth();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const query = usePoolState(matchId);
   const view = query.data;
   const shoot = useServerFn(submitPoolShot);
   const openRack = useServerFn(openPool);
   const playAway = useServerFn(nudgePoolStandIn);
+  const cancel = useServerFn(cancelPool);
   const [angle, setAngle] = useState(0);
   const [power, setPower] = useState(1);
   const [spinX, setSpinX] = useState(0);
@@ -143,6 +145,7 @@ export function PoolMatch({ matchId }: { matchId: number }) {
   const [place, setPlace] = useState<{ x: number; y: number } | null>(null);
   const [called, setCalled] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [cancelBusy, setCancelBusy] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [frames, setFrames] = useState<Ball[][] | null>(null);
   const [stroke, setStroke] = useState<GhostStroke | null>(null);
@@ -163,6 +166,28 @@ export function PoolMatch({ matchId }: { matchId: number }) {
     view?.server_now,
   );
   const seat = view ? seatOf(view, userId) : null;
+  const cancelWaiting = async () => {
+    if (!userId || view?.creator_id !== userId || view.status !== "WAITING" || cancelBusy) return;
+    setCancelBusy(true);
+    try {
+      const result = await cancel({ data: { matchId } });
+      if (!result.ok) {
+        toast.error(poolMessage(result.error));
+        return;
+      }
+      await Promise.allSettled([
+        qc.invalidateQueries({ queryKey: ["pool-lobby"] }),
+        qc.invalidateQueries({ queryKey: ["pool-mine", userId] }),
+        qc.invalidateQueries({ queryKey: ["wallet"] }),
+      ]);
+      toast.success("Table cancelled. Your entry was refunded.");
+      void navigate({ to: "/8-ball-pool" });
+    } catch {
+      toast.error(poolMessage("REQUEST_FAILED"));
+    } finally {
+      setCancelBusy(false);
+    }
+  };
   const state = view?.state ?? null;
   const mine =
     seat != null && state?.turn === seat && state.winner == null && view?.status === "PLAYING";
@@ -1306,6 +1331,16 @@ export function PoolMatch({ matchId }: { matchId: number }) {
       </div>
 
       <div className="pool-tools">
+        {view.status === "WAITING" && view.creator_id === userId ? (
+          <button
+            type="button"
+            className="pool-leave"
+            disabled={cancelBusy}
+            onClick={() => void cancelWaiting()}
+          >
+            {cancelBusy ? "Cancelling…" : "Cancel & refund"}
+          </button>
+        ) : null}
         {view.status === "PLAYING" ? null : (
           <Link to="/8-ball-pool" className="pool-leave">
             Back to lobby

@@ -86,7 +86,7 @@ export const POOL_RULES: readonly { title: string; body: string }[] = [
   },
   {
     title: "Waiting",
-    body: "A table with no opponent stays open for 24 hours, then the stake is refunded. There is no cancel, and a live table has no cash-out. When both players are at the table, the rack opens. If the player who opened the table is away, the rack waits 60 seconds and then the table plays their shots. Ending a live match forfeits that seat. The other player is paid the win, and the 5% fee is taken from the pot. Three timeouts while a player is away still forfeit the match.",
+    body: "You can cancel a waiting table before anyone joins and receive your full stake back. If no one joins, it also expires and refunds after 24 hours. Once an opponent joins, the table cannot be cancelled; a live table has no cash-out. When both players are at the table, the rack opens. If the player who opened the table is away, the rack waits 60 seconds and then the table plays their shots. Ending a live match forfeits that seat. The other player is paid the win, and the 5% fee is taken from the pot. Three timeouts while a player is away still forfeit the match.",
   },
   {
     title: "Disconnect",
@@ -159,7 +159,7 @@ export function matchNotice(input: MatchNoticeInput): string | null {
   if (input.offline || input.reconnecting) return "Reconnecting";
   if (input.status === "WAITING") {
     return input.seat === "A"
-      ? "Waiting for an opponent. Your stake stays locked for up to 24 hours."
+      ? "Waiting for an opponent. Cancel for a full refund, or let the table expire after 24 hours."
       : "Waiting for an opponent";
   }
   if (input.status === "STARTING") {
@@ -170,6 +170,9 @@ export function matchNotice(input: MatchNoticeInput): string | null {
     return `${who}. The rack opens in ${secs} seconds.`;
   }
   if (input.status === "CANCELLED") {
+    if (input.cancelReason === "CREATOR_CANCELLED") {
+      return "You cancelled the unjoined table. Your full stake was refunded.";
+    }
     if (input.cancelReason === "WAITING_EXPIRED") {
       return "No opponent joined in 24 hours. Your stake was refunded.";
     }

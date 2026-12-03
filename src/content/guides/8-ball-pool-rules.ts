@@ -62,9 +62,9 @@ Once a group has been cleared, the 8 becomes the ball that group is allowed to p
       title: "The card this site stakes",
       body: `The money game on this site uses a shorter call. You name a pocket only when the ball is the 8. Any other of your balls may drop in any pocket. An 8 on the break wins unless the cue ball scratches, and that scratch loses the rack. An early 8, pocketed before your group is clear, loses. The 8 in the wrong pocket loses. A scratch while the 8 goes in loses as well. A foul gives ball in hand anywhere on the table. The shot clock is 30 seconds, and the third timeout forfeits that seat.
 
-The fee is 5% of the pot, and the winner is credited 95%. Posted stakes are $1, $2, $5, $10, $25, and $50. This cashier does not offer 9-ball, 10-ball, straight pool, one-pocket, bank, cutthroat, or killer for money. Those games can be read. They cannot be staked here. A player who wants full WPA call shot will not find it in this lobby. A player who wants a called 8, a 30-second clock, and a published 5% fee will find that card on the match.
+The fee is 5% of the pot, and the winner is credited 95%. You can enter any stake from $1 to $50. This cashier does not offer 9-ball, 10-ball, straight pool, one-pocket, bank, cutthroat, or killer for money. Those games can be read. They cannot be staked here. A player who wants full WPA call shot will not find it in this lobby. A player who wants a called 8, a 30-second clock, and a published 5% fee will find that card on the match.
 
-Each shot has 30 seconds. If the shooter has not been seen for 15 seconds, that shot gets one reconnect window of 45 seconds. Coming back does not start a new 30-second clock, and a second drop on the same shot is a timeout. Three timeouts forfeit the seat. A waiting table with no opponent stays open for 24 hours and then returns the stake. A player cannot cancel it. When both players are at the table, the rack opens. If the player who opened the table is away, the rack waits 60 seconds and then the table plays that player's shots. If both players are unseen for 180 seconds before any shot, both stakes return. After a shot has been played, that same absence forfeits the seat whose turn it is. A live table has no cash-out. Ending the match forfeits that seat, and the other player is paid the win.
+Each shot has 30 seconds. If the shooter has not been seen for 15 seconds, that shot gets one reconnect window of 45 seconds. Coming back does not start a new 30-second clock, and a second drop on the same shot is a timeout. Three timeouts forfeit the seat. The creator can cancel an unjoined waiting table for a full refund. Otherwise it stays open for up to 24 hours and then returns the stake if nobody joins. Once an opponent joins, cancellation is no longer available. When both players are at the table, the rack opens. If the player who opened the table is away, the rack waits 60 seconds and then the table plays that player's shots. If both players are unseen for 180 seconds before any shot, both stakes return. After a shot has been played, that same absence forfeits the seat whose turn it is. A live table has no cash-out. Ending the match forfeits that seat, and the other player is paid the win.
 
 For money games, set [spending limits](/responsible-gambling) before dealing.`,
     },
@@ -88,7 +88,7 @@ For money games, set [spending limits](/responsible-gambling) before dealing.`,
     },
     {
       q: "Which pool games can you stake here?",
-      a: "8-ball only, at $1, $2, $5, $10, $25, or $50. The winner receives 95% of the pot because the fee is 5%. This site does not run 9-ball, 10-ball, straight pool, one-pocket, bank, cutthroat, or killer for money.",
+      a: "8-ball only, with equal cash stakes from $1 to $50. The winner receives 95% of the pot because the fee is 5%. This site does not run 9-ball, 10-ball, straight pool, one-pocket, bank, cutthroat, or killer for money.",
     },
     {
       q: "Does this page cover every bar's house rules?",

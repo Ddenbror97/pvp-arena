@@ -83,7 +83,7 @@ No skill level is stored, so the casino does not comp you a shorter race. No Far
     },
     {
       q: "What are the stakes?",
-      a: "Equal stakes of $1, $2, $5, $10, $25, or $50. No FargoRate and no APA skill level change them. A fair money match is equal cash, not a secret handicap dressed up as a casino comp.",
+      a: "Both players choose the same cash stake from $1 to $50. No FargoRate and no APA skill level change it. A fair money match is equal cash, not a secret handicap dressed up as a casino comp.",
     },
     {
       q: "Is the 5% like a roulette edge?",
@@ -91,7 +91,7 @@ No skill level is stored, so the casino does not comp you a shorter race. No Far
     },
     {
       q: "Can I play the house for a bonus?",
-      a: "There is no house opponent and no promo code printed on this page. Promo credit and partner credit already on the account can fund a stake. Deposited money is used first. A code for a different operator has separate eligibility, expiry and bonus terms; verify it with that operator.",
+      a: "There is no house opponent and no promo code printed on this page. A pool stake uses withdrawable cash, not promo or partner credit. A code for a different operator has separate eligibility, expiry and bonus terms; verify it with that operator.",
     },
   ],
   sources: [

@@ -64,7 +64,7 @@ This is not a colourful extra warning. It is the same rule as the stake rule. Mo
     {
       id: "real-match",
       title: "What a real two-player stake looks like",
-      body: `Two accounts. Equal stakes from $1, $2, $5, $10, $25, or $50. One opponent. Call a pocket only for the 8. The 8 on the break wins unless the cue ball scratches. Three timeouts forfeit. The surface is 2.54 m by 1.27 m. The physics id stored with that rack, no random miss. No FargoRate, no APA skill level, no rank that sets the stake. Cue upgrades are not sold. Settlement is the replay. The winner is credited 95%.
+      body: `Two accounts. Equal cash stakes from $1 to $50. One opponent. Call a pocket only for the 8. The 8 on the break wins unless the cue ball scratches. Three timeouts forfeit. The surface is 2.54 m by 1.27 m. The physics id stored with that rack, no random miss. No FargoRate, no APA skill level, no rank that sets the stake. Cue upgrades are not sold. Settlement is the replay. The winner is credited 95%.
 
 A friend can be the opponent. A stranger in the product lobby can be the opponent. A stranger who will only play if you pay them in a DM cannot. You cannot both sit on one account to make the chat simpler. The account split is the product. When the rack ends, stop or play another. Do not move the celebration back into a room that is now asking for a rematch off-site.`,
     },
