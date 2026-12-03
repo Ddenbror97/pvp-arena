@@ -3295,9 +3295,6 @@
     max-width: calc(100% - 24px);
   }
 }
-.br-flight-keys .unsafe {
-  color: #ff8a80;
-}
 @media (prefers-reduced-motion: reduce) {
   .br-flight-warn span.stall {
     animation: none;

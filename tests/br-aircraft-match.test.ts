@@ -224,33 +224,25 @@ describe("BR aircraft in the match", () => {
     expect(a.engine).toBe("starting");
     for (let i = 0; i < 160; i++) step(state, new Map([[0, { thr: 0 }]]));
     expect(a.engine).toBe("running");
-    // Moving on the ground: no getting in or out.
+    // Climbing out: nobody gets out on the way up (the passenger is let out further on).
     const pilot = takeoffPilot(27, 0.14, attitude(a).heading);
-    let refused: string | undefined;
     for (let i = 0; i < 30 * 70; i++) {
       const c = pilot(a, i / 30);
-      const acts = new Map<number, unknown[]>();
-      // The passenger tries to get out at 20 m over the ground.
-      const agl = a.y - 1.1 - hf.heightAt(a.x, a.z);
-      if (!refused && agl > 15 && agl < 40) acts.set(1, [{ act: "exit" }]);
-      const ev = step(
+      step(
         state,
         new Map([
           [0, { elev: c.elev, ail: c.ail, rud: c.rud, thr: c.thr, flaps: c.flaps, jump: c.brake }],
         ]),
-        acts,
       );
-      refused ??= actResult(ev, 1)?.reason;
-      if (agl > 120) break;
+      if (a.y - 1.1 - hf.heightAt(a.x, a.z) > 120) break;
     }
-    expect(refused).toBe("Exit unsafe");
     expect(a.grounded).toBe(false);
     expect(a.y - hf.heightAt(a.x, a.z)).toBeGreaterThan(100);
     // The occupants ride their seats (others see them in the cockpit).
     const rider = state.seats[1]!.body;
     expect(Math.hypot(rider.x - a.x, rider.y - a.y, rider.z - a.z)).toBeLessThan(1);
-    // Over 60 m: out with the parachute, the aircraft's way. However high (here well over
-    // the height a freefall used to open at: owner, 2026-11-27, "the parachute sometimes fails
+    // Out with the parachute, the aircraft's way. However high (here well over the height a
+    // freefall used to open at: owner, 2026-11-27, "the parachute sometimes fails
     // to deploy immediately, causing the character to appear to run in mid-air"), the canopy
     // is open in that same step and stays open: no step of the fall is a freefall.
     a.y += DROP.autoDeployAgl + 250;
@@ -280,16 +272,30 @@ describe("BR aircraft in the match", () => {
     expect(brViewFor(state, world, new BrSight(), 0, t, sync).aircraft).toBeUndefined();
   });
 
-  it("refuses a getaway while it rolls fast, lets them out stopped", () => {
+  it("lets them out while it rolls fast, beside the door", () => {
     const { state, a } = scene();
     toDoor(state, 0, a, -1);
     step(state, new Map(), new Map([[0, [{ act: "board" }]]]));
     a.vx = 12;
-    let ev = step(state, new Map([[0, {}]]), new Map([[0, [{ act: "exit" }]]]));
-    expect(actResult(ev, 0)).toMatchObject({ ok: false, reason: "Slow down to get out" });
-    for (let i = 0; i < 300; i++) step(state, new Map([[0, { jump: true }]]));
-    ev = step(state, new Map([[0, {}]]), new Map([[0, [{ act: "exit" }]]]));
+    const ev = step(state, new Map([[0, {}]]), new Map([[0, [{ act: "exit" }]]]));
     expect(actResult(ev, 0)?.ok).toBe(true);
+    expect(state.seats[0]!.cockpit).toBeUndefined();
+    expect(state.seats[0]!.body.phase).toBe("ground");
+  });
+
+  it("lets them out low over the ground, under the canopy", () => {
+    const { state, a } = scene();
+    toDoor(state, 1, a, 1);
+    step(state, new Map(), new Map([[1, [{ act: "board" }]]]));
+    a.y += 20;
+    a.grounded = false;
+    const ev = step(state, new Map(), new Map([[1, [{ act: "exit" }]]]));
+    expect(actResult(ev, 1)?.ok).toBe(true);
+    const rider = state.seats[1]!.body;
+    expect(rider.phase).toBe("parachute");
+    for (let i = 0; i < 30 * 20 && rider.phase === "parachute"; i++) step(state, new Map());
+    expect(rider.phase).toBe("ground");
+    expect(state.seats[1]!.dead).toBeFalsy();
   });
 
   it("a crash wrecks it and kills those aboard; a hard landing only shakes them", () => {
