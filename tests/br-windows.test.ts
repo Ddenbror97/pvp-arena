@@ -154,7 +154,9 @@ describe("the buildings' windows are breakable glass", () => {
         // (Or, rooms-v1, 2026-11-30: a chimney stack cut out of the upper rooms, a base course
         // opened round the windows, split quads mended: faces cut, added or moved a few cm.)
         const roomed = (l: unknown) =>
-          /\.(rooms-v1\.lod[01]|bands-v1\.lod0|caps-v1\.lod[01])\.glb$/.test((l as { file: string }).file);
+          /\.(rooms-v1\.lod[01]|bands-v1\.lod0|caps-v1\.lod[01])\.glb$/.test(
+            (l as { file: string }).file,
+          );
         // (Or, rooms-v2, 2026-12-01: a dressed near LOD's room faces in outside materials
         // marked to be shaded from outside: the same triangles.)
         const patched = (l: unknown) =>
