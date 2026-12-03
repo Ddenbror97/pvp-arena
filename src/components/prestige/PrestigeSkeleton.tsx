@@ -140,13 +140,13 @@ function CollectionSkeleton() {
     <section aria-hidden>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-sm uppercase tracking-widest">Your collection</h2>
+          <h2 className="font-display text-sm uppercase tracking-widest">Wardrobe</h2>
           <p className="mt-1 text-sm">
             <Bone>0 / 17 cosmetics unlocked</Bone>
           </p>
         </div>
         <div className="flex flex-wrap gap-1">
-          {["all", "frames", "crowns", "rewards"].map((id) => (
+          {["owned", "frames", "crowns", "rewards", "all"].map((id) => (
             <span
               key={id}
               className="inline-flex min-h-9 items-center rounded-full bg-secondary px-2.5 text-[11px] font-semibold uppercase tracking-wider text-transparent"
@@ -156,7 +156,7 @@ function CollectionSkeleton() {
           ))}
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className="flex flex-col rounded-xl border border-border bg-card p-2">
             <Block className="aspect-[4/3] w-full" />
@@ -181,12 +181,7 @@ function CollectionSkeleton() {
 
 export function PrestigeSkeleton({ signedIn }: { signedIn: boolean }) {
   return (
-    <div
-      className="mx-auto max-w-[57.6rem] space-y-8"
-      role="status"
-      aria-busy="true"
-      aria-label="Loading prestige"
-    >
+    <div className="space-y-8" role="status" aria-busy="true" aria-label="Loading prestige">
       <HeroSkeleton signedIn={signedIn} />
       <RoadmapSkeleton />
       <CollectionSkeleton />

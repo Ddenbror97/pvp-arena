@@ -9,6 +9,7 @@ import { CosmeticCollection } from "./CosmeticCollection";
 import { Button } from "@/components/ui/button";
 import { readAuthHint } from "@/lib/auth-hint";
 import { PrestigeSkeleton } from "./PrestigeSkeleton";
+import { RewardsShell } from "./RewardsShell";
 
 export function PrestigePage() {
   const { profile, userId, ready } = useAuth();
@@ -20,16 +21,22 @@ export function PrestigePage() {
   }, [userId]);
 
   if (loading && !state)
-    return <PrestigeSkeleton signedIn={ready ? Boolean(userId) : readAuthHint()} />;
+    return (
+      <RewardsShell>
+        <PrestigeSkeleton signedIn={ready ? Boolean(userId) : readAuthHint()} />
+      </RewardsShell>
+    );
   if (error || !state) {
     return (
-      <div className="mx-auto max-w-lg rounded-2xl border border-border bg-card px-6 py-10 text-center">
-        <h1 className="font-display text-xl">Rewards temporarily unavailable</h1>
-        <p className="mt-2 text-sm text-muted-foreground">We couldn't load your progression.</p>
-        <Button type="button" className="mt-5 min-h-11" onClick={reload}>
-          Try again
-        </Button>
-      </div>
+      <RewardsShell>
+        <div className="rounded-2xl border border-border bg-card px-6 py-10 text-center">
+          <h2 className="font-display text-xl">Rewards temporarily unavailable</h2>
+          <p className="mt-2 text-sm text-muted-foreground">We couldn't load your progression.</p>
+          <Button type="button" className="mt-5 min-h-11" onClick={reload}>
+            Try again
+          </Button>
+        </div>
+      </RewardsShell>
     );
   }
 
@@ -42,15 +49,19 @@ export function PrestigePage() {
   }
 
   return (
-    <div className="mx-auto max-w-[57.6rem] space-y-8">
-      <PrestigeHero
-        state={state}
-        avatar={profile?.avatar_url}
-        name={profile?.username}
-        frame={assets.frame}
-        crown={assets.crown}
-      />
-      <PrestigeTimeline state={state} />
+    <RewardsShell>
+      <div id="rewards-overview" className="scroll-mt-24">
+        <PrestigeHero
+          state={state}
+          avatar={profile?.avatar_url}
+          name={profile?.username}
+          frame={assets.frame}
+          crown={assets.crown}
+        />
+      </div>
+      <div id="rewards-roadmap" className="scroll-mt-24">
+        <PrestigeTimeline state={state} />
+      </div>
       <CosmeticCollection
         state={state}
         avatar={profile?.avatar_url}
@@ -59,6 +70,6 @@ export function PrestigePage() {
         crown={assets.crown}
         onChange={onChange}
       />
-    </div>
+    </RewardsShell>
   );
 }

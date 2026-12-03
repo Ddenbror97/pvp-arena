@@ -96,28 +96,34 @@ export function parsePrestigeState(raw: unknown): PrestigeState {
         won: l["won"] == null ? null : num(l["won"]),
       };
     }),
-    extras: (Array.isArray(row["extra_cosmetics"]) ? row["extra_cosmetics"] : []).map((item) => {
-      const c = item as Record<string, unknown>;
-      return {
-        level: 0,
-        xp_required: 0,
-        tier: "",
-        title: "Daily chest",
-        reward_id: null,
-        reward_type: c["type"] === "crown" ? "crown" : "frame",
-        amount: null,
-        currency: null,
-        cosmetic_id: String(c["cosmetic_id"]),
-        name: String(c["name"] ?? ""),
-        description: c["description"] ? String(c["description"]) : null,
-        rarity: c["rarity"] ? String(c["rarity"]) : null,
-        asset_key: c["asset_key"] ? String(c["asset_key"]) : null,
-        box: null,
-        unlocked: true,
-        claimed: false,
-        won: null,
-      };
-    }),
+    // Character, weapon and parachute skins share user_cosmetics with prestige rewards.
+    extras: (Array.isArray(row["extra_cosmetics"]) ? row["extra_cosmetics"] : [])
+      .filter((item) => {
+        const type = (item as Record<string, unknown> | null)?.["type"];
+        return type === "frame" || type === "crown";
+      })
+      .map((item) => {
+        const c = item as Record<string, unknown>;
+        return {
+          level: 0,
+          xp_required: 0,
+          tier: "",
+          title: "Daily chest",
+          reward_id: null,
+          reward_type: c["type"] === "crown" ? "crown" : "frame",
+          amount: null,
+          currency: null,
+          cosmetic_id: String(c["cosmetic_id"]),
+          name: String(c["name"] ?? ""),
+          description: c["description"] ? String(c["description"]) : null,
+          rarity: c["rarity"] ? String(c["rarity"]) : null,
+          asset_key: c["asset_key"] ? String(c["asset_key"]) : null,
+          box: null,
+          unlocked: true,
+          claimed: false,
+          won: null,
+        };
+      }),
   };
 }
 
