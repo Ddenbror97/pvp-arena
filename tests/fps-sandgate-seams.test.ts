@@ -57,4 +57,20 @@ describe("Sandgate recessed facade connections", () => {
       }
     expect(checked).toBe(100);
   }, 30_000);
+
+  it("closes the slit where two buildings' wall panels meet on bombsite A (owner, 2026-12-03)", () => {
+    // The A-site building's north wall (z -14) and the small building's east wall (x -30): seen
+    // from the site, straight into the corner, at every storey.
+    for (const y of [1.6, 3, 5, 7]) {
+      const ray = new THREE.Raycaster(
+        new THREE.Vector3(-29.65, y, -14.35),
+        new THREE.Vector3(-1, 0, 1).normalize(),
+        0,
+        1,
+      );
+      const hit = ray.intersectObject(scene, true)[0];
+      expect(hit, `Open corner at y ${y}`).toBeDefined();
+      expect(hit!.distance, `Slit at y ${y}`).toBeLessThan(0.6);
+    }
+  });
 });
