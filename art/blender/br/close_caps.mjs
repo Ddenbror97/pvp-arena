@@ -152,13 +152,24 @@ function closeCaps(doc, id, fix, lodName, log) {
     const tris = triangles(p);
     const quads = [];
     for (const [x0, y0, z0, x1, y1, z1] of fix.caps) {
-      const inside = (v) => v[0] > x0 - 0.01 && v[0] < x1 + 0.01 && v[2] > z0 - 0.01 && v[2] < z1 + 0.01;
+      const inside = (v) =>
+        v[0] > x0 - 0.01 && v[0] < x1 + 0.01 && v[2] > z0 - 0.01 && v[2] < z1 + 0.01;
       const flat = (t, y, ny) =>
-        t.every((v) => inside(v.POSITION) && near(v.POSITION[1], y, LIFTED)) && near(t[0].NORMAL[1], ny, 0.1);
+        t.every((v) => inside(v.POSITION) && near(v.POSITION[1], y, LIFTED)) &&
+        near(t[0].NORMAL[1], ny, 0.1);
       const top = tris.find((t) => flat(t, y1, 1));
       if (!top) continue; // not drawn in this LOD
       if (tris.some((t) => flat(t, y0, -1))) continue; // already closed
-      quads.push({ pts: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], n: [0, -1, 0], like: top });
+      quads.push({
+        pts: [
+          [x0, y0, z0],
+          [x1, y0, z0],
+          [x1, y0, z1],
+          [x0, y0, z1],
+        ],
+        n: [0, -1, 0],
+        like: top,
+      });
     }
     if (quads.length) append(doc, p, quads);
     added += quads.length;
