@@ -40,6 +40,14 @@ function glb(path: string) {
   return { json, floats, bytes: b.length };
 }
 
+/** The viewmodels' first-person glove textures (their "arms" material), by shared-pack key. */
+const gloveKeys = Object.values(
+  JSON.parse(readFileSync("public/fps/models/viewmodel-shared.json", "utf8")) as Record<
+    string,
+    Record<string, Record<string, string>>
+  >,
+).map((file) => file["arms"]?.["baseColorTexture"]);
+
 describe("character skin registry", () => {
   it("has unique ids and BR codes that fit the row's four bits; the default is code 0", () => {
     const codes = CHARACTER_SKIN_IDS.map((id) => CHARACTER_SKINS[id].code);
@@ -63,6 +71,14 @@ describe("character skin registry", () => {
             existsSync(`public${s.firstPerson.bareForearms}`),
             s.firstPerson.bareForearms,
           ).toBe(true);
+        // A skin's own glove maps: each painted for a glove texture the viewmodels really use
+        // (viewmodel-shared.json's key; a rebuilt pack changes keys, and the map would then
+        // silently fall back to the recolour), and both files shipped.
+        for (const [key, maps] of Object.entries(s.firstPerson.gloveMaps ?? {})) {
+          expect(gloveKeys, key).toContain(key);
+          for (const url of [maps.map, maps.normalMap])
+            expect(existsSync(`public${url}`), url).toBe(true);
+        }
       }
     }
   });
@@ -73,7 +89,8 @@ describe("character skin registry", () => {
     expect(isCharacterSkinId("default")).toBe(true);
     expect(skinForMode("desert_raider", "br")).toBe("desert_raider");
     expect(skinFromCode(7)).toBe("sakura_rogue");
-    expect(skinFromCode(8)).toBe("default");
+    expect(skinFromCode(8)).toBe("whiskey_rose");
+    expect(skinFromCode(15)).toBe("default");
   });
 });
 
@@ -321,4 +338,30 @@ describe("skin files (art/blender/skins build output)", () => {
       expect(file.bytes).toBeLessThan(3 * 1024 * 1024);
     });
   }
+});
+
+describe("Whiskey Rose license manifest", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/whiskey_rose.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+  };
+  it("lists only files that exist, each source with its committed CC BY licence and credit", () => {
+    expect(isCharacterSkinId(manifest.skin)).toBe(true);
+    expect(manifest.files).toContain(`public${CHARACTER_SKINS.whiskey_rose.asset}`);
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(source.license).toBe("CC-BY-4.0");
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain("CC-BY-4.0");
+      expect(credits, source.title).toContain(source.url);
+    }
+  });
 });

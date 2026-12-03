@@ -1,0 +1,11 @@
+Model Information:
+* title:	cowboy boot
+* source:	https://sketchfab.com/3d-models/cowboy-boot-910a6094700a4d27a562ee732d04c774
+* author:	alixor22 (https://sketchfab.com/alixor22)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "cowboy boot" (https://sketchfab.com/3d-models/cowboy-boot-910a6094700a4d27a562ee732d04c774) by alixor22 (https://sketchfab.com/alixor22) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

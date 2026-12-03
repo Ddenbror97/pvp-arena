@@ -5,6 +5,7 @@
  *            poses (run, crouch, prone, crawl, swim, canopy, bike, zip, reload, death), the
  *            lighting presets and the battle royale gear; PNG sheets per rig and skin.
  *  --bench   frame time, draw calls and triangles with 1/2/10/25/50 operators, default vs skins.
+ *  SKINS / BENCH_SKINS (comma lists) pick the skins; BENCH_N the crowd sizes, BENCH_S seconds.
  *  --lods    a skin's levels of detail in the game's renderer (SKINS, default mad_joker): the
  *            level and triangles drawn from 3 to 90 m at the game's 70° view, a shot at each,
  *            and the same distances through a 4x scope (the level held by the size on screen).

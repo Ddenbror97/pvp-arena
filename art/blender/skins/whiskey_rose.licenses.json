@@ -1,0 +1,75 @@
+{
+  "_comment": "Whiskey Rose (src/lib/fps/character-skins.ts whiskey_rose): every third-party source in the shipped files, with its licence and what was changed. Each source's license.txt is committed under sources/<folder>/. No paid assets. Credits: public/fps/models/ATTRIBUTION.md.",
+  "skin": "whiskey_rose",
+  "files": [
+    "public/fps/models/skins/whiskey_rose.glb",
+    "public/fps/models/skins/whiskey_rose-forearm.webp",
+    "public/fps/models/skins/whiskey_rose-gloves-rifle.webp",
+    "public/fps/models/skins/whiskey_rose-gloves-rifle-normal.webp",
+    "public/fps/models/skins/whiskey_rose-gloves-pistol.webp",
+    "public/fps/models/skins/whiskey_rose-gloves-pistol-normal.webp",
+    "public/store/skins/whiskey_rose-card.webp",
+    "public/store/skins/whiskey_rose-card.avif",
+    "public/store/skins/whiskey_rose-hero.webp",
+    "public/store/skins/whiskey_rose-hero.avif"
+  ],
+  "sources": [
+    {
+      "folder": "anna",
+      "title": "Anna Ipati (animated)",
+      "author": "Jungle Jim",
+      "url": "https://sketchfab.com/3d-models/anna-ipati-animated-9ef7dbea47854f49b496e8c0a8332157",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "body, head and eyes, their skin weights, skin and eye textures",
+      "changes": "fitted to the game's Police and Terrorist skeletons; face reshaped; hair, lashes, teeth, tongue, nails, underwear and hidden skin removed; decimated; skin lightened, freckled and made up, brows repainted, irises hazel-green, tattoo and gloves painted"
+    },
+    {
+      "folder": "cowboyhat",
+      "title": "Cowboy Hat",
+      "author": "MadeByYeshe",
+      "url": "https://sketchfab.com/3d-models/cowboy-hat-15fd37f4e03c447b995b5851cac52801",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the hat (mesh and maps)",
+      "changes": "turned, crown widened to her head, tilted, rigid on the head bone; maps resampled into the atlas"
+    },
+    {
+      "folder": "boot_alixor",
+      "title": "cowboy boot",
+      "author": "alixor22",
+      "url": "https://sketchfab.com/3d-models/cowboy-boot-910a6094700a4d27a562ee732d04c774",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "both boots",
+      "changes": "decimated, mirrored for the right foot, fitted and skinned to each rig's feet; repainted from its own leather"
+    },
+    {
+      "folder": "buckle",
+      "title": "Low-Poly Western Buckle",
+      "author": "dmnscrm",
+      "url": "https://sketchfab.com/3d-models/low-poly-western-buckle-1df89b6fa1fc47069c1e6a4cd7302c2c",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the belt buckle",
+      "changes": "decimated, placed on the belt, rigid on the hips; texture placed in the atlas"
+    }
+  ],
+  "evaluated_not_used": [
+    {
+      "folder": "boots_korvin",
+      "title": "Cowboy Boots",
+      "author": "MykleKorvin",
+      "url": "https://sketchfab.com/3d-models/cowboy-boots-c2e2f7b4986b458eb5ea296c676715fe",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "original": [
+    "face reshape, brows, freckles, makeup",
+    "hair and ponytail",
+    "tank top, jeans, belt, pouches, holster (empty), harness, pendant, rings, cuffs, concho",
+    "rose tattoo",
+    "fingerless gloves: third-person paint and first-person maps",
+    "every garment texture and the first-person forearm map"
+  ]
+}

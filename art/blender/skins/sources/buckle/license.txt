@@ -1,0 +1,11 @@
+Model Information:
+* title:	Low-Poly Western Buckle
+* source:	https://sketchfab.com/3d-models/low-poly-western-buckle-1df89b6fa1fc47069c1e6a4cd7302c2c
+* author:	dmnscrm (https://sketchfab.com/dmnscrm)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Low-Poly Western Buckle" (https://sketchfab.com/3d-models/low-poly-western-buckle-1df89b6fa1fc47069c1e6a4cd7302c2c) by dmnscrm (https://sketchfab.com/dmnscrm) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

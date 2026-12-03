@@ -266,6 +266,65 @@ the straight collar-to-crown line leaves her turned head; both say so in their o
 at the head and neck; 2–7 rays of ~4,000 at the top of each upper arm in aim/crouch, where the
 game's shoulder joint sits outside her slimmer armpit (renders from below show it closed).
 
+## Whiskey Rose (whiskey.py)
+
+A modern Western bounty hunter, the first of the Western Legends collection (owner's brief,
+2026-12-03; legendary, suggested $14.99, `availability: "dev"` until approved). Built exactly as
+Sakura Rogue (the same base, `sources/anna`, and the same bind-space fitting to both rigs, so
+hitboxes, animation, IK and the camera stay the base characters'), but with her own face, hair
+and outfit: the owner asked that every skin have its own face.
+
+| Part | How (`whiskey_design.py`, `whiskey_tex.py`) |
+| --- | --- |
+| face | reshaped with smooth displacements: a higher, longer bridge and a narrower nose, a brow ridge, high cheekbones over a hollow, a squarer jaw, a longer lower face and chin, a wider mouth with thinner lips, the eye sockets turned up at the outer corners; Anna's painted brows erased (local contrast) and new, straighter ones drawn hair by hair; lighter sun-kissed skin, freckles, hazel-green irises, natural Western makeup |
+| hair | chocolate brunette, swept back under the hat into a low ponytail with a leather tie (rigid on the head at its base, riding the neck and back toward its tip) |
+| hat | MadeByYeshe's leather cowboy hat (CC BY), fitted to her head, rigid on it; always worn (a character skin shows only the backpack in battle royale: character-gear.ts) |
+| top | a fitted ivory sleeveless tank, tucked in |
+| jeans | dark denim, closed tubes round each leg united and draped, tucked into the boots per rig by a ray-cast shaft wall (`tuck_hems`: every vertex near the shaft pulled inside it) |
+| gear | tooled brown belt with pouches and dmnscrm's engraved Western buckle (CC BY), an empty leather thigh holster (no firearm), a slim harness, a turquoise pendant and rings, laced leather wrist cuffs with a concho |
+| boots | alixor22's cowboy boot (CC BY), mirrored for the right foot and fitted to each rig's feet |
+| skin | decimated while closed, then removed under the garments with a margin drawn in under every edge; the rose tattoo on her right shoulder and upper arm, fingerless gloves painted on |
+
+One atlas (2048 colour, 1024 normal, 512 metal/rough); 21.3k triangles per rig (budget 22k).
+
+```bash
+python whiskey.py -- build/whiskey_rose.glb            # also writes build/whiskey_rose/whiskey_rose-forearm.webp
+cp build/whiskey_rose.glb build/whiskey_rose/whiskey_rose-forearm.webp ../../../public/fps/models/skins/
+python whiskey_check.py -- ../../../public/fps/models/skins/whiskey_rose.glb build/wr-check   # 16 game poses, both rigs
+node ../../../scripts/store/render-previews.mjs whiskey_rose   # store card and hero
+```
+
+`whiskey_check.py` poses the GLB in all 16 of the game's poses (game-poses.json) on both rigs:
+see-through (a ray from a point on the body's axes, inside the body, out to 3 m that meets
+nothing is a hole a far viewer could look into), poke-through of each layer through the one over
+it, and render sheets. Result: 0 see-through on both rigs in every pose.
+
+### First-person fingerless gloves (whiskey_fp_gloves.py)
+
+The first-person hands are the guns' own (every viewmodel shares its glove textures through
+`viewmodel-shared.glb`, by key), so her gloves are maps painted in those textures' UV layouts:
+the glove mesh rasterised in UV space (rest position and finger-bone weights per texel), the
+leather ending just past half of each proximal phalanx (the thumb's at half) with a rolled,
+stitched hem, her skin and nude nails beyond, the leather keeping the source glove's seams and
+padding in saddle brown. `first-person-skin.ts` swaps in a skin's `gloveMaps` by the glove
+texture's shared key. Every viewmodel uses one of two glove textures (viewmodel-shared.json: the
+rifles, shotgun, AWP, SMG and the knife, grenades and C4 hands share one; the Deagle has its own),
+so both are painted; any other glove texture would be recoloured as for every skin.
+
+```bash
+node fp_decode.mjs ../../../public/fps/models/m4a1-authored.glb /tmp/m4_plain.glb          # meshopt and quantisation off
+node fp_decode.mjs ../../../public/fps/models/deagle-police.glb /tmp/deagle_plain.glb
+node fp_decode.mjs ../../../public/fps/models/viewmodel-shared.glb /tmp/vshared.glb
+python whiskey_fp_gloves.py -- /tmp/m4_plain.glb /tmp/vshared.glb shared-702d3b47b2ef \
+  ../../../public/fps/models/skins/whiskey_rose-gloves-rifle 0.76,0.57,0.48 shared-fd8a5b914ab7
+python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-77627a72bccc \
+  ../../../public/fps/models/skins/whiskey_rose-gloves-pistol 0.76,0.57,0.48 shared-c9db72450b69
+node ../../../scripts/fps/viewmodel-capture/capture.mjs m4 /tmp/fp shots.json --weapon=rifle --skin=whiskey_rose
+```
+
+`fp_decode.mjs` needs `@gltf-transform/core`, `extensions` and `functions` with
+`meshoptimizer` (installed in a scratch folder, not in this repository's package.json).
+
 ## Mad Joker (mad_joker.py)
 
 A legendary, unreleased Chaos Collection skin (owner's brief and reference image, 2026-12-03;
