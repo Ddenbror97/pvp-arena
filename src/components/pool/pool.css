@@ -144,10 +144,10 @@
   box-shadow: 0 8px 18px rgb(124 58 237 / 42%);
 }
 .pool-stage-tabs button:focus-visible,
-.pool-stake:focus-visible,
 .pool-join:focus-visible,
 .pool-play:focus-visible,
-.pool-refresh:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pool-refresh:focus-visible,
+.pool-stage-practice a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pool-stage-panel { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .pool-stage-panel-head {
   display: flex; align-items: center; justify-content: space-between;
@@ -197,28 +197,47 @@
 .pool-stage-create strong { color: #fff; }
 .pool-stage-create .pool-play { width: 100%; margin-top: 0.75rem; }
 .pool-stake-label {
-  margin: 0.15rem 0 0.4rem; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em;
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 0.15rem 0 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
   text-transform: uppercase; color: #d8c4ff;
 }
-.pool-stakes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; margin: 0; }
-.pool-stake {
-  width: 100%; min-width: 0; height: 2rem; padding: 0 0.35rem; border-radius: 0.6rem; cursor: pointer;
-  border: 1px solid rgb(255 255 255 / 14%); background: rgb(8 6 22 / 72%); color: #fff;
-  font-family: var(--font-display); font-size: 0.75rem; font-weight: 600;
-}
-.pool-stake.is-on { border-color: #d8b4fe; background: #7c3aed; box-shadow: 0 0 16px rgb(124 58 237 / 55%); }
+.pool-stake-label span { color: rgb(216 196 255 / 68%); font-size: 0.66rem; }
 .pool-stake-custom {
   display: flex; align-items: center; gap: 0.3rem; margin-top: 0.5rem;
-  height: 2.2rem; padding: 0 0.7rem; border-radius: 0.65rem;
+  height: 2.9rem; padding: 0 0.8rem; border-radius: 0.7rem;
   border: 1px solid rgb(255 255 255 / 16%); background: rgb(8 6 22 / 72%);
 }
 .pool-stake-custom span { color: #d8c4ff; font-family: var(--font-display); font-weight: 700; }
 .pool-stake-custom input {
   flex: 1; min-width: 0; border: 0; background: transparent; color: #fff; outline: none;
-  font-family: var(--font-display); font-size: 0.85rem; font-weight: 600;
+  font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .pool-stake-custom input::placeholder { color: rgb(214 206 236 / 55%); }
 .pool-stake-custom:focus-within { border-color: #d8b4fe; box-shadow: 0 0 0 1px rgb(216 180 254 / 45%); }
+.pool-stake-custom:has(input[aria-invalid="true"]) { border-color: #fb7185; }
+.pool-entry-hint, .pool-entry-note { color: rgb(226 220 245 / 70%); font-size: 0.76rem; }
+.pool-entry-error { color: #fda4af; font-size: 0.78rem; }
+.pool-entry-status { color: #f5c451; font-size: 0.78rem; }
+.pool-entry-quote { display: flex; flex-direction: column; gap: 0.12rem; margin-top: 0.55rem; padding: 0.6rem 0.7rem; border: 1px solid rgb(192 132 252 / 24%); border-radius: 0.7rem; background: rgb(192 132 252 / 8%); font-size: 0.78rem; }
+.pool-entry-quote span:last-child { color: rgb(226 220 245 / 70%); }
+.pool-entry-consent { display: flex; align-items: flex-start; gap: 0.55rem; margin-top: 0.55rem; font-size: 0.78rem; }
+.pool-entry-consent input { flex: none; width: 1rem; height: 1rem; margin: 0.1rem 0 0; accent-color: #a855f7; }
+.pool-stage-practice { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; margin: auto 0.75rem 0.7rem; padding: 0.75rem 0.2rem 0; border-top: 1px solid rgb(192 132 252 / 22%); }
+.pool-stage-practice span { display: grid; gap: 0.12rem; min-width: 0; }
+.pool-stage-practice strong { color: #fff; font-size: 0.8rem; }
+.pool-stage-practice small { color: rgb(226 220 245 / 68%); font-size: 0.7rem; }
+.pool-stage-practice a { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; padding: 0.45rem 0.65rem; border: 1px solid rgb(192 132 252 / 40%); border-radius: 0.55rem; color: #e9d5ff; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+.pool-stage-practice a:hover { background: rgb(192 132 252 / 16%); }
+.pool-join-dialog { max-width: 26rem; border: 1px solid rgb(192 132 252 / 35%); background: #100d20; color: #f6f3ff; }
+.pool-join-dialog p { color: rgb(226 220 245 / 75%); }
+.pool-join-summary { display: grid; gap: 0.45rem; padding: 0.8rem; border: 1px solid rgb(192 132 252 / 25%); border-radius: 0.75rem; background: rgb(192 132 252 / 8%); }
+.pool-join-summary span { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.88rem; }
+.pool-join-summary strong { color: #fff; font-variant-numeric: tabular-nums; }
+.pool-join-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.pool-join-actions button { min-height: 2.6rem; border: 1px solid rgb(192 132 252 / 38%); border-radius: 0.65rem; color: #fff; font-weight: 700; cursor: pointer; background: rgb(192 132 252 / 12%); }
+.pool-join-actions button:last-child { border-color: transparent; background: #7c3aed; }
+.pool-join-actions button:disabled { opacity: 0.65; cursor: wait; }
+.pool-join-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pool-play {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; flex: none;
   height: 2.6rem; padding: 0 1.05rem; border: 0; border-radius: 0.75rem; cursor: pointer; color: #fff;
@@ -244,9 +263,6 @@
 .pool-refresh svg { width: 1rem; height: 1rem; }
 .pool-refresh.is-spin svg { animation: pool-lobby-spin 0.8s linear infinite; }
 @keyframes pool-lobby-spin { to { transform: rotate(360deg); } }
-@media (min-width: 480px) and (max-width: 1023.98px) {
-  .pool-stakes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-}
 @media (max-width: 699.98px) {
   .pool-stage .pool-pips i { width: 0.78rem; height: 0.78rem; }
   .pool-stage .pool-pips i > span { font-size: 0.34rem; }

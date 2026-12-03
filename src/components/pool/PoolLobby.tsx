@@ -7,16 +7,10 @@ import { toast } from "sonner";
 import room from "@/assets/pool/room.webp";
 import { PlayerAvatar } from "@/components/jackpot/Avatar";
 import { PoolTable } from "@/components/pool/PoolTable";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
-import {
-  STAKES,
-  fetchMyPool,
-  money,
-  poolMessage,
-  usePoolLobby,
-  type OpenTable,
-} from "@/lib/pool/api";
-import { formatCents, parseStakeDollars, stakeDraft, stakeQuote } from "@/lib/pool/copy";
+import { STAKES, fetchMyPool, poolMessage, usePoolLobby, type OpenTable } from "@/lib/pool/api";
+import { formatCents, parseStakeDollars, stakeQuote } from "@/lib/pool/copy";
 import { enterPool } from "@/lib/pool/pool.functions";
 import { SHOWCASE_AIM, SHOWCASE_BALLS, SHOWCASE_POWER } from "@/lib/pool/showcase";
 import "./practice.css";
@@ -124,7 +118,9 @@ export function PoolLobby() {
   const lobby = usePoolLobby();
   const open = useServerFn(enterPool);
   const [draft, setDraft] = useState("5");
+  const [accepted, setAccepted] = useState(false);
   const [panel, setPanel] = useState<"games" | "create">("games");
+  const [selected, setSelected] = useState<OpenTable | null>(null);
   const [busy, setBusy] = useState<number | "play" | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const keys = useRef(new Map<string, string>());
@@ -204,6 +200,7 @@ export function PoolLobby() {
       // A new table switches the site-wide join notice to its fast poll at once (its idle
       // poll is a minute).
       void qc.invalidateQueries({ queryKey: ["pool-mine", userId] });
+      setSelected(null);
       void navigate({ to: "/pool/$matchId", params: { matchId: String(result.matchId) } });
     } catch {
       toast.error(poolMessage("REQUEST_FAILED"));
@@ -213,7 +210,7 @@ export function PoolLobby() {
   };
 
   const createGame = () => {
-    if (stake == null) return;
+    if (stake == null || !accepted || !lobby.data?.enabled) return;
     void enter({ stake });
   };
 
@@ -233,9 +230,6 @@ export function PoolLobby() {
             <span className="pool-stage-word">Pool</span>
           </h1>
           <p className="pool-stage-sub">Real players. Real skills. Real wins.</p>
-          <Link to="/pool/practice" preload="intent" className="pool-practice-link">
-            <Target size={18} aria-hidden /> Practice
-          </Link>
           <ul className="pool-stage-facts">
             {FACTS.map((fact) => {
               const Icon = fact.icon;
@@ -338,7 +332,11 @@ export function PoolLobby() {
                 </button>
               </div>
               <ul>
-                {openTables.length === 0 ? (
+                {lobby.isPending ? (
+                  <li className="pool-stage-empty" role="status">
+                    Loading open games…
+                  </li>
+                ) : openTables.length === 0 ? (
                   <li className="pool-stage-empty">
                     <p>{lobby.isError ? "Reconnecting to the lobby." : "No open games yet."}</p>
                     <button type="button" onClick={() => setPanel("create")}>
@@ -385,7 +383,7 @@ export function PoolLobby() {
                             onMouseEnter={warmMatch}
                             onFocus={warmMatch}
                             onTouchStart={warmMatch}
-                            onClick={() => void enter({ matchId: table.id })}
+                            onClick={() => setSelected(table)}
                           >
                             {busy === table.id ? "…" : "Join"}
                           </button>
@@ -407,64 +405,141 @@ export function PoolLobby() {
                 <h2 id="pool-open">Create game</h2>
               </div>
               <div className="pool-stage-create">
-                <p id="pool-stake-label" className="pool-stake-label">
-                  Stake amount
-                </p>
-                <div className="pool-stakes" role="group" aria-labelledby="pool-stake-label">
-                  {stakes.map((cents) => (
-                    <button
-                      key={cents}
-                      type="button"
-                      aria-pressed={stake === cents}
-                      onClick={() => setDraft(stakeDraft(cents))}
-                      className={stake === cents ? "pool-stake is-on" : "pool-stake"}
-                    >
-                      {money(cents)}
-                    </button>
-                  ))}
-                </div>
-                <label className="pool-stake-custom">
+                <label htmlFor="pool-entry-amount" className="pool-stake-label">
+                  Entry per player <span>USD</span>
+                </label>
+                <div className="pool-stake-custom">
                   <span aria-hidden>$</span>
                   <input
+                    id="pool-entry-amount"
+                    type="text"
                     inputMode="decimal"
                     autoComplete="off"
-                    aria-label="Your amount"
-                    placeholder="Your amount"
+                    aria-invalid={draft.trim() !== "" && stake == null}
+                    aria-describedby="pool-entry-hint"
+                    placeholder="1.00"
                     value={draft}
-                    onChange={(event) => setDraft(event.target.value)}
+                    onChange={(event) => {
+                      setDraft(event.target.value);
+                      setAccepted(false);
+                    }}
                   />
-                </label>
+                </div>
+                <p id="pool-entry-hint" className="pool-entry-hint">
+                  Enter {formatCents(stakeMin)}–{formatCents(stakeMax)}. Both players pay the same
+                  entry.
+                </p>
+                {lobby.isPending || lobby.data?.enabled === false ? (
+                  <p className="pool-entry-status" role="status">
+                    {lobby.isPending
+                      ? "Loading cash entries…"
+                      : "Cash entries are currently closed."}
+                  </p>
+                ) : null}
                 {quote == null ? (
-                  <p>Enter an amount from $1 to $50.</p>
+                  <p className="pool-entry-error" role="status">
+                    Enter a valid entry amount.
+                  </p>
                 ) : (
-                  <>
-                    <p>
-                      Open a table at <strong>{formatCents(quote.stake)}</strong>.
-                    </p>
-                    <p>
-                      The winner is paid <strong>{formatCents(quote.payout)}</strong>. The fee is{" "}
-                      {formatCents(quote.fee)}.
-                    </p>
-                    <p>If nobody joins within 24 hours, the stake is refunded.</p>
-                  </>
+                  <div className="pool-entry-quote">
+                    <span>
+                      Winner receives <strong>{formatCents(quote.payout)}</strong>
+                    </span>
+                    <span>5% fee · {formatCents(quote.fee)}</span>
+                  </div>
                 )}
+                <p className="pool-entry-note">
+                  Withdrawable cash only. No opponent in 24 hours? Your entry is refunded.
+                </p>
+                <label className="pool-entry-consent">
+                  <input
+                    type="checkbox"
+                    checked={accepted}
+                    onChange={(event) => setAccepted(event.target.checked)}
+                  />
+                  I accept this entry and the pool match rules.
+                </label>
                 <button
                   type="button"
                   className="pool-play"
-                  disabled={busy != null || stake == null}
+                  disabled={busy != null || stake == null || !accepted || !lobby.data?.enabled}
                   onMouseEnter={warmMatch}
                   onFocus={warmMatch}
                   onTouchStart={warmMatch}
                   onClick={createGame}
                 >
-                  {busy === "play" ? "Creating…" : "Create game"}
+                  {busy === "play"
+                    ? "Creating…"
+                    : stake == null
+                      ? "Enter an entry amount"
+                      : `Create game · ${formatCents(stake)}`}
                   {busy === "play" ? null : <ArrowRight aria-hidden />}
                 </button>
               </div>
             </div>
           )}
+          <div className="pool-stage-practice">
+            <span>
+              <strong>Free practice</strong>
+              <small>Play a bot · no entry or payout</small>
+            </span>
+            <Link to="/pool/practice" preload="intent">
+              Play <Target size={16} aria-hidden />
+            </Link>
+          </div>
         </aside>
       </div>
+      <Dialog
+        open={selected != null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen && busy == null) setSelected(null);
+        }}
+      >
+        <DialogContent
+          className="pool-join-dialog"
+          onEscapeKeyDown={(event) => {
+            if (busy != null) event.preventDefault();
+          }}
+          onInteractOutside={(event) => {
+            if (busy != null) event.preventDefault();
+          }}
+        >
+          <DialogTitle>Join {selected?.username}'s table?</DialogTitle>
+          <DialogDescription>
+            Review the cash entry before joining this 1v1 pool game.
+          </DialogDescription>
+          {selected && (
+            <>
+              <div className="pool-join-summary">
+                <span>
+                  Entry per player <strong>{formatCents(selected.stake)}</strong>
+                </span>
+                <span>
+                  Winner receives <strong>{formatCents(stakeQuote(selected.stake).payout)}</strong>
+                </span>
+                <span>
+                  5% fee <strong>{formatCents(stakeQuote(selected.stake).fee)}</strong>
+                </span>
+              </div>
+              <p className="pool-entry-note">
+                Joining reserves withdrawable cash. No bot or practice stake.
+              </p>
+              <div className="pool-join-actions">
+                <button type="button" onClick={() => setSelected(null)} disabled={busy != null}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void enter({ matchId: selected.id })}
+                  disabled={busy != null}
+                >
+                  {busy === selected.id ? "Joining…" : `Join for ${formatCents(selected.stake)}`}
+                </button>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
