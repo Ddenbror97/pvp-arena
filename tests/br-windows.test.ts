@@ -113,8 +113,9 @@ describe("the buildings' windows are breakable glass", () => {
             // 2026-12-01: the room faces in outside materials marked to be shaded from outside,
             // room_surfaces.mjs: the same triangles. Or bands-v1, 2026-12-03, owner: "a white
             // line crossed over the door gap": a string course cut open across each doorway,
-            // open_bands.mjs: the windows where they were, the course's ends capped.)
-            /\.(rooms-v[12]|bands-v1)\.lod0\.glb$/.test(l.file)
+            // open_bands.mjs: the windows where they were, the course's ends capped. Or caps-v1,
+            // 2026-12-03: the overhanging caps' undersides drawn, close_caps.mjs.)
+            /\.(rooms-v[12]|bands-v1|caps-v1)\.lod0\.glb$/.test(l.file)
             ? { ...l, file: was.file, kB: was.kB, tris: was.tris }
             : l;
     for (const rev of new Set(Object.values(cuts))) {
@@ -153,7 +154,7 @@ describe("the buildings' windows are breakable glass", () => {
         // (Or, rooms-v1, 2026-11-30: a chimney stack cut out of the upper rooms, a base course
         // opened round the windows, split quads mended: faces cut, added or moved a few cm.)
         const roomed = (l: unknown) =>
-          /\.(rooms-v1\.lod[01]|bands-v1\.lod0)\.glb$/.test((l as { file: string }).file);
+          /\.(rooms-v1\.lod[01]|bands-v1\.lod0|caps-v1\.lod[01])\.glb$/.test((l as { file: string }).file);
         // (Or, rooms-v2, 2026-12-01: a dressed near LOD's room faces in outside materials
         // marked to be shaded from outside: the same triangles.)
         const patched = (l: unknown) =>
@@ -211,10 +212,11 @@ describe("the buildings' windows are breakable glass", () => {
       // or a floor carried to its walls, polish-v1, or textured with its panes framed, dress-v1,
       // or a part moved, fix-v1, or rebuilt with rails added, rails-v1, or its outside corners'
       // slots closed, corners-v1, or its rooms fixed, rooms-v1, or its room faces marked,
-      // rooms-v2, or a string course opened across its doorways, bands-v1.)
+      // rooms-v2, or a string course opened across its doorways, bands-v1, or its caps' undersides
+      // drawn, caps-v1.)
       expect(manifest.models[id]!.lods[0]!.file).toMatch(
         new RegExp(
-          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|corners-v1|rooms-v1|rooms-v2|bands-v1)\\.lod0\\.`,
+          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|corners-v1|rooms-v1|rooms-v2|bands-v1|caps-v1)\\.lod0\\.`,
         ),
       );
       for (const [x0, x1, z0, z1, y0, y1] of models[id]!) {
