@@ -992,13 +992,17 @@ export function applyInteriorStyle(
                 ? `// A darker dado band below 1.2 m, a line on its top.
             float h = vBrInWorld.y - vBrInBase;
             float hk = mod(h, 4.2);
-            wall *= hk < 1.2 ? 0.62 : hk < 1.27 ? 0.4 : 1.0;`
+            float hkAa = max(0.5 * fwidth(vBrInWorld.y), 1.0e-4);
+            wall *= mix(mix(0.62, 1.0, smoothstep(1.2 - hkAa, 1.2 + hkAa, hk)), 0.4, smoothstep(1.2 - hkAa, 1.2 + hkAa, hk) - smoothstep(1.27 - hkAa, 1.27 + hkAa, hk));`
                 : ""
             }
             ${
               wear
                 ? `{
               float hh = brAboveFloor(vBrInWorld.y - vBrInGround);
+              // Half a pixel of height on the wall here (the smooth edges below); the world
+              // height's, as hh jumps where a floor level starts.
+              float hhAa = max(0.5 * fwidth(vBrInWorld.y), 1.0e-4);
               float along = abs(n.x) > abs(n.z) ? vBrInWorld.z : vBrInWorld.x;
               vec4 wm = texture2D(uBrInMask, vec2(along, vBrInWorld.y) / 3.7 + s.xy * 7.0);
               // How kept the place is: some homes fresh, most lived in, some long empty.
@@ -1025,7 +1029,10 @@ export function applyInteriorStyle(
                 vec3 lower = brWall(floor(fract(s.w * 7.31) * ${walls.length}.0)) * ${kind === "office" || kind === "hall" ? "vec3(0.42, 0.56, 0.74)" : "vec3(0.5, 0.62, 0.52)"};
                 vec3 upper = mix(wall, pow(vec3(0.93, 0.89, 0.78), vec3(2.2)), 0.5);
                 float top = ${DADO.top.toFixed(2)};
-                wall = hh < top ? lower : hh < top + ${DADO.line.toFixed(3)} ? lower * 0.55 : upper;
+                // Edges a pixel soft (hhAa): hard steps on these thin lines crawled and
+                // flickered when seen across a room or through a window from outside.
+                float onLine = smoothstep(top - hhAa, top + hhAa, hh) - smoothstep(top + ${DADO.line.toFixed(3)} - hhAa, top + ${DADO.line.toFixed(3)} + hhAa, hh);
+                wall = mix(mix(lower, upper, smoothstep(top - hhAa, top + hhAa, hh)), lower * 0.55, onLine);
               }`
               }
               // The paint gone in patches to the plaster, more of it low on the wall where the
@@ -1042,8 +1049,8 @@ export function applyInteriorStyle(
               ${
                 kind === "modern"
                   ? `// A shadow gap for a skirting.
-              if (hh < 0.03) wall = pow(vec3(0.12), vec3(2.2));`
-                  : `if (hh < ${DADO.skirting.toFixed(2)}) wall = brWood(floor(s.z * ${WOODS.length}.0)) * 0.45;`
+              wall = mix(wall, pow(vec3(0.12), vec3(2.2)), 1.0 - smoothstep(0.03 - hhAa, 0.03 + hhAa, hh));`
+                  : `wall = mix(wall, brWood(floor(s.z * ${WOODS.length}.0)) * 0.45, 1.0 - smoothstep(${DADO.skirting.toFixed(2)} - hhAa, ${DADO.skirting.toFixed(2)} + hhAa, hh));`
               }
             }`
                 : ""

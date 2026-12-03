@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "caps-v1",
+  revision: "roofs-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -442,11 +442,22 @@ export const WORLD_ASSETS = {
   // copings, 4 cm) drawn with their undersides (townkit.py; art/blender/br/close_caps.mjs on the
   // published near and middle LODs of 58 designs): seen from below, the open underside showed
   // the sky between a wall and its cap, and the stair house's roof read as floating.
-  models: "/fps/br/models/models.caps-v1.json",
+  // roofs-v1 (2026-12-03, owner: "some gaps at the high Downtown apartments on the roof around
+  // the rooftop, same for some Buildings close to la shopping", "reduce the size of the sun
+  // chairs", "thise lines makes it flicker"): art/blender/br/roof_fixes.mjs on the published
+  // near and middle LODs. The towers' parapet tops (Downtown's and Skyline's condo, office and
+  // brick storeys) had been lifted 1.4 cm off their hollow walls by the coplanar pass, a slit
+  // the city showed through all along the parapet: the walls go up to them, and the railings'
+  // pane bottoms that fought those tops are out. The town kit's coping undersides reach 3 mm
+  // past the caps' faces at every corner (a side coping's corners had been left short, a
+  // bright line under it). La Shopping's eight designs: the rooms' wall trim lifted off the
+  // walls it fought (offset_coplanar.mjs). The sun loungers at 0.6 of their size.
+  // Collision unchanged (crates-v1).
+  models: "/fps/br/models/models.roofs-v1.json",
   // The collision is crates-v1's unchanged, relabelled with each models revision: the client
   // refuses a models/collision pair whose worldRevision differs (assertIslandRevision). Same
   // boxes, so the ruleset stays.
-  collision: "/fps/br/models/collision.caps-v1.json",
+  collision: "/fps/br/models/collision.roofs-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

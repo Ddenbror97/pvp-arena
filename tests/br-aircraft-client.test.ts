@@ -192,11 +192,14 @@ describe("BR aircraft on the client", () => {
   it("says what E does from the seat, finds the door on foot", () => {
     const a = newAircraft(0, 0, 10, 0, 0);
     expect(flightHud(env.world, a, 0, 0).exit).toBe("ground");
+    // Rolling fast: out all the same (owner, 2026-12-03: "exit any time").
     a.vz = -10;
-    expect(flightHud(env.world, a, 0, 0).exit).toBe("slow");
-    a.y += 30;
-    expect(flightHud(env.world, a, 0, 0).exit).toBe("unsafe");
-    a.y += 60;
+    expect(flightHud(env.world, a, 0, 0).exit).toBe("ground");
+    // Airborne, however low: out with the parachute.
+    a.y += 5;
+    a.grounded = false;
+    expect(flightHud(env.world, a, 0, 0).exit).toBe("parachute");
+    a.y += 90;
     expect(flightHud(env.world, a, 0, 0).exit).toBe("parachute");
     const parked = newAircraft(0, 0, 10, 0, 0);
     // Beside the left door; and far off.

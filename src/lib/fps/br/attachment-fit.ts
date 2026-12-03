@@ -690,6 +690,20 @@ export function sniperScope(master: THREE.Object3D) {
   return { box: sc.box, parts };
 }
 
+const OWN_SCOPE_RAIL = "ownScopeRail";
+/**
+ * Take a sniper's own scope out of its model for good (the guns on the ground, whose clones are
+ * laid flat without it), remembering where it stood: optics found and fitted later sit there
+ * (findMount). Kept in `userData`, so every clone of the model knows it too.
+ */
+export function stripSniperScope(master: THREE.Object3D) {
+  const own = sniperScope(master);
+  if (!own) return;
+  const b = own.box;
+  master.userData[OWN_SCOPE_RAIL] = [(b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2];
+  for (const part of own.parts) part.removeFromParent();
+}
+
 /**
  * First person only (br-viewmodel.ts): the M4's front sight post laid flat while an optic is
  * fitted (foldedFrontPost). Nobody looks through another player's sight, so the characters'
@@ -774,6 +788,10 @@ export function findMount(
     if (own) {
       rail = top(own.box, own.box.min.y);
       gone.push(...own.parts);
+    } else {
+      // A model whose scope was taken out for good (stripSniperScope): where it stood.
+      const at = master.userData[OWN_SCOPE_RAIL] as number[] | undefined;
+      if (at) rail = new THREE.Vector3(at[0], at[1], at[2]);
     }
   }
   return {

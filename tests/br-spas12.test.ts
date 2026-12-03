@@ -232,6 +232,20 @@ describe("SPAS-12", () => {
     expect(me.hands.reloadUntil).toBe(0);
   });
 
+  it("loads the Extended Magazine's extra shells past the tube's own eight (owner, 2026-12-03)", () => {
+    const { state, yaw } = duel(4);
+    const me = arm(state, 8, 20);
+    expect(pickUp(me.kit, { item: "mag-ext", qty: 1 }).ok).toBe(true);
+    const gun = me.kit.guns[0]!;
+    expect(gun.extMag).toBe("mag-ext");
+    expect(magSize(gun)).toBe(8 + SPAS.extMag);
+    tick(state, { yaw, reload: true });
+    expect(me.hands.reloadUntil).toBeGreaterThan(0);
+    for (let i = 0; i < 200 && me.hands.reloadUntil; i++) tick(state, { yaw });
+    expect(gun.mag).toBe(8 + SPAS.extMag);
+    expect(kitView(me).guns[0]!.mag).toBe(8 + SPAS.extMag);
+  });
+
   it("stops at the shells there are, and Quick Hands shortens every stage", () => {
     const { state, yaw } = duel(4);
     const me = arm(state, 0, 2);

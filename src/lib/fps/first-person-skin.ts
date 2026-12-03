@@ -11,7 +11,12 @@ import { CHARACTER_SKINS, parseSkinId, type CharacterSkinId } from "./character-
  * fabric's light and dark: seams, knuckle pads, folds), then shared by every viewmodel; nothing
  * is made per frame or per gun.
  */
-type Arms = { gloves: THREE.MeshStandardMaterial; sleeves: THREE.Mesh[]; forearms: THREE.Mesh[] };
+type Arms = {
+  gloves: THREE.MeshStandardMaterial;
+  sleeves: THREE.Mesh[];
+  forearms: THREE.Mesh[];
+  watches: THREE.Mesh[];
+};
 const registered = new Set<Arms>();
 const glovesBase = new WeakMap<
   THREE.MeshStandardMaterial,
@@ -32,8 +37,9 @@ export function registerFirstPersonArms(
   gloves: THREE.MeshStandardMaterial,
   sleeves: THREE.Mesh[],
   forearms: THREE.Mesh[] = [],
+  watches: THREE.Mesh[] = [],
 ) {
-  const arms: Arms = { gloves, sleeves, forearms };
+  const arms: Arms = { gloves, sleeves, forearms, watches };
   glovesBase.set(gloves, { map: gloves.map, color: gloves.color.clone() });
   for (const s of sleeves) sleeveBase.set(s, s.material);
   for (const f of forearms) forearmBase.set(f, { material: f.material, visible: f.visible });
@@ -82,6 +88,11 @@ function dress(arms: Arms, id: CharacterSkinId) {
     forearm.material = bare ? bareMaterial(bare) : original.material;
     forearm.visible = bare ? true : original.visible;
   }
+  // The field watch is the default Police outfit's (strapped over its duty sleeve): no skin
+  // wears one (owner, 2026-12-03, Azrael: no watch on the knife's arms in the lobby, then one
+  // on the wrist once a gun was picked up; on bare forearms it stood off the skin, sized for the
+  // hidden sleeve). Every arm of a skin is the same: the knife, grenades and pills have none.
+  for (const watch of arms.watches) watch.visible = !look;
 }
 
 function bareMaterial(url: string) {

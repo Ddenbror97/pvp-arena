@@ -6,7 +6,16 @@ import { WORLD_RIFLES } from "../model-assets";
 import { applyWeaponSkin } from "../weapon-skin-material";
 import { isSkinnableGun, weaponSkinByCode } from "../weapon-skins";
 import { OWN_MATRICES } from "./scene-transforms";
-import { loadAttachmentParts, normPart, sniperScope } from "./attachment-fit";
+import {
+  findMount,
+  fitAttachments,
+  loadAttachmentParts,
+  normPart,
+  removeAttachments,
+  stripSniperScope,
+  type AttachmentMount,
+  type AttachmentParts,
+} from "./attachment-fit";
 import {
   attachmentFallback,
   groundAttachment,
@@ -372,9 +381,9 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
         const rail = loaded.scene.getObjectByName("OpticMountGeometry");
         if (rail) rail.visible = false;
         // The AWP and the Hunting Rifle lie bare: their own scope is never drawn in the battle
-        // royale (a scope is found and fitted, items.ts). Taken out before the gun is laid flat.
-        if (id === "awp" || id === "hunting")
-          for (const part of sniperScope(loaded.scene)?.parts ?? []) part.removeFromParent();
+        // royale (a scope is found and fitted, items.ts). Taken out before the gun is laid flat
+        // (where it stood is kept: a fitted scope goes there).
+        if (id === "awp" || id === "hunting") stripSniperScope(loaded.scene);
         if (stopped) return;
         // Hidden in the scene, so the arena's shader warm-up compiles its materials (its clones
         // share them): otherwise the first gun lying in view stalled a frame for each.
@@ -387,6 +396,12 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
     }),
     // v2: with the armour plate (build_armor_plate.mjs; owner, 2026-11-30: the black slab
     // "does not look like a plate").
+    // The accessory pack the guns in hand carry (br-viewmodel.ts, the characters): a gun on
+    // the ground shows what is fitted to it (owner, 2026-12-03: "dropping a weapon with scope
+    // on, it dont display the scope when the weapon ley on the ground").
+    loadAttachmentParts(loader, url("/fps/br/models/attachments.glb")).then((parts) => {
+      if (!stopped) fitParts = parts;
+    }),
     loadAttachmentParts(loader, url("/fps/br/models/ground-loot-v2.glb")).then((parts) => {
       if (stopped) return;
       for (const id of Object.keys(ITEMS) as ItemId[]) {
@@ -421,10 +436,16 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
   ]).then(() => {
     dirty = true;
   });
+  let fitParts: AttachmentParts | null = null;
   const gunPool: Array<{
-    id: string;
+    id: WeaponId;
     object: THREE.Object3D;
     suppressor: THREE.Object3D | null;
+    /** Where its attachments go (null: no Weapon_Master or muzzle found, none drawn). */
+    mount: AttachmentMount | null;
+    /** What is fitted now, and the parts added for it. */
+    key: string;
+    added: THREE.Object3D[];
   }> = [];
   const gunBar = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.9, 0.06, 0.12).translate(0, 0.06, 0),
@@ -442,24 +463,68 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
   /** A stable per-item turn so loot does not all face the same way. */
   const turnOf = (id: number) => ((Math.imul(id, 2654435761) >>> 0) / 2 ** 32) * Math.PI * 2;
 
-  function gunObject(id: WeaponId, muzzle: string | null, skinCode = 0) {
-    let slot = gunPool.find((g) => !g.object.visible && g.id === id);
+  /**
+   * The mount frames of a pooled gun (attachment-fit.ts) in its model's own space (layFlat's
+   * holder wraps the model: the hands' Weapon_Master only moves that space, never scales it).
+   */
+  function mountOf(id: WeaponId, object: THREE.Object3D) {
+    const master = object.children[0];
+    const tip = object.getObjectByName("MuzzleDeviceTip");
+    if (!master || !tip) return null;
+    object.updateWorldMatrix(true, true);
+    return findMount(master, id, master.worldToLocal(tip.getWorldPosition(new THREE.Vector3())));
+  }
+
+  function gunObject(gun: WorldItem) {
+    const id = gun.item as WeaponId;
+    const optic = gun.optic ?? null,
+      muzzle = gun.muzzle ?? null,
+      laser = gun.laser ?? null;
+    const skin = weaponSkinByCode(gun.skin ?? 0);
+    const skinId = skin?.gun === id ? skin.id : null;
+    const key = `${optic}:${muzzle}:${laser}:${skinId}`;
+    // A pooled model already showing these attachments first: no refit.
+    let slot =
+      gunPool.find((g) => !g.object.visible && g.id === id && g.key === key) ??
+      gunPool.find((g) => !g.object.visible && g.id === id);
     if (!slot && gunPool.length < GUN_MODELS && templates[id]) {
       const object = templates[id]!.clone(true);
       // (Found once: looking the part up by name walks the whole gun, and this runs for every
       // gun on the ground each time the loot is laid out again.)
-      slot = { id, object, suppressor: object.getObjectByName("SuppressorGeometry") ?? null };
+      slot = {
+        id,
+        object,
+        suppressor: object.getObjectByName("SuppressorGeometry") ?? null,
+        mount: mountOf(id, object),
+        key: "",
+        added: [],
+      };
       gunPool.push(slot);
       root.add(slot.object);
     }
     if (!slot) return null;
-    // The M4 is unsuppressed in the battle royale unless it carries the Silencer.
-    if (slot.suppressor) slot.suppressor.visible = muzzle === "silencer";
+    // Fitted as in the hands: the optic on its rail, the muzzle device, the Laser Sight (the
+    // M4 is unsuppressed unless it carries the Silencer). Once the pack is in; until then (or
+    // without a mount) only the M4's own suppressor.
+    if (slot.mount && fitParts) {
+      if (slot.key !== key) {
+        removeAttachments(slot.added);
+        slot.added = fitAttachments(
+          slot.mount,
+          id,
+          fitParts,
+          optic,
+          muzzle,
+          { skin: { id: skinId, model: "world" } },
+          laser,
+        ).added;
+        slot.key = key;
+      }
+    } else if (slot.suppressor) slot.suppressor.visible = muzzle === "silencer";
     // A skinned gun keeps its skin on the ground (weapon-skins.ts; the pool's model wears it
     // while it lies here, the standard finish once it shows another gun).
-    const skin = weaponSkinByCode(skinCode);
     if (isSkinnableGun(id))
-      void applyWeaponSkin(slot.object, id, skin?.gun === id ? skin.id : null, {
+      void applyWeaponSkin(slot.object, id, skinId, {
         model: "world",
         tier: "world",
         attachments: true,
@@ -482,7 +547,7 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       );
     const modelled = new Set<number>();
     for (const g of guns) {
-      const o = gunObject(g.item as WeaponId, g.muzzle ?? null, g.skin ?? 0);
+      const o = gunObject(g);
       if (!o) break;
       o.visible = true;
       // Lying flat on the floor (layFlat put it in a holder), turned per item.
@@ -636,6 +701,8 @@ export function createLootRenderer(scene: THREE.Scene, loader: GLTFLoader, base:
       shadows.dispose();
       shadows.geometry.dispose();
       (shadows.material as THREE.Material).dispose();
+      // (The fitted parts share the pack's geometry: only their lit reticles are released.)
+      for (const g of gunPool) removeAttachments(g.added);
       gunBar.dispose();
       gunBar.geometry.dispose();
       (gunBar.material as THREE.Material).dispose();

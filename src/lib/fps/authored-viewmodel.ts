@@ -835,6 +835,7 @@ export function createAuthoredViewmodel(
           allDressed.filter(
             (m) => m.name.endsWith("-forearm") || m.name.startsWith("continuous-rifle-forearms"),
           ),
+          allDressed.filter((m) => m.name.includes("-watch-")),
         );
       }
       upgradeRifleMaterials(instance.root, ownedMaterials);
