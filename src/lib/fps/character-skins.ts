@@ -255,7 +255,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       },
     },
     preview: { swatch: ["#5C3820", "#EFE8DA", "#27344F", "#B9B9BE", "#2FA89A"] },
-    availability: "dev",
+    availability: "released",
     collection: "western_legends",
   },
 };
