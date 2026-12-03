@@ -1,5 +1,4 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, Crosshair, Crown } from "lucide-react";
+import { CalendarDays, Crosshair, Crown } from "lucide-react";
 import { warmBrLoadingImage } from "@/lib/fps/br/loading";
 import battleArtwork from "@/assets/fps/mode-battle-royale-v1.webp";
 import duelArtwork from "@/assets/fps/mode-duel-v1.webp";
@@ -30,15 +29,10 @@ const MODES = [
 export function StrikeModePicker({
   mode,
   onSelect,
-  onPlay,
-  desktop = true,
   battleAllowed = false,
 }: {
   mode: StrikeMode;
   onSelect: (mode: StrikeMode) => void;
-  onPlay: () => void;
-  /** Battle royale practice needs a mouse and keyboard (as the match page says). */
-  desktop?: boolean | null;
   battleAllowed?: boolean;
 }) {
   return (
@@ -73,32 +67,6 @@ export function StrikeModePicker({
           </button>
         ))}
       </div>
-      {mode === "battle" && desktop === true && battleAllowed ? (
-        <Link
-          className="strike-primary strike-play-now"
-          to="/fps-br"
-          onPointerEnter={warmBrLoadingImage}
-          onFocus={warmBrLoadingImage}
-        >
-          Play Now <ArrowRight size={19} aria-hidden />
-        </Link>
-      ) : (
-        <button
-          type="button"
-          className="strike-primary strike-play-now"
-          disabled={mode !== "duel"}
-          onClick={onPlay}
-        >
-          {mode === "duel"
-            ? "Play Now"
-            : mode === "battle"
-              ? battleAllowed
-                ? "Desktop only"
-                : "Sign in to play"
-              : "Coming soon"}{" "}
-          {mode === "duel" && <ArrowRight size={19} aria-hidden />}
-        </button>
-      )}
     </section>
   );
 }

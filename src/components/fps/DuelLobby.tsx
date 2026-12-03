@@ -445,23 +445,8 @@ export function DuelLobby() {
             </div>
             <StrikeModePicker
               mode={mode}
-              desktop={desktop}
               battleAllowed={brAccess.data === true}
               onSelect={setMode}
-              onPlay={() => {
-                if (featured && !blockedReason) {
-                  setPanel("games");
-                  review(featured);
-                  return;
-                }
-                setPanel(featured ? "games" : "create");
-                document
-                  .getElementById("strike-play-panel")
-                  ?.scrollIntoView({ block: "nearest", behavior: "auto" });
-                document
-                  .getElementById(featured ? "strike-tab-games" : "strike-tab-create")
-                  ?.focus({ preventScroll: true });
-              }}
             />
           </div>
 
