@@ -326,3 +326,78 @@ fingerless gloves (painted), every garment texture and the first-person forearm 
 - Downloaded and evaluated, not used: 24 other CC BY 4.0 models (female bases, ponytail hair,
   tops, trousers, boots, gloves, first-person arms, dog tags); none of their geometry or
   textures ships.
+
+## Whiskey Rose (skins/whiskey_rose.glb, skins/whiskey_rose-*.webp)
+
+A modern Western bounty hunter, the first of the Western Legends collection (owner's brief),
+built with the same pipeline as Sakura Rogue (art/blender/skins, whiskey.py) on the unchanged
+Police and Terrorist skeletons, with her own face. Made for this project: the face's reshaping,
+the brows, freckles and makeup, the hair and ponytail, the ivory tank top, the jeans, the belt,
+pouches and keeper, the thigh holster (empty), the harness, the turquoise pendant and rings, the
+wrist cuffs and concho, the rose tattoo, the fingerless gloves (third person painted on the skin;
+first person painted in the game's own glove UV layouts), every garment texture and the
+first-person forearm map. License manifest: art/blender/skins/whiskey_rose.licenses.json.
+
+- **Anna Ipati (animated)** (the body, the head and the eyes, and their skin weights), Jungle Jim:
+  https://sketchfab.com/3d-models/anna-ipati-animated-9ef7dbea47854f49b496e8c0a8332157
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: read in its bind pose and fitted to each character's skeleton by its own weights;
+  the face reshaped (nose, brow, cheekbones, jaw, chin, mouth, eye corners); the hair, eyelashes,
+  teeth, tongue, nails, underwear and the skin under the clothes removed; decimated; its skin
+  textures lightened, freckled and made up, its brows repainted, the irises turned hazel-green,
+  the tattoo and gloves painted on.
+- **Cowboy Hat**, MadeByYeshe:
+  https://sketchfab.com/3d-models/cowboy-hat-15fd37f4e03c447b995b5851cac52801
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: turned, its crown widened to her head and hair, tilted forward, rigid on the head; its
+  maps resampled into the skin's atlas.
+- **cowboy boot**, alixor22:
+  https://sketchfab.com/3d-models/cowboy-boot-910a6094700a4d27a562ee732d04c774
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, mirrored for the right foot, fitted to each character's feet and skinned;
+  repainted from its own leather (dark brown, Western stitching, a silver toe tip).
+- **Low-Poly Western Buckle**, dmnscrm:
+  https://sketchfab.com/3d-models/low-poly-western-buckle-1df89b6fa1fc47069c1e6a4cd7302c2c
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, set on the belt, rigid on the hips; its texture placed in the atlas.
+- Downloaded and evaluated, not used: *Cowboy Boots* (MykleKorvin, CC BY 4.0); none of its
+  geometry or textures ships.
+
+## Mad Joker (skins/mad_joker.glb)
+
+A legendary Chaos Collection skin (owner's brief and reference image, 2026-12-03; unreleased),
+built with the same pipeline (art/blender/skins, mad_joker.py) on the unchanged Police and
+Terrorist skeletons. Made for this project: the half-mask, its teeth and strap, the red nose,
+the red tufts, the face paint and stubble, the earrings, the tank top, the camo cargo trousers
+and pocket, the chest rig's panel, pouches, side straps and H straps, the chain and its three
+grenades, the thigh rig, the wrist cuff, band and bracelet, the combat boots (Sakura Rogue's
+procedural boot), every tattoo, the fingerless gloves (painted), every garment texture, the
+levels of detail and the first-person forearm map.
+
+- **Mr Sexy Man (Fighter with 13 Animations)** (the body, the head, the ears and the hands, and
+  their skin weights), Jungle Jim:
+  https://sketchfab.com/3d-models/mr-sexy-man-fighter-with-13-animations-127cc242790c422fb9599f774b1c9642
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: read in its bind pose and fitted to each character's skeleton by its own weights; the
+  arms bulked; the nails, the skin under the clothes and under the mask removed; decimated; its
+  skin textures paled, the head shaved, painted and tattooed, gloves painted on the hands.
+- **Tactical Belt "Falcon B1"** (the battle belt and its buckle), Mayess:
+  https://sketchfab.com/3d-models/tactical-belt-falcon-b1-fef926b200b34bb1bcdaeaa8b23bf00d
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: the belt ring and buckle kept, refitted round the trousers' waist and lowered,
+  decimated; its texture rebaked into the atlas.
+- **Tactical pouch** (the two side pouches of the chest rig), bronelovec:
+  https://sketchfab.com/3d-models/tactical-pouch-522c43fcc586486c893f723956803852
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, narrowed and placed on the rig's sides; its texture recoloured tan.
+- **Shotgun shell - game-ready** (the four red shells on the belt), kamsz:
+  https://sketchfab.com/3d-models/shotgun-shell-game-ready-e213dfda76834d1a85dfe9410167cc2c
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, four copies in an original holder; its red texture in the atlas.
+- The tattoo lettering is set in **DejaVu Serif Bold** (DejaVu fonts licence, free:
+  https://dejavu-fonts.github.io/License.html) and **FreeSerif Bold Italic** (GNU FreeFont,
+  GPL 3 with the font exception: https://www.gnu.org/software/freefont/license.html), rendered
+  into the texture.
+- Downloaded and evaluated, not used: *fingerless glove* (DJMaesen / bumstrum; a reference for
+  the painted gloves) and *combat boots* (Marko1937; open at the sole), both CC BY 4.0; none of
+  their geometry or textures ships.

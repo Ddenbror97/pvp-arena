@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { measuredBody } from "../character-skin-mesh";
 
 /**
  * Worn loot on other players (owner request, 2026-11-03): the helmet, vest and backpack levels
@@ -240,7 +241,8 @@ function skinnedBox(root: THREE.Object3D, headBones: Set<THREE.Object3D>, band?:
   /** In a band: every point kept, for a percentile box (a hood or a strap does not count). */
   const pts: number[][] = [];
   root.traverse((o) => {
-    if (!(o instanceof THREE.SkinnedMesh) || !o.visible) return;
+    // (Of a skin's outfit with levels of detail, the full one, whichever the distance shows.)
+    if (!measuredBody(o)) return;
     const g = o.geometry,
       index = g.getIndex(),
       si = g.getAttribute("skinIndex"),

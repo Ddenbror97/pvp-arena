@@ -40,6 +40,14 @@ function glb(path: string) {
   return { json, floats, bytes: b.length };
 }
 
+/** The viewmodels' first-person glove textures (their "arms" material), by shared-pack key. */
+const gloveKeys = Object.values(
+  JSON.parse(readFileSync("public/fps/models/viewmodel-shared.json", "utf8")) as Record<
+    string,
+    Record<string, Record<string, string>>
+  >,
+).map((file) => file["arms"]?.["baseColorTexture"]);
+
 describe("character skin registry", () => {
   it("has unique ids and BR codes that fit the row's four bits; the default is code 0", () => {
     const codes = CHARACTER_SKIN_IDS.map((id) => CHARACTER_SKINS[id].code);
@@ -63,6 +71,14 @@ describe("character skin registry", () => {
             existsSync(`public${s.firstPerson.bareForearms}`),
             s.firstPerson.bareForearms,
           ).toBe(true);
+        // A skin's own glove maps: each painted for a glove texture the viewmodels really use
+        // (viewmodel-shared.json's key; a rebuilt pack changes keys, and the map would then
+        // silently fall back to the recolour), and both files shipped.
+        for (const [key, maps] of Object.entries(s.firstPerson.gloveMaps ?? {})) {
+          expect(gloveKeys, key).toContain(key);
+          for (const url of [maps.map, maps.normalMap])
+            expect(existsSync(`public${url}`), url).toBe(true);
+        }
       }
     }
   });
@@ -73,7 +89,8 @@ describe("character skin registry", () => {
     expect(isCharacterSkinId("default")).toBe(true);
     expect(skinForMode("desert_raider", "br")).toBe("desert_raider");
     expect(skinFromCode(7)).toBe("sakura_rogue");
-    expect(skinFromCode(8)).toBe("default");
+    expect(skinFromCode(8)).toBe("whiskey_rose");
+    expect(skinFromCode(15)).toBe("default");
   });
 });
 
@@ -253,7 +270,12 @@ describe("skin files (art/blender/skins build output)", () => {
         }
         // Geometry budget: what is drawn for the rig, the outfit and the base meshes it keeps (the
         // Police head under the launch skins' balaclavas), within 22k triangles: the stock Police
-        // alone draws 19.5k.
+        // alone draws 19.5k. An outfit with levels of detail (skin_lods.mjs) is drawn whole only
+        // up close, so its full mesh may take the legendary brief's 35k (Mad Joker, 2026-12-03:
+        // "LOD0 25–35k"); its levels are held to theirs below.
+        const lods = file.json.nodes.some((n: { name?: string }) =>
+          n.name?.startsWith(`${rig}-lod`),
+        );
         let kept = 0;
         for (const keep of skin.keepBase[rig]) {
           const n = base.json.nodes.find(
@@ -262,7 +284,51 @@ describe("skin files (art/blender/skins build output)", () => {
           for (const p of base.json.meshes[n.mesh].primitives)
             kept += base.json.accessors[p.indices].count / 3;
         }
-        expect(count / 3 + kept).toBeLessThan(22_000);
+        expect(count / 3 + kept).toBeLessThan(lods ? 35_000 : 22_000);
+      }
+    });
+    it(`${id}: levels of detail, if any, are light, further out each, and share the outfit's vertices`, () => {
+      // No build-only attribute is left in the file (skin_lods.mjs removes "_lod", "_pose_*").
+      for (const mesh of file.json.meshes)
+        for (const p of mesh.primitives)
+          expect(Object.keys(p.attributes).filter((k) => k.startsWith("_"))).toEqual([]);
+      for (const rig of ["police", "terrorist"] as const) {
+        type Node = {
+          name?: string;
+          mesh?: number;
+          skin?: number;
+          extras?: Record<string, number>;
+        };
+        const nodes = file.json.nodes as Node[];
+        const outfit = nodes.find((n) => n.name === `${rig}-outfit`)!;
+        const levels = nodes
+          .filter((n) => /^\w+-lod\d+-outfit$/.test(n.name ?? "") && n.name!.startsWith(`${rig}-`))
+          .sort((a, b) => a.name!.localeCompare(b.name!));
+        if (!levels.length) continue;
+        // The brief's budgets per level: LOD1 10–15k, LOD2 4–7k, the distant one 1.5–3k.
+        const budget = [
+          [10_000, 15_000],
+          [4_000, 7_000],
+          [1_500, 3_000],
+        ];
+        expect(levels).toHaveLength(budget.length);
+        const full = file.json.meshes[outfit.mesh!].primitives[0];
+        let near = 0;
+        levels.forEach((n, i) => {
+          expect(n.name).toBe(`${rig}-lod${i + 1}-outfit`);
+          const prim = file.json.meshes[n.mesh!].primitives[0];
+          const tris = file.json.accessors[prim.indices].count / 3;
+          expect(tris, n.name).toBeGreaterThanOrEqual(budget[i]![0]!);
+          expect(tris, n.name).toBeLessThanOrEqual(budget[i]![1]!);
+          // The same skin and the same vertex buffers: only the triangle list is the level's own.
+          expect(n.skin).toBe(outfit.skin);
+          expect(prim.attributes).toEqual(full.attributes);
+          expect(prim.material).toBe(full.material);
+          // Switched to further out each (character-skin-mesh.ts outfitLods drops any that is not).
+          const at = n.extras?.lodDistance ?? 0;
+          expect(at, n.name).toBeGreaterThan(near);
+          near = at;
+        });
       }
     });
     it(`${id}: one material, at most three textures, and a small download`, () => {
@@ -272,4 +338,30 @@ describe("skin files (art/blender/skins build output)", () => {
       expect(file.bytes).toBeLessThan(3 * 1024 * 1024);
     });
   }
+});
+
+describe("Whiskey Rose license manifest", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/whiskey_rose.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+  };
+  it("lists only files that exist, each source with its committed CC BY licence and credit", () => {
+    expect(isCharacterSkinId(manifest.skin)).toBe(true);
+    expect(manifest.files).toContain(`public${CHARACTER_SKINS.whiskey_rose.asset}`);
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(source.license).toBe("CC-BY-4.0");
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain("CC-BY-4.0");
+      expect(credits, source.title).toContain(source.url);
+    }
+  });
 });

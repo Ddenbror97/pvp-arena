@@ -6,6 +6,7 @@ head's centre line; a ray that reaches the centre line without meeting a surface
 character (a gap). Run per pose, per rig; prints the gaps it finds and exits non-zero on any.
 
   python gap_check.py -- <skin.glb> <police|terrorist> [--keep Object_7] [--poses rest,aim,turn]
+         [--lod N]   (a level of detail, skin_lods.mjs, instead of the full outfit)
 """
 import math
 import os
@@ -23,6 +24,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 GLB, ROLE = argv[0], argv[1]
 KEEP = argv[argv.index("--keep") + 1].split(",") if "--keep" in argv else []
 POSES = (argv[argv.index("--poses") + 1] if "--poses" in argv else "rest,aim,turn").split(",")
+LOD = int(argv[argv.index("--lod") + 1]) if "--lod" in argv else 0  # level of detail (skin_lods.mjs)
 BASE = {"police": "police-swat.glb", "terrorist": "terrorist-fighter.glb"}
 REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
 
@@ -32,7 +34,7 @@ rig = next(o for o in base if o.type == "ARMATURE")
 skin = S.import_gltf(GLB)
 drawn = []
 for o in skin:
-    if o.type == "MESH" and o.name.startswith(ROLE):
+    if S.outfit_level(o, ROLE, LOD):
         for m in o.modifiers:
             if m.type == "ARMATURE":
                 m.object = rig
@@ -41,7 +43,7 @@ for o in skin:
         o.matrix_world = mw
         drawn.append(o)
 for o in list(skin):
-    if o.type == "ARMATURE" or (o.type == "MESH" and not o.name.startswith(ROLE)):
+    if o.type == "ARMATURE" or (o.type == "MESH" and not S.outfit_level(o, ROLE, LOD)):
         bpy.data.objects.remove(o)
 for o in base:
     if o.type == "MESH" and any(o.name.endswith(k) for k in KEEP):

@@ -1,0 +1,11 @@
+Model Information:
+* title:	Tactical pouch
+* source:	https://sketchfab.com/3d-models/tactical-pouch-522c43fcc586486c893f723956803852
+* author:	bronelovec (https://sketchfab.com/bronelovec)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Tactical pouch" (https://sketchfab.com/3d-models/tactical-pouch-522c43fcc586486c893f723956803852) by bronelovec (https://sketchfab.com/bronelovec) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

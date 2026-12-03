@@ -265,3 +265,104 @@ the straight collar-to-crown line leaves her turned head; both say so in their o
 0 see-through on the torso, forearms, thighs and shins in rest, aim and crouch on both rigs, and
 at the head and neck; 2–7 rays of ~4,000 at the top of each upper arm in aim/crouch, where the
 game's shoulder joint sits outside her slimmer armpit (renders from below show it closed).
+
+## Whiskey Rose (whiskey.py)
+
+A modern Western bounty hunter, the first of the Western Legends collection (owner's brief,
+2026-12-03; legendary, suggested $14.99, `availability: "dev"` until approved). Built exactly as
+Sakura Rogue (the same base, `sources/anna`, and the same bind-space fitting to both rigs, so
+hitboxes, animation, IK and the camera stay the base characters'), but with her own face, hair
+and outfit: the owner asked that every skin have its own face.
+
+| Part | How (`whiskey_design.py`, `whiskey_tex.py`) |
+| --- | --- |
+| face | reshaped with smooth displacements: a higher, longer bridge and a narrower nose, a brow ridge, high cheekbones over a hollow, a squarer jaw, a longer lower face and chin, a wider mouth with thinner lips, the eye sockets turned up at the outer corners; Anna's painted brows erased (local contrast) and new, straighter ones drawn hair by hair; lighter sun-kissed skin, freckles, hazel-green irises, natural Western makeup |
+| hair | chocolate brunette, swept back under the hat into a low ponytail with a leather tie (rigid on the head at its base, riding the neck and back toward its tip) |
+| hat | MadeByYeshe's leather cowboy hat (CC BY), fitted to her head, rigid on it; always worn (a character skin shows only the backpack in battle royale: character-gear.ts) |
+| top | a fitted ivory sleeveless tank, tucked in |
+| jeans | dark denim, closed tubes round each leg united and draped, tucked into the boots per rig by a ray-cast shaft wall (`tuck_hems`: every vertex near the shaft pulled inside it) |
+| gear | tooled brown belt with pouches and dmnscrm's engraved Western buckle (CC BY), an empty leather thigh holster (no firearm), a slim harness, a turquoise pendant and rings, laced leather wrist cuffs with a concho |
+| boots | alixor22's cowboy boot (CC BY), mirrored for the right foot and fitted to each rig's feet |
+| skin | decimated while closed, then removed under the garments with a margin drawn in under every edge; the rose tattoo on her right shoulder and upper arm, fingerless gloves painted on |
+
+One atlas (2048 colour, 1024 normal, 512 metal/rough); 21.3k triangles per rig (budget 22k).
+
+```bash
+python whiskey.py -- build/whiskey_rose.glb            # also writes build/whiskey_rose/whiskey_rose-forearm.webp
+cp build/whiskey_rose.glb build/whiskey_rose/whiskey_rose-forearm.webp ../../../public/fps/models/skins/
+python whiskey_check.py -- ../../../public/fps/models/skins/whiskey_rose.glb build/wr-check   # 16 game poses, both rigs
+node ../../../scripts/store/render-previews.mjs whiskey_rose   # store card and hero
+```
+
+`whiskey_check.py` poses the GLB in all 16 of the game's poses (game-poses.json) on both rigs:
+see-through (a ray from a point on the body's axes, inside the body, out to 3 m that meets
+nothing is a hole a far viewer could look into), poke-through of each layer through the one over
+it, and render sheets. Result: 0 see-through on both rigs in every pose.
+
+### First-person fingerless gloves (whiskey_fp_gloves.py)
+
+The first-person hands are the guns' own (every viewmodel shares its glove textures through
+`viewmodel-shared.glb`, by key), so her gloves are maps painted in those textures' UV layouts:
+the glove mesh rasterised in UV space (rest position and finger-bone weights per texel), the
+leather ending just past half of each proximal phalanx (the thumb's at half) with a rolled,
+stitched hem, her skin and nude nails beyond, the leather keeping the source glove's seams and
+padding in saddle brown. `first-person-skin.ts` swaps in a skin's `gloveMaps` by the glove
+texture's shared key. Every viewmodel uses one of two glove textures (viewmodel-shared.json: the
+rifles, shotgun, AWP, SMG and the knife, grenades and C4 hands share one; the Deagle has its own),
+so both are painted; any other glove texture would be recoloured as for every skin.
+
+```bash
+node fp_decode.mjs ../../../public/fps/models/m4a1-authored.glb /tmp/m4_plain.glb          # meshopt and quantisation off
+node fp_decode.mjs ../../../public/fps/models/deagle-police.glb /tmp/deagle_plain.glb
+node fp_decode.mjs ../../../public/fps/models/viewmodel-shared.glb /tmp/vshared.glb
+python whiskey_fp_gloves.py -- /tmp/m4_plain.glb /tmp/vshared.glb shared-702d3b47b2ef \
+  ../../../public/fps/models/skins/whiskey_rose-gloves-rifle 0.76,0.57,0.48 shared-fd8a5b914ab7
+python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-77627a72bccc \
+  ../../../public/fps/models/skins/whiskey_rose-gloves-pistol 0.76,0.57,0.48 shared-c9db72450b69
+node ../../../scripts/fps/viewmodel-capture/capture.mjs m4 /tmp/fp shots.json --weapon=rifle --skin=whiskey_rose
+```
+
+`fp_decode.mjs` needs `@gltf-transform/core`, `extensions` and `functions` with
+`meshoptimizer` (installed in a scratch folder, not in this repository's package.json).
+
+## Mad Joker (mad_joker.py)
+
+A legendary, unreleased Chaos Collection skin (owner's brief and reference image, 2026-12-03;
+`docs/FPS-MAD-JOKER.md`). The Sakura Rogue pipeline on a heavier CC4 base, `sources/fighter`
+(Jungle Jim, CC BY): his own face, not hers. Everything is designed in his bind space
+(`mad_joker_design.py`), painted (`mad_joker_tex.py`, the tattoos in `mad_joker_ink.py`) and
+fitted to each rig.
+
+| Part     | How                                                                                                                                                                                                                                     |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| head     | his own head, shaved and painted: cracked white greasepaint, diamond sockets, stubble; two red tufts of 13 solid locks each (no alpha)                                                                                                  |
+| mask     | an original lower-face half-mask (grin, cheek ridges), 23 modelled teeth, a red foam nose, a strap to the ears; the skin cut away under it                                                                                              |
+| tank     | the torso's skin cut along a field, decimated, pushed 4.5 mm out, a 3 mm closed shell                                                                                                                                                   |
+| trousers | closed tubes round each leg and the hips, the inner thighs kept apart; tucked into the boots                                                                                                                                            |
+| gear     | the chest rig (panel, four pouch boxes, side pouches, H straps), the chain of links with three grenades, the Falcon belt, the shell holder, the thigh rig, the cuff, band and bracelet: closed solids, each lifted over what it lies on |
+| boots    | Sakura's procedural combat boot (the downloaded ones were open at the sole)                                                                                                                                                             |
+
+Levels of detail (`skin_lods.mjs`, run by the build): 12k, 5.5k and 2.9k triangles from 8, 23–24
+and 42 m, each a triangle list over the full mesh's own vertices (the file grows by the lists
+alone). The build tags every part's levels (`LOD_RANGE`: the teeth and tufts give way to
+convex-hull stand-ins far away, the chain links and spikes leave), the tank's rim over the
+skin's cut edges (`LOCK_RIMS`), and the outfit's shape in three poses (`LOD_POSES`), so a level
+holds when posed, not just at rest. The game picks the level by size on screen
+(`character-skin-mesh.ts` OutfitLod: a scope's narrow view keeps the detail).
+
+```bash
+python mad_joker.py -- build/mad_joker.glb      # (--fast: half-size paint; ~50 s in full)
+cp build/mad_joker.glb build/mad_joker-forearm.webp ../../../public/fps/models/skins/
+G=../../../public/fps/models/skins/mad_joker.glb
+for r in police terrorist; do for l in 0 1 2 3; do
+  python hole_check.py -- $G $r --escape --lod $l; python gap_check.py -- $G $r --lod $l
+done; done
+python check_skin.py -- $G terrorist build/mj --lod 2 --poses rest,aim,crouch
+node ../../../scripts/fps/skin-preview/capture.mjs build/preview --lods   # the levels in the game
+node ../../../scripts/store/render-previews.mjs mad_joker
+```
+
+`--escape` counts a ray only if it starts in the open: under his closed tank the torso's skin
+is cut away, and a start sealed inside it would aim through the open shoulder at the upper
+arm's line with nothing to stop it, yet no camera can stand there. Results (2026-12-03): 0
+see-through rays on every level, both rigs, rest, aim and crouch; 0 at the head and neck.

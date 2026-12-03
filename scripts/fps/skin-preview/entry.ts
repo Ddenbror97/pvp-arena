@@ -326,6 +326,17 @@ declare global {
       n: number;
       seconds: number;
     }) => Promise<unknown>;
+    /**
+     * A skin's levels of detail in the game's renderer (character-skin-mesh.ts OutfitLod): the
+     * character seen from the front at `distance` metres through a `fov`° view (default 70, the
+     * game's), and the level and triangles drawn.
+     */
+    lodProbe: (o: {
+      seat: "A" | "B";
+      skin: CharacterSkinId;
+      distance: number;
+      fov?: number;
+    }) => Promise<{ level: number; tris: number; calls: number }>;
   }
 }
 window.skins = CHARACTER_SKIN_IDS;
@@ -383,13 +394,36 @@ window.show = async ({
   return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls };
 };
 
+window.lodProbe = async ({ seat, skin, distance, fov = 70 }) => {
+  await window.show({ seat, skin });
+  const a = actor(seat, skin, false);
+  const c = centre(a);
+  const was = cam.fov;
+  cam.fov = fov;
+  cam.updateProjectionMatrix();
+  cam.position.set(c.x, c.y + 0.15, c.z - distance);
+  cam.lookAt(c);
+  renderer.info.reset();
+  renderer.render(scene, cam);
+  const info = { tris: renderer.info.render.triangles, calls: renderer.info.render.calls };
+  let level = -1;
+  a.root.traverse((o) => {
+    if ((o as THREE.LOD).isLOD) level = (o as THREE.LOD).getCurrentLevel();
+  });
+  cam.fov = was;
+  cam.updateProjectionMatrix();
+  return { level, ...info };
+};
+
 window.posed = async ({ seat, skin, pose: p }) => {
   await window.show({ seat, skin, pose: p });
   const a = actor(seat, skin, false);
   let mesh: THREE.SkinnedMesh | null = null;
   a.root.traverse((o) => {
     const m = o as THREE.SkinnedMesh;
-    if (m.isSkinnedMesh && m.visible && m.name === "skin-outfit") mesh = m;
+    // (The full outfit, also while its level of detail shows another: skinLod 0.)
+    if (m.isSkinnedMesh && m.name === "skin-outfit" && (m.visible || m.userData["skinLod"] === 0))
+      mesh = m;
   });
   if (!mesh) throw new Error(`no outfit for ${skin}`);
   const m: THREE.SkinnedMesh = mesh;
