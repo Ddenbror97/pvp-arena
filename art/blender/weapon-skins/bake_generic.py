@@ -189,8 +189,11 @@ def crystal(P, N, pname, texel, opts):
 def cosmos(P, N, pname, texel, opts):
     """AWP "Crimson Cosmos" after the owner's reference: the stock is deep space, a pink-crimson
     nebula glowing at the front of the handguard and fading back into navy, densely sprinkled
-    with white, gold and amber stars; the scope tube is a blue starfield; the barrel, action,
-    bolt and scope rings stay matte black (as in the reference)."""
+    with white, gold and amber stars; the scope tube is a blue starfield.
+    (2026-12-03, owner: "the entire awp should be painted with the skin there is some black
+    areas like the pipe": the barrel, action, magazine, bolt and the scope's rings and turrets,
+    matte black in the first bake, are space too. The nebula runs on down the barrel, easing
+    from pink to violet toward the muzzle; the scope's rings and turrets are navy space.)"""
     n = len(P)
     stock = np.isin(pname, ("StockGeometry_1", "StockGeometry_2"))
     scope = np.isin(pname, ("ScopeGeometry_1", "ScopeGeometry_2"))
@@ -200,7 +203,8 @@ def cosmos(P, N, pname, texel, opts):
     # (not the turrets on top and the side, which stay black like the rings)
     tube = scope & (r < 0.05) & (P[:, 1] > 0.035) & (P[:, 1] < 0.12) & (np.abs(P[:, 0]) < 0.048)
     trigger = pname == "TriggerGeometry"
-    space = stock | tube | trigger
+    # every part is space (the scope's glass is not skinned at all: build_skins.py SKIP)
+    space = np.ones(n, bool)
     if opts.get("all"):
         # a battle royale attachment (bake_attachment.py): all of it is space, pink nebula
         # (opts["pink"]) or the scope tube's blue starfield
@@ -216,6 +220,8 @@ def cosmos(P, N, pname, texel, opts):
     cloud = smoothstep(0.35, 0.75, fbm(P + w * 0.08, 0.05, 5, 87))
     wisp = smoothstep(0.55, 0.8, fbm(P + w * 0.12, 0.02, 4, 89))
     front = smoothstep(-0.45, -0.95, P[:, 2])                      # 1 at the handguard's tip
+    # down the barrel the pink eases toward violet-navy, so the muzzle is not a flat pink pipe
+    front = front * (1 - 0.45 * smoothstep(-1.0, -1.6, P[:, 2]))
     if opts.get("pink"):
         front = np.full(n, opts["pink"])
     pinkness = np.clip(front * (0.35 + 0.8 * cloud), 0, 1)
