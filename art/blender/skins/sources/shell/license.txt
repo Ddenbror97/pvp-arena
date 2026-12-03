@@ -1,0 +1,11 @@
+Model Information:
+* title:	Shotgun shell - game-ready
+* source:	https://sketchfab.com/3d-models/shotgun-shell-game-ready-e213dfda76834d1a85dfe9410167cc2c
+* author:	kamsz (https://sketchfab.com/kamsz)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Shotgun shell - game-ready" (https://sketchfab.com/3d-models/shotgun-shell-game-ready-e213dfda76834d1a85dfe9410167cc2c) by kamsz (https://sketchfab.com/kamsz) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

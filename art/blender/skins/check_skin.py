@@ -4,6 +4,7 @@ meshes (the Police head) with the skin's outfit, posed, rendered from any side.
 
   python check_skin.py -- <skin.glb> <police|terrorist> <out prefix> [--poses rest,aim,...]
          [--views front:0,back:180,...] [--centre x,y,z] [--scale 2.1] [--size 480] [--base]
+         [--lod N]   (a level of detail, skin_lods.mjs, instead of the full outfit)
 
 --base renders the unchanged base character instead (for before/after sheets); --no-base draws
 none of the base meshes (skins that replace the whole character).
@@ -30,6 +31,7 @@ SCALE = float(opt("--scale", "2.1"))
 SIZE = int(opt("--size", "480"))
 ELEV = float(opt("--elev", "0"))
 ENGINE = opt("--engine", "CYCLES")
+LOD = int(opt("--lod", "0"))  # level of detail (skin_lods.mjs)
 BASE = {"police": "police-swat.glb", "terrorist": "terrorist-fighter.glb"}
 REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
 
@@ -39,7 +41,7 @@ rig = next(o for o in base if o.type == "ARMATURE")
 if "--base" not in argv:
     skin = S.import_gltf(GLB)
     for o in skin:
-        if o.type == "MESH" and o.name.startswith(ROLE):
+        if S.outfit_level(o, ROLE, LOD):
             # Bind to the base skeleton (as the game does), not the skin file's own copy.
             for m in o.modifiers:
                 if m.type == "ARMATURE":
@@ -48,7 +50,7 @@ if "--base" not in argv:
             o.parent = rig
             o.matrix_world = mw
     for o in list(skin):
-        if o.type == "ARMATURE" or (o.type == "MESH" and not o.name.startswith(ROLE)):
+        if o.type == "ARMATURE" or (o.type == "MESH" and not S.outfit_level(o, ROLE, LOD)):
             bpy.data.objects.remove(o)
     # The skin hides the base body; the Police head (Object_7) stays.
     # --no-base: the skin replaces every base mesh (keepBase [] in the registry).

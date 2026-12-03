@@ -48,7 +48,13 @@ import type { KnifeAttack } from "./protocol";
 import { GRENADE_TYPES, type GrenadeType, type ThrowKind } from "./grenades/rules";
 import { painkillerHold } from "./br/painkiller-anim";
 import { CHARACTER_SKINS, parseSkinId, type CharacterSkinId } from "./character-skins";
-import { bindOutfit, outfitSource, retainSkinAsset } from "./character-skin-mesh";
+import {
+  bindOutfit,
+  measuredBody,
+  outfitLods,
+  outfitSource,
+  retainSkinAsset,
+} from "./character-skin-mesh";
 import { createCloak, type Cloak } from "./character-cloak";
 
 /** A gun that can be worn on the back (the Desert Eagle stays in the thigh holster). */
@@ -675,9 +681,9 @@ export function createCharacter(
     for (const side of ["Left", "Right"]) bones.get(side + "Arm")?.traverse((o) => arm.add(o));
     const skins: THREE.SkinnedMesh[] = [];
     instance?.root.traverse((o) => {
-      // The meshes drawn now (a skin's outfit, or the base body it hides).
-      if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.visible && o.name !== "swim-view-arms")
-        skins.push(o as THREE.SkinnedMesh);
+      // The meshes drawn now (a skin's outfit, or the base body it hides; of an outfit with
+      // levels of detail, the full one).
+      if (measuredBody(o) && o.name !== "swim-view-arms") skins.push(o);
     });
     const arms: THREE.SkinnedMesh[] = [];
     for (const skin of skins) {
@@ -713,7 +719,9 @@ export function createCharacter(
       // Beside the camera, posed every frame: never culled by a rest-pose bound.
       mesh.frustumCulled = false;
       mesh.visible = false;
-      skin.parent!.add(mesh);
+      // Beside the outfit, not in its levels of detail (the swim view hides those whole).
+      const host = (skin.parent as THREE.LOD).isLOD ? skin.parent!.parent! : skin.parent!;
+      host.add(mesh);
       arms.push(mesh);
     }
     return arms;
@@ -1796,8 +1804,9 @@ export function createCharacter(
     let back = 0.12;
     root.updateWorldMatrix(true, true);
     instance?.root.traverse((o) => {
-      const m = o as THREE.SkinnedMesh;
-      if (!m.isSkinnedMesh || !m.visible || m.name === "swim-view-arms") return;
+      // (Of an outfit with levels of detail, the full one, whichever the distance shows.)
+      if (!measuredBody(o) || o.name === "swim-view-arms") return;
+      const m = o;
       m.skeleton.update();
       const pos = m.geometry.attributes["position"] as THREE.BufferAttribute;
       const range = m.geometry.drawRange,
@@ -1874,7 +1883,12 @@ export function createCharacter(
         const source = outfitSource(gltf.scene, rig);
         const bound =
           source && instance
-            ? bindOutfit(source, instance.root, { noVest: !!options.bareHead })
+            ? bindOutfit(
+                source,
+                instance.root,
+                { noVest: !!options.bareHead },
+                outfitLods(gltf.scene, rig),
+              )
             : null;
         if (!bound) {
           asset.release();
@@ -2149,7 +2163,9 @@ export function createCharacter(
             ((drawn as THREE.Mesh).isMesh ||
               (drawn as THREE.Line).isLine ||
               (drawn as THREE.Points).isPoints ||
-              (drawn as THREE.Sprite).isSprite) &&
+              (drawn as THREE.Sprite).isSprite ||
+              // An outfit's levels of detail whole: the renderer shows a level again each frame.
+              (o as THREE.LOD).isLOD) &&
             !viewArms?.includes(o as THREE.SkinnedMesh)
           ) {
             o.visible = false;

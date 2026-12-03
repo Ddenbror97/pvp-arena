@@ -270,7 +270,12 @@ describe("skin files (art/blender/skins build output)", () => {
         }
         // Geometry budget: what is drawn for the rig, the outfit and the base meshes it keeps (the
         // Police head under the launch skins' balaclavas), within 22k triangles: the stock Police
-        // alone draws 19.5k.
+        // alone draws 19.5k. An outfit with levels of detail (skin_lods.mjs) is drawn whole only
+        // up close, so its full mesh may take the legendary brief's 35k (Mad Joker, 2026-12-03:
+        // "LOD0 25–35k"); its levels are held to theirs below.
+        const lods = file.json.nodes.some((n: { name?: string }) =>
+          n.name?.startsWith(`${rig}-lod`),
+        );
         let kept = 0;
         for (const keep of skin.keepBase[rig]) {
           const n = base.json.nodes.find(
@@ -279,7 +284,51 @@ describe("skin files (art/blender/skins build output)", () => {
           for (const p of base.json.meshes[n.mesh].primitives)
             kept += base.json.accessors[p.indices].count / 3;
         }
-        expect(count / 3 + kept).toBeLessThan(22_000);
+        expect(count / 3 + kept).toBeLessThan(lods ? 35_000 : 22_000);
+      }
+    });
+    it(`${id}: levels of detail, if any, are light, further out each, and share the outfit's vertices`, () => {
+      // No build-only attribute is left in the file (skin_lods.mjs removes "_lod", "_pose_*").
+      for (const mesh of file.json.meshes)
+        for (const p of mesh.primitives)
+          expect(Object.keys(p.attributes).filter((k) => k.startsWith("_"))).toEqual([]);
+      for (const rig of ["police", "terrorist"] as const) {
+        type Node = {
+          name?: string;
+          mesh?: number;
+          skin?: number;
+          extras?: Record<string, number>;
+        };
+        const nodes = file.json.nodes as Node[];
+        const outfit = nodes.find((n) => n.name === `${rig}-outfit`)!;
+        const levels = nodes
+          .filter((n) => /^\w+-lod\d+-outfit$/.test(n.name ?? "") && n.name!.startsWith(`${rig}-`))
+          .sort((a, b) => a.name!.localeCompare(b.name!));
+        if (!levels.length) continue;
+        // The brief's budgets per level: LOD1 10–15k, LOD2 4–7k, the distant one 1.5–3k.
+        const budget = [
+          [10_000, 15_000],
+          [4_000, 7_000],
+          [1_500, 3_000],
+        ];
+        expect(levels).toHaveLength(budget.length);
+        const full = file.json.meshes[outfit.mesh!].primitives[0];
+        let near = 0;
+        levels.forEach((n, i) => {
+          expect(n.name).toBe(`${rig}-lod${i + 1}-outfit`);
+          const prim = file.json.meshes[n.mesh!].primitives[0];
+          const tris = file.json.accessors[prim.indices].count / 3;
+          expect(tris, n.name).toBeGreaterThanOrEqual(budget[i]![0]!);
+          expect(tris, n.name).toBeLessThanOrEqual(budget[i]![1]!);
+          // The same skin and the same vertex buffers: only the triangle list is the level's own.
+          expect(n.skin).toBe(outfit.skin);
+          expect(prim.attributes).toEqual(full.attributes);
+          expect(prim.material).toBe(full.material);
+          // Switched to further out each (character-skin-mesh.ts outfitLods drops any that is not).
+          const at = n.extras?.lodDistance ?? 0;
+          expect(at, n.name).toBeGreaterThan(near);
+          near = at;
+        });
       }
     });
     it(`${id}: one material, at most three textures, and a small download`, () => {

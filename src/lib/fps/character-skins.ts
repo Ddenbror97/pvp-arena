@@ -21,6 +21,7 @@ export const CHARACTER_SKIN_IDS = [
   "neon_maverick",
   "sakura_rogue",
   "whiskey_rose",
+  "mad_joker",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -257,6 +258,32 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     preview: { swatch: ["#5C3820", "#EFE8DA", "#27344F", "#B9B9BE", "#2FA89A"] },
     availability: "released",
     collection: "western_legends",
+  },
+  mad_joker: {
+    id: "mad_joker",
+    code: 9,
+    name: "Mad Joker",
+    description:
+      "Grinning white half-mask with a red nose, cracked greasepaint, red horn tufts, a black-and-grey tattoo sleeve, a chest rig with a chain of grenades, red shells on the belt and faded woodland cargo trousers.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins mad_joker.py: a tattooed clown mercenary (CC4 base "fighter", CC BY; no
+    // other skin uses him) fitted to both rigs by his own weights, as Sakura Rogue: skeletons,
+    // hitboxes, animation and camera unchanged. His own head and body replace the base meshes.
+    // No vest range: the battle royale draws him whole (only a looted backpack is added).
+    // Code 9 (8 is Whiskey Rose's). On sale at $19.99 (owner, 2026-12-03):
+    // 20261203215000_fps_mad_joker_skin.sql, 20261203215100_store_release_mad_joker.sql.
+    asset: "/fps/models/skins/mad_joker.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#30331f",
+      sleeves: "#a89386",
+      bareForearms: "/fps/models/skins/mad_joker-forearm.webp",
+    },
+    preview: { swatch: ["#E6E3DA", "#B3201C", "#4A4D33", "#6B6352", "#141414"] },
+    availability: "released",
+    collection: "chaos",
   },
 };
 
