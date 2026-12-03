@@ -32,6 +32,7 @@ import sakura_geo as G
 import sakura_design as SD
 import sakura as SK
 import mad_queen_design as D
+import mad_queen_tex as X
 import skintex as T
 
 REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
@@ -91,6 +92,195 @@ def design():
         objs[cuff.name[4:]] = cuff
     extras = {"top_field": top_field, "tails": tails, "full": full}
     return objs, Lc, J, extras
+
+
+def weights(objs, extras):
+    """Anna's weights on every part (her bones): garments from the whole skin under them, hard
+    parts rigid on the bone they sit on, the ponytails from the head down to the chest."""
+    full = extras["full"]
+    no_head = lambda n: not SD.has(n, ("Head", "Facial", "Jaw", "Eye", "Teeth", "Tongue"))
+    upper = lambda n: not SD.has(n, SD.LEG_BONES) and no_head(n)
+    hipish = lambda n: SD.has(n, SD.HIP_BONES)
+    for k, o in objs.items():
+        if k == "skin":
+            continue
+        if k in ("top",) or k.startswith(("choker", "chain")):
+            G.weights_from(o, full, smooth_iters=2, only=upper)
+        elif k == "jacket" or k.startswith("cuff-"):
+            G.weights_from(o, full, smooth_iters=3, only=upper)
+        elif k == "shorts" or k.startswith(("strap", "kneestrap", "kneepad")):
+            G.weights_from(o, full, smooth_iters=2, only=lambda n: SD.has(n, SD.LEG_BONES + SD.HIP_BONES))
+        elif k == "belt":
+            G.weights_from(o, full, smooth_iters=2, only=hipish)
+        elif k.startswith(("wrist-", "wstud")):
+            G.weights_from(o, full, smooth_iters=1, only=lambda n: SD.has(n, ("Forearm", "Hand")))
+        elif k.startswith(("buckle", "pouch")):
+            G.rigid(o, {k2: v for k2, v in G.weights_at(full, S.verts(o).mean(0)).items() if hipish(k2)} or {"Pelvis": 1.0})
+        elif k.startswith("droppouch"):
+            G.rigid(o, G.weights_at(full, S.verts(o).mean(0)))
+        elif k.startswith(("cstud", "charm")):
+            G.rigid(o, {"NeckTwist01": 1.0})
+        elif k.startswith("pendant"):
+            G.rigid(o, {"Spine02": 1.0})
+        elif k.startswith(("hoop", "lash", "haircuff")):
+            G.rigid(o, {"Head": 1.0})
+    for tail, cuff, base, path in extras["tails"]:
+        ponytail_weights(tail, path)
+    for o in objs.values():
+        if any(g.name.startswith("CC_Base_") for g in o.vertex_groups):
+            for g in o.vertex_groups:
+                g.name = SB.short(g.name)
+
+
+def ponytail_weights(tail, path):
+    """Rigid on the head from the cuff to a third of the way down, then toward the neck, and the
+    tips on the upper chest they lie on (no hair simulation; the head's turn sways them)."""
+    path = np.asarray(path).reshape(-1, 3)
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    s_of = d / d[-1]
+    P = S.verts(tail)
+    from scipy.spatial import cKDTree
+    _, k = cKDTree(path).query(P)
+    s = s_of[k]
+    head = np.interp(s, [0, 0.3, 0.75, 1.0], [1.0, 1.0, 0.45, 0.2])
+    neck = np.interp(s, [0, 0.3, 0.75, 1.0], [0.0, 0.0, 0.35, 0.35])
+    chest = 1 - head - neck
+    for g in list(tail.vertex_groups):
+        tail.vertex_groups.remove(g)
+    for name, w in (("Head", head), ("NeckTwist02", neck), ("Spine02", chest)):
+        g = tail.vertex_groups.new(name=name)
+        for i in np.nonzero(w > 1e-4)[0]:
+            g.add([int(i)], float(w[i]), "REPLACE")
+
+
+# ---- the skin: budget and cuts -----------------------------------------------------------------
+
+
+def covered(skin, top_field, Lc):
+    """Per vertex: under a garment (well inside, not the margin under an edge)."""
+    part = SD.part_of_faces(skin)
+    V = S.verts(skin)
+    vpart = np.empty(len(V), object)
+    for p, k in zip(skin.data.polygons, part):
+        vpart[list(p.vertices)] = k
+    torso = np.isin(vpart, ["body", "arm", "leg"])
+    legbody = np.isin(vpart, ["leg", "body"])
+    tv, sv = top_field(V), D.shorts_field(V)
+    vin = (torso & (tv > 0.014)) | (legbody & (sv > 0.03))
+    vin |= (vpart == "leg") & (V[:, 2] < 0.2)  # inside the boots
+    # Under the jacket: the upper arms to the rolled cuff, the back and sides of the torso.
+    armv = vpart == "arm"
+    for side in ("Left", "Right"):
+        sh, el, wr = (np.asarray(Lc[side + k]) for k in ("Arm", "ForeArm", "Hand"))
+        u = el - sh
+        t = ((V - sh) @ u) / (u @ u)
+        d, _ = S.point_segment_distance(V, sh, el)
+        vin |= armv & (t > 0.18) & (t < 1.01) & (d < 0.08)
+        u2 = wr - el
+        t2 = ((V - el) @ u2) / (u2 @ u2)
+        d2, _ = S.point_segment_distance(V, el, wr)
+        vin |= armv & (t2 > -0.01) & (t2 < 0.3) & (d2 < 0.07)
+    back = (vpart == "body") & (V[:, 2] > 1.14) & (V[:, 2] < 1.37) & ((V[:, 1] > 0.0) | (np.abs(V[:, 0]) > 0.135))
+    vin |= back
+    return vin
+
+
+def cut_skin(skin, top_field, Lc):
+    vin = covered(skin, top_field, Lc)
+    kill = np.array([all(vin[list(p.vertices)]) for p in skin.data.polygons])
+    G.delete_faces(skin, kill)
+    P = S.verts(skin)
+    N = G.vertex_normals(skin)
+    tv, sv = top_field(P), D.shorts_field(P)
+    pull = np.maximum(np.clip(tv / 0.012, 0, 1), np.clip(sv / 0.012, 0, 1)) * 0.0025
+    S.set_verts(skin, P - N * pull[:, None])
+
+
+def decimate_skin(skin, target):
+    """The skin to the budget with every region keeping its share: the face and eyes most, then
+    the hands, the head, the legs (bare under the fishnets), the arms and torso; the scalp least."""
+    P = S.verts(skin)
+    part = SD.part_of_faces(skin)
+    vpart = np.empty(len(P), object)
+    for p, k in zip(skin.data.polygons, part):
+        vpart[list(p.vertices)] = k
+    az, el = SD.head_angles(P)
+    head = vpart == "head"
+    face = head & (np.abs(az) < 62) & (el > -50) & (el < 24)
+    scalp = head & (SD.hair_amount(P) > 0.5)
+    hands = np.zeros(len(P), bool)
+    for v in skin.data.vertices:
+        for gg in v.groups:
+            n = skin.vertex_groups[gg.group].name
+            if gg.weight > 0.5 and SD.has(n, ("Hand", "Thumb", "Index", "Mid", "Ring", "Pinky")):
+                hands[v.index] = True
+    w = np.select([face | (vpart == "eye"), hands, scalp, head, vpart == "leg", np.isin(vpart, ["arm", "body"])],
+                  [1.0, 0.75, 0.2, 0.5, 0.4, 0.35], 0.0)
+    g = skin.vertex_groups.new(name="_protect")
+    for i in np.nonzero(w > 0)[0]:
+        g.add([int(i)], float(w[i]), "REPLACE")
+    t = G.tris(skin)
+    ref_tree = G.bvh(skin)
+    if t > target:
+        m = skin.modifiers.new("dec", "DECIMATE")
+        m.ratio = target / t
+        m.vertex_group = "_protect"
+        m.invert_vertex_group = True
+        m.vertex_group_factor = 10.0
+        m.use_collapse_triangulate = True
+        bpy.context.view_layer.objects.active = skin
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    skin.vertex_groups.remove(skin.vertex_groups["_protect"])
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(skin.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(skin.data)
+    bm.free()
+    skin.data.update()
+    SK.unfold(skin, ref_tree)
+
+
+def budget_skin(skin, top_field, Lc, target):
+    """Decimate the closed skin so that what remains after the cuts is `target` triangles."""
+    pre = target * 2
+    for _ in range(5):
+        trial = skin.copy()
+        trial.data = skin.data.copy()
+        G.link(trial)
+        decimate_skin(trial, pre)
+        cut_skin(trial, top_field, Lc)
+        got = G.tris(trial)
+        if abs(got - target) < target * 0.02:
+            bpy.data.objects.remove(skin)
+            trial.name = "src-skin"
+            return trial
+        bpy.data.objects.remove(trial)
+        pre = int(pre * target / got)
+    trial = skin.copy()
+    trial.data = skin.data.copy()
+    G.link(trial)
+    decimate_skin(trial, pre)
+    cut_skin(trial, top_field, Lc)
+    bpy.data.objects.remove(skin)
+    trial.name = "src-skin"
+    return trial
+
+
+def budgets(objs, extras, Lc):
+    objs["skin"] = budget_skin(objs["skin"], extras["top_field"], Lc, BUDGET["skin"])
+    G.decimate_to(objs["shorts"], BUDGET["shorts"])
+    G.decimate_to(objs["jacket"], BUDGET["jacket"])
+    G.decimate_to(objs["belt"], BUDGET["belt"])
+    for k, o in objs.items():
+        if k.startswith("ponytail"):
+            G.decimate_to(o, BUDGET["ponytail"])
+        elif k.startswith(("haircuff", "cuff-")):
+            G.decimate_to(o, 220)
+        elif k.startswith(("strap", "kneestrap", "choker", "wrist-")):
+            G.decimate_to(o, 200)
+        elif k.startswith(("chain", "hoop")):
+            G.decimate_to(o, 120)
 
 
 # ---- shape pass: flat colours in her bind space ------------------------------------------------
@@ -157,20 +347,107 @@ def boots_in_bind(Lc):
     return out
 
 
+# ---- per rig ------------------------------------------------------------------------------------
+
+_BOOT = {}
+
+
+def boot_source():
+    if "o" in _BOOT:
+        return _BOOT["o"]
+    o, _ = D.combat_boot()
+    o.hide_render = True
+    _BOOT["o"] = o
+    return o
+
+
+def fit_boots(role, rig, base, height=0.29):
+    """The platform boots on the rig's own feet (the base foot's length and width + 7 mm all
+    round, the shaft to mid shin), weighted like the base foot (shin, foot, toes)."""
+    raw = boot_source()
+    body = max((o for o in base if o.type == "MESH"), key=lambda o: len(o.data.vertices))
+    BP = S.verts(body)
+    dom = SD.dominant(body)
+    out = []
+    for side in ("Left", "Right"):
+        foot = np.array([d in (side + "Foot", side + "ToeBase") for d in dom]) & (BP[:, 2] < 0.3)
+        F = BP[foot]
+        lo, hi = F.min(0), F.max(0)
+        b = raw.copy()
+        b.data = raw.data.copy()
+        b.name = f"{role}-boot-{side}"
+        G.link(b)
+        b.hide_render = False
+        Q = S.verts(b)
+        qlo, qhi = Q.min(0), Q.max(0)
+        length, width = (hi[1] - lo[1]) + 0.014, (hi[0] - lo[0]) + 0.014
+        k = np.array([width / (qhi[0] - qlo[0]), length / (qhi[1] - qlo[1]), height / (qhi[2] - qlo[2])])
+        c_src = np.array([(qlo[0] + qhi[0]) / 2, (qlo[1] + qhi[1]) / 2, qlo[2]])
+        c_dst = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, max(lo[2], 0.0)])
+        S.set_verts(b, (Q - c_src) * k + c_dst)
+        S.transfer_weights(b, body, rig, smooth=1)
+        G.restrict(b, {f"{side}Leg", f"{side}Foot", f"{side}ToeBase"})
+        b.parent = rig
+        out.append(b)
+    return out
+
+
+def fit_rig(role, objs, Lc):
+    base = S.import_gltf(os.path.join(REPO, "public", "fps", "models", BASE[role]))
+    rig = next(o for o in base if o.type == "ARMATURE")
+    rig.name = f"{role}-rig"
+    Lg, police = SB.game_landmarks(rig)
+    M = SB.bone_maps(Lc, Lg, police)
+    fitted = {k: SB.fit_object(o, role, rig, M, police) for k, o in objs.items()}
+    for b in fit_boots(role, rig, base):
+        fitted[b.name] = b
+    for o in base:
+        if o.type == "MESH":
+            bpy.data.objects.remove(o)
+    return rig, fitted
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out = argv[0] if argv and not argv[0].startswith("--") else os.path.join(S.HERE, "build", "mad_queen.glb")
     S.reset()
     objs, Lc, J, extras = design()
-    for k, o in objs.items():
-        log(f"  {k:18s} {G.tris(o):6d}")
-    log("total", sum(G.tris(o) for o in objs.values()))
     if "--shape" in argv:
         bpy.data.objects.remove(extras["full"])
         shape_render(objs, argv[argv.index("--shape") + 1], boots_in_bind(Lc))
         if "--blend" in argv:
             bpy.ops.wm.save_as_mainfile(filepath=argv[argv.index("--blend") + 1])
         return
+    weights(objs, extras)
+    log("weights")
+    budgets(objs, extras, Lc)
+    bpy.data.objects.remove(extras["full"])
+    for k, o in objs.items():
+        log(f"  {k:18s} {G.tris(o):6d}")
+    log("total", sum(G.tris(o) for o in objs.values()), "+ boots", 2 * G.tris(boot_source()))
+    bases = [np.asarray(t[2]) for t in extras["tails"]]
+    X.build(objs, boot_source(), Lc, J, bases, fast=FAST)
+    log("atlas")
+    report = {}
+    for role in ("police", "terrorist"):
+        rig, fitted = fit_rig(role, objs, Lc)
+        outfit = SK.merge(role, rig, fitted)
+        report[role] = {"triangles": outfit["triangles"], "vertices": len(outfit.data.vertices)}
+        log("fitted", role, report[role])
+    if "--blend" in argv:
+        bpy.ops.wm.save_as_mainfile(filepath=argv[argv.index("--blend") + 1])
+    T.export(out, report, SKIN_ID, {})
+    from PIL import Image
+    atlas = np.asarray(Image.open(os.path.join(S.HERE, "build", SKIN_ID, "color.png")).convert("RGB")).astype(np.float32) / 255
+    n = atlas.shape[0]
+    u0, v0, u1, v1 = X.CELLS["arm"]
+    cell = atlas[int((1 - v1) * n):int((1 - v0) * n), int(u0 * n):int(u1 * n)]
+    sk = cell.reshape(-1, 3)
+    sk = sk[(sk.sum(1) > 0.9) & (sk[:, 0] > sk[:, 2] * 1.1) & (sk[:, 0] < sk[:, 1] * 1.6)]
+    fa = X.forearm_texture(np.median(sk, 0))
+    fp = os.path.join(os.path.dirname(os.path.abspath(out)), f"{SKIN_ID}-forearm.webp")
+    fa.save(fp, quality=86)
+    log("first-person forearm", fp, np.median(sk, 0).round(3))
 
 
 if __name__ == "__main__":
