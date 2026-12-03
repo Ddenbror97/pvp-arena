@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { indexableHead } from "@/lib/seo/indexable-head";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CircleDot, Coins, Dices, Grid2X2, ShieldCheck, Spade, Trophy } from "lucide-react";
 import { drawTicket, hexToBytes, sha256Hex } from "@/lib/jackpot/fairness";
 import {
   coinflipMessage,
@@ -79,110 +80,169 @@ A missing reveal voids the hand before any card or blind: no money moves.
 After the hand: server_seed is published and anyone can rebuild the whole deck.`;
 
 type Tab = "jackpot" | "coinflip" | "roulette" | "slott" | "poker" | "pool";
+const PROTOCOLS = [
+  { id: "jackpot", label: "Jackpot", icon: Trophy },
+  { id: "coinflip", label: "Coinflip", icon: Coins },
+  { id: "roulette", label: "Roulette", icon: CircleDot },
+  { id: "slott", label: "P2P Slott", icon: Grid2X2 },
+  { id: "poker", label: "Poker", icon: Spade },
+  { id: "pool", label: "8-ball pool", icon: Dices },
+] as const;
 
 function FairnessPage() {
   const [tab, setTab] = useState<Tab>("jackpot");
+  const tabButtons = useRef<Array<HTMLButtonElement | null>>([]);
+
+  function moveTab(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    const next =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? PROTOCOLS.length - 1
+          : event.key === "ArrowRight" || event.key === "ArrowDown"
+            ? (index + 1) % PROTOCOLS.length
+            : event.key === "ArrowLeft" || event.key === "ArrowUp"
+              ? (index - 1 + PROTOCOLS.length) % PROTOCOLS.length
+              : null;
+    if (next === null) return;
+    const target = PROTOCOLS[next];
+    if (!target) return;
+    event.preventDefault();
+    setTab(target.id);
+    tabButtons.current[next]?.focus();
+  }
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
-      <h1 className="font-display text-2xl sm:text-3xl">Fairness protocol</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Jackpot, Coinflip, Roulette and P2P Slott commit a secret seed and reveal it so you can
-        recompute the draw. Poker publishes the shuffle. 8-ball does not draw a winner: the seed
-        only racks the balls, and you replay the shots through the published rules. A paid winner
-        that disagrees with that replay is not a verified result.
-      </p>
-      <section
-        className="mt-5 rounded-xl border border-border bg-card p-4"
-        aria-labelledby="fps-fairness"
+    <div className="min-h-[inherit] bg-[#090915] text-foreground lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)]">
+      <nav
+        aria-label="Fairness sections"
+        className="min-w-0 border-b border-white/10 bg-[#0d0d1b] lg:border-r lg:border-b-0"
       >
-        <h2 id="fps-fairness" className="font-display text-lg">
-          PvPStrike: server-validated gameplay
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          PvPStrike is a competitive FPS, not a random draw. Its match server validates movement,
-          ammunition, hits and damage and records the round scores and match winner. No committed
-          seed chooses that winner. The calculators below do not verify FPS matches, and a recorded
-          result is not proof that every player input was unaided.
-        </p>
-        <p className="mt-2 text-sm">
-          <Link to="/fps-1v1" className="text-primary hover:underline">
-            FPS rules, fees and public results
-          </Link>
-          {" · "}
-          <Link to="/how-it-works" hash="games" className="text-primary hover:underline">
-            How the games work
-          </Link>
-        </p>
-      </section>
-
-      <div
-        className="mt-5 grid grid-cols-3 gap-1.5 sm:grid-cols-6 rounded-xl border border-border bg-card p-1.5"
-        role="tablist"
-        aria-label="Protocol"
-      >
-        {(
-          [
-            ["jackpot", "Jackpot"],
-            ["coinflip", "Coinflip"],
-            ["roulette", "Roulette"],
-            ["slott", "P2P Slott"],
-            ["poker", "Poker"],
-            ["pool", "8-ball"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={cn(
-              "rounded-lg py-2 font-display text-xs uppercase tracking-widest transition",
-              tab === id
-                ? "bg-primary/15 text-primary"
-                : "text-muted-foreground hover:text-foreground",
-            )}
+        <div className="lg:sticky lg:top-16 lg:py-7">
+          <p className="hidden px-5 pb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45 lg:block">
+            Verify a game
+          </p>
+          <div
+            role="tablist"
+            aria-label="Game protocol"
+            className="flex gap-1 overflow-x-auto p-2 lg:flex-col lg:gap-0.5 lg:p-0"
           >
-            {label}
-          </button>
-        ))}
-      </div>
+            {PROTOCOLS.map(({ id, label, icon: Icon }, index) => (
+              <button
+                key={id}
+                ref={(node) => {
+                  tabButtons.current[index] = node;
+                }}
+                id={`fairness-tab-${id}`}
+                type="button"
+                role="tab"
+                aria-controls="fairness-panel"
+                aria-selected={tab === id}
+                tabIndex={tab === id ? 0 : -1}
+                onClick={() => setTab(id)}
+                onKeyDown={(event) => moveTab(event, index)}
+                className={cn(
+                  "relative flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary lg:w-full lg:rounded-none lg:px-5",
+                  tab === id
+                    ? "bg-violet-500/15 text-white before:absolute before:inset-y-2 before:left-0 before:hidden before:w-0.5 before:rounded-full before:bg-violet-400 lg:before:block"
+                    : "text-white/60 hover:bg-white/5 hover:text-white",
+                )}
+              >
+                <Icon className="size-4 shrink-0" aria-hidden />
+                {label}
+              </button>
+            ))}
+          </div>
+          <a
+            href="#fps-fairness"
+            className="flex min-h-11 items-center gap-3 border-t border-white/10 px-3 text-sm text-white/60 hover:text-white focus-visible:outline-2 focus-visible:outline-primary lg:px-5 lg:pt-3"
+          >
+            <ShieldCheck className="size-4 shrink-0" aria-hidden />
+            FPS games
+          </a>
+        </div>
+      </nav>
 
-      <div className="mt-6">
-        {tab === "jackpot" ? (
-          <JackpotSection />
-        ) : tab === "coinflip" ? (
-          <CoinflipSection />
-        ) : tab === "roulette" ? (
-          <RouletteSection />
-        ) : tab === "slott" ? (
-          <SlottSection />
-        ) : tab === "poker" ? (
-          <PokerSection />
-        ) : (
-          <PoolSection />
-        )}
+      <div className="min-w-0 pb-16">
+        <header className="border-b border-violet-400/20 bg-[radial-gradient(ellipse_at_75%_100%,rgb(89_31_159/0.35),transparent_55%),linear-gradient(105deg,#101023,#151026_75%,#090915)] px-5 py-5 sm:px-6 lg:px-8">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Fairness</h1>
+          <p className="mt-1 max-w-[75ch] text-sm text-white/65">
+            Jackpot, Coinflip, Roulette and P2P Slott reveal their committed seeds so you can
+            recompute the draw. Poker publishes its shuffle; 8-ball lets you replay the shots. A
+            paid result that disagrees with that replay is not verified. Pick a game to check a
+            recorded result.
+          </p>
+        </header>
+        <div className="min-w-0 max-w-[68rem] px-4 pt-5 sm:px-6 lg:px-7 xl:px-9">
+          <h2 className="text-lg font-semibold tracking-tight">
+            {PROTOCOLS.find((p) => p.id === tab)?.label}
+          </h2>
+          <div
+            id="fairness-panel"
+            role="tabpanel"
+            aria-labelledby={`fairness-tab-${tab}`}
+            tabIndex={0}
+            className="mt-2 min-w-0 scroll-mt-24 focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {tab === "jackpot" ? (
+              <JackpotSection />
+            ) : tab === "coinflip" ? (
+              <CoinflipSection />
+            ) : tab === "roulette" ? (
+              <RouletteSection />
+            ) : tab === "slott" ? (
+              <SlottSection />
+            ) : tab === "poker" ? (
+              <PokerSection />
+            ) : (
+              <PoolSection />
+            )}
+          </div>
+          <section
+            id="fps-fairness"
+            className="mt-8 scroll-mt-24 rounded-xl border border-border bg-card p-3 sm:p-4"
+            aria-labelledby="fps-fairness-title"
+          >
+            <h2 id="fps-fairness-title" className="text-base font-semibold">
+              PvPStrike: server-validated gameplay
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              PvPStrike is a competitive FPS, not a random draw. Its match server validates
+              movement, ammunition, hits and damage and records the round scores and match winner.
+              No committed seed chooses that winner. The calculators above do not verify FPS
+              matches, and a recorded result is not proof that every player input was unaided.
+            </p>
+            <p className="mt-2 text-sm">
+              <Link to="/fps-1v1" className="text-primary hover:underline">
+                FPS rules, fees and public results
+              </Link>
+              {" · "}
+              <Link to="/how-it-works" hash="games" className="text-primary hover:underline">
+                How the games work
+              </Link>
+            </p>
+          </section>
+          <p className="mt-6 text-sm text-muted-foreground">
+            Want to check results by hand? Read our{" "}
+            <Link
+              to="/guides/$slug"
+              params={{ slug: "provably-fair-calculator" }}
+              className="text-primary hover:underline"
+            >
+              provably fair calculator guide
+            </Link>{" "}
+            or learn how{" "}
+            <Link
+              to="/guides/$slug"
+              params={{ slug: "hmac-sha256-provably-fair" }}
+              className="text-primary hover:underline"
+            >
+              HMAC-SHA256
+            </Link>{" "}
+            works.
+          </p>
+        </div>
       </div>
-      <p className="mt-8 text-center text-sm text-muted-foreground">
-        Want to check results by hand? Read our{" "}
-        <Link
-          to="/guides/$slug"
-          params={{ slug: "provably-fair-calculator" }}
-          className="text-primary hover:underline"
-        >
-          provably fair calculator guide
-        </Link>{" "}
-        or learn how{" "}
-        <Link
-          to="/guides/$slug"
-          params={{ slug: "hmac-sha256-provably-fair" }}
-          className="text-primary hover:underline"
-        >
-          HMAC-SHA256
-        </Link>{" "}
-        works.
-      </p>
     </div>
   );
 }
@@ -210,7 +270,7 @@ function JackpotSection() {
         winning ticket — you can recompute it below, or open any completed game and press “Verify”.
       </p>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <Card title="Verify a draw">
           <div className="grid gap-3">
             <div className="space-y-1.5">
@@ -256,7 +316,7 @@ function JackpotSection() {
         <RecordedCheck title="Check a recorded Jackpot game" id="jpcheck" run={checkJackpot} />
       </div>
 
-      <div className="mt-4 grid gap-2 lg:grid-cols-2">
+      <div className="mt-3 grid gap-2 lg:grid-cols-2">
         <details className="rounded-2xl border border-border bg-card p-4">
           <summary className="cursor-pointer font-display text-sm">How the draw works</summary>
           <pre className="tabular mt-3 overflow-x-auto text-[11px] leading-relaxed text-muted-foreground">
@@ -311,7 +371,7 @@ function CoinflipSection() {
         one game can never be reused for another. One HMAC bit decides the side — exactly 50/50.
       </p>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <Card title="Verify a coinflip">
           <div className="grid gap-3">
             <div className="space-y-1.5">
@@ -349,7 +409,7 @@ function CoinflipSection() {
         <RecordedCheck title="Check a recorded Coinflip game" id="cfcheck" run={checkCoinflip} />
       </div>
 
-      <div className="mt-4 grid gap-2 lg:grid-cols-2">
+      <div className="mt-3 grid gap-2 lg:grid-cols-2">
         <details className="rounded-2xl border border-border bg-card p-4">
           <summary className="cursor-pointer font-display text-sm">How the draw works</summary>
           <pre className="tabular mt-3 overflow-x-auto text-[11px] leading-relaxed text-muted-foreground">
@@ -718,9 +778,9 @@ a later physics version will not confirm this match`}</pre>
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mt-4 rounded-2xl border border-border bg-card p-4">
-      <h2 className="font-display text-sm uppercase tracking-widest">{title}</h2>
-      <div className="mt-3">{children}</div>
+    <div className="mt-3 min-w-0 rounded-xl border border-border bg-card p-3 sm:p-4">
+      <h3 className="font-display text-sm uppercase tracking-widest">{title}</h3>
+      <div className="mt-2.5">{children}</div>
     </div>
   );
 }
