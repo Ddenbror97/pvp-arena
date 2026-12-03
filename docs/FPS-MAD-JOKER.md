@@ -1,7 +1,6 @@
 # Mad Joker (legendary character skin, Chaos Collection)
 
-Owner's brief and reference image, 2026-12-03. Internal id `mad_joker`, unpublished: the cosmetic
-row is inactive and there is no store product until the owner releases it.
+Owner's brief and reference image, 2026-12-03. Internal id `mad_joker`, on sale at $19.99.
 
 ## Reference analysis
 
@@ -167,11 +166,8 @@ triangles than Sakura Rogue (33.8k against about 22k), but the levels bring that
   which mesh counts as the body for the arm cut and gear fitting.
 - `tests/fps-parachute-skins.test.ts`: uses the 4-bit skin code (code 9).
 
-## Release (owner only)
+## Release
 
-Nothing is on sale and nothing was written to the production database.
-
-1. Approve the look, performance and price.
-2. Apply `supabase/migrations/20261203190000_fps_mad_joker_skin.sql` (an inactive
-   `cosmetics` row, suggested $14.99), then set it active when ready to sell.
-3. Change `availability` from `"dev"` to `"released"` in `src/lib/fps/character-skins.ts`.
+On sale at $19.99 (owner, 2026-12-03): `availability: "released"`, the cosmetic set active and
+the store product `mad_joker` added by `20261203215100_store_release_mad_joker.sql` (sort order
+80, after Whiskey Rose). Price, visibility and order stay editable in the admin console.

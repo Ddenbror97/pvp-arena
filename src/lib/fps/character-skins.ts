@@ -272,8 +272,8 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     // other skin uses him) fitted to both rigs by his own weights, as Sakura Rogue: skeletons,
     // hitboxes, animation and camera unchanged. His own head and body replace the base meshes.
     // No vest range: the battle royale draws him whole (only a looted backpack is added).
-    // Code 9 (8 is Whiskey Rose's). In development: not on sale until the owner approves
-    // (cosmetics row inactive, suggested $14.99: 20261203190000_fps_mad_joker_skin.sql).
+    // Code 9 (8 is Whiskey Rose's). On sale at $19.99 (owner, 2026-12-03):
+    // 20261203215000_fps_mad_joker_skin.sql, 20261203215100_store_release_mad_joker.sql.
     asset: "/fps/models/skins/mad_joker.glb",
     keepBase: { police: [], terrorist: [] },
     firstPerson: {
@@ -282,7 +282,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       bareForearms: "/fps/models/skins/mad_joker-forearm.webp",
     },
     preview: { swatch: ["#E6E3DA", "#B3201C", "#4A4D33", "#6B6352", "#141414"] },
-    availability: "dev",
+    availability: "released",
     collection: "chaos",
   },
 };
