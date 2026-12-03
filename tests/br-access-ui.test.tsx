@@ -57,36 +57,11 @@ describe("BR direct route gate (public release)", () => {
 });
 
 describe("BR mode picker", () => {
-  it.each([true, false, null])(
-    "signed-out visitors are asked to sign in on desktop=%j",
-    (desktop) => {
-      const html = render(
-        <StrikeModePicker mode="battle" desktop={desktop} onSelect={() => {}} onPlay={() => {}} />,
-      );
-      expect(html).toContain("Sign in to play");
-      expect(html).not.toContain('href="/fps-br"');
-      expect(html).toMatch(/class="strike-primary strike-play-now" disabled/);
-    },
-  );
-  it("shows the Play Now link only on desktop", () => {
-    const props = {
-      mode: "battle" as const,
-      battleAllowed: true,
-      onSelect: () => {},
-      onPlay: () => {},
-    };
-    expect(render(<StrikeModePicker {...props} desktop />)).toContain('href="/fps-br"');
-    for (const desktop of [null, false]) {
-      const html = render(<StrikeModePicker {...props} desktop={desktop} />);
-      expect(html).toContain("Desktop only");
-      expect(html).not.toContain('href="/fps-br"');
-    }
-  });
-  it("keeps public duel Play Now enabled", () => {
-    const html = render(
-      <StrikeModePicker mode="duel" desktop onSelect={() => {}} onPlay={() => {}} />,
-    );
-    expect(html).toContain("Play Now");
-    expect(html).not.toContain("disabled");
+  it("shows the three modes without a second play button underneath", () => {
+    const html = render(<StrikeModePicker mode="duel" onSelect={() => {}} />);
+    expect(html).toContain("Browser Royale");
+    expect(html).toContain("1v1 Duel");
+    expect(html).toContain("Defuse the Bomb");
+    expect(html).not.toContain("strike-play-now");
   });
 });
