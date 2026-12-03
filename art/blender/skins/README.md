@@ -265,3 +265,45 @@ the straight collar-to-crown line leaves her turned head; both say so in their o
 0 see-through on the torso, forearms, thighs and shins in rest, aim and crouch on both rigs, and
 at the head and neck; 2–7 rays of ~4,000 at the top of each upper arm in aim/crouch, where the
 game's shoulder joint sits outside her slimmer armpit (renders from below show it closed).
+
+## Mad Joker (mad_joker.py)
+
+A legendary, unreleased Chaos Collection skin (owner's brief and reference image, 2026-12-03;
+`docs/FPS-MAD-JOKER.md`). The Sakura Rogue pipeline on a heavier CC4 base, `sources/fighter`
+(Jungle Jim, CC BY): his own face, not hers. Everything is designed in his bind space
+(`mad_joker_design.py`), painted (`mad_joker_tex.py`, the tattoos in `mad_joker_ink.py`) and
+fitted to each rig.
+
+| Part     | How                                                                                                                                                                                                                                     |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| head     | his own head, shaved and painted: cracked white greasepaint, diamond sockets, stubble; two red tufts of 13 solid locks each (no alpha)                                                                                                  |
+| mask     | an original lower-face half-mask (grin, cheek ridges), 23 modelled teeth, a red foam nose, a strap to the ears; the skin cut away under it                                                                                              |
+| tank     | the torso's skin cut along a field, decimated, pushed 4.5 mm out, a 3 mm closed shell                                                                                                                                                   |
+| trousers | closed tubes round each leg and the hips, the inner thighs kept apart; tucked into the boots                                                                                                                                            |
+| gear     | the chest rig (panel, four pouch boxes, side pouches, H straps), the chain of links with three grenades, the Falcon belt, the shell holder, the thigh rig, the cuff, band and bracelet: closed solids, each lifted over what it lies on |
+| boots    | Sakura's procedural combat boot (the downloaded ones were open at the sole)                                                                                                                                                             |
+
+Levels of detail (`skin_lods.mjs`, run by the build): 12k, 5.5k and 2.9k triangles from 8, 23–24
+and 42 m, each a triangle list over the full mesh's own vertices (the file grows by the lists
+alone). The build tags every part's levels (`LOD_RANGE`: the teeth and tufts give way to
+convex-hull stand-ins far away, the chain links and spikes leave), the tank's rim over the
+skin's cut edges (`LOCK_RIMS`), and the outfit's shape in three poses (`LOD_POSES`), so a level
+holds when posed, not just at rest. The game picks the level by size on screen
+(`character-skin-mesh.ts` OutfitLod: a scope's narrow view keeps the detail).
+
+```bash
+python mad_joker.py -- build/mad_joker.glb      # (--fast: half-size paint; ~50 s in full)
+cp build/mad_joker.glb build/mad_joker-forearm.webp ../../../public/fps/models/skins/
+G=../../../public/fps/models/skins/mad_joker.glb
+for r in police terrorist; do for l in 0 1 2 3; do
+  python hole_check.py -- $G $r --escape --lod $l; python gap_check.py -- $G $r --lod $l
+done; done
+python check_skin.py -- $G terrorist build/mj --lod 2 --poses rest,aim,crouch
+node ../../../scripts/fps/skin-preview/capture.mjs build/preview --lods   # the levels in the game
+node ../../../scripts/store/render-previews.mjs mad_joker
+```
+
+`--escape` counts a ray only if it starts in the open: under his closed tank the torso's skin
+is cut away, and a start sealed inside it would aim through the open shoulder at the upper
+arm's line with nothing to stop it, yet no camera can stand there. Results (2026-12-03): 0
+see-through rays on every level, both rigs, rest, aim and crouch; 0 at the head and neck.

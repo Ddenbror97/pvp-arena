@@ -259,6 +259,9 @@ def mask_teeth(C, A, E, R, Rm):
             r = np.interp(np.linspace(0, 1, len(path)), [0, 0.55, 1.0], rads)
             nrm = np.array([dir_of(az, (e0 + e1) / 2)] * len(path))
             t_ = G.tube(path, r, f"src-tooth-{row}{k}", sides=6, flat=0.55, normals=nrm)
+            # Which row (for the far levels' stand-in: one hull per row, mad_joker.py stand_in).
+            a = t_.data.attributes.new("tooth_row", "INT", "POINT")
+            a.data.foreach_set("value", [0 if row == "upper" else 1] * len(t_.data.vertices))
             teeth.append(t_)
     return G.join(teeth, "src-teeth")
 

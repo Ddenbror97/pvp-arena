@@ -147,6 +147,11 @@ def design():
     log("total", sum(G.tris(o) for o in objs.values()), "+ boots", 2 * G.tris(boot))
     X.build(objs, {"objects": [boot]}, Lc, J, marks, info, top_field, fast=FAST)
     log("atlas")
+    # The far levels' stand-ins (UVs from the parts' own cells, so after the atlas).
+    rows = np.empty(len(teeth.data.vertices), np.int32)
+    teeth.data.attributes["tooth_row"].data.foreach_get("value", rows)
+    objs["teethlod"] = stand_in(teeth, "src-teethlod", rows)
+    objs["tuftslod"] = stand_in(tufts, "src-tuftslod", (S.verts(tufts)[:, 0] > 0).astype(np.int32))
     return objs, boot, Lc
 
 
@@ -238,6 +243,10 @@ def budget_skin(skin, top_field, Lc, info, target):
 LAYERS = (
     ("top", ("hstrap-L", "hstrap-R", "adjuster-L", "adjuster-R", "rigband", "chainlinks", "chainback"), 0.0035),
     ("trousers", ("belt", "legstrap0.3", "legstrap0.62", "dropstrap"), 0.003),
+    # The chain's cord where it crosses the straps behind the neck (crouched, it came through
+    # the right strap's webbing as a silver speck).
+    ("hstrap-L", ("chainback", "chainlinks"), 0.003),
+    ("hstrap-R", ("chainback", "chainlinks"), 0.003),
 )
 
 
@@ -279,22 +288,126 @@ def lift_over(under, objs, margin, outer_only=False):
         S.set_verts(o, P + nrm * lift[:, None])
 
 
-# The last level of detail each part is drawn at (skin_lods.mjs; every other part: all of them).
-# Only small things that cover nothing: under the mask, the cuffs, the boots and the clothes the
-# skin is cut away, so those stay at every level.
-LOD_LAST = ((("teeth", "hoop", "stud", "spikes", "bracelet", "chainlinks", "adjuster"), 1),
-            (("grenade", "chainback", "shell", "flap", "legstrap", "dropstrap", "sidepouch"), 2))
+# The levels of detail each part is drawn at, first to last (skin_lods.mjs; every other part:
+# 0 to 3). Only small things that cover nothing leave: under the mask, the cuffs, the boots and
+# the clothes the skin is cut away, so those stay at every level. The teeth and the red tufts
+# (thin pieces the collapse would flatten away) give way to their stand-ins (stand_in).
+LOD_RANGE = ((("teethlod", "tuftslod"), 2, 3),
+             (("teeth", "tufts", "hoop", "stud", "spikes", "bracelet", "chainlinks", "adjuster"), 0, 1),
+             (("grenade", "chainback", "shell", "flap", "legstrap", "dropstrap", "sidepouch"), 0, 2))
+
+
+def stand_in(o, name, group):
+    """A plain stand-in for a cluster of thin pieces (the teeth rows, the tufts), for the far
+    levels of detail: the convex hull of each group of the object's vertices, built on those
+    same vertices (so the same weights), each corner's UV its vertex's mean UV (the part's own
+    cell)."""
+    import bmesh
+    me = o.data
+    lv = np.empty(len(me.loops), np.int64)
+    me.loops.foreach_get("vertex_index", lv)
+    luv = np.empty(len(me.loops) * 2, np.float32)
+    me.uv_layers.active.data.foreach_get("uv", luv)
+    uv = np.zeros((len(me.vertices), 2))
+    cnt = np.zeros(len(me.vertices))
+    np.add.at(uv, lv, luv.reshape(-1, 2))
+    np.add.at(cnt, lv, 1)
+    uv /= np.maximum(cnt, 1)[:, None]
+    pieces = []
+    for g in np.unique(group):
+        c = o.copy()
+        c.data = me.copy()
+        c.name = f"{name}-{g}"
+        G.link(c)
+        bm = bmesh.new()
+        bm.from_mesh(c.data)
+        orig = bm.verts.layers.int.new("orig")
+        bm.verts.ensure_lookup_table()
+        for v in bm.verts:
+            v[orig] = v.index
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if group[v.index] != g], context="VERTS")
+        hull = bmesh.ops.convex_hull(bm, input=list(bm.verts), use_existing_faces=False)
+        faces = {e for e in hull["geom"] if isinstance(e, bmesh.types.BMFace)}
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in faces], context="FACES_ONLY")
+        edges = {e for f in faces for e in f.edges}
+        bmesh.ops.delete(bm, geom=[e for e in bm.edges if e not in edges], context="EDGES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        layer = bm.loops.layers.uv.active
+        for f in bm.faces:
+            for loop in f.loops:
+                loop[layer].uv = uv[loop.vert[orig]]
+        bm.to_mesh(c.data)
+        bm.free()
+        c.data.update()
+        pieces.append(c)
+    out = G.join(pieces, name)
+    log(f"  stand-in {name}: {G.tris(out)} triangles for {G.tris(o)}")
+    return out
+
+
+# Over the skin's cut edges, the parts whose rim the levels of detail keep in place (the
+# "_lodlock" attribute: their vertices within LOCK_RIM of a cut edge). The collapse may move
+# a closed part's rim by its error; the tank's, moving off the shoulder's cut edge where the
+# strap crosses behind it, opened a slit into the torso in a deep crouch (hole_check --lod 2).
+LOCK_RIMS = ("top",)
+LOCK_RIM = 0.006
 
 
 def tag_lods(fitted):
-    """Each part's last level of detail as the "_lod" point attribute (exported, read and removed
-    by skin_lods.mjs)."""
+    """Each part's levels as the "_lod" point attribute, 10 x first + last, and the rim
+    vertices to keep as "_lodlock" (exported, read and removed by skin_lods.mjs)."""
+    from mathutils.kdtree import KDTree
+    skin = fitted["skin"]
+    edges = {}
+    for p in skin.data.polygons:
+        for e in p.edge_keys:
+            edges[e] = edges.get(e, 0) + 1
+    border = sorted({v for e, n in edges.items() if n == 1 for v in e})
+    P = S.verts(skin)
+    kd = KDTree(len(border))
+    for i, v in enumerate(border):
+        kd.insert(P[v], i)
+    kd.balance()
     for k, o in fitted.items():
-        last = next((n for keys, n in LOD_LAST if any(w in k for w in keys)), 3)
+        lock = np.zeros(len(o.data.vertices), np.float32)
+        if k in LOCK_RIMS:
+            for i, q in enumerate(S.verts(o)):
+                if kd.find(q)[2] < LOCK_RIM:
+                    lock[i] = 1
+            log(f"  lod: {k} keeps {int(lock.sum())} rim vertices")
+        a = o.data.attributes.get("_lodlock") or o.data.attributes.new("_lodlock", "FLOAT", "POINT")
+        a.data.foreach_set("value", lock)
+        first, last = next(((a, b) for keys, a, b in LOD_RANGE if any(w in k for w in keys)), (0, 3))
         a = o.data.attributes.get("_lod") or o.data.attributes.new("_lod", "FLOAT", "POINT")
-        a.data.foreach_set("value", [float(last)] * len(o.data.vertices))
-        if last < 3:
-            log(f"  lod: {k} to level {last}")
+        a.data.foreach_set("value", [float(10 * first + last)] * len(o.data.vertices))
+        if (first, last) != (0, 3):
+            log(f"  lod: {k} at levels {first}-{last}")
+
+
+# The poses whose shapes the levels of detail must also hold (skin_lods.mjs): at rest alone, the
+# far level's collapses joined the upper arm to the chest's vertices, and in a raised pose the
+# arm came away from its own skin (hole_check.py --lod 3: up to 1,676 of 3,593 rays).
+LOD_POSES = ("aim", "crouch", "arms-up")
+
+
+def tag_poses(outfit, rig):
+    """The outfit's vertices in each of LOD_POSES as "_pose_<name>" point attributes (exported,
+    read and removed by skin_lods.mjs); the rig is left at rest."""
+    shapes = {}
+    for name in LOD_POSES:
+        T.apply_pose(rig, name)
+        ev = outfit.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        me = ev.to_mesh()
+        co = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        ev.to_mesh_clear()
+        assert len(co) == 3 * len(outfit.data.vertices)
+        shapes[name] = co
+    S.pose(rig, {})
+    for name, co in shapes.items():
+        a = outfit.data.attributes.new("_pose_" + name.replace("-", ""), "FLOAT_VECTOR", "POINT")
+        a.data.foreach_set("vector", co)
 
 
 def fit_rig(role, objs, boot, Lc):
@@ -305,7 +418,8 @@ def fit_rig(role, objs, boot, Lc):
     M = SB.bone_maps(Lc, Lg, police)
     fitted = {k: SB.fit_object(o, role, rig, M, police) for k, o in objs.items()}
     for under, over, margin in LAYERS:
-        lift_over(fitted[under], [fitted[k] for k in over if k in fitted], margin, outer_only=under == "top")
+        lift_over(fitted[under], [fitted[k] for k in over if k in fitted], margin,
+                  outer_only=under == "top" or under.startswith("hstrap"))
     boots = SK.fit_boots(role, rig, base)
     SK.tuck_hems(fitted["trousers"], boots)
     for b in boots:
@@ -323,11 +437,12 @@ def main():
         rig, base, fitted = fit_rig(role, objs, boot, Lc)
         tag_lods(fitted)
         outfit = SK.merge(role, rig, fitted)
+        tag_poses(outfit, rig)
         report[role] = {"triangles": outfit["triangles"], "vertices": len(outfit.data.vertices)}
         log("fitted", role)
     if "--blend" in argv:
         bpy.ops.wm.save_as_mainfile(filepath=argv[argv.index("--blend") + 1])
-    # The export as Blender writes it (with the "_lod" tiers), then the levels of detail added
+    # The export as Blender writes it (with the "_lod", "_lodlock" and "_pose_" attributes), then the levels of detail added
     # (skin_lods.mjs) into the file itself.
     raw = os.path.join(S.HERE, "build", "mad_joker.export.glb")
     T.export(raw, report, "mad_joker", {}, attributes=True)

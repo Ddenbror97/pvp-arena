@@ -8,7 +8,7 @@ import {
   parachuteSkinFromCode,
   parseParachuteSkinId,
 } from "@/lib/fps/parachute-skins";
-import { BR_CHUTE_UNIT, BR_SKIN_UNIT, brChuteOf, brSkinOf } from "@/lib/fps/br/match";
+import { BR_CHUTE_UNIT, brChuteOf, brSkinBits, brSkinOf } from "@/lib/fps/br/match";
 import { CHARACTER_SKIN_IDS, CHARACTER_SKINS } from "@/lib/fps/character-skins";
 import { signAdmission, verifyAdmission, type Admission } from "@/lib/fps/ticket";
 import { chuteClaim, resolveParachuteSkin } from "@/lib/fps/skin.server";
@@ -44,7 +44,7 @@ describe("parachute skin in the battle royale player row", () => {
           gear +
           64 * laser +
           16384 * pills +
-          BR_SKIN_UNIT * CHARACTER_SKINS[id].code +
+          brSkinBits(CHARACTER_SKINS[id].code) +
           BR_CHUTE_UNIT * PARACHUTE_SKINS[chute].code;
         expect(field & 63).toBe(gear);
         expect((field >> 6) & 255).toBe(laser);

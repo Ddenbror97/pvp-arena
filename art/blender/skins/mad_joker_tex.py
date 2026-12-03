@@ -576,9 +576,11 @@ def forearm_texture(sheets, skin_rgb, right=False, w=1024, h=512, seed=12):
     col = skin * (1 - 0.15 * side[..., None] ** 1.5)
     sheet = sheets["right" if right else "left"]
     Hh, Ww = sheet.shape
-    # The sheet's forearm: from the elbow (about 0.5 of the sheet) to the wrist (1.0).
+    # The sheet's forearm: from the elbow (about 0.5 of the sheet) to the wrist (1.0); the
+    # sheet's middle (the outer arm, where the designs sit) toward the camera, its seam (the
+    # inner arm) away from it.
     ys = 0.52 + (1 - v) * 0.46
-    xs = (u + 0.5) % 1.0
+    xs = u
     ink = sheet[np.clip((ys * (Hh - 1)).astype(int), 0, Hh - 1), np.clip((xs * (Ww - 1)).astype(int), 0, Ww - 1)]
     col = blend(col, [0.05, 0.06, 0.08], ink * 0.9)
     # The cuff (third person: 74-93 % of the forearm from the elbow).

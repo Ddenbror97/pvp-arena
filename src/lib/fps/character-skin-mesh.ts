@@ -14,6 +14,12 @@ import type { SkinRig } from "./character-skins";
  * Shared per loaded file (never per character): the geometry, and a copy of it without the vest
  * (its triangles are last; `vestStart` from the file) for the battle royale, where vests are loot
  * and a cosmetic one would read as armour. Per character: the material copy and the skeleton.
+ *
+ * Levels of detail (art/blender/skins/skin_lods.mjs; Mad Joker first): lighter copies of the
+ * outfit, "<rig>-lod<N>-outfit", each its own triangle list over the outfit's own vertex buffers
+ * (the loader shares them), with the distance to switch at in its extras (`lodDistance`). Bound
+ * to the same skeleton and material and drawn by an OutfitLod; a file without them binds
+ * exactly as before.
  */
 const vestless = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 
@@ -24,6 +30,82 @@ export function outfitSource(scene: THREE.Object3D, rig: SkinRig): THREE.Skinned
       found = o as THREE.SkinnedMesh;
   });
   return found;
+}
+
+/** A level of detail of a skin's outfit: its mesh and the distance (m) it takes over at. */
+export type OutfitLevel = { mesh: THREE.SkinnedMesh; distance: number };
+
+/** The outfit's lighter levels of detail for `rig`, nearest first (none for most skins). */
+export function outfitLods(scene: THREE.Object3D, rig: SkinRig): OutfitLevel[] {
+  const found: (OutfitLevel & { level: number })[] = [];
+  const name = new RegExp(`^${rig}-lod(\\d+)-outfit`);
+  scene.getObjectByName(`${rig}-rig`)?.traverse((o) => {
+    const m = name.exec(o.name);
+    const distance = Number(o.userData["lodDistance"]);
+    if (m && (o as THREE.SkinnedMesh).isSkinnedMesh && distance > 0)
+      found.push({ mesh: o as THREE.SkinnedMesh, distance, level: Number(m[1]) });
+  });
+  found.sort((a, b) => a.level - b.level);
+  // Each further level further out (a file that broke that would leave a level unseen).
+  return found
+    .filter((l, i) => i === 0 || l.distance > found[i - 1]!.distance)
+    .map(({ mesh, distance }) => ({ mesh, distance }));
+}
+
+/**
+ * The field of view the levels' distances are measured at (skin_lods.mjs: 70° vertical). Through
+ * a narrower view (a scope zooms by narrowing the camera's field of view, br-arena.ts) a figure
+ * is drawn larger, so its level is chosen as if it stood that much nearer.
+ */
+const LOD_FOV = 70;
+
+/**
+ * three.js's LOD, but by the size on screen: the camera's distance scaled by its field of view
+ * against LOD_FOV, so a scoped look at a far player gets the detailed outfit.
+ */
+export class OutfitLod extends THREE.LOD {
+  private shown = 0;
+  override getCurrentLevel() {
+    return this.shown;
+  }
+  override update(camera: THREE.Camera) {
+    const levels = this.levels;
+    if (levels.length < 2) return;
+    const perspective = camera as THREE.PerspectiveCamera;
+    const zoom = perspective.isPerspectiveCamera
+      ? Math.tan(THREE.MathUtils.degToRad(perspective.fov) / 2) /
+        Math.tan(THREE.MathUtils.degToRad(LOD_FOV) / 2) /
+        perspective.zoom
+      : 1 / ((camera as THREE.OrthographicCamera).zoom || 1);
+    const distance =
+      _camera
+        .setFromMatrixPosition(camera.matrixWorld)
+        .distanceTo(_self.setFromMatrixPosition(this.matrixWorld)) * zoom;
+    // As three.js's own: the first level whose (hysteresis-held) distance is not yet reached.
+    let shown = 0;
+    for (let i = 1; i < levels.length; i++) {
+      const level = levels[i]!;
+      const at = level.distance * (level.object.visible ? 1 - level.hysteresis : 1);
+      if (distance >= at) shown = i;
+      else break;
+    }
+    levels.forEach((level, i) => (level.object.visible = i === shown));
+    this.shown = shown;
+  }
+}
+const _camera = new THREE.Vector3(),
+  _self = new THREE.Vector3();
+
+/**
+ * Whether a skinned mesh of a character is its drawn body for measuring (the gear's fit, the gun
+ * mounts, the swim view's arms): any visible one, but of an outfit with levels of detail only the
+ * full one, whichever level the distance shows at the moment.
+ */
+export function measuredBody(o: THREE.Object3D): o is THREE.SkinnedMesh {
+  const m = o as THREE.SkinnedMesh;
+  if (!m.isSkinnedMesh) return false;
+  const level = m.userData["skinLod"];
+  return typeof level === "number" ? level === 0 : m.visible;
 }
 
 function withoutVest(source: THREE.SkinnedMesh) {
@@ -67,11 +149,15 @@ export function baseJoints(root: THREE.Object3D) {
   };
 }
 
-/** Bind a copy of `source` to the character under `root`; null if a bone is missing. */
+/**
+ * Bind a copy of `source` to the character under `root`; null if a bone is missing. With
+ * `lods` (outfitLods), the levels share the skeleton and the material, under an OutfitLod.
+ */
 export function bindOutfit(
   source: THREE.SkinnedMesh,
   root: THREE.Object3D,
   options: { noVest: boolean },
+  lods: readonly OutfitLevel[] = [],
 ): { mesh: THREE.SkinnedMesh; cosmetic: THREE.Bone[]; dispose(): void } | null {
   const { joints, bindMatrix, parent } = baseJoints(root);
   if (!bindMatrix || !parent) return null;
@@ -126,16 +212,45 @@ export function bindOutfit(
   mesh.name = "skin-outfit";
   mesh.userData["skinOutfit"] = true;
   const skeleton = new THREE.Skeleton(bones, inverses);
-  mesh.bind(skeleton, bindMatrix.clone());
-  // Posed every frame like the base meshes (cloneAuthoredModel): never culled by a rest bound.
-  mesh.frustumCulled = false;
-  mesh.castShadow = mesh.receiveShadow = true;
-  parent.add(mesh);
+  const dress = (m: THREE.SkinnedMesh) => {
+    m.bind(skeleton, bindMatrix.clone());
+    // Posed every frame like the base meshes (cloneAuthoredModel): never culled by a rest bound.
+    m.frustumCulled = false;
+    m.castShadow = m.receiveShadow = true;
+  };
+  dress(mesh);
+  // The levels of detail: on the same joints in the same order (one glTF skin), else none.
+  const levels = lods.filter(
+    (l) =>
+      l.mesh.skeleton.bones.length === source.skeleton.bones.length &&
+      l.mesh.skeleton.bones.every((b, i) => b.name === source.skeleton.bones[i]!.name),
+  );
+  let drawn: THREE.Object3D = mesh;
+  // (Levels are made only for outfits without a vest, skin_lods.mjs; one with a vest range is
+  // drawn whole, as before, rather than its levels showing the vest the battle royale leaves out.)
+  const vest = source.userData["vestStart"] !== undefined;
+  if (levels.length && !(options.noVest && vest)) {
+    const lod = new OutfitLod();
+    lod.name = "skin-outfit-lod";
+    mesh.userData["skinLod"] = 0;
+    lod.addLevel(mesh, 0);
+    levels.forEach((l, i) => {
+      const m = new THREE.SkinnedMesh(l.mesh.geometry, material);
+      m.name = `skin-outfit-lod${i + 1}`;
+      m.userData["skinOutfit"] = true;
+      m.userData["skinLod"] = i + 1;
+      dress(m);
+      m.visible = false; // (until the first frame chooses; the full one stands meanwhile)
+      lod.addLevel(m, l.distance, 0.1);
+    });
+    drawn = lod;
+  }
+  parent.add(drawn);
   return {
     mesh,
     cosmetic,
     dispose() {
-      mesh.removeFromParent();
+      drawn.removeFromParent();
       for (const c of cosmetic) c.removeFromParent();
       material.dispose();
       skeleton.dispose();

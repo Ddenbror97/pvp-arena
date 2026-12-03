@@ -5,6 +5,9 @@
  *            poses (run, crouch, prone, crawl, swim, canopy, bike, zip, reload, death), the
  *            lighting presets and the battle royale gear; PNG sheets per rig and skin.
  *  --bench   frame time, draw calls and triangles with 1/2/10/25/50 operators, default vs skins.
+ *  --lods    a skin's levels of detail in the game's renderer (SKINS, default mad_joker): the
+ *            level and triangles drawn from 3 to 90 m at the game's 70° view, a shot at each,
+ *            and the same distances through a 4x scope (the level held by the size on screen).
  *  --serve   keep the page up for a browser: http://localhost:<port>/?ui
  * Headless Chromium on SwiftShader (software): relative numbers only, not a graphics card.
  */
@@ -186,6 +189,25 @@ if (args.includes("--quick")) {
         }),
       );
   }
+}
+if (args.includes("--lods")) {
+  report.lods = [];
+  const scope = (2 * Math.atan(Math.tan((70 * Math.PI) / 360) / 4) * 180) / Math.PI;
+  for (const skin of (process.env.SKINS ?? "mad_joker").split(","))
+    for (const seat of ["A", "B"])
+      for (const distance of [3, 6, 10, 16, 22, 30, 45, 60, 90])
+        for (const [view, fov] of [
+          ["eye", 70],
+          ["scope4x", scope],
+        ]) {
+          const r = await page.evaluate((o) => window.lodProbe(o), { seat, skin, distance, fov });
+          const rig = seat === "A" ? "police" : "terrorist";
+          const file = path.join(outDir, `lod-${skin}-${rig}-${view}-${distance}m.png`);
+          await page.locator("canvas").screenshot({ path: file });
+          const row = { skin, rig, view, distance, ...r, file };
+          console.log(JSON.stringify(row));
+          report.lods.push(row);
+        }
 }
 if (args.includes("--bench")) {
   const seconds = Number(process.env.BENCH_S ?? 4);

@@ -6,22 +6,32 @@
  *
  * For each rig ("<rig>-outfit"), level N is the outfit's own triangles reduced by edge collapse
  * (meshoptimizer, the game's copy) to `tris`, never past `error` metres of surface error
- * (default 12000:0.006, 5200:0.015, 2600:0.025). A collapse only ever keeps vertices the full
+ * (default 12000:0.006, 5200:0.015, 2600:0.027). A collapse only ever keeps vertices the full
  * mesh already has, so every level is a new index list over the full mesh's own vertex buffers
  * (positions, normals, UVs, joints, weights): the file grows by the index lists alone, and the
  * game's loader shares the vertex buffers between the levels (one upload per rig). The full
  * mesh's normals stay on the kept vertices, so the shading holds as the shape gets coarser.
  *
  * Rules:
- *  - Small parts leave by name, not by guess: the build gives every vertex a "_lod" attribute,
- *    the last level its part is drawn at (mad_joker.py LOD_LAST: the teeth, the earrings, the
- *    spikes and the chain's links after level 1, the grenades and the shells after level 2).
- *    A part that covers cut skin (the mask, the cuffs, the boots, the clothes) stays at every
- *    level. The attribute is removed from the file here. Without it nothing is left out.
+ *  - Parts come and go by name, not by guess: the build gives every vertex a "_lod" attribute,
+ *    10 × the first level its part is drawn at + the last (mad_joker.py LOD_RANGE: the
+ *    earrings, the spikes and the chain's links leave after level 1, the grenades and the
+ *    shells after level 2; the teeth and the red tufts give way to plain stand-ins from level
+ *    2, which only those levels draw). A part that covers cut skin (the mask, the cuffs, the
+ *    boots, the clothes) stays at every level. The full outfit's own triangle list is cut to
+ *    its level-0 parts here, and the attribute removed. Without it every part is drawn at
+ *    every level.
  *  - Open borders are locked (LockBorder): the skin is cut away under the clothes and its cut
  *    edges are tucked under them (mad_joker.py cut_skin), so a border that moved could open a
- *    gap. The clothes and the gear are closed solids: they have no borders.
+ *    gap. The clothes and the gear are closed solids: they have no borders, but the build may
+ *    name rim vertices to keep where they are ("_lodlock" > 0.5: mad_joker.py LOCK_RIMS, the
+ *    tank's rim over the cut edges). Removed from the file too.
  *  - UV seams are kept (no Permissive) and the UVs weigh in, so the texture does not smear.
+ *  - The shape must hold when posed, not only at rest: the build writes the outfit's vertices
+ *    in a few poses as "_pose_<name>" attributes (mad_joker.py LOD_POSES: aiming, crouched,
+ *    arms up), and they weigh in as the UVs do, in metres, so a collapse that keeps the rest
+ *    shape but tears a raised arm away from its skin costs what it moves there. Removed from
+ *    the file here too.
  *  - The error caps keep the limbs round. meshoptimizer's Prune is not used: at a 6 cm error it
  *    took the hands, and the arms collapsed into flat blades whose far side opened up in a
  *    raised pose (hole_check.py --lod 3, 2026-12-03).
@@ -33,8 +43,8 @@
  * MIN_DISTANCE (the locker and store previews stand closer than that). Check every level with
  * hole_check.py / gap_check.py / check_skin.py --lod N.
  *
- * The outfit nodes' build-only extras (source file paths: "part", "image", "normal_image") are
- * dropped on the way.
+ * On the way the weights and UVs are stored smaller (quantize) and the outfit nodes'
+ * build-only extras (source file paths: "part", "image", "normal_image") are dropped.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -54,7 +64,7 @@ const opt = (name, fallback) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const LEVELS = opt("--levels", "12000:0.006,5200:0.015,2600:0.025")
+const LEVELS = opt("--levels", "12000:0.006,5200:0.015,2600:0.027")
   .split(",")
   .map((s) => {
     const [tris, error] = s.split(":").map(Number);
@@ -65,6 +75,12 @@ const PIXEL = (2 * Math.tan((35 * Math.PI) / 180)) / 1080;
 /** Nearest switch per level (m), whatever its error. */
 const MIN_DISTANCE = [8, 18, 40, 80];
 const BUILD_ONLY = ["part", "image", "normal_image"];
+/**
+ * How much a posed vertex's move weighs against the rest shape's (1: the same, in metres). At 1
+ * the far level still folded the Police's right elbow straight (rest is a T, the aim bends it
+ * 30°: 769 of 3,588 rays through the upper arm); at 3 none.
+ */
+const POSE_WEIGHT = Number(opt("--pose-weight", "3"));
 
 // ------------------------------------------------------------------ GLB in and out
 const glb = fs.readFileSync(file);
@@ -95,19 +111,63 @@ function read(index) {
   const copy = Buffer.from(bin.subarray(offset, offset + a.count * n * Type.BYTES_PER_ELEMENT));
   return new Type(copy.buffer, copy.byteOffset, a.count * n);
 }
-function appendIndices(indices, vertexCount) {
-  const data = vertexCount < 65536 ? Uint16Array.from(indices) : Uint32Array.from(indices);
+function append(data, componentType, type, extra = {}) {
   const pad = (4 - (bin.length % 4)) % 4;
   const offset = bin.length + pad;
   bin = Buffer.concat([bin, Buffer.alloc(pad), Buffer.from(data.buffer, 0, data.byteLength)]);
-  gltf.bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: data.byteLength, target: 34963 });
+  gltf.bufferViews.push({
+    buffer: 0,
+    byteOffset: offset,
+    byteLength: data.byteLength,
+    target: type === "SCALAR" ? 34963 : 34962,
+  });
   gltf.accessors.push({
     bufferView: gltf.bufferViews.length - 1,
-    componentType: data instanceof Uint16Array ? 5123 : 5125,
-    count: data.length,
-    type: "SCALAR",
+    componentType,
+    count: data.length / WIDTH[type],
+    type,
+    ...extra,
   });
   return gltf.accessors.length - 1;
+}
+function appendIndices(indices, vertexCount) {
+  return vertexCount < 65536
+    ? append(Uint16Array.from(indices), 5123, "SCALAR")
+    : append(Uint32Array.from(indices), 5125, "SCALAR");
+}
+/**
+ * The weights as normalised bytes (each vertex's four still summing to exactly 255) and the
+ * UVs as normalised 16-bit values (the atlas is 0–1): core glTF, read by the game's loader as
+ * the same floats to 1/255 and 1/65535. A third off the file; positions and normals stay
+ * floats (smaller ones would need KHR_mesh_quantization).
+ */
+function quantize(prim) {
+  const gone = [];
+  const w = gltf.accessors[prim.attributes.WEIGHTS_0];
+  if (w && w.componentType === 5126) {
+    const f = read(prim.attributes.WEIGHTS_0);
+    const q = new Uint8Array(f.length);
+    for (let v = 0; v < f.length; v += 4) {
+      let sum = 0,
+        top = v;
+      for (let k = v; k < v + 4; k++) {
+        q[k] = Math.max(0, Math.min(255, Math.round(f[k] * 255)));
+        sum += q[k];
+        if (f[k] > f[top]) top = k;
+      }
+      q[top] += 255 - sum; // (the strongest takes the rounding: never below zero, as it is ≥ 64)
+    }
+    gone.push(prim.attributes.WEIGHTS_0);
+    prim.attributes.WEIGHTS_0 = append(q, 5121, "VEC4", { normalized: true });
+  }
+  const t = gltf.accessors[prim.attributes.TEXCOORD_0];
+  if (t && t.componentType === 5126) {
+    const f = read(prim.attributes.TEXCOORD_0);
+    const q = Uint16Array.from(f, (x) => Math.round(Math.max(0, Math.min(1, x)) * 65535));
+    gone.push(prim.attributes.TEXCOORD_0);
+    prim.attributes.TEXCOORD_0 = append(q, 5123, "VEC2", { normalized: true });
+  }
+  return gone;
 }
 /** Drop the accessors in `gone`, then every buffer view nothing uses, and pack the buffer. */
 function removeAccessors(gone) {
@@ -134,7 +194,9 @@ function removeAccessors(gone) {
       s.input = to(s.input);
       s.output = to(s.output);
     }
-  const users = [...gltf.accessors, ...(gltf.images ?? [])].filter((u) => u.bufferView !== undefined);
+  const users = [...gltf.accessors, ...(gltf.images ?? [])].filter(
+    (u) => u.bufferView !== undefined,
+  );
   const used = new Set(users.map((u) => u.bufferView));
   const viewAt = new Map();
   const parts = [];
@@ -175,7 +237,8 @@ function write() {
 
 // ------------------------------------------------------------------ the levels
 const report = {};
-const tiers = new Set();
+/** Accessors removed from the file at the end (build-only ones, the float weights and UVs). */
+const buildOnly = new Set();
 for (const rig of ["police", "terrorist"]) {
   const at = gltf.nodes.findIndex((n) => n.name === `${rig}-outfit`);
   if (at < 0) throw new Error(`${file}: no ${rig}-outfit`);
@@ -193,34 +256,66 @@ for (const rig of ["police", "terrorist"]) {
   const tierName = Object.keys(prim.attributes).find((k) => k.toLowerCase() === "_lod");
   const tier = tierName ? read(prim.attributes[tierName]) : null;
   if (tierName) {
-    tiers.add(prim.attributes[tierName]);
+    buildOnly.add(prim.attributes[tierName]);
     delete prim.attributes[tierName];
   }
+  const lockName = Object.keys(prim.attributes).find((k) => k.toLowerCase() === "_lodlock");
+  let lock = null;
+  if (lockName) {
+    lock = Uint8Array.from(read(prim.attributes[lockName]), (x) => (x > 0.5 ? 1 : 0));
+    buildOnly.add(prim.attributes[lockName]);
+    delete prim.attributes[lockName];
+  }
   const positions = Float32Array.from(read(prim.attributes.POSITION));
-  const uvs = Float32Array.from(read(prim.attributes.TEXCOORD_0));
-  const indices = Uint32Array.from(read(prim.indices));
+  // The attributes the collapses are weighed by: the UVs, then each pose's positions.
+  const weighed = [read(prim.attributes.TEXCOORD_0)];
+  for (const name of Object.keys(prim.attributes).filter((k) => /^_pose_/i.test(k))) {
+    weighed.push(read(prim.attributes[name]));
+    buildOnly.add(prim.attributes[name]);
+    delete prim.attributes[name];
+  }
+  const stride = weighed.reduce((n, a) => n + a.length / (positions.length / 3), 0);
+  const attributes = new Float32Array((positions.length / 3) * stride);
+  for (let v = 0, o = 0; v < positions.length / 3; v++)
+    for (const a of weighed) {
+      const n = a.length / (positions.length / 3);
+      for (let k = 0; k < n; k++) attributes[o++] = a[v * n + k];
+    }
   const vertexCount = positions.length / 3;
+  /** The triangles of the parts drawn at `level` ("_lod": 10 × first level + last). */
+  const drawnAt = (all, level) => {
+    if (!tier) return all;
+    const list = [];
+    for (let t = 0; t < all.length; t += 3) {
+      const code = Math.round(tier[all[t]]);
+      if (Math.floor(code / 10) <= level && level <= code % 10)
+        list.push(all[t], all[t + 1], all[t + 2]);
+    }
+    return Uint32Array.from(list);
+  };
+  for (const a of quantize(prim)) buildOnly.add(a);
+  const every = Uint32Array.from(read(prim.indices));
+  const indices = drawnAt(every, 0);
+  extras.triangles = indices.length / 3;
+  if (indices.length !== every.length) {
+    // The full outfit without the stand-ins (their vertices stay in the shared buffers).
+    buildOnly.add(prim.indices);
+    prim.indices = appendIndices(indices, vertexCount);
+  }
   const parent = gltf.nodes.find((n) => n.children?.includes(at));
   report[rig] = [{ level: 0, triangles: indices.length / 3 }];
   let previous = 0;
   LEVELS.forEach(({ tris, error }, k) => {
     const level = k + 1;
-    // The parts drawn at this level (the "_lod" attribute: the last level of each part).
-    let kept = indices;
-    if (tier) {
-      const list = [];
-      for (let t = 0; t < indices.length; t += 3)
-        if (tier[indices[t]] >= level - 0.5) list.push(indices[t], indices[t + 1], indices[t + 2]);
-      kept = Uint32Array.from(list);
-    }
+    const kept = drawnAt(every, level);
     const [out, reached] = MeshoptSimplifier.simplifyWithAttributes(
       kept,
       positions,
       3,
-      uvs,
-      2,
-      [1, 1],
-      null,
+      attributes,
+      stride,
+      Array.from({ length: stride }, (_, k) => (k < 2 ? 1 : POSE_WEIGHT)),
+      lock,
       tris * 3,
       error,
       ["LockBorder", "ErrorAbsolute"],
@@ -254,11 +349,12 @@ for (const rig of ["police", "terrorist"]) {
       triangles,
       target: tris,
       partsTriangles: kept.length / 3,
+      weighed: stride,
       error: Number(reached.toFixed(4)),
       distance,
     });
   });
 }
-if (tiers.size) removeAccessors(tiers);
+if (buildOnly.size) removeAccessors(buildOnly);
 write();
 console.log("LODS", JSON.stringify(report));
