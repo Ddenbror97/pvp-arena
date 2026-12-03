@@ -26,9 +26,12 @@ ARM_BONES, HEAD_BONES = D.ARM_BONES, D.HEAD_BONES
 
 
 def face_shape(skin, J):
-    """A natural, confident face (not Sakura's glam V): a straighter, slimmer nose bridge, softly
-    fuller lips with level corners, a touch more cheekbone, a defined but rounded jaw and chin.
-    Small moves (millimetres) on the head's skin only, smooth falloffs."""
+    """Her own face, not Sakura's (owner, 2026-12-03: "dont use same face as sakura rouge"): the
+    same base head reshaped by millimetres to centimetres. A high, straight nose bridge and a
+    longer, narrower nose with a defined tip; a stronger brow ridge (deeper-set eyes); high, wide
+    cheekbones with a hollow under them; a longer lower face with a squarer jaw and a firm, wider
+    chin; a slightly wider mouth with a thinner upper lip. The eyes, lids and the neck seam stay
+    where they are; the displacement is smoothed over the surface."""
     part = D.part_of_faces(skin)
     headv = np.zeros(len(skin.data.vertices), bool)
     for p, k in zip(skin.data.polygons, part):
@@ -37,32 +40,88 @@ def face_shape(skin, J):
     P = S.verts(skin)
     N = G.vertex_normals(skin)
     x, y, z = P[:, 0], P[:, 1], P[:, 2]
-    front = headv & (y < 0.0)
     eyeL, eyeR = J["CC_Base_L_Eye"], J["CC_Base_R_Eye"]
-    ez = (eyeL[2] + eyeR[2]) / 2
-    bump = lambda d, r: np.exp(-(d / r) ** 2)
+    ez = (eyeL[2] + eyeR[2]) / 2  # 1.581
+    zm = ez - 0.065               # the lips' parting line (1.516)
+    front = np.clip((-y - 0.035) / 0.03, 0, 1) * headv  # the face (not the sides, back or neck)
+    g = lambda c, r: np.exp(-np.sum(((P - np.array(c)) / np.array(r)) ** 2, axis=1))
     D_ = np.zeros_like(P)
-    zm = ez - 0.077  # the mouth line
-    # Lips: a little fuller (forward, taller), the corners level (no smirk).
-    lips = front & (np.abs(x) < 0.03) & (np.abs(z - zm) < 0.02)
-    w = bump(x, 0.02) * bump(z - zm, 0.01) * lips
-    D_[:, 1] -= 0.0007 * w
-    D_[:, 2] += (z - zm) * 0.06 * w
-    # Nose: a slimmer bridge, the tip a hair narrower (no upturn).
-    nose = front & (z > zm + 0.016) & (z < ez + 0.01)
-    D_[:, 0] -= x * 0.08 * bump(x, 0.018) * nose
-    # Cheekbones: a little forward and up under the outer eye (sun-lit planes).
+    # Nose: the bridge raised (most at the nasion, between the eyes), the tip a little longer
+    # and lower, the whole nose narrower (bridge and wings).
+    bridge = np.exp(-(x / 0.0065) ** 2) * np.clip((ez + 0.012 - z) / 0.012, 0, 1) * np.clip((z - (ez - 0.038)) / 0.012, 0, 1)
+    D_[:, 1] -= (0.006 * np.exp(-((z - (ez - 0.004)) / 0.014) ** 2) + 0.002) * bridge * front
+    tip = g((0, -0.095, ez - 0.035), (0.012, 0.012, 0.009))
+    D_[:, 1] -= 0.0025 * tip * front
+    D_[:, 2] -= 0.002 * tip * front
+    nose = np.clip(1 - np.abs(z - (ez - 0.028)) / 0.03, 0, 1) * (np.abs(x) < 0.026)
+    D_[:, 0] -= x * 0.2 * nose * np.exp(-(x / 0.02) ** 2) * front
+    # Brow ridge forward over each eye (outer two thirds), the eyes read deeper set.
     for sx, e in ((1, eyeL), (-1, eyeR)):
-        c = e + np.array([0.014 * sx, -0.01, -0.024])
-        w = bump(np.linalg.norm(P - c, axis=1), 0.017) * front
-        D_ += N * (0.0011 * w)[:, None]
-        D_[:, 2] += 0.0005 * w
-    # Jaw: in a little below the cheeks (an athletic, defined jaw, rounder than Sakura's V).
-    t = np.clip((zm + 0.005 - z) / 0.05, 0, 1) * np.clip((z - (zm - 0.085)) / 0.03, 0, 1)
-    D_[:, 0] -= x * 0.05 * t * headv * np.clip((np.abs(x) - 0.012) / 0.02, 0, 1)
-    chin = front & (np.abs(x) < 0.025) & (z < zm - 0.02) & (z > zm - 0.06)
-    D_[:, 1] -= 0.0008 * bump(x, 0.016) * chin
-    S.set_verts(skin, P + D_)
+        w = g((e[0] + 0.006 * sx, e[1] - 0.026, ez + 0.026), (0.02, 0.02, 0.007))
+        D_[:, 1] -= 0.0022 * w * front
+        # Cheekbones: high and wide (forward and out along the surface), hollowed below.
+        w = g((e[0] + 0.016 * sx, e[1] - 0.012, ez - 0.026), (0.016, 0.02, 0.011))
+        D_ += N * (0.0026 * w * headv)[:, None]
+        w = g((e[0] + 0.02 * sx, e[1] - 0.002, ez - 0.06), (0.014, 0.02, 0.014))
+        D_ -= N * (0.0032 * w * headv)[:, None]
+        # Jaw angle out and down: a squarer jaw line.
+        w = g((0.054 * sx, -0.005, zm - 0.03), (0.014, 0.025, 0.016))
+        D_[:, 0] += 0.0048 * sx * w * headv
+        D_[:, 2] -= 0.0025 * w * headv
+    # A longer lower face: from the lips down the chin comes 3 mm lower, firmer and wider.
+    low = np.clip((zm + 0.004 - z) / 0.035, 0, 1) * np.clip((z - (zm - 0.075)) / 0.025, 0, 1) * front
+    D_[:, 2] -= 0.0055 * low
+    chin = g((0, -0.078, zm - 0.038), (0.022, 0.02, 0.014))
+    D_[:, 1] -= 0.0035 * chin * front
+    D_[:, 0] += x * 0.22 * chin * front
+    # Mouth: a little wider at the corners; the upper lip thinner (back and up a hair).
+    mouth = g((0, -0.085, zm), (0.03, 0.02, 0.012))
+    D_[:, 0] += x * 0.08 * mouth * front
+    # Thinner lips: the lips' band squashed toward the parting line and set back.
+    band = g((0, -0.087, zm), (0.026, 0.02, 0.011))
+    D_[:, 2] -= (z - zm) * 0.2 * band * front
+    D_[:, 1] += 0.0012 * band * front
+    up = g((0, -0.089, zm + 0.006), (0.016, 0.01, 0.0045))
+    D_[:, 1] += 0.0016 * up * front
+    D_[:, 2] += 0.0008 * up * front
+    lo = g((0, -0.088, zm - 0.008), (0.016, 0.01, 0.005))
+    D_[:, 1] += 0.0011 * lo * front
+    # Lids and eyes stay: nothing moves within 1.6 cm of either eye's centre (smooth ramp).
+    keep = np.minimum(np.linalg.norm(P - eyeL, axis=1), np.linalg.norm(P - eyeR, axis=1))
+    D_ *= np.clip((keep - 0.016) / 0.008, 0, 1)[:, None]
+    # Smooth the displacement over the mesh (no kinks at the falloffs).
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(skin.data)
+    nb = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
+    bm.free()
+    for _ in range(4):
+        D_ = np.stack([D_[i] * 0.5 + 0.5 * D_[n].mean(0) if n else D_[i] for i, n in enumerate(nb)])
+    D_ *= headv[:, None]
+    # The nose's wings drawn in (a narrower base).
+    for sx in (1, -1):
+        w = g((0.017 * sx, -0.079, ez - 0.036), (0.008, 0.012, 0.009)) * headv
+        D_[:, 0] -= 0.0022 * sx * w
+    Q = P + D_
+    # The eyes: each socket (lids, lashes' line and the eyeball as one) turned 4.5 degrees about
+    # its centre, outer corners up (an almond, lifted eye), the lids opened 3 % taller; rigid
+    # within 1.6 cm of the eye's centre, blended out by 2.6 cm.
+    eyev = np.zeros(len(P), bool)
+    for p, k in zip(skin.data.polygons, part):
+        if k == "eye":
+            eyev[list(p.vertices)] = True
+    for sx, e in ((1, eyeL), (-1, eyeR)):
+        d = Q - e
+        r = np.linalg.norm(d, axis=1)
+        w = np.clip((0.026 - r) / 0.01, 0, 1)
+        w = w * w * (3 - 2 * w) * (headv | eyev) * ((d[:, 0] * sx) > -0.03)
+        a = math.radians(4.5) * sx * w
+        nx = d[:, 0] * np.cos(a) - d[:, 2] * np.sin(a)
+        nz = d[:, 0] * np.sin(a) + d[:, 2] * np.cos(a)
+        nz = nz * (1 + 0.03 * w * ~eyev)
+        Q[:, 0] = e[0] + nx
+        Q[:, 2] = e[2] + nz
+    S.set_verts(skin, Q)
 
 
 # ---- hair ------------------------------------------------------------------------------------------

@@ -338,7 +338,7 @@ def tuck_hems(pants, boots):
     for bi, (top, low, c, sectors, rims, tree) in enumerate(tops):
         near = (own == bi) & (np.linalg.norm(P[:, :2] - c, axis=1) < 0.2) & (P[:, 2] < top + 0.03)
         kill |= near & (P[:, 2] < low - 0.04)
-        for vi in np.nonzero(near & ~kill)[0]:
+        for vi in np.nonzero(near)[0]:  # the cut faces' low corners too: they edge the hem
             d = P[vi, :2] - c
             r = float(np.linalg.norm(d))
             if r < 1e-5:
@@ -347,7 +347,11 @@ def tuck_hems(pants, boots):
             a = math.atan2(u[1], u[0])
             k = int(round((a + np.pi) / (2 * np.pi / 24))) % 24
             z = min(P[vi, 2], rims[k] - 0.008, top - 0.008)
-            hit = tree.ray_cast(Vector((c[0], c[1], z)), Vector((u[0], u[1], 0.0)), 0.2)
+            for _ in range(16):  # a scallop edge between sectors: a little lower
+                hit = tree.ray_cast(Vector((c[0], c[1], z)), Vector((u[0], u[1], 0.0)), 0.2)
+                if hit[0] is not None:
+                    break
+                z -= 0.005
             if hit[0] is None:
                 continue
             lim = hit[3] - 0.003

@@ -4,8 +4,9 @@ own characters and update loop: idle, aim, run, sprint, strafe, crouch, crouch-w
 prone, crawl, swim, canopy, bike, zip, jump, death), per rig, from the built GLB as the game
 binds it:
 
-  see-through  rays from all round at the body's axes (the spine, each arm and leg); a ray that
-               reaches the axis without meeting a surface looks into the character (a hole);
+  see-through  lines from points on the body's axes (the spine, each arm and leg; points inside the
+               body) out in all directions; one that meets no surface means a viewer far off that
+               way looks into the character (a hole);
   poke-through each layer that lies under another at rest (the skin under the top and the jeans,
                the top under the jeans, the jeans under the boots and the belt): its vertices that
                come out through the layer over them by more than 1.5 mm in the pose;
@@ -120,23 +121,22 @@ def see_through(Q, I, joints):
         x1 = up - u * (up @ u)
         x1 /= np.linalg.norm(x1)
         y1 = np.cross(u, x1)
-        holes = rays = 0
+        holes = rays = skipped = 0
         for t in np.linspace(t0, t1, 24):
             c = a + (b - a) * t
-            if name == "torso":
-                dirs = (x1, -x1, y1, -y1, u, -u)
-                if sum(inside(tree, c, d) for d in dirs) < 4:
-                    continue
+            # Only axis points inside the body (by most of six parity rays): at a bent joint the
+            # bone's line can leave the skin, and a ray to it then shows nothing of the inside.
+            if sum(inside(tree, c, d) for d in (x1, -x1, y1, -y1, u, -u)) < 4:
+                skipped += 1
+                continue
             for k in range(40):
                 ang = 2 * math.pi * k / 40
                 for tilt in (-0.35, 0.0, 0.35):
                     d = x1 * math.cos(ang) + y1 * math.sin(ang) + u * tilt
                     d /= np.linalg.norm(d)
-                    o = c + d * reach
-                    if inside(tree, o, d):
-                        continue
+                    # A viewer far off along d sees the axis point when nothing lies between.
                     rays += 1
-                    if tree.ray_cast(Vector(o), Vector(-d), reach)[0] is None:
+                    if tree.ray_cast(Vector(c + d * 1e-4), Vector(d), 3.0)[0] is None:
                         holes += 1
         out[name] = (holes, rays)
     return out

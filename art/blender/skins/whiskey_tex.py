@@ -44,9 +44,11 @@ height_to_normal, load, flat_normal = X.height_to_normal, X.load, X.flat_normal
 
 
 def sunkissed(col):
-    """Anna's pale skin to a warm, sun-touched tan (more than Sakura's), a little olive."""
-    L = col.mean(-1, keepdims=True)
-    return np.clip(col * np.array([1.07, 1.0, 0.91], np.float32) + (L - 0.5) * 0.04, 0, 1)
+    """Anna's skin (median sRGB 0.64, 0.47, 0.39) to Whiskey's own: fair with warm peach, much
+    lighter than Sakura's tan (owner, 2026-12-03: her own face), the texture's detail kept
+    (per-channel gain, highlights rolled off)."""
+    out = col * np.array([1.24, 1.3, 1.29], np.float32)
+    return np.clip(out / (1 + 0.18 * np.clip(out - 0.75, 0, None)), 0, 1)
 
 
 # ---- hair -------------------------------------------------------------------------------------------
@@ -72,8 +74,8 @@ def paint_hair(col, pos, nrm, mask, base_pt, seed=21):
     for f, amp in ((120, 0.35), (230, 0.3), (410, 0.25), (690, 0.2)):
         n += amp * np.sin(psi * f + r.uniform(0, 6.3) + 0.9 * np.sin(s * 8 + r.uniform(0, 6))).astype(np.float32)
     n = 0.5 + 0.5 * np.tanh(n * 1.6)
-    dark = np.array([0.05, 0.028, 0.017], np.float32)
-    light = np.array([0.2, 0.11, 0.055], np.float32)
+    dark = np.array([0.085, 0.05, 0.03], np.float32)
+    light = np.array([0.3, 0.175, 0.095], np.float32)
     hair = dark + (light - dark) * n[:, None]
     clump = np.sin(psi * 31 + 1.4 * np.sin(s * 4)) * 0.5 + 0.5
     hair = hair * (0.78 + 0.45 * clump[:, None])
@@ -100,13 +102,13 @@ def paint_tail(shape, tie_s, seed=8):
     for f, amp in ((19, 0.4), (37, 0.3), (71, 0.25), (127, 0.2)):
         n += amp * np.sin(2 * np.pi * (u * f + 0.35 * np.sin(v * 7 + r.uniform(0, 6)) * f / 60) + r.uniform(0, 6))
     n = 0.5 + 0.5 * np.tanh(n * 1.5)
-    dark = np.array([0.045, 0.025, 0.015], np.float32)
-    light = np.array([0.22, 0.12, 0.06], np.float32)
+    dark = np.array([0.08, 0.047, 0.028], np.float32)
+    light = np.array([0.32, 0.185, 0.1], np.float32)
     col = dark + (light - dark) * n[..., None] * (0.8 + 0.4 * v[..., None])
     for c0, wd in ((0.2, 0.06), (0.62, 0.05)):
         d = np.abs(((u - c0 + 0.5) % 1.0) - 0.5)
         k = smooth01((wd - d) / (wd * 0.6)) * (0.3 + 0.5 * v) * n
-        col = col * (1 - k[..., None]) + np.array([0.32, 0.17, 0.08]) * k[..., None]
+        col = col * (1 - k[..., None]) + np.array([0.42, 0.25, 0.12]) * k[..., None]
     gathered = np.clip(1 - np.abs(v - tie_s) / 0.05, 0, 1)
     col = col * (1 - 0.35 * gathered[..., None])
     H = n * 0.8
@@ -130,9 +132,35 @@ def paint_face(col, pos, nrm, mask, lids, tree):
     out = out * (1 - fw[..., None]) + blur * fw[..., None]
     eL, eR = lids["L"][0], lids["R"][0]
     mid = (eL + eR) / 2
+    # The base head's own brows (baked dark, Sakura has the same) are taken out: the texels above
+    # each eye darker than the skin round them are refilled from that skin (normalised blur),
+    # with the skin's fine grain kept; her own brows are painted below.
+    L = out.mean(-1)
+    zone = np.zeros(mask.shape, bool)
+    for ec in (eL, eR):
+        d = pos - ec
+        zone |= front & (d[..., 2] > 0.007) & (d[..., 2] < 0.034) & (np.abs(d[..., 0]) < 0.033) & (d[..., 1] < -0.004)
+    if zone.any():
+        ref = np.median(L[zone])
+        px = mask.shape[0] / 1024  # texels per 1024-cell texel
+        # The brow's hairs: darker than the skin a few millimetres round them (not the brow
+        # bone's baked shade, which is broad), and darker than the zone's skin overall.
+        Lf = np.where(front, L, ref)
+        local = ndimage.gaussian_filter(Lf, 7 * px)
+        dark = zone & (L < local * 0.92) & (L < ref * 1.02)
+        dark = ndimage.binary_opening(dark, iterations=1)
+        dark = ndimage.binary_dilation(dark, iterations=max(1, int(round(3 * px)))) & front
+        keep = (front & ~dark).astype(np.float32)
+        den = ndimage.gaussian_filter(keep, 7 * px)
+        # Refill only where there is skin round about to take it from (not at an island's edge).
+        m = ndimage.gaussian_filter(dark.astype(np.float32), 1.5 * px) * smooth01((den - 0.05) / 0.1)
+        fill = np.stack([ndimage.gaussian_filter(out[..., c] * keep, 7 * px) for c in range(3)], -1) / np.maximum(den, 0.05)[..., None]
+        grain = (L - ndimage.gaussian_filter(L, 2.0))[..., None]
+        fill = np.clip(fill + 0.35 * np.clip(grain, -0.03, 0.03), 0, 1)
+        out = out * (1 - m[..., None]) + fill * m[..., None]
     for side, ec in ((1, eL), (-1, eR)):
-        out = blend(out, [0.72, 0.38, 0.3], soft(pos, front, ec + np.array([0.018 * side, -0.016, -0.032]), 0.018) * 0.17)
-        out = blend(out, [0.33, 0.2, 0.14], soft(pos, front, ec + np.array([0.035 * side, 0.0, -0.05]), 0.014) * 0.14)
+        out = blend(out, [0.86, 0.5, 0.44], soft(pos, front, ec + np.array([0.018 * side, -0.016, -0.032]), 0.018) * 0.2)
+        out = blend(out, [0.55, 0.37, 0.29], soft(pos, front, ec + np.array([0.035 * side, 0.0, -0.05]), 0.014) * 0.16)
         out = blend(out, [1.0, 0.86, 0.72], soft(pos, front, ec + np.array([0.014 * side, -0.016, -0.014]), 0.008) * 0.1)
     # Freckles: small irregular warm-brown dots over the nose's bridge and across the cheeks,
     # densest on the bridge and the cheek tops, varied in size and strength.
@@ -154,7 +182,9 @@ def paint_face(col, pos, nrm, mask, lids, tree):
         d = np.linalg.norm(Q - loc, axis=1)
         sub = np.maximum(sub, k * smooth01((rad - d) / (rad * 0.6) + 0.5))
     fr[front] = sub
-    out = blend(out, [0.5, 0.29, 0.17], fr * 0.6)
+    out = blend(out, [0.55, 0.32, 0.2], fr * 0.6)
+    # Sun on the nose's bridge (a warm flush across it).
+    out = blend(out, [0.85, 0.52, 0.45], soft(pos, front, mid + np.array([0.0, -0.04, -0.022]), 0.012) * 0.16)
     for key, side in (("L", 1), ("R", -1)):
         ec, up, lo = lids[key]
         if len(up) >= 3:
@@ -168,23 +198,51 @@ def paint_face(col, pos, nrm, mask, lids, tree):
         if len(lo) >= 3:
             cov = stroke(pos, front, lo, 0.0008, 0.0013, soft=0.0009)
             out = blend(out, [0.18, 0.1, 0.08], cov * 0.5)
-        brow = np.array([ec + np.array([-0.017 * side, -0.02, 0.0145]), ec + np.array([-0.004 * side, -0.022, 0.0195]),
-                         ec + np.array([0.01 * side, -0.02, 0.021]), ec + np.array([0.022 * side, -0.013, 0.0165])])
+        brow = np.array([ec + np.array([-0.017 * side, -0.02, 0.0145]), ec + np.array([-0.004 * side, -0.022, 0.0168]),
+                         ec + np.array([0.01 * side, -0.02, 0.0178]), ec + np.array([0.023 * side, -0.013, 0.0145])])
         for i in range(len(brow)):
             brow[i], _ = surface_normal_at(tree, brow[i])
         brow = D.G.catmull(brow, 24)
-        cov = stroke(pos, front, brow, 0.0033, 0.0011, soft=0.0012)
-        hairs = 0.75 + 0.25 * np.sin(pos[..., 0] * 2900 + pos[..., 2] * 1100)
-        out = blend(out, [0.09, 0.055, 0.035], cov * 0.82 * hairs)
+        out = brow_hairs(out, pos, front, brow, tree, seed=7 if side > 0 else 11)
     mouth = front & (np.abs(pos[..., 0]) < 0.03) & (pos[..., 2] > 1.484) & (pos[..., 2] < 1.524)
     ratio = col[..., 0] / np.maximum(col[..., 1], 0.02)
     skin_ratio = np.median(ratio[mouth]) if mouth.any() else 1.4
     red = np.clip((ratio - skin_ratio - 0.06) / 0.12, 0, 1) * mouth
     red = ndimage.gaussian_filter(red.astype(np.float32), 1.2)
     edge = np.clip(red * (1 - red) * 4, 0, 1)
-    out = blend(out, [0.62, 0.32, 0.3], np.clip(red * 1.25, 0, 1) * 0.7)
-    out = blend(out, [0.45, 0.22, 0.2], edge * 0.25)
+    out = blend(out, [0.74, 0.43, 0.41], np.clip(red * 1.25, 0, 1) * 0.65)
+    out = blend(out, [0.55, 0.3, 0.28], edge * 0.22)
     return out, np.clip(red * 1.25, 0, 1)
+
+
+def brow_hairs(out, pos, front, brow, tree, seed):
+    """A full, natural, nearly straight brow (owner: her own face): a soft brown powder under some
+    240 single hairs, the inner ones rising, the rest lying along the brow toward a fine tail."""
+    rng = np.random.default_rng(seed)
+    seg = np.linalg.norm(np.diff(brow, axis=0), axis=1)
+    L = np.r_[0, np.cumsum(seg)] / seg.sum()
+    out = blend(out, [0.36, 0.24, 0.16], stroke(pos, front, brow, 0.0036, 0.0011, soft=0.0022) * 0.42)
+    cov = np.zeros(front.shape, np.float32)
+    up = np.array([0.0, 0.0, 1.0])
+    for _ in range(240):
+        t = rng.random() ** 0.8
+        k = min(int(np.searchsorted(L, t, side="right")) - 1, len(brow) - 2)
+        f = (t - L[k]) / max(L[k + 1] - L[k], 1e-9)
+        p = brow[k] + (brow[k + 1] - brow[k]) * f
+        T = brow[k + 1] - brow[k]
+        T /= np.linalg.norm(T)
+        U = up - T * (up @ T)
+        U /= np.linalg.norm(U)
+        h = 0.0036 * (1 - t) + 0.001 * t
+        start = p + U * rng.uniform(-1.0, 0.55) * h
+        rise = np.clip(1 - t / 0.3, 0, 1)  # the inner third's hairs rise
+        d = T * (1 - 0.75 * rise) + U * (0.3 + 0.75 * rise) + rng.normal(0, 0.12, 3)
+        d /= np.linalg.norm(d)
+        end = start + d * rng.uniform(0.003, 0.0055)
+        mid = (start + end) / 2 + U * 0.0003
+        pts = np.array([surface_normal_at(tree, q)[0] for q in (start, mid, end)])
+        cov = np.maximum(cov, stroke(pos, front, pts, 0.0004, 0.00015, soft=0.00035) * rng.uniform(0.55, 0.95))
+    return blend(out, [0.16, 0.095, 0.055], cov * 0.92)
 
 
 def paint_eye(path, size):
@@ -195,9 +253,9 @@ def paint_eye(path, size):
     r = np.hypot(xx / size - 0.5, yy / size - 0.5)
     iris = smooth01((0.112 - r) / 0.012)
     L = col.mean(-1, keepdims=True)
-    green = np.array([0.24, 0.36, 0.16], np.float32) * (0.4 + 1.25 * L)
+    green = np.array([0.3, 0.42, 0.22], np.float32) * (0.45 + 1.3 * L)
     amber = np.array([0.55, 0.36, 0.12], np.float32) * (0.4 + 1.25 * L)
-    t = smooth01((r - 0.045) / 0.03)[..., None]
+    t = smooth01((r - 0.038) / 0.022)[..., None]
     hazel = amber * (1 - t) + green * t
     ring = np.exp(-((r - 0.106) / 0.008) ** 2)
     out = col * (1 - iris[..., None]) + hazel * iris[..., None]
