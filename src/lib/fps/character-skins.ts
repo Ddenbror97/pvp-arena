@@ -311,8 +311,8 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     // weights, as Sakura Rogue: skeletons, hitboxes, animation and camera unchanged. Levels of
     // detail (skin_lods.mjs). No vest range: the battle royale draws her whole (only a looted
     // backpack is added; the ponytails clear it). Code 10 (8 and 9 are Whiskey Rose's and Mad
-    // Joker's). Unreleased: admins only until the owner approves (store product inactive,
-    // suggested $14.99): 20261204000000_fps_mad_queen_skin.sql.
+    // Joker's). On sale at $19.99 (owner, 2026-12-04): 20261204000000_fps_mad_queen_skin.sql,
+    // 20261204001000_store_release_mad_queen.sql.
     asset: "/fps/models/skins/mad_queen.glb",
     keepBase: { police: [], terrorist: [] },
     firstPerson: {
@@ -332,7 +332,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       },
     },
     preview: { swatch: ["#EDE3CC", "#A3142B", "#D4A23A", "#141214", "#F2F0EA"] },
-    availability: "dev",
+    availability: "released",
     collection: "chaos",
   },
 };
