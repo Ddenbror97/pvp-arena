@@ -420,3 +420,51 @@ python whiskey_fp_gloves.py -- /tmp/m4_plain.glb /tmp/vshared.glb shared-702d3b4
 python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-77627a72bccc \
   ../../../public/fps/models/skins/mad_queen-gloves-pistol 0.659,0.455,0.376 shared-c9db72450b69 --leather=0.075,0.068,0.072
 ```
+
+## The Undertaker (undertaker.py)
+
+A mythic, unreleased Dark Frontier Collection skin, "Reaper Marshal" (owner's brief and
+reference image, 2026-12-04; `docs/FPS-THE-UNDERTAKER.md`). The Mad Joker pipeline on the same
+CC4 base, `sources/fighter`, his face reshaped and weathered. Everything is designed in his bind
+space (`undertaker_design.py`; the coat in `undertaker_coat.py`), painted (`undertaker_tex.py`)
+and fitted to each rig.
+
+| Part   | How                                                                                                                                                                        |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| head   | his own head, reshaped (deep-set eyes, heavy brow and jaw), weathered with two scars; a cloth mask 2.5 mm off the face with a skull print; the skin cut under it           |
+| hat    | MadeByYeshe's hat (as Whiskey Rose's) dyed black, an original band, PolyOne's skull and three feathers                                                                     |
+| hair   | a closed curtain round the back and sides, locks over it, two framing the face (solid)                                                                                     |
+| coat   | sui's Long Leather Coat warped onto him, the skirt swept back, the hem torn, cleared off every layer under it (`clear_coat`), its inside a burgundy lining (`shell_sides`) |
+| layers | waistcoat, scarf roll and bib, trousers, two belts and buckles, crossed bandoliers with cartridges, holsters on drop straps, knee and shoulder plates, forearm guards      |
+| boots  | Adel Belloulhi's Steel Cap Boot on each rig's own feet, an engraved shin guard on each shaft (`shin_plates`)                                                               |
+
+The skirt has eight cosmetic bones (`coat_A1..D2`, `add_coat_bones`, weights by angle round
+the hips and height: `chain_weights`), swung by the game (`src/lib/fps/character-coat.ts`).
+
+Levels of detail (`skin_lods.mjs`, run by the build): 36.4k, then 13k, 6k and about 3k from 8,
+19 and 110 m. As Mad Joker's (`LOD_RANGE`, `LOD_POSES`), plus a dark core along the spine and
+limbs (`far_core`, locked, LOD2 and LOD3 only) and a coarse backing under the mask
+(`undertaker_design.mask_far`), which keep the far levels' collapses from showing daylight
+through the hollow body.
+
+```bash
+python undertaker.py -- ../../../public/fps/models/skins/the_undertaker.glb   # ~30 s, writes the forearm map beside it
+G=../../../public/fps/models/skins/the_undertaker.glb
+for r in police terrorist; do for l in 0 1 2 3; do
+  python hole_check.py -- $G $r --escape --lod $l; python gap_check.py -- $G $r --lod $l
+done; done
+SKINS=the_undertaker node ../../../scripts/fps/skin-preview/capture.mjs build/ut --sheets
+node ../../../scripts/fps/skin-preview/turntable.mjs the_undertaker build/ut/turntable.mp4
+node ../../../scripts/store/render-previews.mjs the_undertaker
+```
+
+First-person gloves (black leather, his skin), for the rifles' and the pistol's hands:
+
+```bash
+python whiskey_fp_gloves.py -- /tmp/m4_plain.glb /tmp/vshared.glb shared-702d3b47b2ef \
+  ../../../public/fps/models/skins/the_undertaker-gloves-rifle 0.7,0.55,0.47 shared-fd8a5b914ab7 \
+  --leather=0.045,0.042,0.044 --cover=0.95 --nail=0.7,0.58,0.52
+python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-77627a72bccc \
+  ../../../public/fps/models/skins/the_undertaker-gloves-pistol 0.7,0.55,0.47 shared-c9db72450b69 \
+  --leather=0.045,0.042,0.044 --cover=0.95 --nail=0.7,0.58,0.52
+```
