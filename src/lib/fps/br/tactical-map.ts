@@ -20,7 +20,7 @@ import type { TerrainReply, TerrainRequest } from "./tactical-map.worker";
  *  - water: the sea (depth-tinted), lakes (their levels), rivers (centrelines and widths);
  *  - roads, bridges, the dam and runways (world metadata);
  *  - every building and large structure from the layout (footprints from the model manifest);
- *  - named places without pins, the 1 km grid with its A–J / 1–10 tabs, a 1 km scale bar;
+ *  - named places without pins, the 1 km grid with its A–J / 1–10 tabs;
  *  - the minimap's picture (`minimap()`): the same geography and major names, without the coordinate grid.
  * Built in slices (`step`) so it never stalls a frame; the dynamic layers (zones, you, the
  * waypoint) are drawn over it by the map view. World → map: px = (x + 5000) / 10000 × size.
@@ -492,30 +492,8 @@ function drawLabels(g: CanvasRenderingContext2D, src: MapSource, size: number, o
   }
   tight(0);
   g.font = `700 ${font}px Inter, system-ui, sans-serif`;
-  if (overview) {
-    // Scale bar: 1 km, bottom left.
-    const km = size / 10,
-      sx = font * 3.6,
-      sy = size - font * 2.4;
-    g.fillStyle = "rgba(12, 22, 32, 0.62)";
-    roundRect(g, sx - font * 0.6, sy - font * 1.9, km + font * 1.2, font * 2.8, font * 0.3);
-    g.fill();
-    g.strokeStyle = "rgba(240, 244, 248, 0.95)";
-    g.lineWidth = 2;
-    g.lineCap = "butt";
-    g.beginPath();
-    g.moveTo(sx, sy - 4);
-    g.lineTo(sx, sy);
-    g.lineTo(sx + km, sy);
-    g.lineTo(sx + km, sy - 4);
-    g.stroke();
-    g.textAlign = "left";
-    g.textBaseline = "alphabetic";
-    g.fillStyle = "rgba(240, 244, 248, 0.95)";
-    g.font = `700 ${font}px Inter, system-ui, sans-serif`;
-    g.fillText("1 km", sx, sy - font * 0.55);
-    g.textAlign = "start";
-  }
+  // TacticalMap.tsx draws the only scale bar over the finished map. It follows zoom;
+  // painting a fixed 1 km bar into this cached image made two bars overlap on M.
   // The map's border.
   g.strokeStyle = "rgba(200, 220, 235, 0.35)";
   g.lineWidth = 2;

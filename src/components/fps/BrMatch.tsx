@@ -527,6 +527,7 @@ export function BrMatch() {
           modeName="Browser Royale"
           showStep
           image={BR_LOADING_IMAGE}
+          mineEntrance
         />
       )}
       {!error && <BrGraphicsNotice graphics={graphics} />}

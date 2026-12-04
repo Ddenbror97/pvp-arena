@@ -81,6 +81,9 @@
   background: #1b1b21;
   color: #fff;
 }
+.duel-loading-screen--map-anchors {
+  container-type: size;
+}
 .duel-loading-image,
 .duel-loading-shade {
   position: absolute;
@@ -94,6 +97,65 @@
 }
 .duel-loading-shade {
   background: linear-gradient(180deg, #080c162b, transparent 32%, #0b101726 54%, #070a11ed 100%);
+}
+.duel-loading-map-anchors {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 232.847cqh);
+  aspect-ratio: 1914 / 822;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.duel-loading-mine {
+  position: absolute;
+  top: 22.5%;
+  left: 58.2%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transform: translate(-100%, -50%);
+  color: #fff5de;
+  font-family: Inter, system-ui, sans-serif;
+  text-shadow:
+    0 1px 3px #081014,
+    0 0 9px #081014;
+}
+.duel-loading-mine-copy {
+  display: grid;
+  gap: 2px;
+  padding: 5px 7px;
+  border: 1px solid rgba(250, 194, 92, 0.45);
+  border-radius: 5px;
+  background: rgba(8, 20, 25, 0.78);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.duel-loading-mine-copy strong {
+  font-size: 11px;
+  line-height: 1.1;
+}
+.duel-loading-mine-copy span {
+  color: #f4c675;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.duel-loading-mine-rule {
+  width: 12px;
+  height: 1px;
+  background: #f4c675;
+}
+.duel-loading-mine-dot {
+  width: 9px;
+  height: 9px;
+  border: 2px solid #ffe0a2;
+  border-radius: 50%;
+  background: #b66a17;
+  box-shadow:
+    0 0 0 3px rgba(8, 20, 25, 0.7),
+    0 0 9px #ffba54;
 }
 .duel-loading-content {
   position: absolute;
