@@ -207,7 +207,14 @@ import { createOperatorGunBatch } from "../operator-gun-batch";
 import { createDoorRenderer } from "./door-renderer";
 import { DOOR_REACH, hullOnDoor, rayDoor, withDoors } from "./doors";
 import type { StaticWorld } from "./static-world";
-import { perkInput, PHASE_CODES, type BrKitView, type BrPhase, type BrZoneView } from "./match";
+import {
+  brReplayAfter,
+  perkInput,
+  PHASE_CODES,
+  type BrKitView,
+  type BrPhase,
+  type BrZoneView,
+} from "./match";
 import { PERK_EFFECT, perkOn } from "./perks";
 import { createNadePreview } from "./nade-preview";
 import { createTrackerRenderer } from "./tracker-renderer";
@@ -286,6 +293,8 @@ export type BrView = {
     /** In a lift: which, between which stops, how far into the ride (lifts.ts). */
     lift?: LiftState;
     seq: number;
+    /** Inputs after `seq` the room already stood in for with held movement (match.ts BrSeat). */
+    lead?: number;
     recoil?: BrRecoilState;
   };
   aboard: number;
@@ -3530,15 +3539,20 @@ export function createBrArena(
       inputLag.ms = Math.max(0, Math.min(400, Math.min(...inputLag.samples)));
     }
     while (pending.length && pending[0]!.seq <= y.seq) pending.shift();
+    // The room bridged a late packet's gap with held movement: those steps stand in for the next
+    // inputs (it skips them when they land, br-input.ts), so they are not replayed again. Until
+    // 2026-12-04 they were: every late packet put you a step ahead, then pulled you back when it
+    // was paid off (owner: "while running (sprint) its some laggy pull/push back").
+    const replay = brReplayAfter(pending, y.lead);
     // (Out of the plane for the room too: nothing left to replay the jump for.)
     if (y.phase !== "plane") exitCarry.set = false;
     if (flight.seat !== null && island) {
       // Flying: the pilot replays the unacknowledged inputs on the server's aircraft.
-      flight.reconcile(solid(), island.meta, pending as never);
+      flight.reconcile(solid(), island.meta, replay as never);
     } else if (car && island) {
       // Driving: replay the unacknowledged inputs on the server's vehicle state.
       const others = vehiclesFx!.asVehicles();
-      for (const p of pending) stepVehicle(solid(), island.meta, car, p.input, TICK_MS, others);
+      for (const p of replay) stepVehicle(solid(), island.meta, car, p.input, TICK_MS, others);
       // Where the prediction now stands against where it stood: the view glides over the
       // difference (frame-view.ts BrVehicleView) instead of jumping with it.
       if (carWas && carWas.id === car.id) vehicleView.reconciled(carWas, car);
@@ -3550,7 +3564,7 @@ export function createBrArena(
         y.phase === "swim")
     )
       // (Before take-off only the warm-up's players are on the ground.)
-      for (const p of pending) {
+      for (const p of replay) {
         // Inputs sent before a door request met that door as it was.
         for (const g of doorGuesses)
           if (g.id >= 0) doorOpen[g.id] = p.seq <= g.seq ? g.was : g.was ? 0 : 1;

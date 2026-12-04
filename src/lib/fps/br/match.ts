@@ -230,6 +230,12 @@ export type BrSeat = Fighter & {
   bot: boolean;
   /** Last applied input sequence (humans). */
   seq: number;
+  /**
+   * Ticks the room bridged with held movement past `seq`, not yet paid back (workers/fps/
+   * br-input.ts lead): they stand in for the next inputs, so the owner's prediction replays
+   * its unacknowledged inputs after them (sprint rubber-banding, 2026-12-04).
+   */
+  lead?: number;
   /** When they last stepped off a ladder (server ms): E again only after a moment. */
   ladderOffAt?: number;
   /** Last look direction (others see where a player faces). */
@@ -1085,6 +1091,37 @@ export function stepBrMatch(
     )
   )
     state.phase = "active";
+}
+
+/**
+ * An input that does something once: the room's queue never skips one (workers/fps/br-input.ts),
+ * and the owner's replay never counts one as stood in for by a bridged step (brReplayAfter).
+ * Held movement and aim are continuous.
+ */
+export function brInputActs(input: Partial<BrInput>) {
+  return !!(
+    input.fire ||
+    input.jump ||
+    input.jumpOut ||
+    input.deploy ||
+    input.reload ||
+    input.dive ||
+    input.slot !== undefined
+  );
+}
+
+/**
+ * The unacknowledged inputs to replay on the room's state: all of them but the first `lead`
+ * that only repeat movement, which the room has already stood in for with held movement and
+ * skips when they land (br-input.ts, which never skips an input that acts).
+ */
+export function brReplayAfter<T extends { input: Partial<BrInput> }>(
+  pending: readonly T[],
+  lead: number | undefined,
+): readonly T[] {
+  if (!lead) return pending;
+  let left = lead;
+  return pending.filter((p) => !(left > 0 && !brInputActs(p.input) && left-- > 0));
 }
 
 /** The movement scales a carried tablet gives (the server's step and the owner's prediction). */
@@ -3447,6 +3484,7 @@ export function brViewFor(
       ...(me.body.rappel ? { rappel: { ...me.body.rappel } } : {}),
       ...(me.body.lift ? { lift: { ...me.body.lift } } : {}),
       seq: me.seq,
+      ...(me.lead ? { lead: me.lead } : {}),
       recoil: {
         pitch: me.hands.recoilPitch,
         yaw: me.hands.recoilYaw,

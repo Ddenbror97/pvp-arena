@@ -1009,6 +1009,9 @@ export class BrRoom {
     for (const [seat, queue] of this.queues) {
       const input = queue.take(this.clock, Date.now());
       if (input && !state.seats[seat]!.bot) inputs.set(seat, input);
+      // (Bridged steps not yet paid back: the owner's client replays after them, br-input.ts.)
+      const s = state.seats[seat];
+      if (s && !s.bot) s.lead = queue.lead || undefined;
       if (Number.isFinite(queue.lastWaitMs))
         this.latency.command(this.continents.get(seat), queue.lastWaitMs);
     }
