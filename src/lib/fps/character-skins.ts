@@ -335,6 +335,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     preview: { swatch: ["#EDE3CC", "#A3142B", "#D4A23A", "#141214", "#F2F0EA"] },
     availability: "released",
     collection: "chaos",
+  },
   the_undertaker: {
     id: "the_undertaker",
     code: 11,
