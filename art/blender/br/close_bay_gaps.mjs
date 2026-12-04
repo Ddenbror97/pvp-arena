@@ -38,7 +38,11 @@ const IDS = [
 const EPS = 0.006;
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** A primitive's data as plain arrays in the model's frame (metres), and back. */
@@ -220,8 +224,8 @@ function closeUndersides(id, d, everything) {
       nz = Math.max(1, Math.round((r.z1 - r.z0) / CELL));
     const sx = (r.x1 - r.x0) / nx,
       sz = (r.z1 - r.z0) / nz;
-    const near = downs.filter(
-      (t) => t.v.every((q) => q[1] > bottom - 0.03 && q[1] < bottom + 0.03),
+    const near = downs.filter((t) =>
+      t.v.every((q) => q[1] > bottom - 0.03 && q[1] < bottom + 0.03),
     );
     const inside = (t, px, pz) => {
       const [a, b, c] = t.v;
