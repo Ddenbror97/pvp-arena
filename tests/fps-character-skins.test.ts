@@ -378,7 +378,7 @@ describe("Mad Queen license manifest", () => {
   };
   it("lists only files that exist, each source with its committed CC BY licence and credit", () => {
     expect(manifest.skin).toBe("mad_queen");
-    expect(CHARACTER_SKINS.mad_queen.availability).toBe("dev"); // unreleased until the owner approves
+    expect(CHARACTER_SKINS.mad_queen.availability).toBe("released"); // on sale (owner, 2026-12-04)
     expect(manifest.files).toContain(`public${CHARACTER_SKINS.mad_queen.asset}`);
     expect(manifest.files).toContain(
       `public${CHARACTER_SKINS.mad_queen.firstPerson!.bareForearms}`,
