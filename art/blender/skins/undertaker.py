@@ -517,7 +517,7 @@ def coat_bone_weights(coat, rig, chains):
 
 LOD_RANGE = ((("ring", "ringskull", "bracerbuckle", "cartridges", "buckleskull", "hatskull"), 0, 1),
              (("feathers", "kneestrap", "bracerstrap", "gunbuckle", "tiedown", "drop-", "pauldron2"), 0, 2),
-             (("buckle-", "buckle", "knee-", "pauldron-"), 0, 2),
+             (("buckle-", "buckle", "knee-", "pauldron-", "shinplate"), 0, 2),
              (("core", "maskfar"), 2, 3))
 LOCK_RIMS = ("shirt",)
 LOCK_RIM = 0.006
@@ -573,6 +573,46 @@ def tag_poses(outfit, rig):
     for name, co in shapes.items():
         a = outfit.data.attributes.new("_pose_" + name.replace("-", ""), "FLOAT_VECTOR", "POINT")
         a.data.foreach_set("vector", co)
+
+
+def shin_plates(role, rig, boots, skin):
+    """Engraved steel shin guards on the boots' shafts (the brief: "heavy black boots with straps,
+    buckles and engraved shin armor"): a curved plate down the front of each shaft from under the
+    shaft's top, a little to the outside, 3 mm off the leather, rigid on the shin. Placed on each
+    rig's own fitted boots (the shafts are only there), in the atlas's engraved steel."""
+    import undertaker_tex as X
+    J = S.bone_heads(rig)
+    out = []
+    for b in boots:
+        side = "Left" if b.name.endswith("Left") else "Right"
+        sx = 1.0 if side == "Left" else -1.0
+        knee, ank = np.asarray(J[side + "Leg"], float), np.asarray(J[side + "Foot"], float)
+        tree = G.bvh(b)
+        d = np.array([0.22 * sx, -1.0, 0.0])
+        d /= np.linalg.norm(d)
+        top = float(S.verts(b)[:, 2].max())
+        z = top - 0.02 - 0.075
+        t = (knee[2] - z) / (knee[2] - ank[2])
+        c, n = G.outer_point(tree, knee + (ank - knee) * t, d, 0.5)
+        up = (knee - ank) / np.linalg.norm(knee - ank)
+        o = G.patch_solid(tree, c, n, up, 0.075, 0.15, 0.007, f"{role}-shinplate-{side}", n=8, m=10, round_=2.6,
+                          lift=0.003)
+        P = S.verts(o)
+        nrm = np.asarray(n, float) / np.linalg.norm(n)
+        upv = up - nrm * (up @ nrm)
+        upv /= np.linalg.norm(upv)
+        right = np.cross(upv, nrm)
+        cc = P.mean(0)
+        Q = P - cc
+        X.planar_uv(o, cc, right, upv, np.abs(Q @ right).max() * 2.05, np.abs(Q @ upv).max() * 2.05)
+        X.uv_into(o, "engraved")
+        o.data.materials.clear()
+        o.data.materials.append(skin.data.materials[0])
+        G.rigid(o, {side + "Leg": 1.0})
+        o.parent = rig
+        log(role, "shin plate", side, G.tris(o), "triangles")
+        out.append(o)
+    return out
 
 
 # ---- the far levels' core -----------------------------------------------------------------------
@@ -665,6 +705,8 @@ def fit_rig(role, objs, Lc):
     WH.tuck_hems(fitted["trousers"], boots)
     for b in boots:
         fitted[b.name] = b
+    for p in shin_plates(role, rig, boots, fitted["skin"]):
+        fitted[p.name] = p
     for c in far_core(role, rig, fitted):
         fitted[c.name] = c
     chains = add_coat_bones(rig, fitted["coat"])
@@ -691,7 +733,7 @@ def main():
     raw = os.path.join(S.HERE, "build", f"{ID}.export.glb")
     T.export(raw, report, ID, {}, attributes=True)
     import subprocess
-    levels = "13000:0.006,6000:0.02,2600:0.07"
+    levels = "13000:0.006,6000:0.02,2600:0.072"
     lods = subprocess.run(["node", os.path.join(S.HERE, "skin_lods.mjs"), raw, "--out", os.path.abspath(out),
                            "--levels", levels], cwd=REPO, check=True, capture_output=True, text=True).stdout
     log(lods.strip())

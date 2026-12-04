@@ -1,0 +1,248 @@
+{
+  "_comment": "The Undertaker (src/lib/fps/character-skins.ts the_undertaker): every third-party source in the shipped files, with its licence and what was changed, and every model downloaded for him that was evaluated and not used (none of its geometry or textures ships). Each source's license.txt is committed under sources/<folder>/. No paid assets; nothing from commercial games. Credits: public/fps/models/ATTRIBUTION.md. Made for this project: the mask and its skull print, the hair, the waistcoat, the scarf, the trousers, both belts and the skull buckle plate, the bandoliers and cartridges, the drop straps and tie-downs, the knee plates and straps, the shoulder plates, the forearm guards, the rings' bands, the feathers and hat band, every garment texture, the levels of detail and their core, and the first-person maps.",
+  "skin": "the_undertaker",
+  "files": [
+    "public/fps/models/skins/the_undertaker.glb",
+    "public/fps/models/skins/the_undertaker-forearm.webp",
+    "public/fps/models/skins/the_undertaker-gloves-rifle.webp",
+    "public/fps/models/skins/the_undertaker-gloves-rifle-normal.webp",
+    "public/fps/models/skins/the_undertaker-gloves-pistol.webp",
+    "public/fps/models/skins/the_undertaker-gloves-pistol-normal.webp",
+    "public/store/skins/the_undertaker-card.webp",
+    "public/store/skins/the_undertaker-card.avif",
+    "public/store/skins/the_undertaker-hero.webp",
+    "public/store/skins/the_undertaker-hero.avif"
+  ],
+  "sources": [
+    {
+      "folder": "fighter",
+      "title": "Mr Sexy Man (Fighter with 13 Animations)",
+      "author": "Jungle Jim",
+      "url": "https://sketchfab.com/3d-models/mr-sexy-man-fighter-with-13-animations-127cc242790c422fb9599f774b1c9642",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "body, head, ears and hands, and their skin weights; the skin and eye textures",
+      "changes": "read in its bind pose and fitted to the game's Police and Terrorist skeletons by its own weights; the face reshaped (deep-set eyes, brow, cheekbones, jaw); the skin under the clothes, the mask and the hat removed; decimated; its skin weathered, two scars painted, brows darkened, fingerless gloves painted on the hands"
+    },
+    {
+      "folder": "cowboyhat",
+      "title": "Cowboy Hat",
+      "author": "MadeByYeshe",
+      "url": "https://sketchfab.com/3d-models/cowboy-hat-15fd37f4e03c447b995b5851cac52801",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the hat",
+      "changes": "turned and fitted to his head and hair, rigid on the head; its maps resampled into the atlas and dyed black; a hat band, an engraved silver skull (PolyOne's) and three dark red feathers (project work) added"
+    },
+    {
+      "folder": "skull",
+      "title": "Free Pack - Human Skull",
+      "author": "PolyOne Studio",
+      "url": "https://sketchfab.com/3d-models/free-pack-human-skull-16c47e71dc594ae2ac81ed99a8e3f94c",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the hat's skull, the belt buckle's skull and the two skull rings",
+      "changes": "decimated to 280-300 triangles, scaled and set on the hat band, the buckle plate and two finger rings; silver"
+    },
+    {
+      "folder": "ut_long_coat",
+      "title": "Long Leather Coat",
+      "author": "sui",
+      "url": "https://sketchfab.com/3d-models/long-leather-coat-764454f39058428aa156b12020df27d1",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the duster",
+      "changes": "warped to his body and both rigs, the skirt swept back and lengthened, the hem torn, cleared off everything under it; the inside drawn as a burgundy quilted lining; decimated; repainted in the atlas (black leather, seams, tears, a Gothic cross on the back); eight cosmetic bones for the skirt"
+    },
+    {
+      "folder": "ut_holster",
+      "title": "Western Holster",
+      "author": "Blue Spirit",
+      "url": "https://sketchfab.com/3d-models/western-holster-106f20f3b8f2451680602814585bf5d8",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the two thigh holsters (empty)",
+      "changes": "the holster only (not its gunbelt), decimated, mirrored for the left thigh, hung from an original gun belt with drop straps and tie-downs; its maps resampled into the atlas"
+    },
+    {
+      "folder": "ut_steel_cap_boot",
+      "title": "Steel Cap Boot",
+      "author": "Adel Belloulhi",
+      "url": "https://sketchfab.com/3d-models/steel-cap-boot-a25f2b93c2904282a91e9388527ee998",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the boots",
+      "changes": "the boot, straps and buckles joined, decimated, mirrored for the right foot, fitted to each rig's feet; its maps packed into the atlas; an engraved steel shin guard (project work) on each shaft"
+    }
+  ],
+  "evaluated_not_used": [
+    {
+      "folder": "ut_belt_buckle",
+      "title": "Belt Buckle",
+      "author": "oparaskos",
+      "url": "https://sketchfab.com/3d-models/belt-buckle-59752114f2f8430b8974ae40532fc048",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_birds_feather",
+      "title": "Birds feather",
+      "author": "Idmental",
+      "url": "https://sketchfab.com/3d-models/birds-feather-c50b22cb34f9491db008618d7b935e24",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_bracers",
+      "title": "Skull Pirate Bracers",
+      "author": "GetDeadEntertainment",
+      "url": "https://sketchfab.com/3d-models/skull-pirate-bracers-2c6a77a50b3d4a7db82140c283a134c1",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_cartridges",
+      "title": ".44 Magnum Cartridges - 24 Round Box",
+      "author": "farty84",
+      "url": "https://sketchfab.com/3d-models/44-magnum-cartridges-24-round-box-e9392cc0673240c793b7ceffce458eee",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_cowboy_boots",
+      "title": "Cowboy boots",
+      "author": "joe-69",
+      "url": "https://sketchfab.com/3d-models/cowboy-boots-0bf75a6aaa9c42b1bb565cb12679cc6d",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_cowboy_hat_free",
+      "title": "Cowboy Hat (Free)",
+      "author": "wolfgar74",
+      "url": "https://sketchfab.com/3d-models/cowboy-hat-free-bd968c68d7b74629a7e062af0842082b",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_face_mask",
+      "title": "Face Mask",
+      "author": "Jacob.Elhatmi",
+      "url": "https://sketchfab.com/3d-models/face-mask-7f32cc1b597e4dbcaf04a3818b9e82c3",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_feathers3",
+      "title": "3 Great Feathers Pack",
+      "author": "Incg5764",
+      "url": "https://sketchfab.com/3d-models/3-great-feathers-pack-ee6a816aa4bf46e399a0169ed826c276",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_fgloves_mads",
+      "title": "Fingerless Gloves",
+      "author": "madsstensrud",
+      "url": "https://sketchfab.com/3d-models/fingerless-gloves-339107d2f199454099412ea673148036",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_fp_arm",
+      "title": "First-Person Arm & Hand - Fingerless Gloves",
+      "author": "Exactly",
+      "url": "https://sketchfab.com/3d-models/first-person-arm-hand-fingerless-gloves-1db487dc4cda4c2e93e79e7989eb587d",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_gothic_cross",
+      "title": "Gothic Cross",
+      "author": "W0lffrang",
+      "url": "https://sketchfab.com/3d-models/gothic-cross-1a61013869e9440996f5c10d970c1511",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_hair_black",
+      "title": "Black Long Hair",
+      "author": "zHairezt",
+      "url": "https://sketchfab.com/3d-models/black-long-hair-dd21ccdc3f034277a0e625fd9ab3ef57",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_hair_variants",
+      "title": "Long hair variants",
+      "author": "Jan Bláha",
+      "url": "https://sketchfab.com/3d-models/long-hair-variants-e667cad434c84cb6bd567c62ed54de48",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_knee_pad",
+      "title": "knee pad",
+      "author": "RivierKlee",
+      "url": "https://sketchfab.com/3d-models/knee-pad-2fa6ad0bcc434593a0e9b176823813b2",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_leather_belt",
+      "title": "leather belt",
+      "author": "Cyril43",
+      "url": "https://sketchfab.com/3d-models/leather-belt-8cba1fb2d0b6442cb0b7aa903025676c",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_milkit",
+      "title": "Military Character Kit 1.1 (CC0)",
+      "author": "britdawgmasterfunk",
+      "url": "https://sketchfab.com/3d-models/military-character-kit-11-cc0-bf37b98b99534ed2b5eb4507f0564e1d",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_neckerchief",
+      "title": "Neckerchief",
+      "author": "hectopod",
+      "url": "https://sketchfab.com/3d-models/neckerchief-d5c94ab29a3342b1bde11702c5b8e968",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_old_cowboy_boot",
+      "title": "Old Cowboy Boot",
+      "author": "telziel",
+      "url": "https://sketchfab.com/3d-models/old-cowboy-boot-721c087c5d274b7ab3f4153ef991c3d7",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_scarf_neck",
+      "title": "Scarf Neck",
+      "author": "relaxnoname",
+      "url": "https://sketchfab.com/3d-models/scarf-neck-0d5b2e97a94e4a66a89e7f2cfa82e715",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_skull_pendant",
+      "title": "Skull pendant - Jewellery - 50mm",
+      "author": "Printed Obsession",
+      "url": "https://sketchfab.com/3d-models/skull-pendant-jewellery-50mm-f45e7a8ed6b947c4af6039994e0e6ada",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_skull_ring",
+      "title": "Skull Ring",
+      "author": "Binhou",
+      "url": "https://sketchfab.com/3d-models/skull-ring-cbf799fad63e40d48cca3c9d5c67d337",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_trench_lp",
+      "title": "Leather Trench Coat Low Poly",
+      "author": "parkvisual",
+      "url": "https://sketchfab.com/3d-models/leather-trench-coat-low-poly-c57d4ecfb52744bcb445725514ee76c1",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_western_cowboy",
+      "title": "Western Cowboy (Rigged)",
+      "author": "human being",
+      "url": "https://sketchfab.com/3d-models/western-cowboy-rigged-160bf043b71c458984c81c717b7483c9",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "folder": "ut_wod_leg",
+      "title": "WOD Leg Armor",
+      "author": "TheTimelessPC",
+      "url": "https://sketchfab.com/3d-models/wod-leg-armor-3ada281d8f8f4518a9ad6840843815dc",
+      "license": "CC-BY-4.0"
+    }
+  ]
+}

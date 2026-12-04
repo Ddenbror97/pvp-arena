@@ -46,9 +46,28 @@ const _qp = new THREE.Quaternion(),
   _a = new THREE.Vector3(),
   _b = new THREE.Vector3(),
   _c = new THREE.Vector3(),
-  _tmp = new THREE.Vector3();
+  _tmp = new THREE.Vector3(),
+  _perp = new THREE.Vector3();
 
 const base = (name: string) => name.replace(/_\d+$/, "");
+
+/**
+ * Turn a unit direction toward `out` until its share along `out` is at least `need`, keeping its
+ * heading round `out` (the exact unit vector, not a nudge that normalising would undo).
+ */
+function atLeast(target: THREE.Vector3, out: THREE.Vector3, need: number) {
+  const d = target.dot(out);
+  if (d >= need) return;
+  const n = Math.min(0.98, need);
+  _perp.copy(target).addScaledVector(out, -d);
+  if (_perp.lengthSq() < 1e-8) _perp.copy(DOWN).addScaledVector(out, -DOWN.dot(out));
+  if (_perp.lengthSq() < 1e-8) return;
+  _perp.normalize();
+  target
+    .copy(out)
+    .multiplyScalar(n)
+    .addScaledVector(_perp, Math.sqrt(1 - n * n));
+}
 
 /** The leg (hip, knee, ankle) among the hips' children nearest a point in the hips' space. */
 function legNear(
@@ -91,8 +110,7 @@ export function createCoat(bones: readonly THREE.Bone[]): Cloak | null {
     // Out from the hips to the chain's top, less its share along the spine (the hips' child that
     // is not a leg and not cosmetic).
     const spine = top.parent.children.find(
-      (c) =>
-        (c as THREE.Bone).isBone && !c.userData["cosmetic"] && /^Spine/.test(base(c.name)),
+      (c) => (c as THREE.Bone).isBone && !c.userData["cosmetic"] && /^Spine/.test(base(c.name)),
     );
     const u = spine ? spine.position.clone().normalize() : new THREE.Vector3(0, 1, 0);
     const out = top.position.clone();
@@ -163,7 +181,10 @@ export function createCoat(bones: readonly THREE.Bone[]): Cloak | null {
         _target.addScaledVector(_out, Math.sin(time * 1.2 + l.phase) * sway * 0.5);
         _tmp.crossVectors(_out, DOWN);
         if (_tmp.lengthSq() > 1e-6)
-          _target.addScaledVector(_tmp.normalize(), Math.sin(time * 0.8 + l.phase * 1.3) * sway * 0.4);
+          _target.addScaledVector(
+            _tmp.normalize(),
+            Math.sin(time * 0.8 + l.phase * 1.3) * sway * 0.4,
+          );
         _target.normalize();
         // The leg on its side pushes it: outside the thigh (and, for the lower bone, the shin)
         // along the chain's own outward direction.
@@ -175,14 +196,10 @@ export function createCoat(bones: readonly THREE.Bone[]): Cloak | null {
           _b.sub(_a).normalize(); // the thigh
           let reach = _b.dot(_out);
           if (l.level > 0) reach = Math.max(reach, _c.dot(_out));
-          const need = reach + l.clear;
-          const d = _target.dot(_out);
-          if (d < need) _target.addScaledVector(_out, need - d).normalize();
+          atLeast(_target, _out, reach + l.clear);
         }
         // Never in through the body: no more than a little inward of its rest.
-        const floor = _rest.dot(_out) - (posture.along ? 0.02 : 0.14);
-        const d = _target.dot(_out);
-        if (d < floor) _target.addScaledVector(_out, floor - d).normalize();
+        atLeast(_target, _out, _rest.dot(_out) - (posture.along ? 0.02 : 0.14));
         // Bounded swing from the rest.
         _qd.setFromUnitVectors(_rest, _target);
         const angle = 2 * Math.acos(Math.min(1, Math.abs(_qd.w)));
