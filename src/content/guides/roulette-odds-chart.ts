@@ -37,7 +37,7 @@ Total payout here includes the stake coming back. A “1 to 1” even-money win 
 
 Pockets 1–36 split evenly into red/black, odd/even, and high/low. Eighteen pockets would be a fair 2x. The extra 0 (and 00) win for the house on those bets. Inside bets are short-paid the same way: a single number is 1/37 but pays as if it were 1/36.
 
-That is the whole game. Our [house edge guide](/guides/house-edge) is this formula in general form. A chart just fills it in for every marking on the layout.
+That is the whole game. Our [house edge guide](/guides/house-edge) is this formula in general form. For worked arithmetic across single-zero, double-zero and our 33-slot wheel, use the [roulette calculator](/guides/roulette-calculator). A chart just fills it in for every marking on the layout.
 
 If you have not sat at a layout yet, [how to play roulette](/guides/how-to-play-roulette) is the beginner order of the spin. This page is the payout chart.`,
     },
