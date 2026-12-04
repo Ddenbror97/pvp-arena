@@ -355,6 +355,8 @@ describe("buildings and props cut to the view", async () => {
     let total = 0,
       seen = 0;
     layout.forEach((p, i) => {
+      // (A placement changing LOD is drawn in the LOD it fades out of too: lod-fade.ts.)
+      if (props.fadingFrom(i) >= 0) selected[place[i]!]!++;
       if (props.levelOf(i) < 0) return;
       selected[place[i]!]!++;
       total++;
@@ -366,7 +368,10 @@ describe("buildings and props cut to the view", async () => {
     });
     return { selected, inView, total, seen };
   };
-  /** This frame: everything that can be in view is drawn, and nothing that is not selected. */
+  /**
+   * This frame: everything that can be in view is drawn, and nothing that is not selected (in
+   * its LOD, and in the one it is fading out of while it changes).
+   */
   const check = () => {
     const { have, total } = drawn();
     const want = wanted();

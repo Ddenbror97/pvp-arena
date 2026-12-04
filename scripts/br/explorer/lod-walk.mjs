@@ -13,6 +13,16 @@
  * models a frame, as on a mid-range laptop). Writes frame-0000.jpg … and frames.json: per
  * frame the position, the draw statistics and the LOD of each watched placement (the
  * buildings whose model matches `watch` within `within` m of the path).
+ *
+ * --pop: each frame is drawn twice, first as the last frame left everything and then as the
+ * match draws it (the explorer's popFrame), and frames.json gets what changed between the two:
+ * what the frame's LOD changes put on screen, apart from the camera's motion (--keep=N: the
+ * two pictures of every frame where more than N pixels changed clearly, pop-0000-a.png and
+ * -b.png). --every=0: no screenshots.
+ *
+ * --fadeviews: after each frame, the explorer's fadeViews: where a LOD fade is under way, how
+ * many pixels show the incoming LOD, the outgoing one, or neither (--keep=N: a picture of it,
+ * fade-0000.png, for every frame with more than N pixels where the two LODs differ).
  */
 import { build } from "esbuild";
 import fs from "node:fs";
@@ -33,6 +43,9 @@ const h = Number(arg("h", "1.6")),
 const look = arg("look") ? nums(arg("look")) : null;
 const [W, H] = arg("size", "960x540").split("x").map(Number);
 const watchRe = arg("watch", "^(ns|mh|cr|rw|nf|ls|la)-");
+const pop = process.argv.includes("--pop");
+const fadeViews = process.argv.includes("--fadeviews");
+const keep = Number(arg("keep", "Infinity"));
 const within = Number(arg("within", "140"));
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -84,6 +97,11 @@ const query = arg("query", "");
 await page.goto(`http://127.0.0.1:${server.address().port}/${query ? "?" + query : ""}`);
 await page.waitForFunction(() => window.explorer, null, { timeout: 120000 });
 await page.evaluate(() => window.explorer.ready);
+const timing = await page.evaluate(() => ({
+  loadMs: Math.round(window.loadMs ?? 0),
+  fadeCompileMs: Math.round(window.fadeCompileMs ?? 0),
+  programs: window.explorer.programs().length,
+}));
 
 const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
 const dir = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
@@ -127,13 +145,39 @@ const lookAt = async (x, z) =>
 }
 const log = [];
 for (let f = 0; f <= frames; f++) {
+  if (f % 50 === 0)
+    console.log(`frame ${f} of ${frames} at ${new Date().toISOString().slice(11, 19)}`);
   const [x, z] = at(f);
   await page.evaluate((ms) => window.__frameClock(ms), T0 + (f + 1) * (1000 / fps));
   const s = await page.evaluate(
-    ([p, l, dt, w]) => window.explorer.frame(p, l, dt, w),
-    [[x, await eye(x, z, h), z], await lookAt(x, z), 1000 / fps, watch.map((p) => p.i)],
+    ([p, l, dt, w, pop, keep]) =>
+      pop ? window.explorer.popFrame(p, l, dt, w, keep) : window.explorer.frame(p, l, dt, w),
+    [
+      [x, await eye(x, z, h), z],
+      await lookAt(x, z),
+      1000 / fps,
+      watch.map((p) => p.i),
+      pop,
+      Number.isFinite(keep),
+    ],
   );
-  if (f % every === 0)
+  if (s.before && s.pop.clear > keep) {
+    const name = (k) => path.join(outDir, `pop-${String(f).padStart(4, "0")}-${k}.png`);
+    fs.writeFileSync(name("a"), Buffer.from(s.before.split(",")[1], "base64"));
+    fs.writeFileSync(name("b"), Buffer.from(s.after.split(",")[1], "base64"));
+  }
+  const fv = fadeViews
+    ? await page.evaluate((keep) => window.explorer.fadeViews(keep), Number.isFinite(keep))
+    : null;
+  if (fv?.picture) {
+    if (fv.differing > keep)
+      fs.writeFileSync(
+        path.join(outDir, `fade-${String(f).padStart(4, "0")}.png`),
+        Buffer.from(fv.picture.split(",")[1], "base64"),
+      );
+    delete fv.picture;
+  }
+  if (every > 0 && f % every === 0)
     await page.screenshot({
       path: path.join(outDir, `frame-${String(f).padStart(4, "0")}.jpg`),
       type: "jpeg",
@@ -146,9 +190,15 @@ for (let f = 0; f <= frames; f++) {
     calls: s.calls,
     triangles: s.triangles,
     levels: s.levels,
+    ...(s.pop ? { pop: s.pop } : {}),
+    ...(fv ? { fadeViews: fv } : {}),
+    fades: s.fades,
+    fadeDraws: s.fadeDraws,
+    late: s.late,
+    selectMs: s.selectMs,
   });
 }
-fs.writeFileSync(path.join(outDir, "frames.json"), JSON.stringify({ watch, frames: log }));
-console.log(`${frames + 1} frames, ${watch.length} buildings watched → ${outDir}`);
+fs.writeFileSync(path.join(outDir, "frames.json"), JSON.stringify({ watch, timing, frames: log }));
+console.log(`${frames + 1} frames, ${watch.length} buildings watched → ${outDir}`, timing);
 await browser.close();
 server.close();
