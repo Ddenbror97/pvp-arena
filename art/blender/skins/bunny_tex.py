@@ -345,13 +345,14 @@ def head_paint(pos, nrm, mask, centre, eyes, nose, seed):
     from sakura_tex import stroke
     bot = nc + [0, -0.004, -0.012]
     path_c = np.array([nc + [0, -0.008, -0.004], bot])
-    cov = stroke(pos, mask, path_c, 0.0018, 0.0018)
+    cov = stroke(pos, mask, path_c, 0.0032, 0.0032)
     for s in (-1, 1):
         path = np.array([bot, bot + [s * 0.008, 0.001, -0.006], bot + [s * 0.018, 0.004, -0.006],
                          bot + [s * 0.026, 0.008, 0.0]])
-        cov = np.maximum(cov, stroke(pos, mask, path, 0.0018, 0.0015))
-    col = blend(col, DARK_THREAD, cov)
-    Hh -= 0.0008 * cov
+        cov = np.maximum(cov, stroke(pos, mask, path, 0.0032, 0.0026))
+    # (Wide enough to read at play distance: at 1.8 mm it vanished behind the teeth.)
+    col = blend(col, DARK_THREAD * 0.8, np.clip(cov * 1.3, 0, 1))
+    Hh -= 0.0012 * cov
     # An X-stitched repair under the right eye (the costume's mark): a small square of paler
     # felt with two crossing stitches.
     er = eyes[np.argmin(eyes[:, 0])] + [0.0, -0.004, -0.034]

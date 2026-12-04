@@ -93,7 +93,9 @@ def main():
         k = head.get(f"Bone_{side}.009")  # the middle finger's knuckle
         if w is None or k is None:
             continue
-        pn = -dorsal[side]
+        # The palm: `dorsal` (whiskey_fp_gloves, its nails) lies on the palm side of these hands in
+        # the grip, so the pad went onto the backs (the knife view showed it): the palm is +dorsal.
+        pn = dorsal[side]
         facing = Nq @ pn
         near = np.linalg.norm(Q - w, axis=1) < 0.16 * k_
         palm = np.maximum(palm, smooth((facing - 0.2) / 0.15) * near)
