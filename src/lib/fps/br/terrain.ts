@@ -482,6 +482,8 @@ export function bakeRelief(hf: Heightfield, stride: number) {
  * made it 22 (2026-12-01), every segment after the first was garbage, and the cut took away
  * kilometres of ground round the mine (the white patches seen from the plane).
  */
+export const MINE_HOLES = 28;
+
 export function mineHoleData(segs: Float64Array, max: number) {
   const count = Math.min(max, Math.floor(segs.length / SEG));
   const a = new Float32Array(count * 4),
@@ -1149,8 +1151,10 @@ export function createTerrain(
 
   // ---------------------------------------------------------------- mine holes
   // The same patches and shader, plus a discard inside the mine's open voids, for the few
-  // patches over a portal (setMineHoles). Shares the grid's position and index buffers.
-  const HOLES = 24;
+  // patches over a portal (setMineHoles). Shares the grid's position and index buffers. (28:
+  // exit C's headhouse squared by four strips made 26 open segments, 2026-12-04; past the
+  // count the last were dropped without a word, and the grass stood in the house's corners.)
+  const HOLES = MINE_HOLES;
   const holeUniforms = {
     uHoleA: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) },
     uHoleB: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) },
@@ -1387,6 +1391,8 @@ export function createTerrain(
     },
     setMineHoles(segs) {
       const holes = mineHoleData(segs, HOLES);
+      if (segs.length / SEG > HOLES)
+        console.warn(`terrain: ${segs.length / SEG} mine holes, only ${HOLES} cut`);
       for (let i = 0; i < holes.count; i++) {
         holeUniforms.uHoleA.value[i]!.fromArray(holes.a, i * 4);
         holeUniforms.uHoleB.value[i]!.fromArray(holes.b, i * 4);
