@@ -4,6 +4,7 @@ import { createWeaponKit } from "@/lib/fps/weapon";
 import { loadLocomotion } from "@/lib/fps/locomotion";
 import { deathPose } from "@/lib/fps/death-presentation";
 import { loadDeathClip } from "@/lib/fps/death-clip";
+import { loadRappelClip } from "@/lib/fps/rappel-clip";
 import { loadProneClip } from "@/lib/fps/prone-clip";
 import { fitCharacterGear } from "@/lib/fps/br/character-gear";
 import { CHARACTER_SKIN_IDS, type CharacterSkinId } from "@/lib/fps/character-skins";
@@ -171,6 +172,7 @@ type Pose =
   | "canopy"
   | "bike"
   | "zip"
+  | "rappel"
   | "jump"
   | "death";
 const POSES: Pose[] = [
@@ -188,6 +190,7 @@ const POSES: Pose[] = [
   "canopy",
   "bike",
   "zip",
+  "rappel",
   "jump",
   "death",
 ];
@@ -235,6 +238,20 @@ function pose(a: Actor, p: Pose, t = 1.2, extra: Parameters<Actor["update"]>[5] 
                 }
               : p === "zip"
                 ? { zip: { handle: [0, 2.25, 0], reach: 1, tuck: 0.2 } }
+                : p === "rappel"
+                  ? {
+                      // Braced on a wall 0.9 m ahead, the rope over an edge 3 m up.
+                      rappel: {
+                        clip: "idle" as const,
+                        ms: now,
+                        clip2: null,
+                        ms2: 0,
+                        mix: 0,
+                        wall: 0.9,
+                        lip: [0, 3, -0.9] as [number, number, number],
+                      },
+                      primary: "none" as const,
+                    }
                 : p === "reload"
                   ? { reloading: true }
                   : p === "jump"
@@ -259,6 +276,11 @@ const VIEWS: Record<string, [number, number, number]> = {
   above: [0.01, 6.2, 1.2],
   below: [3.6, -0.6, -2.6],
   close: [0.7, 1.55, -1.5],
+  // Above and behind either side (the rappel seen from the rope's top, as a player above).
+  "high-back-l": [-2.4, 3.2, 3.0],
+  "high-back-r": [2.4, 3.2, 3.0],
+  "hip-l": [-2.6, 1.0, 0.6],
+  "hip-r": [2.6, 1.0, 0.6],
 };
 function aim(view: string, target: THREE.Vector3, zoom = 1) {
   const e = VIEWS[view] ?? VIEWS["front"]!;
@@ -341,7 +363,7 @@ declare global {
 }
 window.skins = CHARACTER_SKIN_IDS;
 window.poses = POSES;
-window.ready = Promise.all([loadLocomotion(), loadDeathClip(), loadProneClip()]);
+window.ready = Promise.all([loadLocomotion(), loadDeathClip(), loadProneClip(), loadRappelClip()]);
 
 window.show = async ({
   seat,
