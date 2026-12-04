@@ -271,9 +271,9 @@ used on the new parts.
   Changes: the arms cut off at the deltoids, resized to a human profile, warped to each
   character's arm bones, decimated, skinned to the characters' arm bones, textured with our own
   skin and tattoos.
-- Downloaded and evaluated, not used: *Military tactical suit*, *Game Ready low poly character
-  tactical*, *Carbon Mask Low Poly* (DanlyVostok), *Balaclava - scarf as a hood - 3D scan*
-  (Tijerín Art Studio), *Helmet Mask Shemagh Pack* (00amza); all CC BY 4.0.
+- Downloaded and evaluated, not used: _Military tactical suit_, _Game Ready low poly character
+  tactical_, _Carbon Mask Low Poly_ (DanlyVostok), _Balaclava - scarf as a hood - 3D scan_
+  (Tijerín Art Studio), _Helmet Mask Shemagh Pack_ (00amza); all CC BY 4.0.
 
 ## Neon Maverick (skins/neon_maverick.glb)
 
@@ -300,9 +300,9 @@ the site's own PvP mark (public/brand).
   CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
   Changes: one shoe's parts decimated and joined, fitted to each character's feet (the right one
   mirrored), skinned; flat purple, white and black, the PvP mark on the tongue.
-- Downloaded and evaluated, not used: *Anubis high-top sneakers* (lpriep), *Stylized Gaming
-  Headphones with Microphone* (navyasngl), *Free Cartoon Game Man Character (Rigged)* (Canino3d),
-  *First-Person Arm & Hand - Fingerless Gloves* (Exactly); all CC BY 4.0.
+- Downloaded and evaluated, not used: _Anubis high-top sneakers_ (lpriep), _Stylized Gaming
+  Headphones with Microphone_ (navyasngl), _Free Cartoon Game Man Character (Rigged)_ (Canino3d),
+  _First-Person Arm & Hand - Fingerless Gloves_ (Exactly); all CC BY 4.0.
 
 ## Sakura Rogue (skins/sakura_rogue.glb)
 
@@ -360,7 +360,7 @@ first-person forearm map. License manifest: art/blender/skins/whiskey_rose.licen
   https://sketchfab.com/3d-models/low-poly-western-buckle-1df89b6fa1fc47069c1e6a4cd7302c2c
   CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
   Changes: decimated, set on the belt, rigid on the hips; its texture placed in the atlas.
-- Downloaded and evaluated, not used: *Cowboy Boots* (MykleKorvin, CC BY 4.0); none of its
+- Downloaded and evaluated, not used: _Cowboy Boots_ (MykleKorvin, CC BY 4.0); none of its
   geometry or textures ships.
 
 ## Mad Joker (skins/mad_joker.glb)
@@ -398,8 +398,8 @@ levels of detail and the first-person forearm map.
   https://dejavu-fonts.github.io/License.html) and **FreeSerif Bold Italic** (GNU FreeFont,
   GPL 3 with the font exception: https://www.gnu.org/software/freefont/license.html), rendered
   into the texture.
-- Downloaded and evaluated, not used: *fingerless glove* (DJMaesen / bumstrum; a reference for
-  the painted gloves) and *combat boots* (Marko1937; open at the sole), both CC BY 4.0; none of
+- Downloaded and evaluated, not used: _fingerless glove_ (DJMaesen / bumstrum; a reference for
+  the painted gloves) and _combat boots_ (Marko1937; open at the sole), both CC BY 4.0; none of
   their geometry or textures ships.
 
 ## Mad Queen (skins/mad_queen.glb, skins/mad_queen-*.webp)
@@ -440,10 +440,49 @@ first-person forearm map. License manifest: art/blender/skins/mad_queen.licenses
   CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
   Changes: scaled and set on the knee, weighted from the leg, decimated; recoloured crimson; new
   straps.
-- Downloaded and evaluated, not used: *Punker Girl Boots (Free)* (wolfgar74),
-  *Hairstyle-Two-Girlish-Pigtails* (Joanne Chew), *Tactical Belt "Falcon B1"* (Mayess) and
-  *fingerless glove* (DJMaesen), all CC BY 4.0; none of their geometry or textures ships in this
+- Downloaded and evaluated, not used: _Punker Girl Boots (Free)_ (wolfgar74),
+  _Hairstyle-Two-Girlish-Pigtails_ (Joanne Chew), _Tactical Belt "Falcon B1"_ (Mayess) and
+  _fingerless glove_ (DJMaesen), all CC BY 4.0; none of their geometry or textures ships in this
   skin.
+
+## The Undertaker (skins/the_undertaker.glb, skins/the_undertaker-*.webp)
+
+A mythic Dark Frontier Collection skin, "Reaper Marshal" (owner's brief and reference image,
+2026-12-04; unreleased), built with the same pipeline (art/blender/skins, undertaker.py) on the
+unchanged Police and Terrorist skeletons. Made for this project: the skull-print face mask, the
+long hair, the waistcoat, the scarf, the trousers, the waist belt and its skull buckle plate, the
+gun belt, the crossed bandoliers and their brass cartridges, the drop straps and tie-downs, the
+engraved knee plates and their straps, the engraved shoulder pieces, the tooled forearm guards,
+the shin guards, the rings' bands, the hat band and feathers, every garment texture, the levels
+of detail (with their dark core and mask backing) and the first-person forearm and glove maps.
+License manifest: art/blender/skins/the_undertaker.licenses.json.
+
+- **Mr Sexy Man (Fighter with 13 Animations)** (the body, the head, the ears and the hands, and their skin weights), Jungle Jim:
+  https://sketchfab.com/3d-models/mr-sexy-man-fighter-with-13-animations-127cc242790c422fb9599f774b1c9642
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: read in its bind pose and fitted to each character's skeleton by its own weights; the face reshaped (deep-set eyes, heavier brow, cheekbones and jaw); the skin under the clothes, the mask and the hat removed; decimated; its skin weathered, two scars painted, the brows darkened, black fingerless gloves painted on the hands.
+- **Cowboy Hat** (the hat), MadeByYeshe:
+  https://sketchfab.com/3d-models/cowboy-hat-15fd37f4e03c447b995b5851cac52801
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: turned and fitted to his head and hair, rigid on the head; its maps resampled into the skin's atlas and dyed black; an original hat band with an engraved silver skull and three dark red feathers added.
+- **Free Pack - Human Skull** (the skulls on the hat, the belt buckle and the two rings), PolyOne Studio:
+  https://sketchfab.com/3d-models/free-pack-human-skull-16c47e71dc594ae2ac81ed99a8e3f94c
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated to about 300 triangles each, scaled and set on the hat band, the buckle plate and two finger rings; silver in the atlas.
+- **Long Leather Coat** (the duster), sui:
+  https://sketchfab.com/3d-models/long-leather-coat-764454f39058428aa156b12020df27d1
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: warped to his body on both skeletons, the skirt swept back and lengthened, the hem torn, cleared off everything under it; its inside drawn as a quilted burgundy lining; decimated; repainted in the atlas (black leather, seams, tears and fraying, a Gothic cross on the back); eight cosmetic bones for the skirt's motion.
+- **Western Holster** (the two thigh holsters, empty), Blue Spirit:
+  https://sketchfab.com/3d-models/western-holster-106f20f3b8f2451680602814585bf5d8
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: the holster only (not its belt), decimated, mirrored for the left thigh, hung from an original gun belt by drop straps and tied round each thigh; its maps resampled into the atlas.
+- **Steel Cap Boot** (the boots), Adel Belloulhi:
+  https://sketchfab.com/3d-models/steel-cap-boot-a25f2b93c2904282a91e9388527ee998
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: the boot, its straps and buckles joined, decimated, mirrored for the right foot, fitted to each character's feet and skinned; its maps packed into the atlas; an original engraved steel shin guard on each shaft.
+- Downloaded and evaluated, not used: _Belt Buckle_ (oparaskos), _Birds feather_ (Idmental), _Skull Pirate Bracers_ (GetDeadEntertainment), _.44 Magnum Cartridges - 24 Round Box_ (farty84), _Cowboy boots_ (joe-69), _Cowboy Hat (Free)_ (wolfgar74), _Face Mask_ (Jacob.Elhatmi), _3 Great Feathers Pack_ (Incg5764), _Fingerless Gloves_ (madsstensrud), _First-Person Arm & Hand - Fingerless Gloves_ (Exactly), _Gothic Cross_ (W0lffrang), _Black Long Hair_ (zHairezt), _Long hair variants_ (Jan Bláha), _knee pad_ (RivierKlee), _leather belt_ (Cyril43), _Military Character Kit 1.1 (CC0)_ (britdawgmasterfunk), _Neckerchief_ (hectopod), _Old Cowboy Boot_ (telziel), _Scarf Neck_ (relaxnoname), _Skull pendant - Jewellery - 50mm_ (Printed Obsession), _Skull Ring_ (Binhou), _Leather Trench Coat Low Poly_ (parkvisual), _Western Cowboy (Rigged)_ (human being), _WOD Leg Armor_ (TheTimelessPC); all CC BY 4.0; none of their geometry or
+  textures ships.
 
 ## The Champion (skins/the_champion.glb, skins/the_champion-*.webp)
 

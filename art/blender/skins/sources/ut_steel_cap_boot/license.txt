@@ -1,0 +1,11 @@
+Model Information:
+* title:	Steel Cap Boot
+* source:	https://sketchfab.com/3d-models/steel-cap-boot-a25f2b93c2904282a91e9388527ee998
+* author:	Adel Belloulhi (https://sketchfab.com/b__fair)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Steel Cap Boot" (https://sketchfab.com/3d-models/steel-cap-boot-a25f2b93c2904282a91e9388527ee998) by Adel Belloulhi (https://sketchfab.com/b__fair) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

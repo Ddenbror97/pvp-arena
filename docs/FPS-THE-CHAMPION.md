@@ -12,8 +12,8 @@ NoAI-tagged download was used.
 
 ## Reference analysis
 
-The brief asked for "Mythic"; the game has no Mythic tier, so the owner chose Legendary
-(2026-12-04). The name is only "The Champion" (owner).
+The brief asked for "Mythic"; the game had no Mythic tier when he was built, so the owner chose
+Legendary (2026-12-04). The name is only "The Champion" (owner).
 
 | Area    | Reference                                                                               | Build                                                                                                                                                 |
 | ------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -89,7 +89,7 @@ weighted from the waist down to the hem, blended with the thighs' weights so the
 the legs. `src/lib/fps/character-cloak.ts` swings them as it does the cape (no cloth
 simulation): stiffer and with a smaller swing than the cape, each chain swinging outward from
 the hips, and no lay-back when seated. `COSMETIC_BONE` (`character-skin-mesh.ts`) now matches
-`cloak_*` and `robe_*`. Hitboxes come from the game's own bones only.
+`cloak_*`, `coat_*` (the Undertaker's) and `robe_*`. Hitboxes come from the game's own bones only.
 
 ## Levels of detail
 
@@ -141,8 +141,8 @@ LOD0 (32.5k), and the levels bring that down from 8 m.
 ## Store, locker and first person
 
 - Registry: `src/lib/fps/character-skins.ts`, `the_champion`, code 12, legendary, all modes,
-  both rigs, `availability: "released"`, collection `hall_of_champions`. Code 10 is Mad Queen's; 11 is
-  kept for the Undertaker (in progress on another branch).
+  both rigs, `availability: "released"`, collection `hall_of_champions`. Code 10 is Mad Queen's, 11 the
+  Undertaker's.
 - Store art: `public/store/skins/the_champion-card.{webp,avif}` and
   `the_champion-hero.{webp,avif}` (`node scripts/store/render-previews.mjs the_champion`).
 - Database: `20261204120000_fps_the_champion_skin.sql` adds the cosmetic (inactive), and

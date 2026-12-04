@@ -56,6 +56,7 @@ import {
   retainSkinAsset,
 } from "./character-skin-mesh";
 import { createCloak, type Cloak } from "./character-cloak";
+import { createCoat } from "./character-coat";
 
 /** A gun that can be worn on the back (the Desert Eagle stays in the thigh holster). */
 export type CarryGun = "ak47" | "m4" | "awp" | "hunting" | "mp5" | "spas12";
@@ -1898,9 +1899,9 @@ export function createCharacter(
         dropOutfit();
         outfit = bound;
         outfitAsset = asset;
-        // Azrael's cloak, The Champion's robe (character-cloak.ts): their cosmetic bones swung
-        // from this character's own movement.
-        cloak = createCloak(bound.cosmetic);
+        // Azrael's cloak or The Champion's robe (character-cloak.ts), or the Undertaker's coat
+        // tails (character-coat.ts): their cosmetic bones swung from this character's own movement.
+        cloak = createCloak(bound.cosmetic) ?? createCoat(bound.cosmetic);
         showBase(skin.keepBase[rig]);
         wornSkin = id;
         root.userData["skin"] = id;

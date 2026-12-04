@@ -1,0 +1,11 @@
+Model Information:
+* title:	leather belt
+* source:	https://sketchfab.com/3d-models/leather-belt-8cba1fb2d0b6442cb0b7aa903025676c
+* author:	Cyril43 (https://sketchfab.com/Cyril43)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "leather belt" (https://sketchfab.com/3d-models/leather-belt-8cba1fb2d0b6442cb0b7aa903025676c) by Cyril43 (https://sketchfab.com/Cyril43) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

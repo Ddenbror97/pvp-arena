@@ -131,6 +131,7 @@ export const RARITY_COLOR: Record<string, string> = {
   rare: "#f5b942",
   epic: "#b77cff",
   legendary: "#d58cff",
+  mythic: "#ff4d5e",
 };
 
 export function rarityOf(assetKey: string | null | undefined): string {
@@ -328,7 +329,8 @@ export function ArtStage({
   className?: string | undefined;
   children: ReactNode;
 }) {
-  const strong = rarity === "rare" || rarity === "epic" || rarity === "legendary";
+  const strong =
+    rarity === "rare" || rarity === "epic" || rarity === "legendary" || rarity === "mythic";
   return (
     <div
       className={cn(

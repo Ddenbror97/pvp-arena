@@ -1,0 +1,11 @@
+Model Information:
+* title:	Neckerchief
+* source:	https://sketchfab.com/3d-models/neckerchief-d5c94ab29a3342b1bde11702c5b8e968
+* author:	hectopod (https://sketchfab.com/hectopod)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Neckerchief" (https://sketchfab.com/3d-models/neckerchief-d5c94ab29a3342b1bde11702c5b8e968) by hectopod (https://sketchfab.com/hectopod) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -181,9 +181,10 @@ export function bindOutfit(
       inverses.push(j.inverse.clone());
       continue;
     }
-    // A cosmetic bone of the outfit's own (Azrael's cloak: cloak_*; The Champion's robe skirt:
-    // robe_*): hung from its parent in the character's skeleton at its bind place, posed by the
-    // game (character-cloak.ts). Never a gameplay bone: hitboxes, IK and animation do not see it.
+    // A cosmetic bone of the outfit's own (Azrael's cloak: cloak_*; the Undertaker's coat tails:
+    // coat_*; The Champion's robe skirt: robe_*): hung from its parent in the character's skeleton
+    // at its bind place, posed by the game (character-cloak.ts, character-coat.ts). Never a
+    // gameplay bone: hitboxes, IK and animation do not see it.
     if (!COSMETIC_BONE.test(name)) return null;
     const parentName = (b.parent?.name ?? "").replace(/_\d+$/, "");
     const parent =
@@ -259,10 +260,10 @@ export function bindOutfit(
 }
 
 /**
- * The outfit's own cosmetic bones (never the game's skeleton): Azrael's cloak chains, The
- * Champion's robe skirt chains (character-cloak.ts swings both).
+ * The outfit's own cosmetic bones (never the game's skeleton): Azrael's cloak chains, the
+ * Undertaker's coat tails (character-coat.ts), The Champion's robe skirt chains (character-cloak.ts).
  */
-export const COSMETIC_BONE = /^(cloak|robe)_[A-Z]\d$/;
+export const COSMETIC_BONE = /^(cloak|coat|robe)_[A-Z]\d$/;
 
 /** Load (shared, ref-counted) a skin file; the caller releases it with the outfit. */
 export function retainSkinAsset(url: string) {

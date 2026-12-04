@@ -1,0 +1,11 @@
+Model Information:
+* title:	knee pad
+* source:	https://sketchfab.com/3d-models/knee-pad-2fa6ad0bcc434593a0e9b176823813b2
+* author:	RivierKlee (https://sketchfab.com/RivierKlee)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "knee pad" (https://sketchfab.com/3d-models/knee-pad-2fa6ad0bcc434593a0e9b176823813b2) by RivierKlee (https://sketchfab.com/RivierKlee) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -91,6 +91,7 @@ describe("character skin registry", () => {
     expect(skinFromCode(7)).toBe("sakura_rogue");
     expect(skinFromCode(8)).toBe("whiskey_rose");
     expect(skinFromCode(10)).toBe("mad_queen");
+    expect(skinFromCode(11)).toBe("the_undertaker");
     expect(skinFromCode(12)).toBe("the_champion");
     expect(skinFromCode(15)).toBe("default");
   });
@@ -274,7 +275,8 @@ describe("skin files (art/blender/skins build output)", () => {
         // Police head under the launch skins' balaclavas), within 22k triangles: the stock Police
         // alone draws 19.5k. An outfit with levels of detail (skin_lods.mjs) is drawn whole only
         // up close, so its full mesh may take the legendary brief's 35k (Mad Joker, 2026-12-03:
-        // "LOD0 25–35k"); its levels are held to theirs below.
+        // "LOD0 25–35k"), or the mythic brief's 40k (The Undertaker, 2026-12-04: "LOD0 30–40k");
+        // its levels are held to theirs below.
         const lods = file.json.nodes.some((n: { name?: string }) =>
           n.name?.startsWith(`${rig}-lod`),
         );
@@ -286,7 +288,8 @@ describe("skin files (art/blender/skins build output)", () => {
           for (const p of base.json.meshes[n.mesh].primitives)
             kept += base.json.accessors[p.indices].count / 3;
         }
-        expect(count / 3 + kept).toBeLessThan(lods ? 35_000 : 22_000);
+        const full = skin.rarity === "mythic" ? 40_000 : 35_000;
+        expect(count / 3 + kept).toBeLessThan(lods ? full : 22_000);
       }
     });
     it(`${id}: levels of detail, if any, are light, further out each, and share the outfit's vertices`, () => {
@@ -307,12 +310,20 @@ describe("skin files (art/blender/skins build output)", () => {
           .filter((n) => /^\w+-lod\d+-outfit$/.test(n.name ?? "") && n.name!.startsWith(`${rig}-`))
           .sort((a, b) => a.name!.localeCompare(b.name!));
         if (!levels.length) continue;
-        // The brief's budgets per level: LOD1 10–15k, LOD2 4–7k, the distant one 1.5–3k.
-        const budget = [
-          [10_000, 15_000],
-          [4_000, 7_000],
-          [1_500, 3_000],
-        ];
+        // The brief's budgets per level: LOD1 10–15k, LOD2 4–7k, the distant one 1.5–3k (mythic:
+        // LOD1 12–18k, LOD2 5–8k, the distant one 1.5–3k).
+        const budget =
+          skin.rarity === "mythic"
+            ? [
+                [12_000, 18_000],
+                [5_000, 8_000],
+                [1_500, 3_000],
+              ]
+            : [
+                [10_000, 15_000],
+                [4_000, 7_000],
+                [1_500, 3_000],
+              ];
         expect(levels).toHaveLength(budget.length);
         const full = file.json.meshes[outfit.mesh!].primitives[0];
         let near = 0;
@@ -403,6 +414,46 @@ describe("Mad Queen license manifest", () => {
   });
 });
 
+describe("The Undertaker license manifest", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/the_undertaker.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+    evaluated_not_used: { folder: string; license: string }[];
+  };
+  it("lists only files that exist, each source with its committed CC BY licence and credit", () => {
+    expect(manifest.skin).toBe("the_undertaker");
+    expect(CHARACTER_SKINS.the_undertaker.availability).toBe("released"); // on sale (owner, 2026-12-04)
+    expect(CHARACTER_SKINS.the_undertaker.rarity).toBe("mythic");
+    expect(manifest.files).toContain(`public${CHARACTER_SKINS.the_undertaker.asset}`);
+    expect(manifest.files).toContain(
+      `public${CHARACTER_SKINS.the_undertaker.firstPerson!.bareForearms}`,
+    );
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(source.license).toBe("CC-BY-4.0");
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain("CC-BY-4.0");
+      expect(credits, source.title).toContain(source.url);
+    }
+    // Every model downloaded for him is accounted for: used (credited) or evaluated and not used.
+    for (const unused of manifest.evaluated_not_used) {
+      expect(unused.license).toBe("CC-BY-4.0");
+      expect(
+        readFileSync(`art/blender/skins/sources/${unused.folder}/license.txt`, "utf8"),
+        unused.folder,
+      ).toContain("CC-BY-4.0");
+    }
+  });
+});
+
 describe("The Champion", () => {
   const manifest = JSON.parse(
     readFileSync("art/blender/skins/the_champion.licenses.json", "utf8"),
@@ -415,7 +466,7 @@ describe("The Champion", () => {
   it("is named The Champion, legendary, and on sale", () => {
     const s = CHARACTER_SKINS.the_champion;
     expect(s.name).toBe("The Champion"); // owner, 2026-12-04: "name should only be The Champion"
-    expect(s.rarity).toBe("legendary"); // owner's choice on the decision card (no Mythic tier)
+    expect(s.rarity).toBe("legendary"); // owner's choice on the decision card
     expect(s.availability).toBe("released"); // on sale (owner, 2026-12-04)
     expect(s.collection).toBe("hall_of_champions");
     expect(s.keepBase).toEqual({ police: [], terrorist: [] });
@@ -431,8 +482,9 @@ describe("The Champion", () => {
       expect(robe).toEqual(["A", "B", "C", "D"].flatMap((c) => [`robe_${c}1`, `robe_${c}2`]));
       for (const n of robe) expect(COSMETIC_BONE.test(n)).toBe(true);
     }
-    // Azrael's cloak bones still count as cosmetic; gameplay bones never do.
+    // Azrael's cloak and the Undertaker's coat bones still count as cosmetic; gameplay bones never do.
     expect(COSMETIC_BONE.test("cloak_M1")).toBe(true);
+    expect(COSMETIC_BONE.test("coat_A1")).toBe(true);
     expect(COSMETIC_BONE.test("Hips")).toBe(false);
     expect(COSMETIC_BONE.test("robe_A")).toBe(false);
   });

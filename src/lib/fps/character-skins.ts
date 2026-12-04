@@ -23,6 +23,7 @@ export const CHARACTER_SKIN_IDS = [
   "whiskey_rose",
   "mad_joker",
   "mad_queen",
+  "the_undertaker",
   "the_champion",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
@@ -35,7 +36,7 @@ export type CharacterSkin = {
   code: number;
   name: string;
   description: string;
-  rarity: "common" | "uncommon" | "rare" | "epic" | "legendary";
+  rarity: "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
   modes: readonly SkinMode[];
   rigs: readonly SkinRig[];
   /** The outfit GLB (both rigs); null: the base characters. */
@@ -336,6 +337,46 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     availability: "released",
     collection: "chaos",
   },
+  the_undertaker: {
+    id: "the_undertaker",
+    code: 11,
+    name: "The Undertaker",
+    description:
+      "Reaper Marshal. A long black leather duster with a torn hem, burgundy lining and a Gothic cross on the back, silver skull hat and rings, a skull-print mask, crossed cartridge bandoliers and an empty holster on each thigh.",
+    rarity: "mythic",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins undertaker.py: a Gothic Western gunslinger (CC4 base "fighter", CC BY, as
+    // Mad Joker) fitted to both rigs by his own weights: skeletons, hitboxes, animation and camera
+    // unchanged. The duster's skirt has eight cosmetic bones of its own (coat_*), swung by the
+    // game from the character's movement and legs (character-coat.ts). No vest range.
+    // Code 11 (10 is Mad Queen's). On sale at $19.99 (owner, 2026-12-04):
+    // 20261204090000_fps_the_undertaker_skin.sql, 20261204091000_store_release_the_undertaker.sql.
+    asset: "/fps/models/skins/the_undertaker.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#151414",
+      sleeves: "#141313",
+      // The duster's black leather sleeve and the tooled brown forearm guard with its straps
+      // and silver buckles (undertaker_tex.forearm_texture), on the game's forearms.
+      bareForearms: "/fps/models/skins/the_undertaker-forearm.webp",
+      // Black leather fingerless gloves, open from the middle joint (whiskey_fp_gloves.py, his
+      // options).
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/the_undertaker-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/the_undertaker-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/the_undertaker-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/the_undertaker-gloves-pistol-normal.webp",
+        },
+      },
+    },
+    preview: { swatch: ["#141313", "#5A0F18", "#7A1A24", "#B9B9BE", "#5C3820"] },
+    availability: "released",
+    collection: "dark_frontier",
+  },
   the_champion: {
     id: "the_champion",
     code: 12,
@@ -350,8 +391,8 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     // his face grafted from a bust: no other skin's face or build), fitted to both rigs by his
     // own weights: skeletons, hitboxes, animation and camera unchanged. The robe's skirt swings
     // on eight cosmetic bones (robe_*, character-cloak.ts). Levels of detail (skin_lods.mjs). No
-    // vest range: the battle royale draws him whole. Code 12 (10 is Mad Queen's; 11 is kept for
-    // the Undertaker, in progress). On sale at $19.99 (owner, 2026-12-04):
+    // vest range: the battle royale draws him whole. Code 12 (10 is Mad Queen's, 11 the
+    // Undertaker's). On sale at $19.99 (owner, 2026-12-04):
     // 20261204120000_fps_the_champion_skin.sql, 20261204121000_store_release_the_champion.sql.
     asset: "/fps/models/skins/the_champion.glb",
     keepBase: { police: [], terrorist: [] },
