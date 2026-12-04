@@ -1,7 +1,7 @@
 """
 The Undertaker's long leather duster (undertaker.py), in the fighter's bind space.
 
-crow.bite's Long Leather Coat (CC BY, `sources/ut_long_coat`) is a closed, 6 mm thick solid: its
+sui's Long Leather Coat (CC BY, `sources/ut_long_coat`) is a closed, 6 mm thick solid: its
 outer face, its inner face and the rim between them. It is warped from its own landmarks onto the
 fighter's joints (skinlib.warp: the torso's transform inside the sleeve seam, each arm's beyond
 it), widened round his chest and shoulders, pushed clear of everything worn under it, and its

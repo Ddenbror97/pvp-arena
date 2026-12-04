@@ -58,6 +58,7 @@ GEAR = {
     "tooled": ("bracer-",),
     "scarf": ("scarf", "scarfbib"),
     "holster": ("holster-",),
+    "cloth": ("maskfar",),
 }
 SKIN_TONE = np.array([0.66, 0.5, 0.42], np.float32)
 LEATHER = np.array([0.15, 0.138, 0.142], np.float32)
@@ -927,7 +928,7 @@ def build(objs, boots, Lc, J, marks, mask_info, extra, fast=False):
             cell = "leather"
         if key.startswith(("knee-", "pauldron", "bracer-")):
             pass
-        elif cell in ("silver", "brass", "leather"):
+        elif cell in ("silver", "brass", "leather", "cloth"):
             const_uv(o)
         elif cell == "scarf":
             zr = S.verts(o)[:, 2]

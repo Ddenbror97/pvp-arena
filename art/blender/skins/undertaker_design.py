@@ -232,6 +232,45 @@ def mask(skin, marks):
     return m, {"C": C, "az": A, "el": E, "R": R, "Rm": Rm, "field": field}
 
 
+def mask_far(info, step=6, depth=0.006, edge=3.0):
+    """The far levels' backing for the mask: a coarse sheet on the mask's grid (every `step`th
+    row and column) `depth` under the face, over the mask's region and `edge` degrees beyond the
+    skin's cut under it, so the skin's edge overlaps it. The mask is a 1.5 mm shell: at LOD3's
+    6-7 cm the collapses fold it open, and the face under it is cut away (gap_check.py --lod 3,
+    2026-12-04); this keeps the hole black. Only LOD2 and LOD3 draw it (undertaker.LOD_RANGE)."""
+    C, A, E, R = info["C"], info["az"], info["el"], info["R"]
+    rows = list(range(0, A.shape[0], step))
+    cols = list(range(0, A.shape[1], step))
+    if rows[-1] != A.shape[0] - 1:
+        rows.append(A.shape[0] - 1)
+    if cols[-1] != A.shape[1] - 1:
+        cols.append(A.shape[1] - 1)
+    a, e = np.radians(A[np.ix_(rows, cols)]), np.radians(E[np.ix_(rows, cols)])
+    dirs = np.stack([np.sin(a) * np.cos(e), -np.cos(a) * np.cos(e), np.sin(e)], -1)
+    P = C + dirs * (R[np.ix_(rows, cols)] - depth)[..., None]
+    nr, nc = len(rows), len(cols)
+    faces = [(i * nc + j, (i + 1) * nc + j, (i + 1) * nc + j + 1, i * nc + j + 1)
+             for i in range(nr - 1) for j in range(nc - 1)]
+    m = G.obj_from("src-maskfar", P.reshape(-1, 3), faces)
+
+    def field(Q):
+        D_ = Q - C
+        az = np.degrees(np.arctan2(D_[:, 0], -D_[:, 1]))
+        el = np.degrees(np.arcsin(np.clip(D_[:, 2] / np.linalg.norm(D_, axis=1), -1, 1)))
+        return mask_field(az, el) - (7.0 - edge)
+    G.iso_cut(m, field)
+    G.recalc_outward(m)
+    p0 = m.data.polygons[len(m.data.polygons) // 2]
+    if np.dot(np.array(p0.normal), np.array(p0.center) - C) < 0:
+        bm = bmesh.new()
+        bm.from_mesh(m.data)
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        bm.to_mesh(m.data)
+        bm.free()
+    G.triangulate(m)
+    return m
+
+
 # ---- hair -----------------------------------------------------------------------------------------
 # Long, dark brown, slightly messy hair to the shoulders, out from under the hat: a closed curtain
 # of hair round the back and sides (so nothing shows through between the locks) with separate

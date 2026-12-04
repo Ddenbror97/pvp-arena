@@ -117,6 +117,7 @@ def design():
     full.name = "src-skin-full"
     G.link(full)
     mask, info = U.mask(skin, marks)
+    maskfar = U.mask_far(info)
     tree = G.bvh(skin)
     hat, hat_tex = U.cowboy_hat(tree, marks)
     curtain, locks = U.hair(skin, marks, [tree])
@@ -185,7 +186,7 @@ def design():
     for o in rings:
         side = o.name.split("-")[-1]
         G.rigid(o, {f"{side}_{'Mid' if side == 'L' else 'Ring'}1": 1.0})
-    for o in [mask, hat] + hatparts:
+    for o in [mask, maskfar, hat] + hatparts:
         G.rigid(o, {"Head": 1.0})
     hair_weights(curtain, marks)
     hair_weights(locks, marks)
@@ -216,7 +217,7 @@ def design():
     a = coat.data.attributes.new("lining", "INT", "FACE")
     a.data.foreach_set("value", (sides < 0).astype(np.int32))
     bpy.data.objects.remove(full)
-    objs = {"skin": skin, "coat": coat, "mask": mask, "hat": hat, "curtain": curtain, "locks": locks,
+    objs = {"skin": skin, "coat": coat, "mask": mask, "maskfar": maskfar, "hat": hat, "curtain": curtain, "locks": locks,
             "shirt": shirt, "trousers": pants}
     for o in scarf + belt + gun + ban + hol + knees + plates + brac + rings + hatparts:
         objs[o.name[4:]] = o
@@ -328,7 +329,7 @@ _BOOT = {}
 
 
 def boot_source():
-    """Rasmus Ehrenreich's steel-capped strap boot (CC BY, `sources/ut_steel_cap_boot`): the boot,
+    """Adel Belloulhi's Steel Cap Boot (CC BY, `sources/ut_steel_cap_boot`): the boot,
     its straps and its buckles joined (each keeps its material: undertaker_tex packs their maps),
     decimated, toe to -y, sole on z 0, x centred. A left boot (mirrored for the right foot)."""
     if "o" in _BOOT:
@@ -515,9 +516,12 @@ def coat_bone_weights(coat, rig, chains):
 # so those stay at every level.
 
 LOD_RANGE = ((("ring", "ringskull", "bracerbuckle", "cartridges", "buckleskull", "hatskull"), 0, 1),
-             (("feathers", "kneestrap", "bracerstrap", "gunbuckle", "tiedown", "drop-", "pauldron2"), 0, 2))
+             (("feathers", "kneestrap", "bracerstrap", "gunbuckle", "tiedown", "drop-", "pauldron2"), 0, 2),
+             (("buckle-", "buckle", "knee-", "pauldron-"), 0, 2),
+             (("core", "maskfar"), 2, 3))
 LOCK_RIMS = ("shirt",)
 LOCK_RIM = 0.006
+LOCK_BANDS = ()  # (part, z0, z1): a band of a part's vertices to keep (rig space)
 LOD_POSES = ("aim", "crouch", "arms-up")
 
 
@@ -540,6 +544,14 @@ def tag_lods(fitted):
             for i, q in enumerate(S.verts(o)):
                 if kd.find(q)[2] < LOCK_RIM:
                     lock[i] = 1
+        if "core" in k:
+            lock[:] = 1
+        for key, z0, z1 in LOCK_BANDS:
+            if key in k:
+                z = S.verts(o)[:, 2]
+                lock[(z > z0) & (z < z1)] = 1
+        if lock.any():
+            log("lod lock", k, int(lock.sum()), "of", len(lock))
         a = o.data.attributes.get("_lodlock") or o.data.attributes.new("_lodlock", "FLOAT", "POINT")
         a.data.foreach_set("value", lock)
         first, last = next(((a_, b_) for keys, a_, b_ in LOD_RANGE if any(w in k for w in keys)), (0, 3))
@@ -563,6 +575,84 @@ def tag_poses(outfit, rig):
         a.data.foreach_set("vector", co)
 
 
+# ---- the far levels' core -----------------------------------------------------------------------
+# Under the clothes the skin is cut away, so the body is hollow: at LOD0 and LOD1 the layers are
+# whole, but the far levels' coarse collapses open slits (where the coat's sleeve meets the
+# waistcoat at the shoulder, round the boots' thin shafts at the ankle), and through a slit the
+# hollow shows daylight (hole_check.py --lod 2/3, 2026-12-04). LOD2 and LOD3 draw a small dark core
+# instead: a closed five- or six-sided tube along the spine, each upper arm, thigh and shin, at
+# about half the depth of the innermost layer, rigid on its bones, in the atlas's black leather,
+# kept whole by the collapses ("_lodlock"; 140 triangles). LOD0 and LOD1 never draw it.
+
+CORE = (("torso", ("Hips", "Spine", "Spine1", "Spine2", "Neck"), 6),
+        ("Left-arm", ("LeftArm", "LeftForeArm"), 5), ("Right-arm", ("RightArm", "RightForeArm"), 5),
+        ("Left-thigh", ("LeftUpLeg", "LeftLeg"), 5), ("Right-thigh", ("RightUpLeg", "RightLeg"), 5),
+        ("Left-shin", ("LeftLeg", "LeftFoot"), 5), ("Right-shin", ("RightLeg", "RightFoot"), 5))
+CORE_DEPTH = 0.55
+
+
+def far_core(role, rig, fitted):
+    from mathutils.kdtree import KDTree
+    import undertaker_tex as X
+    P = np.concatenate([S.verts(o) for k, o in fitted.items()])
+    kd = KDTree(len(P))
+    for i, q in enumerate(P):
+        kd.insert(q, i)
+    kd.balance()
+    J = S.bone_heads(rig)
+    leather = X.CELLS["leather"]
+    uv = ((leather[0] + leather[2]) / 2, (leather[1] + leather[3]) / 2)
+    out = []
+    for name, bones, sides in CORE:
+        if name == "torso":
+            # on the straight line from the hips to the neck (the spine bows behind it), each
+            # ring level with its bone's head
+            h, n = np.asarray(J[bones[0]], float), np.asarray(J[bones[-1]], float)
+            u = (n - h) / np.linalg.norm(n - h)
+            t = [float((np.asarray(J[b], float) - h) @ u) / np.linalg.norm(n - h) for b in bones]
+            t[0], t[-1] = 0.1, 0.92
+            path = [h + (n - h) * x for x in t]
+            owner = list(bones[:-1]) + [bones[-2]]
+        else:
+            a, b = (np.asarray(J[k], float) for k in bones)
+            path = [a + (b - a) * t for t in (0.06, 0.94)]
+            owner = [bones[0]] * 2
+        radius = []
+        for i, c in enumerate(path):
+            lo = path[max(i - 1, 0)]
+            hi = path[min(i + 1, len(path) - 1)]
+            near = min(kd.find(lo + (hi - lo) * t)[2] for t in np.linspace(0, 1, 9))
+            radius.append(float(np.clip(near * CORE_DEPTH, 0.01, 0.07)))
+        # rings round the path, the ends closed by one polygon each (no centre vertex)
+        path = np.array(path)
+        ax = path[-1] - path[0]
+        ax /= np.linalg.norm(ax)
+        ref = np.array([0, 0, 1.0]) if abs(ax[2]) < 0.9 else np.array([1.0, 0, 0])
+        e1 = np.cross(ax, ref)
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(ax, e1)
+        ang = 2 * math.pi * np.arange(sides) / sides
+        P = np.concatenate([c + (np.cos(ang)[:, None] * e1 + np.sin(ang)[:, None] * e2) * r
+                            for c, r in zip(path, radius)])
+        F = [(i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + (j + 1) % sides, (i + 1) * sides + j)
+             for i in range(len(path) - 1) for j in range(sides)]
+        F += [tuple(range(sides))[::-1], tuple((len(path) - 1) * sides + j for j in range(sides))]
+        o = G.obj_from(f"{role}-core-{name}", P, F)
+        G.recalc_outward(o)
+        X.const_uv(o, uv)
+        o.data.materials.append(fitted["skin"].data.materials[0])
+        ring = np.repeat(np.arange(len(path)), sides)
+        Q = S.verts(o)
+        for vi in range(len(Q)):
+            k = ring[vi]
+            g = o.vertex_groups.get(owner[k]) or o.vertex_groups.new(name=owner[k])
+            g.add([vi], 1.0, "REPLACE")
+        o.parent = rig
+        log(role, "core", name, len(o.data.polygons), "faces, radius", [round(r, 3) for r in radius])
+        out.append(o)
+    return out
+
+
 def fit_rig(role, objs, Lc):
     import whiskey as WH
     base = S.import_gltf(os.path.join(REPO, "public", "fps", "models", BASE[role]))
@@ -575,6 +665,8 @@ def fit_rig(role, objs, Lc):
     WH.tuck_hems(fitted["trousers"], boots)
     for b in boots:
         fitted[b.name] = b
+    for c in far_core(role, rig, fitted):
+        fitted[c.name] = c
     chains = add_coat_bones(rig, fitted["coat"])
     coat_bone_weights(fitted["coat"], rig, chains)
     log(role, "coat bones", {k: tuple(round(x, 3) for x in v) for k, v in chains.items()})
@@ -599,7 +691,7 @@ def main():
     raw = os.path.join(S.HERE, "build", f"{ID}.export.glb")
     T.export(raw, report, ID, {}, attributes=True)
     import subprocess
-    levels = "13000:0.006,6000:0.02,2600:0.06"
+    levels = "13000:0.006,6000:0.02,2600:0.07"
     lods = subprocess.run(["node", os.path.join(S.HERE, "skin_lods.mjs"), raw, "--out", os.path.abspath(out),
                            "--levels", levels], cwd=REPO, check=True, capture_output=True, text=True).stdout
     log(lods.strip())
