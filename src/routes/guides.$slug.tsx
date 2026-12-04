@@ -1,4 +1,5 @@
 import { FpsModeLinks } from "@/components/guides/FpsModeLinks";
+import projectIslandLoading from "@/assets/fps/project-island-loading-v5.webp";
 import { guideFpsMode } from "@/lib/guides/promotions";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -33,6 +34,17 @@ import type { GuideLink, GuidePageData } from "@/lib/guides/pages";
 import { OG_SITE_URL, ogImageMeta } from "@/lib/og";
 
 const SNAPSHOT_WAIT_MS = 400;
+const PROJECT_ISLAND_MAP_GUIDES = new Set([
+  "battle-royale-for-beginners",
+  "battle-royale-tips",
+  "browser-battle-royale",
+  "battle-royale-games",
+]);
+const FREE_BR_GUIDES = new Set([
+  "battle-royale-for-beginners",
+  "battle-royale-tips",
+  "battle-royale-anti-cheat",
+]);
 
 /** Visible widget headings. Calculator pages add a WebApplication node for these. */
 const WIDGET_APPLICATION: Record<string, string> = {
@@ -285,6 +297,24 @@ function GuideArticle({
             </aside>
           )}
 
+          {PROJECT_ISLAND_MAP_GUIDES.has(g.slug) && (
+            <figure className="overflow-hidden rounded-2xl border border-border bg-card">
+              <img
+                src={projectIslandLoading}
+                width={1914}
+                height={822}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full"
+                alt="Illustrated Project Island map showing the main towns, northern mountains and southern airfield island"
+              />
+              <figcaption className="px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                Project Island loading-map art. Open M in a match for your live position, next safe
+                circle and current route.
+              </figcaption>
+            </figure>
+          )}
+
           {g.widget && <GuideWidget type={g.widget} />}
 
           {g.sections.map((s) => (
@@ -310,32 +340,43 @@ function GuideArticle({
 
           <SeoFaq faqs={g.faqs} />
 
-          <aside className="rounded-2xl border border-gold/30 bg-gold/5 p-5 sm:p-6">
-            <h2 className="flex items-center gap-2 font-display text-base text-gold">
-              <ShieldCheck className="h-4 w-4" /> Play responsibly · 18+
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Gambling involves risk and you can lose what you stake. Only play with money you can
-              afford to lose, check the laws where you live, and use limits or self-exclusion if you
-              need them. See our{" "}
-              <Link to="/responsible-gambling" className="text-primary hover:underline">
-                responsible gambling page
-              </Link>
-              .
-            </p>
-            {g.cluster === "FPS & aim" && (
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                <strong className="text-foreground">State and location eligibility:</strong>{" "}
-                Cash-entry rules can differ by country and US state. A game involving skill does not
-                establish that a paid match is permitted where you are. Check current local
-                requirements and the{" "}
-                <Link to="/terms" className="text-primary hover:underline">
-                  entry terms
-                </Link>{" "}
-                before funding a match. This guide does not declare any state eligible.
+          {FREE_BR_GUIDES.has(g.slug) ? (
+            <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <h2 className="font-display text-base">Browser Royale is free to play</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                There is no cash entry or BR prize in the current mode. Cash Battle Royale is coming
+                soon; its terms have not been announced. You need a desktop computer, mouse and
+                keyboard to play.
               </p>
-            )}
-          </aside>
+            </aside>
+          ) : (
+            <aside className="rounded-2xl border border-gold/30 bg-gold/5 p-5 sm:p-6">
+              <h2 className="flex items-center gap-2 font-display text-base text-gold">
+                <ShieldCheck className="h-4 w-4" /> Play responsibly · 18+
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Gambling involves risk and you can lose what you stake. Only play with money you can
+                afford to lose, check the laws where you live, and use limits or self-exclusion if
+                you need them. See our{" "}
+                <Link to="/responsible-gambling" className="text-primary hover:underline">
+                  responsible gambling page
+                </Link>
+                .
+              </p>
+              {g.cluster === "FPS & aim" && (
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  <strong className="text-foreground">State and location eligibility:</strong>{" "}
+                  Cash-entry rules can differ by country and US state. A game involving skill does
+                  not establish that a paid match is permitted where you are. Check current local
+                  requirements and the{" "}
+                  <Link to="/terms" className="text-primary hover:underline">
+                    entry terms
+                  </Link>{" "}
+                  before funding a match. This guide does not declare any state eligible.
+                </p>
+              )}
+            </aside>
+          )}
 
           {g.sources.length > 0 && (
             <section aria-labelledby="sources-h">

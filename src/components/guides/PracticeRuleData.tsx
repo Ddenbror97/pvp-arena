@@ -3,7 +3,11 @@ import { WORLD_SIZE } from "@/lib/fps/br/world";
 import { TABLE_W, TABLE_H, BALL_R } from "@/lib/pool/physics";
 
 // Deliberate intent allowlists: our rules are not evidence about another publisher's game.
-export const BR_RULE_GUIDES = new Set(["browser-battle-royale", "battle-royale-games"]);
+export const BR_RULE_GUIDES = new Set([
+  "browser-battle-royale",
+  "battle-royale-games",
+  "battle-royale-tips",
+]);
 export const POOL_RULE_GUIDES = new Set([
   "8-ball-pool-hub",
   "8-ball-pool-rules",

@@ -1072,6 +1072,9 @@ export function DuelLobby() {
                 <a className="strike-rules-link" href="/guides/browser-battle-royale">
                   Browser Royale guide
                 </a>
+                <a className="strike-rules-link" href="/guides/battle-royale-for-beginners">
+                  First-match walkthrough
+                </a>
               </div>
             </article>
           </div>
