@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { DEPTH_PULL, pullDepth } from "./depth-bias";
+import { patchFade, trackView, type FadeClock } from "./lod-fade";
 import type { PaneSet } from "./panes";
 
 /**
@@ -103,6 +104,18 @@ export function createPaneRenderer(
    * into Riverwood, lod-walk.mjs: four frames of white windows on each house).
    */
   changes: (() => number) | null = null,
+  /**
+   * The LOD fades (lod-fade.ts): a building's panes dissolve in and out with the LOD they go
+   * with, over the same pixels, so a window is never glass over glass or a hole in the frame
+   * between. `code(placement, close)`: the code of its near LOD's fade (the windows) or of its
+   * near and middle ones' (`close`: the planned panes); `pin(placement, out, at)`: where the
+   * building's fade is pinned (lod-fade.ts pinFade), the panes' pattern its LODs'.
+   */
+  fade: {
+    clock: FadeClock;
+    code: (placement: number, close: boolean) => number;
+    pin: (placement: number, out: Float32Array, at: number) => void;
+  } | null = null,
 ) {
   const n = set.count;
   // The planned panes (the towers', the hospital's, the arena's, the station's: a few hundred)
@@ -166,7 +179,15 @@ export function createPaneRenderer(
       #include <opaque_fragment>`,
     );
   };
-  material.customProgramCacheKey = () => "br-pane-sheet-v3";
+  material.customProgramCacheKey = () => `br-pane-sheet-v3${fade ? "|br-lod-fade-v2" : ""}`;
+  if (fade) {
+    const sky = material.onBeforeCompile;
+    material.onBeforeCompile = (shader, renderer) => {
+      sky.call(material, shader, renderer);
+      patchFade(shader, fade.clock);
+    };
+    trackView(material);
+  }
   // Pulled toward the eye: the storeys' middle and far LODs (condo-floor's glass box) draw
   // their own glass on the pane's plane, and from a few hundred metres the two took turns
   // pixel by pixel, the tower's side flickering dark (owner, 2026-11-15: "Downtown apartments
@@ -179,6 +200,18 @@ export function createPaneRenderer(
   glass.name = "br-panes-planned";
   glass.count = slots;
   glass.renderOrder = 1;
+  // Each draw's instances' fade codes and pins (its own sheet, so the two draws' do not mix).
+  const fadeOf = (mesh: THREE.InstancedMesh, count: number, size: 1 | 4, name: string) => {
+    const attribute = new THREE.InstancedBufferAttribute(new Float32Array(count * size), size);
+    attribute.setUsage(THREE.DynamicDrawUsage);
+    mesh.geometry.setAttribute(name, attribute);
+    return attribute;
+  };
+  const glassFade = fadeOf(glass, Math.max(1, slots), 1, "_fade");
+  const glassPin = fadeOf(glass, Math.max(1, slots), 4, "_fadeAt");
+  /** The fade code each planned group's panes carry, and its building's pin. */
+  const groupCode = new Float32Array(groups.length / 3);
+  const groupPin = new Float32Array((groups.length / 3) * 4);
   // The windows' panes by building: [placement, first pane, pane count], in id order.
   const buildings: number[] = [];
   for (let id = 0; id < n; id++) {
@@ -188,7 +221,9 @@ export function createPaneRenderer(
     if (last >= 0 && buildings[last] === at) buildings[last + 2]!++;
     else buildings.push(at, id, 1);
   }
-  const windows = new THREE.InstancedMesh(box, material, Math.max(1, n - slots));
+  const windows = new THREE.InstancedMesh(paneSheet(), material, Math.max(1, n - slots));
+  const windowsFade = fadeOf(windows, Math.max(1, n - slots), 1, "_fade");
+  const windowsPin = fadeOf(windows, Math.max(1, n - slots), 4, "_fadeAt");
   windows.name = "br-panes-windows";
   windows.count = 0;
   windows.renderOrder = 1;
@@ -241,16 +276,29 @@ export function createPaneRenderer(
         const first = groups[g * 3 + 1]!,
           count = groups[g * 3 + 2]!;
         for (let id = first; id < first + count; id++)
-          if (!broken[id]) glass.setMatrixAt(k++, paneMatrix(id));
+          if (!broken[id]) {
+            glassFade.array[k] = groupCode[g]!;
+            glassPin.array.set(groupPin.subarray(g * 4, g * 4 + 4), k * 4);
+            glass.setMatrixAt(k++, paneMatrix(id));
+          }
       }
     } else
       for (let id = 0; id < n; id++)
-        if (slot[id]! >= 0 && !broken[id]) glass.setMatrixAt(k++, paneMatrix(id));
+        if (slot[id]! >= 0 && !broken[id]) {
+          glassFade.array[k] = 0;
+          glass.setMatrixAt(k++, paneMatrix(id));
+        }
     glass.count = k;
     glass.visible = k > 0;
     glass.instanceMatrix.clearUpdateRanges();
     glass.instanceMatrix.addUpdateRange(0, k * 16);
     glass.instanceMatrix.needsUpdate = true;
+    glassFade.clearUpdateRanges();
+    glassFade.addUpdateRange(0, k);
+    glassFade.needsUpdate = true;
+    glassPin.clearUpdateRanges();
+    glassPin.addUpdateRange(0, k * 4);
+    glassPin.needsUpdate = true;
   };
   const broken = new Uint8Array(n);
   // (Its cull sphere is the one round every planned pane, whichever are drawn.)
@@ -316,6 +364,10 @@ export function createPaneRenderer(
   /** Per building with windows, whether they are laid out; and whether one has broken since. */
   const near = new Uint8Array(buildings.length / 3);
   let windowsStale = true;
+  /** Per building with windows, their fade code and pin, and where its panes start in the draw. */
+  const nearCode = new Float32Array(buildings.length / 3);
+  const nearPin = new Float32Array((buildings.length / 3) * 4);
+  const nearAt = new Int32Array(buildings.length / 3);
   const match = () => {
     frame = 0;
     stale = false;
@@ -325,8 +377,12 @@ export function createPaneRenderer(
     if (planned) {
       for (let g = 0; g < showing.length; g++) {
         const show = planned.drawn(groups[g * 3]!) ? 1 : 0;
-        if (show === showing[g]) continue;
+        const code = show && fade ? fade.code(groups[g * 3]!, true) : 0;
+        if (show === showing[g] && code === groupCode[g]) continue;
         showing[g] = show;
+        groupCode[g] = code;
+        // (A new pin comes with a new code: the fade's start is in it.)
+        if (code) fade!.pin(groups[g * 3]!, groupPin, g * 4);
         glassMoved = true;
       }
     }
@@ -340,27 +396,65 @@ export function createPaneRenderer(
     // Downtown, 2.9 MB in two frames of three, 4.2 GB in 43 s; the upload, not the draw, was
     // what an integrated GPU's frames waited for. 2026-12-01.)
     if (buildings.length) {
-      let same = !windowsStale;
+      let same = !windowsStale,
+        recoded = false;
       for (let b = 0, i = 0; b < buildings.length; b += 3, i++) {
         const on = !nearDrawn || nearDrawn(buildings[b]!) ? 1 : 0;
+        const code = on && fade ? fade.code(buildings[b]!, false) : 0;
+        if (code !== nearCode[i]) {
+          nearCode[i] = code;
+          if (code) fade!.pin(buildings[b]!, nearPin, i * 4);
+          recoded = true;
+        }
         if (on === near[i]) continue;
         near[i] = on;
         same = false;
       }
-      if (same) return;
+      if (same) {
+        // The same windows, some of them starting or ending a fade: only their codes go up.
+        if (!recoded) return;
+        windowsFade.clearUpdateRanges();
+        windowsPin.clearUpdateRanges();
+        for (let b = 0, i = 0; b < buildings.length; b += 3, i++) {
+          if (!near[i]) continue;
+          const at = nearAt[i]!,
+            end = i + 1 < nearAt.length ? nearAt[i + 1]! : windows.count;
+          if (windowsFade.array[at] === nearCode[i] || end <= at) continue;
+          windowsFade.array.fill(nearCode[i]!, at, end);
+          windowsFade.addUpdateRange(at, end - at);
+          if (!nearCode[i]) continue;
+          for (let k = at; k < end; k++)
+            windowsPin.array.set(nearPin.subarray(i * 4, i * 4 + 4), k * 4);
+          windowsPin.addUpdateRange(at * 4, (end - at) * 4);
+        }
+        windowsFade.needsUpdate = true;
+        windowsPin.needsUpdate = true;
+        return;
+      }
       windowsStale = false;
       let k = 0;
       for (let b = 0, i = 0; b < buildings.length; b += 3, i++) {
+        nearAt[i] = k;
         if (!near[i]) continue;
         const first = buildings[b + 1]!,
           count = buildings[b + 2]!;
         for (let id = first; id < first + count; id++)
-          if (!broken[id]) windows.setMatrixAt(k++, paneMatrix(id));
+          if (!broken[id]) {
+            windowsFade.array[k] = nearCode[i]!;
+            windowsPin.array.set(nearPin.subarray(i * 4, i * 4 + 4), k * 4);
+            windows.setMatrixAt(k++, paneMatrix(id));
+          }
       }
       windows.count = k;
       windows.instanceMatrix.clearUpdateRanges();
       windows.instanceMatrix.addUpdateRange(0, k * 16);
       windows.instanceMatrix.needsUpdate = true;
+      windowsFade.clearUpdateRanges();
+      windowsFade.addUpdateRange(0, k);
+      windowsFade.needsUpdate = true;
+      windowsPin.clearUpdateRanges();
+      windowsPin.addUpdateRange(0, k * 4);
+      windowsPin.needsUpdate = true;
     }
   };
 
@@ -420,6 +514,7 @@ export function createPaneRenderer(
     dispose() {
       scene.remove(glass, windows, shards);
       box.dispose();
+      windows.geometry.dispose();
       material.dispose();
       shards.geometry.dispose();
       shardMat.dispose();

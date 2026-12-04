@@ -21,6 +21,7 @@ import { buildIsland, type Island } from "./island";
 import { pavedLots } from "./layout";
 import { decodeLandCover } from "./landcover";
 import { createProps, type ModelManifest } from "./props-renderer";
+import type { FadeClock } from "./lod-fade";
 import { fpsAssetHashes, fpsAssetKey } from "../asset-cache";
 import { createTextureShare, type ImageParser } from "./shared-textures";
 import type { CollisionData } from "./static-world";
@@ -110,6 +111,21 @@ export type IslandScene = {
   lodChanges(): number;
   /** Whether it is drawn at its near or its middle LOD: not its far one, and not hidden. */
   closeDrawn(index: number): boolean;
+  /**
+   * Its windows' panes fading in or out with its near LOD (or, `close`, with its near and
+   * middle ones): the fade code (lod-fade.ts), 0 when they are not fading.
+   */
+  paneFade(index: number, close: boolean): number;
+  /** Where its fade's pattern is pinned (lod-fade.ts pinFade), written to `out` at `at`. */
+  fadePin(index: number, out: Float32Array, at: number): void;
+  /** The LOD fades' clock (lod-fade.ts), for the panes' shader. */
+  fadeClock: FadeClock;
+  /** Compile the shaders the LOD fades draw with (props-renderer.ts compileFades). */
+  compileFades(
+    renderer: THREE.WebGLRenderer,
+    camera: THREE.Camera,
+    scene: THREE.Scene,
+  ): Promise<void>;
   /** Layout placement `index` is gone for the match (a broken fence section: fences.ts). */
   setGone(index: number): void;
   /** Settles once the ground textures are in (or failed: the flat colours stay). */
@@ -129,6 +145,16 @@ export async function loadIslandScene(
   base: string,
   progress: (value: number, label: string) => void = () => {},
   signal: AbortSignal = new AbortController().signal,
+  /**
+   * `fades`: buildings cross-fade from LOD to LOD (lod-fade.ts), `pinned`: in a pattern pinned
+   * to them; `warmLead`: their textures warmed this many seconds ahead of the camera
+   * (props-renderer.ts WARM_LEAD). For A/B checks.
+   */
+  {
+    fades = true,
+    pinned = true,
+    warmLead,
+  }: { fades?: boolean; pinned?: boolean; warmLead?: number } = {},
 ): Promise<IslandScene> {
   const url = (path: string) => new URL(path.replace(/^\//, ""), base).href;
   // What this deploy's files contain (asset-download.ts): a stored copy that is still the
@@ -387,6 +413,9 @@ export async function loadIslandScene(
     farFacades,
     weather,
     ground: (x, z) => hf.heightAt(x, z),
+    fades,
+    pinned,
+    ...(warmLead === undefined ? {} : { warmLead }),
   });
   root.add(props.root);
   outdoorRoots.push(props.root);
@@ -472,10 +501,11 @@ export async function loadIslandScene(
     nearDrawn: (index) => props.nearDrawn(index),
     lodChanges: () => props.lodChanges(),
     setGone: (index) => props.setGone(index),
-    closeDrawn: (index) => {
-      const level = props.levelOf(index);
-      return level === 0 || level === 1;
-    },
+    closeDrawn: (index) => props.closeDrawn(index),
+    paneFade: (index, close) => props.paneFade(index, close),
+    fadePin: (index, out, at) => props.fadePin(index, out, at),
+    fadeClock: props.fadeClock,
+    compileFades: (renderer, camera, scene) => props.compileFades(renderer, camera, scene),
     footstepSurface: (() => {
       const outside = createBrFootstepSurface(hf, cover, island.layout, collision, meta);
       // The rooms with concrete floors; every other floor down there is the rock's gravel and
@@ -545,6 +575,8 @@ export async function loadIslandScene(
         propDraws: p.draws,
         farBuildings: p.farBuildings,
         farTriangles: p.farTriangles,
+        fades: p.fades,
+        fadeDraws: p.fadeDraws,
         propTop: JSON.stringify(p.top),
         ...(mine?.stats() ?? {}),
         ...(() => {

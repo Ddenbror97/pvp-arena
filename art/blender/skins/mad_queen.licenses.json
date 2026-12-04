@@ -1,0 +1,98 @@
+{
+  "_comment": "Mad Queen (src/lib/fps/character-skins.ts mad_queen): every third-party source in the shipped files, with its licence and what was changed. Each source's license.txt is committed under sources/<folder>/. No paid assets. Credits: public/fps/models/ATTRIBUTION.md.",
+  "skin": "mad_queen",
+  "files": [
+    "public/fps/models/skins/mad_queen.glb",
+    "public/fps/models/skins/mad_queen-forearm.webp",
+    "public/store/skins/mad_queen-card.webp",
+    "public/store/skins/mad_queen-card.avif",
+    "public/store/skins/mad_queen-hero.webp",
+    "public/store/skins/mad_queen-hero.avif"
+  ],
+  "sources": [
+    {
+      "folder": "anna",
+      "title": "Anna Ipati (animated)",
+      "author": "Jungle Jim",
+      "url": "https://sketchfab.com/3d-models/anna-ipati-animated-9ef7dbea47854f49b496e8c0a8332157",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the body below the neck and its skin weights, the body's skin texture",
+      "changes": "fitted to the game's Police and Terrorist skeletons; her head replaced (Rigged Female Character's); hair, lashes, teeth, tongue, nails, underwear and the skin under the clothes removed; decimated; skin textures given fishnets, tattoos and painted fingerless gloves"
+    },
+    {
+      "folder": "javer",
+      "title": "Rigged Female Character: Leather Jacket & Boots",
+      "author": "massimojaver",
+      "url": "https://sketchfab.com/3d-models/rigged-female-character-leather-jacket-boots-05c240d89fb34089ad6491ba9499ad0c",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the head, ears and eyes (her own face, unlike every other skin's) and their textures",
+      "changes": "the head set on Anna's neck (same CC4 topology), welded at the seam; its outfit, boots and hair not used; decimated; the scalp painted as platinum hair, the makeup, the gold crown mark and the crimson streak under the left eye painted on"
+    },
+    {
+      "folder": "cropjacket",
+      "title": "Women's cropped Leather Jacket",
+      "author": "srgallimore",
+      "url": "https://sketchfab.com/3d-models/womens-cropped-leather-jacket-cbea02f813454fdb88ddf695dad0ba95",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the cropped jacket (mesh and its leather maps)",
+      "changes": "seams welded, warped onto her body and opened at the front, rolled cuffs added, kept clear of the top and skin, weighted from her body, decimated; recoloured black with crimson sleeves and collar, gold hardware and a gold crown on the back"
+    },
+    {
+      "folder": "kneepad",
+      "title": "knee pad",
+      "author": "RivierKlee",
+      "url": "https://sketchfab.com/3d-models/knee-pad-2fa6ad0bcc434593a0e9b176823813b2",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the knee pad",
+      "changes": "scaled and set on the knee, weighted from the leg, decimated; recoloured crimson; new straps"
+    }
+  ],
+  "evaluated_not_used": [
+    {
+      "title": "Punker Girl Boots (Free)",
+      "author": "wolfgar74",
+      "url": "https://sketchfab.com/3d-models/punker-girl-boots-free-a6dbfdf945894269ab1a62005e769498",
+      "license": "CC-BY-4.0",
+      "why": "the platform combat boots are built in the pipeline and fitted to each rig's own feet"
+    },
+    {
+      "title": "Hairstyle-Two-Girlish-Pigtails",
+      "author": "Joanne Chew",
+      "url": "https://sketchfab.com/3d-models/hairstyle-two-girlish-pigtails-8e62c7345c6d479485863166a8816493",
+      "license": "CC-BY-4.0",
+      "why": "31.9k triangles, more than the whole outfit's budget; the ponytails are built in the pipeline"
+    },
+    {
+      "folder": "falcon",
+      "title": "Tactical Belt \"Falcon B1\"",
+      "author": "Mayess",
+      "url": "https://sketchfab.com/3d-models/tactical-belt-falcon-b1-fef926b200b34bb1bcdaeaa8b23bf00d",
+      "license": "CC-BY-4.0",
+      "why": "7.5k triangles for a belt; the studded belt is built in the pipeline"
+    },
+    {
+      "folder": "fglove",
+      "title": "fingerless glove",
+      "author": "DJMaesen",
+      "url": "https://sketchfab.com/3d-models/fingerless-glove-9f608265ed4540bdbd05f8b7a1f3f959",
+      "license": "CC-BY-4.0",
+      "why": "the fingerless gloves are painted on the hands"
+    }
+  ],
+  "original": [
+    "the hair, the two ponytails and their gold crown cuffs",
+    "makeup, the gold crown mark and the crimson streak under the left eye",
+    "the torn white tank top and its crown print",
+    "the leather shorts with crimson laced side panels",
+    "the studded belt and crown buckle, hip pouch, thigh straps and drop pouch, knee pad straps",
+    "studded wristbands, studded choker with crown charm, crown pendant and chain, gold hoops",
+    "the platform combat boots with crimson laces and gold eyelets",
+    "fishnets, the thorned crown thigh tattoo and the arm tattoos",
+    "fingerless gloves: third-person paint",
+    "every garment texture, the levels of detail and the first-person forearm map"
+  ]
+}

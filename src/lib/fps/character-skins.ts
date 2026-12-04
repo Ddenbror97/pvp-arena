@@ -22,6 +22,7 @@ export const CHARACTER_SKIN_IDS = [
   "sakura_rogue",
   "whiskey_rose",
   "mad_joker",
+  "mad_queen",
   "the_undertaker",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
@@ -297,9 +298,46 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     availability: "released",
     collection: "chaos",
   },
+  mad_queen: {
+    id: "mad_queen",
+    code: 10,
+    name: "Mad Queen",
+    description:
+      "Platinum twin ponytails dipped in crimson, a gold crown under the left eye, a cropped black-and-crimson biker jacket, a torn crown crop top, laced leather shorts, torn fishnets and platform combat boots.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins mad_queen.py: an original punk queen with her own face (CC4 "javer" head
+    // on the Anna body, both CC BY; no other skin uses that head), fitted to both rigs by her own
+    // weights, as Sakura Rogue: skeletons, hitboxes, animation and camera unchanged. Levels of
+    // detail (skin_lods.mjs). No vest range: the battle royale draws her whole (only a looted
+    // backpack is added; the ponytails clear it). Code 10 (8 and 9 are Whiskey Rose's and Mad
+    // Joker's). On sale at $19.99 (owner, 2026-12-04): 20261204000000_fps_mad_queen_skin.sql,
+    // 20261204001000_store_release_mad_queen.sql.
+    asset: "/fps/models/skins/mad_queen.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#131113",
+      sleeves: "#8E1324",
+      bareForearms: "/fps/models/skins/mad_queen-forearm.webp",
+      // Black fingerless leather gloves (whiskey_fp_gloves.py, her skin and black leather).
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/mad_queen-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/mad_queen-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/mad_queen-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/mad_queen-gloves-pistol-normal.webp",
+        },
+      },
+    },
+    preview: { swatch: ["#EDE3CC", "#A3142B", "#D4A23A", "#141214", "#F2F0EA"] },
+    availability: "released",
+    collection: "chaos",
   the_undertaker: {
     id: "the_undertaker",
-    code: 10,
+    code: 11,
     name: "The Undertaker",
     description:
       "Reaper Marshal. A long black leather duster with a torn hem, burgundy lining and a Gothic cross on the back, silver skull hat and rings, a skull-print mask, crossed cartridge bandoliers and an empty holster on each thigh.",
@@ -310,7 +348,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     // Mad Joker) fitted to both rigs by his own weights: skeletons, hitboxes, animation and camera
     // unchanged. The duster's skirt has eight cosmetic bones of its own (coat_*), swung by the
     // game from the character's movement and legs (character-coat.ts). No vest range.
-    // Code 10 (9 is Mad Joker's). Admins only until the owner approves look, performance and
+    // Code 11 (10 is Mad Queen's). Admins only until the owner approves look, performance and
     // price (suggested $19.99): 20261204090000_fps_the_undertaker_skin.sql, not on sale.
     asset: "/fps/models/skins/the_undertaker.glb",
     keepBase: { police: [], terrorist: [] },
