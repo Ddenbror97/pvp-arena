@@ -767,26 +767,36 @@ export function DuelLobby() {
                     <h3>1v1</h3>
                     <p>Practice vs bot</p>
                   </div>
-                  <button
-                    type="button"
-                    className="strike-secondary"
-                    aria-label="Play Now: 1v1 practice against a bot"
-                    disabled={
-                      busy ||
-                      desktop !== true ||
-                      !data?.enabled ||
-                      !data.practice_allowed ||
-                      (!!data.mine && !data.mine.practice && data.mine.status !== "WAITING")
-                    }
-                    onClick={() => void practice()}
-                  >
-                    {data?.practice
-                      ? "Resume Practice"
-                      : desktop === false
-                        ? "Desktop only"
-                        : "Play Now"}{" "}
-                    <ArrowRight size={16} />
-                  </button>
+                  {!ready ? (
+                    <button type="button" className="strike-secondary" disabled>
+                      Checking account…
+                    </button>
+                  ) : !userId && desktop !== false ? (
+                    <Link to="/auth" className="strike-secondary">
+                      Sign in to play <ArrowRight size={16} />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="strike-secondary"
+                      aria-label="Play Now: 1v1 practice against a bot"
+                      disabled={
+                        busy ||
+                        desktop !== true ||
+                        !data?.enabled ||
+                        !data.practice_allowed ||
+                        (!!data.mine && !data.mine.practice && data.mine.status !== "WAITING")
+                      }
+                      onClick={() => void practice()}
+                    >
+                      {data?.practice
+                        ? "Resume Practice"
+                        : desktop === false
+                          ? "Desktop only"
+                          : "Play Now"}{" "}
+                      <ArrowRight size={16} />
+                    </button>
+                  )}
                   {error && operation === "practice" && (
                     <p className="strike-error" role="alert">
                       {error}
@@ -799,7 +809,15 @@ export function DuelLobby() {
                     <h3>Plant the Bomb</h3>
                     <p>Bomb Defusal</p>
                   </div>
-                  {desktop === true ? (
+                  {!ready ? (
+                    <button type="button" className="strike-secondary" disabled>
+                      Checking account…
+                    </button>
+                  ) : !userId && desktop !== false ? (
+                    <Link to="/auth" className="strike-secondary">
+                      Sign in to play <ArrowRight size={16} />
+                    </Link>
+                  ) : desktop === true ? (
                     <button
                       type="button"
                       className="strike-secondary"
@@ -834,7 +852,15 @@ export function DuelLobby() {
                     <h3>Browser Royale</h3>
                     <p>Drop in and survive</p>
                   </div>
-                  {desktop === true && brAccess.data === true ? (
+                  {!ready ? (
+                    <button type="button" className="strike-secondary" disabled>
+                      Checking account…
+                    </button>
+                  ) : !userId && desktop !== false ? (
+                    <Link to="/auth" className="strike-secondary">
+                      Sign in to play <ArrowRight size={16} />
+                    </Link>
+                  ) : desktop === true && brAccess.data === true ? (
                     <Link
                       className="strike-secondary"
                       to="/fps-br"
@@ -846,13 +872,7 @@ export function DuelLobby() {
                     </Link>
                   ) : (
                     <button type="button" className="strike-secondary" disabled>
-                      {/* (Until the session and the pointer are known: the label it will have.) */}
-                      {brAccess.isPending || desktop === null
-                        ? "Play Now"
-                        : brAccess.data === true
-                          ? "Desktop only"
-                          : "Sign in to play"}
-                      {(brAccess.isPending || desktop === null) && <ArrowRight size={16} />}
+                      {desktop === false ? "Desktop only" : "Checking access…"}
                     </button>
                   )}
                 </div>

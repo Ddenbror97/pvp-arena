@@ -334,7 +334,7 @@ export function SiteFooter({ className }: { className?: string }) {
               />
             </Link>
             <p className="mt-2 max-w-[16rem] text-sm leading-relaxed text-muted-foreground">
-              Where players play against players, real odds.
+              Where players play against players.
             </p>
             <ul
               aria-label="Supported currencies"

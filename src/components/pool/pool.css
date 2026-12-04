@@ -563,7 +563,8 @@
   color: rgb(226 220 245 / 68%);
   font-size: 0.7rem;
 }
-.pool-stage-practice a {
+.pool-stage-practice a,
+.pool-stage-practice .pool-practice-check {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -575,6 +576,9 @@
   font-size: 0.78rem;
   font-weight: 700;
   text-decoration: none;
+}
+.pool-stage-practice .pool-practice-check {
+  color: rgb(226 220 245 / 68%);
 }
 .pool-stage-practice a:hover {
   background: rgb(192 132 252 / 16%);
@@ -651,6 +655,7 @@
   font-family: var(--font-display);
   font-size: 0.82rem;
   font-weight: 700;
+  text-decoration: none;
 }
 .pool-play svg {
   width: 0.95rem;

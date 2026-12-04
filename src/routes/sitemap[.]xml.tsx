@@ -24,6 +24,13 @@ export const STATIC_PATHS = [
   "/guides",
 ];
 
+// Only pages with a verified content or entry-flow change get a static lastmod.
+// Shared footer changes do not make every page new.
+const STATIC_LASTMOD: Record<string, string> = {
+  "/": "2026-12-04",
+  "/8-ball-pool": "2026-12-04",
+};
+
 function urlEntry(loc: string, lastmod?: string | null): string {
   const lm = lastmod ? `<lastmod>${lastmod}</lastmod>` : "";
   return `  <url><loc>${BASE_URL}${loc}</loc>${lm}</url>`;
@@ -34,7 +41,7 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const { allGuideMeta, publishedTopics } = await import("@/lib/guides/catalog");
-        const entries: string[] = STATIC_PATHS.map((p) => urlEntry(p));
+        const entries: string[] = STATIC_PATHS.map((p) => urlEntry(p, STATIC_LASTMOD[p]));
         for (const g of allGuideMeta()) entries.push(urlEntry(`/guides/${g.slug}`, g.updated));
         // A topic page changes when one of its guides does: its lastmod is the newest of theirs.
         const newest = new Map<string, string>();

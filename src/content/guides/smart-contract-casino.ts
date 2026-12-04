@@ -250,5 +250,5 @@ Some on-chain games buy randomness from a network instead of publishing a seed. 
     "provably-fair-casino",
     "smart-contract-audit",
   ],
-  updated: "2026-10-21",
+  updated: "2026-12-04",
 };

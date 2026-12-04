@@ -65,6 +65,7 @@ function article(draft: Draft): Guide {
 export const BATTLE_ROYALE_GUIDES: Guide[] = [
   article({
     slug: "battle-royale-for-money-hub",
+    updated: "2026-12-04",
     keyword: "battle royale for money",
     secondary: [
       "crypto battle royale",

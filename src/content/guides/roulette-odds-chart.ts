@@ -218,5 +218,5 @@ La partage and en prison, which the chart only names, are unpacked in [French ro
     "coin-flip-odds",
     "french-roulette",
   ],
-  updated: "2026-09-26",
+  updated: "2026-12-04",
 };
