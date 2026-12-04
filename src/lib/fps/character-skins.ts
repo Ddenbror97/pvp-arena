@@ -317,8 +317,11 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     firstPerson: {
       gloves: "#151414",
       sleeves: "#141313",
+      // The duster's black leather sleeve and the tooled brown forearm guard with its straps
+      // and silver buckles (undertaker_tex.forearm_texture), on the game's forearms.
+      bareForearms: "/fps/models/skins/the_undertaker-forearm.webp",
       // Black leather fingerless gloves, open from the middle joint (whiskey_fp_gloves.py, his
-      // options), under the duster's black leather sleeves.
+      // options).
       gloveMaps: {
         "shared-702d3b47b2ef": {
           map: "/fps/models/skins/the_undertaker-gloves-rifle.webp",

@@ -603,6 +603,11 @@ def main():
     lods = subprocess.run(["node", os.path.join(S.HERE, "skin_lods.mjs"), raw, "--out", os.path.abspath(out),
                            "--levels", levels], cwd=REPO, check=True, capture_output=True, text=True).stdout
     log(lods.strip())
+    # First person: the forearm under the gun (the coat's sleeve and the tooled guard).
+    import undertaker_tex as X
+    fp = os.path.join(os.path.dirname(os.path.abspath(out)), f"{ID}-forearm.webp")
+    X.forearm_texture().save(fp, quality=86)
+    log("first-person forearm", fp)
 
 
 if __name__ == "__main__":

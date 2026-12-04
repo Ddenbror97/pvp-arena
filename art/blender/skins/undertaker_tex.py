@@ -945,3 +945,51 @@ def build(objs, boots, Lc, J, marks, mask_info, extra, fast=False):
         o.data.materials.clear()
         o.data.materials.append(mat)
     return mat
+
+
+# ---- first person ----------------------------------------------------------------------------------
+
+
+def forearm_texture(w=1024, h=512, seed=31):
+    """The first-person forearm (fitted-rifle-hands.ts UVs: u round the arm, 0.5 toward the
+    camera; v from the wrist, 0, to the elbow, 1): the duster's black leather sleeve, its cuff at
+    the wrist, and over it the tooled brown forearm guard (as in third person: from the wrist to
+    two thirds up), two straps with silver buckles toward the camera, stitched edges."""
+    u = np.linspace(0, 1, w, dtype=np.float32)[None, :].repeat(h, 0)
+    v = np.linspace(1, 0, h, dtype=np.float32)[:, None].repeat(w, 1)
+    side = np.abs(u - 0.5) * 2
+    n1 = rng_noise((h, w), 40, seed)
+    n2 = rng_noise((h, w), 8, seed + 1)
+    col = LEATHER[None, None] * (0.85 + 0.25 * n1[..., None])
+    wear = np.clip(n2 * 1.6 - 0.9, 0, 1)
+    col = blend(col, [0.22, 0.2, 0.19], wear * 0.4)
+    # The sleeve's cuff: a turned band at the wrist, stitched.
+    cuff = v < 0.07
+    col = np.where(cuff[..., None], col * 0.8, col)
+    stitch = (np.abs(v - 0.072) < 0.004) & (np.sin(u * 2 * np.pi * 90) > 0.2)
+    col = blend(col, [0.3, 0.28, 0.27], stitch.astype(np.float32) * 0.8)
+    # The guard: v 0.09 .. 0.62.
+    lo, hi = 0.09, 0.62
+    g = (v > lo) & (v < hi)
+    a = np.clip((v - lo) / (hi - lo), 0, 1)
+    gl = BROWN[None, None] * 0.62 * (0.85 + 0.3 * rng_noise((h, w), 12, seed + 2)[..., None])
+    vine = np.abs(np.sin(a * 2 * np.pi * 2.5 + np.sin(u * 2 * np.pi * 5) * 1.2)) < 0.1
+    border = (a < 0.05) | (a > 0.95)
+    eng = vine.astype(np.float32) * (1 - border)
+    gl = blend(gl, [0.06, 0.035, 0.02], eng * 0.7)
+    gl = blend(gl, BROWN * 0.35, border.astype(np.float32) * 0.6)
+    st = ((np.abs(a - 0.025) < 0.008) | (np.abs(a - 0.975) < 0.008)) & (np.sin(u * 2 * np.pi * 80) > 0.2)
+    gl = blend(gl, [0.52, 0.44, 0.32], st.astype(np.float32) * 0.85)
+    # Two straps across it, each with a silver buckle toward the camera.
+    for t0 in (0.28, 0.72):
+        sb = np.abs(a - t0) < 0.045
+        gl = np.where(sb[..., None], BROWN[None, None] * 0.42 * (0.9 + 0.2 * n1[..., None]), gl)
+        bx = (np.abs(u - 0.5) < 0.035) & (np.abs(a - t0) < 0.065)
+        inner = (np.abs(u - 0.5) < 0.022) & (np.abs(a - t0) < 0.045)
+        silver = np.array([0.78, 0.78, 0.8], np.float32) * (0.8 + 0.3 * (1 - side[..., None]))
+        gl = np.where((bx & ~inner)[..., None], silver, gl)
+    gl = gl * (1 - 0.22 * side[..., None] ** 1.5)
+    col = np.where(g[..., None], gl, col * (1 - 0.25 * side[..., None] ** 1.5))
+    d = np.minimum(np.abs(v - lo), np.abs(v - hi))
+    col = np.where(g[..., None], col, col * (0.75 + 0.25 * np.clip(d / 0.03, 0, 1))[..., None])
+    return Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8))
