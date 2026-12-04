@@ -12,6 +12,7 @@ light and dark (seams, padding) in saddle brown; the skin part gets a flat norma
 
   node fp_decode.mjs <viewmodel.glb> <plain.glb>        (meshopt / quantisation off)
   python whiskey_fp_gloves.py -- <plain.glb> <shared pack plain.glb> <key> <out prefix> [skin r,g,b]
+         [normal key] [leather r,g,b]
 
 Writes <out prefix>.webp (colour, sRGB) and <out prefix>-normal.webp (tangent space, half size).
 """
@@ -25,7 +26,8 @@ from glbedit import read_glb
 argv = sys.argv[sys.argv.index("--") + 1:]
 GLB, PACK, KEY, OUT = argv[:4]
 SKIN = np.array([float(x) for x in argv[4].split(",")], np.float32) if len(argv) > 4 else np.array([0.76, 0.57, 0.48], np.float32)
-LEATHER = np.array([0.3, 0.176, 0.096], np.float32)
+LEATHER = np.array([float(x) for x in argv[6].split(",")], np.float32) if len(argv) > 6 \
+    else np.array([0.3, 0.176, 0.096], np.float32)  # (Whiskey Rose's saddle brown; Mad Queen passes her black)
 
 DT = {5126: np.float32, 5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5120: np.int8, 5122: np.int16}
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}

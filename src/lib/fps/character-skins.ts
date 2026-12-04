@@ -22,6 +22,7 @@ export const CHARACTER_SKIN_IDS = [
   "sakura_rogue",
   "whiskey_rose",
   "mad_joker",
+  "mad_queen",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -283,6 +284,44 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     },
     preview: { swatch: ["#E6E3DA", "#B3201C", "#4A4D33", "#6B6352", "#141414"] },
     availability: "released",
+    collection: "chaos",
+  },
+  mad_queen: {
+    id: "mad_queen",
+    code: 10,
+    name: "Mad Queen",
+    description:
+      "Platinum twin ponytails dipped in crimson, a gold crown under the left eye, a cropped black-and-crimson biker jacket, a torn crown crop top, laced leather shorts, torn fishnets and platform combat boots.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins mad_queen.py: an original punk queen with her own face (CC4 "javer" head
+    // on the Anna body, both CC BY; no other skin uses that head), fitted to both rigs by her own
+    // weights, as Sakura Rogue: skeletons, hitboxes, animation and camera unchanged. Levels of
+    // detail (skin_lods.mjs). No vest range: the battle royale draws her whole (only a looted
+    // backpack is added; the ponytails clear it). Code 10 (8 and 9 are Whiskey Rose's and Mad
+    // Joker's). Unreleased: admins only until the owner approves (store product inactive,
+    // suggested $14.99): 20261204000000_fps_mad_queen_skin.sql.
+    asset: "/fps/models/skins/mad_queen.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#131113",
+      sleeves: "#8E1324",
+      bareForearms: "/fps/models/skins/mad_queen-forearm.webp",
+      // Black fingerless leather gloves (whiskey_fp_gloves.py, her skin and black leather).
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/mad_queen-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/mad_queen-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/mad_queen-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/mad_queen-gloves-pistol-normal.webp",
+        },
+      },
+    },
+    preview: { swatch: ["#EDE3CC", "#A3142B", "#D4A23A", "#141214", "#F2F0EA"] },
+    availability: "dev",
     collection: "chaos",
   },
 };

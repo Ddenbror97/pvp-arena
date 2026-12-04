@@ -5,7 +5,7 @@ the skin through the top, the shorts, the boots or the knee pad, the shorts thro
 seen along rays in through each garment's outer faces (layering.py). At rest nothing may be out
 (a clip in the model itself); in a pose, nothing that lay under the garment at rest.
 
-  python mad_queen_check.py -- <mad_queen.glb> [--where] [--rigs police,terrorist]
+  python mad_queen_check.py -- <mad_queen.glb> [--where] [--rigs police,terrorist] [--lod N]
 
 Each triangle's part comes from the atlas cell its UVs sit in (mad_queen_tex.CELLS). Exits
 non-zero on any poke.
@@ -18,7 +18,17 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gamepose as GP
 import layering as LY
-from glbedit import accessor, read_glb
+from glbedit import accessor as _raw_accessor, read_glb
+
+
+def accessor(j, bin_, k):
+    """An accessor as stored, normalised integers (skin_lods.mjs quantises UVs and weights) as
+    floats in 0-1."""
+    a = _raw_accessor(j, bin_, k)
+    acc = j["accessors"][k]
+    if acc.get("normalized"):
+        return a.astype(np.float64) / np.iinfo(a.dtype).max
+    return a
 from mad_queen_tex import CELLS
 
 SKIN = ("head", "body", "arm", "leg")
@@ -85,14 +95,12 @@ def unmoved(P, Q, I, outer, pk, tol=0.002):
     return same
 
 
-def check(path, where=False, rigs=("police", "terrorist")):
+def check(path, where=False, rigs=("police", "terrorist"), lod=0):
     j, bin_ = read_glb(path)
     total = 0
     for node in j["nodes"]:
-        if "mesh" not in node or not node.get("name", "").endswith("-outfit"):
-            continue
-        rig = node["name"].split("-")[0]
-        if rig not in rigs:
+        rig = node.get("name", "").split("-")[0]
+        if "mesh" not in node or rig not in rigs or node["name"] != (f"{rig}-lod{lod}-outfit" if lod else f"{rig}-outfit"):
             continue
         prim = j["meshes"][node["mesh"]]["primitives"][0]
         att = prim["attributes"]
@@ -152,4 +160,5 @@ def check(path, where=False, rigs=("police", "terrorist")):
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     rigs = argv[argv.index("--rigs") + 1].split(",") if "--rigs" in argv else ("police", "terrorist")
-    sys.exit(1 if check(argv[0], "--where" in argv, rigs) else 0)
+    lod = int(argv[argv.index("--lod") + 1]) if "--lod" in argv else 0
+    sys.exit(1 if check(argv[0], "--where" in argv, rigs, lod) else 0)

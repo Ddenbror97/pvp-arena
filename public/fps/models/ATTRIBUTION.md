@@ -401,3 +401,46 @@ levels of detail and the first-person forearm map.
 - Downloaded and evaluated, not used: *fingerless glove* (DJMaesen / bumstrum; a reference for
   the painted gloves) and *combat boots* (Marko1937; open at the sole), both CC BY 4.0; none of
   their geometry or textures ships.
+
+## Mad Queen (skins/mad_queen.glb, skins/mad_queen-*.webp)
+
+A legendary Chaos Collection skin (owner's brief and reference image, 2026-12-03; palette
+"crimson and gold"; unreleased), built with the same pipeline (art/blender/skins, mad_queen.py)
+on the unchanged Police and Terrorist skeletons, with her own face. Made for this project: the
+hair, the two ponytails and their gold crown cuffs, the makeup, the gold crown mark and the
+crimson streak under the left eye, the torn white crop top and its crown print, the leather
+shorts with crimson laced side panels, the studded belt and crown buckle, the hip pouch, thigh
+straps and drop pouch, the knee pad's straps, the studded wristbands, the studded choker with its
+crown charm, the crown pendant and chain, the gold hoops, the platform combat boots, the
+fishnets and tattoos, the fingerless gloves (third person painted on the skin; first person
+painted in the game's own glove UV layouts), every garment texture, the levels of detail and the
+first-person forearm map. License manifest: art/blender/skins/mad_queen.licenses.json.
+
+- **Anna Ipati (animated)** (the body below the neck, and its skin weights), Jungle Jim:
+  https://sketchfab.com/3d-models/anna-ipati-animated-9ef7dbea47854f49b496e8c0a8332157
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: read in its bind pose and fitted to each character's skeleton by its own weights; its
+  head replaced (below); the hair, eyelashes, teeth, tongue, nails, underwear and the skin under
+  the clothes removed; decimated; fishnets, tattoos and gloves painted on its skin textures.
+- **Rigged Female Character: Leather Jacket & Boots** (the head, ears and eyes, and their
+  textures), massimojaver:
+  https://sketchfab.com/3d-models/rigged-female-character-leather-jacket-boots-05c240d89fb34089ad6491ba9499ad0c
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: the head set on Anna's neck (the same CC4 topology) and welded at the seam; its outfit,
+  boots and hair not used; decimated; the scalp painted as platinum hair, makeup, the crown mark
+  and the crimson streak painted on.
+- **Women's cropped Leather Jacket**, srgallimore:
+  https://sketchfab.com/3d-models/womens-cropped-leather-jacket-cbea02f813454fdb88ddf695dad0ba95
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: seams welded, warped onto her body and opened at the front, rolled cuffs added, kept
+  clear of the top and the skin, weighted from her body, decimated; recoloured black with crimson
+  sleeves and collar, gold hardware and a gold crown on the back.
+- **knee pad**, RivierKlee:
+  https://sketchfab.com/3d-models/knee-pad-2fa6ad0bcc434593a0e9b176823813b2
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: scaled and set on the knee, weighted from the leg, decimated; recoloured crimson; new
+  straps.
+- Downloaded and evaluated, not used: *Punker Girl Boots (Free)* (wolfgar74),
+  *Hairstyle-Two-Girlish-Pigtails* (Joanne Chew), *Tactical Belt "Falcon B1"* (Mayess) and
+  *fingerless glove* (DJMaesen), all CC BY 4.0; none of their geometry or textures ships in this
+  skin.

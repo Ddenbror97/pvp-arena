@@ -366,3 +366,57 @@ node ../../../scripts/store/render-previews.mjs mad_joker
 is cut away, and a start sealed inside it would aim through the open shoulder at the upper
 arm's line with nothing to stop it, yet no camera can stand there. Results (2026-12-03): 0
 see-through rays on every level, both rigs, rest, aim and crouch; 0 at the head and neck.
+
+## Mad Queen (mad_queen.py)
+
+A legendary, unreleased Chaos Collection skin (owner's brief and reference image, 2026-12-03;
+palette "crimson and gold"). The Sakura Rogue pipeline on the CC4 Anna body with a different
+CC4 head, `sources/javer` (massimojaver, CC BY), set on her neck: her own face, not Sakura
+Rogue's or Whiskey Rose's. Everything is designed in her bind space (`mad_queen_design.py`),
+painted (`mad_queen_tex.py`) and fitted to each rig.
+
+| Part     | How                                                                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| head     | Javer's head and eyes welded onto Anna's neck; platinum hair painted on the lifted scalp, ears kept clear; makeup, gold crown and crimson streak |
+| hair     | two high ponytails (platinum dipped crimson) in gold crown cuffs, weighted from the head down to the chest: they clear a looted backpack         |
+| top      | a torn white crop top with a crown print; its straps and sides cut where the jacket always hides them                                            |
+| jacket   | srgallimore's cropped leather jacket, welded, warped onto her and opened, rolled cuffs; black with crimson sleeves and collar, gold hardware      |
+| shorts   | one leather sheet (the closed solid's lining dropped, its triangles moved to the outside), crimson laced side panels                             |
+| gear     | studded belt with a crown buckle, hip pouch, thigh straps, drop pouch, knee pad (RivierKlee), studded wristbands and choker, pendant, hoops      |
+| boots    | platform combat boots built here (crimson laces, gold eyelets), fitted to each rig's own feet, their tops over the leg skin's cut edge           |
+
+What keeps the layers apart in every game pose: the skin left under the top's hem and the
+shorts' edges takes their weights (`follow_top`, `follow_shorts`), the top under the jacket
+takes the jacket's (`follow_jacket`), the belt the shorts'; on each rig the shorts are smoothed
+and kept off the skin, the belt cleared off the shorts and the boots raised over the leg skin's
+cut edge. `mad_queen_check.py` checks every layer (jacket over top and skin, top over skin,
+shorts over skin, belt over shorts, boots, knee pad) at rest and in all the game's poses
+(game-poses.json); `mad_queen_poses.py` renders the GLB posed with its own atlas.
+
+Levels of detail (`skin_lods.mjs`, run by the build): the full outfit is 28k triangles (the
+brief's 25-35k), then 12k, 5.2k and about 3k from 8, 18 and 42 m. As Mad Joker's: the small
+gear leaves after level 1 or 2 (`LOD_RANGE`), the rims over the skin's cut edges stay put
+(`LOCK_RIMS`, the boots' tops included) and the aim, crouch and arms-up shapes weigh in
+(`LOD_POSES`).
+
+```bash
+python mad_queen.py -- build/mq/mad_queen.glb      # (--fast: half-size paint; ~55 s in full)
+cp build/mq/mad_queen.glb build/mq/mad_queen-forearm.webp ../../../public/fps/models/skins/
+G=../../../public/fps/models/skins/mad_queen.glb
+for r in police terrorist; do for l in 0 1 2 3; do
+  python hole_check.py -- $G $r --escape --lod $l; python gap_check.py -- $G $r --lod $l
+done; done
+python mad_queen_check.py -- $G --where            # every layer, every game pose
+python mad_queen_poses.py -- $G terrorist build/mq/look --poses idle,aim,crouch
+node ../../../scripts/store/render-previews.mjs mad_queen
+```
+
+First-person gloves: `whiskey_fp_gloves.py` (Whiskey Rose's fingerless cut) with her skin and
+black leather (its seventh argument), for the rifles' and the pistol's hands:
+
+```bash
+python whiskey_fp_gloves.py -- /tmp/m4_plain.glb /tmp/vshared.glb shared-702d3b47b2ef \
+  ../../../public/fps/models/skins/mad_queen-gloves-rifle 0.659,0.455,0.376 shared-fd8a5b914ab7 0.075,0.068,0.072
+python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-77627a72bccc \
+  ../../../public/fps/models/skins/mad_queen-gloves-pistol 0.659,0.455,0.376 shared-c9db72450b69 0.075,0.068,0.072
+```

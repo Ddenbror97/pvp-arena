@@ -580,23 +580,87 @@ def outer_bvh(o, body):
     return BVHTree.FromPolygons([tuple(x) for x in P], [tuple(t) for t in keep])
 
 
-def drop_lining(o, body, reach=0.05):
-    """Take away a closed garment's lining (the faces turned to the body: along its normal the
-    body is nearer than behind it), leaving its outside one sheet; the material is two-sided,
-    and the lining's triangles go to the outside instead. A face with the body neither way
-    (a rim) stays."""
-    P = S.verts(o)
-    tree = G.bvh(body)
+def drop_lining(o, body, parts=("body", "leg"), thick=0.01, openings=3):
+    """Take away a closed garment's lining, leaving its outside one sheet (the material is
+    two-sided; the lining's triangles go to the outside instead). Each face is paired with the
+    sheet facing it across the shell (in along its normal): the one of the two nearer the body
+    (the torso and legs) is the lining. (Along its normal alone, a fold of the outside facing
+    the hip read as lining and opened a hole on the left hip.) A face with no pair (a rim)
+    stays; small holes left are filled."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    keep = np.isin(SD.part_of_faces(body), parts)
+    BP = S.verts(body)
+    tree = BVHTree.FromPolygons([tuple(x) for x in BP],
+                                [tuple(p.vertices) for p, k in zip(body.data.polygons, keep) if k])
+    selft = G.bvh(o)
     drop = np.zeros(len(o.data.polygons), bool)
     for k, poly in enumerate(o.data.polygons):
         c, n = np.array(poly.center), np.array(poly.normal)
-        f = tree.ray_cast(Vector(c + n * 1e-4), Vector(n), reach)[3]
-        b = tree.ray_cast(Vector(c - n * 1e-4), Vector(-n), reach)[3]
-        f = np.inf if f is None else f
-        b = np.inf if b is None else b
-        drop[k] = f < b
+        hit = selft.ray_cast(Vector(c - n * 1e-5), Vector(-n), thick)
+        if hit[0] is None:
+            continue
+        a, b = tree.find_nearest(Vector(c)), tree.find_nearest(Vector(hit[0]))
+        if a[0] is not None and b[0] is not None:
+            drop[k] = a[3] < b[3]
     G.delete_faces(o, drop)
+    close_holes(o, keep=openings)
     return int(drop.sum())
+
+
+def boundary_loops(bm):
+    """The open edges of a bmesh in connected loops, largest first."""
+    seen, loops = set(), []
+    for e in bm.edges:
+        if not e.is_boundary or e.index in seen:
+            continue
+        stack, comp = [e], []
+        while stack:
+            x = stack.pop()
+            if x.index in seen:
+                continue
+            seen.add(x.index)
+            comp.append(x)
+            stack += [e2 for v in x.verts for e2 in v.link_edges if e2.is_boundary and e2.index not in seen]
+        loops.append(comp)
+    return sorted(loops, key=len, reverse=True)
+
+
+def close_holes(o, keep):
+    """Fill every open loop but the `keep` largest (the garment's real openings), each with a fan
+    round its centre (a hole is small and nearly flat)."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.edges.ensure_lookup_table()
+    dl = bm.verts.layers.deform.verify()
+    for loop in boundary_loops(bm)[keep:]:
+        vs = list({v for e in loop for v in e.verts})
+        c = bm.verts.new(sum((v.co for v in vs), Vector()) / len(vs))
+        w = {}  # the centre's weights: the rim's, averaged
+        for v in vs:
+            for g, x in v[dl].items():
+                w[g] = w.get(g, 0.0) + x / len(vs)
+        top = sorted(w.items(), key=lambda kv: -kv[1])[:4]
+        tot = sum(x for _, x in top) or 1.0
+        for g, x in top:
+            c[dl][g] = x / tot
+        for e in loop:
+            a, b = e.verts
+            # Wound as the face on the other side of the edge, so the normals agree.
+            f = e.link_faces[0]
+            loops_ = list(f.verts)
+            i = loops_.index(a)
+            if loops_[(i + 1) % len(loops_)] is b:
+                a, b = b, a
+            try:
+                bm.faces.new((a, b, c))
+            except ValueError:
+                pass
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
 
 
 def clear_of(o, surfaces, iters=4):

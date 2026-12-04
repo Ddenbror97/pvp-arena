@@ -201,6 +201,18 @@ def follow_jacket(top, jk):
     follow(top, jk, np.where(P[:, 1] > 0.03, 1.0, h))
 
 
+def follow_top(skin, top, top_field):
+    """The skin left under the top's hem and edges takes the top's weights from 6 mm in, so the
+    hem holds its place on the belly: bent forward in a deep crouch it lifted off, and a look up
+    under it from the front saw into the chest (hole_check, Terrorist)."""
+    P = S.verts(skin)
+    part = SD.part_of_faces(skin)
+    vpart = np.empty(len(P), object)
+    for p, k in zip(skin.data.polygons, part):
+        vpart[list(p.vertices)] = k
+    follow(skin, top, np.clip(top_field(P) / 0.006, 0, 1) * (vpart == "body"))
+
+
 def follow_shorts(skin, shorts):
     """The skin left under the shorts' edges (the margin under the waistband and the leg hems)
     takes the shorts' weights from 6 mm in: the shorts follow the hips and thighs only, and the
@@ -249,7 +261,11 @@ def covered(skin, top_field, Lc):
     torso = np.isin(vpart, ["body", "arm", "leg"])
     legbody = np.isin(vpart, ["leg", "body"])
     tv, sv = top_field(V), D.shorts_field(V)
-    vin = (torso & (tv > 0.014)) | (legbody & (sv > 0.035))
+    # The inner thighs keep a wider margin (6 cm): from beside the other leg a slanting look up
+    # the leg opening met nothing at the hip in the aim pose (hole_check, Police). It moves with
+    # the shorts (follow_shorts), so it cannot come through them.
+    inner = (vpart == "leg") & (np.abs(V[:, 0]) < 0.11) & (V[:, 2] < 0.9)
+    vin = (torso & (tv > 0.014)) | (legbody & (sv > np.where(inner, 0.06, 0.035)))
     vin |= (vpart == "leg") & (V[:, 2] < 0.235)  # inside the boots (their tops at 0.29 or more)
     # The crotch, between the leg openings: a deep crouch pressed it out through the shorts.
     vin |= legbody & (sv > 0.0) & (np.abs(V[:, 0]) < 0.05) & (V[:, 2] < 0.93)
@@ -525,10 +541,12 @@ def fit_boots(role, rig, base, height=0.29):
 LOD_RANGE = ((("hoop", "wstud", "cstud", "charm", "chain", "pendant", "lash"), 0, 1),
              (("pouch", "strap", "buckle"), 0, 2))
 # Over the skin's cut edges, the parts whose rims the levels keep in place ("_lodlock": their
-# vertices within LOCK_RIM of a cut edge); the shorts are one sheet, their open edges are kept
+# vertices within that reach of a cut edge); the shorts are one sheet, their open edges are kept
 # by skin_lods.mjs itself.
-LOCK_RIMS = ("top", "jacket", "cuff-", "boot")
-LOCK_RIM = 0.006
+LOCK_RIMS = {"top": 0.006, "jacket": 0.006, "cuff-": 0.006}
+# The boots' tops stand 2.5 cm over that edge: their top 12 mm is kept instead (at the far
+# level the collapse lowered them under it and opened a slit above the Police boots).
+BOOT_RIM = 0.012
 # The poses whose shapes the levels must also hold (as Mad Joker's: at rest alone the far
 # level tore a raised arm away from its own skin).
 LOD_POSES = ("aim", "crouch", "arms-up")
@@ -551,10 +569,13 @@ def tag_lods(fitted):
     kd.balance()
     for k, o in fitted.items():
         lock = np.zeros(len(o.data.vertices), np.float32)
-        if any(w in k for w in LOCK_RIMS):
-            for i, q in enumerate(S.verts(o)):
-                if kd.find(q)[2] < LOCK_RIM:
-                    lock[i] = 1
+        reach = next((r for w, r in LOCK_RIMS.items() if w in k), 0)
+        for i, q in enumerate(S.verts(o)) if reach else ():
+            if kd.find(q)[2] < reach:
+                lock[i] = 1
+        if "boot" in k:
+            Z = S.verts(o)[:, 2]
+            lock[Z > Z.max() - BOOT_RIM] = 1
         a = o.data.attributes.get("_lodlock") or o.data.attributes.new("_lodlock", "FLOAT", "POINT")
         a.data.foreach_set("value", lock)
         first, last = next(((f, l) for keys, f, l in LOD_RANGE if any(w in k for w in keys)), (0, 3))
@@ -611,7 +632,16 @@ def fit_rig(role, objs, Lc):
     bm.from_mesh(fitted["skin"].data)
     rim = max(v.co.z for v in bm.verts if v.is_boundary and v.co.z < 0.45)
     bm.free()
+    skin_tree = G.bvh(fitted["skin"])
     for b in fit_boots(role, rig, base, height=max(0.29, rim + 0.025)):
+        # The shaft's top widened where the calf is wider than the boot (the leg came out over
+        # its rim on the outside of each calf): its top 6 cm kept 4 mm off the skin.
+        P = S.verts(b)
+        top = P[:, 2] > P[:, 2].max() - 0.06
+        P, _ = S.push_out(P, skin_tree, 0.004, reach=0.03, mask=top)
+        S.set_verts(b, S.relax(b, P, iters=1, factor=0.3, mask=top))
+        P, _ = S.push_out(S.verts(b), skin_tree, 0.004, reach=0.03, mask=top)
+        S.set_verts(b, P)
         fitted[b.name] = b
     for o in base:
         if o.type == "MESH":
@@ -636,6 +666,7 @@ def main():
     clear_layers(objs, extras["full"])
     cut_straps(objs["top"])
     follow_shorts(objs["skin"], objs["shorts"])
+    follow_top(objs["skin"], objs["top"], extras["top_field"])
     log("layers cleared")
     bpy.data.objects.remove(extras["full"])
     for k, o in objs.items():

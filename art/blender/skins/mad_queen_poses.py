@@ -16,7 +16,17 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gamepose as GP
 import skinlib as S
-from glbedit import accessor, read_glb
+from glbedit import accessor as _raw_accessor, read_glb
+
+
+def accessor(j, bin_, k):
+    """An accessor as stored, normalised integers (skin_lods.mjs quantises UVs and weights) as
+    floats in 0-1."""
+    a = _raw_accessor(j, bin_, k)
+    acc = j["accessors"][k]
+    if acc.get("normalized"):
+        return a.astype(np.float64) / np.iinfo(a.dtype).max
+    return a
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 GLB, ROLE, OUT = argv[0], argv[1], argv[2]
