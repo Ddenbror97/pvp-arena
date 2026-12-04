@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "roofs-v1",
+  revision: "seams-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -35,7 +35,10 @@ export const WORLD_ASSETS = {
   // height.v6 (2026-11-23, art/br/military_apron.py): the Southern Military Base's flight line
   // levelled to the base's pad between its south wall and the runway (it lay over a 4 m hump,
   // and every hangar and most aircraft placed there were refused for want of level ground).
-  height: "/fps/br/height.v6.hf",
+  // height.v7 (2026-12-04, art/br/runway_trench.py; owner: "military land strip not correct"):
+  // the old south road's cut across the same runway filled (up to 1.5 m deep, 944–980 m from
+  // its west end, left when runway_road.py took the road off), from the apron to the coast.
+  height: "/fps/br/height.v7.hf",
   // landcover.v5, world.v5 (2026-11-23, art/br/runway_road.py): the base's south road (1095)
   // ends 50 m out on the flight line instead of crossing the runway to the coast road; the
   // ground surface re-baked from it (surface-v5).
@@ -453,11 +456,18 @@ export const WORLD_ASSETS = {
   // bright line under it). La Shopping's eight designs: the rooms' wall trim lifted off the
   // walls it fought (offset_coplanar.mjs). The sun loungers at 0.6 of their size.
   // Collision unchanged (crates-v1).
-  models: "/fps/br/models/models.roofs-v1.json",
-  // The collision is crates-v1's unchanged, relabelled with each models revision: the client
-  // refuses a models/collision pair whose worldRevision differs (assertIslandRevision). Same
-  // boxes, so the ruleset stays.
-  collision: "/fps/br/models/collision.roofs-v1.json",
+  // seams-v1 (2026-12-04, owner: "gap military base", "stair to short at military base", "still
+  // gap at door", "other gap found in northfield"): the building kit's corners closed where a
+  // yard or concrete finish met another face 2 cm short (close_corners.mjs; the Southern
+  // Military Base's ops tower, barracks, armory and bunker, and the village and harbour
+  // buildings); the base courses' tops cut off the doorways they ran across
+  // (open_wainscot_tops.mjs, four designs); the military HQ's outside stair given the steps
+  // down to the ground it lacked (hq_stair.mjs, drawn and collided); and the slot left where a
+  // hall partition ends inside a link's doorway walled up in three houses (close_link_slots.mjs,
+  // towns/audit_straddles.py).
+  models: "/fps/br/models/models.seams-v1.json",
+  // The collision is crates-v1's with seams-v1's stair and slot boxes (ruleset 42).
+  collision: "/fps/br/models/collision.seams-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

@@ -242,4 +242,5 @@ def main():
     print(f"{len(ids) - bad} of {len(ids)} without slits")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -25,7 +25,7 @@ const buffer = (path: string) => {
 let mfield: MineField;
 let hf: Heightfield, chunks: MineGeometry[], ms: number, baked: MineChunk[], bakeMs: number;
 beforeAll(async () => {
-  hf = await decodeHeightfield(buffer("public/fps/br/height.v6.hf"));
+  hf = await decodeHeightfield(buffer("public/fps/br/height.v7.hf"));
   const t0 = performance.now();
   const mf = mineField(hf);
   mfield = mf;
