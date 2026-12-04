@@ -37,8 +37,9 @@ import skintex as T
 
 REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
 BASE = SK.BASE
-BUDGET = {  # triangles per part (each rig); the whole outfit stays under the game's 22k per rig
-    "skin": 7500, "top": 1050, "shorts": 1850, "jacket": 3350, "ponytail": 950, "belt": 480,
+BUDGET = {  # triangles per part (each rig): the full outfit about 29k (the legendary brief's LOD0
+    # 25-35k; skin_lods.mjs adds the levels the game draws further out)
+    "skin": 10500, "top": 1400, "shorts": 2600, "jacket": 4700, "ponytail": 1350, "belt": 600,
 }
 T0 = time.time()
 FAST = "--fast" in sys.argv
@@ -383,13 +384,13 @@ def budgets(objs, extras, Lc):
         if k.startswith("ponytail"):
             G.decimate_to(o, BUDGET["ponytail"])
         elif k.startswith(("haircuff", "cuff-")):
-            G.decimate_to(o, 160)
+            G.decimate_to(o, 220)
         elif k.startswith(("strap", "kneestrap", "choker", "wrist-")):
-            G.decimate_to(o, 140)
+            G.decimate_to(o, 180)
         elif k.startswith(("chain", "hoop", "pouch", "droppouch")):
-            G.decimate_to(o, 100 if k.startswith(("chain", "hoop")) else 130)
+            G.decimate_to(o, 140 if k.startswith(("chain", "hoop")) else 180)
         elif k == "kneepad":
-            G.decimate_to(o, 460)
+            G.decimate_to(o, 640)
 
 
 def clear_layers(objs, full):
@@ -518,6 +519,68 @@ def fit_boots(role, rig, base, height=0.29):
     return out
 
 
+# The levels of detail each part is drawn at, first to last (skin_lods.mjs; every other part: 0
+# to 3). Only small things that cover nothing leave: the skin is cut away under the clothes, the
+# cuffs and the boots, so those stay at every level.
+LOD_RANGE = ((("hoop", "wstud", "cstud", "charm", "chain", "pendant", "lash"), 0, 1),
+             (("pouch", "strap", "buckle"), 0, 2))
+# Over the skin's cut edges, the parts whose rims the levels keep in place ("_lodlock": their
+# vertices within LOCK_RIM of a cut edge); the shorts are one sheet, their open edges are kept
+# by skin_lods.mjs itself.
+LOCK_RIMS = ("top", "jacket", "cuff-", "boot")
+LOCK_RIM = 0.006
+# The poses whose shapes the levels must also hold (as Mad Joker's: at rest alone the far
+# level tore a raised arm away from its own skin).
+LOD_POSES = ("aim", "crouch", "arms-up")
+
+
+def tag_lods(fitted):
+    """Each part's levels as the "_lod" point attribute (10 x first + last) and the rim vertices
+    to keep as "_lodlock" (exported, read and removed by skin_lods.mjs)."""
+    from mathutils.kdtree import KDTree
+    skin = fitted["skin"]
+    edges = {}
+    for p in skin.data.polygons:
+        for e in p.edge_keys:
+            edges[e] = edges.get(e, 0) + 1
+    border = sorted({v for e, n in edges.items() if n == 1 for v in e})
+    P = S.verts(skin)
+    kd = KDTree(len(border))
+    for i, v in enumerate(border):
+        kd.insert(P[v], i)
+    kd.balance()
+    for k, o in fitted.items():
+        lock = np.zeros(len(o.data.vertices), np.float32)
+        if any(w in k for w in LOCK_RIMS):
+            for i, q in enumerate(S.verts(o)):
+                if kd.find(q)[2] < LOCK_RIM:
+                    lock[i] = 1
+        a = o.data.attributes.get("_lodlock") or o.data.attributes.new("_lodlock", "FLOAT", "POINT")
+        a.data.foreach_set("value", lock)
+        first, last = next(((f, l) for keys, f, l in LOD_RANGE if any(w in k for w in keys)), (0, 3))
+        a = o.data.attributes.get("_lod") or o.data.attributes.new("_lod", "FLOAT", "POINT")
+        a.data.foreach_set("value", [float(10 * first + last)] * len(o.data.vertices))
+
+
+def tag_poses(outfit, rig):
+    """The outfit's vertices in each of LOD_POSES as "_pose_<name>" point attributes (exported,
+    read and removed by skin_lods.mjs); the rig is left at rest."""
+    shapes = {}
+    for name in LOD_POSES:
+        T.apply_pose(rig, name)
+        ev = outfit.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        me = ev.to_mesh()
+        co = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        ev.to_mesh_clear()
+        assert len(co) == 3 * len(outfit.data.vertices)
+        shapes[name] = co
+    S.pose(rig, {})
+    for name, co in shapes.items():
+        a = outfit.data.attributes.new("_pose_" + name.replace("-", ""), "FLOAT_VECTOR", "POINT")
+        a.data.foreach_set("vector", co)
+
+
 def fit_rig(role, objs, Lc):
     base = S.import_gltf(os.path.join(REPO, "public", "fps", "models", BASE[role]))
     rig = next(o for o in base if o.type == "ARMATURE")
@@ -584,12 +647,21 @@ def main():
     report = {}
     for role in ("police", "terrorist"):
         rig, fitted = fit_rig(role, objs, Lc)
+        tag_lods(fitted)
         outfit = SK.merge(role, rig, fitted)
+        tag_poses(outfit, rig)
         report[role] = {"triangles": outfit["triangles"], "vertices": len(outfit.data.vertices)}
         log("fitted", role, report[role])
     if "--blend" in argv:
         bpy.ops.wm.save_as_mainfile(filepath=argv[argv.index("--blend") + 1])
-    T.export(out, report, SKIN_ID, {})
+    # The export as Blender writes it (with the "_lod", "_lodlock" and "_pose_" attributes), then
+    # the levels of detail added into the file itself (skin_lods.mjs).
+    raw = os.path.join(os.path.dirname(os.path.abspath(out)), f"{SKIN_ID}.export.glb")
+    T.export(raw, report, SKIN_ID, {}, attributes=True)
+    import subprocess
+    lods = subprocess.run(["node", os.path.join(S.HERE, "skin_lods.mjs"), raw, "--out", os.path.abspath(out)],
+                          cwd=REPO, check=True, capture_output=True, text=True).stdout
+    log(lods.strip())
     from PIL import Image
     atlas = np.asarray(Image.open(os.path.join(S.HERE, "build", SKIN_ID, "color.png")).convert("RGB")).astype(np.float32) / 255
     n = atlas.shape[0]
