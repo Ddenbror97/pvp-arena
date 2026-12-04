@@ -214,7 +214,10 @@ function midPose(a: HandPose, b: HandPose): HandPose {
     a[k].map((v, i) => (v + b[k][i]!) / 2) as unknown as HandPose[typeof k];
   const thumb = a.thumb.map((d, i) => {
     const v = new THREE.Vector3().fromArray(d as number[]);
-    return v.add(new THREE.Vector3().fromArray(b.thumb[i] as number[])).normalize().toArray();
+    return v
+      .add(new THREE.Vector3().fromArray(b.thumb[i] as number[]))
+      .normalize()
+      .toArray();
   }) as unknown as HandPose["thumb"];
   return {
     index: finger("index"),
