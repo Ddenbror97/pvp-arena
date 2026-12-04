@@ -133,13 +133,14 @@ describe("the glass in a building's pictures", () => {
     // lifted tops' walls raised, the town kit's coping undersides closed: the same materials,
     // and the same pictures byte for byte, the town kit's now inside the file), or textured as
     // the near LOD is. (Until 2026-12-03 a textured roofs-v1 was not counted: 190 of 248.)
+    // (seams-v1 and tjunc-v1, 2026-12-04: the same with steps added and T-junctions split.)
     let matched = 0,
       atlas = 0;
     for (const [id, m] of Object.entries(manifest.models)) {
       if (!BUILDINGS.includes(m.ring ?? m.class) || m.lods.length < 3) continue;
       const mid = m.lods[1]!;
       if (mid.facade) atlas++;
-      else if (/\.(looks-v2|roofs-v1)\.lod1\.glb$/.test(mid.file)) matched++;
+      else if (/\.(looks-v2|roofs-v1|seams-v1|tjunc-v1)\.lod1\.glb$/.test(mid.file)) matched++;
       // (The rest: textured as the near LOD is, or the near LOD itself.)
       else expect(mid.textureMB > 0 || mid.file === m.lods[0]!.file, id).toBe(true);
     }
@@ -148,7 +149,7 @@ describe("the glass in a building's pictures", () => {
     // A house of the town kit: its windows are glass in the colours' alpha, its walls not.
     for (const id of ["ns-colonial", "condo-floor"]) {
       const mid = manifest.models[id]!.lods[1]!;
-      expect(mid.file, id).toMatch(/\.(looks-v2|roofs-v1)\.lod1\.glb$/);
+      expect(mid.file, id).toMatch(/\.(looks-v2|roofs-v1|seams-v1|tjunc-v1)\.lod1\.glb$/);
       let glassy = 0,
         plain = 0;
       for (const mesh of await meshes(mid.file)) {
