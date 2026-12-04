@@ -24,6 +24,7 @@ export const CHARACTER_SKIN_IDS = [
   "mad_joker",
   "mad_queen",
   "the_undertaker",
+  "the_champion",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -375,6 +376,46 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     preview: { swatch: ["#141313", "#5A0F18", "#7A1A24", "#B9B9BE", "#5C3820"] },
     availability: "released",
     collection: "dark_frontier",
+  },
+  the_champion: {
+    id: "the_champion",
+    code: 12,
+    name: "The Champion",
+    description:
+      "A heavyweight champion in a hooded black satin robe embroidered in gold (THE CHAMPION, a crown and laurels on the back, a fringed hem), gold-trimmed trunks, a lion championship belt, a gold chain with a lion medallion, white hand wraps and black-and-gold boxing boots.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins champion.py: an original heavyweight boxer (Jungle Jim's CC4 "fighter"
+    // for the topology and weights, as Mad Joker, but his body drawn onto a muscular anatomy and
+    // his face grafted from a bust: no other skin's face or build), fitted to both rigs by his
+    // own weights: skeletons, hitboxes, animation and camera unchanged. The robe's skirt swings
+    // on eight cosmetic bones (robe_*, character-cloak.ts). Levels of detail (skin_lods.mjs). No
+    // vest range: the battle royale draws him whole. Code 12 (10 is Mad Queen's, 11 the
+    // Undertaker's). On sale at $19.99 (owner, 2026-12-04):
+    // 20261204120000_fps_the_champion_skin.sql, 20261204121000_store_release_the_champion.sql.
+    asset: "/fps/models/skins/the_champion.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#D1CCC0",
+      sleeves: "#5B3C2D",
+      bareForearms: "/fps/models/skins/the_champion-forearm.webp",
+      // White hand wraps to the knuckles, the fingers bare (whiskey_fp_gloves.py: his skin, the
+      // wraps' white, --cover=0.1).
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/the_champion-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/the_champion-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/the_champion-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/the_champion-gloves-pistol-normal.webp",
+        },
+      },
+    },
+    preview: { swatch: ["#0E0D10", "#D4A23A", "#5B3C2D", "#EDEAE2", "#8E1324"] },
+    availability: "released",
+    collection: "hall_of_champions",
   },
 };
 

@@ -182,8 +182,8 @@ export function bindOutfit(
       continue;
     }
     // A cosmetic bone of the outfit's own (Azrael's cloak: cloak_*; the Undertaker's coat tails:
-    // coat_*): hung from its parent in the character's skeleton at its bind place, posed by the
-    // game (character-cloak.ts, character-coat.ts). Never a
+    // coat_*; The Champion's robe skirt: robe_*): hung from its parent in the character's skeleton
+    // at its bind place, posed by the game (character-cloak.ts, character-coat.ts). Never a
     // gameplay bone: hitboxes, IK and animation do not see it.
     if (!COSMETIC_BONE.test(name)) return null;
     const parentName = (b.parent?.name ?? "").replace(/_\d+$/, "");
@@ -261,9 +261,9 @@ export function bindOutfit(
 
 /**
  * The outfit's own cosmetic bones (never the game's skeleton): Azrael's cloak chains, the
- * Undertaker's coat tails.
+ * Undertaker's coat tails (character-coat.ts), The Champion's robe skirt chains (character-cloak.ts).
  */
-export const COSMETIC_BONE = /^(cloak|coat)_[A-Z]\d$/;
+export const COSMETIC_BONE = /^(cloak|coat|robe)_[A-Z]\d$/;
 
 /** Load (shared, ref-counted) a skin file; the caller releases it with the outfit. */
 export function retainSkinAsset(url: string) {

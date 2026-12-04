@@ -1,0 +1,11 @@
+Model Information:
+* title:	Laurel Wreath
+* source:	https://sketchfab.com/3d-models/laurel-wreath-3f68ca39015b421299d2b05a9ae189af
+* author:	Sleepingcattoo (https://sketchfab.com/Sleepingcattoo)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Laurel Wreath" (https://sketchfab.com/3d-models/laurel-wreath-3f68ca39015b421299d2b05a9ae189af) by Sleepingcattoo (https://sketchfab.com/Sleepingcattoo) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

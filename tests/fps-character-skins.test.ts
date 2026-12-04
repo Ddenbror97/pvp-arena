@@ -92,6 +92,7 @@ describe("character skin registry", () => {
     expect(skinFromCode(8)).toBe("whiskey_rose");
     expect(skinFromCode(10)).toBe("mad_queen");
     expect(skinFromCode(11)).toBe("the_undertaker");
+    expect(skinFromCode(12)).toBe("the_champion");
     expect(skinFromCode(15)).toBe("default");
   });
 });
@@ -449,6 +450,72 @@ describe("The Undertaker license manifest", () => {
         readFileSync(`art/blender/skins/sources/${unused.folder}/license.txt`, "utf8"),
         unused.folder,
       ).toContain("CC-BY-4.0");
+    }
+  });
+});
+
+describe("The Champion", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/the_champion.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+    evaluated_not_used: { title: string; url: string; license: string; why: string }[];
+  };
+  it("is named The Champion, legendary, and on sale", () => {
+    const s = CHARACTER_SKINS.the_champion;
+    expect(s.name).toBe("The Champion"); // owner, 2026-12-04: "name should only be The Champion"
+    expect(s.rarity).toBe("legendary"); // owner's choice on the decision card
+    expect(s.availability).toBe("released"); // on sale (owner, 2026-12-04)
+    expect(s.collection).toBe("hall_of_champions");
+    expect(s.keepBase).toEqual({ police: [], terrorist: [] });
+  });
+  it("hangs its robe skirt on eight cosmetic bones per rig, which the game swings", () => {
+    const file = glb(`public${CHARACTER_SKINS.the_champion.asset}`);
+    for (const rig of ["police", "terrorist"]) {
+      const node = file.json.nodes.find((n: { name?: string }) => n.name === `${rig}-outfit`);
+      const names = (file.json.skins[node.skin].joints as number[]).map(
+        (j) => file.json.nodes[j].name as string,
+      );
+      const robe = names.filter((n) => n.startsWith("robe_")).sort();
+      expect(robe).toEqual(["A", "B", "C", "D"].flatMap((c) => [`robe_${c}1`, `robe_${c}2`]));
+      for (const n of robe) expect(COSMETIC_BONE.test(n)).toBe(true);
+    }
+    // Azrael's cloak and the Undertaker's coat bones still count as cosmetic; gameplay bones never do.
+    expect(COSMETIC_BONE.test("cloak_M1")).toBe(true);
+    expect(COSMETIC_BONE.test("coat_A1")).toBe(true);
+    expect(COSMETIC_BONE.test("Hips")).toBe(false);
+    expect(COSMETIC_BONE.test("robe_A")).toBe(false);
+  });
+  it("lists only files that exist, each used source with its committed licence and credit", () => {
+    expect(manifest.skin).toBe("the_champion");
+    const s = CHARACTER_SKINS.the_champion;
+    for (const url of [
+      s.asset!,
+      s.firstPerson!.bareForearms!,
+      ...Object.values(s.firstPerson!.gloveMaps!).flatMap((m) => [m.map, m.normalMap]),
+    ])
+      expect(manifest.files).toContain(`public${url}`);
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
+    // His own face (the bust's, reshaped): not Mad Joker's, though the CC4 topology is shared.
+    expect(manifest.sources.map((x) => x.folder)).toContain("bust");
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(["CC-BY-4.0", "CC0-1.0"]).toContain(source.license);
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain(source.license);
+      expect(credits, source.title).toContain(source.url);
+    }
+    // Every model downloaded for it is accounted for: used, or evaluated with a reason.
+    expect(manifest.sources.length - 1 + manifest.evaluated_not_used.length).toBe(23);
+    for (const unused of manifest.evaluated_not_used) {
+      expect(["CC-BY-4.0", "CC0-1.0"]).toContain(unused.license);
+      expect(unused.why.length).toBeGreaterThan(10);
     }
   });
 });

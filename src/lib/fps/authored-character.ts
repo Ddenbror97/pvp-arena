@@ -1899,8 +1899,8 @@ export function createCharacter(
         dropOutfit();
         outfit = bound;
         outfitAsset = asset;
-        // Azrael's cloak (character-cloak.ts) or the Undertaker's coat tails (character-coat.ts):
-        // their cosmetic bones swung from this character's own movement.
+        // Azrael's cloak or The Champion's robe (character-cloak.ts), or the Undertaker's coat
+        // tails (character-coat.ts): their cosmetic bones swung from this character's own movement.
         cloak = createCloak(bound.cosmetic) ?? createCoat(bound.cosmetic);
         showBase(skin.keepBase[rig]);
         wornSkin = id;

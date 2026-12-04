@@ -35,6 +35,7 @@ skin = S.import_gltf(GLB)
 drawn = []
 for o in skin:
     if S.outfit_level(o, ROLE, LOD):
+        S.fold_robe(o)
         for m in o.modifiers:
             if m.type == "ARMATURE":
                 m.object = rig

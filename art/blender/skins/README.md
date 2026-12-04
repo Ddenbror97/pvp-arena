@@ -468,3 +468,60 @@ python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-776
   ../../../public/fps/models/skins/the_undertaker-gloves-pistol 0.7,0.55,0.47 shared-c9db72450b69 \
   --leather=0.045,0.042,0.044 --cover=0.95 --nail=0.7,0.58,0.52
 ```
+
+## The Champion (champion.py)
+
+A legendary Hall of Champions skin, on sale at $19.99 (owner's brief and reference image, 2026-12-04):
+an original heavyweight boxer, no real fighter's likeness, tattoos or branding. Mad Joker's
+fighter (`sources/fighter`) for the topology and weights only: the body is drawn onto a muscular
+anatomy (`sources/anatomy`, `champion_body.py`) and bulked, and the face is a bust's
+(`sources/bust`) grafted on and reshaped into his own. The outfit is designed in his bind space
+(`champion_design.py`), painted into one atlas (`champion_tex.py`) and fitted to each rig.
+Licences and everything evaluated: `the_champion.licenses.json`; the full write-up:
+`docs/FPS-THE-CHAMPION.md`.
+
+| Part   | How                                                                                                                                 |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| head   | the bust's face grafted onto the fighter's neck; heavier brow, broader nose, jaw and chin; scars, stubble, sweat                    |
+| beard  | a shell lifted off the face, painted as tight coils                                                                                 |
+| robe   | one sheet built on the body (open front, elbow sleeves, skirt), solidified with a lining and a rim; satin, gold lapels and garlands |
+| back   | crown, open wreath, THE CHAMPION (DejaVu Serif Bold) and two gloves projected onto the back; a great wreath and crown on the skirt  |
+| hood   | built round the head, capped at the crown, solidified; a gold rim                                                                   |
+| trunks | closed trunks, gold bands, laurels and a crown                                                                                      |
+| belt   | band, plates and red stones built here round the lion (`sources/lionhead`), crown (`sources/crown`) and wreath (`sources/laurel`)   |
+| chain  | a flattened gold tube (links in the paint) and a disc medallion with the lion                                                       |
+| wraps  | the hands' own skin lifted and painted white, the fingers bare                                                                      |
+| boots  | high-top boxing boots fitted to each rig's own feet (sakura.py's way); gold laces, eyelets and lion reliefs                         |
+
+The robe's skirt swings on eight cosmetic bones per rig, `robe_<A-D><1|2>`, hung from the hips
+(`add_robe_bones`, `robe_weights`; swung by `src/lib/fps/character-cloak.ts`). The checks fold
+them into the hips (`skinlib.fold_robe`).
+
+Levels of detail: 32.5k triangles, then 12k, 6.8k and 2.5k from 8, 28 and 42 m (`LOD_LEVELS`,
+passed to `skin_lods.mjs --levels`). The small gold parts, beard, wraps and fringe leave after
+LOD2 (`LOD_RANGE`), and the boot collars are locked (`lock_thin`) so the shins stay closed.
+
+```bash
+mkdir -p build/champ
+python champion.py -- build/champ/the_champion.glb      # (--fast: half-size paint; ~65 s in full)
+cp build/champ/the_champion.glb build/champ/the_champion-forearm.webp ../../../public/fps/models/skins/
+G=../../../public/fps/models/skins/the_champion.glb
+for r in police terrorist; do for l in 0 1 2 3; do
+  python hole_check.py -- $G $r --escape --lod $l --poses rest,aim,crouch; python gap_check.py -- $G $r --lod $l
+done; done
+python check_skin.py -- $G police build/champ/look --no-base --poses rest,aim,crouch,arms-up,bike,prone
+node ../../../scripts/store/render-previews.mjs the_champion
+```
+
+First-person wraps: `whiskey_fp_gloves.py` with his skin, the wraps' white (`--leather`), the
+cover at the knuckles (`--cover=0.1`) and darker nails, for the rifles' and the pistol's hands
+(the plain inputs as in Whiskey Rose's section):
+
+```bash
+python whiskey_fp_gloves.py -- /tmp/m4_plain.glb /tmp/vshared.glb shared-702d3b47b2ef \
+  ../../../public/fps/models/skins/the_champion-gloves-rifle 0.357,0.235,0.176 shared-fd8a5b914ab7 \
+  --leather=0.82,0.8,0.753 --cover=0.1 --nail=0.55,0.4,0.34
+python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-77627a72bccc \
+  ../../../public/fps/models/skins/the_champion-gloves-pistol 0.357,0.235,0.176 shared-c9db72450b69 \
+  --leather=0.82,0.8,0.753 --cover=0.1 --nail=0.55,0.4,0.34
+```
