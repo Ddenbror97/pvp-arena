@@ -135,7 +135,7 @@ Our [crypto FPS guide](/guides/crypto-fps-game) separates funding, token ownersh
         "Fairness questions that matter in a survival match",
         `A multiplayer survival result depends on accepted inputs, the server's simulation, visibility, connection timing and the competition rules. Ask who validates damage, whether teammates or bots are allowed, which evidence is retained and what happens after a disconnect or interrupted room.
 
-Server-authoritative play can stop a client from simply declaring a hit or a winner. It does not prove that nobody used assistance, teamed illegally or exploited an information advantage. A seed commitment used in a random draw does not certify every action in an FPS match. Our [fairness page](/fairness) and [real-money shooter eligibility guide](/guides/skill-games-real-money) address different parts of that decision.
+Server-authoritative play can stop a client from simply declaring a hit or a winner. It does not prove that nobody used assistance, teamed illegally or exploited an information advantage. A seed commitment used in a random draw does not certify every action in an FPS match. The [Browser Royale anti-cheat guide](/guides/battle-royale-anti-cheat) describes the current free game's checks and reporting process. Our [fairness page](/fairness) and [real-money shooter eligibility guide](/guides/skill-games-real-money) address different parts of that decision.
 
 For a tournament, check placement and elimination evidence, not only a screenshot supplied by a participant. For a squad, confirm the prize split and whether substitutes are permitted. For a wager, make sure all parties agreed to the same map, mode, scoring and cancellation conditions before any payment.`,
       ],

@@ -38,7 +38,7 @@ Front-ends, matchmaking, anti-bot checks, customer support and KYC often remain 
 
 ### How this relates to provably fair
 
-On-chain code can implement [commit-reveal](/guides/commit-reveal-scheme) or consume oracle output. Server-based sites can publish the same maths with HMAC. The [provably fair casino](/guides/provably-fair-casino) overview explains verification habits that apply to both. PVPspinArena is hybrid: rounds use commit-reveal HMAC on servers, not an on-chain VRF draw, and you can check results on the [Fairness](/fairness) page.
+On-chain code can implement [commit-reveal](/guides/commit-reveal-scheme) or consume oracle output. Server-based sites can publish the same maths with HMAC. The [provably fair casino](/guides/provably-fair-casino) overview explains verification habits that apply to both. For the separate question of who holds funds and who can change the rules, use the [decentralized casino custody comparison](/guides/decentralized-casino-explained). PVPspinArena is hybrid: rounds use commit-reveal HMAC on servers, not an on-chain VRF draw, and you can check results on the [Fairness](/fairness) page.
 
 ### Topic context
 

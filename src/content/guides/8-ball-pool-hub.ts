@@ -26,7 +26,7 @@ export const guide: Guide = {
 
 The useful split is the cashier. A coin client, a skill-cash app, and a two-player cash pot can share a screenshot and still pay three different ways. This hub is the front door for the cash pot. Rule pages point here when the question turns into money.
 
-If you want to play, the match is on [the 8-ball table](/8-ball-pool). This guide answers which lookalike table is a money match. It is not a second copy of the game page.`,
+If you want to play, the match is on [the 8-ball table](/8-ball-pool). This guide answers which lookalike table is a money match. It is not a second copy of the game page. If a school or work network blocks a game, the [8 Ball Pool unblocked access guide](/guides/8-ball-pool-unblocked) explains the difference between a browser client and network permission.`,
     },
     {
       id: "who-pays",

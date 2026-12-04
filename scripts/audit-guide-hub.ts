@@ -124,6 +124,7 @@ for (const c of CLUSTERS) {
 
 // Which links point where (for orphans: published guides nothing links to).
 const inbound = new Map<string, number>();
+const bodyInbound = new Map<string, Set<string>>();
 for (const g of GUIDES) {
   if (!SLUG.test(g.slug)) add("slug-form", g.slug, g.slug);
   const texts: Array<[string, string]> = [
@@ -139,7 +140,12 @@ for (const g of GUIDES) {
       const s = l.split("#")[0]!.split("?")[0]!;
       if (s.startsWith("/guides/") && !s.startsWith("/guides/topics/")) {
         const t = s.slice(8);
-        if (t !== g.slug) inbound.set(t, (inbound.get(t) ?? 0) + 1);
+        if (t !== g.slug) {
+          inbound.set(t, (inbound.get(t) ?? 0) + 1);
+          const donors = bodyInbound.get(t) ?? new Set<string>();
+          donors.add(g.slug);
+          bodyInbound.set(t, donors);
+        }
       }
     }
   for (const to of [g.cta?.primary.to, g.cta?.secondary.to].filter(Boolean) as string[]) {
@@ -179,6 +185,52 @@ for (const m of copy.matchAll(
   const p = checkLink(m[1]!);
   if (p) add("code-link", `${m[1]}: ${p}`);
 }
+
+// Static guide URLs elsewhere in the application (header, footer, game pages and SEO
+// components). The guide-content pass above already checks published article bodies.
+let sourceFiles = 0;
+let sourceLinks = 0;
+function scanCode(dir: string): void {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) {
+      if (path !== "src/content/guides") scanCode(path);
+      continue;
+    }
+    if (
+      !/\.[cm]?[jt]sx?$/.test(entry.name) ||
+      entry.name === "retired.ts" ||
+      entry.name.endsWith(".gen.ts")
+    )
+      continue;
+    sourceFiles++;
+    const source = readFileSync(path, "utf8");
+    for (const match of source.matchAll(
+      /["'`]((?:https:\/\/(?:www\.)?pvpspinarena\.com)?\/guides\/[^"'`\s]+)["'`]/g,
+    )) {
+      const url = match[1]!.replace(/^https:\/\/(?:www\.)?pvpspinarena\.com/, "");
+      if (url.includes("$") || url.endsWith("/")) continue; // Route templates and prefix checks.
+      sourceLinks++;
+      const problem = checkLink(url);
+      if (problem) {
+        const line = source.slice(0, match.index).split("\n").length;
+        add("site-code-link", `${path}:${line}: ${url}: ${problem}`);
+      }
+    }
+    for (const match of source.matchAll(
+      /\bto=["']\/guides\/(\$slug|topics\/\$topic)["'][\s\S]{0,100}?\bparams=\{\{\s*(slug|topic):\s*["']([a-z0-9-]+)["']/g,
+    )) {
+      const url = match[1] === "$slug" ? `/guides/${match[3]}` : `/guides/topics/${match[3]}`;
+      sourceLinks++;
+      const problem = checkLink(url);
+      if (problem) {
+        const line = source.slice(0, match.index).split("\n").length;
+        add("site-code-link", `${path}:${line}: ${url}: ${problem}`);
+      }
+    }
+  }
+}
+scanCode("src");
 // Guide slugs named as strings in the game-data and promotion tables.
 for (const m of readFileSync("src/lib/game-snapshot/snapshot.ts", "utf8").matchAll(
   /"([a-z0-9]+(?:-[a-z0-9]+)+)"/g,
@@ -282,10 +334,23 @@ for (const i of issues) byKind.set(i.kind, (byKind.get(i.kind) ?? 0) + 1);
 mkdirSync(".wrangler/guide-audit", { recursive: true });
 writeFileSync(
   ".wrangler/guide-audit/report.json",
-  JSON.stringify({ guides: GUIDES.length, topics: [...published], issues, slugWords }, null, 1),
+  JSON.stringify(
+    {
+      guides: GUIDES.length,
+      topics: [...published],
+      sourceFiles,
+      sourceLinks,
+      issues,
+      slugWords,
+      guidesWithoutBodyInbound: GUIDES.filter((g) => !bodyInbound.has(g.slug)).map((g) => g.slug),
+    },
+    null,
+    1,
+  ),
 );
 console.log(
   `${GUIDES.length} guides, ${published.size} topic pages, ${MOVED.size} moved and ${GONE_GUIDES.size} removed slugs`,
 );
 for (const [k, n] of byKind) console.log(`  ${k}: ${n}`);
+if (issues.length) process.exitCode = 1;
 void getGuide;
