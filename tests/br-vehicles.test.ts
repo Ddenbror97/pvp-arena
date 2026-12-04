@@ -542,10 +542,20 @@ describe("vehicles", () => {
       for (let k = 0; k < 90; k++) stepVehicle(world, meta, v, { forward: 1, strafe: -1 }, TICK_MS);
       for (let k = 0; k < 30; k++) stepVehicle(world, meta, v, { forward: 1, strafe: 1 }, TICK_MS);
       expect(inside(v)).toBe(false);
-      const x0 = v.x,
-        z0 = v.z;
-      for (let k = 0; k < 90; k++) stepVehicle(world, meta, v, { forward: -1, strafe: 1 }, TICK_MS);
-      if (Math.hypot(v.x - x0, v.z - z0) < 0.5) stuck++;
+      // Backing out with the wheel turned either way: stuck only if neither gets it moving. (The
+      // distance driven, not where it ends: reversing on full lock can circle back to its start.)
+      const backs = [1, -1].map((strafe) => {
+        const b = { ...v };
+        let path = 0;
+        for (let k = 0; k < 90; k++) {
+          const px = b.x,
+            pz = b.z;
+          stepVehicle(world, meta, b, { forward: -1, strafe }, TICK_MS);
+          path += Math.hypot(b.x - px, b.z - pz);
+        }
+        return path;
+      });
+      if (Math.max(...backs) < 0.5) stuck++;
     }
     expect(tested).toBeGreaterThan(60);
     expect(stuck).toBeLessThanOrEqual(1);

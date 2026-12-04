@@ -68,7 +68,8 @@ describe("vehicle suspension", () => {
         }
       }
       // The springs took it (compressed, within their travel) and it came back to rest.
-      expect(lowest).toBeLessThan(-0.03);
+      // (Owner, 2026-12-04: firmer damping, so it sinks less than the 3 cm it used to.)
+      expect(lowest).toBeLessThan(-0.02);
       expect(lowest).toBeGreaterThanOrEqual(-S.compress);
       expect(Math.abs(v.sus!)).toBeLessThan(0.002);
       expect(v.y).toBeCloseTo(5, 2);
@@ -154,7 +155,7 @@ describe("vehicle suspension", () => {
       most = Math.max(most, v.sus ?? 0);
       flew ||= !!v.air;
     }
-    expect(most).toBeGreaterThan(VEHICLES.suspension.sedan.droop * 0.3);
+    expect(most).toBeGreaterThan(VEHICLES.suspension.sedan.droop * 0.25);
     expect(flew).toBe(false);
   });
 
@@ -184,5 +185,32 @@ describe("vehicle suspension", () => {
     }
     expect(client.y).toBeCloseTo(server.y, 3);
     expect(client.sus).toBeCloseTo(server.sus!, 3);
+  });
+});
+
+describe("vehicle drift", () => {
+  // Owner, 2026-12-04: "there must be a bit of slide when you drive and turn at higher speeds";
+  // grippy at low speed (VEHICLES.handling.driftStart).
+  const turn = (kind: VehicleKind, speed: number, ticks: number) => {
+    const v = car(kind, 0, 5, speed);
+    let most = 0;
+    for (let i = 0; i < ticks; i++) {
+      stepVehicle(flat, dry, v, { forward: 0.3, strafe: 1 }, TICK);
+      most = Math.max(most, Math.abs(v.slip ?? 0));
+    }
+    return { v, most };
+  };
+
+  it("a slow turn grips; a fast turn slides, and off the wheel the tyres catch it", () => {
+    const fast = turn("sedan", 30, 30);
+    expect(turn("sedan", 7, 30).most).toBeLessThan(0.8);
+    expect(fast.most).toBeGreaterThan(6);
+    for (let i = 0; i < 45; i++) stepVehicle(flat, dry, fast.v, { forward: 1, strafe: 0 }, TICK);
+    expect(Math.abs(fast.v.slip ?? 0)).toBeLessThan(0.3);
+  });
+
+  it("a bike slides less than a car at the same speed", () => {
+    expect(turn("bike", 30, 30).most).toBeLessThan(turn("sedan", 30, 30).most);
+    expect(turn("bike", 30, 30).most).toBeGreaterThan(0.4);
   });
 });

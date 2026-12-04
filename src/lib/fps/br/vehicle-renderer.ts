@@ -463,8 +463,9 @@ export function createVehicleRenderer(
     const rollTarget = sp.bike
       ? THREE.MathUtils.clamp(lateral * 0.045, -0.5, 0.5)
       : THREE.MathUtils.clamp(-lateral * 0.006 * soft, -0.09, 0.09);
+    // Near critically damped (was 0.55): the body leans and settles without wobbling.
     const k = 70,
-      c = 2 * 0.55 * Math.sqrt(k);
+      c = 2 * 0.85 * Math.sqrt(k);
     s.spv += (k * (pitchTarget - s.sp) - c * s.spv) * dt;
     s.sp += s.spv * dt;
     s.srv += (k * (rollTarget - s.sr) - c * s.srv) * dt;
