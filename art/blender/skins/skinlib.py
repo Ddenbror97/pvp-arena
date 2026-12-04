@@ -30,24 +30,27 @@ def outfit_level(o, role, lod=0):
 
 
 ROBE_BONE = re.compile(r"^robe_[A-Z]\d$")
+EAR_BONE = re.compile(r"^ear_[A-Z]\d$")
 
 
 def fold_robe(o):
     """The Champion's robe chains (robe_*: cosmetic bones the game hangs from the hips and swings,
     character-cloak.ts) at rest for a check on the base skeleton, which has no such bones: their
     weights moved to Hips, where the chains hang from (otherwise the armature would drop them
-    and the skirt would follow the thighs alone)."""
-    groups = [g for g in o.vertex_groups if ROBE_BONE.match(g.name)]
-    if not groups:
-        return
-    hips = o.vertex_groups.get("Hips") or o.vertex_groups.new(name="Hips")
-    idx = {g.index for g in groups}
-    for v in o.data.vertices:
-        w = sum(g.weight for g in v.groups if g.group in idx)
-        if w > 0:
-            hips.add([v.index], w, "ADD")
-    for g in groups:
-        o.vertex_groups.remove(g)
+    and the skirt would follow the thighs alone). Battle Bunny's ear chains (ear_*, hung from Head,
+    character-ears.ts) the same way into Head."""
+    for pattern, parent in ((ROBE_BONE, "Hips"), (EAR_BONE, "Head")):
+        groups = [g for g in o.vertex_groups if pattern.match(g.name)]
+        if not groups:
+            continue
+        to = o.vertex_groups.get(parent) or o.vertex_groups.new(name=parent)
+        idx = {g.index for g in groups}
+        for v in o.data.vertices:
+            w = sum(g.weight for g in v.groups if g.group in idx)
+            if w > 0:
+                to.add([v.index], w, "ADD")
+        for g in groups:
+            o.vertex_groups.remove(g)
 
 
 def import_gltf(path):

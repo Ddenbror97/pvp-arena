@@ -1,0 +1,11 @@
+Model Information:
+* title:	Teddy Bear
+* source:	https://sketchfab.com/3d-models/teddy-bear-3bb506c12b3d4b84a913a92a04eeb705
+* author:	ArchiWeb3D (https://sketchfab.com/camiloeagiraldo)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Teddy Bear" (https://sketchfab.com/3d-models/teddy-bear-3bb506c12b3d4b84a913a92a04eeb705) by ArchiWeb3D (https://sketchfab.com/camiloeagiraldo) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

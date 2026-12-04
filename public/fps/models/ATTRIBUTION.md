@@ -532,3 +532,46 @@ art/blender/skins/the_champion.licenses.json.
   and embedding allowed), drawn into the texture.
 - Downloaded and evaluated, not used (all CC BY 4.0; none of their geometry or textures ships in
   this skin): the other 18 models listed in the manifest's `evaluated_not_used`, each with why.
+
+## Battle Bunny (skins/battle_bunny.glb, skins/battle_bunny-*.webp)
+
+A legendary Mascot Mayhem skin, "Hoppin' Havoc" (owner's brief, 2026-12-04; on sale at
+$19.00): an original, fictional rabbit mascot built with the same pipeline
+(art/blender/skins, bunny.py) on the unchanged Police and Terrorist skeletons. Not any existing
+game's character: no hockey mask, bandolier, logo or likeness from one. Made for this project: the
+padded pink plush suit and its seams, zip and stitching, the white belly panel, the mascot head's
+shape, eye beads, lids, brows, nose, buck teeth and the stitched cheek repair, the upright and
+bent ears and their six swinging bones, the neck collar, the pom-pom tail, the denim, gingham and
+carrot repair patches, the dirt and wear, the pink suede combat boots, the padded plush gloves
+(third and first person), every texture, the levels of detail and the first-person forearm map.
+License manifest: art/blender/skins/battle_bunny.licenses.json.
+
+- **Mr Sexy Man (Fighter with 13 Animations)** (the base topology and skin weights), Jungle Jim:
+  https://sketchfab.com/3d-models/mr-sexy-man-fighter-with-13-animations-127cc242790c422fb9599f774b1c9642
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: fitted to each character's skeleton by its own weights; pushed out into a padded suit;
+  the head removed; repainted as pink plush; decimated.
+- **Cute Bunny** (the starting shape of the mascot head and ears), Minimoku:
+  https://sketchfab.com/3d-models/cute-bunny-7d30845d69c4474ebeddd177df6b7f02
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: closed and remeshed; enlarged and reshaped into a mascot head; new eyes, lids, brows,
+  nose and teeth; the ears stretched, thinned and one folded; decimated; repainted.
+- **Teddy Bear** (the plush pile normal detail), BannedSteak:
+  https://sketchfab.com/3d-models/teddy-bear-2b9bb705374848fcb1006ef7cd21c80f
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: a square of its normal map cropped, retiled and sampled across the atlas; its geometry
+  and colour map not used.
+- **Teddy bears** (the knit rib normal detail on the cuffs and collar), hectopod:
+  https://sketchfab.com/3d-models/teddy-bears-e84b12b4ac20402aaf4d40f2219cd0e2
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: its fabric normal map sampled at reduced strength; nothing else used.
+- **Tactical Belt "Falcon B1"** (the belt), Mayess:
+  https://sketchfab.com/3d-models/tactical-belt-falcon-b1-fef926b200b34bb1bcdaeaa8b23bf00d
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: fitted round the suit's waist and re-weighted; decimated.
+- **Tactical pouch** (the belt's pouches), bronelovec:
+  https://sketchfab.com/3d-models/tactical-pouch-522c43fcc586486c893f723956803852
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, scaled and set on the belt.
+- Downloaded and evaluated, not used (all CC BY 4.0; none of their geometry or textures ships in
+  this skin): the other 8 models listed in the manifest's `evaluated_not_used`, each with why.

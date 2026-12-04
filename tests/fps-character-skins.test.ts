@@ -93,6 +93,7 @@ describe("character skin registry", () => {
     expect(skinFromCode(10)).toBe("mad_queen");
     expect(skinFromCode(11)).toBe("the_undertaker");
     expect(skinFromCode(12)).toBe("the_champion");
+    expect(skinFromCode(13)).toBe("battle_bunny");
     expect(skinFromCode(15)).toBe("default");
   });
 });
@@ -516,6 +517,71 @@ describe("The Champion", () => {
     for (const unused of manifest.evaluated_not_used) {
       expect(["CC-BY-4.0", "CC0-1.0"]).toContain(unused.license);
       expect(unused.why.length).toBeGreaterThan(10);
+    }
+  });
+});
+
+describe("Battle Bunny", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/battle_bunny.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+    evaluated_not_used: { folder: string; url: string; license: string; why: string }[];
+  };
+  it("is Battle Bunny, legendary, Mascot Mayhem, and on sale", () => {
+    const s = CHARACTER_SKINS.battle_bunny;
+    expect(s.code).toBe(13);
+    expect(s.name).toBe("Battle Bunny");
+    expect(s.rarity).toBe("legendary");
+    expect(s.availability).toBe("released"); // owner, 2026-12-04: "put in store for 19,00"
+    expect(s.collection).toBe("mascot_mayhem");
+    expect(s.keepBase).toEqual({ police: [], terrorist: [] });
+  });
+  it("hangs each ear on three cosmetic bones per rig, which the game swings", () => {
+    const file = glb(`public${CHARACTER_SKINS.battle_bunny.asset}`);
+    for (const rig of ["police", "terrorist"]) {
+      const node = file.json.nodes.find((n: { name?: string }) => n.name === `${rig}-outfit`);
+      const names = (file.json.skins[node.skin].joints as number[]).map(
+        (j) => file.json.nodes[j].name as string,
+      );
+      const ears = names.filter((n) => n.startsWith("ear_")).sort();
+      expect(ears).toEqual(["L", "R"].flatMap((c) => [1, 2, 3].map((i) => `ear_${c}${i}`)));
+      for (const n of ears) expect(COSMETIC_BONE.test(n)).toBe(true);
+    }
+    expect(COSMETIC_BONE.test("ear_L")).toBe(false);
+    expect(COSMETIC_BONE.test("LeftEar")).toBe(false);
+  });
+  it("lists only files that exist, each source with its committed licence and credit", () => {
+    expect(manifest.skin).toBe("battle_bunny");
+    const s = CHARACTER_SKINS.battle_bunny;
+    for (const url of [
+      s.asset!,
+      s.firstPerson!.bareForearms!,
+      ...Object.values(s.firstPerson!.gloveMaps!).flatMap((m) => [m.map, m.normalMap]),
+    ])
+      expect(manifest.files).toContain(`public${url}`);
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(source.license).toBe("CC-BY-4.0");
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain("CC-BY-4.0");
+      expect(credits, source.title).toContain(source.url);
+    }
+    // Every model downloaded for it is accounted for: used (credited) or evaluated with a reason.
+    for (const unused of manifest.evaluated_not_used) {
+      expect(unused.license).toBe("CC-BY-4.0");
+      expect(unused.why.length).toBeGreaterThan(10);
+      expect(
+        readFileSync(`art/blender/skins/sources/${unused.folder}/license.txt`, "utf8"),
+        unused.folder,
+      ).toContain(unused.url);
     }
   });
 });
