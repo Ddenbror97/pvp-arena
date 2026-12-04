@@ -1,8 +1,7 @@
 # The Undertaker — Reaper Marshal (mythic character skin, Dark Frontier Collection)
 
 Owner's brief and reference image, 2026-12-04. Internal id `the_undertaker`, skin code 11,
-rarity **Mythic** (new, above legendary), suggested price $19.99. **Not on sale**: admins only
-(`availability: "dev"`), the cosmetics row inactive, no store product, until the owner approves.
+rarity **Mythic** (new, above legendary). **On sale at $19.99** (owner, 2026-12-04).
 
 ## Reference analysis
 
@@ -166,7 +165,7 @@ triangles than Mad Joker's, but the levels take over from 8 m.
 - Store art: `public/store/skins/the_undertaker-card.{webp,avif}` and
   `the_undertaker-hero.{webp,avif}` (`scripts/store/render-previews.mjs`, game renders).
 - Locker and match preview: the registry entry (`src/lib/fps/character-skins.ts`,
-  `the_undertaker`, code 11, rarity `mythic`, `availability: "dev"`, collection
+  `the_undertaker`, code 11, rarity `mythic`, `availability: "released"`, collection
   `dark_frontier`). Mythic shows in red (`#ff4d5e`) in the prestige and collection views.
 - First-person gloves: black leather fingerless gloves open from the middle joint in the game's
   two shared glove layouts (`the_undertaker-gloves-{rifle,pistol}[-normal].webp`,
@@ -177,12 +176,11 @@ triangles than Mad Joker's, but the levels take over from 8 m.
 
 ## Database
 
-`supabase/migrations/20261204090000_fps_the_undertaker_skin.sql` (not applied to the live
-database):
-
-- widens the `cosmetics.rarity` check to allow `mythic`;
-- adds the cosmetic `skin:the_undertaker` **inactive**, with collection `dark_frontier`, modes
-  and `suggested_price_usd` 19.99 in its metadata. No store product, no grants.
+- `20261204090000_fps_the_undertaker_skin.sql` widens the `cosmetics.rarity` check to allow
+  `mythic` and adds the cosmetic `skin:the_undertaker` inactive, with collection
+  `dark_frontier`, modes and `suggested_price_usd` 19.99 in its metadata.
+- `20261204091000_store_release_the_undertaker.sql` sets it active and adds the store product
+  at $19.99 (see Release).
 
 ## Tests
 
@@ -195,6 +193,7 @@ database):
 
 ## Release
 
-Not released. To put him on sale after approval: set `availability: "released"`, set the
-cosmetic active and add a store product in a new migration (as Mad Joker's
-`20261203215100_store_release_mad_joker.sql`).
+On sale at $19.99 (owner, 2026-12-04): `availability: "released"`, the cosmetic set active and
+the store product `the_undertaker` added by `20261204091000_store_release_the_undertaker.sql`
+(sort order 100, after Mad Queen). Price, visibility and order stay editable in the admin
+console.

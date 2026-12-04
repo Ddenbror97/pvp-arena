@@ -349,8 +349,8 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     // Mad Joker) fitted to both rigs by his own weights: skeletons, hitboxes, animation and camera
     // unchanged. The duster's skirt has eight cosmetic bones of its own (coat_*), swung by the
     // game from the character's movement and legs (character-coat.ts). No vest range.
-    // Code 11 (10 is Mad Queen's). Admins only until the owner approves look, performance and
-    // price (suggested $19.99): 20261204090000_fps_the_undertaker_skin.sql, not on sale.
+    // Code 11 (10 is Mad Queen's). On sale at $19.99 (owner, 2026-12-04):
+    // 20261204090000_fps_the_undertaker_skin.sql, 20261204091000_store_release_the_undertaker.sql.
     asset: "/fps/models/skins/the_undertaker.glb",
     keepBase: { police: [], terrorist: [] },
     firstPerson: {
@@ -373,7 +373,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       },
     },
     preview: { swatch: ["#141313", "#5A0F18", "#7A1A24", "#B9B9BE", "#5C3820"] },
-    availability: "dev",
+    availability: "released",
     collection: "dark_frontier",
   },
 };

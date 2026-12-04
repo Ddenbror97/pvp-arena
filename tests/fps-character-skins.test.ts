@@ -424,8 +424,7 @@ describe("The Undertaker license manifest", () => {
   };
   it("lists only files that exist, each source with its committed CC BY licence and credit", () => {
     expect(manifest.skin).toBe("the_undertaker");
-    // Not on sale until the owner approves (owner's brief, 2026-12-04).
-    expect(CHARACTER_SKINS.the_undertaker.availability).toBe("dev");
+    expect(CHARACTER_SKINS.the_undertaker.availability).toBe("released"); // on sale (owner, 2026-12-04)
     expect(CHARACTER_SKINS.the_undertaker.rarity).toBe("mythic");
     expect(manifest.files).toContain(`public${CHARACTER_SKINS.the_undertaker.asset}`);
     expect(manifest.files).toContain(
