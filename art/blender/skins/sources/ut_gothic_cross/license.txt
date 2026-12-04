@@ -1,0 +1,11 @@
+Model Information:
+* title:	Gothic Cross
+* source:	https://sketchfab.com/3d-models/gothic-cross-1a61013869e9440996f5c10d970c1511
+* author:	W0lffrang (https://sketchfab.com/W0lffrang)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Gothic Cross" (https://sketchfab.com/3d-models/gothic-cross-1a61013869e9440996f5c10d970c1511) by W0lffrang (https://sketchfab.com/W0lffrang) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

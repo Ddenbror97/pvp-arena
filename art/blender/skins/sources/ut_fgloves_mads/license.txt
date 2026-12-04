@@ -1,0 +1,11 @@
+Model Information:
+* title:	Fingerless Gloves
+* source:	https://sketchfab.com/3d-models/fingerless-gloves-339107d2f199454099412ea673148036
+* author:	madsstensrud (https://sketchfab.com/madsstensrud)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Fingerless Gloves" (https://sketchfab.com/3d-models/fingerless-gloves-339107d2f199454099412ea673148036) by madsstensrud (https://sketchfab.com/madsstensrud) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
