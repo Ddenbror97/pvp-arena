@@ -1625,6 +1625,9 @@ export function createProps(
         if (!batchFades[k]!.fades) return;
         swapped.push([b, b.material]);
         b.material = twins.variant(batchFades[k]!.main, batchFades[k]!.ids);
+        // (Its texture of codes up now too, not the first time one of its instances fades.)
+        if (typeof renderer.initTexture === "function")
+          renderer.initTexture(batchFades[k]!.ids.value);
       });
       if (!swapped.length) return Promise.resolve();
       const compiled = renderer.compileAsync(root, camera, scene);
