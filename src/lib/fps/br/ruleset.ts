@@ -81,6 +81,12 @@
  * stepped down to the ground, and three houses' slots beside a doorway walled up, all of which
  * the client's movement and shot prediction collide with; 43 (2026-12-04): exit C's headhouse
  * room squared to the house (mine-layout.ts "c-house-*": its corners walkable, the round room's
- * rock gone), which the client's movement and shot prediction collide with.
+ * rock gone), which the client's movement and shot prediction collide with; 44 (2026-12-04,
+ * final island collision sweep): a step down on the feet is refused where the body would then
+ * stand inside something that blocks but is no floor (movement.ts attempt: the roadside motel's
+ * window glass proud of its annex roof), and the bullet fill rebuilt for the four models whose
+ * collision seams-v1 changed (military-hq, ns-colonial, nf-colonial-revival, nf-prairie-house:
+ * their fill was keyed to the old boxes and none was used), both of which the client's movement
+ * and shot prediction run too.
  */
-export const BR_RULESET_VERSION = 43;
+export const BR_RULESET_VERSION = 44;

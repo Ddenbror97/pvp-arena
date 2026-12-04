@@ -312,6 +312,19 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
       const climbs = rise > 0 && (p.grounded || (airStep && onObject));
       const footY = climbs ? support : p.y;
       if (world.blocked(nx, footY + FOOT_SKIN, nz, height, r)) return null;
+      // A step down on the feet: the tick's vertical part puts the body down on `support` (the
+      // walk-downhill snap below, up to STEP_HEIGHT + 0.25 m). Where the hull would then stand
+      // in something that blocks but is no floor (glass standing proud of a roof, a trunk, a
+      // door leaf), the move is refused here: taken, the next tick's rescue (unstick) carried
+      // the body out of it, up to a ring of 0.25 m in one tick (final collision sweep
+      // 2026-12-04: the roadside motel, "faster than the pace" and steps back off its annex roof).
+      if (
+        p.grounded &&
+        rise < 0 &&
+        -rise <= STEP_HEIGHT + 0.25 &&
+        world.blocked(nx, support + FOOT_SKIN, nz, height, r)
+      )
+        return null;
       return { climbs, support };
     };
     const apply = (nx: number, nz: number, to: { climbs: boolean; support: number }) => {

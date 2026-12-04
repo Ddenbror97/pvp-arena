@@ -802,3 +802,46 @@ describe("every placement of every town-kit building (new-buildings collision au
     expect(total.bounce).toBeLessThan(total.ticks / 20_000);
   }, 180_000);
 });
+
+describe("a step down beside what blocks but is no floor (collision sweep, 2026-12-04)", () => {
+  // The roadside motel by the downtown gateway: an upper-storey window's glass stands 0.227 m
+  // proud of the annex roof below it (scripts/br/map-audit pane-floors). Running off the
+  // motel's edge onto that roof, the step was taken at the feet's old height and the tick then
+  // put the body down on the roof inside the glass; the next tick's rescue (unstick) carried it
+  // out up to 0.25 m in one tick: steps back of 36 mm three ticks running, then a tick of
+  // 0.40 m at a run (2.4 times the pace). Now the move into the glass is refused where the
+  // body would stand, and the corner assist takes it round.
+  it("never moves faster than its pace, never back, and never stands inside the glass", () => {
+    const motel = layout.find(
+      (p) => p.model === "roadside-motel" && Math.hypot(p.x - 951.6, p.z - 332.6) < 1,
+    );
+    expect(motel, "the motel by the downtown gateway").toBeDefined();
+    for (const [start, yaw, pace] of [
+      [[955.76, 17.329, 324.315], 4.715, 0.6],
+      [[955.76, 17.329, 324.315], 4.454, 0.6],
+      [[955.76, 17.329, 326.815], 5.501, 0.6],
+      [[955.76, 17.329, 324.315], 4.715, 1],
+    ] as const) {
+      const body = Object.assign(newDropBody(), {
+        x: start[0],
+        y: start[1],
+        z: start[2],
+        grounded: true,
+        phase: "ground" as const,
+      });
+      const input = { forward: 1, strafe: 0, yaw, jump: false, sprint: pace === 1 } as DropInput;
+      const step = (pace === 1 ? MOVE_SPEED * 1.5 : MOVE_SPEED) * (TICK_MS / 1000);
+      for (let i = 0; i < 45; i++) {
+        const x0 = body.x,
+          z0 = body.z;
+        stepDrop(world, meta, route, body, input, 0, TICK_MS);
+        const mx = body.x - x0,
+          mz = body.z - z0;
+        expect(Math.hypot(mx, mz), `tick ${i}`).toBeLessThanOrEqual(step * 1.02);
+        expect(mx * -Math.sin(yaw) + mz * -Math.cos(yaw), `tick ${i}`).toBeGreaterThan(-0.005);
+        if (body.grounded)
+          expect(world.blocked(body.x, body.y + 1e-4, body.z, HULL, PLAYER_RADIUS)).toBe(false);
+      }
+    }
+  });
+});
