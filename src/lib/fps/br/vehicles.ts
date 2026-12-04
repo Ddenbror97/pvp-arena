@@ -196,6 +196,20 @@ export const VEHICLES = {
     steerOut: 6,
     /** Above this slope (rise/run under the wheels) the tyres grip like off-road. */
     roughSlope: 0.12,
+    /**
+     * Drift (owner, 2026-12-04: "there must be a bit of slide when you drive and turn at higher
+     * speeds"). Below `driftStart` (m/s) the tyres grip fully; from there to `driftFull` the
+     * grip under steering falls to `driftGrip` of its own (`bikeDriftGrip` for a bike), scaled
+     * by how far the wheel is turned, and the body turns `driftYaw` more than the wheels ask
+     * (a little oversteer), so a fast turn swings the tail out. Off the wheel the tyres catch
+     * the slide at their full grip again. The handbrake slides harder still.
+     */
+    driftStart: 13,
+    driftFull: 26,
+    driftGrip: 0.5,
+    bikeDriftGrip: 0.7,
+    driftYaw: 0.12,
+    bikeDriftYaw: 0.05,
   },
   drag: 0.35,
   rolling: 1.2,
@@ -252,13 +266,19 @@ export const VEHICLES = {
    * new slope at `settle` (1/s) rather than at once. A light body (extended springs) grips and
    * drives less: over a crest at speed the tyres go light. The bike is softer and travels further.
    */
-  /** The damping of the springs' rebound, as a share of their compression damping. */
-  reboundShare: 0.15,
+  /**
+   * The damping of the springs' rebound, as a share of their compression damping. Owner,
+   * 2026-12-04: "a bit too much suspension in them": damping raised (sedan 0.55, off-roaders
+   * 0.45, bike 0.5) and rebound damped harder (0.15 → 0.5), so a bump or landing settles in about
+   * one rebound instead of bobbing. The downward pull is still capped at gravity (vertical()),
+   * so jumps keep their airtime.
+   */
+  reboundShare: 0.5,
   suspension: {
-    sedan: { droop: 0.14, compress: 0.17, damping: 0.55, settle: 11 },
-    suv: { droop: 0.2, compress: 0.23, damping: 0.45, settle: 9 },
-    pickup: { droop: 0.22, compress: 0.25, damping: 0.45, settle: 8.5 },
-    bike: { droop: 0.18, compress: 0.24, damping: 0.5, settle: 13 },
+    sedan: { droop: 0.13, compress: 0.16, damping: 0.75, settle: 12 },
+    suv: { droop: 0.18, compress: 0.21, damping: 0.7, settle: 10 },
+    pickup: { droop: 0.2, compress: 0.23, damping: 0.7, settle: 9.5 },
+    bike: { droop: 0.16, compress: 0.22, damping: 0.72, settle: 14 },
   } satisfies Record<
     VehicleKind,
     { droop: number; compress: number; damping: number; settle: number }
@@ -974,9 +994,16 @@ export function stepVehicle(
   // Steering: less lock at speed (a bike much less), turn rate from the bicycle model. In the
   // air the key yaws the body (air control); the velocity keeps its direction (slip, below).
   const lock = s.steer / (1 + Math.abs(v.speed) / (s.bike ? 9 : 14));
+  // Drift (VEHICLES.handling.driftStart): 0 at low speed, 1 at full drift with full lock.
+  const drift = air
+    ? 0
+    : Math.max(0, Math.min(1, (Math.abs(v.speed) - H.driftStart) / (H.driftFull - H.driftStart))) *
+      Math.abs(steerIn);
   const yawRate = air
     ? A.yawRate * steerIn
-    : (v.speed / s.wheelbase) * Math.tan(lock * steerIn) * (handbrake ? H.handbrakeTurn : 1);
+    : (v.speed / s.wheelbase) *
+      Math.tan(lock * steerIn) *
+      (handbrake ? H.handbrakeTurn : 1 + drift * (s.bike ? H.bikeDriftYaw : H.driftYaw));
   const nyaw = v.yaw - yawRate * dt;
   // The velocity keeps its direction in the world while the body turns: re-read it along the
   // new heading (speed) and across it (slip), then the tyres catch the slide.
@@ -992,7 +1019,10 @@ export function stepVehicle(
   let slip = vx * rx + vz * rz;
   const grip = air
     ? A.slideDecay
-    : (handbrake ? H.handbrakeGrip : s.bike ? H.bikeGrip : H.grip) *
+    : (handbrake
+        ? H.handbrakeGrip
+        : (s.bike ? H.bikeGrip : H.grip) *
+          (1 - drift * (1 - (s.bike ? H.bikeDriftGrip : H.driftGrip)))) *
       (rough ? s.offroad : 1) *
       (1 - flats * TYRES.gripLoss) *
       load;
