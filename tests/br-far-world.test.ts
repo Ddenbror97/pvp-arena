@@ -183,7 +183,7 @@ describe("BR far buildings (render audit 2026-11-15)", () => {
 describe("BR far forest (render audit 2026-11-15)", () => {
   let world: ReturnType<typeof vegetationWorld>;
   beforeAll(async () => {
-    const hf = await decodeHeightfield(buffer("public/fps/br/height.v6.hf"));
+    const hf = await decodeHeightfield(buffer("public/fps/br/height.v7.hf"));
     const cover = await decodeLandCover(buffer("public/fps/br/landcover.v5.lc"));
     const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
     world = vegetationWorld(hf, cover, meta);

@@ -76,6 +76,9 @@
  * shots, sight, grenades and smoke, and the terrain's holes at the four portals; client
  * prediction runs the same collision; 41 (2026-12-01): world crates-v1, four piles of crates'
  * collision as what is drawn (no boxes in the gaps between the crates), which the client's
- * movement and shot prediction collide with.
+ * movement and shot prediction collide with; 42 (2026-12-04): world seams-v1 and height.v7: the
+ * trench across the Southern Military Base's runway filled, the military HQ's outside stair
+ * stepped down to the ground, and three houses' slots beside a doorway walled up, all of which
+ * the client's movement and shot prediction collide with.
  */
-export const BR_RULESET_VERSION = 41;
+export const BR_RULESET_VERSION = 42;

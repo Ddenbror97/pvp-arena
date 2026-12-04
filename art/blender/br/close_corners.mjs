@@ -17,7 +17,8 @@
  *
  *   node art/blender/br/close_corners.mjs <manifest-in> <revision> [id …]
  *
- * Without ids: every town-kit design (towns/designs*.py, read from the manifest's ids). Writes
+ * Without ids: every town-kit design (towns/designs*.py, read from the manifest's ids). With ids,
+ * those models (seams-v1: the building kit's, build_garrison.mjs and build_locations.mjs). Writes
  * <id>.<revision>.lod0.glb for each model it closed a slot on, and models.<revision>.json.
  */
 import fs from "node:fs";
@@ -35,9 +36,13 @@ if (!manifestIn || !revision) {
   console.error("usage: close_corners.mjs <manifest-in> <revision> [id …]");
   process.exit(1);
 }
-/** The town kit's outside finishes (its material names end in one). */
+/**
+ * The outside finishes (material names end in one): the town kit's, and the building kit's cast
+ * concrete ("concrete", "yard": the Southern Military Base's buildings, owner 2026-12-04, "gap
+ * military base", a line of light up the operations tower's corner).
+ */
 const FINISH =
-  /-(brick|brickpale|siding|batten|stucco|rubble|stone|wood|metal|castconcrete|plaster|shingle)$/;
+  /-(brick|brickpale|siding|batten|stucco|rubble|stone|wood|metal|castconcrete|plaster|shingle|concrete|yard)$/;
 /** The town kit's designs: their ids' prefixes. */
 const TOWN = /^(ns|mh|cr|rw|nf|ls|la)-/;
 /** A slot: an end this far from the other face (m). */
