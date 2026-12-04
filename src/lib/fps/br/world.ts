@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "seams-v1",
+  revision: "tjunc-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -465,9 +465,15 @@ export const WORLD_ASSETS = {
   // down to the ground it lacked (hq_stair.mjs, drawn and collided); and the slot left where a
   // hall partition ends inside a link's doorway walled up in three houses (close_link_slots.mjs,
   // towns/audit_straddles.py).
-  models: "/fps/br/models/models.seams-v1.json",
-  // The collision is crates-v1's with seams-v1's stair and slot boxes (ruleset 42).
-  collision: "/fps/br/models/collision.seams-v1.json",
+  // tjunc-v1 (2026-12-04, owner: "fix this gap i marked with red", a hairline along the top of
+  // Riverwood's mill row's parapet coping): the T-junctions the earlier cuts left in the town
+  // kit's houses mended (art/blender/br/mend_t_junctions.mjs, near and middle LODs of 106
+  // designs): a triangle split at each vertex of a coplanar neighbour on its edge, so the
+  // rasterizer leaves no pixels open along it. Collision unchanged (seams-v1).
+  models: "/fps/br/models/models.tjunc-v1.json",
+  // The collision is crates-v1's with seams-v1's stair and slot boxes (ruleset 42), relabelled
+  // with each models revision since.
+  collision: "/fps/br/models/collision.tjunc-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */

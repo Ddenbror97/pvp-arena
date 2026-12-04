@@ -118,8 +118,9 @@ describe("the buildings' windows are breakable glass", () => {
             // 2026-12-03: the railings' pane bottoms out, the copings' undersides out past their
             // faces, lifted tops' walls up to them, the rooms' trim lifted off the walls,
             // roof_fixes.mjs and offset_coplanar.mjs. Or seams-v1, 2026-12-04: the base courses'
-            // tops off the doorways, corners closed, three slots beside a doorway walled up.)
-            /\.(rooms-v[12]|bands-v1|caps-v1|roofs-v1|seams-v1)\.lod0\.glb$/.test(l.file)
+            // tops off the doorways, corners closed, three slots beside a doorway walled up. Or tjunc-v1: triangles split at T-junctions,
+            // mend_t_junctions.mjs: the same surfaces.)
+            /\.(rooms-v[12]|bands-v1|caps-v1|roofs-v1|seams-v1|tjunc-v1)\.lod0\.glb$/.test(l.file)
             ? { ...l, file: was.file, kB: was.kB, tris: was.tris }
             : l;
     for (const rev of new Set(Object.values(cuts))) {
@@ -158,7 +159,7 @@ describe("the buildings' windows are breakable glass", () => {
         // (Or, rooms-v1, 2026-11-30: a chimney stack cut out of the upper rooms, a base course
         // opened round the windows, split quads mended: faces cut, added or moved a few cm.)
         const roomed = (l: unknown) =>
-          /\.(rooms-v1\.lod[01]|bands-v1\.lod0|caps-v1\.lod[01]|roofs-v1\.lod[01]|seams-v1\.lod[01])\.glb$/.test(
+          /\.(rooms-v1\.lod[01]|bands-v1\.lod0|caps-v1\.lod[01]|roofs-v1\.lod[01]|seams-v1\.lod[01]|tjunc-v1\.lod[01])\.glb$/.test(
             (l as { file: string }).file,
           );
         // (Or, rooms-v2, 2026-12-01: a dressed near LOD's room faces in outside materials
@@ -222,7 +223,7 @@ describe("the buildings' windows are breakable glass", () => {
       // drawn, caps-v1, or its roof's gaps closed, roofs-v1.)
       expect(manifest.models[id]!.lods[0]!.file).toMatch(
         new RegExp(
-          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|corners-v1|rooms-v1|rooms-v2|bands-v1|caps-v1|roofs-v1|seams-v1)\\.lod0\\.`,
+          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|corners-v1|rooms-v1|rooms-v2|bands-v1|caps-v1|roofs-v1|seams-v1|tjunc-v1)\\.lod0\\.`,
         ),
       );
       for (const [x0, x1, z0, z1, y0, y1] of models[id]!) {
