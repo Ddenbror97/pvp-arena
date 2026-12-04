@@ -1,0 +1,11 @@
+Model Information:
+* title:	WOD Leg Armor
+* source:	https://sketchfab.com/3d-models/wod-leg-armor-3ada281d8f8f4518a9ad6840843815dc
+* author:	TheTimelessPC (https://sketchfab.com/31corry5800)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "WOD Leg Armor" (https://sketchfab.com/3d-models/wod-leg-armor-3ada281d8f8f4518a9ad6840843815dc) by TheTimelessPC (https://sketchfab.com/31corry5800) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -244,7 +244,8 @@ export function CosmeticCard({
 }) {
   const rarity = rewardRarity(row);
   const accent = rewardAccent(row);
-  const strong = rarity === "rare" || rarity === "epic" || rarity === "legendary";
+  const strong =
+    rarity === "rare" || rarity === "epic" || rarity === "legendary" || rarity === "mythic";
   return (
     <button
       type="button"

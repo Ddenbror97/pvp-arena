@@ -1,0 +1,11 @@
+Model Information:
+* title:	Western Holster
+* source:	https://sketchfab.com/3d-models/western-holster-106f20f3b8f2451680602814585bf5d8
+* author:	Blue Spirit (https://sketchfab.com/Blue-Spirit)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Western Holster" (https://sketchfab.com/3d-models/western-holster-106f20f3b8f2451680602814585bf5d8) by Blue Spirit (https://sketchfab.com/Blue-Spirit) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
