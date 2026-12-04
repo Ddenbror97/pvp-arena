@@ -137,5 +137,5 @@ See also: [pool hustling](/guides/pool-hustling).`,
     "8-ball-pool-rules",
     "8-ball-pool-discord",
   ],
-  updated: "2026-11-26",
+  updated: "2026-12-04",
 };

@@ -111,7 +111,7 @@ function Seat({
 }
 
 export function PoolLobby() {
-  const { userId, profile } = useAuth();
+  const { userId, profile, ready } = useAuth();
   const navigate = useNavigate();
   const router = useRouter();
   const qc = useQueryClient();
@@ -410,6 +410,14 @@ export function PoolLobby() {
                               {cancelBusy === table.id ? "Cancelling…" : "Cancel"}
                             </button>
                           </div>
+                        ) : !ready ? (
+                          <button type="button" className="pool-join" disabled>
+                            Checking…
+                          </button>
+                        ) : !userId ? (
+                          <Link to="/auth" className="pool-join">
+                            Sign in to play
+                          </Link>
                         ) : (
                           <button
                             type="button"
@@ -494,22 +502,32 @@ export function PoolLobby() {
                   />
                   I accept this entry and the pool match rules.
                 </label>
-                <button
-                  type="button"
-                  className="pool-play"
-                  disabled={busy != null || stake == null || !accepted || !lobby.data?.enabled}
-                  onMouseEnter={warmMatch}
-                  onFocus={warmMatch}
-                  onTouchStart={warmMatch}
-                  onClick={createGame}
-                >
-                  {busy === "play"
-                    ? "Creating…"
-                    : stake == null
-                      ? "Enter an entry amount"
-                      : `Create game · ${formatCents(stake)}`}
-                  {busy === "play" ? null : <ArrowRight aria-hidden />}
-                </button>
+                {!ready ? (
+                  <button type="button" className="pool-play" disabled>
+                    Checking account…
+                  </button>
+                ) : !userId ? (
+                  <Link to="/auth" className="pool-play">
+                    Sign in to play <ArrowRight aria-hidden />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className="pool-play"
+                    disabled={busy != null || stake == null || !accepted || !lobby.data?.enabled}
+                    onMouseEnter={warmMatch}
+                    onFocus={warmMatch}
+                    onTouchStart={warmMatch}
+                    onClick={createGame}
+                  >
+                    {busy === "play"
+                      ? "Creating…"
+                      : stake == null
+                        ? "Enter an entry amount"
+                        : `Create game · ${formatCents(stake)}`}
+                    {busy === "play" ? null : <ArrowRight aria-hidden />}
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -518,9 +536,17 @@ export function PoolLobby() {
               <strong>Free practice</strong>
               <small>Play a bot · no entry or payout</small>
             </span>
-            <Link to="/pool/practice" preload="intent">
-              Play <Target size={16} aria-hidden />
-            </Link>
+            {!ready ? (
+              <span className="pool-practice-check" aria-hidden>
+                Checking account…
+              </span>
+            ) : !userId ? (
+              <Link to="/auth">Sign in to play</Link>
+            ) : (
+              <Link to="/pool/practice" preload="intent">
+                Play <Target size={16} aria-hidden />
+              </Link>
+            )}
           </div>
         </aside>
       </div>
