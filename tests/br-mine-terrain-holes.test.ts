@@ -5,7 +5,7 @@ import { decodeHeightfield, type Heightfield } from "@/lib/fps/br/heightfield";
 import { buildIsland } from "@/lib/fps/br/island";
 import { decodeLandCover } from "@/lib/fps/br/landcover";
 import { openSegments, S, SEG, type MineVoids } from "@/lib/fps/br/mine";
-import { mineHoleData } from "@/lib/fps/br/terrain";
+import { mineHoleData, MINE_HOLES } from "@/lib/fps/br/terrain";
 import type { CollisionData } from "@/lib/fps/br/static-world";
 
 /**
@@ -34,9 +34,9 @@ describe("Iron Peak Mines: the terrain's cut", () => {
     const open = openSegments(mine, hf);
     const segs = new Float64Array(open.length * SEG);
     open.forEach((i, k) => segs.set(mine.segs.subarray(i * SEG, i * SEG + SEG), k * SEG));
-    const holes = mineHoleData(segs, 24);
-    // Every open segment fits in the shader's 24.
-    expect(open.length).toBeLessThanOrEqual(24);
+    const holes = mineHoleData(segs, MINE_HOLES);
+    // Every open segment fits in the shader's MINE_HOLES.
+    expect(open.length).toBeLessThanOrEqual(MINE_HOLES);
     expect(holes.count).toBe(open.length);
     for (let i = 0; i < holes.count; i++) {
       const o = open[i]! * SEG;

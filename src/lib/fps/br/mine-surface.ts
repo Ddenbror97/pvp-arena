@@ -332,7 +332,16 @@ function carveAt(F: Field, s: number, x: number, y: number, z: number, floor: nu
 }
 
 /** The tunnels out to the portals with a cutting (mine-structures.ts portalCuttings). */
-const PORTAL_TUNNELS = new Set(["t1-q", "a-portal", "b-portal", "c-house"]);
+const PORTAL_TUNNELS = new Set([
+  "t1-q",
+  "a-portal",
+  "b-portal",
+  "c-house",
+  "c-house-n",
+  "c-house-s",
+  "c-house-w",
+  "c-house-e",
+]);
 
 /** Rock proud of the terrain round the portals (m). */
 function lipAt(x: number, z: number) {

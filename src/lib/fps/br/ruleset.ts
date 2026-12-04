@@ -79,6 +79,8 @@
  * movement and shot prediction collide with; 42 (2026-12-04): world seams-v1 and height.v7: the
  * trench across the Southern Military Base's runway filled, the military HQ's outside stair
  * stepped down to the ground, and three houses' slots beside a doorway walled up, all of which
- * the client's movement and shot prediction collide with.
+ * the client's movement and shot prediction collide with; 43 (2026-12-04): exit C's headhouse
+ * room squared to the house (mine-layout.ts "c-house-*": its corners walkable, the round room's
+ * rock gone), which the client's movement and shot prediction collide with.
  */
-export const BR_RULESET_VERSION = 42;
+export const BR_RULESET_VERSION = 43;

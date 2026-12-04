@@ -1,5 +1,5 @@
 import type { Ladder } from "./ladders";
-import { MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
+import { C_HOUSE, C_HOUSE_WALL, MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "./mine-layout";
 
 /**
  * Iron Peak Mines: what is built inside the voids (mine-layout.ts) and stands in their portals —
@@ -258,8 +258,8 @@ function serviceShaft(out: MinePart[], groundAt: (x: number, z: number) => numbe
   out.push(part("rail", x - R, y, z - 1.05 - RAIL_T, x + R, y + RAIL_H, z - 1.05));
   // The headhouse round the collar: concrete walls on the slope, a door on the south side (to
   // the deck), a roof slab. Nobody walks into the shaft from the mountain but through it.
-  const H = 4.6,
-    T = 0.3;
+  const H = C_HOUSE,
+    T = C_HOUSE_WALL;
   const wall = (x0: number, z0: number, x1: number, z1: number) => {
     const gs = [groundAt(x0, z0), groundAt(x1, z1), groundAt((x0 + x1) / 2, (z0 + z1) / 2)];
     out.push(part("concrete", x0, Math.min(...gs) - 0.8, z0, x1, y + 3.6, z1));
@@ -306,25 +306,12 @@ function serviceShaft(out: MinePart[], groundAt: (x: number, z: number) => numbe
   // Inside, between the decks and the walls: a floor at the top's level where the ground is
   // lower (the downhill side), so the doorway steps onto it.
   out.push(part("concrete", x - H, y - 0.5, z + 3.4, x + H, y, z + H));
-  // And the rest of the floor round the well (the uphill side and both ends), and the corners
-  // filled: the room under the house is round (mine-layout.ts "c-house"), the house square.
+  // And the rest of the floor round the well (the uphill side and both ends). The room under
+  // the house is its square (mine-layout.ts "c-house" and its corner strips): no fillers in
+  // the corners (owner, 2026-12-04: they stood at 45° with the rock and grass at their edges).
   out.push(part("concrete", x - H, y - 0.5, z - H, x + H, y, z - 3.4));
   out.push(part("concrete", x - H, y - 0.5, z - 3.4, x - 3.3, y, z + 3.4));
   out.push(part("concrete", x + 3.3, y - 0.5, z - 3.4, x + H, y, z + 3.4));
-  for (const [sx, sz] of [
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-    [1, 1],
-  ] as const) {
-    const cx = x + sx * H,
-      cz = z + sz * H;
-    out.push({
-      ...part("concrete", cx - 1.35, y - 0.5, cz - 1.35, cx + 1.35, y + 3.6, cz + 1.35),
-      use: "draw",
-      turn: Math.PI / 4,
-    });
-  }
   // Steps down from the doorway to the slope, on until the last meets the ground (a 0.6 m drop
   // off the last of four 0.28 m steps before, the ground falling away under them), drawn as
   // steps and walked as a ramp (mine collision audit 2026-11-30).

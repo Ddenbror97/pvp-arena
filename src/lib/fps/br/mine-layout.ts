@@ -40,6 +40,21 @@ export type MineTunnel = {
 const SEG_M = 4;
 /** Exit C's deck and headhouse floor (m): 88 risers of 0.2 m over the shaft's foot at 143 m. */
 export const C_DECK = 160.6;
+/**
+ * Exit C's headhouse (mine-structures.ts serviceShaft): its inside's half width and its walls'
+ * thickness (m); and the half width of the strips that square the room under it ("c-house-*":
+ * deep enough that the round room and the strips leave none of the square uncovered, the
+ * corners' tips inside the walls).
+ */
+export const C_HOUSE = 4.6;
+export const C_HOUSE_WALL = 0.3;
+const C_STRIP = 0.85;
+/**
+ * The room's floor, 10 cm under the house's (its slab stands on it): the terrain keeps the
+ * ground within 4 cm over a void's floor (terrain.ts mineHole), which at the deck's level drew
+ * the slope's grass as lines across the house's floor. Its roof stays at the slab's underside.
+ */
+const C_HOUSE_FLOOR = C_DECK - 0.1;
 
 /** The visibility sectors, in order (their index is the segment's sector number). */
 export const MINE_SECTORS = [
@@ -533,10 +548,37 @@ export const MINE_TUNNELS: MineTunnel[] = [
     sector: "c-shaft",
     straight: true,
     pts: [
-      [-330, -3615, C_DECK, 4.6, 3.6, 3.55],
-      [-330, -3615, C_DECK, 4.6, 3.6, 3.55],
+      [-330, -3615, C_HOUSE_FLOOR, C_HOUSE, 3.7, 3.65],
+      [-330, -3615, C_HOUSE_FLOOR, C_HOUSE, 3.7, 3.65],
     ],
   },
+  // And the room's corners: the house is square and the room round, so between them the rock
+  // and the slope's grass stood inside the walls, under diagonal fillers that showed their
+  // edges (owner, 2026-12-04: "poor ux inside the hutt for this cave exit"). A strip along each
+  // wall, into its thickness, makes the room the house's square (but for a tip of each corner,
+  // inside the walls): rock, ground and the walkable room end at the walls.
+  ...(
+    [
+      ["c-house-n", -1, 0],
+      ["c-house-s", 1, 0],
+      ["c-house-w", 0, -1],
+      ["c-house-e", 0, 1],
+    ] as const
+  ).map(([id, sz, sx]): MineTunnel => {
+    const c = C_HOUSE + C_HOUSE_WALL - C_STRIP;
+    const [x, z] = [-330 + sx * c, -3615 + sz * c];
+    const [dx, dz] = [sz !== 0 ? c : 0, sx !== 0 ? c : 0];
+    return {
+      id,
+      kind: "shaft",
+      sector: "c-shaft",
+      straight: true,
+      pts: [
+        [x - dx, z - dz, C_HOUSE_FLOOR, C_STRIP, 3.7, 3.65],
+        [x + dx, z + dz, C_HOUSE_FLOOR, C_STRIP, 3.7, 3.65],
+      ],
+    };
+  }),
 ];
 
 /** The four ways in (exactly one at the quarry). `dir` points into the mountain. */
