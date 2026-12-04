@@ -7,6 +7,9 @@ import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
 import { ORIGIN, repaints, weathers, type BuildingWeather } from "./building-weather";
 import { drawGlassApart, finishGlass, glassOfAlpha, NO_GLASS, splitGlass } from "./facade-glass";
 import { applyWindowFrames, isWindowFrames } from "./window-frames";
+import { prepareFoliageMaterial } from "./foliage-material";
+import { markFoliage } from "./sharpen";
+import { applySuperstoreStyle, SUPERSTORE_STYLED } from "./superstore-style";
 import {
   createFadeVariants,
   fadeCode,
@@ -632,7 +635,11 @@ export function createProps(
   for (const id of byModel.keys()) {
     const m = manifest.models[id];
     if (!m) throw new Error(`Model ${id} missing from the manifest`);
-    const ring0 = m.ring ?? m.class;
+    // Trees placed as props with the bushes' ring (Bayview's palms, 300 of them) are trees:
+    // the ring the other placed trees have, drawn as far as the island's own (owner,
+    // 2026-12-04: the palms "shift/flimmer in parachute from above"; on the bushes' ring they
+    // changed model at 40 and 160 m and were gone past 600 m).
+    const ring0 = m.class === "tree" && m.ring === "bush" ? "jungle-tree" : (m.ring ?? m.class);
     const cls =
       ring0 === "undergrowth" && (m.lods.at(-1)?.tris ?? 0) > UNDERGROWTH_HEAVY
         ? "undergrowth-heavy"
@@ -808,6 +815,43 @@ export function createProps(
         bare.roughness = Math.max(bare.roughness, 0.8);
         bare.metalness = Math.min(bare.metalness, 0.2);
       }
+      // A tree's leaves as the island's trees have them (foliage-material.ts): cut out, lit and
+      // left out of the sharpening. Bayview's palms came with blended, unlit fronds: unsorted
+      // within a crown and across the 300 crowns drawn as one, they swapped order as the view
+      // moved and flickered from the canopy.
+      if (manifest.models[state.id]!.class === "tree" && !Array.isArray(mesh.material)) {
+        const leaf = mesh.material as THREE.MeshStandardMaterial & THREE.MeshBasicMaterial;
+        if (leaf.map && (leaf.transparent || leaf.alphaTest > 0)) {
+          if (!leaf.isMeshStandardMaterial) {
+            const lit = new THREE.MeshStandardMaterial({
+              name: leaf.name,
+              map: leaf.map,
+              color: leaf.color,
+              side: leaf.side,
+              vertexColors: leaf.vertexColors,
+              transparent: leaf.transparent,
+              alphaTest: leaf.alphaTest,
+            });
+            leaf.dispose();
+            mesh.material = lit;
+          }
+          prepareFoliageMaterial(mesh.material as THREE.MeshStandardMaterial);
+          markFoliage(mesh.material as THREE.Material);
+        } else if (!leaf.isMeshStandardMaterial && leaf.isMeshBasicMaterial) {
+          // The trunk lit too, as the leaves are.
+          const lit = new THREE.MeshStandardMaterial({
+            name: leaf.name,
+            map: leaf.map,
+            color: leaf.color,
+            side: leaf.side,
+            vertexColors: leaf.vertexColors,
+            roughness: 0.9,
+            metalness: 0,
+          });
+          leaf.dispose();
+          mesh.material = lit;
+        }
+      }
       // Buildings up close: surface grain on the near LOD (building-detail.ts).
       if (
         grain &&
@@ -844,6 +888,10 @@ export function createProps(
         floorFinishOf(mesh.material)
       )
         applyFloorFinish(mesh.material as THREE.MeshStandardMaterial);
+      // The Island Superstore's sales floor, wings and stockroom in their own finishes
+      // (superstore-style.ts): tiles, planks and concrete, painted walls, a tiled ceiling.
+      if (level === 0 && SUPERSTORE_STYLED.has(state.id) && !Array.isArray(mesh.material))
+        applySuperstoreStyle(mesh.material as THREE.MeshStandardMaterial, mesh.matrixWorld);
       // Window frames that fade out with distance (window-frames.ts: dress_generic.mjs's bars).
       if (level === 0 && !Array.isArray(mesh.material) && isWindowFrames(mesh.material))
         applyWindowFrames(mesh.material);
