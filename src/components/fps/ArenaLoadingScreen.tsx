@@ -49,12 +49,8 @@ export function ArenaLoadingScreen({
       {mineEntrance && image && (
         <div className="duel-loading-map-anchors" aria-hidden="true">
           <div className="duel-loading-mine">
-            <span className="duel-loading-mine-copy">
-              <strong>Iron Peak Mines</strong>
-              <span>Quarry entrance</span>
-            </span>
-            <span className="duel-loading-mine-rule" />
-            <span className="duel-loading-mine-dot" />
+            <strong>Iron Peak Mines</strong>
+            <span>Entrance</span>
           </div>
         </div>
       )}
