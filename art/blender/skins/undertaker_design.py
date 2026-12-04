@@ -407,3 +407,448 @@ def cowboy_hat(head_tree, marks):
     G.smooth(hat, 2, 0.35, mask=np.linalg.norm(move, axis=1) > 0, keep_boundary=False)
     tex = os.path.join(SRC, "cowboyhat", "textures")
     return hat, {k: os.path.join(tex, f"Cowboy_Hat_{k}.png") for k in ("baseColor", "normal", "metallicRoughness")}
+
+
+# ---- the shirt and waistcoat ------------------------------------------------------------------------
+# Under the duster, all that shows is the front between its lapels: a black shirt with a charcoal
+# waistcoat painted over it (undertaker_tex), the scarf on top. One close shell from the hips (tucked
+# into the trousers) to the collar, over the shoulders and the top of each arm (the coat's sleeve
+# covers the rest), 3 mm thick.
+
+
+def shirt_edge(P):
+    """The collar's height round the neck (0 front, 180 back)."""
+    th = np.degrees(np.abs(np.arctan2(P[:, 0], -(P[:, 1] - 0.01))))
+    return np.interp(th, [0, 25, 60, 100, 140, 180], [1.585, 1.592, 1.612, 1.632, 1.645, 1.65])
+
+
+def arm_t(P, Lc):
+    """Each point's place along its own side's upper arm (0 shoulder joint, 1 elbow), for points
+    within 9 cm of the arm's axis beyond the shoulder; -inf elsewhere (the flank under the arm
+    projects onto the arm's line too)."""
+    t = np.full(len(P), -np.inf)
+    for side, sx in (("Left", 1), ("Right", -1)):
+        a, b = np.asarray(Lc[side + "Arm"]), np.asarray(Lc[side + "ForeArm"])
+        u = b - a
+        tt = ((P - a) @ u) / (u @ u)
+        foot = a + np.clip(tt, 0, 1)[:, None] * u
+        near = np.linalg.norm(P - foot, axis=1) < 0.09
+        mine = (P[:, 0] * sx > 0.12) & near & (tt > 0)
+        t = np.where(mine, tt, t)
+    return t
+
+
+def shirt_field(P, Lc):
+    r = np.hypot(P[:, 0], P[:, 1] * 1.2)
+    return np.minimum.reduce([P[:, 2] - 1.035, shirt_edge(P) - P[:, 2], 0.42 - arm_t(P, Lc) * 1.0,
+                              0.33 - np.where(np.abs(P[:, 0]) < 0.2, r, 0.0)])
+
+
+def shirt(skin, Lc, budget=1400):
+    tree = G.bvh(skin)
+    vdom = D.dominant(skin)
+    fdom = D.face_dominant(skin, vdom)
+    part = D.part_of_faces(skin)
+    C = G.face_centres(skin)
+    keep = np.array([pt in ("body", "arm") or (pt == "leg" and not D.has(d, D.LEG_BONES))
+                     for pt, d in zip(part, fdom)])
+    keep &= (C[:, 2] > 1.0) & (C[:, 2] < 1.7)
+    keep &= np.array([not D.has(d, HEAD_BONES[:5]) and not D.has(d, ("Forearm", "Hand", "Elbow")) for d in fdom])
+    top = G.duplicate_faces(skin, "src-shirt", keep)
+    field = lambda Q: shirt_field(Q, Lc)
+    G.triangulate(top)
+    G.iso_cut(top, field)
+    G.smooth_boundary(top, 8, 0.5)
+    G.decimate_to(top, int(budget * 0.5))
+    P = S.verts(top)
+    N = G.vertex_normals(top)
+    P0 = P + N * 0.004
+    P = P0.copy()
+    # Bridged over the chest (cloth does not follow the pecs and the abs' hollows).
+    for _ in range(2):
+        D.envelope(P, (P[:, 1] < 0) & (np.abs(P[:, 0]) < 0.17) & (P[:, 2] > 1.06) & (P[:, 2] < 1.5), 2, 0, -1,
+                   lambda Q: np.clip((0.17 - np.abs(Q[:, 0])) / 0.05, 0, 1) * np.clip(np.minimum(Q[:, 2] - 1.06, 1.5 - Q[:, 2]) / 0.03, 0, 1), 0.005)
+    lift = P0[:, 1] - P[:, 1]
+    nbr = G.neighbours(top)
+    for _ in range(10):
+        lift = np.array([0.5 * lift[i] + 0.5 * lift[nb].mean() if nb else lift[i] for i, nb in enumerate(nbr)])
+    P[:, 1] = np.minimum(P0[:, 1] - lift, P0[:, 1])
+    S.set_verts(top, P)
+    G.smooth(top, 2, 0.3)
+    P, _ = S.push_out(S.verts(top), tree, 0.0035, reach=0.03)
+    S.set_verts(top, P)
+    G.solid_shell(top, 0.003, offset=-1.0)
+    G.triangulate(top)
+    return top, field
+
+
+# ---- the scarf ----------------------------------------------------------------------------------------
+# A burgundy wool scarf: wound round the neck under the mask's lower edge (a thick roll with folds),
+# its two ends knotted under the left jaw and hanging over the chest in front of the shirt.
+
+
+def neck_axis(Lc):
+    neck = np.asarray(Lc["Neck"], float)
+    return [neck + np.array([0, -0.004, -0.085]), neck + np.array([0, 0.004, 0.035])]
+
+
+def scarf(skin, shirt_obj, marks, Lc, seed=11):
+    """The roll round the neck (rays out from the neck's own axis: the first skin they meet is
+    the neck's), fullest at its foot where it drapes onto the shoulders, folds round it; in front
+    a bandana's point hangs over the chest from under it."""
+    rng = np.random.default_rng(seed)
+    tree = G.bvh([skin, shirt_obj])
+    neck = np.asarray(Lc["Neck"], float)
+    z0, z1 = 1.578, 1.672
+    zs = np.linspace(z0, z1, 9)
+    sides = 40
+    az = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    ph = rng.uniform(0, 2 * np.pi, 3)
+    outer, inner = [], []
+    for k, z in enumerate(zs):
+        t = k / (len(zs) - 1)
+        c = np.array([0.0, neck[1] + 0.004 - 0.012 * (1 - t), z])
+        ro, ri = [], []
+        for th in az:
+            d = np.array([math.sin(th), -math.cos(th), 0.0])
+            loc, _ = G.cast(tree, c, d, 0.2)
+            r0 = np.linalg.norm((loc - c)[:2]) if loc is not None else 0.06
+            r0 = min(r0, 0.085)
+            front = 0.5 + 0.5 * math.cos(th)
+            env = math.sin(math.pi * min(1.0, 0.15 + t * 0.95)) ** 0.6
+            bulk = (0.010 + 0.016 * (1 - t) ** 1.5 + 0.004 * front) * env + 0.003
+            folds = (0.004 * math.sin(3 * th + ph[0] + 5 * t) + 0.003 * math.sin(5 * th + ph[1] - 4 * t)
+                     + 0.0015 * math.sin(9 * th + ph[2])) * env
+            ro.append(c + d * (r0 + max(0.004, bulk + folds)))
+            ri.append(c + d * (r0 + 0.0012))
+        outer.append(ro)
+        inner.append(ri)
+    rings = np.array(outer + inner[::-1])
+    roll = G.loft_closed_band(rings, "src-scarf")
+    G.recalc_outward(roll)
+    # The bandana's point over the chest, out from under the roll.
+    under = G.bvh([shirt_obj, skin])
+    rows, cols = 9, 9
+    out_g = np.zeros((rows, cols, 3))
+    in_g = np.zeros((rows, cols, 3))
+    ztop, zbot = z0 + 0.03, 1.455
+    for i in range(rows):
+        t = i / (rows - 1)
+        z = ztop + (zbot - ztop) * t
+        w = 0.105 * (1 - t) ** 0.9 + 0.006
+        for q in range(cols):
+            s_ = q / (cols - 1) - 0.5
+            x = 0.008 + s_ * 2 * w + 0.004 * math.sin(t * 4)
+            loc, nor = G.cast(under, (x, -0.5, z), (0, 1, 0), 0.6)
+            if loc is None:
+                loc, nor = np.array([x, -0.12, z]), np.array([0, -1.0, 0])
+            sag = 0.004 * math.cos(s_ * math.pi) * t
+            lift = 0.006 + 0.016 * (1 - t) ** 2 + 0.003 * abs(math.sin(s_ * 5 + t * 3)) - sag
+            in_g[i, q] = loc + nor * max(lift - 0.004, 0.003)
+            out_g[i, q] = loc + nor * lift
+    bib = loft_sheet(out_g, in_g, "src-scarfbib")
+    return [roll, bib]
+
+
+# ---- belts, bandoliers and holsters --------------------------------------------------------------------
+
+
+def import_skull(lod_tris=800):
+    """PolyOne's skull (CC BY, `sources/skull`): the level nearest `lod_tris`, joined; facing -y,
+    centred, 1 m tall (scaled where it is used)."""
+    objs = S.bake_world(S.import_gltf(os.path.join(SRC, "skull", "scene.gltf")))
+    best = min(objs, key=lambda o: abs(G.tris(o) - lod_tris))
+    for o in objs:
+        if o is not best:
+            bpy.data.objects.remove(o)
+    o = best
+    o.name = "src-skull"
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.to_mesh(o.data)
+    bm.free()
+    Q = S.verts(o)
+    c = (Q.min(0) + Q.max(0)) / 2
+    Q = (Q - c) / (Q[:, 2].max() - Q[:, 2].min())
+    S.set_verts(o, Q)
+    return o
+
+
+def skull_at(centre, normal, height, name, lod_tris=800, budget=None, tilt=0.0):
+    """A skull `height` tall, its face along `normal`, its back at `centre`."""
+    o = import_skull(lod_tris)
+    o.name = name
+    Q = S.verts(o)
+    # Its own facing: the side its face (the teeth and sockets: the larger extent forward) is on.
+    n = np.asarray(normal, float)
+    n = n / np.linalg.norm(n)
+    up = np.array([0.0, 0.0, 1.0]) - n * n[2]
+    if np.linalg.norm(up) < 1e-3:
+        up = np.array([0.0, 1.0, 0.0])
+    up /= np.linalg.norm(up)
+    if tilt:
+        up = up * math.cos(tilt) + n * math.sin(tilt)
+        up /= np.linalg.norm(up)
+    right = np.cross(up, n)
+    # model: face to -y, up z, right +x  ->  world: face n, up, right
+    Q = Q * height
+    back = Q[:, 1].max()
+    W = centre[None, :] + np.outer(Q[:, 0], right) + np.outer(-(Q[:, 1] - back), n) + np.outer(Q[:, 2], up)
+    S.set_verts(o, W)
+    G.recalc_outward(o)
+    if budget:
+        G.triangulate(o)
+        G.decimate_to(o, budget)
+    return o
+
+
+def waist_belt(pants, Lc):
+    """The trousers' belt (4.2 cm brown leather, in the loops) with the big silver skull buckle:
+    an oval plate, a skull in relief on it."""
+    tree = G.bvh(pants)
+    band = G.ring_band(tree, (0, 0.006, 1.0), (0, 0.006, 1.15), 0.47, 0.75, 0.0015, 0.0055, "src-belt",
+                       sides=56, rows=4)
+    bt = G.bvh(band)
+    zc = 1.0 + 0.15 * 0.61
+    loc, nor = G.cast(bt, (0.0, -0.5, zc), (0, 1, 0), 1.0)
+    plate = G.patch_solid(bt, loc, nor, (0, 0, 1), 0.08, 0.062, 0.007, "src-buckle", n=10, m=8, round_=2.0, lift=0.0)
+    pt = G.bvh(plate)
+    loc2, nor2 = G.cast(pt, (0.0, -0.5, zc), (0, 1, 0), 1.0)
+    skull = skull_at(np.asarray(loc2) - np.asarray(nor2) * 0.004, nor2, 0.05, "src-buckleskull", 800, 420)
+    return [band, plate, skull]
+
+
+def gun_belt(pants, belt_band, Lc):
+    """The gunbelt, slung low and tilted (high on the left hip, low on the right), 5 cm, its
+    cartridge loops painted, a plain square buckle at the front left."""
+    tree = G.bvh([pants, belt_band])
+    u = np.array([0.16, 0.0, 1.0])
+    u /= np.linalg.norm(u)
+    c = np.array([0.0, 0.004, 1.015])
+    band = G.ring_band(tree, c - u * 0.12, c + u * 0.12, 0.38, 0.6, 0.004, 0.0065, "src-gunbelt", sides=56, rows=4)
+    bt = G.bvh(band)
+    d = np.array([0.35, -0.94, 0.0])
+    d /= np.linalg.norm(d)
+    loc, nor = G.outer_point(bt, c + np.array([0, 0, 0.004 + 0.35 * 0.16 * 0.1]), d, 0.5)
+    frame = G.box(np.asarray(loc) + np.asarray(nor) * 0.003, np.cross((0, 0, 1), nor), (0, 0, 1), nor,
+                  (0.038, 0.046, 0.005), "src-gunbuckle", bevel=0.0015)
+    return [band, frame]
+
+
+def bandoliers(skin, shirt_obj, pants, belts, Lc):
+    """Two cartridge bandoliers crossed over the chest (left shoulder to right hip, right shoulder
+    to left hip), over the shirt and under the coat, 4.5 cm leather; brass cartridges in their
+    loops over the front (the back is under the coat)."""
+    tree = G.bvh([skin, shirt_obj, pants] + belts)
+    out = []
+    shells = []
+    for k, sx in enumerate((1, -1)):
+        spec = [(-0.15 * sx, 1.03, "front", 0), (-0.09 * sx, 1.12, "front", 0), (-0.02 * sx, 1.24, "front", 0),
+                (0.05 * sx, 1.36, "front", 0), (0.1 * sx, 1.47, "front", 0), (0.13 * sx, 0, "top", 0.02),
+                (0.11 * sx, 1.47, "back", 0), (0.05 * sx, 1.33, "back", 0), (-0.03 * sx, 1.2, "back", 0),
+                (-0.1 * sx, 1.09, "back", 0), (-0.155 * sx, 1.03, "back", 0)]
+        path, _ = D.surface_path(tree, spec, step=0.012)
+        lift = 0.0045 + 0.005 * k  # the second over the first where they cross
+        path, N = TAUT(tree, path, lift)
+        for _ in range(12):
+            N[1:-1] = 0.5 * N[1:-1] + 0.25 * (N[:-2] + N[2:])
+            N /= np.linalg.norm(N, axis=1, keepdims=True)
+        o = G.ribbon(path, N, 0.045, 0.0045, f"src-bandolier{k}", lift=0.0)
+        out.append(o)
+        # Cartridges standing in the loops along the front stretch (z 1.08..1.46).
+        T_, Nf, Bf = G.frames_along(path, N)
+        L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        front = (path[:, 1] < 0) & (path[:, 2] > 1.1) & (path[:, 2] < 1.45) & (np.abs(path[:, 0]) < 0.13)
+        idx = np.nonzero(front)[0]
+        if len(idx):
+            s0, s1 = L[idx[0]], L[idx[-1]]
+            for s in np.arange(s0 + 0.012, s1 - 0.01, 0.0175):
+                i = int(np.searchsorted(L, s))
+                i = min(max(i, 1), len(path) - 1)
+                p, n, b_ = path[i], N[i], Bf[i]
+                if k == 0 and abs(p[0]) < 0.05:  # under the other strap where they cross
+                    continue
+                # standing across the strap: along its binormal, the case on the strap's face
+                base = p + n * (0.0045 + 0.004) - b_ * 0.021
+                shells.append(cartridge(base, b_, n, f"src-shell{k}-{len(shells)}"))
+    sh = G.join(shells, "src-cartridges") if shells else None
+    return out + ([sh] if sh else [])
+
+
+def cartridge(base, axis, normal, name, r=0.0052, case=0.034, tip=0.009):
+    """A brass rifle cartridge: a 6-sided case and a lead nose (one closed solid)."""
+    axis = np.asarray(axis, float) / np.linalg.norm(axis)
+    path = np.array([base, base + axis * case, base + axis * (case + tip * 0.55), base + axis * (case + tip)])
+    rad = np.array([r, r * 0.97, r * 0.72, r * 0.12])
+    o = G.tube(path, rad, name, sides=5, normals=np.repeat(np.asarray(normal, float)[None], len(path), 0), cap=True)
+    return o
+
+
+def TAUT(tree, path, lift, iters=60):
+    import whiskey_design as W
+    return W.taut_path(tree, path, lift, iters)
+
+
+def holsters(pants, gunbelt, Lc):
+    """Two empty Western holsters, one on each thigh (`sources/ut_holster`'s holster, CC BY: the
+    gunbelt's own pieces are not used), hung from the gunbelt by a drop strap, tied round the thigh
+    above the knee. Empty: the equipped weapon is the game's, never a decorative one."""
+    objs = S.bake_world(S.import_gltf(os.path.join(SRC, "ut_holster", "scene.gltf")))
+    src = next(o for o in objs if o.name.startswith("Holster_Holster"))
+    for o in objs:
+        if o is not src:
+            bpy.data.objects.remove(o)
+    bm = bmesh.new()
+    bm.from_mesh(src.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.to_mesh(src.data)
+    bm.free()
+    G.triangulate(src)
+    G.decimate_to(src, 1000)
+    tree = G.bvh([pants, gunbelt])
+    gb = G.bvh(gunbelt)
+    out = []
+    Q0 = S.verts(src)
+    for side, sx in (("Left", 1), ("Right", -1)):
+        h = src.copy()
+        h.data = src.data.copy()
+        h.name = f"src-holster-{side}"
+        G.link(h)
+        Q = Q0.copy()
+        # the source hangs on its right thigh (x < 0): for the left thigh, mirrored
+        if sx > 0:
+            Q[:, 0] *= -1
+        hip, knee = np.asarray(Lc[side + "UpLeg"]), np.asarray(Lc[side + "Leg"])
+        d = np.array([0.82 * sx, -0.57, 0.0])
+        d /= np.linalg.norm(d)
+        # under the gunbelt on this side
+        gl, _ = G.outer_point(gb, np.array([0.0, 0.0, 1.0]), d, 0.5)
+        top = gl[2] - 0.035 if gl is not None else 0.95
+        mid = np.array([hip[0], hip[1], top - 0.12])
+        c, n = G.outer_point(tree, mid, d, 0.5)
+        inner = Q[:, 0].max() if sx < 0 else Q[:, 0].min()   # the face against the thigh
+        qc = np.array([(Q[:, 0].min() + Q[:, 0].max()) / 2, (Q[:, 1].min() + Q[:, 1].max()) / 2, Q[:, 2].max()])
+        Q = Q - np.array([inner, qc[1], qc[2]])
+        # turned to the thigh's outward direction (its own faces x: out along -x for the right)
+        ang = math.atan2(d[1], d[0]) - (math.pi if sx < 0 else 0.0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        R = np.array([[ca, -sa, 0], [sa, ca, 0], [0, 0, 1]])
+        Q = Q @ R.T
+        Q += np.array([c[0], c[1], top]) + np.asarray(n) * 0.004
+        S.set_verts(h, Q)
+        if sx > 0:
+            G.recalc_outward(h)
+            bm = bmesh.new()
+            bm.from_mesh(h.data)
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+            bm.to_mesh(h.data)
+            bm.free()
+            h.data.update()
+        # Never into the thigh.
+        P, _ = S.push_out(S.verts(h), G.bvh(pants), 0.003, reach=0.05)
+        S.set_verts(h, P)
+        out.append(h)
+        # The drop strap from the gunbelt to the holster's loop, and the tie-down band.
+        a_ = gl - np.array([0, 0, 0.01]) if gl is not None else c + np.array([0, 0, 0.12])
+        b_ = np.array([c[0], c[1], top]) + np.asarray(n) * 0.006
+        path = G.resample(np.array([a_, (a_ + b_) / 2, b_]), 0.01)
+        L, Nn, _ = G.nearest(tree, path, 0.2)
+        ok = np.isfinite(L).all(1)
+        out.append(G.ribbon(np.where(ok[:, None], L, path), np.where(ok[:, None], Nn, np.asarray(n)), 0.038, 0.004,
+                            f"src-drop-{side}", lift=0.002))
+        lt = G.bvh([pants, h])
+        out.append(G.ring_band(G.bvh(pants), hip, knee, 0.5, 0.535, 0.0015, 0.004, f"src-tiedown-{side}", sides=28, rows=3))
+    bpy.data.objects.remove(src)
+    tex = os.path.join(SRC, "ut_holster", "textures")
+    return out, {k: os.path.join(tex, f"Holster_{k}.png") for k in ("baseColor", "normal", "metallicRoughness")}
+
+
+def knee_armor(pants, Lc):
+    """Engraved steel knee plates over the trousers (the crosses are in the textures), each on two
+    straps round the leg above and below the knee."""
+    tree = G.bvh(pants)
+    out = []
+    for side, sx in (("Left", 1), ("Right", -1)):
+        hip, knee, ank = (np.asarray(Lc[side + k]) for k in ("UpLeg", "Leg", "Foot"))
+        d = np.array([0.18 * sx, -1.0, 0.0])
+        d /= np.linalg.norm(d)
+        c, n = G.outer_point(tree, knee + np.array([0, 0, 0.01]), d, 0.5)
+        plate = G.patch_solid(tree, c, n, (0, 0, 1), 0.1, 0.13, 0.016, f"src-knee-{side}", n=9, m=10, round_=2.6,
+                              lift=0.004)
+        out.append(plate)
+        pt = G.bvh([pants, plate])
+        out.append(G.ring_band(tree, hip, knee, 0.9, 0.94, 0.002, 0.004, f"src-kneestrap-{side}-a", sides=28, rows=3))
+        out.append(G.ring_band(tree, knee, ank, 0.1, 0.14, 0.002, 0.004, f"src-kneestrap-{side}-b", sides=28, rows=3))
+    return out
+
+
+# ---- rings, the hat's skull and feathers ------------------------------------------------------------
+
+
+def skull_rings(skin, J):
+    """Silver skull rings: the left middle finger and the right ring finger, on the first joint
+    (over the glove), a small skull on the back of each."""
+    tree = G.bvh(skin)
+    out = []
+    for side, finger in (("L", "Mid"), ("R", "Ring")):
+        a = np.asarray(J[f"CC_Base_{side}_{finger}1"], float)
+        b = np.asarray(J[f"CC_Base_{side}_{finger}2"], float)
+        u = (b - a) / np.linalg.norm(b - a)
+        c = a + (b - a) * 0.5
+        # the finger's radius there: the skin's nearest point to its axis
+        loc, _, _, dist = tree.find_nearest(Vector(c), 0.05)
+        r = dist if loc is not None else 0.009
+        across = np.asarray(J[f"CC_Base_{side}_Index1"], float) - np.asarray(J[f"CC_Base_{side}_Pinky1"], float)
+        back = np.cross(u, across)
+        back /= np.linalg.norm(back)
+        if back[2] < 0:
+            back = -back
+        ring = G.torus(c, u, r + 0.0016, 0.0014, f"src-ring-{side}", seg=14, sides=5, squash=1.6)
+        sk = skull_at(c + back * (r + 0.0026), back, 0.011, f"src-ringskull-{side}", 756, 110,
+                      tilt=0.0)
+        # its top toward the fingertip
+        out += [ring, sk]
+    return out
+
+
+def hat_band_parts(hat, marks, seed=21):
+    """On the hat's band: a silver skull at the front, three dark red feathers tucked in on his
+    left, sweeping back."""
+    rng = np.random.default_rng(seed)
+    P = S.verts(hat)
+    hc = np.array([marks["centre"][0], marks["centre"][1]])
+    rh = np.hypot(P[:, 0] - hc[0], P[:, 1] - hc[1])
+    zbrim = float(np.median(P[(rh > 0.14) & (rh < 0.17), 2]))
+    tree = G.bvh(hat)
+    zb = zbrim + 0.02
+    out = []
+    loc, nor = G.cast(tree, (hc[0], hc[1] - 0.4, zb), (0, 1, 0), 0.5)
+    if loc is not None:
+        out.append(skull_at(np.asarray(loc) + np.asarray(nor) * 0.001, nor, 0.032, "src-hatskull", 800, 360))
+    feathers = []
+    for k, (az, up, length, width) in enumerate(((70, 52, 0.17, 0.016), (82, 40, 0.15, 0.014), (95, 62, 0.13, 0.012))):
+        a = math.radians(az)
+        d = np.array([math.sin(a), -math.cos(a), 0.0])
+        root, n = G.cast(tree, np.array([hc[0], hc[1], zb]) + d * 0.4, -d, 0.5)
+        if root is None:
+            continue
+        root = np.asarray(root) - d * 0.004
+        # sweeping up and back, curving
+        back = np.array([0.0, 1.0, 0.0])
+        e = math.radians(up)
+        dirv = d * 0.35 + back * math.cos(e) * 0.8 + np.array([0, 0, 1.0]) * math.sin(e)
+        dirv /= np.linalg.norm(dirv)
+        side = np.cross(dirv, d)
+        side /= np.linalg.norm(side)
+        t = np.linspace(0, 1, 12)
+        bend = 0.025 + rng.uniform(0, 0.012)
+        path = root[None] + np.outer(t * length, dirv) + np.outer(-(t ** 2) * bend, np.array([0, 0, 1.0])) \
+            + np.outer(t * 0.01 * (k - 1), side)
+        rad = width * np.sin(np.pi * np.clip(t * 0.95 + 0.05, 0, 1)) ** 0.7 * (1 - 0.3 * t)
+        rad[0] = 0.0015
+        nrm = np.repeat(d[None], len(path), 0)
+        feathers.append(G.tube(path, rad, f"src-feather{k}", sides=6, flat=0.09, normals=nrm, cap=True))
+    if feathers:
+        out.append(G.join(feathers, "src-feathers"))
+    return out
