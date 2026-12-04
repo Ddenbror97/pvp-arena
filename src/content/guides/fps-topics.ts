@@ -1,10 +1,13 @@
 /** Each FPS guide has exactly one task group; the existing money hub remains the sole pillar. */
 export const FPS_GROUPS = [
   {
-    name: "Battle royale: games, browser access and money",
+    name: "Battle royale: choose, learn and play",
     slugs: [
       "battle-royale-games",
       "browser-battle-royale",
+      "battle-royale-for-beginners",
+      "battle-royale-tips",
+      "battle-royale-anti-cheat",
       "battle-royale-for-money-hub",
       "zombs-royale-unblocked",
       "pubg-unblocked",

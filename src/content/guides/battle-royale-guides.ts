@@ -34,23 +34,31 @@ const apex = {
 };
 
 function article(draft: Draft): Guide {
+  const playGuide = draft.slug === "battle-royale-games" || draft.slug === "browser-battle-royale";
   return {
     ...draft,
     cluster: "FPS & aim",
     updated: draft.updated ?? "2026-11-27",
     sections: draft.sections.map(([title, body], i) => ({ id: `section-${i + 1}`, title, body })),
-    cta: {
-      title: "Try Browser Royale without a cash entry",
-      text: "Cash Battle Royale is coming soon to PVPspinArena. Play free 3D Browser Royale against real players and bots. Cash 1v1 duels are available; cash 5v5 and Browser Royale are coming soon.",
-      primary: { to: "/fps-br", label: "Play Browser Royale" },
-      secondary: {
-        to:
-          draft.slug === "battle-royale-for-money-hub"
-            ? "/guides/fps-for-money-hub"
-            : "/guides/battle-royale-for-money-hub",
-        label: "Compare cash-game formats",
-      },
-    },
+    cta: playGuide
+      ? {
+          title: "Try a first island match",
+          text: "Browser Royale is free to play on desktop. The beginner guide covers your first drop.",
+          primary: { to: "/fps-br", label: "Play Browser Royale" },
+          secondary: { to: "/guides/battle-royale-for-beginners", label: "First-match guide" },
+        }
+      : {
+          title: "Try Browser Royale without a cash entry",
+          text: "Browser Royale is free to play now. Cash Battle Royale has not launched.",
+          primary: { to: "/fps-br", label: "Play Browser Royale" },
+          secondary: {
+            to:
+              draft.slug === "battle-royale-for-money-hub"
+                ? "/guides/fps-for-money-hub"
+                : "/guides/battle-royale-for-money-hub",
+            label: "Compare cash-game formats",
+          },
+        },
   };
 }
 
@@ -193,6 +201,7 @@ If your actual goal is finding a game to play, start with [Battle Royale games b
   }),
   article({
     slug: "battle-royale-games",
+    updated: "2026-12-04",
     keyword: "battle royale games",
     secondary: ["best battle royale games", "battle royale games pc", "free battle royale games"],
     title: "Battle Royale Games: Browser, PC and Console Choices",
@@ -259,7 +268,7 @@ Our [Battle Royale for money hub](/guides/battle-royale-for-money-hub) separates
 
 The room targets 100 total participants and fills empty seats with bots. That gives a different matchmaking experience from waiting for 100 humans; it is important if your priority is a human-only competitive field. The island has towns and other named locations, vehicles, equipment to collect and a gas-zone schedule. A configured full-zone schedule is not a promise that you will survive for the whole session.
 
-Start with a free match to see whether this combination suits you. For a lighter top-down alternative, the [ZombsRoyale access page](/guides/zombs-royale-unblocked) links to that game's official entry. Use the [FPS and aim guide hub](/guides/topics/fps-and-aim) when the next question is sensitivity, controls or performance rather than which title to pick.`,
+Start with a free match to see whether this combination suits you. The [first-match guide](/guides/battle-royale-for-beginners) walks through the plane, first loot and zone, while [Project Island tips](/guides/battle-royale-tips) covers route decisions after landing. For a lighter top-down alternative, the [ZombsRoyale access page](/guides/zombs-royale-unblocked) links to that game's official entry.`,
       ],
       [
         "A practical way to choose two games, not twenty",
@@ -309,6 +318,8 @@ Do not treat a search-volume list as an ordered list of quality. A large brand m
     ],
     related: [
       "browser-battle-royale",
+      "battle-royale-for-beginners",
+      "battle-royale-tips",
       "zombs-royale-unblocked",
       "pubg-unblocked",
       "best-fps-games",
@@ -316,6 +327,7 @@ Do not treat a search-volume list as an ordered list of quality. A large brand m
   }),
   article({
     slug: "browser-battle-royale",
+    updated: "2026-12-04",
     keyword: "browser battle royale",
     secondary: ["battle royale games online", "battle royale io", "no download battle royale"],
     title: "Browser Battle Royale: Free Games Without a Client",
@@ -367,7 +379,7 @@ The default desktop controls include:
 | Map | M | Check location and plan a route |
 | Settings / release mouse | Esc | Adjust controls or return to browser interaction |
 
-Bindings can be changed in the game's settings. Under the parachute the mouse normally steers; right-button free look lets you inspect around the flight direction. Avoid testing several unfamiliar controls while descending onto a crowded building. Choose a quieter landing, check the interaction prompt and learn one equipment change before searching for a fight.`,
+Bindings can be changed in the game's settings. Under the parachute the mouse normally steers; right-button free look lets you inspect around the flight direction. This is the control reference; the [beginner walkthrough](/guides/battle-royale-for-beginners) shows how to use those controls during a first match. After landing, [Project Island tips](/guides/battle-royale-tips) covers loot stops, bridges and circle rotations.`,
       ],
       [
         "Diagnose the correct kind of browser problem",
@@ -434,6 +446,8 @@ For a managed school or work device, an accessible page is not permission to use
     ],
     related: [
       "battle-royale-games",
+      "battle-royale-for-beginners",
+      "battle-royale-tips",
       "zombs-royale-unblocked",
       "pubg-unblocked",
       "browser-fps-games",

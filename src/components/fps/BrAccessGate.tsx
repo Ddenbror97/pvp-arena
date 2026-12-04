@@ -14,13 +14,21 @@ export function BrAccessGate({ children }: { children: ReactNode }) {
       <h1 className="text-3xl font-bold">Battle Royale</h1>
       <p>
         Sign in to play Browser Royale on Project Island. Up to 100 participants, with bots filling
-        empty seats.
+        empty seats. Land, collect equipment and stay inside the closing zone. Desktop mouse and
+        keyboard required; this mode is free to play.
       </p>
       <Link to="/auth" className="strike-primary">
         Sign in
       </Link>
       <Link to="/" className="strike-secondary">
         Back to PvPStrike
+      </Link>
+      <Link
+        to="/guides/$slug"
+        params={{ slug: "battle-royale-for-beginners" }}
+        className="text-sm text-primary hover:underline"
+      >
+        New here? Read the first-match guide
       </Link>
     </section>
   );

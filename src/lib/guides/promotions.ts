@@ -8,6 +8,9 @@ export type GuidePromotion = { name: string; hook: string; to: GuideSitePath; la
 const BR = new Set([
   "battle-royale-games",
   "browser-battle-royale",
+  "battle-royale-for-beginners",
+  "battle-royale-tips",
+  "battle-royale-anti-cheat",
   "battle-royale-for-money-hub",
   "zombs-royale-unblocked",
   "pubg-unblocked",

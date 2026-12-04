@@ -513,8 +513,10 @@ import { guide as w3W2gForm } from "./w2g-form";
 import { FPS_GUIDES } from "./fps-guides";
 import { FPS_WAVE2_GUIDES } from "./fps-wave2";
 import { BATTLE_ROYALE_GUIDES } from "./battle-royale-guides";
+import { BROWSER_ROYALE_PLAY_GUIDES } from "./browser-royale-play-guides";
 export const GUIDES: Guide[] = [
   ...BATTLE_ROYALE_GUIDES,
+  ...BROWSER_ROYALE_PLAY_GUIDES,
   ...FPS_GUIDES,
   ...FPS_WAVE2_GUIDES,
   whatIsACryptoCasino,
