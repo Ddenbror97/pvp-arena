@@ -90,6 +90,7 @@ describe("character skin registry", () => {
     expect(skinForMode("desert_raider", "br")).toBe("desert_raider");
     expect(skinFromCode(7)).toBe("sakura_rogue");
     expect(skinFromCode(8)).toBe("whiskey_rose");
+    expect(skinFromCode(10)).toBe("mad_queen");
     expect(skinFromCode(15)).toBe("default");
   });
 });
@@ -363,5 +364,40 @@ describe("Whiskey Rose license manifest", () => {
       expect(license, source.folder).toContain("CC-BY-4.0");
       expect(credits, source.title).toContain(source.url);
     }
+  });
+});
+
+describe("Mad Queen license manifest", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/mad_queen.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+    evaluated_not_used: { title: string; url: string; license: string }[];
+  };
+  it("lists only files that exist, each source with its committed CC BY licence and credit", () => {
+    expect(manifest.skin).toBe("mad_queen");
+    expect(CHARACTER_SKINS.mad_queen.availability).toBe("dev"); // unreleased until the owner approves
+    expect(manifest.files).toContain(`public${CHARACTER_SKINS.mad_queen.asset}`);
+    expect(manifest.files).toContain(
+      `public${CHARACTER_SKINS.mad_queen.firstPerson!.bareForearms}`,
+    );
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
+    // Her own face: the head comes from a source no other skin uses (not Sakura Rogue's Anna face).
+    expect(manifest.sources.map((s) => s.folder)).toContain("javer");
+    expect(manifest.sources.map((s) => s.folder)).not.toContain("fighter"); // Mad Joker's
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(source.license).toBe("CC-BY-4.0");
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain("CC-BY-4.0");
+      expect(credits, source.title).toContain(source.url);
+    }
+    for (const unused of manifest.evaluated_not_used) expect(unused.license).toBe("CC-BY-4.0");
   });
 });
