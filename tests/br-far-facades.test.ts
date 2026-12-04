@@ -189,7 +189,8 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
           expect(l.tris, id).toBe(was.tris);
         else if (/\.(footing-v[12]|well-v1)\.lod\d\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThan(was.tris);
-        // (gaps-v1: faces added where a building was left open, or its floors moved to their
+        // (gaps-v1, and jambs-v1 for Bayview's houses, 2026-12-04: faces added where a building
+        // was left open, or its floors moved to their
         // finishes: as many triangles or more. dress-v1: the older procedural buildings' near
         // LOD textured and its panes framed, 2026-11-29: the same faces, the frames' added.)
         // (fix-v1, 2026-11-29: the Pueblo terraces' ladders moved, move_parts.mjs, the same
@@ -206,7 +207,7 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // (bands-v1, 2026-12-03: string courses opened at the doorways they ran across,
         // open_bands.mjs: the cut pieces and the courses' new ends, a few more.)
         else if (
-          /\.(gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|rooms-v2|stairfill-v1|bands-v1|caps-v1)\.lod\d\.glb$/.test(
+          /\.(gaps-v1|jambs-v1|polish-v1|dress-v1|fix-v1|rails-v1|rooms-v2|stairfill-v1|bands-v1|caps-v1)\.lod\d\.glb$/.test(
             l.file,
           )
         )
