@@ -203,6 +203,27 @@ const CURL_L: HandPose = {
     [0.52, 0.72, 0.42],
   ],
 };
+/**
+ * Halfway between two hand poses, joint by joint (the thumb's phalanx directions blended and
+ * renormalised). Baked as an in-between morph: a straight vertex blend from the relaxed hand to
+ * the fist pulls each curling finger through the chord of its arc, so mid-way it thinned to a
+ * sliver (the running pose holds the left hand about half curled).
+ */
+function midPose(a: HandPose, b: HandPose): HandPose {
+  const finger = (k: "index" | "middle" | "ring" | "little") =>
+    a[k].map((v, i) => (v + b[k][i]!) / 2) as unknown as HandPose[typeof k];
+  const thumb = a.thumb.map((d, i) => {
+    const v = new THREE.Vector3().fromArray(d as number[]);
+    return v.add(new THREE.Vector3().fromArray(b.thumb[i] as number[])).normalize().toArray();
+  }) as unknown as HandPose["thumb"];
+  return {
+    index: finger("index"),
+    middle: finger("middle"),
+    ring: finger("ring"),
+    little: finger("little"),
+    thumb,
+  };
+}
 /** Left hand: open, fingers extended and a little apart (balance in a swing). */
 const OPEN_L: HandPose = {
   index: f(10, 16, 8, 5),
@@ -383,9 +404,9 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
         for (const g of [built.R.skin, built.L.gloves, built.L.skin]) g.dispose();
       }
       restore(closedPose);
-      // Left morphs: a loose fist and an open spread.
+      // Left morphs: half a fist (in-between), a loose fist and an open spread.
       const leftMorphs: THREE.BufferGeometry[] = [];
-      for (const pose of [CURL_L, OPEN_L]) {
+      for (const pose of [midPose(relaxL(), CURL_L), CURL_L, OPEN_L]) {
         relaxLeft(pose);
         const built = bake();
         leftMorphs.push(built.L.gloves);
@@ -640,7 +661,7 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
   }
 
   const openR = [0, 0, 0, 0],
-    openL = [0, 0];
+    openL = [0, 0, 0];
   return {
     root,
     ready,
@@ -658,8 +679,11 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
       openR[2] = 1 - controls.fingers.z;
       openR[3] = 1 - controls.thumb;
       placeHand("R", controls.handPosition, controls.handRotation, controls.elbowR, openR);
-      openL[0] = controls.fingersL.x;
-      openL[1] = controls.fingersL.y;
+      // Curl through the in-between: 0 → ½ grows the half fist, ½ → 1 hands it to the full one.
+      const curl = THREE.MathUtils.clamp(controls.fingersL.x, 0, 1);
+      openL[0] = curl <= 0.5 ? curl * 2 : 2 - curl * 2;
+      openL[1] = curl <= 0.5 ? 0 : curl * 2 - 1;
+      openL[2] = controls.fingersL.y;
       placeHand("L", controls.handLPosition, controls.handLRotation, controls.elbowL, openL);
       ringPivot.quaternion.copy(ringBase).multiply(controls.knifeRotation);
     },
