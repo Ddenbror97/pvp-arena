@@ -1,4 +1,4 @@
-import projectIslandLoading from "@/assets/fps/project-island-loading-v5.webp";
+import projectIslandLoading from "@/assets/fps/project-island-loading-v6.webp";
 import { reloadIfStale } from "@/lib/build-freshness";
 
 /** Widescreen satellite loading art, preloaded on BR intent and displayed edge to edge. */

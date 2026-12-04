@@ -8,7 +8,6 @@ export function ArenaLoadingScreen({
   modeName,
   image = STRIKE_LOADING_IMAGE,
   showStep = false,
-  mineEntrance = false,
 }: {
   progress: number;
   label: string;
@@ -24,13 +23,11 @@ export function ArenaLoadingScreen({
   retryLabel?: string | undefined;
   /** Show the current step under the title, each new one fading in (battle royale). */
   showStep?: boolean;
-  /** Label the quarry entrance on Project Island's loading map. */
-  mineEntrance?: boolean;
 }) {
   const percent = Math.max(0, Math.min(100, progress));
   return (
     <section
-      className={`duel-loading-screen${mineEntrance ? " duel-loading-screen--map-anchors" : ""}`}
+      className="duel-loading-screen"
       aria-label={`Preparing ${modeName || "PvPStrike"} match`}
       aria-busy={percent < 100}
     >
@@ -46,14 +43,6 @@ export function ArenaLoadingScreen({
         />
       )}
       <div className="duel-loading-shade" aria-hidden />
-      {mineEntrance && image && (
-        <div className="duel-loading-map-anchors" aria-hidden="true">
-          <div className="duel-loading-mine">
-            <strong>Iron Peak Mines</strong>
-            <span>Entrance</span>
-          </div>
-        </div>
-      )}
       <div className="duel-loading-content">
         <div className="duel-loading-heading">
           <div>

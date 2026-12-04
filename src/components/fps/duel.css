@@ -81,9 +81,6 @@
   background: #1b1b21;
   color: #fff;
 }
-.duel-loading-screen--map-anchors {
-  container-type: size;
-}
 .duel-loading-image,
 .duel-loading-shade {
   position: absolute;
@@ -97,42 +94,6 @@
 }
 .duel-loading-shade {
   background: linear-gradient(180deg, #080c162b, transparent 32%, #0b101726 54%, #070a11ed 100%);
-}
-.duel-loading-map-anchors {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100cqw, 232.847cqh);
-  aspect-ratio: 1914 / 822;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-.duel-loading-mine {
-  position: absolute;
-  top: 23.5%;
-  left: 56%;
-  display: grid;
-  gap: 2px;
-  transform: translate(-50%, -50%);
-  color: #f8f5eb;
-  font-family: Inter, system-ui, sans-serif;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow:
-    0 1px 3px #12160f,
-    0 0 6px #12160f;
-}
-.duel-loading-mine strong {
-  font-size: 11px;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
-}
-.duel-loading-mine span {
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
 }
 .duel-loading-content {
   position: absolute;
