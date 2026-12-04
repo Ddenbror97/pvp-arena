@@ -1,5 +1,5 @@
 import { brRewindMs } from "../../src/lib/fps/br/lag";
-import type { BrInput } from "../../src/lib/fps/br/match";
+import { brInputActs as acts, type BrInput } from "../../src/lib/fps/br/match";
 
 const MAX_BACKLOG = 8;
 /**
@@ -31,6 +31,15 @@ export class BrInputQueue {
   lastWaitMs = NaN;
   /** Ticks bridged with held movement not yet paid back by skipping a late input. */
   private owed = 0;
+  /**
+   * The inputs after the last one taken that the room has already stood in for with held
+   * movement (bridged ticks not yet paid back). Sent with the snapshot (match.ts `you.lead`): the
+   * client replays its unacknowledged inputs after these, not over them, or a bridged gap put a
+   * player one step ahead and the paid-back input pulled them back (a sprint step is 25 cm).
+   */
+  get lead() {
+    return this.owed;
+  }
 
   /**
    * `viewMs`: how old the sender's picture of the others was when this arrived (lag.ts
@@ -103,17 +112,4 @@ export class BrInputQueue {
     delete input.rewindMs;
     return { ...input, fire: false, jump: false, jumpOut: false, deploy: false, reload: false };
   }
-}
-
-/** An input that does something once: never skipped. Held movement and aim are continuous. */
-function acts(input: BrInput) {
-  return !!(
-    input.fire ||
-    input.jump ||
-    input.jumpOut ||
-    input.deploy ||
-    input.reload ||
-    input.dive ||
-    input.slot !== undefined
-  );
 }
