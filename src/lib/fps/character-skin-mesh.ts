@@ -261,9 +261,10 @@ export function bindOutfit(
 
 /**
  * The outfit's own cosmetic bones (never the game's skeleton): Azrael's cloak chains, the
- * Undertaker's coat tails (character-coat.ts), The Champion's robe skirt chains (character-cloak.ts).
+ * Undertaker's coat tails (character-coat.ts), The Champion's robe skirt chains (character-cloak.ts),
+ * Battle Bunny's ear chains (character-ears.ts).
  */
-export const COSMETIC_BONE = /^(cloak|coat|robe)_[A-Z]\d$/;
+export const COSMETIC_BONE = /^(cloak|coat|robe|ear)_[A-Z]\d$/;
 
 /** Load (shared, ref-counted) a skin file; the caller releases it with the outfit. */
 export function retainSkinAsset(url: string) {

@@ -1,0 +1,144 @@
+{
+  "_comment": "Battle Bunny (src/lib/fps/character-skins.ts battle_bunny): every third-party source in the shipped files, with its licence and what was changed; then every other model downloaded for it and why it was not used. Each source's license.txt is committed under sources/<folder>/. All CC BY 4.0, none marked NoAI or AI-generated; no paid assets; no ripped game models. An original mascot: no existing game character's mask, outfit, logo or likeness. Credits: public/fps/models/ATTRIBUTION.md.",
+  "skin": "battle_bunny",
+  "files": [
+    "public/fps/models/skins/battle_bunny.glb",
+    "public/fps/models/skins/battle_bunny-forearm.webp",
+    "public/fps/models/skins/battle_bunny-gloves-rifle.webp",
+    "public/fps/models/skins/battle_bunny-gloves-rifle-normal.webp",
+    "public/fps/models/skins/battle_bunny-gloves-pistol.webp",
+    "public/fps/models/skins/battle_bunny-gloves-pistol-normal.webp",
+    "public/store/skins/battle_bunny-card.webp",
+    "public/store/skins/battle_bunny-card.avif",
+    "public/store/skins/battle_bunny-hero.webp",
+    "public/store/skins/battle_bunny-hero.avif"
+  ],
+  "sources": [
+    {
+      "folder": "fighter",
+      "title": "Mr Sexy Man (Fighter with 13 Animations)",
+      "author": "Jungle Jim",
+      "url": "https://sketchfab.com/3d-models/mr-sexy-man-fighter-with-13-animations-127cc242790c422fb9599f774b1c9642",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the base: its CC4 topology and skin weights; the padded suit is his own skin pushed out, the hands his own under the gloves",
+      "changes": "fitted to the game's Police and Terrorist skeletons by its own weights; every vertex pushed out along its normal by bone (a padded suit, the fingers barely), the torso smoothed and the chest bridged; the head above the collar removed; repainted as pink plush (none of his skin texture ships); decimated. Shared with Mad Joker and the Champion for topology only."
+    },
+    {
+      "folder": "bb_minimoku",
+      "title": "Cute Bunny",
+      "author": "Minimoku",
+      "url": "https://sketchfab.com/3d-models/cute-bunny-7d30845d69c4474ebeddd177df6b7f02",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the mascot head and the ears (its bunny's head and ears as the starting shape)",
+      "changes": "closed and voxel-remeshed; scaled up to a mascot head and reshaped (muzzle, cheeks, crown, the bottom drawn in to the collar); eye sockets cut, new eye beads, lids, brows, nose and buck teeth added; the ears stretched, thinned, one folded over, inner panels projected on; decimated; repainted (none of its own textures ship)"
+    },
+    {
+      "folder": "bb_teddy_hi",
+      "title": "Teddy Bear",
+      "author": "BannedSteak",
+      "url": "https://sketchfab.com/3d-models/teddy-bear-2b9bb705374848fcb1006ef7cd21c80f",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the plush pile normal detail on the suit, head, ears and first-person gloves",
+      "changes": "a clean square of its normal map cropped, retiled and sampled by position across the atlas at reduced strength; its geometry and colour map not used"
+    },
+    {
+      "folder": "bb_teddies",
+      "title": "Teddy bears",
+      "author": "hectopod",
+      "url": "https://sketchfab.com/3d-models/teddy-bears-e84b12b4ac20402aaf4d40f2219cd0e2",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the knit rib normal detail on the cuffs and the collar",
+      "changes": "its fabric normal map sampled at reduced strength; none of its geometry or colour maps ship"
+    },
+    {
+      "folder": "falcon",
+      "title": "Tactical Belt \"Falcon B1\"",
+      "author": "Mayess",
+      "url": "https://sketchfab.com/3d-models/tactical-belt-falcon-b1-fef926b200b34bb1bcdaeaa8b23bf00d",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the tactical belt (as Mad Joker's)",
+      "changes": "fitted round the suit's waist and re-weighted to the suit; decimated; its colour map kept"
+    },
+    {
+      "folder": "magpouch",
+      "title": "Tactical pouch",
+      "author": "bronelovec",
+      "url": "https://sketchfab.com/3d-models/tactical-pouch-522c43fcc586486c893f723956803852",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the belt's three pouches",
+      "changes": "decimated, scaled and set on the belt at both hips and the back; its colour map kept"
+    }
+  ],
+  "evaluated_not_used": [
+    {
+      "folder": "bb_lizzy",
+      "title": "Cute bunny",
+      "author": "art.lizzy",
+      "url": "https://sketchfab.com/3d-models/cute-bunny-a44cfe6e2b0142a7b6425878b6b811bf",
+      "license": "CC-BY-4.0",
+      "why": "a cute, chibi head with a different silhouette; Minimoku's (used) closes into a larger mascot head with cleaner ears"
+    },
+    {
+      "folder": "bb_plush",
+      "title": "Bunny plush toy",
+      "author": "astistudio",
+      "url": "https://sketchfab.com/3d-models/bunny-plush-toy-4e5df1084d524a83aa3bacdd41660fb7",
+      "license": "CC-BY-4.0",
+      "why": "a scanned toy too close to an existing picture-book character's look; looked at for proportions only"
+    },
+    {
+      "folder": "bb_brownbunny",
+      "title": "Mr Brown Bunny in an outfit",
+      "author": "tochechka",
+      "url": "https://sketchfab.com/3d-models/mr-brown-bunny-in-an-outfit-e4621a4c8ccd484993dc49d4a2996960",
+      "license": "CC-BY-4.0",
+      "why": "a whole stylised bunny character in clothes; the costume is built in the pipeline from the fighter so it bends with his weights"
+    },
+    {
+      "folder": "bb_teddy_scan",
+      "title": "Teddy Bear",
+      "author": "ArchiWeb3D",
+      "url": "https://sketchfab.com/3d-models/teddy-bear-3bb506c12b3d4b84a913a92a04eeb705",
+      "license": "CC-BY-4.0",
+      "why": "a photoscan with baked lighting and a noisy surface; BannedSteak's bear (used) gives a cleaner pile normal"
+    },
+    {
+      "folder": "hoodie",
+      "title": "Hoodie",
+      "author": "Pieter Ferreira",
+      "url": "https://sketchfab.com/3d-models/hoodie-6dca9cd855a8441881f0b324236cf325",
+      "license": "CC-BY-4.0",
+      "why": "the suit is the fighter's own skin padded out, so it cannot open at the joints; looked at for folds only"
+    },
+    {
+      "folder": "gloves",
+      "title": "Tactical Combat Gloves - Game Ready",
+      "author": "Exactly",
+      "url": "https://sketchfab.com/3d-models/tactical-combat-gloves-game-ready-5e8f53fcba864163a199fa22baa653cb",
+      "license": "CC-BY-4.0",
+      "why": "tactical gloves read as gear, not a mascot's plush paws; the gloves are the fighter's hands padded and painted"
+    },
+    {
+      "folder": "cboots",
+      "title": "combat boots",
+      "author": "Marko1937",
+      "url": "https://sketchfab.com/3d-models/combat-boots-0b7c0b20382a4343933f7de5699af79e",
+      "license": "CC-BY-4.0",
+      "why": "a heavy mesh with open boundaries at the collar; the boots are the pipeline's closed combat boot in pink suede"
+    },
+    {
+      "folder": "boot",
+      "title": "Military Boot low poly",
+      "author": "Gulgolet",
+      "url": "https://sketchfab.com/3d-models/military-boot-low-poly-77816f1c617541d9b67c1ee4db9a0197",
+      "license": "CC-BY-4.0",
+      "why": "low-poly and open at the collar; the boots are the pipeline's procedural combat boot (as Sakura Rogue's)"
+    }
+  ]
+}

@@ -25,6 +25,7 @@ export const CHARACTER_SKIN_IDS = [
   "mad_queen",
   "the_undertaker",
   "the_champion",
+  "battle_bunny",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -416,6 +417,47 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     preview: { swatch: ["#0E0D10", "#D4A23A", "#5B3C2D", "#EDEAE2", "#8E1324"] },
     availability: "released",
     collection: "hall_of_champions",
+  },
+  battle_bunny: {
+    id: "battle_bunny",
+    code: 13,
+    name: "Battle Bunny",
+    description:
+      "Hoppin' Havoc. A battered pink plush rabbit mascot suit with a white belly panel, a big stitched mascot head with one upright ear and one bent, buck teeth and a repaired cheek, patched knees and elbows, a tactical belt with pouches, padded pink gloves, pink combat boots and a pom-pom tail.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins bunny.py: an original mascot (owner's brief, 2026-12-04: "not a copy you
+    // can design it abit diffrence"). The suit is the CC4 "fighter"'s own skin padded out (as Mad
+    // Joker's topology and weights), so every joint bends with his weights and nothing opens
+    // between pieces; the mascot head is built over Minimoku's Cute Bunny (CC BY). Fitted to both
+    // rigs: skeletons, hitboxes, animation and camera unchanged. Each ear hangs on three cosmetic
+    // bones (ear_*, character-ears.ts), swung locally, never sent over the network. Levels of
+    // detail (skin_lods.mjs). Code 13 (12 is the Champion's). On sale at $19.00 (owner, 2026-12-04):
+    // 20261204130000_fps_battle_bunny_skin.sql, 20261204131000_store_release_battle_bunny.sql.
+    asset: "/fps/models/skins/battle_bunny.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#BD4073",
+      sleeves: "#DB578C",
+      // The suit's pink plush sleeve and ribbed cuff (bunny_tex.forearm_texture), on the game's
+      // forearms.
+      bareForearms: "/fps/models/skins/battle_bunny-forearm.webp",
+      // Padded pink plush gloves, five fingers, a suede palm with a heart pad (bunny_fp_gloves.py).
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/battle_bunny-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/battle_bunny-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/battle_bunny-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/battle_bunny-gloves-pistol-normal.webp",
+        },
+      },
+    },
+    preview: { swatch: ["#DB578C", "#EDE6D6", "#BD4073", "#9E4D61", "#2E2B2A"] },
+    availability: "released",
+    collection: "mascot_mayhem",
   },
 };
 

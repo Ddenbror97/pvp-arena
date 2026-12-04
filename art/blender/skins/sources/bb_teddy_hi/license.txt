@@ -1,0 +1,11 @@
+Model Information:
+* title:	Teddy Bear
+* source:	https://sketchfab.com/3d-models/teddy-bear-2b9bb705374848fcb1006ef7cd21c80f
+* author:	BannedSteak (https://sketchfab.com/BannedSteak)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Teddy Bear" (https://sketchfab.com/3d-models/teddy-bear-2b9bb705374848fcb1006ef7cd21c80f) by BannedSteak (https://sketchfab.com/BannedSteak) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

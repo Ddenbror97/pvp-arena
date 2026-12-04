@@ -1,0 +1,11 @@
+Model Information:
+* title:	Cute Bunny
+* source:	https://sketchfab.com/3d-models/cute-bunny-7d30845d69c4474ebeddd177df6b7f02
+* author:	Minimoku (https://sketchfab.com/minimoku)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Cute Bunny" (https://sketchfab.com/3d-models/cute-bunny-7d30845d69c4474ebeddd177df6b7f02) by Minimoku (https://sketchfab.com/minimoku) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
