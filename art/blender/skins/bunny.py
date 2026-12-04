@@ -32,6 +32,7 @@ import sakura as SK
 import mad_joker_body as MB
 import mad_joker_design as MD
 import bunny_design as BD
+import mad_joker as MJ
 
 REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
 BASE = {"police": "police-swat.glb", "terrorist": "terrorist-fighter.glb"}
@@ -149,6 +150,8 @@ def design():
     # the collar (one part, one cell).
     G.weights_from(sock, full, smooth_iters=2)
     head_blend(sock, 1.684, 1.705)
+    a = sock.data.attributes.new("sock", "FLOAT", "POINT")
+    a.data.foreach_set("value", np.ones(len(sock.data.vertices), np.float32))
     collar = join_into(collar, sock)
     G.restrict(collar, lambda n: not D.has(n, ARM + ("Thigh", "Calf")))
     rigid_at(tail, full, hipish, {"Pelvis": 1.0})
@@ -292,6 +295,72 @@ def fit_boots(role, rig, base, height=0.29, pad=0.024):
     return out
 
 
+def collar_under_head(collar, head, ring, gap=0.003):
+    """The ring's vertices that the head sits on (the Terrorist's head rides lower on its neck,
+    so the chin pressed into the collar's front and creased it) moved down out of the head. The
+    neck sleeve (its top weighted to Head) belongs inside the head and stays."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    HP = S.verts(head)
+    tree = BVHTree.FromPolygons([tuple(p) for p in HP], [tuple(p.vertices) for p in head.data.polygons])
+    hg = collar.vertex_groups.get("Head")
+    P = S.verts(collar)
+    up = Vector((0, 0, 1))
+    for v in collar.data.vertices:
+        if not ring[v.index]:
+            continue
+        p = Vector(P[v.index])
+        n, q = 0, p.copy()
+        while True:
+            hit = tree.ray_cast(q, up, 0.5)
+            if hit[0] is None:
+                break
+            n += 1
+            q = hit[0] + up * 1e-5
+        if n % 2 == 1:  # inside the head: down to just under its lower surface
+            hit = tree.ray_cast(p, -up, 0.2)
+            if hit[0] is not None:
+                P[v.index, 2] = hit[0].z - gap
+    S.set_verts(collar, P)
+
+
+def smooth_collar(suit, collar, head, iters=6):
+    """The collar ring evened out after its lift: lift_over pushes each vertex off the padded
+    chest on its own, which crumpled the ring's front; Laplacian passes (the sleeve's vertices
+    too, a plain tube), then one more lift so nothing sinks back into the suit."""
+    # The neck sleeve (tagged `sock`) stays where it is: it closes the slit under the head.
+    att = collar.data.attributes.get("sock")
+    sock = np.zeros(len(collar.data.vertices), np.float32)
+    if att is not None:
+        att.data.foreach_get("value", sock)
+    ring = sock < 0.5
+    P0 = S.verts(collar)
+    P = P0.copy()
+    nbr = G.neighbours(collar)
+    for _ in range(iters):
+        Q = P.copy()
+        for i, nb in enumerate(nbr):
+            if nb and ring[i]:
+                Q[i] = P[i] * 0.4 + P[list(nb)].mean(0) * 0.6
+        P = Q
+    S.set_verts(collar, P)
+    collar_under_head(collar, head, ring)
+    P = S.verts(collar)
+    for _ in range(2):
+        Q = P.copy()
+        for i, nb in enumerate(nbr):
+            if nb and ring[i]:
+                Q[i] = P[i] * 0.5 + P[list(nb)].mean(0) * 0.5
+        P = Q
+    S.set_verts(collar, P)
+    MJ.lift_over(suit, [collar], 0.0025)
+    P = S.verts(collar)
+    P[~ring] = P0[~ring]
+    S.set_verts(collar, P)
+    if att is not None:
+        collar.data.attributes.remove(collar.data.attributes["sock"])
+
+
 def drop_feet(suit, boots, depth=0.035):
     """The suit's padded feet gone inside the boots: tuck_hems cuts within 20 cm of each shaft, so
     on a rig with longer feet (the Terrorist's) the toes survived, weighted to the shin, and poked
@@ -322,6 +391,7 @@ def fit_rig(role, objs, Lc):
     add_ear_bones(rig, fitted)
     for under, over, margin in LAYERS:
         MJ.lift_over(fitted[under], [fitted[k] for k in over if k in fitted], margin)
+    smooth_collar(fitted["skin"], fitted["collar"], fitted["head"])
     boots = fit_boots(role, rig, base)
     SK.tuck_hems(fitted["skin"], boots)
     drop_feet(fitted["skin"], boots)

@@ -518,7 +518,7 @@ def collar(suit_obj, z=1.668, sides=40):
     for j in range(sides):
         a = 2 * math.pi * j / sides
         d = np.array([math.sin(a), -math.cos(a), 0])
-        R = rad[j] + 0.012
+        R = rad[j] + 0.018
         for k in range(tube):
             b = 2 * math.pi * k / tube
             P.append(c + d * (R + 0.020 * math.cos(b)) + np.array([0, 0, 0.016 * math.sin(b)]))
