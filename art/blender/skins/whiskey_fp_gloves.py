@@ -12,7 +12,6 @@ light and dark (seams, padding) in saddle brown; the skin part gets a flat norma
 
   node fp_decode.mjs <viewmodel.glb> <plain.glb>        (meshopt / quantisation off)
   python whiskey_fp_gloves.py -- <plain.glb> <shared pack plain.glb> <key> <out prefix> [skin r,g,b]
-         [normal key] [leather r,g,b]
 
 Writes <out prefix>.webp (colour, sRGB) and <out prefix>-normal.webp (tangent space, half size).
 """
@@ -24,10 +23,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glbedit import read_glb
 
 argv = sys.argv[sys.argv.index("--") + 1:]
+# Optional, for other skins' gloves (defaults are Whiskey Rose's): --leather=r,g,b (linear),
+# --cover=<share of each finger's first bone covered; the thumb's is 0.86 of it>, --nail=r,g,b.
+OPT = {a[2:].split("=")[0]: a.split("=", 1)[1] for a in argv if a.startswith("--")}
+argv = [a for a in argv if not a.startswith("--")]
 GLB, PACK, KEY, OUT = argv[:4]
 SKIN = np.array([float(x) for x in argv[4].split(",")], np.float32) if len(argv) > 4 else np.array([0.76, 0.57, 0.48], np.float32)
-LEATHER = np.array([float(x) for x in argv[6].split(",")], np.float32) if len(argv) > 6 \
-    else np.array([0.3, 0.176, 0.096], np.float32)  # (Whiskey Rose's saddle brown; Mad Queen passes her black)
+LEATHER = np.array([float(x) for x in OPT.get("leather", "0.3,0.176,0.096").split(",")], np.float32)
+COVER = float(OPT.get("cover", 0.58))
+NAIL = np.array([float(x) for x in OPT.get("nail", "0.88,0.69,0.65").split(",")], np.float32)
 
 DT = {5126: np.float32, 5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5120: np.int8, 5122: np.int16}
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -80,8 +84,8 @@ H, Wd = col_src.shape[:2]
 CHAINS = []
 for side in ("L", "R"):
     for a, bb, c in (("005", "006", "007"), ("009", "010", "011"), ("013", "014", "015"), ("017", "018", "019")):
-        CHAINS.append(([f"Bone_{side}.{a}", f"Bone_{side}.{bb}", f"Bone_{side}.{c}", f"Bone_{side}.{c}_end"], 0.58))
-    CHAINS.append(([f"Bone_{side}.021", f"Bone_{side}.022", f"Bone_{side}.022_end"], 0.5))
+        CHAINS.append(([f"Bone_{side}.{a}", f"Bone_{side}.{bb}", f"Bone_{side}.{c}", f"Bone_{side}.{c}_end"], COVER))
+    CHAINS.append(([f"Bone_{side}.021", f"Bone_{side}.022", f"Bone_{side}.022_end"], COVER * 0.5 / 0.58))
 CHAINS = [(c, k) for c, k in CHAINS if all(n in head for n in c)]
 assert CHAINS, "no finger bones"
 idx = {n: i for i, n in enumerate(names)}
@@ -189,7 +193,7 @@ def main():
     # Skin: her tone, warmer at the knuckles' creases and the tips, faintly mottled.
     mott = rng.normal(0, 0.018, (len(Q), 1)).astype(np.float32)
     skin = np.clip(SKIN[None] * (1 + mott) * np.array([1.0, 0.985, 0.98], np.float32), 0, 1)
-    nailc = np.array([0.88, 0.69, 0.65], np.float32)
+    nailc = NAIL
     skin = skin * (1 - nail[:, None] * 0.85) + nailc * (nail[:, None] * 0.85)
     col = leather * (1 - bare[:, None]) + skin * bare[:, None]
     out = col_src.copy()

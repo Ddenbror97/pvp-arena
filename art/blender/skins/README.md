@@ -412,11 +412,11 @@ node ../../../scripts/store/render-previews.mjs mad_queen
 ```
 
 First-person gloves: `whiskey_fp_gloves.py` (Whiskey Rose's fingerless cut) with her skin and
-black leather (its seventh argument), for the rifles' and the pistol's hands:
+black leather (`--leather`), for the rifles' and the pistol's hands:
 
 ```bash
 python whiskey_fp_gloves.py -- /tmp/m4_plain.glb /tmp/vshared.glb shared-702d3b47b2ef \
-  ../../../public/fps/models/skins/mad_queen-gloves-rifle 0.659,0.455,0.376 shared-fd8a5b914ab7 0.075,0.068,0.072
+  ../../../public/fps/models/skins/mad_queen-gloves-rifle 0.659,0.455,0.376 shared-fd8a5b914ab7 --leather=0.075,0.068,0.072
 python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-77627a72bccc \
-  ../../../public/fps/models/skins/mad_queen-gloves-pistol 0.659,0.455,0.376 shared-c9db72450b69 0.075,0.068,0.072
+  ../../../public/fps/models/skins/mad_queen-gloves-pistol 0.659,0.455,0.376 shared-c9db72450b69 --leather=0.075,0.068,0.072
 ```

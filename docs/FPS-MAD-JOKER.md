@@ -154,6 +154,10 @@ triangles than Sakura Rogue (33.8k against about 22k), but the levels bring that
   `mad_joker-hero.{webp,avif}` (`scripts/store/render-previews.mjs`).
 - Locker and match preview use the registry entry (`src/lib/fps/character-skins.ts`,
   `mad_joker`, code 9, `availability: "dev"`, Chaos Collection).
+- First-person gloves: olive fingerless gloves open from the middle joint, painted in the game's
+  two shared glove layouts (`mad_joker-gloves-{rifle,pistol}[-normal].webp`, made with
+  `whiskey_fp_gloves.py --leather=0.22,0.23,0.15 --cover=0.95 --nail=0.74,0.62,0.56`, his skin
+  0.663,0.537,0.486), so every weapon keeps its own hands and grips.
 - First-person forearms: `public/fps/models/skins/mad_joker-forearm.webp` (the left sleeve
   tattoo toward the camera, the spiked cuff at the wrist, the right forearm's script).
 
