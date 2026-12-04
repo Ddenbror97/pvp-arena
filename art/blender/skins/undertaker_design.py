@@ -615,7 +615,7 @@ def waist_belt(pants, Lc):
     plate = G.patch_solid(bt, loc, nor, (0, 0, 1), 0.08, 0.062, 0.007, "src-buckle", n=10, m=8, round_=2.0, lift=0.0)
     pt = G.bvh(plate)
     loc2, nor2 = G.cast(pt, (0.0, -0.5, zc), (0, 1, 0), 1.0)
-    skull = skull_at(np.asarray(loc2) - np.asarray(nor2) * 0.004, nor2, 0.05, "src-buckleskull", 800, 420)
+    skull = skull_at(np.asarray(loc2) - np.asarray(nor2) * 0.004, nor2, 0.05, "src-buckleskull", 800, 300)
     return [band, plate, skull]
 
 
@@ -758,7 +758,7 @@ def holsters(pants, gunbelt, Lc):
         out.append(G.ribbon(np.where(ok[:, None], L, path), np.where(ok[:, None], Nn, np.asarray(n)), 0.038, 0.004,
                             f"src-drop-{side}", lift=0.002))
         lt = G.bvh([pants, h])
-        out.append(G.ring_band(G.bvh(pants), hip, knee, 0.5, 0.535, 0.0015, 0.004, f"src-tiedown-{side}", sides=28, rows=3))
+        out.append(G.ring_band(G.bvh(pants), hip, knee, 0.5, 0.535, 0.0015, 0.004, f"src-tiedown-{side}", sides=20, rows=2))
     bpy.data.objects.remove(src)
     tex = os.path.join(SRC, "ut_holster", "textures")
     return out, {k: os.path.join(tex, f"Holster_{k}.png") for k in ("baseColor", "normal", "metallicRoughness")}
@@ -778,8 +778,8 @@ def knee_armor(pants, Lc):
                               lift=0.004)
         out.append(plate)
         pt = G.bvh([pants, plate])
-        out.append(G.ring_band(tree, hip, knee, 0.9, 0.94, 0.002, 0.004, f"src-kneestrap-{side}-a", sides=28, rows=3))
-        out.append(G.ring_band(tree, knee, ank, 0.1, 0.14, 0.002, 0.004, f"src-kneestrap-{side}-b", sides=28, rows=3))
+        out.append(G.ring_band(tree, hip, knee, 0.9, 0.94, 0.002, 0.004, f"src-kneestrap-{side}-a", sides=20, rows=2))
+        out.append(G.ring_band(tree, knee, ank, 0.1, 0.14, 0.002, 0.004, f"src-kneestrap-{side}-b", sides=20, rows=2))
     return out
 
 
@@ -825,9 +825,9 @@ def hat_band_parts(hat, marks, seed=21):
     out = []
     loc, nor = G.cast(tree, (hc[0], hc[1] - 0.4, zb), (0, 1, 0), 0.5)
     if loc is not None:
-        out.append(skull_at(np.asarray(loc) + np.asarray(nor) * 0.001, nor, 0.032, "src-hatskull", 800, 360))
+        out.append(skull_at(np.asarray(loc) + np.asarray(nor) * 0.001, nor, 0.032, "src-hatskull", 800, 280))
     feathers = []
-    for k, (az, up, length, width) in enumerate(((70, 52, 0.17, 0.016), (82, 40, 0.15, 0.014), (95, 62, 0.13, 0.012))):
+    for k, (az, up, length, width) in enumerate(((70, 50, 0.18, 0.026), (84, 38, 0.16, 0.022), (97, 60, 0.14, 0.019))):
         a = math.radians(az)
         d = np.array([math.sin(a), -math.cos(a), 0.0])
         root, n = G.cast(tree, np.array([hc[0], hc[1], zb]) + d * 0.4, -d, 0.5)

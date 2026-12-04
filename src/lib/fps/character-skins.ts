@@ -22,6 +22,7 @@ export const CHARACTER_SKIN_IDS = [
   "sakura_rogue",
   "whiskey_rose",
   "mad_joker",
+  "the_undertaker",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -33,7 +34,7 @@ export type CharacterSkin = {
   code: number;
   name: string;
   description: string;
-  rarity: "common" | "uncommon" | "rare" | "epic" | "legendary";
+  rarity: "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
   modes: readonly SkinMode[];
   rigs: readonly SkinRig[];
   /** The outfit GLB (both rigs); null: the base characters. */
@@ -295,6 +296,43 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     preview: { swatch: ["#E6E3DA", "#B3201C", "#4A4D33", "#6B6352", "#141414"] },
     availability: "released",
     collection: "chaos",
+  },
+  the_undertaker: {
+    id: "the_undertaker",
+    code: 10,
+    name: "The Undertaker",
+    description:
+      "Reaper Marshal. A long black leather duster with a torn hem, burgundy lining and a Gothic cross on the back, silver skull hat and rings, a skull-print mask, crossed cartridge bandoliers and an empty holster on each thigh.",
+    rarity: "mythic",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins undertaker.py: a Gothic Western gunslinger (CC4 base "fighter", CC BY, as
+    // Mad Joker) fitted to both rigs by his own weights: skeletons, hitboxes, animation and camera
+    // unchanged. The duster's skirt has eight cosmetic bones of its own (coat_*), swung by the
+    // game from the character's movement and legs (character-coat.ts). No vest range.
+    // Code 10 (9 is Mad Joker's). Admins only until the owner approves look, performance and
+    // price (suggested $19.99): 20261204090000_fps_the_undertaker_skin.sql, not on sale.
+    asset: "/fps/models/skins/the_undertaker.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#151414",
+      sleeves: "#141313",
+      // Black leather fingerless gloves, open from the middle joint (whiskey_fp_gloves.py, his
+      // options), under the duster's black leather sleeves.
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/the_undertaker-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/the_undertaker-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/the_undertaker-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/the_undertaker-gloves-pistol-normal.webp",
+        },
+      },
+    },
+    preview: { swatch: ["#141313", "#5A0F18", "#7A1A24", "#B9B9BE", "#5C3820"] },
+    availability: "dev",
+    collection: "dark_frontier",
   },
 };
 

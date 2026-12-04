@@ -280,11 +280,11 @@ def shoulder_plates(coat, Lc):
         d /= np.linalg.norm(d)
         c, n = G.outer_point(tree, a + np.array([0.0, 0.0, 0.0]), d, 0.4)
         up = -u  # the plate's long axis along the arm
-        out.append(G.patch_solid(tree, c, n, up, 0.135, 0.12, 0.012, f"src-pauldron-{side}", n=10, m=9,
-                                 round_=2.4, lift=0.003))
+        out.append(G.patch_solid(tree, c, n, up, 0.12, 0.105, 0.009, f"src-pauldron-{side}", n=10, m=9,
+                                 round_=2.6, lift=0.003))
         pt = G.bvh([coat, out[-1]])
         c2, n2 = G.outer_point(tree, a + u * 0.07, np.array([0.75 * sx, -0.05, 0.66]) / np.linalg.norm([0.75, 0.05, 0.66]), 0.4)
-        out.append(G.patch_solid(tree, c2, n2, up, 0.115, 0.06, 0.009, f"src-pauldron2-{side}", n=9, m=5,
+        out.append(G.patch_solid(tree, c2, n2, up, 0.1, 0.05, 0.007, f"src-pauldron2-{side}", n=9, m=5,
                                  round_=2.8, lift=0.002))
     return out
 
@@ -296,14 +296,14 @@ def bracers(coat, Lc):
     out = []
     for side, sx in (("Left", 1), ("Right", -1)):
         el, wr = np.asarray(Lc[side + "ForeArm"], float), np.asarray(Lc[side + "Hand"], float)
-        out.append(G.ring_band(tree, el, wr, 0.4, 0.9, 0.002, 0.006, f"src-bracer-{side}", sides=28, rows=6))
+        out.append(G.ring_band(tree, el, wr, 0.4, 0.9, 0.002, 0.006, f"src-bracer-{side}", sides=24, rows=4))
         bt = G.bvh(out[-1])
         u = (wr - el) / np.linalg.norm(wr - el)
         up = np.array([0, 0, 1.0]) - (np.array([0, 0, 1.0]) @ u) * u
         up /= np.linalg.norm(up)
         for k, t in enumerate((0.52, 0.8)):
             out.append(G.ring_band(bt, el, wr, t - 0.03, t + 0.03, 0.0015, 0.003, f"src-bracerstrap-{side}{k}",
-                                   sides=24, rows=2))
+                                   sides=16, rows=2))
             c0 = el + (wr - el) * t
             loc, nor = G.cast(bt, c0 + up * 0.2, -up, 0.4)
             if loc is not None:
