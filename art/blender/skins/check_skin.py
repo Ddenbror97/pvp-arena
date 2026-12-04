@@ -43,6 +43,7 @@ if "--base" not in argv:
     for o in skin:
         if S.outfit_level(o, ROLE, LOD):
             # Bind to the base skeleton (as the game does), not the skin file's own copy.
+            S.fold_robe(o)
             for m in o.modifiers:
                 if m.type == "ARMATURE":
                     m.object = rig

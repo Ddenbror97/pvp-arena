@@ -444,3 +444,52 @@ first-person forearm map. License manifest: art/blender/skins/mad_queen.licenses
   *Hairstyle-Two-Girlish-Pigtails* (Joanne Chew), *Tactical Belt "Falcon B1"* (Mayess) and
   *fingerless glove* (DJMaesen), all CC BY 4.0; none of their geometry or textures ships in this
   skin.
+
+## The Champion (skins/the_champion.glb, skins/the_champion-*.webp)
+
+A legendary Hall of Champions skin (owner's brief and reference image, 2026-12-04; unreleased):
+an original, fictional heavyweight boxing champion, built with the same pipeline
+(art/blender/skins, champion.py) on the unchanged Police and Terrorist skeletons, with his own
+face and build. Made for this project: the boxer's features, beard, stubble, scars and every
+tattoo (lions, crowns, laurels, ornamental bands: original designs), the hooded black satin robe
+(gold lapels and cuffs, laurel garlands, the back's crown, wreath, THE CHAMPION lettering and
+glove emblem, the skirt's laurels, the gold fringe) and its eight swinging bones, the trunks, the
+championship belt's band, plates and stones, the gold chain and the medallion's disc, the hand
+wraps (third and first person), the black-and-gold boxing boots, every texture, the levels of
+detail and the first-person forearm map. License manifest:
+art/blender/skins/the_champion.licenses.json.
+
+- **Mr Sexy Man (Fighter with 13 Animations)** (the base topology and skin weights), Jungle Jim:
+  https://sketchfab.com/3d-models/mr-sexy-man-fighter-with-13-animations-127cc242790c422fb9599f774b1c9642
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: fitted to each character's skeleton by its own weights; its body drawn onto the
+  anatomy below and bulked; its head replaced by the bust's face; retoned, scars and tattoos
+  painted; the skin under the clothes removed; decimated.
+- **Male base muscular anatomy** (the body's shape, as a target only), Harshit Prajapati:
+  https://sketchfab.com/3d-models/male-base-muscular-anatomy-0954aa04666d45aab9633009318f7b66
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: warped onto the fighter's joints and sampled as a shape; none of its own triangles or
+  textures ship.
+- **African Male Bust** (the face, and its colour and normal maps), Nick Scott:
+  https://sketchfab.com/3d-models/african-male-bust-99e84a66505544d0b100516da6303eb8
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: grafted onto the fighter's neck and welded; brow, nose, jaw and chin reshaped; beard,
+  stubble, scars and sweat painted; decimated.
+- **(FREE) Golden Lion Head Sculpture** (the belt's and the medallion's lions, the lion reliefs
+  and the lion tattoo), TahmidTauz:
+  https://sketchfab.com/3d-models/free-golden-lion-head-sculpture-ad94817c0b6f4960be1a3b301cae29e2
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated and squashed to reliefs; recoloured to polished gold; its depth rendered
+  into the sleeve, boot and tattoo artwork.
+- **A royal crown – a prop** (the belt's crown, the crown tattoo), Virtual Museums of Małopolska:
+  https://sketchfab.com/3d-models/a-royal-crown-a-prop-fcd365eacab747d58b8a54ccd178bcb4
+  CC0 1.0 (credit not required): https://creativecommons.org/publicdomain/zero/1.0/
+  Changes: closed by a remesh, decimated and squashed to a relief; polished gold.
+- **Laurel Wreath** (the wreath round the belt's lion), Sleepingcattoo:
+  https://sketchfab.com/3d-models/laurel-wreath-3f68ca39015b421299d2b05a9ae189af
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: laid flat on the plate, decimated and squashed to a relief; recoloured to gold.
+- The robe's back lettering is set in DejaVu Serif Bold (DejaVu fonts licence: free, rendering
+  and embedding allowed), drawn into the texture.
+- Downloaded and evaluated, not used (all CC BY 4.0; none of their geometry or textures ships in
+  this skin): the other 18 models listed in the manifest's `evaluated_not_used`, each with why.

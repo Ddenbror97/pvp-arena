@@ -13,6 +13,12 @@ import * as THREE from "three";
  * never swings in through the back (lying prone or swimming it lies along the body), sat on a
  * vehicle it lies back over the seat behind. The lower bone follows with a little more air and
  * lag than the upper. No cloth simulation: six bones and a few quaternions a frame.
+ *
+ * The Champion's robe skirt (robe_<A-D><1|2>: four chains of two, hung from the hips round the
+ * skirt) moves the same way with its own tuning: stiffer, a smaller swing and less air (a
+ * heavy satin skirt over the legs, which carry part of it themselves through its weights), and
+ * each chain kept off the body by its own outward direction round the hips rather than the
+ * back's. Seated it simply hangs (the seat is under it, the thighs carry its front).
  */
 export type CloakPosture = {
   /** Sat on a vehicle (car, motorbike, aircraft). */
@@ -31,7 +37,19 @@ type Link = {
   maxAngle: number;
   air: number;
   phase: number;
+  /** The body's outside for this chain, in `frame`'s space (the cloak: the back). */
+  out: THREE.Vector3;
+  /** The body bone `out` turns with (the cloak: the spine; the robe: the hips). */
+  frame: THREE.Object3D;
+  /** A robe chain: hangs when seated, a gentler breath. */
+  robe: boolean;
 };
+
+/** Per kind: the upper bone's and the lower bone's stiffness, largest swing (rad) and air. */
+const TUNING = {
+  cloak: { stiffness: [9, 6.5], maxAngle: [1.15, 0.85], air: [0.11, 0.16], sway: 1 },
+  robe: { stiffness: [11, 8.5], maxAngle: [0.55, 0.45], air: [0.05, 0.08], sway: 0.5 },
+} as const;
 
 const DOWN = new THREE.Vector3(0, -1, 0);
 const _qp = new THREE.Quaternion(),
@@ -56,33 +74,49 @@ export type Cloak = {
 
 /** A cloak for the outfit's cosmetic bones (null when the outfit has none). */
 export function createCloak(bones: readonly THREE.Bone[]): Cloak | null {
-  const chains = new Map<string, THREE.Bone[]>();
+  const chains = new Map<string, { kind: "cloak" | "robe"; bones: THREE.Bone[] }>();
   for (const b of bones) {
-    const m = /^cloak_([A-Z])(\d)$/.exec(b.name);
+    const m = /^(cloak|robe)_([A-Z])(\d)$/.exec(b.name);
     if (!m) continue;
-    const list = chains.get(m[1]!) ?? [];
-    list[Number(m[2]) - 1] = b;
-    chains.set(m[1]!, list);
+    const key = `${m[1]}_${m[2]}`;
+    const chain = chains.get(key) ?? { kind: m[1] as "cloak" | "robe", bones: [] };
+    chain.bones[Number(m[3]) - 1] = b;
+    chains.set(key, chain);
   }
   const links: Link[] = [];
   let backLocal: THREE.Vector3 | null = null,
     spine: THREE.Object3D | null = null;
   let k = 0;
-  for (const chain of chains.values()) {
+  for (const { kind, bones: chain } of chains.values()) {
     const top = chain[0];
     if (!top || !top.parent) continue;
-    spine ??= top.parent;
-    // The back's direction in the spine's space: from the spine out to the cloak's top, less its
-    // share along the spine (toward its first child, the neck).
-    if (!backLocal) {
-      const kids = top.parent.children.filter(
-        (c) => (c as THREE.Bone).isBone && !c.userData["cosmetic"],
-      );
-      const up = kids.find((c) => c.name.startsWith("Neck")) ?? kids[0];
+    const kids = top.parent.children.filter(
+      (c) => (c as THREE.Bone).isBone && !c.userData["cosmetic"],
+    );
+    let out: THREE.Vector3, frame: THREE.Object3D;
+    if (kind === "cloak") {
+      spine ??= top.parent;
+      // The back's direction in the spine's space: from the spine out to the cloak's top, less
+      // its share along the spine (toward its first child, the neck).
+      if (!backLocal) {
+        const up = kids.find((c) => c.name.startsWith("Neck")) ?? kids[0];
+        const u = up ? up.position.clone().normalize() : new THREE.Vector3(0, 1, 0);
+        const p = top.position.clone();
+        backLocal = p.sub(u.multiplyScalar(p.dot(u))).normalize();
+      }
+      out = backLocal;
+      frame = spine;
+    } else {
+      // Round the hips: from the hips out to this chain's top, less its share up the spine.
+      const up = kids.find((c) => c.name.startsWith("Spine"));
       const u = up ? up.position.clone().normalize() : new THREE.Vector3(0, 1, 0);
       const p = top.position.clone();
-      backLocal = p.sub(u.multiplyScalar(p.dot(u))).normalize();
+      out = p.sub(u.multiplyScalar(p.dot(u)));
+      if (out.lengthSq() < 1e-8) out.set(0, 0, 1);
+      out.normalize();
+      frame = top.parent;
     }
+    const t = TUNING[kind];
     for (let i = 0; i < chain.length; i++) {
       const bone = chain[i];
       if (!bone) continue;
@@ -93,22 +127,25 @@ export function createCloak(bones: readonly THREE.Bone[]): Cloak | null {
         : i > 0
           ? links[links.length - 1]!.dir.clone().applyQuaternion(bone.quaternion.clone().invert())
           : new THREE.Vector3(0, -1, 0);
+      const level = i === 0 ? 0 : 1;
       links.push({
         bone,
         rest: bone.quaternion.clone(),
         dir,
         level: i,
-        stiffness: i === 0 ? 9 : 6.5,
-        maxAngle: i === 0 ? 1.15 : 0.85,
-        air: i === 0 ? 0.11 : 0.16,
+        stiffness: t.stiffness[level],
+        maxAngle: t.maxAngle[level],
+        air: t.air[level],
         phase: k * 1.7 + i * 0.9,
+        out,
+        frame,
+        robe: kind === "robe",
       });
     }
     k++;
   }
-  if (!links.length || !backLocal || !spine) return null;
+  if (!links.length) return null;
   let time = 0;
-  const back = backLocal;
   return {
     update(seconds, velocity, posture = {}) {
       const dt = Math.min(0.1, Math.max(0, seconds));
@@ -121,18 +158,18 @@ export function createCloak(bones: readonly THREE.Bone[]): Cloak | null {
         const parent = l.bone.parent!;
         parent.getWorldQuaternion(_qp);
         _qpi.copy(_qp).invert();
-        // Where the bone hangs at rest now (the body's pose) and the body's back, in the world.
+        // Where the bone hangs at rest now (the body's pose) and the body's outside, in the world.
         _rest.copy(l.dir).applyQuaternion(l.rest).applyQuaternion(_qp);
-        spine!.getWorldQuaternion(_qt);
-        _back.copy(back).applyQuaternion(_qt);
-        if (posture.seated) {
+        l.frame.getWorldQuaternion(_qt);
+        _back.copy(l.out).applyQuaternion(_qt);
+        if (posture.seated && !l.robe) {
           // Over the seat behind: the upper bone along the back, the lower one laid back.
           _target.copy(_rest);
           if (l.level > 0) _target.addScaledVector(_back, 1.6).normalize();
         } else {
           _target.copy(DOWN).addScaledVector(_air, l.air);
           // A breath of movement when still.
-          const sway = 0.06 + Math.min(0.08, speed * 0.01);
+          const sway = (0.06 + Math.min(0.08, speed * 0.01)) * (l.robe ? TUNING.robe.sway : 1);
           _target.addScaledVector(_back, Math.sin(time * 1.3 + l.phase) * sway * 0.6);
           _tmp.crossVectors(_back, DOWN);
           if (_tmp.lengthSq() > 1e-6)
@@ -141,7 +178,7 @@ export function createCloak(bones: readonly THREE.Bone[]): Cloak | null {
               Math.sin(time * 0.9 + l.phase * 1.3) * sway * 0.4,
             );
           _target.normalize();
-          // Never in through the back: past a little inward lean it falls back to lying along it.
+          // Never in through the body: past a little inward lean it falls back to lying along it.
           const floor = _rest.dot(_back) - (posture.along ? 0.02 : 0.14);
           const d = _target.dot(_back);
           if (d < floor) {

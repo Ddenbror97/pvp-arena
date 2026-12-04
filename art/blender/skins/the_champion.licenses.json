@@ -1,0 +1,239 @@
+{
+  "_comment": "The Champion (src/lib/fps/character-skins.ts the_champion): every third-party source in the shipped files, with its licence and what was changed; then every other model downloaded for it and why it was not used. Each used source's license.txt is committed under sources/<folder>/. All CC BY 4.0 or CC0, none marked NoAI or AI-generated; no paid assets; no ripped game models; no real boxer's likeness, tattoos or branding. Credits: public/fps/models/ATTRIBUTION.md.",
+  "skin": "the_champion",
+  "files": [
+    "public/fps/models/skins/the_champion.glb",
+    "public/fps/models/skins/the_champion-forearm.webp",
+    "public/fps/models/skins/the_champion-gloves-rifle.webp",
+    "public/fps/models/skins/the_champion-gloves-rifle-normal.webp",
+    "public/fps/models/skins/the_champion-gloves-pistol.webp",
+    "public/fps/models/skins/the_champion-gloves-pistol-normal.webp",
+    "public/store/skins/the_champion-card.webp",
+    "public/store/skins/the_champion-card.avif",
+    "public/store/skins/the_champion-hero.webp",
+    "public/store/skins/the_champion-hero.avif"
+  ],
+  "sources": [
+    {
+      "folder": "fighter",
+      "title": "Mr Sexy Man (Fighter with 13 Animations)",
+      "author": "Jungle Jim",
+      "url": "https://sketchfab.com/3d-models/mr-sexy-man-fighter-with-13-animations-127cc242790c422fb9599f774b1c9642",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the base: its CC4 topology, skin weights, hands, feet and the body's skin texture layout",
+      "changes": "fitted to the game's Police and Terrorist skeletons by its own weights; every body vertex drawn onto the anatomy below (a heavyweight's build), the arms and neck bulked further; the head replaced by the bust's face (below); the skin retoned to the bust's dark brown, scars and original tattoos painted; the skin under the clothes removed; decimated. Shared with Mad Joker for topology only: neither the face nor the build is his."
+    },
+    {
+      "folder": "anatomy",
+      "title": "Male base muscular anatomy",
+      "author": "Harshit Prajapati",
+      "url": "https://sketchfab.com/3d-models/male-base-muscular-anatomy-0954aa04666d45aab9633009318f7b66",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the body's shape (torso, arms and legs): the target every body vertex of the fighter is drawn onto",
+      "changes": "warped from its own joints onto the fighter's; its surface sampled as a shape target only (none of its own triangles or textures ship)"
+    },
+    {
+      "folder": "bust",
+      "title": "African Male Bust",
+      "author": "Nick Scott",
+      "url": "https://sketchfab.com/3d-models/african-male-bust-99e84a66505544d0b100516da6303eb8",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the face (and its colour and normal maps): an original boxer's face built over it",
+      "changes": "grafted onto the fighter's neck and welded; brow, nose, jaw and chin reshaped (a heavier brow, a broader nose and jaw); the beard, stubble, two scars and sweat painted; decimated"
+    },
+    {
+      "folder": "lionhead",
+      "title": "(FREE) Golden Lion Head Sculpture",
+      "author": "TahmidTauz",
+      "url": "https://sketchfab.com/3d-models/free-golden-lion-head-sculpture-ad94817c0b6f4960be1a3b301cae29e2",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the belt's lion centrepiece, the medallion's lion, and the lion reliefs on the sleeves and the boots and the lion tattoo ink (from its depth)",
+      "changes": "decimated, squashed to a relief and set on the belt plate and the medallion; its colour map recoloured to polished gold; its depth rendered into the reliefs and the tattoo"
+    },
+    {
+      "folder": "crown",
+      "title": "A royal crown – a prop",
+      "author": "Virtual Museums of Małopolska",
+      "url": "https://sketchfab.com/3d-models/a-royal-crown-a-prop-fcd365eacab747d58b8a54ccd178bcb4",
+      "license": "CC0-1.0",
+      "commercial": true,
+      "used_for": "the crown over the belt's lion and the crown tattoo's ink (from its depth)",
+      "changes": "closed by a voxel remesh, decimated and squashed to a relief; polished gold (its own maps not used)"
+    },
+    {
+      "folder": "laurel",
+      "title": "Laurel Wreath",
+      "author": "Sleepingcattoo",
+      "url": "https://sketchfab.com/3d-models/laurel-wreath-3f68ca39015b421299d2b05a9ae189af",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the laurel wreath round the belt's lion",
+      "changes": "turned to lie flat on the plate, decimated and squashed to a relief, its gap at the top; its colour map recoloured to gold"
+    }
+  ],
+  "fonts": [
+    {
+      "name": "DejaVu Serif Bold",
+      "url": "https://dejavu-fonts.github.io/",
+      "license": "Bitstream Vera / DejaVu (free; embedding and rendering allowed)",
+      "used_for": "the robe's back lettering THE CHAMPION, rendered into the texture"
+    }
+  ],
+  "evaluated_not_used": [
+    {
+      "title": "Bandaged Hand",
+      "author": "Tom Johnson",
+      "url": "https://sketchfab.com/3d-models/bandaged-hand-c69e254cd84f42e9b4ca6f5d1b7f3dcc",
+      "license": "CC-BY-4.0",
+      "why": "the wraps are the hands' own skin lifted and painted (the fingers free)"
+    },
+    {
+      "title": "Lion fountain head",
+      "author": "jerryfisher",
+      "url": "https://sketchfab.com/3d-models/lion-fountain-head-44393a46a9d44fbbb4bb0bec6dc31d2a",
+      "license": "CC-BY-4.0",
+      "why": "the golden lion head (used) reads better as a roaring gold relief"
+    },
+    {
+      "title": "Male base mesh with muscle detail",
+      "author": "C.J..Goldman",
+      "url": "https://sketchfab.com/3d-models/male-base-mesh-with-muscle-detail-244061a0323b4d2e9c60d9aba374c937",
+      "license": "CC-BY-4.0",
+      "why": "the muscular anatomy (used) fits the fighter's proportions and joints better"
+    },
+    {
+      "title": "Cuban Chain",
+      "author": "Carlos.Maciel",
+      "url": "https://sketchfab.com/3d-models/cuban-chain-31e8e61797834a3bb72b900f746df1ea",
+      "license": "CC-BY-4.0",
+      "why": "a link-by-link chain is far over budget; the chain is a flattened tube with its links in the texture"
+    },
+    {
+      "title": "1D FRIEZE collection for free",
+      "author": "1d_inc",
+      "url": "https://sketchfab.com/3d-models/1d-frieze-collection-for-free-264ee40d6fcc442d991b4b56b01906aa",
+      "license": "CC-BY-4.0",
+      "why": "the ornaments are drawn in the texture pipeline"
+    },
+    {
+      "title": "LAUREL WREATH",
+      "author": "hueminers",
+      "url": "https://sketchfab.com/3d-models/laurel-wreath-81bb2c0a61ee4a9c82ef5276b79cffd4",
+      "license": "CC-BY-4.0",
+      "why": "Sleepingcattoo's wreath (used) is lighter and reads better as a relief"
+    },
+    {
+      "title": "Shorts Boxer",
+      "author": "Ginny Sutton",
+      "url": "https://sketchfab.com/3d-models/shorts-boxer-4029542180bd4bb68a039fc00a200b3c",
+      "license": "CC-BY-4.0",
+      "why": "the trunks are built in the pipeline from the body"
+    },
+    {
+      "title": "Boxer - Boots",
+      "author": "Ginny Sutton",
+      "url": "https://sketchfab.com/3d-models/boxer-boots-e843e3e83750425db83a92ea77f900b7",
+      "license": "CC-BY-4.0",
+      "why": "open boundaries (holes) and a low, plain shape; the high-top boots are built in the pipeline"
+    },
+    {
+      "title": "Championships belt, wrestling, early 20th C",
+      "author": "urheilumuseo",
+      "url": "https://sketchfab.com/3d-models/championships-belt-wrestling-early-20th-c-6941903a55824949bf46eec776eb0893",
+      "license": "CC-BY-4.0",
+      "why": "the belt is built in the pipeline round the sourced lion, crown and laurel"
+    },
+    {
+      "title": "Free Rigged Male Basemesh",
+      "author": "Filip",
+      "url": "https://sketchfab.com/3d-models/free-rigged-male-basemesh-b8de3373addd4decac40400ee96c62e0",
+      "license": "CC-BY-4.0",
+      "why": "the fighter's CC4 topology and weights carry both rigs"
+    },
+    {
+      "title": "Free Pack - Male Base Mesh",
+      "author": "DuNguyn - Assets store",
+      "url": "https://sketchfab.com/3d-models/free-pack-male-base-mesh-44b8e235695442fab39b4439a1588618",
+      "license": "CC-BY-4.0",
+      "why": "the fighter's CC4 topology and weights carry both rigs"
+    },
+    {
+      "title": "Robe (Free)",
+      "author": "wolfgar74",
+      "url": "https://sketchfab.com/3d-models/robe-free-fcc16fda59e84ee29ea7e920d556d166",
+      "license": "CC-BY-4.0",
+      "why": "the robe (open front, elbow sleeves, skirt, fringe) is built in the pipeline from the body; looked at for folds only"
+    },
+    {
+      "title": "Yrjö Saarela's Wrestling Boot",
+      "author": "urheilumuseo",
+      "url": "https://sketchfab.com/3d-models/yrjo-saarelas-wrestling-boot-376c999be8944df4bc8e5302f95750df",
+      "license": "CC-BY-4.0",
+      "why": "a museum scan of an old wrestling boot; the boots are built in the pipeline"
+    },
+    {
+      "title": "Male body base mesh (highpoly)",
+      "author": "Mandrake",
+      "url": "https://sketchfab.com/3d-models/male-body-base-mesh-highpoly-9311f4f8fa1a4fe4bb0027ff7e8fd795",
+      "license": "CC-BY-4.0",
+      "why": "no detail bake was needed: the anatomy's own shape carries the muscles"
+    },
+    {
+      "title": "bodybuilder base mesh",
+      "author": "Rouker",
+      "url": "https://sketchfab.com/3d-models/bodybuilder-base-mesh-f9218d0b1a834c52acc93eb6a88934fe",
+      "license": "CC-BY-4.0",
+      "why": "a stage bodybuilder's proportions; the heavyweight build is the anatomy with bulked arms and neck"
+    },
+    {
+      "title": "FREE DOWNLOAD Athletic African man walking 223",
+      "author": "deep3dstudio",
+      "url": "https://sketchfab.com/3d-models/free-download-athletic-african-man-walking-223-f9a8e3b108f04e998815593f78f163b1",
+      "license": "CC-BY-4.0",
+      "why": "looked at for skin tone only; the tone is measured from the bust's own map; none of its geometry or textures ships"
+    },
+    {
+      "title": "Bearded Man",
+      "author": "kand8998",
+      "url": "https://sketchfab.com/3d-models/bearded-man-60947a1819a1407685cb4332e894e585",
+      "license": "CC-BY-4.0",
+      "why": "the beard is a shell lifted off the face and painted as tight coils"
+    },
+    {
+      "title": "Wanderer Hooded Cloak | Realistic 3D Model",
+      "author": "BlendWear",
+      "url": "https://sketchfab.com/3d-models/wanderer-hooded-cloak-realistic-3d-model-0ad374878759403699f80cbe5a584d88",
+      "license": "CC-BY-4.0",
+      "why": "the hood is built in the pipeline round the head; looked at for folds only"
+    }
+  ],
+  "not_found": [
+    {
+      "title": "AGW championship belt (named in the brief)",
+      "why": "deleted from Sketchfab (404) before download"
+    },
+    {
+      "title": "other championship belts found",
+      "why": "copies of real title belts (WWE and others): not used"
+    },
+    {
+      "title": "a boxer modelled on a real fighter, a robe ripped from a commercial game, AI-generated or NoAI models",
+      "why": "excluded by the brief"
+    }
+  ],
+  "original": [
+    "the face's boxer features, the beard, stubble, scars and sweat",
+    "every tattoo: lions, crowns, laurels and ornamental bands (original designs)",
+    "the hooded black satin robe: open front, elbow sleeves, skirt, gold lapels and cuffs, laurel garlands, the back's crown, wreath, THE CHAMPION lettering and glove emblem, the skirt's great laurels, the gold fringe",
+    "the trunks with gold bands, laurels and crown",
+    "the championship belt's band, plates, side plates and red stones",
+    "the gold chain and the medallion's disc and bail",
+    "the white hand wraps (third person on the hands; first person painted in the game's own glove UV layouts)",
+    "the black-and-gold high-top boxing boots with gold laces, eyelets and lion reliefs",
+    "every texture, the robe's eight cosmetic bones and weights, the levels of detail and the first-person forearm map"
+  ]
+}

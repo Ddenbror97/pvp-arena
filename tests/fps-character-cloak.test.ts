@@ -111,3 +111,116 @@ describe('Azrael\'s cloak (owner, 2026-12-01: "must not behave like a solid piec
     expect(tip.z - a.z).toBeGreaterThan(0.05);
   });
 });
+
+/**
+ * The Champion's robe skirt (robe_<A-D><1|2>): four chains of two hung from the hips round the
+ * skirt (the left side, the back's left and right, the right side), the spine above the hips.
+ */
+function robeRig() {
+  const root = new THREE.Object3D();
+  const hips = new THREE.Bone();
+  hips.name = "Hips";
+  hips.position.set(0, 0.98, 0);
+  root.add(hips);
+  const spine = new THREE.Bone();
+  spine.name = "Spine";
+  spine.position.set(0, 0.1, 0);
+  hips.add(spine);
+  const bones: THREE.Bone[] = [];
+  for (const [tag, az] of [
+    ["A", 80],
+    ["B", 150],
+    ["C", -150],
+    ["D", -80],
+  ] as const) {
+    // Azimuth from the front (−z), + to his left (+x); the top 17 cm out, 15 cm up.
+    const a = (az * Math.PI) / 180;
+    const out = new THREE.Vector3(Math.sin(a), 0, -Math.cos(a));
+    const b1 = new THREE.Bone();
+    b1.name = `robe_${tag}1`;
+    b1.position.copy(out.clone().multiplyScalar(0.17)).setY(0.15);
+    b1.userData["cosmetic"] = true;
+    hips.add(b1);
+    const b2 = new THREE.Bone();
+    b2.name = `robe_${tag}2`;
+    b2.position.copy(out.clone().multiplyScalar(0.03)).setY(-0.6);
+    b2.userData["cosmetic"] = true;
+    b1.add(b2);
+    bones.push(b1, b2);
+  }
+  root.updateMatrixWorld(true);
+  return { root, hips, bones };
+}
+
+function runRobe(
+  frames: number,
+  velocity: THREE.Vector3,
+  posture = {},
+  tip?: (r: ReturnType<typeof robeRig>) => void,
+) {
+  const r = robeRig();
+  tip?.(r);
+  r.root.updateMatrixWorld(true);
+  const robe = createCloak(r.bones)!;
+  for (let i = 0; i < frames; i++) {
+    r.root.updateMatrixWorld(true);
+    robe.update(1 / 60, velocity, posture);
+  }
+  r.root.updateMatrixWorld(true);
+  return r;
+}
+
+/** Angle (rad) between a chain's upper bone now and at rest. */
+function swing(b1: THREE.Bone, rest: THREE.Quaternion) {
+  return b1.quaternion.angleTo(rest);
+}
+
+describe("The Champion's robe skirt (robe_* chains hung from the hips)", () => {
+  it("finds its four chains and hangs at rest when still", () => {
+    const r = runRobe(240, new THREE.Vector3());
+    for (const b of r.bones)
+      expect(
+        Number.isFinite(b.quaternion.x + b.quaternion.y + b.quaternion.z + b.quaternion.w),
+      ).toBe(true);
+    for (const b1 of r.bones.filter((_, i) => i % 2 === 0)) expect(hang(b1).y).toBeLessThan(-0.95);
+  });
+  it("trails a runner a little, bounded well below the cloak's swing", () => {
+    const rest = robeRig().bones.map((b) => b.quaternion.clone());
+    const r = runRobe(180, new THREE.Vector3(0, 0, -6.5));
+    // The back's chains swing back (+z) ...
+    expect(hang(r.bones[2]!).z).toBeGreaterThan(0.1);
+    // ... and no upper bone past ~32° from its rest, even in a freefall.
+    const fall = runRobe(180, new THREE.Vector3(0, -55, 0));
+    for (let i = 0; i < 8; i += 2) {
+      expect(swing(r.bones[i]!, rest[i]!)).toBeLessThan(0.6);
+      expect(swing(fall.bones[i]!, rest[i]!)).toBeLessThan(0.6);
+    }
+  });
+  it("never swings in through the legs: lying prone each chain stays on its own side", () => {
+    // Prone: the hips tipped forward onto the face (the back up, +y).
+    const r = runRobe(200, new THREE.Vector3(), { along: true }, (r) => {
+      r.hips.rotation.x = -Math.PI / 2;
+    });
+    // The back's chains (B, C) now hang along the back, not down into the body.
+    for (const b1 of [r.bones[2]!, r.bones[4]!]) expect(hang(b1).y).toBeGreaterThan(-0.15);
+  });
+  it("hangs when seated (the cloak's lay-back over the seat is the cloak's alone)", () => {
+    const r = runRobe(200, new THREE.Vector3(), { seated: true });
+    for (const b1 of r.bones.filter((_, i) => i % 2 === 0)) expect(hang(b1).y).toBeLessThan(-0.9);
+  });
+  it("swings with a cloak on the same character, each with its own tuning", () => {
+    const a = rig();
+    const b = robeRig();
+    const both = createCloak([...a.bones, ...b.bones])!;
+    for (let i = 0; i < 120; i++) {
+      a.root.updateMatrixWorld(true);
+      b.root.updateMatrixWorld(true);
+      both.update(1 / 60, new THREE.Vector3(0, 0, -6.5));
+    }
+    a.root.updateMatrixWorld(true);
+    b.root.updateMatrixWorld(true);
+    // The cloak trails as before; the robe less.
+    expect(hang(a.bones[2]!).z).toBeGreaterThan(0.3);
+    expect(hang(b.bones[2]!).z).toBeLessThan(hang(a.bones[2]!).z);
+  });
+});

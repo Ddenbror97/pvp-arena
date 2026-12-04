@@ -29,6 +29,27 @@ def outfit_level(o, role, lod=0):
     return o.name.startswith(role) and re.search(r"-lod\d+-outfit", o.name) is None
 
 
+ROBE_BONE = re.compile(r"^robe_[A-Z]\d$")
+
+
+def fold_robe(o):
+    """The Champion's robe chains (robe_*: cosmetic bones the game hangs from the hips and swings,
+    character-cloak.ts) at rest for a check on the base skeleton, which has no such bones: their
+    weights moved to Hips, where the chains hang from (otherwise the armature would drop them
+    and the skirt would follow the thighs alone)."""
+    groups = [g for g in o.vertex_groups if ROBE_BONE.match(g.name)]
+    if not groups:
+        return
+    hips = o.vertex_groups.get("Hips") or o.vertex_groups.new(name="Hips")
+    idx = {g.index for g in groups}
+    for v in o.data.vertices:
+        w = sum(g.weight for g in v.groups if g.group in idx)
+        if w > 0:
+            hips.add([v.index], w, "ADD")
+    for g in groups:
+        o.vertex_groups.remove(g)
+
+
 def import_gltf(path):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
