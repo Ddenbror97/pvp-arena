@@ -1,8 +1,7 @@
 # The Champion (legendary character skin, Hall of Champions)
 
-Owner's brief and reference image, 2026-12-04. Internal id `the_champion`, code 12. Unreleased:
-`availability: "dev"` (admins only) and an inactive cosmetic until the owner approves the look,
-performance and price (suggested $19.99).
+Owner's brief and reference image, 2026-12-04. Internal id `the_champion`, code 12, on sale at
+$19.99 (owner, 2026-12-04).
 
 An original fictional heavyweight boxing champion. He is not modelled on any real boxer: the
 face, beard, scars and tattoos are designed here, and nothing carries a real fighter's name,
@@ -142,12 +141,12 @@ LOD0 (32.5k), and the levels bring that down from 8 m.
 ## Store, locker and first person
 
 - Registry: `src/lib/fps/character-skins.ts`, `the_champion`, code 12, legendary, all modes,
-  both rigs, `availability: "dev"`, collection `hall_of_champions`. Code 10 is Mad Queen's; 11 is
+  both rigs, `availability: "released"`, collection `hall_of_champions`. Code 10 is Mad Queen's; 11 is
   kept for the Undertaker (in progress on another branch).
 - Store art: `public/store/skins/the_champion-card.{webp,avif}` and
   `the_champion-hero.{webp,avif}` (`node scripts/store/render-previews.mjs the_champion`).
-- Database: `supabase/migrations/20261204120000_fps_the_champion_skin.sql` adds the cosmetic
-  inactive (`active = false`). It has not been applied. No store product is added.
+- Database: `20261204120000_fps_the_champion_skin.sql` adds the cosmetic (inactive), and
+  `20261204121000_store_release_the_champion.sql` activates it and adds the store product.
 - First-person wraps: white wraps to the knuckles, fingers bare, in the game's two shared glove
   layouts (`the_champion-gloves-{rifle,pistol}[-normal].webp`, `whiskey_fp_gloves.py
 --leather=0.82,0.8,0.753 --cover=0.1 --nail=0.55,0.4,0.34`, his skin 0.357,0.235,0.176).
@@ -166,6 +165,6 @@ LOD0 (32.5k), and the levels bring that down from 8 m.
 
 ## Release
 
-Not released. To release after the owner approves: apply the migration, set it active, add a
-store product, and set `availability: "released"` (as Mad Joker's
-`20261203215100_store_release_mad_joker.sql`).
+On sale at $19.99 (owner, 2026-12-04): `availability: "released"`, the cosmetic set active and
+the store product `the_champion` added by `20261204121000_store_release_the_champion.sql` (sort
+order 100, after Mad Queen). Price, visibility and order stay editable in the admin console.

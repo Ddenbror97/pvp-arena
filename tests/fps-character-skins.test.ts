@@ -412,11 +412,11 @@ describe("The Champion", () => {
     sources: { folder: string; title: string; author: string; url: string; license: string }[];
     evaluated_not_used: { title: string; url: string; license: string; why: string }[];
   };
-  it("is named The Champion, legendary, and unreleased (admins only) until the owner approves", () => {
+  it("is named The Champion, legendary, and on sale", () => {
     const s = CHARACTER_SKINS.the_champion;
     expect(s.name).toBe("The Champion"); // owner, 2026-12-04: "name should only be The Champion"
     expect(s.rarity).toBe("legendary"); // owner's choice on the decision card (no Mythic tier)
-    expect(s.availability).toBe("dev");
+    expect(s.availability).toBe("released"); // on sale (owner, 2026-12-04)
     expect(s.collection).toBe("hall_of_champions");
     expect(s.keepBase).toEqual({ police: [], terrorist: [] });
   });

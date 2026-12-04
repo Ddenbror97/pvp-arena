@@ -423,7 +423,7 @@ python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-776
 
 ## The Champion (champion.py)
 
-A legendary, unreleased Hall of Champions skin (owner's brief and reference image, 2026-12-04):
+A legendary Hall of Champions skin, on sale at $19.99 (owner's brief and reference image, 2026-12-04):
 an original heavyweight boxer, no real fighter's likeness, tattoos or branding. Mad Joker's
 fighter (`sources/fighter`) for the topology and weights only: the body is drawn onto a muscular
 anatomy (`sources/anatomy`, `champion_body.py`) and bulked, and the face is a bust's

@@ -351,8 +351,8 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     // own weights: skeletons, hitboxes, animation and camera unchanged. The robe's skirt swings
     // on eight cosmetic bones (robe_*, character-cloak.ts). Levels of detail (skin_lods.mjs). No
     // vest range: the battle royale draws him whole. Code 12 (10 is Mad Queen's; 11 is kept for
-    // the Undertaker, in progress). Unreleased (admins only) until the owner approves look,
-    // performance and price: 20261204120000_fps_the_champion_skin.sql (inactive).
+    // the Undertaker, in progress). On sale at $19.99 (owner, 2026-12-04):
+    // 20261204120000_fps_the_champion_skin.sql, 20261204121000_store_release_the_champion.sql.
     asset: "/fps/models/skins/the_champion.glb",
     keepBase: { police: [], terrorist: [] },
     firstPerson: {
@@ -373,7 +373,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       },
     },
     preview: { swatch: ["#0E0D10", "#D4A23A", "#5B3C2D", "#EDEAE2", "#8E1324"] },
-    availability: "dev",
+    availability: "released",
     collection: "hall_of_champions",
   },
 };

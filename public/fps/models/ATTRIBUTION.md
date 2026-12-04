@@ -447,7 +447,7 @@ first-person forearm map. License manifest: art/blender/skins/mad_queen.licenses
 
 ## The Champion (skins/the_champion.glb, skins/the_champion-*.webp)
 
-A legendary Hall of Champions skin (owner's brief and reference image, 2026-12-04; unreleased):
+A legendary Hall of Champions skin (owner's brief and reference image, 2026-12-04; on sale at $19.99):
 an original, fictional heavyweight boxing champion, built with the same pipeline
 (art/blender/skins, champion.py) on the unchanged Police and Terrorist skeletons, with his own
 face and build. Made for this project: the boxer's features, beard, stubble, scars and every
