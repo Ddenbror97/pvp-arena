@@ -50,6 +50,7 @@ def log(*a):
 def design():
     B, parts = SB.load(os.path.join(S.HERE, "sources", "anna", "scene.gltf"))
     Lc = SB.cc_landmarks(B, parts)
+    LC_CACHE.update(Lc)
     srcs = SB.source_objects(parts)
     skin = SD.skin_union(srcs)
     for o in list(bpy.data.objects):
@@ -119,7 +120,7 @@ def weights(objs, extras):
         elif k == "jacket" or k.startswith("cuff-"):
             G.weights_from(o, full, smooth_iters=3, only=upper)
         elif k == "briefs" or k.startswith(("stockband", "garter", "legstrap", "dropstrap")):
-            G.weights_from(o, full, smooth_iters=2, only=legs_hips)
+            G.weights_from(o, full, smooth_iters=0, only=legs_hips)
         elif k == "belt":
             pass
         elif k.startswith("wrist-"):
@@ -150,9 +151,9 @@ def weights(objs, extras):
 def follow_shirt(top, jk):
     """The top's halter straps and back under the shirt take the shirt's weights (they move as
     one); its cups between the shirt's fronts keep the body's."""
+    # (The jacket is cut 1 cm clear of the cups and band, so only the halter up under its collar.)
     P = S.verts(top)
-    h = np.clip((np.abs(P[:, 0]) - 0.13) / 0.03, 0, 1)
-    MQ.follow(top, jk, np.where(P[:, 1] > 0.03, 1.0, h))
+    MQ.follow(top, jk, np.clip((P[:, 2] - 1.36) / 0.03, 0, 1))
 
 
 def ponytail_weights(tail, path):
@@ -190,8 +191,11 @@ def covered(skin, top_field, Lc):
     legbody = np.isin(vpart, ["leg", "body"])
     tv, bv = top_field(V), D.briefs_field(V)
     inner = (vpart == "leg") & (np.abs(V[:, 0]) < 0.11) & (V[:, 2] < 0.9)
-    vin = (torso & (tv > 0.014)) | (legbody & (bv > np.where(inner, 0.035, 0.025)))
+    vin = (torso & (tv > 0.02)) | (legbody & (bv > np.where(inner, 0.035, 0.025)))
     vin |= (vpart == "leg") & (V[:, 2] < BOOT_CUT)
+    # The crotch's skin stays under the briefs' gusset (pulled in, moving with it): cut away, the
+    # gap between the gusset and the inner thighs would look into the body.
+    vin &= ~((np.abs(V[:, 0]) < 0.07) & (V[:, 2] < 0.87) & (V[:, 2] > BOOT_CUT) & (bv < 0.015))
     # Under the short sleeves (the upper arm from 8 % to the cuff).
     armv = vpart == "arm"
     for side in ("Left", "Right"):
@@ -199,10 +203,10 @@ def covered(skin, top_field, Lc):
         u = el - sh
         t = ((V - sh) @ u) / (u @ u)
         d, _ = S.point_segment_distance(V, sh, el)
-        vin |= armv & (t > 0.08) & (t < 0.36) & (d < 0.08)
+        vin |= armv & (t > 0.15) & (t < 0.36) & (d < 0.08)
     # The back and sides under the shirt (from the top's band up to the collar).
-    ow = np.interp(V[:, 2], [1.12, 1.2, 1.3, 1.36, 1.41], [0.175, 0.175, 0.16, 0.12, 0.075])
-    back = (vpart == "body") & (V[:, 2] > 1.19) & (V[:, 2] < 1.4) & ((V[:, 1] > 0.04) | (np.abs(V[:, 0]) > ow + 0.04))
+    # (only well inside the jacket's own outline, so no gap opens at its edges).
+    back = (vpart == "body") & (V[:, 2] < 1.4) & (D.jacket_body_field(V) > 0.05)
     vin |= back
     return vin
 
@@ -214,7 +218,9 @@ def cut_skin(skin, top_field, Lc):
     P = S.verts(skin)
     N = G.vertex_normals(skin)
     tv, bv = top_field(P), D.briefs_field(P)
-    pull = np.maximum(np.clip(tv / 0.012, 0, 1) * 0.004, np.clip(bv / 0.012, 0, 1) * 0.0035)
+    # (under the cups deeper in: 4 mm at the edge to 12 mm, so no squeeze of a pose brings it out)
+    pull = np.maximum(np.clip(tv / 0.012, 0, 1) * 0.004 + np.clip((tv - 0.008) / 0.012, 0, 1) * 0.008,
+                      np.clip(bv / 0.012, 0, 1) * 0.0035)
     S.set_verts(skin, P - N * pull[:, None])
 
 
@@ -249,7 +255,31 @@ def follow_briefs(skin, br):
     vpart = np.empty(len(P), object)
     for p, k in zip(skin.data.polygons, part):
         vpart[list(p.vertices)] = k
-    MQ.follow(skin, br, np.clip(D.briefs_field(P) / 0.006, 0, 1) * np.isin(vpart, ["body", "leg"]))
+    MQ.follow(skin, br, np.clip((D.briefs_field(P) + 0.012) / 0.015, 0, 1) * np.isin(vpart, ["body", "leg"]))
+
+
+LC_CACHE = {}
+
+
+def follow_jacket_skin(skin, jk):
+    """The skin left round the jacket's edges (the sides under the arms, the back under its hem)
+    takes the jacket's weights, so in a pose the two move as one and no skin comes through it."""
+    P = S.verts(skin)
+    part = SD.part_of_faces(skin)
+    vpart = np.empty(len(P), object)
+    for p, k in zip(skin.data.polygons, part):
+        vpart[list(p.vertices)] = k
+    # (its field is -1 cm and less over the top: the skin round the cups stays with the top)
+    h = np.clip((D.jacket_body_field(P) + 0.006) / 0.01, 0, 1) * (vpart == "body") * (P[:, 2] > 1.15) * (P[:, 2] < 1.4)
+    # And the upper arm under the short sleeve (to 45 %, off by 52 %: the sleeve ends at 42 %).
+    for side in ("Left", "Right"):
+        a, b = (np.asarray(LC_CACHE[side + k]) for k in ("Arm", "ForeArm"))
+        u = b - a
+        t = ((P - a) @ u) / (u @ u)
+        d, _ = S.point_segment_distance(P, a, b)
+        ha = np.clip((0.52 - t) / 0.07, 0, 1) * (t > -0.05) * (d < 0.09) * (vpart == "arm")
+        h = np.maximum(h, ha)
+    MQ.follow(skin, jk, h)
 
 
 def follow_top(skin, top, top_field):
@@ -258,13 +288,14 @@ def follow_top(skin, top, top_field):
     vpart = np.empty(len(P), object)
     for p, k in zip(skin.data.polygons, part):
         vpart[list(p.vertices)] = k
-    MQ.follow(skin, top, np.clip(top_field(P) / 0.006, 0, 1) * (vpart == "body"))
+    # (from 1.5 cm outside its edge in: the skin round the edge moves with the top, never through it)
+    MQ.follow(skin, top, np.clip((top_field(P) + 0.015) / 0.015, 0, 1) * (vpart == "body"))
 
 
 def budgets(objs, extras, Lc):
     objs["skin"] = budget_skin(objs["skin"], extras["top_field"], Lc, BUDGET["skin"])
-    G.decimate_to(objs["briefs"], BUDGET["briefs"])
-    G.decimate_to(objs["jacket"], BUDGET["jacket"])
+    D.decimate_keep_edges(objs["briefs"], BUDGET["briefs"])
+    D.decimate_keep_edges(objs["jacket"], BUDGET["jacket"])
     G.decimate_to(objs["belt"], BUDGET["belt"])
     G.decimate_to(objs["ponytail"], BUDGET["ponytail"])
     for k, o in objs.items():
@@ -382,7 +413,9 @@ def fit_one_boot(name, lo, hi, axis, skin_tree, top_z, margin=0.0035):
         loc, _ = G.cast(skin_tree, c, d, 0.3)
         if loc is None:
             continue
-        r = np.linalg.norm((loc - c)[:2]) + (margin - 0.0025 if lining[i] else margin + 0.0015)
+        # (looser over the knee, toward the rim, where the leg's bend pushes the skin out)
+        loose = 0.004 * np.clip((p[2] - (top_z - 0.09)) / 0.06, 0, 1)
+        r = np.linalg.norm((loc - c)[:2]) + loose + (margin - 0.0025 if lining[i] else margin + 0.0015)
         q = c + d * r
         q[2] = p[2]
         w = np.clip((p[2] - (z0 - 0.04)) / 0.05, 0, 1)
@@ -507,6 +540,7 @@ def main():
     clear_layers(objs, extras["full"])
     follow_briefs(objs["skin"], objs["briefs"])
     follow_top(objs["skin"], objs["top"], extras["top_field"])
+    follow_jacket_skin(objs["skin"], objs["jacket"])
     log("layers cleared")
     bpy.data.objects.remove(extras["full"])
     for k, o in objs.items():

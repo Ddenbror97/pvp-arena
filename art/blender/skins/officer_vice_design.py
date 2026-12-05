@@ -262,7 +262,7 @@ def top_strap_spec(sx):
             (0.05 * sx, 1.435, "back", 0), (0.025 * sx, 1.445, "back", 0), (0.0, 1.445, "back", 0)]
 
 
-CUP = {"inner": (0.008, 1.152), "apex": (0.066, 1.335), "outer": (0.176, 1.158)}
+CUP = {"inner": (0.008, 1.152), "apex": (0.066, 1.335), "outer": (0.188, 1.156)}
 TOP_HEM = 1.15
 BAND_TOP = 1.176
 
@@ -298,6 +298,77 @@ def top_field(P, paths):
     return f
 
 
+def decimate_keep_edges(o, target, rings=2):
+    """Decimate with the open edges (and `rings` rows in from them) protected, so a cut hem
+    stays a smooth line instead of the collapse's zigzag."""
+    import bmesh
+    t = G.tris(o)
+    if t <= target:
+        return o
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    keep = {v.index for e in bm.edges if e.is_boundary for v in e.verts}
+    for _ in range(rings):
+        keep |= {w.index for v in bm.verts if v.index in keep for e in v.link_edges for w in e.verts}
+    bm.free()
+    vg = o.vertex_groups.new(name="keep")
+    vg.add(sorted(keep), 1.0, "REPLACE")
+    G.apply_mod(o, "DECIMATE", ratio=target / t, use_collapse_triangulate=True,
+                vertex_group="keep", vertex_group_factor=1000.0, invert_vertex_group=True)
+    o.vertex_groups.remove(o.vertex_groups["keep"])
+    return o
+
+
+def shell(o, thickness):
+    """A closed shell inward (Solidify without even offset: its even offset throws a vertex off
+    where a decimated cut corner folds), then any inner vertex still farther than 2x the
+    thickness from its outer twin put back on the twin's normal."""
+    n = len(o.data.vertices)
+    P0 = S.verts(o)
+    N0 = G.vertex_normals(o)
+    G.apply_mod(o, "SOLIDIFY", thickness=thickness, offset=-1.0, use_rim=True, use_even_offset=False,
+                use_quality_normals=True)
+    P = S.verts(o)
+    if len(P) >= 2 * n:
+        d = np.linalg.norm(P[n:2 * n] - P0, axis=1)
+        bad = d > thickness * 2
+        P[n:2 * n][bad] = P0[bad] - N0[bad] * thickness
+        S.set_verts(o, P)
+        if bad.any():
+            print("[officer_vice] shell fixed", int(bad.sum()), o.name, flush=True)
+    return o
+
+
+def drop_islands(o, min_frac=0.08):
+    """Delete loose pieces an iso-cut left (smaller than min_frac of the biggest piece's area)."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.faces.ensure_lookup_table()
+    seen, islands = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        stack, isl = [f], []
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            isl.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index)
+                        stack.append(h)
+        islands.append((sum(g.calc_area() for g in isl), isl))
+    big = max(a for a, _ in islands) if islands else 0
+    gone = [g for a, isl in islands if a < big * min_frac for g in isl]
+    if gone:
+        bmesh.ops.delete(bm, geom=gone, context="FACES")
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
+    return len([1 for a, _ in islands if a < big * min_frac])
+
+
 def bikini_top(skin, tree, budget):
     """The halter top: the torso's skin cut along top_field (with the halter straps), lifted
     4 mm, the underside of each cup drawn taut (no bridge across the cleavage), a 2.5 mm closed
@@ -313,9 +384,11 @@ def bikini_top(skin, tree, budget):
     top = G.duplicate_faces(skin, "src-top", keep)
     field = lambda Q: top_field(Q, paths)
     G.triangulate(top)
-    G.decimate_to(top, int(budget * 6))
+    G.apply_mod(top, "SUBSURF", levels=1, render_levels=1, subdivision_type="SIMPLE")
+    G.triangulate(top)
     G.iso_cut(top, field)
-    G.smooth_boundary(top, 3, 0.4)
+    print("[officer_vice] top islands dropped", drop_islands(top, 0.2), flush=True)
+    G.smooth_boundary(top, 10, 0.5)
     P = S.verts(top)
     N = G.vertex_normals(top)
     P0 = P + N * 0.004
@@ -329,7 +402,7 @@ def bikini_top(skin, tree, budget):
     P[:, 1] = np.minimum(P0[:, 1] - lift, P0[:, 1])
     S.set_verts(top, P)
     G.decimate_to(top, budget // 2 - 40)
-    G.solid_shell(top, 0.0025, offset=-1.0)
+    shell(top, 0.0025)
     G.triangulate(top)
     return top, field, paths
 
@@ -346,7 +419,9 @@ def leg_line(P):
     a = np.clip(ax / 0.135, 0, 1)
     front = 0.80 + 0.16 * a ** 1.1
     back = 0.795 + 0.12 * a ** 1.4
-    return front * (1 - t) + back * t
+    # (down under the crotch in the middle: the gusset closes between the thighs)
+    dip = 0.05 * np.exp(-(ax / 0.045) ** 2)
+    return front * (1 - t) + back * t - dip
 
 
 def briefs_field(P):
@@ -373,15 +448,31 @@ def briefs(skin, Lc):
     G.remesh(o, 0.0045)
     G.smooth(o, 4, 0.5, keep_boundary=False)
     G.iso_cut(o, briefs_field)
-    G.smooth_boundary(o, 6, 0.5)
+    drop_islands(o, 0.05)
+    G.smooth_boundary(o, 14, 0.5)
     G.smooth(o, 2, 0.4)
     MD.clear_of(o, [(tree, 0.004)])
-    G.solid_shell(o, 0.002, offset=-1.0)
+    shell(o, 0.002)
     G.triangulate(o)
     return o
 
 
 # ---- the open uniform shirt (the cropped jacket, re-cut) ----------------------------------------------------
+
+
+def jacket_body_field(Q):
+    """The jacket's outline on the body (> 0 kept): open wide at the front, a bolero hem under
+    the shoulder blades rising over the bust's top in front, and 1 cm clear of the top's cups and
+    band (so it never runs under the top and pokes through). The skin cut uses it too."""
+    x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
+    open_w = np.interp(z, [1.12, 1.2, 1.3, 1.36, 1.41, 1.45, 1.48], [0.175, 0.175, 0.16, 0.12, 0.075, 0.04, 0.0])
+    front = np.clip(-y / 0.03, 0, 1)
+    f_open = np.abs(x) - open_w * front - 0.0001
+    rise = np.clip((0.1 - y) / 0.06, 0, 1)
+    rise = rise * rise * (3 - 2 * rise)
+    f_hem = z - (1.165 + 0.135 * rise)
+    f_top = -(SD.smax(cups_field(Q), np.minimum(z - TOP_HEM, BAND_TOP - z), 0.006) + 0.01)
+    return np.minimum.reduce([f_open, f_hem, f_top])
 
 
 def shirt(skin, top, Lc):
@@ -398,29 +489,25 @@ def shirt(skin, top, Lc):
     S.set_verts(o, S.warp(sc(S.verts(o)), src, dst, S.TOP_SEGMENTS, seam=seam))
 
     def jfield(Q):
-        x, y, z = Q[:, 0], Q[:, 1], Q[:, 2]
-        open_w = np.interp(z, [1.12, 1.2, 1.3, 1.36, 1.41, 1.45, 1.48], [0.175, 0.175, 0.16, 0.12, 0.075, 0.04, 0.0])
-        front = np.clip(-y / 0.03, 0, 1)
-        f_open = np.abs(x) - open_w * front - 0.0001
-        f_sl = np.full(len(Q), 1.0)
+        # The sleeves (out past the shoulder joint) are cut only at their ends: the body's hem and
+        # front opening would take their undersides away.
+        f = jacket_body_field(Q)
         for side, s in (("Left", 1), ("Right", -1)):
             a, b = np.asarray(Lc[side + "Arm"]), np.asarray(Lc[side + "ForeArm"])
             u = b - a
             t = ((Q - a) @ u) / (u @ u)
             on = (Q[:, 0] * s) > 0.14
-            f_sl = np.where(on, np.minimum(f_sl, (0.42 - t) * np.linalg.norm(u)), f_sl)
-        # A bolero's hem: under the shoulder blades at the back, rising in front over the bust's
-        # top (the fronts frame the top, they do not lie on the bust).
-        rise = np.clip((0.07 - y) / 0.08, 0, 1)
-        rise = rise * rise * (3 - 2 * rise)
-        f_hem = z - (1.165 + 0.135 * rise)
-        return np.minimum.reduce([f_open, f_sl, f_hem])
+            f_end = (0.42 - t) * np.linalg.norm(u)
+            arm = np.clip((t - 0.02) / 0.06, 0, 1)
+            f = np.where(on, np.minimum(f * (1 - arm) + 1.0 * arm, f_end), f)
+        return f
 
     G.triangulate(o)
-    G.apply_mod(o, "SUBSURF", levels=1, render_levels=1, subdivision_type="SIMPLE")
+    G.apply_mod(o, "SUBSURF", levels=2, render_levels=2, subdivision_type="SIMPLE")
     G.triangulate(o)
     G.iso_cut(o, jfield)
-    G.smooth_boundary(o, 10, 0.5)
+    print("[officer_vice] jacket islands dropped", drop_islands(o, 0.05), flush=True)
+    G.smooth_boundary(o, 24, 0.5)
     # Pinholes the cut left (loops under 3 cm round) filled; the real openings stay open.
     bm = bmesh.new()
     bm.from_mesh(o.data)
@@ -507,7 +594,7 @@ def belt(br, skin):
     """A 4 cm black duty belt low on the hips over the briefs' waist, oparaskos's buckle (silver)
     in front."""
     tree = G.bvh([br, skin])
-    band = G.ring_band(tree, (0, 0.01, 0.9), (0, 0.01, 1.0), 0.32, 0.72, 0.0014, 0.0055, "src-belt", sides=48, rows=3)
+    band = G.ring_band(tree, (0, 0.01, 0.9), (0, 0.01, 1.0), 0.33, 0.78, 0.0014, 0.0055, "src-belt", sides=48, rows=3)
     bt = G.bvh(band)
     loc, nor = G.cast(bt, (0, -0.5, 0.952), (0, 1, 0), 1.0)
     ms = import_meshes(SRC("ut_belt_buckle"))
@@ -681,10 +768,11 @@ def tall_boot(top, sides=30):
             pts.append((x, y, z))
         return pts
 
-    prof = [(0.0, -0.5, 0.42, 0.19, 0.13), (0.03, -0.51, 0.43, 0.195, 0.135), (0.05, -0.505, 0.425, 0.19, 0.13),
-            (0.1, -0.47, 0.4, 0.172, 0.125), (0.16, -0.39, 0.37, 0.155, 0.12), (0.24, -0.25, 0.34, 0.14, 0.115),
-            (0.33, -0.1, 0.32, 0.125, 0.112), (0.43, -0.02, 0.31, 0.115, 0.11), (0.55, 0.0, 0.3, 0.112, 0.108)]
-    zs = np.linspace(0.7, top, BOOT_SHAFT_RINGS)
+    # (A foot's own lines: a low toe box, a steep instep up to the ankle, no wedge.)
+    prof = [(0.0, -0.5, 0.42, 0.18, 0.125), (0.03, -0.51, 0.43, 0.185, 0.13), (0.06, -0.5, 0.425, 0.18, 0.128),
+            (0.1, -0.45, 0.415, 0.165, 0.124), (0.14, -0.3, 0.4, 0.15, 0.12), (0.19, -0.14, 0.37, 0.135, 0.115),
+            (0.25, -0.03, 0.34, 0.122, 0.112), (0.33, 0.0, 0.31, 0.114, 0.109), (0.45, 0.0, 0.3, 0.112, 0.108)]
+    zs = np.linspace(0.6, top, BOOT_SHAFT_RINGS)
     for z in zs:
         prof.append((z, 0.0, 0.3, 0.112, 0.108))
     rings = [outline(*p[1:], p[0]) for p in prof]

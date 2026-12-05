@@ -94,6 +94,47 @@ def synth_lids(lids, tree):
     return out
 
 
+def paint_modesty(col, pos, mask):
+    """Her nipples painted out to plain skin (owner's brief: full coverage), so no pose that slides
+    a cup aside can show one. Each areola is found by its colour (darker and redder than the skin
+    of the breast round it), painted with the tone of a ring round it, blended over the edge.
+    Returns (colour, coverage) (the normal map goes flat there too)."""
+    from scipy import ndimage
+    out = col.copy()
+    cov = np.zeros(mask.shape, np.float32)
+    lum = col.mean(-1)
+    red = col[..., 0] / np.maximum(col[..., 1], 0.02)
+    found = []
+    for sx in (1, -1):
+        reg = mask & (pos[..., 0] * sx > 0.03) & (pos[..., 0] * sx < 0.19) & (pos[..., 2] > 1.14) & (pos[..., 2] < 1.34) & (pos[..., 1] < -0.06)
+        if not reg.any():
+            continue
+        dark = reg & (lum < np.median(lum[reg]) * 0.88) & (red > np.median(red[reg]) + 0.04)
+        dark = ndimage.binary_opening(dark, iterations=1)
+        lab, n = ndimage.label(dark)
+        if n == 0:
+            continue
+        sizes = ndimage.sum(dark, lab, range(1, n + 1))
+        blob = lab == (1 + int(np.argmax(sizes)))
+        c = pos[blob].mean(0)
+        r = float(np.percentile(np.linalg.norm(pos[blob] - c, axis=-1), 95)) + 0.012
+        found.append((c[1], np.array([abs(c[0]), c[1], c[2]]), r))
+        print("[officer_vice] areola found", sx, np.round(c, 3), round(r, 3), flush=True)
+    # The surer find (the one forward on the breast, not a shadow under it), mirrored to both.
+    _, c0, r = min(found, key=lambda f: f[0]) if found else (0, np.array([0.112, -0.131, 1.25]), 0.03)
+    r = max(r, 0.04)
+    for sx in (1, -1):
+        c = c0 * np.array([sx, 1, 1])
+        d = np.linalg.norm(pos - c, axis=-1)
+        ring = mask & (d > r + 0.004) & (d < r + 0.016)
+        tone = np.median(col[ring], axis=0) if ring.any() else col[mask].mean(0)
+        w = np.clip((r + 0.004 - d) / 0.012, 0, 1) * mask
+        w = w * w * (3 - 2 * w)
+        out = out * (1 - w[..., None]) + tone * w[..., None]
+        cov = np.maximum(cov, w)
+    return out, cov
+
+
 def paint_makeup(col, pos, nrm, mask, lids, tree):
     """Glam: smoothed skin, a warm blush and contour, a smoky charcoal-brown eye with a sharp wing
     and lower liner, dark blonde arched brows, glossy red lips with a darker liner, a highlight on
@@ -557,6 +598,8 @@ def build(objs, boot, boot_rings, Lc, J, pony_base, head, top_field, fast=False)
                 rough = rough * (1 - hm) + 0.6 * hm
                 rough = rough * (1 - lips) + 0.15 * lips
                 hair_h = dilate(col.mean(-1) * hm, mask)
+            if name == "body":
+                col, modest = paint_modesty(col, pos, mask)
             if name == "arm":
                 col, gm = paint_gloves(col, pos, nrm, mask, J)
                 rough = rough * (1 - gm) + 0.35 * gm
@@ -568,6 +611,9 @@ def build(objs, boot, boot_rings, Lc, J, pony_base, head, top_field, fast=False)
         normal = load(nimg, half) if nimg else flat_normal(half)
         m2 = mask.reshape(half, 2, half, 2).all(axis=(1, 3))
         normal = dilate(normal, m2)
+        if name == "body":
+            mk = np.asarray(Image.fromarray((modest * 255).astype(np.uint8)).resize((half, half), Image.BILINEAR)).astype(np.float32)[..., None] / 255
+            normal = normal * (1 - mk) + flat_normal(half) * mk
         if name == "head":
             # The wrapped face keeps Anna's normal map off it: flat over the face.
             hs = np.asarray(Image.fromarray((np.clip(hair_h, 0, 1) * 255).astype(np.uint8)).resize((half, half), Image.BILINEAR)).astype(np.float32) / 255
