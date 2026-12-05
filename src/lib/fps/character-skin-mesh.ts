@@ -335,6 +335,20 @@ export function prepareSkin<T extends { scene: THREE.Object3D }>(gltf: T): Promi
   }
   return p.then(() => gltf);
 }
+/** Character skins being put on now (asked for, not yet worn or given up): see skinsBusy. */
+let skinsInFlight = 0;
+/** One more skin being put on; call the returned function once when it is worn or given up. */
+export function skinWorkStarted() {
+  skinsInFlight++;
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    skinsInFlight--;
+  };
+}
+export const skinsBusy = () => skinsInFlight > 0;
+
 /**
  * When an outfit may be put on (br-arena.ts sets it for a match): one a frame. Putting one on
  * (binding it, measuring the back for the worn gear) is ~7 ms; the pool's 16 bodies all changing

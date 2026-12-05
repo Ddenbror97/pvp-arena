@@ -504,7 +504,23 @@ export function setWeaponSkinCompiler(fn: SkinCompiler | null, only?: SkinCompil
  * different gun, a missing file or a model that does not match its UV file leaves the gun as it
  * is (never half-skinned).
  */
+let weaponSkinsInFlight = 0;
+/** Weapon skins being put on now (see skin-pipeline.ts, settled). */
+export const weaponSkinsBusy = () => weaponSkinsInFlight > 0;
 export async function applyWeaponSkin(
+  root: THREE.Object3D,
+  gun: SkinnableGun,
+  id: WeaponSkinId | null,
+  options: ApplyOptions,
+): Promise<boolean> {
+  weaponSkinsInFlight++;
+  try {
+    return await putOn(root, gun, id, options);
+  } finally {
+    weaponSkinsInFlight--;
+  }
+}
+async function putOn(
   root: THREE.Object3D,
   gun: SkinnableGun,
   id: WeaponSkinId | null,
