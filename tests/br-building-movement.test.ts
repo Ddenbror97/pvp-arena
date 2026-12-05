@@ -897,7 +897,7 @@ describe("in the air by what blocks overhead or is no floor (collision sweep, 20
 
 describe("pitched roofs as drawn (world pitch-v1, 2026-12-04)", () => {
   // A house's roof stood as a staircase of 30 cm voxels: up it the feet rose 0, 0.3, 0, 0.3 a
-  // tick, down it they fell the same. Its slope is a ramp of 5 cm slices now
+  // tick, down it they fell the same. Its slope is a ramp of 10 cm slices now
   // (art/blender/br/roof_ramps.mjs): a steady rise every tick, no tread.
   const run = (yaw: number) =>
     ({ forward: 1, strafe: 0, yaw, jump: false, sprint: false }) as DropInput;
@@ -924,13 +924,13 @@ describe("pitched roofs as drawn (world pitch-v1, 2026-12-04)", () => {
     // (From the eave: its first tick is on the eave's flat.)
     const up = walk([-764.19, 15.255, 3771.046], 3.145, 12).slice(1);
     for (const [i, d] of up.entries()) {
-      expect(d, `up, tick ${i}`).toBeGreaterThan(0.1);
-      expect(d, `up, tick ${i}`).toBeLessThan(0.21);
+      expect(d, `up, tick ${i}`).toBeGreaterThan(0.08);
+      expect(d, `up, tick ${i}`).toBeLessThan(0.22);
     }
-    const down = walk([-764.18, 17.346, 3773.4], 0.003, 14);
+    const down = walk([-764.18, 17.346, 3773.4], 0.003, 13);
     for (const [i, d] of down.entries()) {
-      expect(-d, `down, tick ${i}`).toBeGreaterThan(0.1);
-      expect(-d, `down, tick ${i}`).toBeLessThan(0.21);
+      expect(-d, `down, tick ${i}`).toBeGreaterThan(0.08);
+      expect(-d, `down, tick ${i}`).toBeLessThan(0.22);
     }
   });
 });

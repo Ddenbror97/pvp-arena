@@ -88,8 +88,8 @@
  * collision seams-v1 changed (military-hq, ns-colonial, nf-colonial-revival, nf-prairie-house:
  * their fill was keyed to the old boxes and none was used); and in the air a body goes on under
  * an edge overhead (a door's head in a jump: put down to clear it, as far as 0.4 m) and slides
- * off a trunk's top it falls onto instead of hanging inside it; and the pitched roofs of twelve
- * models (world pitch-v1, art/blender/br/roof_ramps.mjs) collide as their drawn slope, in 5 cm
+ * off a trunk's top it falls onto instead of hanging inside it; and the pitched roofs of eleven
+ * models (world pitch-v1, art/blender/br/roof_ramps.mjs) collide as their drawn slope, in 10 cm
  * slices, in place of the 30 cm voxel steps they stood as; all of which the client's movement
  * and shot prediction run too.
  */

@@ -28,7 +28,9 @@ import { attribute, readGlb } from "./glb-lite.mjs";
 
 const [base, version, list] = process.argv.slice(2);
 if (!list) throw new Error("usage: roof_ramps.mjs <base> <version> id[,id…]");
-const RISE = 0.05,
+// 10 cm a slice: every placement of a model holds its boxes in the server's baked island, and
+// 5 cm slices took the BR room over its memory budget (tests/br-worker-memory.test.ts).
+const RISE = 0.1,
   THICK = 0.35,
   /** Spans of one plane closer than this across are one slice (no body falls through it). */
   GAP = 0.5,
