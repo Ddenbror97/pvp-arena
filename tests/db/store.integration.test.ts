@@ -871,9 +871,9 @@ d("premium skin store (isolated schema)", () => {
           code: "PRODUCT_UNAVAILABLE",
         });
         expect(await pack(u, id)).toBeNull();
-        expect(
-          await err(as(u, (tx) => tx`select pvp_test.locker_equip_backpack(${id})`)),
-        ).toMatch(/NOT_FOUND/);
+        expect(await err(as(u, (tx) => tx`select pvp_test.locker_equip_backpack(${id})`))).toMatch(
+          /NOT_FOUND/,
+        );
         // Admins may wear any, for testing.
         expect(await pack(await admin(), id)).toBe(id);
       }
