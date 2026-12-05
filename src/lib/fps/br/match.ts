@@ -1,6 +1,12 @@
 import { CHARACTER_SKINS, skinFromCode, type CharacterSkinId } from "../character-skins";
 import { knifeSkinByIndex, knifeSkinIndex, skinForGun, weaponSkinCode } from "../weapon-skins";
 import { PARACHUTE_SKINS, parachuteSkinFromCode, type ParachuteSkinId } from "../parachute-skins";
+import {
+  BACKPACK_SKINS,
+  BR_PACK_SKIN_UNIT,
+  packSkinOfGear,
+  type BackpackSkinId,
+} from "../backpack-skins";
 import { dropBotInput, planDropBots, type DropBot } from "./drop-bots";
 import { BR_OCCLUDED } from "./remote-visibility";
 import {
@@ -227,6 +233,8 @@ export type BrSeat = Fighter & {
   skin?: import("../character-skins").CharacterSkinId;
   /** The parachute skin (parachute-skins.ts) from the human's signed ticket; bots: none. */
   chute?: ParachuteSkinId;
+  /** The backpack skin (backpack-skins.ts) from the human's signed ticket; bots: none. */
+  pack?: BackpackSkinId;
   bot: boolean;
   /** Last applied input sequence (humans). */
   seq: number;
@@ -3117,7 +3125,10 @@ function playerRow(s: BrSeat) {
       // 1048576 × the gun in hand's weapon skin code (weapon-skins.ts; bits 20–22, 0 = none).
       BR_WEAPON_SKIN_UNIT * ((gun?.skin ?? 0) & 7) +
       // 8388608 × the player's Karambit skin (knifeSkinIndex; bits 23–24, 0 = the standard knife).
-      BR_KNIFE_SKIN_UNIT * knifeCode(s),
+      BR_KNIFE_SKIN_UNIT * knifeCode(s) +
+      // 67108864 × the backpack skin's code (backpack-skins.ts; bits 26–27, 0 = as modelled),
+      // drawn on whichever level of pack is worn: cosmetic, on a change only like the others.
+      BR_PACK_SKIN_UNIT * packCode(s),
     // The guns carried but not in hand, drawn on the back (owner, 2026-11-17: others must see
     // the shotgun on the back of a player holding the sniper): carriedRow.
     s.dead ? 0 : carriedRow(s.kit),
@@ -3199,6 +3210,12 @@ export const BR_CHUTE_UNIT = 262144;
 function chuteCode(s: Pick<BrSeat, "chute" | "bot">) {
   return s.bot || !s.chute ? 0 : (PARACHUTE_SKINS[s.chute]?.code ?? 0) & 3;
 }
+function packCode(s: Pick<BrSeat, "pack" | "bot">) {
+  return s.bot || !s.pack ? 0 : (BACKPACK_SKINS[s.pack]?.code ?? 0) & 3;
+}
+/** The backpack skin a player row's gear field carries (bits 26–27). */
+export const brPackOf = packSkinOfGear;
+export { BR_PACK_SKIN_UNIT };
 /** The parachute skin a player row's gear field carries. */
 export function brChuteOf(gear: number | undefined): ParachuteSkinId {
   return parachuteSkinFromCode(Math.floor((gear ?? 0) / BR_CHUTE_UNIT) & 3);

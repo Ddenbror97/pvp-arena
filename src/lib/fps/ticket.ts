@@ -1,6 +1,7 @@
 import { isCharacterSkinId, type CharacterSkinId } from "./character-skins";
 import { WEAPON_SKINS, isWeaponSkinId, type SkinnableGun, type WeaponSkinId } from "./weapon-skins";
 import { isParachuteSkinId, type ParachuteSkinId } from "./parachute-skins";
+import { isBackpackSkinId, type BackpackSkinId } from "./backpack-skins";
 
 export type Admission = {
   v: 2;
@@ -33,6 +34,11 @@ export type Admission = {
    * app server (fps_parachute_skin) like the character skin. Absent: the default canopy.
    */
   chute?: ParachuteSkinId;
+  /**
+   * Battle royale: the backpack skin (backpack-skins.ts), resolved and ownership-checked by the
+   * app server (fps_backpack_skin) like the parachute. Absent: the packs as modelled.
+   */
+  pack?: BackpackSkinId;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -109,6 +115,7 @@ export async function verifyAdmission(
     }
     if (c.chute !== undefined && (!isParachuteSkinId(c.chute) || c.chute === "default"))
       delete c.chute;
+    if (c.pack !== undefined && (!isBackpackSkinId(c.pack) || c.pack === "default")) delete c.pack;
     return c;
   } catch {
     return null;

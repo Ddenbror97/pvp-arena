@@ -6,6 +6,7 @@ import {
 } from "./character-skins";
 import { WEAPON_SKINS, isWeaponSkinId, type SkinnableGun, type WeaponSkinId } from "./weapon-skins";
 import { isParachuteSkinId, parseParachuteSkinId, type ParachuteSkinId } from "./parachute-skins";
+import { isBackpackSkinId, parseBackpackSkinId, type BackpackSkinId } from "./backpack-skins";
 
 type Rpc = {
   rpc: (
@@ -104,3 +105,29 @@ export async function resolveParachuteSkin(
 
 /** The ticket claim for a resolved parachute skin (nothing for the default). */
 export const chuteClaim = (chute: ParachuteSkinId) => (chute === "default" ? {} : { chute });
+
+/**
+ * The backpack skin a player wears in this battle royale match (server side, before the ticket
+ * is signed): fps_backpack_skin answers from the database as the caller, like
+ * fps_parachute_skin (the requested skin if owned, or any for an admin testing; else the
+ * equipped, owned one; else none). One skin covers all three pack levels. Any failure is the
+ * default: a cosmetic never stops a player joining.
+ */
+export async function resolveBackpackSkin(
+  supabase: unknown,
+  requested: unknown,
+): Promise<BackpackSkinId> {
+  try {
+    const want = isBackpackSkinId(requested) && requested !== "default" ? requested : null;
+    const { data, error } = await (supabase as Rpc).rpc("fps_backpack_skin", {
+      p_requested: want,
+    });
+    if (error) return "default";
+    return parseBackpackSkinId(data);
+  } catch {
+    return "default";
+  }
+}
+
+/** The ticket claim for a resolved backpack skin (nothing for the default). */
+export const packClaim = (pack: BackpackSkinId) => (pack === "default" ? {} : { pack });

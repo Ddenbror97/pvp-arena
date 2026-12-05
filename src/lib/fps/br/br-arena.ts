@@ -1,5 +1,18 @@
 import { setFirstPersonSkin } from "../first-person-skin";
-import { brChuteOf, brKnifeSkinOf, brSkinOf, brWeaponSkinOf, carriedSkins } from "./match";
+import {
+  brChuteOf,
+  brKnifeSkinOf,
+  brPackOf,
+  brSkinOf,
+  brWeaponSkinOf,
+  carriedSkins,
+} from "./match";
+import {
+  BACKPACK_SKIN_IDS,
+  parseBackpackSkinId,
+  withPackSkin,
+  type BackpackSkinId,
+} from "../backpack-skins";
 import {
   isWeaponSkinId,
   WEAPON_SKINS,
@@ -246,6 +259,11 @@ import { TICK_MS } from "../simulation";
 import { KNIFE } from "../combat";
 import { releaseSharedRifleTextures } from "../rifle-materials";
 import { releaseWeaponSkins } from "../weapon-skin-material";
+import {
+  applyBackpackSkin,
+  backpackSkinTier,
+  releaseBackpackSkins,
+} from "./backpack-skin-material";
 import { litLookup } from "../shared-release";
 import { releaseSightLook } from "./sight-reticle";
 
@@ -585,6 +603,8 @@ export type BrArenaControls = {
   setOwnSkin(skin: unknown): void;
   /** Your own parachute skin, as the server admitted you (brAdmission `chute`). */
   setOwnChute(chute: unknown): void;
+  /** Your backpack's skin (the ticket's, backpack-skins.ts): on whichever level you wear. */
+  setOwnPack(pack: unknown): void;
   /** Your Karambit's weapon skin (from the admission; null: the standard knife). */
   setOwnKnife(skin: unknown): void;
   /** Inventory screen open: the cursor is free and the gun is lowered (movement continues). */
@@ -1430,6 +1450,8 @@ export function createBrArena(
    */
   let myCanopy: Canopy | null = null;
   let myChute: ParachuteSkinId = "default";
+  // Your backpack skin (backpack-skins.ts): others see it from your row's gear field.
+  let myPack: BackpackSkinId = "default";
   /** Your Karambit's skin (setOwnKnife). */
   let ownKnife: WeaponSkinId | null = null;
   /** Which skin myCanopy was made of. */
@@ -1674,7 +1696,10 @@ export function createBrArena(
   function figureState(k: BrKitView) {
     const level = (id: string | null | undefined) =>
       id ? Math.min(3, (ITEMS[id as ItemId] as { level?: number } | undefined)?.level ?? 0) : 0;
-    const gear = level(k.helmet?.item) + 4 * level(k.vest?.item) + 16 * level(k.backpack);
+    const gear = withPackSkin(
+      level(k.helmet?.item) + 4 * level(k.vest?.item) + 16 * level(k.backpack),
+      myPack,
+    );
     const gun =
       (k.active >= 0 ? k.guns[k.active] : null) ?? k.guns[0] ?? k.guns[1] ?? k.guns[2] ?? null;
     return { gear, gun };
@@ -2096,6 +2121,19 @@ export function createBrArena(
     // it first showed in (scripts/br/client-sim/programs.mjs lists what is built after Ready).
     warmGear.visible = warmParts.visible = false;
     for (const o of gearModelObjects()) warmGear.add(o.clone(true));
+    // The backpack skins' programs too (three, at this machine's tier), on stand-in packs: a
+    // player in a skinned pack coming into view, or picking up a bigger pack, never waits for a
+    // shader. Nothing is downloaded for them until somebody wears one.
+    for (const o of gearModelObjects()) {
+      const lv = /^backpack-([123])$/.exec(o.name)?.[1];
+      if (!lv) continue;
+      for (const id of BACKPACK_SKIN_IDS) {
+        if (id === "default") continue;
+        const pack = o.clone(true);
+        applyBackpackSkin(pack, Number(lv) as 1 | 2 | 3, id, backpackSkinTier(), true);
+        warmGear.add(pack);
+      }
+    }
     for (const o of (await attachmentsLoaded).values()) warmParts.add(o.clone(true));
     scene.add(warmGear, warmParts);
     await Promise.all(actors.map((slot) => slot.actor.ready));
@@ -4179,7 +4217,8 @@ export function createBrArena(
         pose.muzzle = state[10] ?? -1;
         // Worn gear in the low six bits; the laser above them (match.ts laserRow), and the
         // Painkillers being taken (bit 14).
-        pose.gear = (state[11] ?? 0) & 63;
+        // (and the backpack's skin, bits 26–27, drawn on the worn pack: character-gear.ts).
+        pose.gear = withPackSkin((state[11] ?? 0) & 63, brPackOf(state[11]));
         pose.laser = ((state[11] ?? 0) >> 6) & 255;
         pose.pills = ((state[11] ?? 0) >> 14) & 1;
         pose.skin = brSkinOf(state[11]);
@@ -6676,6 +6715,9 @@ export function createBrArena(
       myChute = parseParachuteSkinId(chute);
       if (myChute !== "default") wingFor(myChute);
     },
+    setOwnPack(pack) {
+      myPack = parseBackpackSkinId(pack);
+    },
     setInventoryOpen(open) {
       if (open) flight.holdPitch(false);
       inventoryOpen = open;
@@ -6875,6 +6917,7 @@ export function createBrArena(
       // can be collected once the match is over (shared-release.ts).
       releaseSharedRifleTextures();
       releaseWeaponSkins();
+      releaseBackpackSkins();
       releaseSightLook();
       lookup?.dispose();
       resetCharacterGearFits();

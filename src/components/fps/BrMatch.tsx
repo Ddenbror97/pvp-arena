@@ -50,7 +50,7 @@ import {
 import { reloadIfStale } from "@/lib/build-freshness";
 import "./duel.css";
 import "./br.css";
-import { wantedChute, wantedSkin } from "@/lib/fps/skin-request";
+import { wantedChute, wantedPack, wantedSkin } from "@/lib/fps/skin-request";
 
 /** How long the first frame may take after the island is ready, per window (s × 1000). */
 const STARTUP_WINDOW_MS = 120_000;
@@ -266,7 +266,7 @@ export function BrMatch() {
         let deadline: ReturnType<typeof setTimeout> | undefined;
         try {
           return await Promise.race([
-            admission({ data: { ...wantedSkin(), ...wantedChute() } }),
+            admission({ data: { ...wantedSkin(), ...wantedChute(), ...wantedPack() } }),
             new Promise<never>((_, reject) => {
               deadline = setTimeout(() => reject(new Error("Admission timed out")), 15_000);
             }),
@@ -280,6 +280,8 @@ export function BrMatch() {
         arena.current?.setOwnSkin(ticket.skin);
         // Your canopy's skin likewise (others see it from your row; parachute-skins.ts).
         arena.current?.setOwnChute(ticket.chute);
+        // And your backpack's skin, on whichever level you pick up (backpack-skins.ts).
+        arena.current?.setOwnPack(ticket.pack);
         // Your Karambit's skin likewise (weapon-skins.ts; others see it from your row).
         arena.current?.setOwnKnife(ticket.knife);
         const url = new URL(ticket.url);

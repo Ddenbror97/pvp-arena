@@ -34,6 +34,7 @@ export const brAdmission = createServerFn({ method: "POST" })
       .object({
         skin: z.string().max(40).optional(),
         chute: z.string().max(40).optional(),
+        pack: z.string().max(40).optional(),
         // Weapon skins wanted (skin-request.ts requestedWeaponSkins); used only if allowed.
         wskins: z.array(z.string().max(40)).max(8).optional(),
       })
@@ -87,13 +88,16 @@ export const brAdmission = createServerFn({ method: "POST" })
       skinClaim,
       resolveParachuteSkin,
       chuteClaim,
+      resolveBackpackSkin,
+      packClaim,
       resolveWeaponSkins,
       weaponSkinClaim,
     } = await import("../skin.server");
-    const [skin, chute, wskins] = await Promise.all([
+    const [skin, chute, wskins, pack] = await Promise.all([
       resolveCharacterSkin(context.supabase, (data as { skin?: string } | undefined)?.skin, "br"),
       resolveParachuteSkin(context.supabase, (data as { chute?: string } | undefined)?.chute),
       resolveWeaponSkins(context.supabase, (data as { wskins?: string[] } | undefined)?.wskins),
+      resolveBackpackSkin(context.supabase, (data as { pack?: string } | undefined)?.pack),
     ]);
     const { signAdmission } = await import("../ticket");
     const ticket = await signAdmission(
@@ -102,6 +106,7 @@ export const brAdmission = createServerFn({ method: "POST" })
         aud: "fps-br",
         ...skinClaim(skin),
         ...chuteClaim(chute),
+        ...packClaim(pack),
         ...weaponSkinClaim(wskins),
         matchId,
         sub: context.userId,
@@ -125,6 +130,8 @@ export const brAdmission = createServerFn({ method: "POST" })
       skin,
       /** The canopy they will fly (the server's decision). */
       chute,
+      /** Their backpack skin, on whichever level they wear (the server's decision). */
+      pack,
       /** Their Karambit's skin (null: the standard knife; others see it from their row). */
       knife: wskins.karambit ?? null,
     };

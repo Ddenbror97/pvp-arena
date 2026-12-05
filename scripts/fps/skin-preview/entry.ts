@@ -6,7 +6,11 @@ import { deathPose } from "@/lib/fps/death-presentation";
 import { loadDeathClip } from "@/lib/fps/death-clip";
 import { loadRappelClip } from "@/lib/fps/rappel-clip";
 import { loadProneClip } from "@/lib/fps/prone-clip";
-import { fitCharacterGear } from "@/lib/fps/br/character-gear";
+import { fitCharacterGear, loadGearModels } from "@/lib/fps/br/character-gear";
+import { preloadBackpackSkin } from "@/lib/fps/br/backpack-skin-material";
+import { packSkinOfGear } from "@/lib/fps/backpack-skins";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { CHARACTER_SKIN_IDS, type CharacterSkinId } from "@/lib/fps/character-skins";
 import { setFirstPersonSkin } from "@/lib/fps/first-person-skin";
 import { createKarambitViewmodel } from "@/lib/fps/karambit-viewmodel";
@@ -363,7 +367,16 @@ declare global {
 }
 window.skins = CHARACTER_SKIN_IDS;
 window.poses = POSES;
-window.ready = Promise.all([loadLocomotion(), loadDeathClip(), loadProneClip(), loadRappelClip()]);
+// The worn gear's models (gear.glb, as the battle royale loads them; the stand-ins until then).
+const gearLoader = new GLTFLoader();
+gearLoader.setMeshoptDecoder(MeshoptDecoder);
+window.ready = Promise.all([
+  loadLocomotion(),
+  loadDeathClip(),
+  loadProneClip(),
+  loadRappelClip(),
+  loadGearModels(gearLoader, "/fps/br/models/gear.glb"),
+]);
 
 window.show = async ({
   seat,
@@ -405,6 +418,8 @@ window.show = async ({
     a.root.position.x += (i - (list.length - 1) / 2) * spacing;
     a.root.rotation.y += yaw;
     if (br) fitCharacterGear(a, gear);
+    // A skinned backpack's textures, before the picture (the game loads them on sight).
+    if (br) await preloadBackpackSkin(packSkinOfGear(gear));
     shown.push(a);
   }
   const c = shown.length === 1 ? centre(shown[0]!) : new THREE.Vector3(0, 0.9, 0);
