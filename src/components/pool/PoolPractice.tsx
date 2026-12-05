@@ -436,6 +436,7 @@ export function PoolPractice() {
       <div className="pool-vs" aria-label="Players">
         <SeatCard
           name={profile?.username ?? "You"}
+          userId={profile?.id}
           avatar={profile?.avatar_url}
           stake={0}
           stakeLabel="Free Practice"

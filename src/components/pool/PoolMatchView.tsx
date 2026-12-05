@@ -6,6 +6,7 @@ import { GameChat } from "@/components/chat/GameChat";
 import { SHARED_CHAT_ROOM } from "@/lib/chat/config";
 import { formatCents } from "@/lib/pool/copy";
 import type { RackBall } from "@/lib/pool/presentation";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 
 export function PoolShell({
   children,
@@ -58,6 +59,7 @@ function pipColor(id: number): string {
 }
 
 export function SeatCard({
+  userId,
   name,
   avatar,
   stake,
@@ -73,6 +75,7 @@ export function SeatCard({
   serverNow,
   align = "start",
 }: {
+  userId?: string | null | undefined;
   name: string;
   avatar?: string | null | undefined;
   stake: number;
@@ -103,7 +106,7 @@ export function SeatCard({
   return (
     <div className={`pool-seat${align === "end" ? " is-end" : ""}`}>
       {align === "end" ? null : (
-        <Face avatar={avatar} initial={initial} active={active} present={present} />
+        <Face userId={userId} avatar={avatar} initial={initial} active={active} present={present} />
       )}
       <span className="pool-seat-copy">
         <strong>
@@ -136,7 +139,7 @@ export function SeatCard({
         </span>
       </span>
       {align === "end" ? (
-        <Face avatar={avatar} initial={initial} active={active} present={present} />
+        <Face userId={userId} avatar={avatar} initial={initial} active={active} present={present} />
       ) : null}
     </div>
   );
@@ -206,11 +209,13 @@ export function SpinPad({
 }
 
 function Face({
+  userId,
   avatar,
   initial,
   active,
   present,
 }: {
+  userId?: string | null | undefined;
   avatar?: string | null | undefined;
   initial: string;
   active: boolean;
@@ -218,7 +223,7 @@ function Face({
 }) {
   return (
     <span className={active ? "pool-face is-on" : "pool-face"}>
-      {avatar ? <img src={avatar} alt="" /> : <span>{initial}</span>}
+      <GamePlayerAvatar userId={userId} src={avatar} name={initial} fluid />
       {present ? <i className="pool-presence" aria-hidden /> : null}
     </span>
   );

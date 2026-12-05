@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Crosshair, RefreshCw } from "lucide-react";
-import { PlayerAvatar } from "@/components/jackpot/Avatar";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import { duelMoney, duelQuote } from "@/lib/fps/quote";
 import { OPEN_GAME_LIMIT, OPEN_GAME_PAGE_SIZE, type OpenGame } from "@/lib/fps/open-games";
 
@@ -170,11 +170,11 @@ export function OpenGames(props: OpenGamesProps) {
               const short = available !== undefined && available < room.stake;
               return (
                 <li key={room.id}>
-                  <PlayerAvatar
+                  <GamePlayerAvatar
+                    userId={room.creator_id}
                     name={room.username}
                     src={avatars?.[room.creator_id]}
-                    color="#c084fc"
-                    className="strike-row-avatar rounded-full"
+                    size={36}
                   />
                   <div className="strike-row-details">
                     <strong title={room.username}>{room.username}</strong>

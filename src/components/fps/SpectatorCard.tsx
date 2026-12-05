@@ -1,10 +1,11 @@
 import { Bot, Eye, Heart, Skull } from "lucide-react";
-import { PlayerAvatar } from "@/components/jackpot/Avatar";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import type { ReactNode } from "react";
 import "./spectator.css";
 
 /** Only server-authorized spectator information is passed to this shared card. */
 export function SpectatorCard({
+  userId,
   name,
   avatar,
   bot,
@@ -16,6 +17,7 @@ export function SpectatorCard({
   team,
   hint,
 }: {
+  userId?: string | undefined;
   name: string;
   avatar?: string | undefined;
   bot?: boolean | undefined;
@@ -41,7 +43,7 @@ export function SpectatorCard({
             <Bot size={24} />
           </span>
         ) : (
-          <PlayerAvatar src={avatar} name={name} className="fps-spectator-avatar" />
+          <GamePlayerAvatar userId={userId} src={avatar} name={name} size={44} />
         )}
         <div className="fps-spectator-player">
           <strong title={name}>{name}</strong>

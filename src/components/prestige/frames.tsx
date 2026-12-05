@@ -96,7 +96,7 @@ const FRAMES: Record<
   nature: { src: frameNature, opening: 0.236, accent: "#84cc16", shape: "circle" },
   tidal: { src: frameTidal, opening: 0.24, accent: "#38bdf8", shape: "circle" },
   glitch: { src: frameGlitch, opening: 0.268, accent: "#22d3ee", shape: "circle" },
-  void: { src: frameVoid, opening: 0.206, accent: "#8b5cf6", shape: "circle" },
+  void: { src: frameVoid, opening: 0.296, accent: "#8b5cf6", shape: "circle" },
   nebula: { src: frameNebula, opening: 0.206, accent: "#c084fc", shape: "circle" },
   dragonfire: { src: frameDragonfire, opening: 0.203, accent: "#f97316", shape: "circle" },
   orbit: { src: frameOrbit, opening: 0.22, accent: "#a78bfa", shape: "circle" },
@@ -176,11 +176,41 @@ export function frameOpening(assetKey: string | null | undefined): number {
   return (assetKey && FRAMES[assetKey]?.opening) || 0.34;
 }
 
+// Transparent opening bounds measured from the 256px daily-box artwork. These holes are
+// larger than the original estimates, and several sit above the canvas centre.
+const DAILY_WINDOWS: Record<string, readonly [number, number, number, number]> = {
+  stone: [56, 47, 199, 198],
+  nature: [53, 43, 208, 199],
+  tidal: [52, 50, 205, 201],
+  glitch: [49, 52, 207, 206],
+  void: [53, 51, 202, 195],
+  nebula: [55, 49, 202, 198],
+  dragonfire: [59, 60, 202, 198],
+  orbit: [60, 51, 202, 198],
+  angel: [59, 57, 195, 203],
+};
+
+export function framePhotoWindow(assetKey: string | null | undefined) {
+  const bounds = assetKey ? DAILY_WINDOWS[assetKey] : undefined;
+  if (bounds) {
+    const [left, top, right, bottom] = bounds;
+    // One artwork pixel under the rim prevents an antialiased seam at small sizes.
+    return {
+      left: (left - 1) / 256,
+      top: (top - 1) / 256,
+      width: (right - left + 3) / 256,
+      height: (bottom - top + 3) / 256,
+    };
+  }
+  const opening = assetKey ? frameOpening(assetKey) : 0.34;
+  return { left: 0.5 - opening, top: 0.5 - opening, width: opening * 2, height: opening * 2 };
+}
+
 /** Clips the square photo to the frame hole. Square frames keep the rounded-square photo. */
 export function frameClip(assetKey: string | null | undefined): string | undefined {
   const frame = assetKey ? FRAMES[assetKey] : undefined;
   if (!frame || frame.shape === "square") return undefined;
-  if (frame.shape === "circle") return "circle(50%)";
+  if (frame.shape === "circle") return "ellipse(50% 50% at 50% 50%)";
   if (frame.shape === "diamond") return DIAMOND;
   if (frame.shape === "star") return STAR;
   return frame.clip;

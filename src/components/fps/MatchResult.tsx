@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowRight, LoaderCircle, Trophy } from "lucide-react";
-import { PlayerAvatar } from "@/components/jackpot/Avatar";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import { duelMoney, duelQuote } from "@/lib/fps/quote";
 import type { DuelProfile } from "./RoundBreak";
 
@@ -53,10 +53,11 @@ export function MatchResult(props: MatchResultProps) {
           </span>
           {winner && !cancelled && (
             <div className="duel-result-portrait">
-              <PlayerAvatar
+              <GamePlayerAvatar
+                userId={winner.id}
                 src={winner.avatar_url}
                 name={name}
-                className="duel-result-avatar"
+                size={88}
                 priority
               />
               <span className="duel-result-trophy">

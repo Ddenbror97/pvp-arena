@@ -3561,6 +3561,7 @@ export function brViewFor(
       ? {
           watch: {
             seat: watched.seat,
+            ...(!watched.bot ? { userId: watched.id } : {}),
             name: watched.name,
             kills: watched.kills,
             pitch: Math.round((watched.pitch ?? 0) * 1000) / 1000,

@@ -8,6 +8,7 @@ import {
   crownAspect,
   frameClip,
   frameOpening,
+  framePhotoWindow,
 } from "./frames";
 
 /**
@@ -59,6 +60,7 @@ export function PlayerPrestigeIdentity({
   minHeadroom = 0,
   priority = false,
   className,
+  fluid = false,
 }: {
   previewSrc?: string | null | undefined;
   /** Off where the parent has fixed height with spare room above (e.g. the site header). */
@@ -76,12 +78,14 @@ export function PlayerPrestigeIdentity({
   size?: number | undefined;
   showMeta?: boolean | undefined;
   className?: string | undefined;
+  /** Fill a responsive, already-sized game portrait slot. Parent reserves crown space. */
+  fluid?: boolean;
 }) {
   const label = [name, tier, level ? `level ${level}` : null].filter(Boolean).join(", ");
   const place = crownPlacement(size, frame, crown);
   const clip = frameClip(frame);
-  const style: CSSProperties = { width: size, height: size };
-  const photo = Math.max(0, size - place.inset * 2);
+  const style: CSSProperties = { width: fluid ? "100%" : size, height: fluid ? "100%" : size };
+  const photo = framePhotoWindow(frame);
   const pad = reserveHeadroom ? Math.max(place.headroom, minHeadroom) : 0;
   return (
     <span
@@ -90,10 +94,11 @@ export function PlayerPrestigeIdentity({
           ? `inline-flex shrink-0 flex-col items-center ${className}`
           : "inline-flex shrink-0 flex-col items-center"
       }
-      style={pad ? { paddingTop: pad } : undefined}
+      style={fluid ? { width: "100%", height: "100%" } : pad ? { paddingTop: pad } : undefined}
     >
       <span
         className="relative inline-flex shrink-0"
+        data-avatar-frame={frame || undefined}
         style={style}
         role="img"
         aria-label={label || "Player"}
@@ -101,10 +106,10 @@ export function PlayerPrestigeIdentity({
         <span
           className={`absolute overflow-clip ${clip ? "" : "rounded-[8%]"}`}
           style={{
-            top: place.inset,
-            left: place.inset,
-            width: photo,
-            height: photo,
+            top: `${photo.top * 100}%`,
+            left: `${photo.left * 100}%`,
+            width: `${photo.width * 100}%`,
+            height: `${photo.height * 100}%`,
             clipPath: clip,
           }}
         >
@@ -128,9 +133,9 @@ export function PlayerPrestigeIdentity({
           priority={priority}
           className="pointer-events-none absolute left-1/2 z-20 -translate-x-1/2"
           style={{
-            top: place.top,
-            width: place.width,
-            height: place.height,
+            top: `${(place.top / size) * 100}%`,
+            width: `${(place.width / size) * 100}%`,
+            height: `${(place.height / size) * 100}%`,
             filter: `drop-shadow(0 ${Math.max(1, size * 0.02)}px ${Math.max(1, size * 0.03)}px rgb(0 0 0 / 0.55))`,
           }}
         />

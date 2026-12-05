@@ -1028,9 +1028,10 @@ html.pool-noscroll body {
   place-items: center;
   width: 3.15rem;
   height: 3.15rem;
-  overflow: hidden;
+  overflow: visible;
+  margin-top: 1.1rem;
   border-radius: 50%;
-  background: #2a2148;
+  background: transparent;
   border: 2px solid rgb(255 255 255 / 18%);
   flex: none;
 }
@@ -1039,6 +1040,13 @@ html.pool-noscroll body {
   box-shadow:
     0 0 0 2px rgb(168 85 247 / 55%),
     0 0 16px rgb(168 85 247 / 55%);
+}
+.pool-face:has([data-avatar-frame]) {
+  border-color: transparent;
+  box-shadow: none;
+}
+.pool-face.is-on:has([data-avatar-frame]) {
+  filter: drop-shadow(0 0 4px rgb(168 85 247 / 55%));
 }
 .pool-face img {
   width: 100%;

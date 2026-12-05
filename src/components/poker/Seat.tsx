@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from "react";
-import { avatarSrc } from "@/lib/avatar";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import { money, type HandPlayer, type PokerSeat } from "@/lib/poker/api";
 import { PlayingCard } from "./PlayingCard";
 import { cn } from "@/lib/utils";
@@ -106,7 +106,6 @@ export const Seat = memo(function Seat({
       </div>
     );
   }
-  const src = avatarSrc(seat.avatar_url);
   const folded = !!player?.folded;
   const stack = player ? player.stack : seat.stack + seat.pending;
   const last = player?.last_action ? ACTION_LABEL[player.last_action] : null;
@@ -132,11 +131,12 @@ export const Seat = memo(function Seat({
       aria-label={`${isMe ? "You" : seat.username}${seat.is_bot ? ", bot" : ""}, ${money(stack)}${status ? `, ${status}` : ""}${turn ? ", to act" : ""}`}
     >
       <div className="poker-avatar">
-        {src ? (
-          <img src={src} alt="" width={96} height={96} loading="lazy" decoding="async" />
-        ) : (
-          <span>{seat.username.slice(0, 2).toUpperCase()}</span>
-        )}
+        <GamePlayerAvatar
+          userId={seat.is_bot ? undefined : seat.user_id}
+          src={seat.avatar_url}
+          name={seat.username}
+          fluid
+        />
         {turn ? (
           <TurnRing deadline={turn.deadline} totalMs={actionMs} serverNow={serverNow} />
         ) : null}

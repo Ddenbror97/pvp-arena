@@ -340,6 +340,7 @@ export type BrView = {
   zone?: BrZoneView & { hurt?: number };
   /** Eliminated: the player being watched. */
   watch?: {
+    userId?: string;
     seat: number;
     name: string;
     kills: number;
@@ -967,8 +968,7 @@ export function createBrArena(
     camera,
     scene,
     lost: () => context.lost,
-    views: () =>
-      viewmodel ? { scene: viewmodel.viewScene, camera: viewmodel.viewCamera } : null,
+    views: () => (viewmodel ? { scene: viewmodel.viewScene, camera: viewmodel.viewCamera } : null),
   });
   // As in 1v1/5v5, do not repeat a whole-scene walk in every render pass.
   scene.updateMatrixWorld(true);
