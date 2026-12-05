@@ -105,6 +105,9 @@ async function measure(
   let last = 0,
     calls = 0,
     tris = 0,
+    seen = 0,
+    seenFrames = 0,
+    actorsMax = 0,
     heapMin = Infinity,
     heapMax = 0;
   const began = performance.now();
@@ -118,6 +121,13 @@ async function measure(
     last = ts;
     calls = Math.max(calls, d.calls);
     tris = Math.max(tris, d.triangles);
+    // Is the other player drawn (1v1) / how many players are (5v5): the skins must be seen.
+    if (typeof d["opponentVisible"] === "boolean") {
+      seenFrames++;
+      if (d["opponentVisible"]) seen++;
+    }
+    if (typeof d["visibleActors"] === "number")
+      actorsMax = Math.max(actorsMax, d["visibleActors"] as number);
     const h = heapMB();
     heapMin = Math.min(heapMin, h);
     heapMax = Math.max(heapMax, h);
@@ -153,6 +163,8 @@ async function measure(
     textures: d["textures"],
     geometries: d["geometries"],
     programs: d["programs"],
+    opponentShownPct: seenFrames ? Math.round((100 * seen) / seenFrames) : undefined,
+    actorsMax: actorsMax || undefined,
     longTasks: longs.length,
     longTaskMs: Math.round(longs.reduce((a, b) => a + b, 0)),
     longTaskMax: Math.round(Math.max(0, ...longs)),
@@ -297,7 +309,13 @@ async function duel() {
 }
 
 // ------------------------------------------------------------------ 5v5
-async function bombMount(tag: string, skinned: boolean, script: (m: BombMount) => Promise<void>) {
+async function bombMount(
+  tag: string,
+  skinned: boolean,
+  script: (m: BombMount) => Promise<void>,
+  /** Measured from the moment the match is ready (freeze time, then everyone in view). */
+  startName?: string,
+) {
   const host = document.createElement("div");
   host.style.cssText = HOST_CSS;
   document.body.appendChild(host);
@@ -369,17 +387,20 @@ async function bombMount(tag: string, skinned: boolean, script: (m: BombMount) =
     controls.snapshot(bombViewFor(state, me, null, reveal, t));
   }, 34);
   await controls.ready;
-  for (let i = 0; i < 100 && !placed; i++) await sleep(100);
-  log(`bomb ${tag} ready (placed ${placed})`);
+  log(`bomb ${tag} ready`);
   // Your view sweeps ±0.5 rad across the line (mouse input, as the game reads it).
   let phase = 0;
   const sweep = setInterval(() => {
+    if (!placed) return;
     phase += 0.05;
     document.dispatchEvent(
       new MouseEvent("mousemove", { movementX: (-Math.cos(phase) * 0.025) / HANDLING.sensitivity }),
     );
   }, 16);
-  await script({ canvas, diag: () => controls.diagnostics() as unknown as Diag, dress });
+  const diag = () => controls.diagnostics() as unknown as Diag;
+  if (startName) await measure(startName, 10000, canvas, diag);
+  for (let i = 0; i < 100 && !placed; i++) await sleep(100);
+  await script({ canvas, diag, dress });
   clearInterval(sweep);
   clearInterval(step);
   controls.dispose();
@@ -394,12 +415,8 @@ type BombMount = {
 
 async function bomb() {
   await bombMount("warm", false, async () => sleep(4000));
-  await bombMount("start-none", false, async (m) => {
-    await measure("bomb-start-none", 5000, m.canvas, m.diag);
-  });
-  await bombMount("start-combined", true, async (m) => {
-    await measure("bomb-start-combined", 5000, m.canvas, m.diag);
-  });
+  await bombMount("start-none", false, async () => {}, "bomb-start-none");
+  await bombMount("start-combined", true, async () => {}, "bomb-start-combined");
   await bombMount("main", false, async (m) => {
     await sleep(2000);
     await measure("bomb-none", 8000, m.canvas, m.diag);
