@@ -153,6 +153,27 @@ const lab = {
     }));
   },
 };
+// LAB_CDN=1: the UI's packages from esm.sh instead of node_modules (a checkout without them, as
+// in the cosmetics audit's sandbox); one React for all of them (deps= pins the same URLs).
+const DEPS = "deps=react@19.2.0,react-dom@19.2.0";
+const CDN = {
+  react: "https://esm.sh/react@19.2.0",
+  "react/jsx-runtime": "https://esm.sh/react@19.2.0/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.2.0?" + DEPS,
+  "react-dom/client": "https://esm.sh/react-dom@19.2.0/client?" + DEPS,
+  "lucide-react": "https://esm.sh/lucide-react@0.575.0?" + DEPS,
+  clsx: "https://esm.sh/clsx@2.1.1",
+  "tailwind-merge": "https://esm.sh/tailwind-merge@3.3.1",
+  "@radix-ui/react-dialog": "https://esm.sh/@radix-ui/react-dialog@1.1.15?" + DEPS,
+};
+const cdn = {
+  name: "lab-cdn",
+  setup(b) {
+    b.onResolve({ filter: /^(react|react-dom|lucide-react|clsx|tailwind-merge|@radix-ui\/react-dialog)(\/.*)?$/ }, (a) =>
+      CDN[a.path] ? { path: CDN[a.path], external: true } : undefined,
+    );
+  },
+};
 const common = {
   bundle: true,
   format: "esm",
@@ -167,7 +188,7 @@ const common = {
     __BR_ASSET_HASHES__: "globalThis.__labHashes",
   },
   alias: { "@": path.join(ROOT, "src") },
-  plugins: [lab],
+  plugins: process.env.LAB_CDN === "1" ? [cdn, lab] : [lab],
   // The package is marked free of side effects; the harness's imports are all side effects.
   ignoreAnnotations: true,
   logLevel: "error",
