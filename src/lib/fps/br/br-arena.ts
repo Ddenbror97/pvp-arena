@@ -962,7 +962,14 @@ export function createBrArena(
   // they are first drawn, put on one a frame. The pooled bodies hand skins from player to player:
   // before, each time a skin's last wearer left view it was disposed, then parsed and uploaded
   // again when the next came near (Intel UHD: frames of 200–500 ms, cosmetics audit 2026-12-05).
-  const skins = startSkinPipeline({ renderer, camera, scene, lost: () => context.lost });
+  const skins = startSkinPipeline({
+    renderer,
+    camera,
+    scene,
+    lost: () => context.lost,
+    views: () =>
+      viewmodel ? { scene: viewmodel.viewScene, camera: viewmodel.viewCamera } : null,
+  });
   // As in 1v1/5v5, do not repeat a whole-scene walk in every render pass.
   scene.updateMatrixWorld(true);
   scene.matrixWorldAutoUpdate = false;
