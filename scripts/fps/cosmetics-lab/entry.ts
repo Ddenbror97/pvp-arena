@@ -245,6 +245,7 @@ async function duelMount(tag: string, initial: DuelSkins, script: (m: DuelMount)
   push();
   await controls.ready;
   const canvas = host.querySelector("canvas")!;
+  (window as unknown as { __duel: unknown }).__duel = { controls, state };
   log(`duel ${tag} ready`);
   await script({
     canvas,
