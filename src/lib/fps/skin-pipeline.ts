@@ -1,0 +1,86 @@
+import * as THREE from "three";
+import {
+  keepSkinAssets,
+  setSkinBindGate,
+  setSkinPreparer,
+  shrinkTexture,
+} from "./character-skin-mesh";
+import { detectBrTier } from "./br/quality-tier";
+
+/**
+ * How a match's renderer takes character skins (cosmetics performance audit, 2026-12-05).
+ * Without it, a skin seen for the first time froze one frame for 100–550 ms: its textures
+ * uploaded (a 2048 one alone took 30–70 ms), its shader linked and its outfit bound, all at once.
+ * The battle royale, 1v1 and 5v5 renderers start one for their match:
+ *
+ *  - the `keep` skins most recently put on stay loaded until the match ends (pooled or swapped
+ *    bodies hand skins on: each time the last wearer of one let go, it was disposed and later
+ *    parsed and uploaded again);
+ *  - a skin first seen is readied before its outfit is drawn: its textures at most 1024 across
+ *    below the high tier (resized off the main thread), uploaded one a frame, then its shader
+ *    compiled;
+ *  - outfits are put on one a frame (~7 ms each: binding, the back measured for the worn gear).
+ *
+ * Call `step()` once a frame before drawing, and `dispose()` before the renderer is disposed.
+ * The outfit appears a few frames later than before.
+ */
+export function startSkinPipeline(options: {
+  renderer: THREE.WebGLRenderer;
+  camera: THREE.Camera;
+  scene: THREE.Scene;
+  /** Skin files kept loaded beyond the ones worn; default by tier (4 / 8 / 13). */
+  keep?: number;
+  /** While the graphics context is lost, nothing is uploaded. */
+  lost?: () => boolean;
+}) {
+  const tier = detectBrTier().tier;
+  const release = keepSkinAssets(
+    options.keep ?? (tier === "standard" ? 13 : tier === "balanced" ? 8 : 4),
+  );
+  const textureMax = tier === "standard" ? Infinity : 1024;
+  const uploads: { texture: THREE.Texture; done(): void }[] = [];
+  const binds: (() => void)[] = [];
+  let stopped = false;
+  const prepare = async (gltf: { scene: THREE.Object3D }) => {
+    const textures = new Set<THREE.Texture>();
+    gltf.scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material])
+        for (const v of Object.values(m as object))
+          if (v instanceof THREE.Texture && v.userData["sharedKey"] === undefined) textures.add(v);
+    });
+    for (const texture of textures) await shrinkTexture(texture, textureMax);
+    for (const texture of textures) {
+      if (stopped) return;
+      await new Promise<void>((done) => uploads.push({ texture, done }));
+    }
+    if (stopped) return;
+    await options.renderer
+      .compileAsync(gltf.scene, options.camera, options.scene)
+      .catch(() => {});
+  };
+  const gate = () => new Promise<void>((go) => binds.push(go));
+  setSkinPreparer(prepare);
+  setSkinBindGate(gate);
+  return {
+    /** This frame's share of the skins' work: one texture upload and one outfit put on. */
+    step() {
+      const upload = uploads.shift();
+      if (upload) {
+        if (!options.lost?.()) options.renderer.initTexture(upload.texture);
+        upload.done();
+      }
+      binds.shift()?.();
+    },
+    dispose() {
+      if (stopped) return;
+      stopped = true;
+      release();
+      setSkinPreparer(null, prepare);
+      setSkinBindGate(null, gate);
+      // (Whoever waits on a skin goes on: their outfit is let go as the arena is.)
+      for (const u of uploads.splice(0)) u.done();
+      for (const go of binds.splice(0)) go();
+    },
+  };
+}
