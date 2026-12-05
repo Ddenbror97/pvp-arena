@@ -110,6 +110,7 @@ import {
   HARNESS_Y,
   DIVE_SWING,
   hangCanopy,
+  landingSeen,
   hangPilot,
   loadCanopy,
   swingStep,
@@ -1550,6 +1551,8 @@ export function createBrArena(
     since: number;
     landedAt: number;
     flying: boolean;
+    /** When they were last seen flying (landingSeen: a stale track never plays a collapse). */
+    seenAt: number;
     /** The pilot-and-wing pendulum (as your own: dive forward, flare back). */
     swing: Swing;
     /** Bank into turns (system roll), smoothed. */
@@ -1986,7 +1989,10 @@ export function createBrArena(
     }
     island.setViewDistance(view.trees, view.detail);
     applyGroundRange();
-    loot = createLootRenderer(scene, island.loader, base);
+    // Loot lies on the floor as drawn (a floor patch, the terrain's triangles), not under it.
+    // On bare terrain it lies along the slope.
+    const { drawnFloor, groundNormal } = island;
+    loot = createLootRenderer(scene, island.loader, base, drawnFloor, groundNormal);
     vehiclesFx = createVehicleRenderer(scene, island.loader, island.manifest, base);
     aircraftFx = createAircraftRenderer(scene, island.loader, base);
     doorOpen = new Uint8Array(island.island.doors.doors.length);
@@ -4352,6 +4358,7 @@ export function createBrArena(
             since: now,
             landedAt: -1,
             flying: true,
+            seenAt: now,
             swing: { angle: 0, rate: 0 },
             roll: 0,
           };
@@ -4377,10 +4384,22 @@ export function createBrArena(
         tr.x = o.pos.x;
         tr.y = o.pos.y;
         tr.z = o.pos.z;
+        tr.seenAt = now;
       } else if (tr?.flying) {
-        // Just landed: the canopy collapses where they touched down.
         tr.flying = false;
-        tr.landedAt = now;
+        if (landingSeen(tr.seenAt, now)) {
+          // Just landed: the canopy collapses where they touched down.
+          tr.landedAt = now;
+          tr.x = o.pos.x;
+          tr.y = o.pos.y;
+          tr.z = o.pos.z;
+        } else {
+          // They landed out of sight (a flier is always sent, a player on foot only when seen):
+          // their canopy went then. Collapsing it now, at the last place they were seen in the
+          // air, dropped a parachute into the ground out of nowhere (owner, 2026-12-05).
+          chuteTrack.delete(o.seat);
+          tr = undefined;
+        }
       }
       if (!tr || (!flying && now - tr.landedAt > COLLAPSE_S * 1000)) continue;
       const brakeR = Math.min(1, Math.max(0, -tr.turn / 0.8)),

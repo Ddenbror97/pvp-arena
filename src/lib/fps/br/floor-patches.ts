@@ -118,6 +118,8 @@ export function patchGeometry(floors: BuriedFloor[], ground: (x: number, z: numb
   const pos: number[] = [],
     info: number[] = [],
     index: number[] = [];
+  /** Each drawn cell: x0, z0, its sides and its corners' heights (for patchTop). */
+  const cells: number[] = [];
   const done: BuriedFloor[] = [];
   // Lowest floors first: a cell another floor already covers is not drawn twice.
   for (const f of [...floors].sort((a, b) => a.y - b.y)) {
@@ -152,6 +154,7 @@ export function patchGeometry(floors: BuriedFloor[], ground: (x: number, z: numb
             if (ground(x0 + sx * u, z0 + sz * v) > f.y + 0.005) over = true;
         if (!over) continue;
         const base = pos.length / 3;
+        cells.push(x0, z0, sx, sz, ...c.map(([x, z]) => h(x, z)));
         for (const [x, z] of c) {
           pos.push(x, h(x, z), z);
           info.push(f.kind, f.seed);
@@ -160,7 +163,48 @@ export function patchGeometry(floors: BuriedFloor[], ground: (x: number, z: numb
       }
     done.push(f);
   }
-  return { pos, info, index };
+  return { pos, info, index, cells };
+}
+
+/**
+ * The top of the drawn patches at (x, z), or null off them: what lies on such a floor sits on
+ * the ground or the floor (bodies and loot, static-world.ts), 2–2.6 cm under the patch drawn
+ * over it, so the loot renderer lays it on this instead (a flat plate was half buried).
+ */
+export function patchTops(cells: readonly number[]) {
+  const CELL = 4;
+  const grid = new Map<string, number[]>();
+  for (let o = 0; o < cells.length; o += 8) {
+    const x0 = cells[o]!,
+      z0 = cells[o + 1]!,
+      x1 = x0 + cells[o + 2]!,
+      z1 = z0 + cells[o + 3]!;
+    for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++)
+      for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) {
+        const k = `${i}:${j}`;
+        const list = grid.get(k);
+        if (list) list.push(o);
+        else grid.set(k, [o]);
+      }
+  }
+  return (x: number, z: number): number | null => {
+    let top: number | null = null;
+    for (const o of grid.get(`${Math.floor(x / CELL)}:${Math.floor(z / CELL)}`) ?? []) {
+      const u = (x - cells[o]!) / cells[o + 2]!,
+        v = (z - cells[o + 1]!) / cells[o + 3]!;
+      if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+      // Corners in order (x0, z0), (x1, z0), (x1, z1), (x0, z1); the cell drawn as two
+      // triangles split along (x0, z0)–(x1, z1).
+      const h00 = cells[o + 4]!,
+        h10 = cells[o + 5]!,
+        h11 = cells[o + 6]!,
+        h01 = cells[o + 7]!;
+      const h =
+        u >= v ? h00 + (h10 - h00) * u + (h11 - h10) * v : h00 + (h11 - h01) * u + (h01 - h00) * v;
+      if (top === null || h > top) top = h;
+    }
+    return top;
+  };
 }
 
 /** The patches' look: planks (homes, shops, offices), concrete (works), stone flags (halls). */
@@ -198,6 +242,8 @@ const PATCH_GLSL = `
 export type FloorPatches = {
   root: THREE.Group;
   floors: number;
+  /** The patches' top at (x, z) as drawn, or null where none is drawn (patchTops). */
+  topAt(x: number, z: number): number | null;
   update(camera: THREE.Camera): void;
 };
 
@@ -248,8 +294,10 @@ export function createFloorPatches(
     tiles.set(key, list);
   }
   const meshes: Array<{ mesh: THREE.Mesh; cx: number; cz: number }> = [];
+  const allCells: number[] = [];
   for (const list of tiles.values()) {
-    const { pos, info, index } = patchGeometry(list, ground);
+    const { pos, info, index, cells } = patchGeometry(list, ground);
+    for (const c of cells) allCells.push(c);
     if (!index.length) continue;
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -268,6 +316,7 @@ export function createFloorPatches(
   return {
     root,
     floors: floors.length,
+    topAt: patchTops(allCells),
     update(camera) {
       const p = camera.position;
       for (const m of meshes) m.mesh.visible = Math.hypot(m.cx - p.x, m.cz - p.z) < reach;
