@@ -576,10 +576,63 @@ License manifest: art/blender/skins/battle_bunny.licenses.json.
 - Downloaded and evaluated, not used (all CC BY 4.0; none of their geometry or textures ships in
   this skin): the other 8 models listed in the manifest's `evaluated_not_used`, each with why.
 
+## Officer Vice (skins/officer_vice.glb, skins/officer_vice-*.webp)
+
+A legendary Vice City Patrol skin (owner's brief, 2026-12-05; on sale at $19.99): an original,
+fictional police glamour character built with the same pipeline (art/blender/skins,
+officer_vice.py) on the unchanged Police and Terrorist skeletons. No real department, agency,
+insignia or likeness. Made for this project: her face's sculpting and makeup, the halter top,
+briefs, harness, choker, garters, leg straps, earrings and duty belt, the over-the-knee boots,
+the ponytail, the VICE PATROL patches, every texture, the levels of detail, the first-person
+gloves and forearm map. License manifest: art/blender/skins/officer_vice.licenses.json.
+
+- **Anna Ipati (animated)** (the body below the neck, its skin weights and skin texture, and the head's topology (wrapped onto the new face)), Jungle Jim:
+  https://sketchfab.com/3d-models/anna-ipati-animated-9ef7dbea47854f49b496e8c0a8332157
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: fitted to the game's Police and Terrorist skeletons; her head reshaped onto Female Head Textured's face; hair, lashes, teeth, tongue, nails, underwear and the skin under the clothes removed; the nipples painted out; decimated; the top, briefs and jacket fronts cut from her surface; fishnets and fingerless gloves painted on.
+- **Female Head Textured** (her face: its shape (Anna's head wrapped onto it) and its colour map (sampled onto her face)), Alexander Antipov:
+  https://sketchfab.com/3d-models/female-head-textured-e774147bf2224e6f83ec89f67ec2ecb6
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: aligned and wrapped, its colour resampled per texel and toned to her body; the jaw slimmed, the lips fuller, the nose tip smaller; smoky eye makeup, liner, brows, blush and red gloss lips painted on; its eyes, teeth and own mesh not shipped.
+- **Women's cropped Leather Jacket** (the cropped uniform jacket (mesh and its leather maps)), srgallimore:
+  https://sketchfab.com/3d-models/womens-cropped-leather-jacket-cbea02f813454fdb88ddf695dad0ba95
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: seams welded, warped onto her body, cut to short sleeves and a bolero hem, opened wide at the front, rolled cuffs added, kept clear of the top and skin, weighted from her body, decimated; recoloured navy vinyl with silver hardware and our own VICE PATROL patches.
+- **POLICE CAP 1** (the peaked cap), alexhanks:
+  https://sketchfab.com/3d-models/police-cap-1-8c0da39338e645e8aae8e3dc27972d3e
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: its logo and second crown left out, each piece decimated, scaled and set on her head, tilted back; flat navy crown, black visor, leather band and silver cord; our own badge on it.
+- **Police Badge** (the shield badges on the cap and the top), oparaskos:
+  https://sketchfab.com/3d-models/police-badge-283ad36c25c7438299922707fc17690e
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, scaled and set on; plain silver (no department marks).
+- **Belt Buckle** (the duty belt's buckle), oparaskos:
+  https://sketchfab.com/3d-models/belt-buckle-59752114f2f8430b8974ae40532fc048
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, scaled and set on the belt; silver.
+- **Portable Radio – Walkie Talkie (Dual Band)** (the radio on the belt), oblivionhero:
+  https://sketchfab.com/3d-models/portable-radio-walkie-talkie-dual-band-0b44c0e7c01c4ba883d748640c022d8e
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, scaled and set on the belt; black.
+- **Nederlandse Politie Handboeien** (the handcuffs on the belt), Jan Koorteman:
+  https://sketchfab.com/3d-models/nederlandse-politie-handboeien-3c705cd9cd0b436dbc2987fac27af7aa
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, scaled and hung on the belt; silver.
+- **Tactical pouch** (the belt pouch), bronelovec:
+  https://sketchfab.com/3d-models/tactical-pouch-522c43fcc586486c893f723956803852
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: decimated, scaled and set on the belt; black.
+- **Western Holster** (the thigh holster (empty)), Blue Spirit:
+  https://sketchfab.com/3d-models/western-holster-106f20f3b8f2451680602814585bf5d8
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: only the holster piece kept, decimated, set on the right thigh with new straps and a drop strap; black leather.
+- Downloaded and evaluated, not used (all CC BY 4.0; none of their geometry or textures ships in
+  this skin): the other 7 models listed in the manifest's `evaluated_not_used`, each with why.
+
 ## Blackwater Raider (skins/blackwater_raider.glb, skins/blackwater_raider-*.webp)
 
-A mythic Blackwater Corsairs skin (owner's brief and concept image, 2026-12-05; not on sale until
-approved): an original modern maritime raider built with the same pipeline (art/blender/skins,
+A mythic Blackwater Corsairs skin (owner's brief and concept image, 2026-12-05; on sale at
+$19.99): an original modern maritime raider built with the same pipeline (art/blender/skins,
 blackwater.py) on the unchanged Police and Terrorist skeletons. Not any existing game's character.
 Made for this project: the neck turns, the scarf's tail, the chest rig's harness, placard and
 canisters, the gold chains and the medallion, the belt and buckle plate, the burgundy sash with

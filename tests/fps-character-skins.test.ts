@@ -94,6 +94,7 @@ describe("character skin registry", () => {
     expect(skinFromCode(11)).toBe("the_undertaker");
     expect(skinFromCode(12)).toBe("the_champion");
     expect(skinFromCode(13)).toBe("battle_bunny");
+    expect(skinFromCode(14)).toBe("officer_vice");
     expect(skinFromCode(15)).toBe("blackwater_raider");
     expect(skinFromCode(16)).toBe("default");
   });
@@ -576,6 +577,60 @@ describe("Battle Bunny", () => {
       expect(credits, source.title).toContain(source.url);
     }
     // Every model downloaded for it is accounted for: used (credited) or evaluated with a reason.
+    for (const unused of manifest.evaluated_not_used) {
+      expect(unused.license).toBe("CC-BY-4.0");
+      expect(unused.why.length).toBeGreaterThan(10);
+      expect(
+        readFileSync(`art/blender/skins/sources/${unused.folder}/license.txt`, "utf8"),
+        unused.folder,
+      ).toContain(unused.url);
+    }
+  });
+});
+
+describe("Officer Vice", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/officer_vice.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+    evaluated_not_used: { folder: string; url: string; license: string; why: string }[];
+  };
+  it("is Officer Vice, legendary, Vice City Patrol, code 14, and on sale", () => {
+    const s = CHARACTER_SKINS.officer_vice;
+    expect(s.code).toBe(14);
+    expect(s.name).toBe("Officer Vice");
+    expect(s.rarity).toBe("legendary");
+    expect(s.availability).toBe("released"); // owner, 2026-12-05: "put in store for 19,99 when done"
+    expect(s.collection).toBe("vice_city_patrol");
+    expect(s.keepBase).toEqual({ police: [], terrorist: [] });
+  });
+  it("lists only files that exist, each source with its committed licence and credit", () => {
+    expect(manifest.skin).toBe("officer_vice");
+    const s = CHARACTER_SKINS.officer_vice;
+    for (const url of [
+      s.asset!,
+      s.firstPerson!.bareForearms!,
+      ...Object.values(s.firstPerson!.gloveMaps!).flatMap((m) => [m.map, m.normalMap]),
+    ])
+      expect(manifest.files).toContain(`public${url}`);
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
+    // Her own face: a head no other skin uses (not Sakura Rogue's Anna face, Mad Queen's javer one).
+    const folders = manifest.sources.map((src) => src.folder);
+    expect(folders).toContain("head");
+    expect(folders).not.toContain("javer");
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(source.license).toBe("CC-BY-4.0");
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain("CC-BY-4.0");
+      expect(credits, source.title).toContain(source.url);
+    }
     for (const unused of manifest.evaluated_not_used) {
       expect(unused.license).toBe("CC-BY-4.0");
       expect(unused.why.length).toBeGreaterThan(10);

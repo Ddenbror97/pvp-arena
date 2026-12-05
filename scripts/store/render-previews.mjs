@@ -36,6 +36,7 @@ const SKINS = process.argv.slice(2).length
       "the_undertaker",
       "the_champion",
       "battle_bunny",
+      "officer_vice",
       "blackwater_raider",
     ];
 
@@ -60,6 +61,7 @@ const CARD = {
   the_undertaker: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.4 },
   the_champion: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.3 },
   battle_bunny: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.2 },
+  officer_vice: { seat: "A", pose: "aim", yaw: -0.75, exposure: 1.25 },
 };
 /**
  * The homepage's launch reward announcement (owner: "a cool pose on the character with two guns

@@ -1,0 +1,11 @@
+Model Information:
+* title:	Swimsuit
+* source:	https://sketchfab.com/3d-models/swimsuit-407ad753558b423abb4e71a6de96ac6a
+* author:	Nerabwyn (https://sketchfab.com/Nerabwyn)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Swimsuit" (https://sketchfab.com/3d-models/swimsuit-407ad753558b423abb4e71a6de96ac6a) by Nerabwyn (https://sketchfab.com/Nerabwyn) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

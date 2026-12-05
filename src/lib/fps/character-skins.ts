@@ -26,6 +26,7 @@ export const CHARACTER_SKIN_IDS = [
   "the_undertaker",
   "the_champion",
   "battle_bunny",
+  "officer_vice",
   "blackwater_raider",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
@@ -460,6 +461,44 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     availability: "released",
     collection: "mascot_mayhem",
   },
+  officer_vice: {
+    id: "officer_vice",
+    code: 14,
+    name: "Officer Vice",
+    description:
+      "Vice City Patrol. A cropped navy vinyl uniform jacket with short sleeves and VICE PATROL patches, a navy halter top with a silver shield badge, high-cut navy briefs, a leather choker and harness, a duty belt with radio, cuffs and pouch, a thigh holster, garters, fishnets, black over-the-knee boots, a peaked police cap and a long blonde ponytail.",
+    rarity: "legendary",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins officer_vice.py: an original, fictional police glamour character (owner's
+    // brief, 2026-12-05; no real department). Her own face: Alexander Antipov's "Female Head
+    // Textured" (CC BY) with Anna's CC4 head wrapped onto it (no other skin's face), on the Anna
+    // body (CC BY). Fitted to both rigs by her own weights: skeletons, hitboxes, animation and
+    // camera unchanged. Levels of detail (skin_lods.mjs). No vest range. Code 14 (13 is Battle
+    // Bunny's). On sale at $19.99 (owner, 2026-12-05: "put in store for 19,99 when done"):
+    // 20261205180000_fps_officer_vice_skin.sql, 20261205181000_store_release_officer_vice.sql.
+    asset: "/fps/models/skins/officer_vice.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#131214",
+      sleeves: "#121A3D",
+      bareForearms: "/fps/models/skins/officer_vice-forearm.webp",
+      // Black fingerless leather gloves (whiskey_fp_gloves.py, her skin and black leather).
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/officer_vice-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/officer_vice-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/officer_vice-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/officer_vice-gloves-pistol-normal.webp",
+        },
+      },
+    },
+    preview: { swatch: ["#121A3D", "#F2D18C", "#131214", "#C9CBD0", "#B3121F"] },
+    availability: "released",
+    collection: "vice_city_patrol",
+  },
   blackwater_raider: {
     id: "blackwater_raider",
     code: 15,
@@ -476,7 +515,7 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     // unchanged. The scarf's tail down the back swings on a cloak chain (cloak_M*) and the sash's
     // two tails on robe chains (robe_A*, robe_B*), character-cloak.ts. Levels of detail
     // (skin_lods.mjs). No vest range: the battle royale draws him whole. Code 15 (14 is Officer
-    // Vice's, on its own branch). Mythic, Blackwater Corsairs, on sale at $19.99 (owner,
+    // Vice's). Mythic, Blackwater Corsairs, on sale at $19.99 (owner,
     // 2026-12-05): 20261205150000_fps_blackwater_raider_skin.sql,
     // 20261205151000_store_release_blackwater_raider.sql.
     asset: "/fps/models/skins/blackwater_raider.glb",
