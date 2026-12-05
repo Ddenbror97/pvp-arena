@@ -121,5 +121,66 @@ window.show = async ({
   sun.intensity = L.sun;
   renderer.render(scene, camera);
 };
-window.bench = async () => ({});
+/**
+ * n packs (levels in turn) in one skin ("mixed": the three in turn), drawn for `seconds` at the
+ * QA camera: the mean and the 99th percentile frame time (SwiftShader: relative numbers only),
+ * draw calls, triangles and programs.
+ */
+window.bench = async (o: unknown) => {
+  const { n, skin, seconds, tier, dist } = o as {
+    n: number;
+    skin: string;
+    seconds: number;
+    tier: PackSkinTier;
+    /** Camera distance (m): 0 frames the packs filling the picture; 6–10 is gameplay. */
+    dist?: number;
+  };
+  group.clear();
+  setBackpackSkinClock(null);
+  setBackpackSkinDebugView("");
+  const ids = skin === "mixed" ? ["molten_core", "cosmic_infinity", "rgb_hyperdrive"] : [skin];
+  for (const id of ids) await preloadBackpackSkin(parseBackpackSkinId(id), tier);
+  const side = Math.ceil(Math.sqrt(n));
+  for (let i = 0; i < n; i++) {
+    const lv = ((i % 3) + 1) as 1 | 2 | 3;
+    const src = packs.get(lv)!;
+    const fit = src.userData["fit"] as { min: number[]; max: number[] };
+    const o2 = src.clone(true);
+    o2.scale.setScalar(HEIGHTS[lv]! / (fit.max[1]! - fit.min[1]!));
+    o2.position.set(((i % side) - (side - 1) / 2) * 0.45, Math.floor(i / side) * 0.55, 0);
+    applyBackpackSkin(o2, lv, parseBackpackSkinId(ids[i % ids.length]), tier);
+    group.add(o2);
+  }
+  const rows = Math.ceil(n / side);
+  camera.position.set(0, (rows - 1) * 0.275 + 0.2, dist || 0.9 + side * 0.42);
+  camera.lookAt(0, (rows - 1) * 0.275 + 0.2, 0);
+  scene.background = new THREE.Color(0x9fb4c6);
+  renderer.render(scene, camera);
+  const times: number[] = [];
+  const end = performance.now() + seconds * 1000;
+  renderer.info.autoReset = false;
+  while (performance.now() < end) {
+    renderer.info.reset();
+    const t0 = performance.now();
+    renderer.render(scene, camera);
+    // Wait for the frame (readPixels flushes the software rasterizer).
+    renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4));
+    times.push(performance.now() - t0);
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  times.sort((a, b) => a - b);
+  return {
+    n,
+    skin,
+    tier,
+    frames: times.length,
+    dist: dist ?? 0,
+    meanMs: +(times.reduce((a, b) => a + b, 0) / times.length).toFixed(2),
+    p99Ms: +times[Math.floor(times.length * 0.99)]!.toFixed(2),
+    calls: renderer.info.render.calls,
+    triangles: renderer.info.render.triangles,
+    programs: renderer.info.programs?.length ?? 0,
+    textures: renderer.info.memory.textures,
+  };
+};
 window.ready = true;

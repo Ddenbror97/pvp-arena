@@ -53,7 +53,7 @@ if (args.includes("--bench")) {
   const out = [];
   for (const n of (process.env.BENCH_N ?? "1,5,10,25,50").split(",").map(Number))
     for (const skin of (process.env.BENCH_SKINS ?? "default,molten_core,cosmic_infinity,rgb_hyperdrive,mixed").split(",")) {
-      const r = await page.evaluate((o) => window.bench(o), { n, skin, seconds: Number(process.env.BENCH_S ?? 4), tier: process.env.TIER ?? "high" });
+      const r = await page.evaluate((o) => window.bench(o), { n, skin, seconds: Number(process.env.BENCH_S ?? 4), tier: process.env.TIER ?? "high", dist: Number(process.env.DIST ?? 0) });
       console.log(JSON.stringify(r));
       out.push(r);
     }

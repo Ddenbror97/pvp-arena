@@ -72,14 +72,14 @@ type LevelLook = {
 const LEVEL_LOOK: Record<1 | 2 | 3, LevelLook> = {
   // The daypack: few, bold channels and a compact galaxy, waves scaled down to its size.
   1: {
-    scale: { molten: 0.85, galaxy: 0.75, rgb: 0.8 },
+    scale: { molten: 1.25, galaxy: 0.75, rgb: 0.8 },
     centre: [0.02, 0.06, 0.3],
     planet: [0, 0, 0],
     hardware: 2,
   },
   // The assault pack: richer, a small planet low on the lower pouch's side.
   2: {
-    scale: { molten: 1.0, galaxy: 0.85, rgb: 0.9 },
+    scale: { molten: 1.3, galaxy: 0.85, rgb: 0.9 },
     centre: [0.0, -0.06, 0.28],
     planet: [-0.24, -0.3, 0.07],
     hardware: 2,
@@ -87,7 +87,7 @@ const LEVEL_LOOK: Record<1 | 2 | 3, LevelLook> = {
   // The three-day pack: the largest channels, the widest galaxy and planet, its buckles and hooks
   // in gunmetal.
   3: {
-    scale: { molten: 1.05, galaxy: 0.8, rgb: 0.75 },
+    scale: { molten: 1.2, galaxy: 0.8, rgb: 0.75 },
     centre: [0.04, 0.1, 0.42],
     planet: [-0.22, -0.28, 0.08],
     hardware: 0.11,
@@ -212,12 +212,20 @@ varying vec3 bpAz;
 const float BP_TAU = 6.28318530718;
 vec3 bpWeights( vec3 n ) {
 	vec3 w = pow( abs( n ), vec3( 4.0 ) );
+	w /= w.x + w.y + w.z;
+	// Planes that hardly count are left out (most of a pack faces one way: about 1.3 samples a
+	// texture instead of 3), the rest renormalised.
+	w = max( w - 0.04, 0.0 );
 	return w / ( w.x + w.y + w.z );
 }
 // The pattern on the three planes, blended by facing; the low tier takes the facing plane only.
 vec4 bpTri( sampler2D t, vec3 p, vec3 w ) {
 #if BP_TRI
-	return texture2D( t, p.zy ) * w.x + texture2D( t, p.xz ) * w.y + texture2D( t, p.xy ) * w.z;
+	vec4 c = vec4( 0.0 );
+	if ( w.x > 0.0 ) c += texture2D( t, p.zy ) * w.x;
+	if ( w.y > 0.0 ) c += texture2D( t, p.xz ) * w.y;
+	if ( w.z > 0.0 ) c += texture2D( t, p.xy ) * w.z;
+	return c;
 #else
 	vec2 uv = w.x > w.y && w.x > w.z ? p.zy : ( w.y > w.z ? p.xz : p.xy );
 	return texture2D( t, uv );
@@ -225,10 +233,11 @@ vec4 bpTri( sampler2D t, vec3 p, vec3 w ) {
 }
 // A tangent normal on the three planes, back in the pack's space (whiteout blend).
 vec3 bpTriNormal( sampler2D t, vec3 p, vec3 w, vec3 n ) {
-	vec2 nx = texture2D( t, p.zy ).xy * 2.0 - 1.0;
-	vec2 ny = texture2D( t, p.xz ).xy * 2.0 - 1.0;
-	vec2 nz = texture2D( t, p.xy ).xy * 2.0 - 1.0;
-	return vec3( 0.0, nx.y, nx.x ) * w.x + vec3( ny.x, 0.0, ny.y ) * w.y + vec3( nz.x, nz.y, 0.0 ) * w.z;
+	vec3 d = vec3( 0.0 );
+	if ( w.x > 0.0 ) { vec2 nx = texture2D( t, p.zy ).xy * 2.0 - 1.0; d += vec3( 0.0, nx.y, nx.x ) * w.x; }
+	if ( w.y > 0.0 ) { vec2 ny = texture2D( t, p.xz ).xy * 2.0 - 1.0; d += vec3( ny.x, 0.0, ny.y ) * w.y; }
+	if ( w.z > 0.0 ) { vec2 nz = texture2D( t, p.xy ).xy * 2.0 - 1.0; d += vec3( nz.x, nz.y, 0.0 ) * w.z; }
+	return d;
 }
 vec3 bpHue( float h ) {
 	vec3 k = fract( vec3( 0.0, 2.0 / 3.0, 1.0 / 3.0 ) + h );
@@ -283,7 +292,8 @@ const SURFACE = /* glsl */ `
 	float bpN2 = 0.5;
 	#endif
 	float bpHeat = clamp( bpM.a * 0.55 + bpN1 * 0.85 + bpN2 * 0.45 - 0.55, 0.0, 1.0 );
-	float bpCh = smoothstep( 0.32, 0.95, bpM.r );
+	float bpCh = smoothstep( 0.5, 0.97, bpM.r );
+	float bpGlow = smoothstep( 0.2, 0.6, bpM.r ) * ( 1.0 - bpCh );
 	float bpLava = max( bpCh * mix( 0.5, 1.0, bpHeat ), smoothstep( 0.35, 0.95, bpM.g ) * 0.7 * bpHeat * bpFine );
 	bpLava *= 1.0 - bpTrim * 0.85;
 	bpLava *= 1.0 - bpHard;
@@ -295,7 +305,7 @@ const SURFACE = /* glsl */ `
 	vec3 bpCrust = mix( vec3( 0.016, 0.013, 0.011 ), vec3( 0.085, 0.074, 0.066 ), bpM.b );
 	bpCrust += vec3( 0.11, 0.018, 0.0 ) * smoothstep( 0.15, 0.55, bpM.r ) * ( 1.0 - bpM.r );
 	bpAlbedo = mix( bpCrust * bpShade, vec3( 0.03, 0.006, 0.0 ), smoothstep( 0.3, 0.7, bpLava ) );
-	bpEmit = bpLc * pow( bpLava, 1.25 ) * 2.3 + vec3( 0.35, 0.05, 0.0 ) * smoothstep( 0.12, 0.4, bpM.r ) * ( 1.0 - bpCh ) * bpHeat * 0.35;
+	bpEmit = bpLc * pow( bpLava, 1.2 ) * 2.4 + vec3( 0.6, 0.08, 0.0 ) * bpGlow * ( 0.35 + 0.65 * bpHeat ) * 0.45 * ( 1.0 - bpTrim );
 	bpRough = 0.86 - 0.28 * bpM.b * ( 1.0 - bpLava );
 	bpMetal = 0.18 * bpM.b * ( 1.0 - bpLava );
 	#if BP_RELIEF
@@ -342,9 +352,9 @@ const SURFACE = /* glsl */ `
 		if ( r < 1.2 && front > 0.0 ) {
 			float th = atan( d.y, d.x );
 			float arms = 0.5 + 0.5 * cos( 2.0 * ( th - 3.4 * log( r + 0.06 ) ) - bpT * BP_TAU / 120.0 );
-			arms = pow( arms, 3.0 );
+			arms = pow( arms, 4.0 );
 			float disk = exp( -r * 3.6 ) * ( 1.0 - smoothstep( 0.75, 1.15, r ) );
-			float core = exp( -r * r * 60.0 );
+			float core = exp( -r * r * 110.0 );
 			vec3 armC = mix( vec3( 1.0, 0.55, 0.95 ), vec3( 0.45, 0.25, 1.0 ), smoothstep( 0.1, 0.7, r ) );
 			armC = mix( armC, vec3( 0.25, 0.75, 1.0 ), smoothstep( 0.5, 0.95, r ) * 0.6 );
 			bpGal = ( armC * arms * disk * ( 0.45 + 0.55 * bpDust ) * 1.3 + vec3( 1.0, 0.8, 0.95 ) * core * 0.9 ) * front;
