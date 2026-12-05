@@ -251,7 +251,12 @@ export function mountBombArena(
   // Character skins (skin-pipeline.ts): readied a frame at a time before they are first drawn
   // (nine skins first seen together froze one frame for ~300 ms), kept for the match, put on one
   // a frame.
-  const skins = startSkinPipeline({ renderer, camera, scene });
+  const skins = startSkinPipeline({
+    renderer,
+    camera,
+    scene,
+    views: () => ({ scene: viewScene, camera: viewCamera }),
+  });
   const viewCamera = new THREE.PerspectiveCamera(60, 1, 0.03, 8);
   viewCamera.layers.set(1);
   camera.rotation.order = "YXZ";

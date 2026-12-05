@@ -6,6 +6,7 @@ import {
   shrinkTexture,
 } from "./character-skin-mesh";
 import { detectBrTier } from "./br/quality-tier";
+import { setWeaponSkinCompiler } from "./weapon-skin-material";
 
 /**
  * How a match's renderer takes character skins (cosmetics performance audit, 2026-12-05).
@@ -19,7 +20,9 @@ import { detectBrTier } from "./br/quality-tier";
  *  - a skin first seen is readied before its outfit is drawn: its textures at most 1024 across
  *    below the high tier (resized off the main thread), uploaded one a frame, then its shader
  *    compiled;
- *  - outfits are put on one a frame (~7 ms each: binding, the back measured for the worn gear).
+ *  - outfits are put on one a frame (~7 ms each: binding, the back measured for the worn gear);
+ *  - a weapon skin's shader is compiled before the skin is put on (200–400 ms on Intel UHD when
+ *    it was compiled on the frame the skin appeared).
  *
  * Call `step()` once a frame before drawing, and `dispose()` before the renderer is disposed.
  * The outfit appears a few frames later than before.
@@ -32,6 +35,8 @@ export function startSkinPipeline(options: {
   keep?: number;
   /** While the graphics context is lost, nothing is uploaded. */
   lost?: () => boolean;
+  /** The first-person guns' own scene and camera, where the renderer has one. */
+  views?: () => { scene: THREE.Scene; camera: THREE.Camera } | null;
 }) {
   const tier = detectBrTier().tier;
   const release = keepSkinAssets(
@@ -60,8 +65,15 @@ export function startSkinPipeline(options: {
       .catch(() => {});
   };
   const gate = () => new Promise<void>((go) => binds.push(go));
+  const compileGun = (object: THREE.Object3D, model: "firstPerson" | "world") => {
+    const view = model === "firstPerson" ? options.views?.() : null;
+    return options.renderer
+      .compileAsync(object, view?.camera ?? options.camera, view?.scene ?? options.scene)
+      .then(() => {});
+  };
   setSkinPreparer(prepare);
   setSkinBindGate(gate);
+  setWeaponSkinCompiler(compileGun);
   return {
     /** This frame's share of the skins' work: one texture upload and one outfit put on. */
     step() {
@@ -78,6 +90,7 @@ export function startSkinPipeline(options: {
       release();
       setSkinPreparer(null, prepare);
       setSkinBindGate(null, gate);
+      setWeaponSkinCompiler(null, compileGun);
       // (Whoever waits on a skin goes on: their outfit is let go as the arena is.)
       for (const u of uploads.splice(0)) u.done();
       for (const go of binds.splice(0)) go();
