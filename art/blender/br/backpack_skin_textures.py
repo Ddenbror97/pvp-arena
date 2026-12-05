@@ -14,7 +14,7 @@ and composition in the shader); the low tier takes the half-size copies.
   bp-noise      four tiling noise fields (RGBA) the animation flows through: the lava's
                 turbulence, the nebula's drift, the RGB coat's waves.
   bp-nebula     the galaxy's clouds in colour (midnight blue, violet, magenta, cyan, a little
-                warm pink), dark lanes of dust between.
+                warm pink), dark lanes of dust between; A: a dust field the shader drifts.
 
 Deterministic (fixed seeds). Writes into public/fps/br/backpack-skins/.
 
@@ -102,7 +102,7 @@ def warp(field, dx, dy, amount):
     return a * (1 - fy) + b * fy
 
 
-def save(name, arr, size):
+def save(name, arr, size, quality=90):
     """arr: float 0..1, HxW or HxWxC; written at `size` and at half size (-low)."""
     a = np.clip(arr, 0, 1)
     img = (a * 255 + 0.5).astype(np.uint8)
@@ -112,9 +112,9 @@ def save(name, arr, size):
     im = Image.fromarray(img, mode)
     if im.size[0] != size:
         im = im.resize((size, size), Image.LANCZOS)
-    im.save(os.path.join(OUT, f"{name}.webp"), quality=90, method=6, exact=True)
+    im.save(os.path.join(OUT, f"{name}.webp"), quality=quality, method=6, exact=True)
     im.resize((size // 2, size // 2), Image.LANCZOS).save(
-        os.path.join(OUT, f"{name}-low.webp"), quality=88, method=6, exact=True
+        os.path.join(OUT, f"{name}-low.webp"), quality=quality - 2, method=6, exact=True
     )
     print(name, im.size, os.path.getsize(os.path.join(OUT, f"{name}.webp")) // 1024, "KiB")
 
@@ -167,7 +167,8 @@ gy, gx = np.gradient(np.pad(h, 1, mode="wrap"))
 gx = gx[1:-1, 1:-1] * N / 22.0
 gy = gy[1:-1, 1:-1] * N / 22.0
 nz = 1.0 / np.sqrt(1 + gx * gx + gy * gy)
-save("bp-molten-nrm", np.dstack([-gx * nz * 0.5 + 0.5, -gy * nz * 0.5 + 0.5, nz]), 1024)
+# (A normal map compresses less well; at 72 the relief is the same at game distances.)
+save("bp-molten-nrm", np.dstack([-gx * nz * 0.5 + 0.5, -gy * nz * 0.5 + 0.5, nz]), 1024, quality=72)
 
 # ------------------------------------------------------------------ noise (animation)
 NN = 512
@@ -219,4 +220,5 @@ col = col + np.array([1.0, 0.8, 1.0]) * core**2 * 0.6
 # dark dust lanes
 col = col * (0.35 + 0.65 * ramp(dust, 0.25, 0.6))[..., None]
 col = col / (1 + col * 0.35)
-save("bp-nebula", col, 1024)
+# A: drifting dust (the shader moves it across the clouds; one texture read for both).
+save("bp-nebula", np.dstack([col, fbm(N, 77, base=3, octaves=4)]), 1024)

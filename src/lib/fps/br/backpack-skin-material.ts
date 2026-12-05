@@ -326,14 +326,24 @@ const SURFACE = /* glsl */ `
 	vec3 bpV = normalize( vViewPosition );
 	// Depth: the far layer slides against the near one with the view (no ray marching).
 	vec3 bpPar = vec3( dot( bpV, bpAx ), dot( bpV, bpAy ), dot( bpV, bpAz ) );
-	vec3 bpNeb = bpTri( bpTexA, bpQ * 0.8 + vec3( bpT / 300.0, bpT / 600.0, -bpT / 300.0 ), bpW3 ).rgb;
+	vec4 bpNebA = bpTri( bpTexA, bpQ * 0.8 + vec3( bpT / 300.0, bpT / 600.0, -bpT / 300.0 ), bpW3 );
+	vec3 bpNeb = bpNebA.rgb;
 	#if BP_LAYERS > 1
-	vec3 bpNeb2 = bpTri( bpTexA, bpQ * 1.55 + bpPar * 0.06 + vec3( -bpT / 200.0, bpT / 300.0, bpT / 600.0 ), bpW3 ).rgb;
+	vec4 bpNeb2T = bpTri( bpTexA, bpQ * 1.55 + bpPar * 0.06 + vec3( -bpT / 200.0, bpT / 300.0, bpT / 600.0 ), bpW3 );
+	vec3 bpNeb2 = bpNeb2T.rgb;
+	float bpNeb2A = bpNeb2T.a;
 	bpNeb = bpNeb + bpNeb2 * 0.55 * ( 1.0 - clamp( bpLum( bpNeb ) * 2.0, 0.0, 1.0 ) );
 	#endif
-	// Dust lanes drifting across.
-	float bpDust = bpTri( bpNoise, bpQ * 0.9 + vec3( bpT / 150.0, 0.0, bpT / 200.0 ), bpW3 ).g;
+	// Dust lanes drifting across (the far layer's dust, so they slide against the near clouds).
+	#if BP_LAYERS > 1
+	float bpDust = bpNebA.a * 0.5 + bpNeb2A * 0.5;
+	#else
+	float bpDust = bpNebA.a;
+	#endif
 	bpNeb *= 0.55 + 0.75 * smoothstep( 0.25, 0.7, bpDust );
+	#if BP_LAYERS < 2
+	bpNeb *= 1.25; // (one layer of clouds: as bright as the two)
+	#endif
 	float bpStar = 0.0;
 	#if BP_STARS > 0
 	{
@@ -373,7 +383,8 @@ const SURFACE = /* glsl */ `
 		float front = smoothstep( 0.2, 0.6, bpNrm.z ) * smoothstep( bpPanel + 0.05, bpPanel + 0.15, bpP.z );
 		bpPlanetIn = ( 1.0 - smoothstep( 0.96, 1.0, r ) ) * front;
 		float lit = clamp( dot( normalize( vec3( d, sqrt( max( 0.0, 1.0 - r * r ) ) ) ), normalize( vec3( -0.6, 0.6, 0.55 ) ) ), 0.0, 1.0 );
-		vec3 surf = mix( vec3( 0.1, 0.05, 0.25 ), vec3( 0.55, 0.32, 0.95 ), bpTri( bpNoise, bpQ * 2.5, bpW3 ).b );
+		vec3 surf = vec3( 0.0 );
+		if ( r < 1.1 ) surf = mix( vec3( 0.1, 0.05, 0.25 ), vec3( 0.55, 0.32, 0.95 ), bpTri( bpNoise, bpQ * 2.5, bpW3 ).b );
 		bpPl = surf * ( 0.15 + 1.1 * lit ) * bpPlanetIn + vec3( 0.3, 0.7, 1.0 ) * smoothstep( 0.8, 1.0, r ) * ( 1.0 - smoothstep( 1.0, 1.08, r ) ) * front * 0.9;
 	}
 	bpAlbedo = vec3( 0.012, 0.01, 0.03 ) * bpShade;
