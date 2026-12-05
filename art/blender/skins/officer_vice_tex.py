@@ -503,6 +503,46 @@ def paint_cap(cap, size):
     return dilate(col, mask), flat_normal(size // 2), dilate(rough, mask), dilate(metal, mask)
 
 
+def paint_cap_swatches(cap, size):
+    """The cap by its source pieces (the "piece" face attribute), each one flat material: the crown
+    navy, its piping a darker navy, the band black leather, the visor glossy black, the chin cord
+    and buttons silver. Every corner of a piece sits on its piece's swatch (one UV point), so the
+    levels of detail can collapse the cap freely (an unwrapped cap's seams kept it at 1.6k
+    triangles at the far level)."""
+    piece = np.zeros(len(cap.data.polygons), int)
+    a = cap.data.attributes.get("piece")
+    if a is not None:
+        a.data.foreach_get("value", piece)
+    names = list(cap.get("pieces", [])) or ["CURV"]
+    kinds = {"crown": (NAVY, 0.45, 0.0), "piping": (NAVY * 0.8, 0.45, 0.0),
+             "visor": (np.array([0.025, 0.025, 0.03], np.float32), 0.1, 0.0),
+             "band": (LEATHER, 0.35, 0.0), "metal": (SILVER, 0.3, 0.9)}
+    order = list(kinds)
+
+    def kind(nm):
+        return ("crown" if nm.startswith("CURV") else "piping" if nm.startswith("H_") else
+                "visor" if nm.startswith("K_") else "band" if nm.startswith("Circle.002") else "metal")
+
+    col = np.zeros((size, size, 3), np.float32)
+    rough = np.zeros((size, size), np.float32)
+    metal = np.zeros((size, size), np.float32)
+    w = size // len(order)
+    for k, name in enumerate(order):
+        c, r, m = kinds[name]
+        col[:, k * w:(k + 1) * w] = c
+        rough[:, k * w:(k + 1) * w] = r
+        metal[:, k * w:(k + 1) * w] = m
+    if not cap.data.uv_layers:
+        cap.data.uv_layers.new()
+    uv = cap.data.uv_layers.active.data
+    A = np.zeros((len(uv), 2))
+    for fi, p in enumerate(cap.data.polygons):
+        k = order.index(kind(names[piece[fi]] if piece[fi] < len(names) else "CURV"))
+        A[list(p.loop_indices)] = ((k + 0.5) * w / size, 0.5)
+    uv.foreach_set("uv", A.ravel())
+    return col, flat_normal(size // 2), rough, metal
+
+
 def gear_cells(A):
     s = 128
     yy, xx = np.indices((s, s)).astype(np.float32)
@@ -644,8 +684,7 @@ def build(objs, boot, boot_rings, Lc, J, pony_base, head, top_field, fast=False)
     A.paste("band", color=col, normal=nm, rough=rough, metal=metal)
     uv_into(objs["belt"], "band")
     cap = objs["cap"]
-    X.smart_uv(cap, 0.01)
-    col, nm, rough, metal = paint_cap(cap, 256)
+    col, nm, rough, metal = paint_cap_swatches(cap, 256)
     A.paste("cap", color=col, normal=nm, rough=rough, metal=metal)
     uv_into(cap, "cap")
     gear_cells(A)

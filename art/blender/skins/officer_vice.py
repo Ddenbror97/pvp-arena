@@ -35,7 +35,7 @@ import skintex as T
 
 REPO = os.path.abspath(os.path.join(S.HERE, "..", "..", ".."))
 BASE = SK.BASE
-BUDGET = {"skin": 11000, "top": 2200, "briefs": 1500, "jacket": 4200, "ponytail": 1500, "belt": 520}
+BUDGET = {"skin": 9600, "top": 2200, "briefs": 1400, "jacket": 3500, "ponytail": 1500, "belt": 520}
 T0 = time.time()
 FAST = "--fast" in sys.argv
 SKIN_ID = "officer_vice"
@@ -191,7 +191,7 @@ def covered(skin, top_field, Lc):
     legbody = np.isin(vpart, ["leg", "body"])
     tv, bv = top_field(V), D.briefs_field(V)
     inner = (vpart == "leg") & (np.abs(V[:, 0]) < 0.11) & (V[:, 2] < 0.9)
-    vin = (torso & (tv > 0.02)) | (legbody & (bv > np.where(inner, 0.035, 0.025)))
+    vin = (torso & (tv > 0.03)) | (legbody & (bv > np.where(inner, 0.035, 0.025)))
     vin |= (vpart == "leg") & (V[:, 2] < BOOT_CUT)
     # The crotch's skin stays under the briefs' gusset (pulled in, moving with it): cut away, the
     # gap between the gusset and the inner thighs would look into the body.
@@ -203,7 +203,7 @@ def covered(skin, top_field, Lc):
         u = el - sh
         t = ((V - sh) @ u) / (u @ u)
         d, _ = S.point_segment_distance(V, sh, el)
-        vin |= armv & (t > 0.15) & (t < 0.36) & (d < 0.08)
+        vin |= armv & (t > 0.2) & (t < 0.36) & (d < 0.08)
     # The back and sides under the shirt (from the top's band up to the collar).
     # (only well inside the jacket's own outline, so no gap opens at its edges).
     back = (vpart == "body") & (V[:, 2] < 1.4) & (D.jacket_body_field(V) > 0.05)
@@ -290,6 +290,32 @@ def follow_top(skin, top, top_field):
         vpart[list(p.vertices)] = k
     # (from 1.5 cm outside its edge in: the skin round the edge moves with the top, never through it)
     MQ.follow(skin, top, np.clip((top_field(P) + 0.015) / 0.015, 0, 1) * (vpart == "body"))
+
+
+STAND_INS = {"top": 600, "jacket": 600, "cap": 120}
+
+
+def stand_ins(objs):
+    """Plain stand-ins for the far level (skin_lods.mjs keeps UV seams, so the unwrapped top and
+    jacket and the cap's open sheets could not go under ~800 triangles each there): a copy of
+    each, every corner on one navy texel (no seams), reduced; LOD_RANGE draws the copies at
+    level 3 only and the originals at 0-2."""
+    import officer_vice_tex as OT
+    u0, v0, u1, v1 = OT.CELLS["cap"]
+    navy = (u0 + 0.1 * (u1 - u0), v0 + 0.5 * (v1 - v0))  # (the cap's crown swatch)
+    for k, n in STAND_INS.items():
+        o = objs[k]
+        c = o.copy()
+        c.data = o.data.copy()
+        G.link(c)
+        c.name = f"src-sd-{k}"
+        uv = c.data.uv_layers.active.data
+        uv.foreach_set("uv", np.tile(navy, len(uv)))
+        G.decimate_to(c, n)
+        # (out 3 mm along its normals: the reduced surface's flats stay over the full one)
+        S.set_verts(c, S.verts(c) + G.vertex_normals(c) * 0.003)
+        objs[f"sd-{k}"] = c
+        log("stand-in", k, G.tris(c))
 
 
 def budgets(objs, extras, Lc):
@@ -450,9 +476,12 @@ def shape_render(objs, png, boots=()):
 
 # ---- per rig ------------------------------------------------------------------------------------
 
-MQ.LOD_RANGE = ((("hoop", "oring", "lash", "badge", "hbuckle"), 0, 1),
-                (("radio", "handcuffs", "pouch", "buckle", "garter", "hstrap", "legstrap", "dropstrap", "hairtie"), 0, 2))
-MQ.LOCK_RIMS = {"top": 0.006, "jacket": 0.006, "briefs": 0.006, "cuff-": 0.006}
+MQ.LOD_RANGE = ((("sd-",), 3, 3),
+                (("hoop", "oring", "lash", "badge", "hbuckle", "hairtie", "radio", "handcuffs", "pouch", "buckle"), 0, 1),
+                (("garter", "hstrap", "legstrap", "dropstrap", "holster", "cuff-", "wrist-", "stockband", "choker",
+                  "underbust"), 0, 2),
+                (("top", "jacket", "cap"), 0, 2))
+MQ.LOCK_RIMS = {"top": 0.003, "jacket": 0.003, "cuff-": 0.003}
 MQ.BOOT_RIM = 0.012
 _MAT = {}
 
@@ -551,6 +580,7 @@ def main():
                          fast=FAST)
     bpy.data.objects.remove(boot_src)
     log("atlas")
+    stand_ins(objs)
     report = {}
     for role in ("police", "terrorist"):
         rig, fitted = fit_rig(role, objs, Lc, extras["legref"])
@@ -564,7 +594,9 @@ def main():
     raw = os.path.join(os.path.dirname(os.path.abspath(out)), f"{SKIN_ID}.export.glb")
     T.export(raw, report, SKIN_ID, {}, attributes=True)
     import subprocess
-    lods = subprocess.run(["node", os.path.join(S.HERE, "skin_lods.mjs"), raw, "--out", os.path.abspath(out)],
+    # (the far level at 2.95k of the brief's 1.5-3k: the stand-ins need the room to stay closed)
+    lods = subprocess.run(["node", os.path.join(S.HERE, "skin_lods.mjs"), raw, "--out", os.path.abspath(out),
+                           "--levels", "12000:0.006,5200:0.015,2950:0.027"],
                           cwd=REPO, check=True, capture_output=True, text=True).stdout
     log(lods.strip())
     from PIL import Image

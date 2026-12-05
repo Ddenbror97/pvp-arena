@@ -1,0 +1,176 @@
+{
+  "_comment": "Officer Vice (src/lib/fps/character-skins.ts officer_vice): every third-party source in the shipped files, with its licence and what was changed, and every other model downloaded for her with why it was not used. Each source's license.txt is committed under sources/<folder>/. No paid assets. Credits: public/fps/models/ATTRIBUTION.md.",
+  "skin": "officer_vice",
+  "files": [
+    "public/fps/models/skins/officer_vice.glb",
+    "public/fps/models/skins/officer_vice-forearm.webp",
+    "public/fps/models/skins/officer_vice-gloves-rifle.webp",
+    "public/fps/models/skins/officer_vice-gloves-rifle-normal.webp",
+    "public/fps/models/skins/officer_vice-gloves-pistol.webp",
+    "public/fps/models/skins/officer_vice-gloves-pistol-normal.webp",
+    "public/store/skins/officer_vice-card.webp",
+    "public/store/skins/officer_vice-card.avif",
+    "public/store/skins/officer_vice-hero.webp",
+    "public/store/skins/officer_vice-hero.avif"
+  ],
+  "sources": [
+    {
+      "folder": "anna",
+      "title": "Anna Ipati (animated)",
+      "author": "Jungle Jim",
+      "url": "https://sketchfab.com/3d-models/anna-ipati-animated-9ef7dbea47854f49b496e8c0a8332157",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the body below the neck, its skin weights and skin texture, and the head's topology (wrapped onto the new face)",
+      "changes": "fitted to the game's Police and Terrorist skeletons; her head reshaped onto Female Head Textured's face; hair, lashes, teeth, tongue, nails, underwear and the skin under the clothes removed; the nipples painted out; decimated; the top, briefs and jacket fronts cut from her surface; fishnets and fingerless gloves painted on"
+    },
+    {
+      "folder": "head",
+      "title": "Female Head Textured",
+      "author": "Alexander Antipov",
+      "url": "https://sketchfab.com/3d-models/female-head-textured-e774147bf2224e6f83ec89f67ec2ecb6",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "her face: its shape (Anna's head wrapped onto it) and its colour map (sampled onto her face)",
+      "changes": "aligned and wrapped, its colour resampled per texel and toned to her body; the jaw slimmed, the lips fuller, the nose tip smaller; smoky eye makeup, liner, brows, blush and red gloss lips painted on; its eyes, teeth and own mesh not shipped"
+    },
+    {
+      "folder": "cropjacket",
+      "title": "Women's cropped Leather Jacket",
+      "author": "srgallimore",
+      "url": "https://sketchfab.com/3d-models/womens-cropped-leather-jacket-cbea02f813454fdb88ddf695dad0ba95",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the cropped uniform jacket (mesh and its leather maps)",
+      "changes": "seams welded, warped onto her body, cut to short sleeves and a bolero hem, opened wide at the front, rolled cuffs added, kept clear of the top and skin, weighted from her body, decimated; recoloured navy vinyl with silver hardware and our own VICE PATROL patches"
+    },
+    {
+      "folder": "cap",
+      "title": "POLICE CAP 1",
+      "author": "alexhanks",
+      "url": "https://sketchfab.com/3d-models/police-cap-1-8c0da39338e645e8aae8e3dc27972d3e",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the peaked cap",
+      "changes": "its logo and second crown left out, each piece decimated, scaled and set on her head, tilted back; flat navy crown, black visor, leather band and silver cord; our own badge on it"
+    },
+    {
+      "folder": "badge",
+      "title": "Police Badge",
+      "author": "oparaskos",
+      "url": "https://sketchfab.com/3d-models/police-badge-283ad36c25c7438299922707fc17690e",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the shield badges on the cap and the top",
+      "changes": "decimated, scaled and set on; plain silver (no department marks)"
+    },
+    {
+      "folder": "ut_belt_buckle",
+      "title": "Belt Buckle",
+      "author": "oparaskos",
+      "url": "https://sketchfab.com/3d-models/belt-buckle-59752114f2f8430b8974ae40532fc048",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the duty belt's buckle",
+      "changes": "decimated, scaled and set on the belt; silver"
+    },
+    {
+      "folder": "radio",
+      "title": "Portable Radio – Walkie Talkie (Dual Band)",
+      "author": "oblivionhero",
+      "url": "https://sketchfab.com/3d-models/portable-radio-walkie-talkie-dual-band-0b44c0e7c01c4ba883d748640c022d8e",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the radio on the belt",
+      "changes": "decimated, scaled and set on the belt; black"
+    },
+    {
+      "folder": "cuffs",
+      "title": "Nederlandse Politie Handboeien",
+      "author": "Jan Koorteman",
+      "url": "https://sketchfab.com/3d-models/nederlandse-politie-handboeien-3c705cd9cd0b436dbc2987fac27af7aa",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the handcuffs on the belt",
+      "changes": "decimated, scaled and hung on the belt; silver"
+    },
+    {
+      "folder": "magpouch",
+      "title": "Tactical pouch",
+      "author": "bronelovec",
+      "url": "https://sketchfab.com/3d-models/tactical-pouch-522c43fcc586486c893f723956803852",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the belt pouch",
+      "changes": "decimated, scaled and set on the belt; black"
+    },
+    {
+      "folder": "holster",
+      "title": "Western Holster",
+      "author": "Blue Spirit",
+      "url": "https://sketchfab.com/3d-models/western-holster-106f20f3b8f2451680602814585bf5d8",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the thigh holster (empty)",
+      "changes": "only the holster piece kept, decimated, set on the right thigh with new straps and a drop strap; black leather"
+    }
+  ],
+  "evaluated_not_used": [
+    {
+      "folder": "haircards",
+      "title": "Hair Cards_FBX",
+      "author": "POLYTRICITY",
+      "url": "https://sketchfab.com/3d-models/hair-cards-fbx-ad1ac6f162ff43a3ae175982bf770c3e",
+      "license": "CC-BY-4.0",
+      "why": "the ponytail is built in the pipeline as one swept tube with painted strands (as Mad Queen's); no hair card geometry or texture is used"
+    },
+    {
+      "folder": "swimsuit",
+      "title": "Swimsuit",
+      "author": "Nerabwyn",
+      "url": "https://sketchfab.com/3d-models/swimsuit-407ad753558b423abb4e71a6de96ac6a",
+      "license": "CC-BY-4.0",
+      "why": "the top and briefs are cut from her own body surface instead, so they fit every pose; no swimsuit geometry or texture is used"
+    },
+    {
+      "folder": "collar",
+      "title": "Leather collar",
+      "author": "LavinaHusky",
+      "url": "https://sketchfab.com/3d-models/leather-collar-aac1fff2db8e4b808c1a553f9146d261",
+      "license": "CC-BY-4.0",
+      "why": "the choker and its O-ring are built in the pipeline (lighter); nothing of the collar is used"
+    },
+    {
+      "folder": "boots",
+      "title": "Black boots",
+      "author": "Toxic",
+      "url": "https://sketchfab.com/3d-models/black-boots-fcca2bfba5be404c996b3fccdcb7dee8",
+      "license": "CC-BY-4.0",
+      "why": "the over-the-knee boots are built in the pipeline and fitted to each rig's own feet; nothing of these boots is used"
+    },
+    {
+      "folder": "fpgloves",
+      "title": "First-Person Arm & Hand - Fingerless Gloves",
+      "author": "Exactly",
+      "url": "https://sketchfab.com/3d-models/first-person-arm-hand-fingerless-gloves-1db487dc4cda4c2e93e79e7989eb587d",
+      "license": "CC-BY-4.0",
+      "why": "the first-person gloves are painted by whiskey_fp_gloves.py in the game's own glove UV layout; nothing of this model is used"
+    },
+    {
+      "folder": "fglove",
+      "title": "fingerless glove",
+      "author": "DJMaesen",
+      "url": "https://sketchfab.com/3d-models/fingerless-glove-9f608265ed4540bdbd05f8b7a1f3f959",
+      "license": "CC-BY-4.0",
+      "why": "her third-person gloves are painted on her hands' skin; nothing of this model is used"
+    },
+    {
+      "folder": "falcon",
+      "title": "Tactical Belt \"Falcon B1\"",
+      "author": "Mayess",
+      "url": "https://sketchfab.com/3d-models/tactical-belt-falcon-b1-fef926b200b34bb1bcdaeaa8b23bf00d",
+      "license": "CC-BY-4.0",
+      "why": "the duty belt is a band built round her hips; nothing of this belt is used"
+    }
+  ]
+}

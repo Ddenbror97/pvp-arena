@@ -189,7 +189,7 @@ def cap(skin, J):
     head (8 mm: the hair under it is painted, the scalp lifted)."""
     # (its second copy of the crown, a non-ASCII name, and the logo are left out)
     ms = import_meshes(SRC("cap"), keep=lambda n: not n.startswith("LOGO") and n.isascii())
-    share = {"CURV": 1100, "H_": 520, "K_": 320, "Circle": 180, "Sphere": 80}
+    share = {"CURV": 420, "H_": 200, "K_": 170, "Circle": 120, "Sphere": 40}
     names = []
     for i, m in enumerate(ms):
         G.decimate_to(m, next((v for k, v in share.items() if m.name.startswith(k)), 200))
@@ -250,7 +250,7 @@ def badge(centre, normal, up, height, name):
     M = np.stack([-ac, -n, upv], 1)  # x -> -across (reads right), -y -> normal, z -> up
     P = (M @ (P * k).T).T + np.asarray(centre) + n * (hi[1] - lo[1]) * k * 0.5
     S.set_verts(o, P)
-    G.decimate_to(o, 420)
+    G.decimate_to(o, 260)
     return o
 
 
@@ -607,7 +607,7 @@ def belt(br, skin):
     M = np.stack([ac, up, n], 1)
     P = (M @ ((P - (lo + hi) / 2) * k).T).T + loc + nor * (0.002 + (hi[2] - lo[2]) * k / 2)
     S.set_verts(bk, P)
-    G.decimate_to(bk, 500)
+    G.decimate_to(bk, 320)
     return band, bk
 
 
@@ -644,7 +644,7 @@ def radio(band_tree):
     o = joined(ms, "src-radio")
     # z is its thin side (depth), y its length (antenna up), 11 cm without the antenna.
     on_belt(o, band_tree, 28, 0.952, (2, -1), (1, 1), 0.13, hang=0.035)
-    G.decimate_to(o, 700)
+    G.decimate_to(o, 500)
     return o
 
 
@@ -653,7 +653,7 @@ def handcuffs(band_tree):
     o = joined(ms, "src-handcuffs", weld=1e-4)
     # Lying flat (z thin); hung by one ring from the belt on her right front.
     on_belt(o, band_tree, -32, 0.94, (2, 1), (1, 1), 0.15, hang=0.07, out=0.006)
-    G.decimate_to(o, 900)
+    G.decimate_to(o, 620)
     return o
 
 
@@ -661,7 +661,7 @@ def pouch(band_tree):
     ms = import_meshes(SRC("magpouch"))
     o = joined(ms, "src-pouch")
     on_belt(o, band_tree, 72, 0.952, (1, 1), (2, 1), 0.11, hang=0.01)
-    G.decimate_to(o, 500)
+    G.decimate_to(o, 360)
     return o
 
 
@@ -721,7 +721,7 @@ def holster(skin, br, belt_band, Lc):
     P = (M @ P.T).T
     half = (P @ nn).max() - (P @ nn).min()
     S.set_verts(o, P + c + nn * (half / 2 + 0.006) + up * 0.01)
-    G.decimate_to(o, 900)
+    G.decimate_to(o, 620)
     out.append(o)
     # The drop strap: from the belt down to the holster's top.
     bt = G.bvh([skin, br, belt_band])
