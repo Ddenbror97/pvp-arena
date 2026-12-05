@@ -334,6 +334,18 @@ export function prepareSkin<T extends { scene: THREE.Object3D }>(gltf: T): Promi
   return p.then(() => gltf);
 }
 /**
+ * When an outfit may be put on (br-arena.ts sets it for a match): one a frame. Putting one on
+ * (binding it, measuring the back for the worn gear) is ~7 ms; the pool's 16 bodies all changing
+ * skin at once took one frame of 100–160 ms (cosmetics audit 2026-12-05).
+ */
+let bindGate: (() => Promise<void>) | null = null;
+export function setSkinBindGate(fn: (() => Promise<void>) | null) {
+  bindGate = fn;
+}
+export function skinBindSlot(): Promise<void> {
+  return bindGate ? bindGate() : Promise.resolve();
+}
+/**
  * A texture made at most `max` pixels across (resized off the main thread), before it is first
  * uploaded. Only an ImageBitmap (as GLTFLoader gives where it can); anything else is left.
  */

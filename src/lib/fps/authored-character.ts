@@ -55,6 +55,7 @@ import {
   outfitSource,
   prepareSkin,
   retainSkinAsset,
+  skinBindSlot,
 } from "./character-skin-mesh";
 import { createCloak, type Cloak } from "./character-cloak";
 import { createCoat } from "./character-coat";
@@ -1882,6 +1883,11 @@ export function createCharacter(
     const asset = retainSkinAsset(skin.asset);
     asset.ready
       .then(prepareSkin)
+      .then(async (gltf) => {
+        // (A request already replaced waits for nothing: it is let go below.)
+        if (!stopped && token === skinToken) await skinBindSlot();
+        return gltf;
+      })
       .then((gltf) => {
         if (stopped || token !== skinToken) return asset.release();
         const source = outfitSource(gltf.scene, rig);
