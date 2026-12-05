@@ -266,7 +266,55 @@ export function bindOutfit(
  */
 export const COSMETIC_BONE = /^(cloak|coat|robe|ear)_[A-Z]\d$/;
 
+/**
+ * Skin files kept for the match (cosmetics audit, 2026-12-05). A skin's file is shared and
+ * counted: the last outfit to let go of it disposed it at once, file, geometry and its 2048
+ * texture. In the battle royale the 16 full bodies are a pool handed from player to player as
+ * they come near and go, so a skin went and came back many times a match: each time parsed and
+ * uploaded again (Intel UHD: up to half a second frozen; uploads ~100 MB a second while it
+ * happened). While a match keeps them (keepSkinAssets), the `limit` skins most recently put on
+ * stay loaded when nobody wears them (about 29 MB of textures each, so not every skin on a low
+ * machine); an older one is let go as before.
+ */
+const kept = new Map<string, { release(): void }>();
+let keepers = 0,
+  keepLimit = 0;
+/**
+ * Keep up to `limit` skin files loaded from now until the returned function is called (match
+ * end), the most recently put on first.
+ */
+export function keepSkinAssets(limit: number) {
+  keepers++;
+  keepLimit = Math.max(keepLimit, limit);
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    if (--keepers > 0) return;
+    keepLimit = 0;
+    for (const k of kept.values()) k.release();
+    kept.clear();
+  };
+}
+function keep(url: string) {
+  const had = kept.get(url);
+  // Most recent last (a Map keeps insertion order).
+  kept.delete(url);
+  kept.set(url, had ?? retainAuthoredAsset(url));
+  for (const [oldest, k] of kept) {
+    if (kept.size <= keepLimit) break;
+    kept.delete(oldest);
+    k.release();
+  }
+}
+/** Diagnostics (perf lab): the skin files kept now, oldest first. */
+export function keptSkinAssets() {
+  return [...kept.keys()];
+}
+
 /** Load (shared, ref-counted) a skin file; the caller releases it with the outfit. */
 export function retainSkinAsset(url: string) {
-  return retainAuthoredAsset(url);
+  const asset = retainAuthoredAsset(url);
+  if (keepers > 0 && keepLimit > 0) keep(url);
+  return asset;
 }

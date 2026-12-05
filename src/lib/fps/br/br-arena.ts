@@ -259,6 +259,7 @@ import { TICK_MS } from "../simulation";
 import { KNIFE } from "../combat";
 import { releaseSharedRifleTextures } from "../rifle-materials";
 import { releaseWeaponSkins } from "../weapon-skin-material";
+import { keepSkinAssets } from "../character-skin-mesh";
 import {
   applyBackpackSkin,
   backpackSkinTier,
@@ -957,6 +958,13 @@ export function createBrArena(
     hemisphere.intensity = 1.15 * (0.32 + 0.68 * v.daylight);
     sun.intensity = sunNow.intensity * v.daylight;
   };
+  // Character skins loaded in this match stay loaded (character-skin-mesh.ts), the most recent
+  // 4 / 8 / 13 by tier: the pooled bodies hand skins from player to player, and each time a
+  // skin's last wearer left view it was disposed, then parsed and uploaded again when the next
+  // came near (Intel UHD: frames of 200–500 ms, cosmetics audit 2026-12-05).
+  const releaseKeptSkins = keepSkinAssets(
+    tier.tier === "standard" ? 13 : tier.tier === "balanced" ? 8 : 4,
+  );
   // As in 1v1/5v5, do not repeat a whole-scene walk in every render pass.
   scene.updateMatrixWorld(true);
   scene.matrixWorldAutoUpdate = false;
@@ -6918,6 +6926,7 @@ export function createBrArena(
       releaseSharedRifleTextures();
       releaseWeaponSkins();
       releaseBackpackSkins();
+      releaseKeptSkins();
       releaseSightLook();
       lookup?.dispose();
       resetCharacterGearFits();
