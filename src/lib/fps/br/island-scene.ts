@@ -26,6 +26,7 @@ import { fpsAssetHashes, fpsAssetKey } from "../asset-cache";
 import { createTextureShare, type ImageParser } from "./shared-textures";
 import type { CollisionData } from "./static-world";
 import { createFloorPatches } from "./floor-patches";
+import { drawnGround } from "./paved";
 import { createPowerLines, createStructures } from "./structures-renderer";
 import { createTerrain, GROUND } from "./terrain";
 import { createMineScene, type MineView } from "./mine-renderer";
@@ -65,6 +66,12 @@ export type IslandScene = {
    * way out in view the island outside is neither drawn nor updated.
    */
   mineView(): MineView;
+  /**
+   * The top of what is drawn under an item lying at height y at (x, z): the terrain as drawn
+   * (a few cm over the bilinear ground the server lays it on) or a floor patch over a buried
+   * floor (2–2.6 cm over it), when within 15 cm of y; else y (a table, a storey, the mine).
+   */
+  drawnFloor(x: number, z: number, y: number): number;
   /** Load all of the mine's rock now (still captures, tests). */
   prepareMine(): Promise<void>;
   /** The grenades' light, for the mine's rock (mine-renderer.ts setFlashLight). */
@@ -367,6 +374,7 @@ export async function loadIslandScene(
     (id) => fixed.models[id]?.class === "building",
   );
   root.add(structures.root, lines.root, floorPatches.root);
+  const drawn = drawnGround(hf);
   outdoorRoots.push(
     terrain.root,
     water.root,
@@ -465,6 +473,14 @@ export async function loadIslandScene(
     manifest: fixed,
     loader,
     doorLook,
+    drawnFloor(x, z, y) {
+      let top = y;
+      const g = drawn(x, z);
+      if (g > top && g - y < 0.15) top = g;
+      const p = floorPatches.topAt(x, z);
+      if (p !== null && p > top && p - y < 0.15) top = p;
+      return top;
+    },
     update(camera, full = false) {
       const a = performance.now();
       // The mine first: underground with no way out in view, nothing outside is drawn or

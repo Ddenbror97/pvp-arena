@@ -967,8 +967,7 @@ export function createBrArena(
     camera,
     scene,
     lost: () => context.lost,
-    views: () =>
-      viewmodel ? { scene: viewmodel.viewScene, camera: viewmodel.viewCamera } : null,
+    views: () => (viewmodel ? { scene: viewmodel.viewScene, camera: viewmodel.viewCamera } : null),
   });
   // As in 1v1/5v5, do not repeat a whole-scene walk in every render pass.
   scene.updateMatrixWorld(true);
@@ -1986,7 +1985,9 @@ export function createBrArena(
     }
     island.setViewDistance(view.trees, view.detail);
     applyGroundRange();
-    loot = createLootRenderer(scene, island.loader, base);
+    // Loot lies on the floor as drawn (a floor patch, the terrain's triangles), not under it.
+    const drawnFloor = island.drawnFloor;
+    loot = createLootRenderer(scene, island.loader, base, drawnFloor);
     vehiclesFx = createVehicleRenderer(scene, island.loader, island.manifest, base);
     aircraftFx = createAircraftRenderer(scene, island.loader, base);
     doorOpen = new Uint8Array(island.island.doors.doors.length);

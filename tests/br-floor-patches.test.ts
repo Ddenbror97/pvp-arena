@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buriedFloors, drawnGround, FLOOR_PATCH, patchGeometry } from "@/lib/fps/br/floor-patches";
+import {
+  buriedFloors,
+  drawnGround,
+  FLOOR_PATCH,
+  patchGeometry,
+  patchTops,
+} from "@/lib/fps/br/floor-patches";
 import { decodeHeightfield } from "@/lib/fps/br/heightfield";
 import { buildIsland } from "@/lib/fps/br/island";
 import { decodeLandCover } from "@/lib/fps/br/landcover";
@@ -93,5 +99,53 @@ describe("floors the ground rises through", () => {
       expect(f.x1 - f.x0).toBeGreaterThanOrEqual(FLOOR_PATCH.minSide - 1e-6);
       expect(f.z1 - f.z0).toBeGreaterThanOrEqual(FLOOR_PATCH.minSide - 1e-6);
     }
+  });
+});
+
+describe("loot on a floor patch (owner, 2026-12-05: plates looked broken/shrunk)", () => {
+  const { pos, index, cells } = patchGeometry(floors, ground);
+  const topAt = patchTops(cells);
+  /** Height of the drawn patch triangles at (x, z), by barycentric test. */
+  const meshTop = (x: number, z: number) => {
+    let top: number | null = null;
+    for (let t = 0; t < index.length; t += 3) {
+      const [a, b, c] = [index[t]!, index[t + 1]!, index[t + 2]!].map((i) => [
+        pos[i * 3]!,
+        pos[i * 3 + 1]!,
+        pos[i * 3 + 2]!,
+      ]) as [number[], number[], number[]];
+      const d = (b[2]! - c[2]!) * (a[0]! - c[0]!) + (c[0]! - b[0]!) * (a[2]! - c[2]!);
+      const l1 = ((b[2]! - c[2]!) * (x - c[0]!) + (c[0]! - b[0]!) * (z - c[2]!)) / d,
+        l2 = ((c[2]! - a[2]!) * (x - c[0]!) + (a[0]! - c[0]!) * (z - c[2]!)) / d,
+        l3 = 1 - l1 - l2;
+      if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+      const y = l1 * a[1]! + l2 * b[1]! + l3 * c[1]!;
+      if (top === null || y > top) top = y;
+    }
+    return top;
+  };
+
+  it("knows the patch's drawn top, and the ground loot lies on sits 2 cm or more under it", () => {
+    let checked = 0,
+      under = 0;
+    for (const f of floors.slice(0, 40))
+      for (let x = f.x0 + 0.37; x < f.x1; x += 2.3)
+        for (let z = f.z0 + 0.41; z < f.z1; z += 2.3) {
+          const want = meshTop(x, z);
+          const got = topAt(x, z);
+          if (want === null) {
+            expect(got).toBeNull();
+            continue;
+          }
+          checked++;
+          expect(got).not.toBeNull();
+          expect(Math.abs(got! - want)).toBeLessThan(1e-4);
+          // What loot is laid on (the bilinear ground or the floor) is under the patch: the
+          // loot renderer lays it on this top instead.
+          if (got! - Math.max(hf.heightAt(x, z), f.y) > FLOOR_PATCH.lift - 0.002) under++;
+        }
+    expect(checked).toBeGreaterThan(50);
+    console.log("patch points", checked, "loot ≥ 2 cm under the patch", under);
+    expect(under / checked).toBeGreaterThan(0.8);
   });
 });
