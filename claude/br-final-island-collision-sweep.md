@@ -189,7 +189,7 @@ standing two ticks in the air. Northfield's older buildings, crouch and jump swe
 ticks): snags 1 in 2,027 → 1 in 2,483, air stutters 4,069 → 1,613, stalls 45,401 → 39,650,
 back / inside / fast still 0. (The rest of the jump snags are landings on furniture and steps.)
 
-**Pitched roofs (fixed, owner: "fix roof"; world revision pitch-v1).** *Update before merge:* the slices are 10 cm, not 5 cm, and `fire-lookout` is left as it was. The 5 cm version made the server's baked island 3.5 MB bigger (62.0 → 65.5 MiB), and CI's `br-worker-memory` measured the room at 105.3 MB against its 104 MB budget. At 10 cm the island is 63.5 MiB. On the house roof the feet now rise 0.10 / 0.20 m on alternate ticks (before: 0 / 0.30); the test checks it. The sweep table below was measured with the 5 cm slices. The roofs of `house`
+**Pitched roofs (fixed, owner: "fix roof"; world revision pitch-v1).** *Update before merge:* the slices are 10 cm, not 5 cm, and `fire-lookout` and `hosp-main` are left as they were (the hospital's roof stair head stands inside one of its roof planes, and cutting the plane broke the climb onto the roof, `br-hospital`). The 5 cm version made the server's baked island 3.5 MB bigger (62.0 → 65.5 MiB), and CI's `br-worker-memory` measured the room at 105.3 MB against its 104 MB budget. At 10 cm the island is 63.5 MiB. On the house roof the feet now rise 0.10 / 0.20 m on alternate ticks (before: 0 / 0.30); the test checks it. The sweep table below was measured with the 5 cm slices. The roofs of `house`
 and of eleven other older models collided as a 30 cm voxel staircase of the drawn slope: walking
 on them the feet rose or fell 0.3 m every other tick ("tread jolts").
 

@@ -478,11 +478,12 @@ export const WORLD_ASSETS = {
   // pitch-v1 (2026-12-04, owner: "fix roof", after the final collision sweep: pitched roofs stood
   // as 30 cm voxel steps, so walking on one rose 30 cm every other tick): the pitched roofs of
   // house, hangar-j, rural-wood-1, old-barn, rural-wood-4, barn, lighthouse, cabin,
-  // rural-quonset, hosp-main and cottage-wood collide as drawn
+  // rural-quonset and cottage-wood collide as drawn
   // (art/blender/br/roof_ramps.mjs, art/br/collision-patch-pitch-v1.json): each sloped plane of
   // the near LOD a ramp of 10 cm slices, the voxel steps under it cut down. Meshes unchanged.
   // (10 cm, not 5: the server's baked island holds every placement's boxes, and 5 cm slices
-  // put the room's memory over its budget, br-worker-memory; fire-lookout left as it was.)
+  // put the room's memory over its budget, br-worker-memory; fire-lookout left as it was, and
+  // hosp-main, whose roof stair head stands in a roof plane: br-hospital.)
   models: "/fps/br/models/models.pitch-v1.json",
   // The collision is crates-v1's with seams-v1's stair and slot boxes (ruleset 42), relabelled
   // with each models revision since, and pitch-v1's roofs (ruleset 44).
