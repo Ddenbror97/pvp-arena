@@ -1989,8 +1989,9 @@ export function createBrArena(
     island.setViewDistance(view.trees, view.detail);
     applyGroundRange();
     // Loot lies on the floor as drawn (a floor patch, the terrain's triangles), not under it.
-    const drawnFloor = island.drawnFloor;
-    loot = createLootRenderer(scene, island.loader, base, drawnFloor);
+    // On bare terrain it lies along the slope.
+    const { drawnFloor, groundNormal } = island;
+    loot = createLootRenderer(scene, island.loader, base, drawnFloor, groundNormal);
     vehiclesFx = createVehicleRenderer(scene, island.loader, island.manifest, base);
     aircraftFx = createAircraftRenderer(scene, island.loader, base);
     doorOpen = new Uint8Array(island.island.doors.doors.length);

@@ -72,6 +72,12 @@ export type IslandScene = {
    * floor (2–2.6 cm over it), when within 15 cm of y; else y (a table, a storey, the mine).
    */
   drawnFloor(x: number, z: number, y: number): number;
+  /**
+   * The ground's up direction under an item lying at height y at (x, z), into `out`, when it
+   * lies on the bare terrain (not a floor, a patch, a road or a box): loot on a hillside is
+   * laid along it, not flat with an edge in the hill. False (and `out` untouched) elsewhere.
+   */
+  groundNormal(x: number, z: number, y: number, out: THREE.Vector3): boolean;
   /** Load all of the mine's rock now (still captures, tests). */
   prepareMine(): Promise<void>;
   /** The grenades' light, for the mine's rock (mine-renderer.ts setFlashLight). */
@@ -480,6 +486,18 @@ export async function loadIslandScene(
       const p = floorPatches.topAt(x, z);
       if (p !== null && p > top && p - y < 0.15) top = p;
       return top;
+    },
+    groundNormal(x, z, y, out) {
+      const h = hf.heightAt(x, z);
+      // On the terrain itself: laid at its bilinear height (static-world supportAt), nothing
+      // drawn over it there.
+      if (Math.abs(y - h) > 0.03 || floorPatches.topAt(x, z) !== null) return false;
+      // The slope over the item's size (30 cm each way), not one triangle's.
+      const e = 0.3;
+      const dx = (hf.heightAt(x + e, z) - hf.heightAt(x - e, z)) / (2 * e),
+        dz = (hf.heightAt(x, z + e) - hf.heightAt(x, z - e)) / (2 * e);
+      out.set(-dx, 1, -dz).normalize();
+      return true;
     },
     update(camera, full = false) {
       const a = performance.now();
