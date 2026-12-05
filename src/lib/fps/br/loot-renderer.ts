@@ -497,19 +497,36 @@ export function createLootRenderer(
     let slot =
       gunPool.find((g) => !g.object.visible && g.id === id && g.key === key) ??
       gunPool.find((g) => !g.object.visible && g.id === id);
-    if (!slot && gunPool.length < GUN_MODELS && templates[id]) {
+    // The pool full of other guns: a model not lying anywhere now becomes this one (owner,
+    // 2026-12-05: "the weapon is wrong ux on the ground-floor": with the pool filled by guns
+    // seen earlier, a gun of another kind right at the feet was a grey bar).
+    const spare =
+      !slot && templates[id] && gunPool.length >= GUN_MODELS
+        ? gunPool.find((g) => !g.object.visible)
+        : undefined;
+    if (!slot && templates[id] && (spare || gunPool.length < GUN_MODELS)) {
       const object = templates[id]!.clone(true);
       // (Found once: looking the part up by name walks the whole gun, and this runs for every
       // gun on the ground each time the loot is laid out again.)
-      slot = {
+      const fresh = {
         id,
         object,
         suppressor: object.getObjectByName("SuppressorGeometry") ?? null,
         mount: mountOf(id, object),
         key: "",
-        added: [],
+        added: [] as THREE.Object3D[],
       };
-      gunPool.push(slot);
+      if (spare) {
+        removeAttachments(spare.added);
+        if (isSkinnableGun(spare.id))
+          void applyWeaponSkin(spare.object, spare.id, null, {
+            model: "world",
+            tier: "world",
+            attachments: true,
+          });
+        root.remove(spare.object);
+        slot = Object.assign(spare, fresh);
+      } else gunPool.push((slot = fresh));
       root.add(slot.object);
     }
     if (!slot) return null;
@@ -557,8 +574,10 @@ export function createLootRenderer(
       );
     const modelled = new Set<number>();
     for (const g of guns) {
+      // (No model for this one, its kind still loading or every model in use by a nearer gun:
+      // it lies as the bar, the next may still get its model.)
       const o = gunObject(g);
-      if (!o) break;
+      if (!o) continue;
       o.visible = true;
       // Lying flat on the floor (layFlat put it in a holder), turned per item.
       o.position.set(g.x, floorAt(g.x, g.z, g.y), g.z);
