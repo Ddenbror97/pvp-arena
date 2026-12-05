@@ -452,6 +452,22 @@ async function bomb() {
   });
 }
 
+/** What the 1v1 start's freeze is made of: each part of the cosmetics alone at match start. */
+async function duelParts() {
+  const guns = { A: gunsWith(0), B: gunsWith(1) };
+  await duelMount("warm", {}, async () => sleep(4000));
+  const parts: [string, DuelSkins][] = [
+    ["duel-start-own-skin", { skins: { A: CHAR[3]!, B: "default" } as never }],
+    ["duel-start-opponent-skin", { skins: { A: "default", B: CHAR[4]! } as never }],
+    ["duel-start-weapons", { wskins: guns }],
+    ["duel-start-none-2", {}],
+  ];
+  for (const [name, skins] of parts)
+    await duelMount(name, skins, async (m) => {
+      await measure(name, 5000, m.canvas, m.diag);
+    });
+}
+
 async function suite() {
   const gl = document.createElement("canvas").getContext("webgl2");
   const dbg = gl?.getExtension("WEBGL_debug_renderer_info");
@@ -460,6 +476,7 @@ async function suite() {
   for (const part of L.__labPlan ?? ["duel", "bomb"]) {
     if (part === "duel") await duel();
     if (part === "bomb") await bomb();
+    if (part === "duelParts") await duelParts();
   }
   out.status = "done";
   log("done");
