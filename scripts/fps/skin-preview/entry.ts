@@ -256,11 +256,11 @@ function pose(a: Actor, p: Pose, t = 1.2, extra: Parameters<Actor["update"]>[5] 
                       },
                       primary: "none" as const,
                     }
-                : p === "reload"
-                  ? { reloading: true }
-                  : p === "jump"
-                    ? { airborne: true }
-                    : {};
+                  : p === "reload"
+                    ? { reloading: true }
+                    : p === "jump"
+                      ? { airborne: true }
+                      : {};
     if (p === "jump") a.root.position.y = 0.35;
     a.update(1000 / 60, now, p === "aim" ? -0.25 : 0, true, p === "crouch" || p === "crouch-walk", {
       ...motion,

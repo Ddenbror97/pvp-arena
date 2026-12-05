@@ -121,6 +121,14 @@ const FOOT_SKIN = 1e-4;
  * width, so its start and end cover the way between).
  */
 const ASSIST = 0.3;
+/** In the air under an edge overhead: how far the body may be put down to clear it (m). */
+const UNDER_EDGE = 0.4;
+const UNDER_STEP = 0.05;
+/** Falling into a trunk's top: how far off it sideways the body may be put (m). */
+const OFF_REACH = 0.6;
+const OFF_STEP = 0.05;
+/** …and how far a tick: a slide off it, not a jump across (m, a run's step). */
+const OFF_TICK = 0.15;
 const ASSIST_STEP = 0.03;
 /** Hull height above the feet (eye plus head room, as in 1v1). */
 /** Scratch for StaticWorld.mineSlide (x, z). */
@@ -311,12 +319,61 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
         return null;
       const climbs = rise > 0 && (p.grounded || (airStep && onObject));
       const footY = climbs ? support : p.y;
-      if (world.blocked(nx, footY + FOOT_SKIN, nz, height, r)) return null;
+      if (world.blocked(nx, footY + FOOT_SKIN, nz, height, r)) {
+        // In the air under an edge overhead (a door's head, a beam, a ceiling's lip): the body
+        // goes under it, its head bumped down, as far as UNDER_EDGE and never below what it
+        // would land on. It stopped dead instead, two ticks in the air at every doorway a jump
+        // went through (final collision sweep 2026-12-04: one snag in 2,027 ticks of jumps in
+        // Northfield's older buildings, the door heads of the apartments' stairwells).
+        if (p.grounded || climbs || input.plain) return null;
+        for (let drop = UNDER_STEP; drop <= UNDER_EDGE + 1e-9; drop += UNDER_STEP) {
+          const y = footY - drop;
+          if (y < support) return null;
+          if (!world.blocked(nx, y + FOOT_SKIN, nz, height, r))
+            return { climbs, support, under: y };
+        }
+        return null;
+      }
+      // In the air, a move over the top of something that blocks but is no floor (a trunk under
+      // its crown) is refused if this tick's fall would take the body down into it: it goes
+      // round it or falls beside it, rather than into its top and out again sideways.
+      if (!p.grounded && !climbs && !input.plain) {
+        const fallY = p.y + (p.velocityY - GRAVITY * seconds) * seconds;
+        if (
+          fallY < p.y &&
+          fallY > support &&
+          world.blocked(nx, fallY + FOOT_SKIN, nz, height, r) &&
+          !world.blocked(p.x, fallY + FOOT_SKIN, p.z, height, r)
+        )
+          return null;
+      }
+      // A step down on the feet: the tick's vertical part puts the body down on `support` (the
+      // walk-downhill snap below, up to STEP_HEIGHT + 0.25 m). Where the hull would then stand
+      // in something that blocks but is no floor (glass standing proud of a roof, a trunk, a
+      // door leaf), the move is refused here: taken, the next tick's rescue (unstick) carried
+      // the body out of it, up to a ring of 0.25 m in one tick (final collision sweep
+      // 2026-12-04: the roadside motel, "faster than the pace" and steps back off its annex roof).
+      if (
+        p.grounded &&
+        rise < 0 &&
+        -rise <= STEP_HEIGHT + 0.25 &&
+        world.blocked(nx, support + FOOT_SKIN, nz, height, r)
+      )
+        return null;
       return { climbs, support };
     };
-    const apply = (nx: number, nz: number, to: { climbs: boolean; support: number }) => {
+    const apply = (
+      nx: number,
+      nz: number,
+      to: { climbs: boolean; support: number; under?: number },
+    ) => {
       p.x = nx;
       p.z = nz;
+      if (to.under !== undefined) {
+        // Under the edge: down to where the head clears it, and no further up this jump.
+        p.y = to.under;
+        p.velocityY = Math.min(p.velocityY, 0);
+      }
       if (to.climbs) {
         p.y = to.support;
         // Onto the edge from the air: the jump ends there (no extra height from the step).
@@ -551,6 +608,44 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
   if (nextY > previousY && world.blocked(p.x, nextY, p.z, hullOf(p), r)) {
     nextY = previousY;
     p.velocityY = 0;
+  }
+  // Falling into the top of something that blocks but is no floor (a tree's trunk under its
+  // crown): off it sideways, to the nearest place the hull is clear at this height. The fall
+  // went on inside the trunk and every move from there was refused, so the body hung against
+  // it until it landed and the landing's rescue moved it out (final collision sweep
+  // 2026-12-04: all 55 mid-air "inside a wall" ticks of 91 M, falls off roofs past trees).
+  if (
+    !p.grounded &&
+    nextY < previousY &&
+    world.blocked(p.x, nextY + FOOT_SKIN, p.z, hullOf(p), r) &&
+    !world.blocked(p.x, previousY + FOOT_SKIN, p.z, hullOf(p), r)
+  ) {
+    out: for (let d = OFF_STEP; d <= OFF_REACH + 1e-9; d += OFF_STEP)
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const x = Math.max(-EDGE, Math.min(EDGE, p.x + Math.cos(a) * d)),
+          z = Math.max(-EDGE, Math.min(EDGE, p.z + Math.sin(a) * d));
+        if (world.blocked(x, nextY + FOOT_SKIN, z, hullOf(p), r)) continue;
+        // (Not through anything: the way out at the height it fell from is clear too.)
+        if (world.blocked(x, previousY + FOOT_SKIN, z, hullOf(p), r)) continue;
+        if (d <= OFF_TICK + 1e-9) {
+          p.x = x;
+          p.z = z;
+        } else {
+          // Further than a tick's slide: off it at OFF_TICK a tick, held at the height it
+          // came down to (sliding off the top as off a post), never put a long way over in
+          // one tick.
+          const sx = Math.max(-EDGE, Math.min(EDGE, p.x + Math.cos(a) * OFF_TICK)),
+            sz = Math.max(-EDGE, Math.min(EDGE, p.z + Math.sin(a) * OFF_TICK));
+          if (!world.blocked(sx, previousY + FOOT_SKIN, sz, hullOf(p), r)) {
+            p.x = sx;
+            p.z = sz;
+          }
+          // (The fall's speed is kept: a trunk is no way to land softer.)
+          nextY = previousY;
+        }
+        break out;
+      }
   }
   p.y = nextY;
 }

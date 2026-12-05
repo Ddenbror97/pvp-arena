@@ -169,14 +169,11 @@ export function writeGlb(path, glb, primitives) {
       }
       const big = Math.max(...data.indices) > 65535;
       const idx = big ? Uint32Array.from(data.indices) : Uint16Array.from(data.indices);
-      out.indices = add(
-        new Uint8Array(idx.buffer),
-        big ? 4 : 2,
-        idx.length,
-        "TRIANGLES",
-        34963,
-        { componentType: big ? 5125 : 5123, count: idx.length, type: "SCALAR" },
-      );
+      out.indices = add(new Uint8Array(idx.buffer), big ? 4 : 2, idx.length, "TRIANGLES", 34963, {
+        componentType: big ? 5125 : 5123,
+        count: idx.length,
+        type: "SCALAR",
+      });
     }
   // Pack: each view meshopt-encoded into buffer 0, its plain bytes as the fallback buffer 1.
   const packed = [];

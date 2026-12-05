@@ -38,7 +38,7 @@
  * three (airStutter), and falls of 2 m or more are listed with where they began (drop).
  *
  *   node scripts/br/map-audit/run.mjs new-buildings <mode> [--models=a,b] [--shard=k/n]
- *        [--out=file.json] [--view] [--stance] [--grid=2.5] [--secs=2]
+ *        [--out=file.json] [--view] [--stance] [--grid=2.5] [--secs=2] [--any] [--poi=id]
  *
  * Every failure is written with the model, placement id, world x, y, z, heading and pace: the
  * reproduction is new-buildings trace with the same arguments (--at=x,y,z --yaw=r --pace=p).
@@ -107,6 +107,8 @@ const NEW = new Set(
   kit.assets.filter((a) => a.procedural === "art/blender/br/build_towns.mjs").map((a) => a.id),
 );
 const onlyModels = arg("models")?.split(",");
+// (--poi=id: only the placements of one place, e.g. a town's older buildings with --any.)
+const onlyPoi = arg("poi");
 type Site = {
   id: number;
   model: string;
@@ -135,6 +137,7 @@ const allSites: Site[] = [];
 isl.layout.forEach((p, id) => {
   // (--any: the models named, new or not: a baseline from the island's older buildings.)
   if ((!NEW.has(p.model) && !flag("any")) || (onlyModels && !onlyModels.includes(p.model))) return;
+  if (onlyPoi && p.poi !== onlyPoi) return;
   allSites.push({
     id,
     model: p.model,
