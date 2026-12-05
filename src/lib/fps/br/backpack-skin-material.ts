@@ -68,6 +68,8 @@ type LevelLook = {
   centre: [number, number, number];
   planet: [number, number, number];
   hardware: number;
+  /** The pack's materials that are all trim (black mesh fabric, harness), by name. */
+  trim?: readonly string[];
 };
 const LEVEL_LOOK: Record<1 | 2 | 3, LevelLook> = {
   // The daypack: few, bold channels and a compact galaxy, waves scaled down to its size.
@@ -83,6 +85,8 @@ const LEVEL_LOOK: Record<1 | 2 | 3, LevelLook> = {
     centre: [0.0, -0.06, 0.28],
     planet: [-0.24, -0.3, 0.07],
     hardware: 2,
+    // Its back panel, harness and mesh pockets: black mesh fabric, kept black.
+    trim: ["Material_12"],
   },
   // The three-day pack: the largest channels, the widest galaxy and planet, its buckles and hooks
   // in gunmetal.
@@ -202,6 +206,7 @@ uniform float bpScale;
 uniform float bpPanel;
 uniform float bpHardware;
 uniform float bpMeanLum;
+uniform float bpTrimAll;
 uniform vec3 bpCentre;
 uniform vec3 bpPlanet;
 varying vec3 bpP;
@@ -273,7 +278,7 @@ const SURFACE = /* glsl */ `
 #ifdef USE_NORMALMAP
 	bpCrease = smoothstep( 0.3, 0.75, length( texture2D( normalMap, vNormalMapUv ).xy * 2.0 - 1.0 ) );
 #endif
-	float bpTrim = max( bpDark, bpStrap * 0.8 );
+	float bpTrim = max( max( bpDark, bpStrap * 0.8 ), bpTrimAll * 0.9 );
 	vec3 bpAlbedo;
 	vec3 bpEmit = vec3( 0.0 );
 	vec3 bpRelief = vec3( 0.0 );
@@ -419,7 +424,7 @@ const SURFACE = /* glsl */ `
 	vec3 bpHardC = vec3( 0.18 );
 	vec3 bpHardE = bpHue( bpH + 0.3 ) * 0.15;
 	// (the straps' outer padding keeps most of the coat; the dark fabric goes black)
-	bpTrim = max( bpDark, bpStrap * 0.45 );
+	bpTrim = max( max( bpDark, bpStrap * 0.45 ), bpTrimAll * 0.9 );
 #endif
 	// Construction: creases darken the coat (seams, zipper tracks, webbing stay legible).
 	bpAlbedo *= 1.0 - 0.45 * bpCrease;
@@ -515,6 +520,7 @@ function skinMaterial(
     bpPanel: { value: panel },
     bpHardware: { value: L.hardware },
     bpMeanLum: { value: MEAN_LUM[level] },
+    bpTrimAll: { value: L.trim?.includes(original.name) ? 1 : 0 },
     bpCentre: { value: new THREE.Vector3(...L.centre) },
     bpPlanet: { value: new THREE.Vector3(...L.planet) },
     bpToPack: { value: toPack },
