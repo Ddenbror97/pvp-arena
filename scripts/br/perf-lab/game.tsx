@@ -14,6 +14,8 @@ import { pickUp } from "@/lib/fps/br/inventory";
 import { MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "@/lib/fps/br/mine-layout";
 import { CELL_SIZE, CELLS, cellTrees, TREE_STRIDE } from "@/lib/fps/br/vegetation";
 import { WORLD_HALF } from "@/lib/fps/br/world";
+import { CHARACTER_SKIN_IDS } from "@/lib/fps/character-skins";
+import { WEAPON_SKIN_IDS, WEAPON_SKINS } from "@/lib/fps/weapon-skins";
 
 type RecFrame = { t: number; cb: number; calls: number; tris: number };
 type Rec = {
@@ -551,7 +553,166 @@ const mineRoute = (ids: string[]) =>
     ),
   );
 
+// ── Cosmetics audit (2026-12-05): weapon skins, character skins and backpack skins on a crowd
+// in Downtown, against the same crowd as issued; switching; a long run. ─────────────────────
+
+type CosmeticMode = "none" | "weapon" | "character" | "backpack" | "combined";
+const PACK_SKINS = ["molten_core", "cosmic_infinity", "rgb_hyperdrive"] as const;
+const CHAR_SKINS = CHARACTER_SKIN_IDS.filter((id) => id !== "default");
+const GUN_SKIN: Record<string, string> = {};
+for (const id of WEAPON_SKIN_IDS) {
+  const gun = WEAPON_SKINS[id].gun;
+  if (!GUN_SKIN[gun]) GUN_SKIN[gun] = id;
+}
+const KNIVES = WEAPON_SKIN_IDS.filter((id) => WEAPON_SKINS[id].gun === "karambit");
+/**
+ * Dress the crowd (the seats crowdHere stood in front of you): every one wears a backpack of
+ * level 1–3 in turn (so the packs' geometry is the same in every mode), and in `mode` its
+ * cosmetics, shifted by `turn` (repeated switching: each turn a seat wears the next one).
+ */
+function dress(mode: CosmeticMode, turn = 0) {
+  const { state, me, other } = inside();
+  const b = state.seats[me]!.body;
+  let k = 0;
+  for (const s of state.seats) {
+    if (s.seat === me || s.seat === other || s.bot !== false) continue;
+    if (Math.hypot(s.body.x - b.x, s.body.z - b.z) > 80) continue;
+    const i = k++ + turn;
+    const kit = s.kit as { backpack: string | null; guns: Array<{ item: string; skin?: string } | null> };
+    kit.backpack = `backpack-${(k % 3) + 1}`;
+    const weapon = mode === "weapon" || mode === "combined";
+    const wskins: Record<string, string> = {};
+    if (weapon) {
+      for (const g of kit.guns) {
+        if (!g) continue;
+        const skin = GUN_SKIN[g.item];
+        if (skin) {
+          g.skin = skin;
+          wskins[g.item] = skin;
+        }
+      }
+      wskins.karambit = KNIVES[i % KNIVES.length]!;
+    } else for (const g of kit.guns) if (g) delete g.skin;
+    const t = s as unknown as { skin?: string; pack?: string; wskins?: Record<string, string> };
+    if (weapon) t.wskins = wskins;
+    else delete t.wskins;
+    if (mode === "character" || mode === "combined") t.skin = CHAR_SKINS[i % CHAR_SKINS.length];
+    else delete t.skin;
+    if (mode === "backpack" || mode === "combined") t.pack = PACK_SKINS[i % PACK_SKINS.length];
+    else delete t.pack;
+    s.kitVersion++;
+  }
+  return k;
+}
+/** Your own cosmetics in `mode` (your gun, knife, backpack and outfit). */
+function dressMe(mode: CosmeticMode) {
+  const a = arena() as unknown as {
+    setOwnPack(p: unknown): void;
+    setOwnSkin(p: unknown): void;
+    setOwnKnife(p: unknown): void;
+  };
+  const { state, me } = inside();
+  const s = state.seats[me]! as unknown as {
+    kit: { backpack: string | null; guns: Array<{ item: string; skin?: string } | null> };
+    kitVersion: number;
+    skin?: string;
+    pack?: string;
+  };
+  s.kit.backpack = "backpack-3";
+  const weapon = mode === "weapon" || mode === "combined";
+  for (const g of s.kit.guns) if (g) weapon && GUN_SKIN[g.item] ? (g.skin = GUN_SKIN[g.item]) : delete g.skin;
+  a.setOwnKnife(weapon ? KNIVES[0] : null);
+  const pack = mode === "backpack" || mode === "combined" ? "rgb_hyperdrive" : "default";
+  a.setOwnPack(pack);
+  s.pack = pack === "default" ? undefined : pack;
+  const skin = mode === "character" || mode === "combined" ? "the_champion" : "default";
+  a.setOwnSkin(skin);
+  s.skin = skin === "default" ? undefined : skin;
+  s.kitVersion++;
+}
+const heapMB = () =>
+  +(((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0) / 1048576).toFixed(1);
+const COSMETIC_MODES: CosmeticMode[] = ["none", "weapon", "character", "backpack", "combined"];
+async function cosmeticsRound(at: { yaw: number }, n: number, ms: number, tag = "") {
+  for (const mode of COSMETIC_MODES) {
+    crowdHere(n, at.yaw);
+    dress(mode);
+    dressMe(mode);
+    // (Models and textures on first sight load here, as in a match: measured apart in `first`.)
+    await wait(3500);
+    const r = await measure(`cos-${n}-${mode}${tag}`, ms, sweep(at.yaw, 1.4));
+    Object.assign(r as Record<string, unknown>, { heapMB: heapMB(), mode, crowd: n });
+  }
+}
+
 const SCENARIOS: Record<string, () => Promise<void>> = {
+  /** Cosmetics audit: the first sight of each set, then crowds of 10 / 25 / 40 in each mode. */
+  async cosmetics() {
+    const at = await goTo(...(PLACES.downtown as [number, number]));
+    sim().giveGun!("ak47", "sight-red", null);
+    await wait(1500);
+    await hold("Digit1", 300);
+    // First sight: the moment a crowd in each set comes into view (loading, shader links).
+    for (const mode of COSMETIC_MODES) {
+      crowdHere(25, at.yaw);
+      dress(mode);
+      dressMe(mode);
+      const r = await measure(`cos-first-${mode}`, 3000, sweep(at.yaw, 1.4));
+      Object.assign(r as Record<string, unknown>, { heapMB: heapMB(), mode, crowd: 25 });
+    }
+    await cosmeticsRound(at, 10, 6000);
+    await cosmeticsRound(at, 25, 8000);
+    await cosmeticsRound(at, 40, 8000);
+    // Again, to see whether a baseline drifted (warmer caches, a slower GPU as it heats).
+    crowdHere(25, at.yaw);
+    dress("none");
+    dressMe("none");
+    await wait(3000);
+    Object.assign(
+      (await measure("cos-25-none-again", 8000, sweep(at.yaw, 1.4))) as Record<string, unknown>,
+      { heapMB: heapMB() },
+    );
+  },
+  /** Repeated switching: every 400 ms every seat of a 25-crowd wears the next set. */
+  async cosmeticsSwitch() {
+    const at = await goTo(...(PLACES.downtown as [number, number]));
+    crowdHere(25, at.yaw);
+    dress("combined");
+    await wait(3000);
+    const h0 = heapMB();
+    let turn = 0,
+      last = 0;
+    const r = await measure("cos-switch-25", 20000, (p) => {
+      sweep(at.yaw, 1.4)(p);
+      const now = performance.now();
+      if (now - last < 400) return;
+      last = now;
+      turn++;
+      dress(COSMETIC_MODES[turn % COSMETIC_MODES.length]!, turn);
+      dressMe(COSMETIC_MODES[turn % COSMETIC_MODES.length]!);
+    });
+    Object.assign(r as Record<string, unknown>, { heapStartMB: h0, heapMB: heapMB(), turns: turn });
+    // Settled after switching: the same set as before it (memory left behind?).
+    dress("combined", 0);
+    dressMe("combined");
+    await wait(4000);
+    Object.assign(
+      (await measure("cos-after-switch-25", 8000, sweep(at.yaw, 1.4))) as Record<string, unknown>,
+      { heapMB: heapMB() },
+    );
+  },
+  /** Stress over time: 40 in the combined set for three minutes, measured in 30 s parts. */
+  async cosmeticsLong() {
+    const at = await goTo(...(PLACES.downtown as [number, number]));
+    crowdHere(40, at.yaw);
+    dress("combined");
+    dressMe("combined");
+    await wait(3000);
+    for (let i = 0; i < 6; i++) {
+      const r = await measure(`cos-long-40-${i}`, 30000, pan(-0.04, 1, at.yaw));
+      Object.assign(r as Record<string, unknown>, { heapMB: heapMB() });
+    }
+  },
   async warmup() {
     await measure("warmup-airfield", 8000, pan(-0.05, 0.5));
   },
