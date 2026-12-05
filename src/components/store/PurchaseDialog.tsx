@@ -19,11 +19,12 @@ import {
   type StoreCatalog,
   type StoreErrorCode,
   type ParachuteProduct,
+  type BackpackProduct,
   type WeaponSkinProduct,
   type StoreProduct,
 } from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
-import { GUN_LABEL, displayName, itemAccent, modesText } from "./labels";
+import { BACKPACK_TAGLINE, GUN_LABEL, displayName, itemAccent, modesText } from "./labels";
 const ItemTurntable = lazy(() => import("./ItemTurntable"));
 
 type Phase = { at: "confirm" } | { at: "buying" } | { at: "failed"; code: StoreErrorCode };
@@ -42,7 +43,7 @@ export function PurchaseDialog({
   onPurchased,
   onRestoreFocus,
 }: {
-  product: StoreProduct | ParachuteProduct | WeaponSkinProduct | null;
+  product: StoreProduct | ParachuteProduct | WeaponSkinProduct | BackpackProduct | null;
   catalog: StoreCatalog | undefined;
   userId: string | null;
   onClose: () => void;
@@ -101,7 +102,9 @@ export function PurchaseDialog({
       ? "Weapon skin"
       : product.kind === "character_skin"
         ? "Character skin"
-        : "Parachute skin";
+        : product.kind === "backpack_skin"
+          ? "Backpack skin"
+          : "Parachute skin";
 
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
@@ -132,13 +135,17 @@ export function PurchaseDialog({
                 ? "Character skin"
                 : product.kind === "parachute_skin"
                   ? "Parachute"
-                  : "Weapon skin"}
+                  : product.kind === "backpack_skin"
+                    ? "Backpack skin"
+                    : "Weapon skin"}
             </p>
             <DialogTitle className="text-2xl leading-tight sm:text-3xl">
               {displayName(product)}
             </DialogTitle>
             <DialogDescription className="md:min-h-10">
-              {`${product.kind === "character_skin" ? "Character skin" : product.kind === "parachute_skin" ? "Parachute" : GUN_LABEL[product.gun]} · ${modesText(product.modes)}`}
+              {product.kind === "backpack_skin"
+                ? `${BACKPACK_TAGLINE} · ${modesText(product.modes)}`
+                : `${product.kind === "character_skin" ? "Character skin" : product.kind === "parachute_skin" ? "Parachute" : GUN_LABEL[product.gun]} · ${modesText(product.modes)}`}
             </DialogDescription>
           </div>
           {product.owned ? (
