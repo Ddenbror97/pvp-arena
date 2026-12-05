@@ -259,7 +259,12 @@ import { TICK_MS } from "../simulation";
 import { KNIFE } from "../combat";
 import { releaseSharedRifleTextures } from "../rifle-materials";
 import { releaseWeaponSkins } from "../weapon-skin-material";
-import { keepSkinAssets, setSkinPreparer, shrinkTexture } from "../character-skin-mesh";
+import {
+  keepSkinAssets,
+  setSkinBindGate,
+  setSkinPreparer,
+  shrinkTexture,
+} from "../character-skin-mesh";
 import {
   applyBackpackSkin,
   backpackSkinTier,
@@ -987,6 +992,18 @@ export function createBrArena(
     if (disposed) return;
     await renderer.compileAsync(gltf.scene, camera, scene).catch(() => {});
   });
+  // And the outfits are put on one a frame (skinBindSlot).
+  const skinBinds: (() => void)[] = [];
+  setSkinBindGate(() => new Promise<void>((go) => skinBinds.push(go)));
+  /** This frame's share of the skins' work: one texture upload and one outfit put on. */
+  const stepSkins = () => {
+    const upload = skinUploads.shift();
+    if (upload) {
+      if (!context.lost) renderer.initTexture(upload.texture);
+      upload.done();
+    }
+    skinBinds.shift()?.();
+  };
   // As in 1v1/5v5, do not repeat a whole-scene walk in every render pass.
   scene.updateMatrixWorld(true);
   scene.matrixWorldAutoUpdate = false;
@@ -3876,6 +3893,7 @@ export function createBrArena(
         paneFx?.follow();
         applyMineView();
         updateSceneRoots(scene, island.root);
+        stepSkins();
         renderer.render(scene, camera);
         sharpenScene();
         sceneTarget?.present(sharpenPresent());
@@ -6383,12 +6401,7 @@ export function createBrArena(
     // Vehicles: the full model near, the far model beyond, for the camera as it is now.
     vehiclesFx?.present(camera, car?.id ?? -1, BASE_FOV);
     island.warm(renderer);
-    // A character skin's textures, one a frame (setSkinPreparer above).
-    const skinUpload = skinUploads.shift();
-    if (skinUpload) {
-      if (!context.lost) renderer.initTexture(skinUpload.texture);
-      skinUpload.done();
-    }
+    stepSkins();
     updateSceneRoots(scene, island.root);
     gunBatch.update();
     // Your own damage feedback, turned to the camera as it is this frame; none while
@@ -6956,8 +6969,10 @@ export function createBrArena(
       releaseBackpackSkins();
       releaseKeptSkins();
       setSkinPreparer(null);
+      setSkinBindGate(null);
       // (Whoever waits on a skin goes on: their outfit is let go as the arena is.)
       for (const u of skinUploads.splice(0)) u.done();
+      for (const go of skinBinds.splice(0)) go();
       releaseSightLook();
       lookup?.dispose();
       resetCharacterGearFits();
