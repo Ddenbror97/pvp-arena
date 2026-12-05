@@ -310,6 +310,12 @@ export function createLootRenderer(
    * plate's edges (owner, 2026-12-05: "the plates on the ground looks broken/shrinked").
    */
   floorAt: (x: number, z: number, y: number) => number = (_x, _z, y) => y,
+  /**
+   * The ground's up direction under an item on bare terrain (island-scene.ts groundNormal):
+   * loot on a slope lies along it (owner, 2026-12-05: loot on steep slopes lay flat, an edge
+   * in the hill).
+   */
+  groundNormal: (x: number, z: number, y: number, out: THREE.Vector3) => boolean = () => false,
 ) {
   const root = new THREE.Group();
   root.name = "loot";
@@ -467,11 +473,29 @@ export function createLootRenderer(
   root.add(gunBar);
   const m4 = new THREE.Matrix4(),
     q = new THREE.Quaternion(),
+    yaw = new THREE.Quaternion(),
     v = new THREE.Vector3(),
     s = new THREE.Vector3(1, 1, 1),
     color = new THREE.Color();
   /** A stable per-item turn so loot does not all face the same way. */
   const turnOf = (id: number) => ((Math.imul(id, 2654435761) >>> 0) / 2 ** 32) * Math.PI * 2;
+  const UP = new THREE.Vector3(0, 1, 0),
+    normal = new THREE.Vector3(),
+    tilt = new THREE.Quaternion(),
+    flat = new THREE.Quaternion();
+  /** Up to this steep (rad) loot is laid along the slope; steeper, it leans no further. */
+  const MAX_TILT = (40 * Math.PI) / 180;
+  /** Into `tilt`: from flat to along the ground under an item (identity off bare terrain). */
+  function tiltAt(x: number, z: number, y: number) {
+    tilt.identity();
+    if (!groundNormal(x, z, y, normal)) return tilt;
+    const angle = normal.angleTo(UP);
+    // (Under 2°: flat ground, kept flat.)
+    if (angle < (2 * Math.PI) / 180) return tilt;
+    tilt.setFromUnitVectors(UP, normal);
+    if (angle > MAX_TILT) tilt.slerp(flat, 1 - MAX_TILT / angle);
+    return tilt;
+  }
 
   /**
    * The mount frames of a pooled gun (attachment-fit.ts) in its model's own space (layFlat's
@@ -579,17 +603,25 @@ export function createLootRenderer(
       const o = gunObject(g);
       if (!o) continue;
       o.visible = true;
-      // Lying flat on the floor (layFlat put it in a holder), turned per item.
+      // Lying flat on the floor (layFlat put it in a holder), along a slope, turned per item.
       o.position.set(g.x, floorAt(g.x, g.z, g.y), g.z);
-      o.rotation.set(0, turnOf(g.id), 0);
+      o.quaternion
+        .copy(tiltAt(g.x, g.z, g.y))
+        .multiply(q.setFromAxisAngle(v.set(0, 1, 0), turnOf(g.id)));
       modelled.add(g.id);
     }
     for (const i of items.values()) {
       if (hidden.has(i.id)) continue;
       const turn = turnOf(i.id);
       const y = floorAt(i.x, i.z, i.y);
-      q.setFromAxisAngle(v.set(0, 1, 0), turn);
-      m4.compose(v.set(i.x, y + 0.005, i.z), q, s);
+      // Along the ground (tiltAt), then turned about the ground's up.
+      const along = tiltAt(i.x, i.z, i.y);
+      q.copy(along).multiply(yaw.setFromAxisAngle(v.set(0, 1, 0), turn));
+      m4.compose(
+        v.set(i.x, y, i.z).addScaledVector(normal.set(0, 1, 0).applyQuaternion(along), 0.005),
+        q,
+        s,
+      );
       if (ITEMS[i.item].category === "weapon") {
         if (!modelled.has(i.id) && gunBar.count < MAX_PER_KIND)
           gunBar.setMatrixAt(gunBar.count++, m4);
@@ -598,7 +630,7 @@ export function createLootRenderer(
         if (mesh && mesh.count < MAX_PER_KIND) mesh.setMatrixAt(mesh.count++, m4);
       }
       if (discs.count < discs.instanceMatrix.count) {
-        m4.compose(v.set(i.x, y + 0.012, i.z), q.identity(), s);
+        m4.compose(v.set(i.x, y + 0.012, i.z), along, s);
         discs.setMatrixAt(discs.count, m4);
         // One neutral colour for every item (owner, 2026-11-29: no rarity colours on loot).
         discs.setColorAt(discs.count++, color.set(LOOT_DISC));
@@ -609,7 +641,6 @@ export function createLootRenderer(
         const box = geometry?.boundingBox;
         const width = box ? box.max.x - box.min.x : 0.85;
         const depth = box ? box.max.z - box.min.z : 0.2;
-        q.setFromAxisAngle(v.set(0, 1, 0), turn);
         m4.compose(
           v.set(i.x, y + 0.003, i.z),
           q,
