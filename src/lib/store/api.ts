@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isCharacterSkinId, type CharacterSkinId, type SkinMode } from "@/lib/fps/character-skins";
 import { isParachuteSkinId, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
+import { isBackpackSkinId, type BackpackSkinId } from "@/lib/fps/backpack-skins";
 import {
   WEAPON_SKINS,
   isSkinnableGun,
@@ -46,6 +47,15 @@ export type WeaponSkinProduct = Omit<StoreProduct, "kind" | "skin"> & {
   gun: SkinnableGun;
 };
 
+/**
+ * A backpack skin for sale (Battle Royale only; backpack-skins.ts): one product unlocks the look
+ * on all three backpack levels.
+ */
+export type BackpackProduct = Omit<StoreProduct, "kind" | "skin"> & {
+  kind: "backpack_skin";
+  pack: BackpackSkinId;
+};
+
 export type StoreCatalog = {
   signedIn: boolean;
   purchasesOpen: boolean;
@@ -62,6 +72,10 @@ export type StoreCatalog = {
   ownedWeaponSkins: WeaponSkinId[];
   /** The skin equipped on each gun (guns without one are absent). */
   equippedWeaponSkins: Partial<Record<SkinnableGun, WeaponSkinId>>;
+  /** Backpack skins (20261205010000), their own category. */
+  backpacks: BackpackProduct[];
+  ownedBackpacks: BackpackSkinId[];
+  equippedBackpack: BackpackSkinId | null;
   /** user_available, cents (signed in only). */
   availableCents: number | null;
   /** What the Store can spend: the whole available balance, promo credits included (signed in only). */
@@ -163,6 +177,16 @@ export function parseWeaponSkin(raw: unknown): WeaponSkinProduct | null {
   return base ? { ...base, kind: "weapon_skin", weaponSkin: id, gun: WEAPON_SKINS[id].gun } : null;
 }
 
+/** A backpack skin product row (kind backpack_skin; its key in `skin`, a backpack skin id). */
+export function parseBackpack(raw: unknown): BackpackProduct | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const pack = r["skin"];
+  if (r["kind"] !== "backpack_skin" || !isBackpackSkinId(pack) || pack === "default") return null;
+  const base = parseCommon(r);
+  return base ? { ...base, kind: "backpack_skin", pack } : null;
+}
+
 export function parseCatalog(raw: unknown): StoreCatalog {
   const r = (raw ?? {}) as Record<string, unknown>;
   const rows = Array.isArray(r["products"]) ? r["products"] : [];
@@ -191,6 +215,14 @@ export function parseCatalog(raw: unknown): StoreCatalog {
     for (const [gun, id] of Object.entries(rawEquipped as Record<string, unknown>))
       if (isSkinnableGun(gun) && isWeaponSkinId(id) && WEAPON_SKINS[id].gun === gun)
         equippedWeapons[gun] = id;
+  const backpacks = rows
+    .map(parseBackpack)
+    .filter((p): p is BackpackProduct => p !== null)
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
+  const ownedPacks = (Array.isArray(r["owned_backpacks"]) ? r["owned_backpacks"] : []).filter(
+    (s): s is BackpackSkinId => isBackpackSkinId(s) && s !== "default",
+  );
+  const pack = r["equipped_backpack"];
   const owned = (Array.isArray(r["owned_skins"]) ? r["owned_skins"] : []).filter(
     (s): s is CharacterSkinId => isCharacterSkinId(s) && s !== "default",
   );
@@ -207,6 +239,9 @@ export function parseCatalog(raw: unknown): StoreCatalog {
     weaponSkins,
     ownedWeaponSkins: [...new Set(ownedWeapons)],
     equippedWeaponSkins: equippedWeapons,
+    backpacks,
+    ownedBackpacks: [...new Set(ownedPacks)],
+    equippedBackpack: isBackpackSkinId(pack) && pack !== "default" ? pack : null,
     availableCents: int(r["available_cents"]),
     spendableCents: int(r["spendable_cents"]),
   };
@@ -288,6 +323,20 @@ export async function equipParachute(chute: ParachuteSkinId): Promise<ParachuteS
   if (error) throw error;
   const v = ((data ?? {}) as Record<string, unknown>)["equipped_parachute"];
   return isParachuteSkinId(v) && v !== "default" ? v : null;
+}
+
+/**
+ * Equip an owned backpack skin, or "default". Applies from the player's next Battle Royale match,
+ * on every backpack level they pick up.
+ */
+export async function equipBackpack(pack: BackpackSkinId): Promise<BackpackSkinId | null> {
+  const { data, error } = await supabase.rpc(
+    "locker_equip_backpack" as never,
+    { p_pack: pack } as never,
+  );
+  if (error) throw error;
+  const v = ((data ?? {}) as Record<string, unknown>)["equipped_backpack"];
+  return isBackpackSkinId(v) && v !== "default" ? v : null;
 }
 
 /**

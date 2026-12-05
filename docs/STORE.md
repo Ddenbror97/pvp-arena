@@ -142,6 +142,41 @@ same ledger, purchase function and audit as the character skins.
   game's canopy by `SKY=1 SKIN=<id> W=… H=… node scripts/br/canopy-check/capture.mjs`).
   Licensing: `public/fps/br/models/ATTRIBUTION-parachutes.md` (all original work).
 
+## Backpacks (20261205010000)
+
+Backpack skins are their own category (`kind 'backpack_skin'`, Battle Royale only), on the
+same ledger, purchase function and audit as the other cosmetics. **One skin covers all three
+backpack levels**: one cosmetic, one product, one entitlement; the level a player loots decides
+the pack's model and capacity, the skin only how it is drawn ("One skin. All three backpack
+levels.").
+
+- Registry: `src/lib/fps/backpack-skins.ts` (Molten Core `molten_core`, Cosmic Infinity
+  `cosmic_infinity`, RGB Hyperdrive `rgb_hyperdrive`; products `<id>_backpack`; Mythic, the
+  Elemental Energy collection; a two-bit code for the BR player row, bits 26–27).
+- Look: `src/lib/fps/br/backpack-skin-material.ts`, a material over the existing worn packs
+  (gear.glb `backpack-1` … `-3`), laid in each pack's own space (triplanar), so the photo-scanned
+  UV atlases are not used and nothing stretches across their islands; the pack's own normal map
+  and photo shading keep its seams, webbing and zippers. One shared set of tiling textures
+  (`public/fps/br/backpack-skins/`, `art/blender/br/backpack_skin_textures.py`, 1.4 MB with the
+  low tier's half-size copies), each level its own scale and composition. Animated on the
+  client's clock: nothing synced but the skin's code. Downloaded only when someone in view wears
+  one (the shader programs are built behind the loading screen, without the textures).
+- Locker: `locker_equip_backpack(p_pack)` (the backpack slot, `'default'` clears it);
+  `fps_backpack_skin(p_requested)` signs the skin into the battle royale ticket (`pack`). `?pack=`
+  on the BR page is a testing request (admins may wear any).
+- `store_catalog()` adds `owned_backpacks` and `equipped_backpack`; the Store shows a Backpacks
+  page when a backpack product is visible; its preview is the game's own pack in the live
+  material, with Level 1 / 2 / 3 buttons. My Locker lists the owned skins.
+- **Released 2026-12-05 at $9.99 each** (owner; 20261205020000: cosmetics active, products
+  visible and available, blocker cleared, not featured). Before that they were added
+  unpublished: cosmetics inactive, products hidden, unavailable and blocked
+  (`release_blocker`), with a placeholder price ($9.99; the column needs one) that is never
+  charged while the product is unavailable. Releasing one: a migration setting its cosmetic
+  active, then the admin console setting the product's price, clearing the blocker and making it
+  visible and available. Art: `public/store/backpacks/` (rendered from the game's packs by
+  `scripts/br/backpack-check/capture.mjs`). Licensing: all original work (procedural textures;
+  the packs are the existing gear.glb models, `ATTRIBUTION-gear.md`).
+
 ## Woodland Ghillie (fairness review)
 
 A full ghillie suit (burlap strips, leaf cloth, netted hood) is camouflage: in the woodland and

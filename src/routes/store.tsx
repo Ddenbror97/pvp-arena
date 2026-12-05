@@ -5,7 +5,7 @@ import { StorePage } from "@/components/store/StorePage";
 import { StoreSkeleton } from "@/components/store/StoreSkeleton";
 
 const search = z.object({
-  /** featured | character_skin | weapon_skin | parachute_skin | locker (unknown: Featured). */
+  /** featured | character_skin | weapon_skin | parachute_skin | backpack_skin | locker (unknown: Featured). */
   tab: z.string().max(40).optional().catch(undefined),
 });
 

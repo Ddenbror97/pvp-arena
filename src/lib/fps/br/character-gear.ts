@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { measuredBody } from "../character-skin-mesh";
+import { packSkinOfGear } from "../backpack-skins";
+import { applyBackpackSkin } from "./backpack-skin-material";
 
 /**
  * Worn loot on other players (owner request, 2026-11-03): the helmet, vest and backpack levels
@@ -795,6 +797,13 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
   }
   for (const slot of ["helmet", "vest", "backpack"] as const)
     rig.pieces[slot].forEach((holder, i) => show(holder, g[slot] === i + 1));
+  // The backpack's skin (backpack-skins.ts, the gear field's bits 26–27): whichever level is
+  // worn, drawn in it; the levels not worn keep (or go back to) their own look when next shown.
+  if (g.backpack > 0) {
+    const lv = g.backpack as 1 | 2 | 3;
+    const pack = rig.pieces.backpack[lv - 1];
+    if (pack) applyBackpackSkin(pack, lv, packSkinOfGear(code));
+  }
   // (The officer's own cap is part of his default look, not of a skin.)
   if (rig.hat) show(rig.hat, g.helmet === 0 && skin === "default");
 }

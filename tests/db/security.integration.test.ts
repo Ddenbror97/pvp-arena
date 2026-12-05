@@ -828,6 +828,10 @@ d("live database permissions (read-only catalog checks)", () => {
       // battle royale ticket, and the Locker's canopy slot (live session).
       "fps_parachute_skin(text)",
       "locker_equip_parachute(text)",
+      // Backpack skins (20261205010000): the skin the app server signs into the caller's battle
+      // royale ticket (one skin, every pack level), and the Locker's backpack slot.
+      "fps_backpack_skin(text)",
+      "locker_equip_backpack(text)",
       // Weapon skins (20261202090000): the ticket lookup and the Locker's per-gun equip.
       "fps_weapon_skins(text[])",
       "locker_equip_weapon(text)",

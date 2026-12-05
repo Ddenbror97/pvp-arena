@@ -5,8 +5,10 @@ import { Check, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CHARACTER_SKINS, type CharacterSkinId } from "@/lib/fps/character-skins";
 import { PARACHUTE_SKINS, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
+import { BACKPACK_SKINS, type BackpackSkinId } from "@/lib/fps/backpack-skins";
 import { WEAPON_SKINS, type SkinnableGun, type WeaponSkinId } from "@/lib/fps/weapon-skins";
 import {
+  equipBackpack,
   equipParachute,
   equipSkin,
   equipWeaponSkin,
@@ -17,6 +19,7 @@ import { ProductArt } from "./ProductArt";
 import {
   GUN_LABEL,
   chuteAccent,
+  packAccent,
   displayName,
   modesShort,
   skinAccent,
@@ -39,10 +42,10 @@ type Entry = {
 };
 
 /**
- * My Locker (redesign 2026-12-02): what the player owns, in three calm grids (Characters,
- * Weapons, Parachutes) with the Store's tiles. Equipping is saved on the server (locker_equip,
- * locker_equip_weapon, locker_equip_parachute) and is what the next match signs into the
- * player's ticket; a match in progress keeps what it started with.
+ * My Locker (redesign 2026-12-02): what the player owns, in calm grids (Characters, Weapons,
+ * Parachutes, Backpacks) with the Store's tiles. Equipping is saved on the server (locker_equip,
+ * locker_equip_weapon, locker_equip_parachute, locker_equip_backpack) and is what the next match
+ * signs into the player's ticket; a match in progress keeps what it started with.
  */
 export function LockerPanel({
   catalog,
@@ -121,6 +124,24 @@ export function LockerPanel({
     };
   });
 
+  // Backpack skins: one per player, worn on every pack level they pick up.
+  const packs: Entry[] = catalog.ownedBackpacks.map((pack: BackpackSkinId) => {
+    const def = BACKPACK_SKINS[pack];
+    const product = catalog.backpacks.find((p) => p.pack === pack);
+    return {
+      key: `b:${pack}`,
+      name: product?.name ?? def.name,
+      subtitle: "Backpack · Levels 1–3 · BR",
+      art: `/store/backpacks/${pack}-card.webp`,
+      portrait: false,
+      accent: packAccent(pack),
+      equipped: catalog.equippedBackpack === pack,
+      equip: () => equipBackpack(pack),
+      unequip: () => equipBackpack("default"),
+      equippedText: `${product?.name ?? def.name} equipped on every backpack level. It applies from your next Battle Royale match.`,
+    };
+  });
+
   async function run(entry: Entry, action: () => Promise<unknown>, text: string) {
     setBusy(entry.key);
     setMessage(null);
@@ -136,7 +157,10 @@ export function LockerPanel({
   }
 
   const owned =
-    catalog.ownedSkins.length + catalog.ownedWeaponSkins.length + catalog.ownedParachutes.length;
+    catalog.ownedSkins.length +
+    catalog.ownedWeaponSkins.length +
+    catalog.ownedParachutes.length +
+    catalog.ownedBackpacks.length;
 
   return (
     <div className="space-y-10">
@@ -159,6 +183,7 @@ export function LockerPanel({
         { id: "characters", title: "Characters", items: characters },
         { id: "weapons", title: "Weapons", items: weapons },
         { id: "parachutes", title: "Parachutes", items: chutes },
+        { id: "backpacks", title: "Backpacks", items: packs },
       ]
         .filter((s) => s.items.length > 0)
         .map((s) => (

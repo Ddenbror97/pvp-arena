@@ -8,6 +8,7 @@ import { ARENA_MODELS, WORLD_RIFLES } from "@/lib/fps/model-assets";
 import { applyWeaponSkin } from "@/lib/fps/weapon-skin-material";
 import { createCanopy, loadCanopy } from "@/lib/fps/br/canopy";
 import { PARACHUTE_SKINS } from "@/lib/fps/parachute-skins";
+import { applyBackpackSkin, preloadBackpackSkin } from "@/lib/fps/br/backpack-skin-material";
 import { ProductArt } from "./ProductArt";
 import { displayName, type AnyProduct } from "./labels";
 
@@ -27,7 +28,10 @@ export function PreviewArt({ product }: { product: AnyProduct }) {
 export default function ItemTurntable({ product }: { product: AnyProduct }) {
   const host = useRef<HTMLDivElement>(null);
   // The -90° view presents the Karambit vertically, ring above its right-curving blade.
-  const angle = useRef(product.kind === "weapon_skin" ? -Math.PI / 2 : 0);
+  // (A backpack's outer face is toward +z, away from the camera at first: turned to face it.)
+  const angle = useRef(
+    product.kind === "weapon_skin" ? -Math.PI / 2 : product.kind === "backpack_skin" ? Math.PI : 0,
+  );
   const redraw = useRef<(() => void) | null>(null);
   const drag = useRef<{ id: number; x: number } | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
@@ -36,6 +40,9 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
   const gun = kind === "weapon_skin" ? product.gun : null;
   const finish = kind === "weapon_skin" ? product.weaponSkin : null;
   const chute = kind === "parachute_skin" ? product.chute : null;
+  const pack = kind === "backpack_skin" ? product.pack : null;
+  // A backpack skin is shown on each pack level in turn (one skin covers all three).
+  const [level, setLevel] = useState<1 | 2 | 3>(3);
 
   useEffect(() => {
     const box = host.current;
@@ -145,6 +152,39 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
         }
         cleanups.push(() => disposeModel(canopy.root));
         canopy.pose({ deploy: 10, landed: -1, brakeL: 0, brakeR: 0, dive: 0, time: 0 });
+      } else if (pack) {
+        // The game's own worn packs (gear.glb), in the skin's live material, animating.
+        const gear = (await loader.loadAsync("/fps/br/models/gear.glb")).scene;
+        const source = gear.getObjectByName(`backpack-${level}`);
+        if (!source) throw new Error("Backpack unavailable");
+        if (disposed) {
+          disposeModel(gear);
+          return;
+        }
+        await preloadBackpackSkin(pack, "high");
+        if (disposed) {
+          disposeModel(gear);
+          return;
+        }
+        model = source;
+        applyBackpackSkin(model, level, pack, "high");
+        cleanups.push(() => {
+          // Back to the pack's own materials (the skin's are shared, kept for the game).
+          applyBackpackSkin(source, level, "default");
+          disposeModel(gear);
+          disposeModel(source);
+        });
+        // The material moves on its own clock: drawn at up to 30 frames a second while open.
+        let last = 0;
+        const tick = (now: number) => {
+          if (disposed) return;
+          if (now - last > 33 && document.visibilityState === "visible") {
+            last = now;
+            draw();
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
       } else return;
       if (disposed) return;
       const bounds = new THREE.Box3().setFromObject(model, true);
@@ -172,7 +212,7 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [skin, gun, finish, chute]);
+  }, [skin, gun, finish, chute, pack, level]);
 
   function rotate(next: number) {
     angle.current = next;
@@ -219,6 +259,25 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
           <span className="pointer-events-none text-xs text-muted-foreground">
             Drag or use arrow keys to rotate
           </span>
+          {pack ? (
+            <div
+              className="flex gap-1 rounded-xl border border-white/10 bg-[#0d0a17] p-1"
+              aria-label="Backpack level"
+              role="group"
+            >
+              {([1, 2, 3] as const).map((lv) => (
+                <button
+                  type="button"
+                  key={lv}
+                  aria-pressed={level === lv}
+                  onClick={() => setLevel(lv)}
+                  className={`min-h-9 rounded-lg px-3 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-primary ${level === lv ? "bg-violet-500/25 text-white" : ""}`}
+                >
+                  Level {lv}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <div
             className="flex gap-1 rounded-xl border border-white/10 bg-[#0d0a17] p-1"
             aria-label="Preview angles"
@@ -230,11 +289,17 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
                   ["Muzzle", 0],
                   ["Right side", -Math.PI / 2],
                 ] as const)
-              : ([
-                  ["Front", 0],
-                  ["Side", Math.PI / 2],
-                  ["Back", Math.PI],
-                ] as const)
+              : kind === "backpack_skin"
+                ? ([
+                    ["Front", Math.PI],
+                    ["Side", Math.PI / 2],
+                    ["Back", 0],
+                  ] as const)
+                : ([
+                    ["Front", 0],
+                    ["Side", Math.PI / 2],
+                    ["Back", Math.PI],
+                  ] as const)
             ).map(([label, value]) => (
               <button
                 type="button"

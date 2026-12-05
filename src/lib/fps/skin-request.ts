@@ -1,6 +1,7 @@
 import { isCharacterSkinId, type CharacterSkinId } from "./character-skins";
 import { isWeaponSkinId, type WeaponSkinId } from "./weapon-skins";
 import { isParachuteSkinId, type ParachuteSkinId } from "./parachute-skins";
+import { isBackpackSkinId, type BackpackSkinId } from "./backpack-skins";
 
 /**
  * The equipped skin lives on the server (the Locker, locker_equip): the admission request sends
@@ -67,6 +68,20 @@ export function wantedChute(): { chute?: ParachuteSkinId } {
   try {
     const q = new URLSearchParams(window.location.search).get("chute");
     return isParachuteSkinId(q) && q !== "default" ? { chute: q } : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * The battle royale's backpack skin wanted for testing (`?pack=`), like `?chute=`: the server
+ * signs the equipped, owned skin anyway; an admin may try any (backpack-skins.ts).
+ */
+export function wantedPack(): { pack?: BackpackSkinId } {
+  if (typeof window === "undefined") return {};
+  try {
+    const q = new URLSearchParams(window.location.search).get("pack");
+    return isBackpackSkinId(q) && q !== "default" ? { pack: q } : {};
   } catch {
     return {};
   }

@@ -99,6 +99,9 @@ const TEMPLATED = [
   // near LOD of each one the mine places, `/fps/br/models/${id}.lod0.glb`, and no other LOD.
   /^fps\/br\/models\/ipm-[a-z0-9-]+\.lod0\.glb$/,
   /ATTRIBUTION[^/]*\.md$/,
+  // The backpack skins' tiling textures (backpack-skin-material.ts: `${DIR}bp-<name>${sfx}.webp`,
+  // the low tier's "-low" copies).
+  /^fps\/br\/backpack-skins\/bp-[a-z-]+\.webp$/,
 ];
 const SUPERSEDED =
   /^fps\/br\/models\/(?:(?:models|collision)\.[a-z0-9-]+-v\d+\.json|doors\.v\d+\.(?:json|webp)|atlas\.[a-z-]+-v\d+\.webp)$|^fps\/br\/(?:height\.v\d+\.hf|landcover\.v\d+\.lc|world\.v\d+\.json)$/;

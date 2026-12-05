@@ -628,6 +628,10 @@ export class BrRoom {
       // The parachute skin likewise (parachute-skins.ts; cosmetic, drawn by each client).
       if (claims.chute) state.seats[seat]!.chute = claims.chute;
       else delete state.seats[seat]!.chute;
+      // The backpack skin likewise (backpack-skins.ts; cosmetic, drawn by each client on
+      // whichever level of pack the player wears).
+      if (claims.pack) state.seats[seat]!.pack = claims.pack;
+      else delete state.seats[seat]!.pack;
     }
     // Weapon skins (weapon-skins.ts), put on the guns they pick up without one: the Locker as it
     // is now, on every connect (owner, 2026-12-02). A gun already carried keeps its own skin.

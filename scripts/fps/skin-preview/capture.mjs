@@ -9,6 +9,9 @@
  *  --lods    a skin's levels of detail in the game's renderer (SKINS, default mad_joker): the
  *            level and triangles drawn from 3 to 90 m at the game's 70° view, a shot at each,
  *            and the same distances through a 4x scope (the level held by the size on screen).
+ *  --packs   the backpack skins (backpack-skins.ts) worn: each skin on each pack level on both
+ *            rigs from the back, three-quarter and side, in the motion poses, and one skinned
+ *            pack on every character skin (PACK_SKINS, PACK_CHARS, PACK_POSES pick).
  *  --serve   keep the page up for a browser: http://localhost:<port>/?ui
  * Headless Chromium on SwiftShader (software): relative numbers only, not a graphics card.
  */
@@ -133,6 +136,55 @@ if (args.includes("--sheets")) {
           row: ["default", ...skins],
           view: "front",
           light,
+        }),
+      );
+}
+if (args.includes("--packs")) {
+  // gear: the pack's level × 16 + the skin's code × 67108864 (backpack-skins.ts BR_PACK_SKIN_UNIT).
+  const codes = { default: 0, molten_core: 1, cosmic_infinity: 2, rgb_hyperdrive: 3 };
+  const packs = (process.env.PACK_SKINS ?? "molten_core,cosmic_infinity,rgb_hyperdrive").split(",");
+  for (const pack of packs)
+    for (const lv of [1, 2, 3])
+      for (const seat of ["A", "B"])
+        for (const view of ["back", "back-diag", "left"])
+          report.shots.push(
+            await shot(`pack-${pack}-L${lv}-${seat === "A" ? "police" : "terrorist"}-${view}`, {
+              seat,
+              skin: "default",
+              view,
+              br: true,
+              gear: 16 * lv + 67108864 * codes[pack],
+            }),
+          );
+  for (const pack of packs)
+    for (const pose of (
+      process.env.PACK_POSES ??
+      "run,sprint,crouch,crouch-walk,prone,crawl,swim,canopy,bike,zip,jump,death"
+    ).split(","))
+      report.shots.push(
+        await shot(`pack-${pack}-L3-pose-${pose}`, {
+          seat: "B",
+          skin: "default",
+          pose,
+          view: "back-diag",
+          br: true,
+          gear: 48 + 67108864 * codes[pack],
+        }),
+      );
+  const chars = process.env.PACK_CHARS
+    ? process.env.PACK_CHARS.split(",")
+    : await page.evaluate(() => window.skins);
+  for (const skin of chars)
+    for (const seat of ["A", "B"])
+      report.shots.push(
+        await shot(`pack-on-${skin}-${seat === "A" ? "police" : "terrorist"}`, {
+          seat,
+          skin,
+          view: "back-diag",
+          br: true,
+          gear:
+            16 * ((chars.indexOf(skin) % 3) + 1) +
+            67108864 * codes[packs[chars.indexOf(skin) % packs.length]],
         }),
       );
 }

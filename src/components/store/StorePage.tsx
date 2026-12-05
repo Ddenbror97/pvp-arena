@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Crosshair, Grid2X2, Package, Shirt, ShoppingBag, Wind } from "lucide-react";
+import {
+  Backpack,
+  Check,
+  Crosshair,
+  Grid2X2,
+  Package,
+  Shirt,
+  ShoppingBag,
+  Wind,
+} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";
@@ -69,7 +78,9 @@ export function StorePage() {
       ? data.equippedSkin === p.skin
       : p.kind === "parachute_skin"
         ? data.equippedParachute === p.chute
-        : data.equippedWeaponSkins[p.gun] === p.weaponSkin;
+        : p.kind === "backpack_skin"
+          ? data.equippedBackpack === p.pack
+          : data.equippedWeaponSkins[p.gun] === p.weaponSkin;
   const tile = (p: AnyProduct) => (
     <ItemTile
       key={p.id}
@@ -93,6 +104,7 @@ export function StorePage() {
     character_skin: Shirt,
     weapon_skin: Crosshair,
     parachute_skin: Wind,
+    backpack_skin: Backpack,
     locker: Package,
   };
   const section = tabs.find((t) => t.id === tab)?.label;
@@ -224,7 +236,9 @@ function shelvesOf(data: StoreCatalog) {
       ? data.parachutes
       : c.id === "weapon_skin"
         ? data.weaponSkins
-        : data.products.filter((p) => p.kind === c.id)) as AnyProduct[],
+        : c.id === "backpack_skin"
+          ? data.backpacks
+          : data.products.filter((p) => p.kind === c.id)) as AnyProduct[],
   })).filter((s) => s.items.length > 0);
 }
 
