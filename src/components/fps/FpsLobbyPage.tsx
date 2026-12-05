@@ -12,8 +12,20 @@ export function FpsLobbyPage() {
     const update = () => setMobile(media.matches);
     update();
     media.addEventListener("change", update);
-    window.dispatchEvent(new Event("pvp:home-ready"));
-    return () => media.removeEventListener("change", update);
+    let cancelled = false;
+    // The intro must reveal decoded artwork, rather than an empty hero that fills in later.
+    const images = media.matches
+      ? []
+      : Array.from(
+          document.querySelectorAll<HTMLImageElement>(".strike-stage-room img, .strike-reward-art"),
+        );
+    void Promise.allSettled(images.map((image) => image.decode())).then(() => {
+      if (!cancelled) window.dispatchEvent(new Event("pvp:home-ready"));
+    });
+    return () => {
+      cancelled = true;
+      media.removeEventListener("change", update);
+    };
   }, []);
   return (
     <>
