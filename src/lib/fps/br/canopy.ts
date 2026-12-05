@@ -16,6 +16,16 @@ export const DEPLOY_S = 1.8;
 const LINES_S = 0.45;
 /** After landing: the canopy loses tension and settles behind the player, then goes. */
 export const COLLAPSE_S = 1.4;
+/**
+ * Another player's landing is drawn (their canopy collapsing where they touched down) only when
+ * it was seen: they were flying in view within this long of being seen on the ground. A flier is
+ * always sent; once down, a player out of sight is not, so they can come back into view long
+ * after (and far from) where their canopy was last seen in the air.
+ */
+export const LANDING_SEEN_MS = 500;
+export function landingSeen(lastSeenFlyingAt: number, now: number) {
+  return now - lastSeenFlyingAt <= LANDING_SEEN_MS;
+}
 
 /**
  * Diving (owner, 2026-11-08): the pilot and the wing swing forward together about the harness,
