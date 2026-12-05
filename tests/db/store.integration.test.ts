@@ -857,66 +857,72 @@ d("premium skin store (isolated schema)", () => {
       }
     });
 
-    it("hides the unpublished backpack skins; one purchase covers every pack level once released", async () => {
+    it("sells the backpack skins at $9.99, one purchase for every pack level, hidden while unpublished", async () => {
       const pack = async (uid: string, requested: string | null = null) =>
         (await as(uid, (tx) => tx`select pvp_test.fps_backpack_skin(${requested}) r`))[0].r as
           string | null;
-      const u = await user("pack", 3000);
-      // As 20261205010000 installs them: inactive, hidden, unavailable, blocked.
+      const SKINS = ["molten_core", "cosmic_infinity", "rgb_hyperdrive"];
+      // Released (20261205020000): all three for sale at $9.99, Backpack skins of the BR.
       const anon = (await as(null, (tx) => tx`select pvp_test.store_catalog() r`, ""))[0].r;
-      for (const id of ["molten_core", "cosmic_infinity", "rgb_hyperdrive"]) {
-        expect(anon.products.map((p: { id: string }) => p.id)).not.toContain(`${id}_backpack`);
-        expect(await buy(u, `${id}_backpack`, randomUUID(), 999)).toEqual({
-          ok: false,
-          code: "PRODUCT_UNAVAILABLE",
+      for (const id of SKINS)
+        expect(anon.products.find((p: { id: string }) => p.id === `${id}_backpack`)).toMatchObject({
+          kind: "backpack_skin",
+          skin: id,
+          price_cents: 999,
+          available: true,
         });
-        expect(await pack(u, id)).toBeNull();
-        expect(await err(as(u, (tx) => tx`select pvp_test.locker_equip_backpack(${id})`))).toMatch(
-          /NOT_FOUND/,
-        );
-        // Admins may wear any, for testing.
-        expect(await pack(await admin(), id)).toBe(id);
-      }
-      const [rows] =
-        await sql`select count(*)::int n from pvp_test.store_products where kind = 'backpack_skin' and not visible and not available and release_blocker is not null`;
-      expect(rows.n).toBe(3);
-      // Released (as the owner would: cosmetic active, product priced, shown and available).
-      await sql`update pvp_test.cosmetics set active = true where asset_key = 'pack:molten_core'`;
-      await sql`update pvp_test.store_products set release_blocker = null, visible = true, available = true, price_cents = 1299 where id = 'molten_core_backpack'`;
+      const u = await user("pack", 3000);
+      // Unpublished (as 20261205010000 installed them): hidden, not for sale, not equippable;
+      // admins may still test them.
+      await sql`update pvp_test.store_products set visible = false, available = false where kind = 'backpack_skin'`;
+      await sql`update pvp_test.cosmetics set active = false where type = 'backpack_skin'`;
       try {
-        expect(await buy(u, "molten_core_backpack", randomUUID(), 1299)).toMatchObject({
-          ok: true,
-          price_cents: 1299,
-        });
-        // Bought once: no second product for another level, and buying again is refused.
-        expect(await buy(u, "molten_core_backpack", randomUUID(), 1299)).toMatchObject({
-          ok: false,
-          code: "ALREADY_OWNED",
-        });
-        expect(await pack(u)).toBeNull();
-        expect(
-          (await as(u, (tx) => tx`select pvp_test.locker_equip_backpack('molten_core') r`))[0].r,
-        ).toMatchObject({ equipped_backpack: "molten_core" });
-        expect(await pack(u)).toBe("molten_core");
-        // A skin not owned is not signed even when asked for; the equipped one is.
-        expect(await pack(u, "rgb_hyperdrive")).toBe("molten_core");
-        const mine = (await as(u, (tx) => tx`select pvp_test.store_catalog() r`))[0].r;
-        expect(mine).toMatchObject({
-          owned_backpacks: ["molten_core"],
-          equipped_backpack: "molten_core",
-          owned_parachutes: [],
-          owned_skins: [],
-        });
-        // Its own slot: a backpack is not an outfit or a canopy.
-        expect(await err(as(u, (tx) => tx`select pvp_test.locker_equip('molten_core')`))).toMatch(
-          /NOT_FOUND/,
-        );
-        await as(u, (tx) => tx`select pvp_test.locker_equip_backpack('default')`);
-        expect(await pack(u)).toBeNull();
+        const hidden = (await as(null, (tx) => tx`select pvp_test.store_catalog() r`, ""))[0].r;
+        for (const id of SKINS) {
+          expect(hidden.products.map((p: { id: string }) => p.id)).not.toContain(`${id}_backpack`);
+          expect(await buy(u, `${id}_backpack`, randomUUID(), 999)).toEqual({
+            ok: false,
+            code: "PRODUCT_UNAVAILABLE",
+          });
+          expect(await pack(u, id)).toBeNull();
+          expect(
+            await err(as(u, (tx) => tx`select pvp_test.locker_equip_backpack(${id})`)),
+          ).toMatch(/NOT_FOUND/);
+          expect(await pack(await admin(), id)).toBe(id);
+        }
       } finally {
-        await sql`update pvp_test.store_products set visible = false, available = false, price_cents = 999, release_blocker = 'Awaiting the owner''s approval and price' where id = 'molten_core_backpack'`;
-        await sql`update pvp_test.cosmetics set active = false where asset_key = 'pack:molten_core'`;
+        await sql`update pvp_test.cosmetics set active = true where type = 'backpack_skin'`;
+        await sql`update pvp_test.store_products set visible = true, available = true where kind = 'backpack_skin'`;
       }
+      expect(await buy(u, "molten_core_backpack", randomUUID(), 999)).toMatchObject({
+        ok: true,
+        price_cents: 999,
+      });
+      // Bought once: no second product for another level, and buying again is refused.
+      expect(await buy(u, "molten_core_backpack", randomUUID(), 999)).toMatchObject({
+        ok: false,
+        code: "ALREADY_OWNED",
+      });
+      expect(await pack(u)).toBeNull();
+      expect(
+        (await as(u, (tx) => tx`select pvp_test.locker_equip_backpack('molten_core') r`))[0].r,
+      ).toMatchObject({ equipped_backpack: "molten_core" });
+      expect(await pack(u)).toBe("molten_core");
+      // A skin not owned is not signed even when asked for; the equipped one is.
+      expect(await pack(u, "rgb_hyperdrive")).toBe("molten_core");
+      const mine = (await as(u, (tx) => tx`select pvp_test.store_catalog() r`))[0].r;
+      expect(mine).toMatchObject({
+        owned_backpacks: ["molten_core"],
+        equipped_backpack: "molten_core",
+        owned_parachutes: [],
+        owned_skins: [],
+      });
+      // Its own slot: a backpack is not an outfit or a canopy.
+      expect(await err(as(u, (tx) => tx`select pvp_test.locker_equip('molten_core')`))).toMatch(
+        /NOT_FOUND/,
+      );
+      await as(u, (tx) => tx`select pvp_test.locker_equip_backpack('default')`);
+      expect(await pack(u)).toBeNull();
     });
 
     it("sells Neon Maverick at $14.99 and signs it into every mode", async () => {

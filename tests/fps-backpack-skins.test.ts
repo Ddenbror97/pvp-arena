@@ -211,7 +211,22 @@ describe("backpack skins in the Store and My Locker", () => {
     expect(parseCatalog({ equipped_backpack: "nope" }).equippedBackpack).toBeNull();
     expect(parseCatalog({}).backpacks).toEqual([]);
   });
-  it("ships unpublished: inactive cosmetics, hidden and unavailable products, blocked", () => {
+  it("is released at $9.99 each (owner, 2026-12-05), one product per skin", () => {
+    const sql = readFileSync(
+      "supabase/migrations/20261205020000_fps_backpack_skins_release.sql",
+      "utf8",
+    );
+    expect(sql).toMatch(/set active = true/);
+    expect(sql).toMatch(/price_cents = 999/);
+    expect(sql).toMatch(/release_blocker = null/);
+    expect(sql).toMatch(/visible = true/);
+    expect(sql).toMatch(/available = true/);
+    for (const id of SKINS) {
+      expect(sql).toContain(`'pack:${id}'`);
+      expect(sql).toContain(`'${id}_backpack'`);
+    }
+  });
+  it("was added unpublished: inactive cosmetics, hidden and unavailable products, blocked", () => {
     const sql = readFileSync("supabase/migrations/20261205010000_fps_backpack_skins.sql", "utf8");
     expect(sql).toMatch(/'backpack_skin'/);
     for (const id of SKINS) {

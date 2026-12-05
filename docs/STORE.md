@@ -167,7 +167,9 @@ levels.").
 - `store_catalog()` adds `owned_backpacks` and `equipped_backpack`; the Store shows a Backpacks
   page when a backpack product is visible; its preview is the game's own pack in the live
   material, with Level 1 / 2 / 3 buttons. My Locker lists the owned skins.
-- Added **unpublished**: cosmetics inactive, products hidden, unavailable and blocked
+- **Released 2026-12-05 at $9.99 each** (owner; 20261205020000: cosmetics active, products
+  visible and available, blocker cleared, not featured). Before that they were added
+  unpublished: cosmetics inactive, products hidden, unavailable and blocked
   (`release_blocker`), with a placeholder price ($9.99; the column needs one) that is never
   charged while the product is unavailable. Releasing one: a migration setting its cosmetic
   active, then the admin console setting the product's price, clearing the blocker and making it

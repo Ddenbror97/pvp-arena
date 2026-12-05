@@ -1,8 +1,8 @@
 # Premium Animated Backpack Collection: Molten Core, Cosmic Infinity, RGB Hyperdrive
 
 Branch `feat/br-animated-backpack-skins`. Owner's brief (2026-12-05): three animated backpack skins
-for the battle royale, each working on all three backpack levels. **Not merged, not deployed, not
-on sale.**
+for the battle royale, each working on all three backpack levels. **Released at $9.99 each** on the
+owner's word ("put backpacks in the store, 9,99 each"): migration 20261205020000.
 
 ![The nine combinations](backpack-skins-qa/nine-combinations.jpg)
 
@@ -170,12 +170,9 @@ What this means and what it does not:
 - Vehicle and airplane seats, entry and exit, the spectator camera and the inventory picture in the running game. The code paths are the same `fitCharacterGear` call, but they were not captured.
 - The strap detection is approximate: the scanned packs have no strap material of their own. On RGB the straps' outer padding keeps most of the coat, as the brief asks.
 
-## 9. Releasing (owner's decision)
+## 9. Release
 
-For each skin:
-
-1. Add a migration that sets its cosmetic `active = true`.
-2. In the admin console, set its price, clear `release_blocker`, and set the product visible and available.
+Done on the owner's word (2026-12-05): `20261205020000_fps_backpack_skins_release.sql` makes all three cosmetics active and all three products visible and available at **$9.99**, with the blocker cleared and none featured. To change a price later, use the admin console.
 
 The game side needs no further change.
 
