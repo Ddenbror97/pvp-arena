@@ -127,7 +127,10 @@ async function measure(
     seen = 0,
     seenFrames = 0,
     actorsMax = 0,
-    heapMin = Infinity,
+    prev: Diag | null = null;
+  // Slow frames (> 40 ms) and what was new on them: shader programs, textures, geometries.
+  const slow: string[] = [];
+  let heapMin = Infinity,
     heapMax = 0;
   const began = performance.now();
   let raf = 0;
@@ -136,7 +139,12 @@ async function measure(
     if (last) {
       intervals.push(ts - last);
       cpu.push(d.cpuMs);
+      if (ts - last > 40 && prev && slow.length < 12)
+        slow.push(
+          `${Math.round(ts - last)}ms cpu${Math.round(d.cpuMs)} prog+${Number(d["programs"]) - Number(prev["programs"])} tex+${Number(d["textures"]) - Number(prev["textures"])} geo+${Number(d["geometries"]) - Number(prev["geometries"])}`,
+        );
     }
+    prev = d;
     last = ts;
     calls = Math.max(calls, d.calls);
     tris = Math.max(tris, d.triangles);
@@ -184,6 +192,7 @@ async function measure(
     programs: d["programs"],
     opponentShownPct: seenFrames ? Math.round((100 * seen) / seenFrames) : undefined,
     actorsMax: actorsMax || undefined,
+    slow: slow.join(" | "),
     longTasks: longs.length,
     longTaskMs: Math.round(longs.reduce((a, b) => a + b, 0)),
     longTaskMax: Math.round(Math.max(0, ...longs)),
@@ -461,6 +470,7 @@ async function duelParts() {
     ["duel-start-opponent-skin", { skins: { A: "default", B: CHAR[4]! } as never }],
     ["duel-start-weapons", { wskins: guns }],
     ["duel-start-none-2", {}],
+    ["duel-start-combined-2", { skins: { A: CHAR[3]!, B: CHAR[4]! } as never, wskins: guns }],
   ];
   for (const [name, skins] of parts)
     await duelMount(name, skins, async (m) => {
