@@ -19,6 +19,8 @@ import type { BombInput, BombMatchState } from "../../../src/lib/fps/bomb/rules"
 import { BombReveal, bombViewFor } from "../../../src/lib/fps/bomb/snapshot";
 import { bombMap } from "../../../src/lib/fps/bomb/maps";
 import { traceWorld } from "../../../src/lib/fps/collision";
+import { getMap } from "../../../src/lib/fps/maps/registry";
+import { HANDLING } from "../../../src/lib/fps/handling";
 import { startPerformanceSampler } from "../../../tests/e2e/helpers/fps-performance-sampler";
 import { CHARACTER_SKIN_IDS, type CharacterSkinId } from "../../../src/lib/fps/character-skins";
 import {
@@ -36,6 +38,8 @@ const L = window as unknown as {
 const out = (L.__lab = { status: "loading", log: [] as string[], results: {} as Record<string, Row> });
 const t0 = performance.now();
 const log = (s: string) => out.log.push(`${((performance.now() - t0) / 1000).toFixed(1)}s ${s}`);
+/** The same render size in both browsers, whatever their window (as the BR lab's __labSize). */
+const HOST_CSS = "position:fixed;left:0;top:0;width:1536px;height:730px";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const CHAR: CharacterSkinId[] = CHARACTER_SKIN_IDS.filter((id) => id !== "default");
@@ -57,6 +61,26 @@ type Diag = { calls: number; triangles: number; cpuMs: number; frameMs: number }
   string,
   unknown
 >;
+/** From (x, y, z), the yaw with the longest open line at eye height (up to 40 m), and its length. */
+function openLine(p: { x: number; y: number; z: number }, map: Parameters<typeof traceWorld>[3]) {
+  let best = 0,
+    far = -1;
+  for (let i = 0; i < 72; i++) {
+    const yaw = (i / 72) * Math.PI * 2 - Math.PI;
+    const hit = traceWorld(
+      { x: p.x, y: p.y + 1.5, z: p.z },
+      { x: -Math.sin(yaw), y: 0, z: -Math.cos(yaw) },
+      40,
+      map,
+    );
+    const d = hit?.distance ?? 40;
+    if (d > far) {
+      far = d;
+      best = yaw;
+    }
+  }
+  return { yaw: best, far };
+}
 /** One measured window: every frame's interval, CPU and GPU time, long tasks, counts. */
 async function measure(
   name: string,
@@ -144,7 +168,7 @@ async function measure(
 type DuelSkins = { skins?: Record<"A" | "B", CharacterSkinId>; wskins?: Record<"A" | "B", ReturnType<typeof gunsWith>> };
 async function duelMount(tag: string, initial: DuelSkins, script: (m: DuelMount) => Promise<void>) {
   const host = document.createElement("div");
-  host.style.cssText = "position:fixed;inset:0";
+  host.style.cssText = HOST_CSS;
   document.body.appendChild(host);
   const now0 = Date.now();
   const state = createMatch({ A: "lab-a", B: "lab-b" }, 5, now0 - 3000, undefined, "dustfront");
@@ -155,14 +179,17 @@ async function duelMount(tag: string, initial: DuelSkins, script: (m: DuelMount)
   const controls = mountArena(host, () => {}, () => {}, undefined, undefined, { mapId: "dustfront" });
   state.server.lastStepAt = Date.now();
   state.phaseEndsAt = Date.now() + 3_600_000;
-  // B stands 7 m in front of A, A sweeps its view across B (±0.6 rad) and back.
+  // B stands up to 8 m from A along A's longest open line; A sweeps its view across B (±0.6 rad).
   const a = state.players.A,
     b = state.players.B;
-  b.x = a.x - Math.sin(a.yaw) * 7;
-  b.z = a.z - Math.cos(a.yaw) * 7;
+  const line = openLine(a, getMap("dustfront"));
+  const d = Math.max(3, Math.min(8, line.far - 1));
+  b.x = a.x - Math.sin(line.yaw) * d;
+  b.z = a.z - Math.cos(line.yaw) * d;
   b.y = a.y;
-  b.yaw = a.yaw + Math.PI;
-  const face = a.yaw;
+  b.yaw = line.yaw + Math.PI;
+  const face = line.yaw;
+  log(`duel ${tag}: B at ${d.toFixed(1)} m (open ${line.far.toFixed(1)} m)`);
   const push = () =>
     controls.snapshot(
       {
@@ -272,7 +299,7 @@ async function duel() {
 // ------------------------------------------------------------------ 5v5
 async function bombMount(tag: string, skinned: boolean, script: (m: BombMount) => Promise<void>) {
   const host = document.createElement("div");
-  host.style.cssText = "position:fixed;inset:0";
+  host.style.cssText = HOST_CSS;
   document.body.appendChild(host);
   const me = 0;
   const queue: BombInput[] = [];
@@ -309,22 +336,7 @@ async function bombMount(tag: string, skinned: boolean, script: (m: BombMount) =
   let placed = false;
   const place = () => {
     const m = state.players[me]!;
-    let best = 0,
-      far = -1;
-    for (let i = 0; i < 72; i++) {
-      const yaw = (i / 72) * Math.PI * 2 - Math.PI;
-      const hit = traceWorld(
-        { x: m.x, y: m.y + 1.5, z: m.z },
-        { x: -Math.sin(yaw), y: 0, z: -Math.cos(yaw) },
-        40,
-        bombMap(state.mapId).map,
-      );
-      const d = hit?.distance ?? 40;
-      if (d > far) {
-        far = d;
-        best = yaw;
-      }
-    }
+    const { yaw: best, far } = openLine(m, bombMap(state.mapId).map);
     const reach = Math.min(far - 1, 22);
     state.players.forEach((p, i) => {
       if (i === me) return;
@@ -335,8 +347,15 @@ async function bombMount(tag: string, skinned: boolean, script: (m: BombMount) =
       p.y = m.y;
       p.yaw = best + Math.PI;
     });
-    m.yaw = best;
+    // Your view turned onto the line, as a mouse would (the client owns your yaw).
+    let turn = best - m.yaw;
+    while (turn > Math.PI) turn -= Math.PI * 2;
+    while (turn < -Math.PI) turn += Math.PI * 2;
+    document.dispatchEvent(
+      new MouseEvent("mousemove", { movementX: -turn / HANDLING.sensitivity }),
+    );
     placed = true;
+    log(`bomb placed along ${far.toFixed(1)} m`);
   };
   const step = setInterval(() => {
     const t = Date.now();
@@ -356,7 +375,9 @@ async function bombMount(tag: string, skinned: boolean, script: (m: BombMount) =
   let phase = 0;
   const sweep = setInterval(() => {
     phase += 0.05;
-    document.dispatchEvent(new MouseEvent("mousemove", { movementX: Math.cos(phase) * 14 }));
+    document.dispatchEvent(
+      new MouseEvent("mousemove", { movementX: (-Math.cos(phase) * 0.025) / HANDLING.sensitivity }),
+    );
   }, 16);
   await script({ canvas, diag: () => controls.diagnostics() as unknown as Diag, dress });
   clearInterval(sweep);
