@@ -189,15 +189,50 @@ standing two ticks in the air. Northfield's older buildings, crouch and jump swe
 ticks): snags 1 in 2,027 → 1 in 2,483, air stutters 4,069 → 1,613, stalls 45,401 → 39,650,
 back / inside / fast still 0. (The rest of the jump snags are landings on furniture and steps.)
 
-**Pitched roofs (investigated, not changed).** The roofs of `house` (and of a few other older
-models) collide as a 30 cm voxel staircase of the drawn 44° slope. Walking on them the feet
-rise 0.3 m every other tick ("tread jolts"). The camera already eases those steps as it does
-stairs (`frame-view.ts` STEP_EASE_MS); of the 2,044 counted "height snaps" on the 20 Northfield
-houses, 1,717 are 6–7 cm a frame, the honest speed of a sprint down a 44° slope at 144 fps, and
-the rest 8–13 cm. A real fix is new roof collision (ramp slices along the drawn roof planes, as
-`stair_ramps.mjs` does for stairs), a collision revision for the affected models with their
-bullet fill rebuilt: a separate change. Removing the camera's reset of the step offset in the
-air was tried and changed nothing (reverted).
+**Pitched roofs (fixed, owner: "fix roof"; world revision pitch-v1).** The roofs of `house`
+and of eleven other older models collided as a 30 cm voxel staircase of the drawn slope: walking
+on them the feet rose or fell 0.3 m every other tick ("tread jolts").
+
+- `art/blender/br/roof_ramps.mjs` reads each model's near LOD, finds its sloped roof planes
+  (15–55°, more than 2 m up), and lays each one as a ramp of 5 cm slices on the drawn plane. The
+  voxel steps that stood up into the roof are cut down under it. Walls, gables, floors,
+  chimneys and vents are kept. Only collision changes: the meshes are the same.
+- Models: `house`, `hangar-j`, `rural-wood-1`, `old-barn`, `rural-wood-4`, `barn`, `lighthouse`,
+  `cabin`, `rural-quonset`, `hosp-main`, `cottage-wood`, `fire-lookout` (the models with the most
+  tread jolts that have drawn roof planes). Patch: `art/br/collision-patch-pitch-v1.json`.
+- Collision surface against the drawn roof (mean distance): `house` 0.26 → 0.02 m, `barn` 0.29 →
+  0.01, `cabin` 0.20 → 0.02, `hangar-j` 0.21 → 0.02, `rural-wood-1` 0.21 → 0.01. No holes. The
+  sagging `old-barn` (0.25 → 0.05) and the small `lighthouse` cap (0.32 → 0.10) are closest to
+  the old shape.
+- On a house roof, at a run: before 0 / 0.30 / 0 / 0.30 m a tick, now 0.15 m every tick, up and
+  down (new test in `br-building-movement`; it fails on the old collision).
+- Sweep of the twelve models at every placement on the island (`new-buildings sweep --any
+  --view`, about 850,000 runs, same conditions):
+
+  | | before | after |
+  |---|---|---|
+  | tread jolts | 249,828 | 39,716 (−84 %) |
+  | jolts | 1,047,562 | 242,578 (−77 %) |
+  | camera height snaps | 16,973 | 12,718 |
+  | back / inside / fast | 0 / 0 / 0 | 0 / 0 / 0 |
+  | stalls | 17,092 | 16,034 |
+  | snags | 4,808 | 5,241 |
+  | bounces | 89 | 102 |
+
+  The run counts differ slightly: the sweep starts from the walkable surfaces, and the roofs
+  are walkable in other places now. The extra stalls on `rural-quonset` and `house` are runs
+  that start in new places against walls that were already there (the same run on the old
+  collision stalls the same way). On `house` the camera's "height snaps" rose (2,623 → 7,211).
+  These are 6 cm frames of a steady climb at 144 fps on the 53° annex roof, not snaps: the
+  8–13 cm ones are gone.
+- The bullet fill was rebuilt for the models in its scope whose boxes changed (`house`,
+  `hangar-j`, `rural-wood-4`, `barn`, `fire-lookout`). `cottage-wood` no longer needs any.
+  `old-barn`, `hosp-main`, `rural-wood-1`, `lighthouse` and `rural-quonset` had no fill before
+  (shots already passed where nothing covered them) and still have none.
+- Left as they were: models whose roofs have no drawn sloped planes (`ruin-great-temple`,
+  `mb-command-bunker`, `ew-chimney`, `bungalow`, `ruin-arcade-b`, `conservatory`,
+  `mb-ops-tower`; their steps are carved stone or flat roofs), and `arena`, whose sloped faces
+  are stands, not roofs.
 
 Also unverified: actual browser play, real GPUs, live rooms with 5–40 players, crawling (prone)
 in the narrowest rooms, closed-door gameplay beyond the envelope screen. The motel's ground-floor
@@ -210,7 +245,7 @@ The repository's `vitest` cannot be installed in this sandbox (no package networ
 - New tests, each failing before its fix and passing now: the motel step-down; a jump through
   the Northfield apartment block's stairwell door (a sprint's step every tick, never inside);
   a fall off the silo cluster past a tree (never inside the trunk).
-- `br-building-movement` 13/13, `br-drop` 23/23, `br-static-world` 15/15, `br-ladder` 6/6, `br-rope` 11/11, `br-prone` 15/15, `br-prone-match` 5/5, `br-stair-sides` 2/2, `br-collision-grid` 2/2, `br-wall-surfaces` 4/4, `br-steep-jump` 1/1.
+- `br-building-movement` 16/16 (with the roof test), `br-drop` 23/23, `br-static-world` 15/15, `br-ladder` 6/6, `br-rope` 11/11, `br-prone` 15/15, `br-prone-match` 5/5, `br-stair-sides` 2/2, `br-collision-grid` 2/2, `br-wall-surfaces` 4/4, `br-steep-jump` 1/1.
 - `br-bulletproof`: 5/5. It fails 2/5 on `main`.
 - The whole `br-*` suite (185 files) was run through the same stand-in: 152 files and 2,068 tests pass.
   - 29 files could not run here (they need `vi` mocks, `sharp`, `miniflare` or `postgres`) and are left to CI.
@@ -222,4 +257,4 @@ The repository's `vitest` cannot be installed in this sandbox (no package networ
 ## 12. Deployment
 
 - `BR_RULESET_VERSION` 43 → 44. The client's prediction and the room both run the movement change and the bullet fill, so **the site and the BR Worker must be deployed together**. Older clients are told to reload.
-- No world revision, asset or collision file change. The server's baked island is unchanged apart from the fill, which is bundled code.
+- World revision `pitch-v1`: new `collision.pitch-v1.json` and `models.pitch-v1.json` (the meshes are unchanged; jambs-v1's two files are removed). The room and the client load the same revision, so the site and the BR Worker go out together, as for the ruleset.
