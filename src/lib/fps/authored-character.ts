@@ -324,6 +324,8 @@ const BACK_MOUNT = {
    * stock's frame and the pump are wider than its body, which held it off the bag. */
   shotgunPack: 0.015,
 };
+/** The arms' and hands' bones (not the shoulder blades): never the back the guns lie on. */
+const ARM_BONE = /(Arm|ForeArm|Hand|Thumb|Index|Middle|Ring|Pinky)/;
 /** Hands to back, and back to hands (ms): the outgoing gun goes first, then the other comes. */
 const HOLSTER_MS = 300,
   DRAW_MS = 300;
@@ -1803,11 +1805,32 @@ export function createCharacter(
    * This operator's own back at the gun mounts: the rearmost drawn skin beside the spine at
    * chest height (the gear's surfaces are given past it). Measured at load and again when the
    * outfit changes (a skin's plate carrier sits further back than the base shirt).
+   *
+   * An outfit arrives mid-game, in whatever pose the body is in then (on a bike, a gun in the
+   * hands): each point is taken back to the chest's rest frame, and the arms and hands are left
+   * out (owner, 2026-12-05: "weapons dont sit tightly on this backpack lvl 1": a thumb near the
+   * chest when an outfit such as Officer Vice's was put on read as the back 0.6 m out, and both
+   * guns hung that far behind the pack).
    */
   function measureBack() {
     const v = new THREE.Vector3();
     let back = 0.12;
-    root.updateWorldMatrix(true, true);
+    // updateMatrixWorld, not updateWorldMatrix: only the former refreshes a skinned mesh's
+    // bindMatrixInverse (bindMode "attached"), which getVertexPosition reads: an outfit put on
+    // away from where it was bound measured nothing at the back (character-gear.ts skinnedBox).
+    root.parent?.updateWorldMatrix(true, false);
+    root.updateMatrixWorld(true);
+    const chest = bones.get("Spine2"),
+      chestNow = new THREE.Vector3(),
+      toRest = new THREE.Quaternion();
+    if (chest) {
+      root.worldToLocal(chestNow.setFromMatrixPosition(chest.matrixWorld));
+      rotation(root, worldQ).invert();
+      toRest
+        .copy(worldQ.multiply(rotation(chest, parentQ)))
+        .multiply(chestRestQInverse)
+        .invert();
+    } else chestNow.copy(chestRestP);
     instance?.root.traverse((o) => {
       // (Of an outfit with levels of detail, the full one, whichever the distance shows.)
       if (!measuredBody(o) || o.name === "swim-view-arms") return;
@@ -1821,10 +1844,18 @@ export function createCharacter(
       if (used && index)
         for (let k = range.start; k < Math.min(index.count, range.start + range.count); k++)
           used.add(index.getX(k));
+      const limb = m.skeleton.bones.map((b) => ARM_BONE.test(b.name));
+      const si = m.geometry.attributes["skinIndex"],
+        sw = m.geometry.attributes["skinWeight"];
       for (let i = 0; i < pos.count; i += 2) {
         if (used && !used.has(i)) continue;
+        if (si && sw) {
+          let arm = 0;
+          for (let k = 0; k < 4; k++) if (limb[si.getComponent(i, k)]) arm += sw.getComponent(i, k);
+          if (arm > 0.5) continue;
+        }
         m.getVertexPosition(i, v);
-        root.worldToLocal(v.applyMatrix4(m.matrixWorld)).sub(chestRestP);
+        root.worldToLocal(v.applyMatrix4(m.matrixWorld)).sub(chestNow).applyQuaternion(toRest);
         if (Math.abs(Math.abs(v.x) - BACK_MOUNT.x) < 0.06 && Math.abs(v.y) < 0.18)
           back = Math.max(back, v.z);
       }
