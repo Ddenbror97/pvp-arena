@@ -630,6 +630,16 @@ function dressMe(mode: CosmeticMode) {
   s.skin = skin === "default" ? undefined : skin;
   s.kitVersion++;
 }
+/** Character outfits worn now (one "skin-outfit" mesh per worn skin, whatever its LOD). */
+const outfits = () => {
+  let n = 0;
+  (
+    arena().debug() as unknown as { scene: { traverse(f: (o: { name: string }) => void): void } }
+  ).scene.traverse((o) => {
+    if (o.name === "skin-outfit") n++;
+  });
+  return n;
+};
 const heapMB = () =>
   +(((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0) / 1048576).toFixed(1);
 const COSMETIC_MODES: CosmeticMode[] = ["none", "weapon", "character", "backpack", "combined"];
@@ -641,7 +651,7 @@ async function cosmeticsRound(at: { yaw: number }, n: number, ms: number, tag = 
     // (Models and textures on first sight load here, as in a match: measured apart in `first`.)
     await wait(3500);
     const r = await measure(`cos-${n}-${mode}${tag}`, ms, sweep(at.yaw, 1.4));
-    Object.assign(r as Record<string, unknown>, { heapMB: heapMB(), mode, crowd: n });
+    Object.assign(r as Record<string, unknown>, { heapMB: heapMB(), mode, crowd: n, outfits: outfits() });
   }
 }
 
@@ -658,7 +668,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
       dress(mode);
       dressMe(mode);
       const r = await measure(`cos-first-${mode}`, 3000, sweep(at.yaw, 1.4));
-      Object.assign(r as Record<string, unknown>, { heapMB: heapMB(), mode, crowd: 25 });
+      Object.assign(r as Record<string, unknown>, { heapMB: heapMB(), mode, crowd: 25, outfits: outfits() });
     }
     await cosmeticsRound(at, 10, 6000);
     await cosmeticsRound(at, 25, 8000);
@@ -691,7 +701,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
       dress(COSMETIC_MODES[turn % COSMETIC_MODES.length]!, turn);
       dressMe(COSMETIC_MODES[turn % COSMETIC_MODES.length]!);
     });
-    Object.assign(r as Record<string, unknown>, { heapStartMB: h0, heapMB: heapMB(), turns: turn });
+    Object.assign(r as Record<string, unknown>, { heapStartMB: h0, heapMB: heapMB(), turns: turn, outfits: outfits() });
     // Settled after switching: the same set as before it (memory left behind?).
     dress("combined", 0);
     dressMe("combined");
@@ -710,7 +720,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     await wait(3000);
     for (let i = 0; i < 6; i++) {
       const r = await measure(`cos-long-40-${i}`, 30000, pan(-0.04, 1, at.yaw));
-      Object.assign(r as Record<string, unknown>, { heapMB: heapMB() });
+      Object.assign(r as Record<string, unknown>, { heapMB: heapMB(), outfits: outfits() });
     }
   },
   async warmup() {
