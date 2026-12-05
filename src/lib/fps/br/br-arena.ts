@@ -341,6 +341,7 @@ export type BrView = {
   zone?: BrZoneView & { hurt?: number };
   /** Eliminated: the player being watched. */
   watch?: {
+    userId?: string;
     seat: number;
     name: string;
     kills: number;

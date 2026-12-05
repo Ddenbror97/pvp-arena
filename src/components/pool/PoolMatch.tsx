@@ -1300,6 +1300,7 @@ export function PoolMatch({ matchId }: { matchId: number }) {
       <div className="pool-vs" aria-label="Players">
         <SeatCard
           name={names.A}
+          userId={view.creator_id}
           avatar={view.creator?.avatar_url}
           stake={view.stake}
           rack={ballRack(balls, groupA)}
@@ -1315,6 +1316,7 @@ export function PoolMatch({ matchId }: { matchId: number }) {
         <span className="pool-vs-mark">VS</span>
         <SeatCard
           name={names.B}
+          userId={view.opponent_id}
           avatar={view.opponent?.avatar_url}
           stake={view.opponent_id ? view.stake : 0}
           rack={ballRack(balls, groupB)}

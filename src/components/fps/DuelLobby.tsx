@@ -11,7 +11,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
-import { PlayerAvatar } from "@/components/jackpot/Avatar";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
 import { fetchDuelAvatars, fetchDuelLobby, duelError } from "@/lib/fps/api";
@@ -409,11 +409,11 @@ export function DuelLobby() {
           <div className="strike-showcase">
             <div className="strike-matchup" aria-label="Preview matchup">
               <div>
-                <PlayerAvatar
+                <GamePlayerAvatar
+                  userId={featured?.creator_id ?? userId}
                   name={featured?.username ?? profile?.username ?? "Your seat"}
                   src={featured ? avatars?.[featured.creator_id] : profile?.avatar_url}
-                  color="#c084fc"
-                  className="strike-seat-avatar rounded-full"
+                  size={40}
                   priority
                 />
                 <span>
@@ -903,11 +903,11 @@ export function DuelLobby() {
         >
           <DialogTitle className="strike-join-title">
             {selected && (
-              <PlayerAvatar
+              <GamePlayerAvatar
+                userId={selected.creator_id}
                 name={selected.username}
                 src={avatars?.[selected.creator_id]}
-                color="#c084fc"
-                className="strike-row-avatar rounded-full"
+                size={36}
               />
             )}
             Join {selected?.username}?

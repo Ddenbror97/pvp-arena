@@ -7,6 +7,7 @@ export type HeadLink = {
   as?: string;
   type?: string;
   fetchPriority?: "high" | "low" | "auto";
+  media?: string;
 };
 
 /** Absolute canonical URL on https://pvpspinarena.com. */

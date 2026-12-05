@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ShieldCheck, Skull } from "lucide-react";
 import type { BombView } from "@/lib/fps/bomb/snapshot";
 import { BOMB_RULES } from "@/lib/fps/bomb/rules";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import { matchResult, myGroup, otherGroup, scoreboard, teamLabel } from "@/lib/fps/bomb/hud";
 
 export function BombScoreboard({ view }: { view: BombView }) {
@@ -47,7 +48,10 @@ export function BombScoreboard({ view }: { view: BombView }) {
             {side.rows.map((r) => (
               <tr key={r.slot} className={`${r.you ? "you" : ""}${r.alive ? "" : " dead"}`}>
                 <td>
-                  {r.name}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <GamePlayerAvatar userId={r.userId} src={r.avatar} name={r.name} size={28} />
+                    {r.name}
+                  </span>
                   {r.bot && !r.name.startsWith("BOT") ? (
                     <span className="bomb-bot-tag">BOT</span>
                   ) : null}

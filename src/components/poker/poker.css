@@ -482,7 +482,9 @@ html.poker-noscroll, html.poker-noscroll body { overflow: hidden; overscroll-beh
     0 0 calc(var(--u) * 1.6) rgb(150 80 255 / 60%),
     0 0.3em 0.8em rgb(0 0 0 / 55%);
 }
-.poker-avatar > img, .poker-avatar > span:first-child { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; }
+.poker-avatar { margin-top: calc(var(--av) * 0.35); background: transparent; }
+.poker-avatar:has([data-avatar-frame]) { box-shadow: none; }
+.poker-seat-win .poker-avatar:has([data-avatar-frame]) { filter: drop-shadow(0 0 0.6em #ffd34a); }
 .poker-seat-side { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; margin-left: calc(var(--av) * -0.3); }
 .poker-seat-cards { display: flex; gap: calc(var(--hole-w) * 0.08); height: calc(var(--hole-w) * 1.4 * 0.78); padding-left: calc(var(--av) * 0.5); }
 .poker-hole-slot { display: block; flex: none; width: var(--hole-w); height: calc(var(--hole-w) * 1.4); }
