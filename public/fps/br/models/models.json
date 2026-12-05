@@ -25784,6 +25784,1931 @@
     }
    ]
   },
+  "hq-admin-tower": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Hospital trust offices",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the hospital trust's administration, five storeys of red brick with windows paired in tall anthracite frames, a steel fire escape down its side, a limestone base and a roof deck with a glazed stair house (modelled in Blender, 2026-12-05)",
+   "size": [
+    15.4,
+    19.45,
+    13.7
+   ],
+   "sourceTris": 11928,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-admin-tower.quarter-b1.lod0.glb",
+     "tris": 11928,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 224,
+     "size": [
+      15.4,
+      19.45,
+      13.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-admin-tower.quarter-b1.lod1.glb",
+     "tris": 1764,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 51,
+     "size": [
+      15.4,
+      19.45,
+      13.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-admin-tower.quarter-b1.lod2.glb",
+     "tris": 44,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      15.4,
+      19.45,
+      13.7
+     ]
+    }
+   ]
+  },
+  "hq-ambulance-station": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Ambulance station",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the ambulance station, three wide bays in red brick with the crew's rest rooms over them, a slender four-storey hose and training tower in deep terracotta panels at its corner whose top is a railed lookout, a red stripe and the station's name over the doors (modelled in Blender, 2026-12-05)",
+   "size": [
+    22.26,
+    15.6,
+    15.4
+   ],
+   "sourceTris": 6420,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-ambulance-station.quarter-b1.lod0.glb",
+     "tris": 6420,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 142,
+     "size": [
+      22.26,
+      15.6,
+      15.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-ambulance-station.quarter-b1.lod1.glb",
+     "tris": 990,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 36,
+     "size": [
+      22.26,
+      15.6,
+      15.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-ambulance-station.quarter-b1.lod2.glb",
+     "tris": 40,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      22.26,
+      15.6,
+      15.4
+     ]
+    }
+   ]
+  },
+  "hq-bakery-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Bakery with flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Lower Town: the bakery, its shopfront in a limestone surround under a striped awning, dusty terracotta plaster above, a mansard of dark standing-seam metal round a roof deck (modelled in Blender, 2026-12-05)",
+   "size": [
+    11.24,
+    9.15,
+    11.64
+   ],
+   "sourceTris": 3414,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-bakery-flats.quarter-b1.lod0.glb",
+     "tris": 3414,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 102,
+     "size": [
+      11.24,
+      9.15,
+      11.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-bakery-flats.quarter-b1.lod1.glb",
+     "tris": 424,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 29,
+     "size": [
+      11.24,
+      9.15,
+      11.64
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-bakery-flats.quarter-b1.lod2.glb",
+     "tris": 28,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      11.24,
+      9.15,
+      11.64
+     ]
+    }
+   ]
+  },
+  "hq-black-gable-house": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Black timber gable house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Hillside: a Nordic house in black-stained timber slats under a tall steep standing-seam gable, a glazed front gable storey, a low annex whose roof is a railed terrace off the bedroom floor (modelled in Blender, 2026-12-05)",
+   "size": [
+    12.84,
+    12.46,
+    11.7
+   ],
+   "sourceTris": 3296,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-black-gable-house.quarter-b1.lod0.glb",
+     "tris": 3296,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 88,
+     "size": [
+      12.84,
+      12.46,
+      11.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-black-gable-house.quarter-b1.lod1.glb",
+     "tris": 494,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 24,
+     "size": [
+      12.84,
+      12.46,
+      11.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-black-gable-house.quarter-b1.lod2.glb",
+     "tris": 24,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      12.84,
+      12.46,
+      11.7
+     ]
+    }
+   ]
+  },
+  "hq-corner-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Brown-brick corner flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Lower Town: five storeys of brown-brick flats, balconies stacked on opposite corners floor by floor, a pale cast-stone ground floor of shops, a sixth-storey corner room clad in timber slats over the railed roof deck (modelled in Blender, 2026-12-05)",
+   "size": [
+    15.18,
+    19.13,
+    14.7
+   ],
+   "sourceTris": 15322,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-corner-flats.quarter-b1.lod0.glb",
+     "tris": 15322,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 263,
+     "size": [
+      15.18,
+      19.13,
+      14.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-corner-flats.quarter-b1.lod1.glb",
+     "tris": 2610,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 62,
+     "size": [
+      15.18,
+      19.13,
+      14.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-corner-flats.quarter-b1.lod2.glb",
+     "tris": 30,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      15.18,
+      19.13,
+      14.7
+     ]
+    }
+   ]
+  },
+  "hq-corner-store": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Corner store",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Lower Town: the corner store, sage standing-seam metal and a full glass front under a dark canopy, two storeys under a flat roof with a railed deck, a loading dock wing whose roof is a deck too (modelled in Blender, 2026-12-05)",
+   "size": [
+    16.18,
+    8.95,
+    12.9
+   ],
+   "sourceTris": 3474,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-corner-store.quarter-b1.lod0.glb",
+     "tris": 3474,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 85,
+     "size": [
+      16.18,
+      8.95,
+      12.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-corner-store.quarter-b1.lod1.glb",
+     "tris": 660,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 24,
+     "size": [
+      16.18,
+      8.95,
+      12.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-corner-store.quarter-b1.lod2.glb",
+     "tris": 42,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      16.18,
+      8.95,
+      12.9
+     ]
+    }
+   ]
+  },
+  "hq-cycle-workshop": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Cycle shop and workshop",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Lower Town: the cycle shop, a steep gable of weathered timber slats over a glazed ground floor facing the square, the workshop and its gallery storey behind, a dark metal roof (modelled in Blender, 2026-12-05)",
+   "size": [
+    10.78,
+    11.78,
+    14.8
+   ],
+   "sourceTris": 3420,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-cycle-workshop.quarter-b1.lod0.glb",
+     "tris": 3420,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 89,
+     "size": [
+      10.78,
+      11.78,
+      14.8
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-cycle-workshop.quarter-b1.lod1.glb",
+     "tris": 660,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 25,
+     "size": [
+      10.78,
+      11.78,
+      14.8
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-cycle-workshop.quarter-b1.lod2.glb",
+     "tris": 26,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      10.78,
+      11.78,
+      14.8
+     ]
+    }
+   ]
+  },
+  "hq-dental-eye-clinic": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Dental and eye clinic",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the dental and eye clinic, a small Nordic building of light limestone under a steep anthracite standing-seam gable, a sage-panelled laboratory wing whose roof is a railed deck, a deep glazed entrance under a dark canopy (modelled in Blender, 2026-12-05)",
+   "size": [
+    14.48,
+    13.42,
+    13
+   ],
+   "sourceTris": 3560,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-dental-eye-clinic.quarter-b1.lod0.glb",
+     "tris": 3560,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 103,
+     "size": [
+      14.48,
+      13.42,
+      13
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-dental-eye-clinic.quarter-b1.lod1.glb",
+     "tris": 524,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 29,
+     "size": [
+      14.48,
+      13.42,
+      13
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-dental-eye-clinic.quarter-b1.lod2.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      14.48,
+      13.42,
+      13
+     ]
+    }
+   ]
+  },
+  "hq-estates-garage": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Hospital estates and stores",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the hospital's estates garage and stores, ochre rainscreen panels over three vehicle doors, the stores upstairs, a dark metal stair block, a water tank and solar panels on the roof (modelled in Blender, 2026-12-05)",
+   "size": [
+    20.18,
+    12.05,
+    10.4
+   ],
+   "sourceTris": 3794,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-estates-garage.quarter-b1.lod0.glb",
+     "tris": 3794,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 108,
+     "size": [
+      20.18,
+      12.05,
+      10.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-estates-garage.quarter-b1.lod1.glb",
+     "tris": 582,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 32,
+     "size": [
+      20.18,
+      12.05,
+      10.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-estates-garage.quarter-b1.lod2.glb",
+     "tris": 42,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      20.18,
+      12.05,
+      10.4
+     ]
+    }
+   ]
+  },
+  "hq-florist": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Florist and gift shop",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the florist and gift shop by the hospital, a small limestone house with a glazed winter-garden shopfront, sage window frames, a pergola'd roof terrace above the owners' flat (modelled in Blender, 2026-12-05)",
+   "size": [
+    10.18,
+    8.95,
+    10.5
+   ],
+   "sourceTris": 4060,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-florist.quarter-b1.lod0.glb",
+     "tris": 4060,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 97,
+     "size": [
+      10.18,
+      8.95,
+      10.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-florist.quarter-b1.lod1.glb",
+     "tris": 822,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 26,
+     "size": [
+      10.18,
+      8.95,
+      10.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-florist.quarter-b1.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      10.18,
+      8.95,
+      10.5
+     ]
+    }
+   ]
+  },
+  "hq-gable-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Gabled brick flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Lower Town: four storeys of red-brick flats under a steep dark slate gable, balconies set in deep anthracite frames on the front, a three-storey side wing whose flat roof is a railed deck off the top floor (modelled in Blender, 2026-12-05)",
+   "size": [
+    20.14,
+    18.49,
+    12.84
+   ],
+   "sourceTris": 8156,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-gable-flats.quarter-b1.lod0.glb",
+     "tris": 8156,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 164,
+     "size": [
+      20.14,
+      18.49,
+      12.84
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-gable-flats.quarter-b1.lod1.glb",
+     "tris": 938,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 33,
+     "size": [
+      20.14,
+      18.49,
+      12.84
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-gable-flats.quarter-b1.lod2.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      20.14,
+      18.49,
+      12.84
+     ]
+    }
+   ]
+  },
+  "hq-gable-flats-sage": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Sage gable flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: four storeys of flats under a steep slate gable, rendered in pale sage (modelled in Blender, 2026-12-05)",
+   "size": [
+    20.14,
+    18.49,
+    12.84
+   ],
+   "sourceTris": 8156,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-gable-flats-sage.quarter-b1.lod0.glb",
+     "tris": 8156,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 152,
+     "size": [
+      20.14,
+      18.49,
+      12.84
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-gable-flats-sage.quarter-b1.lod1.glb",
+     "tris": 938,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 30,
+     "size": [
+      20.14,
+      18.49,
+      12.84
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-gable-flats-sage.quarter-b1.lod2.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      20.14,
+      18.49,
+      12.84
+     ]
+    }
+   ]
+  },
+  "hq-hill-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Hillside flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Hillside: four storeys of flats in light limestone with charcoal brick bands at the slabs, balconies alternating left and right up the front, a dark canopy over the entrance, a railed roof deck with a water tank (modelled in Blender, 2026-12-05)",
+   "size": [
+    16.18,
+    16.45,
+    12.7
+   ],
+   "sourceTris": 9430,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-hill-flats.quarter-b1.lod0.glb",
+     "tris": 9430,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 176,
+     "size": [
+      16.18,
+      16.45,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-hill-flats.quarter-b1.lod1.glb",
+     "tris": 822,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 31,
+     "size": [
+      16.18,
+      16.45,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-hill-flats.quarter-b1.lod2.glb",
+     "tris": 44,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      16.18,
+      16.45,
+      12.7
+     ]
+    }
+   ]
+  },
+  "hq-hill-flats-brick": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Brown-brick hill flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: four storeys of flats in brown brick with charcoal bands at the slabs and balconies (modelled in Blender, 2026-12-05)",
+   "size": [
+    16.18,
+    16.45,
+    12.7
+   ],
+   "sourceTris": 9430,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-hill-flats-brick.quarter-b1.lod0.glb",
+     "tris": 9430,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 185,
+     "size": [
+      16.18,
+      16.45,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-hill-flats-brick.quarter-b1.lod1.glb",
+     "tris": 822,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 33,
+     "size": [
+      16.18,
+      16.45,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-hill-flats-brick.quarter-b1.lod2.glb",
+     "tris": 44,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      16.18,
+      16.45,
+      12.7
+     ]
+    }
+   ]
+  },
+  "hq-hill-restaurant": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Hill restaurant",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Hillside: the hill restaurant looking down on the hospital, a limestone bar block of two storeys and a long timber-slatted dining room under a shallow dark hip roof, a covered terrace on posts along its front, the bar's roof a railed lookout deck (modelled in Blender, 2026-12-05)",
+   "size": [
+    22.74,
+    9.35,
+    14.88
+   ],
+   "sourceTris": 4890,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-hill-restaurant.quarter-b1.lod0.glb",
+     "tris": 4890,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 123,
+     "size": [
+      22.74,
+      9.35,
+      14.88
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-hill-restaurant.quarter-b1.lod1.glb",
+     "tris": 1376,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 41,
+     "size": [
+      22.74,
+      9.35,
+      14.88
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-hill-restaurant.quarter-b1.lod2.glb",
+     "tris": 45,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      22.74,
+      9.35,
+      14.88
+     ]
+    }
+   ]
+  },
+  "hq-imaging-centre": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Diagnostic imaging centre",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the MRI and CT centre, a long anthracite standing-seam hall under three north-light sawtooth roofs, its two-storey entrance block clad in weathered timber slats inside a deep dark frame, the reception's roof a deck over the hall (modelled in Blender, 2026-12-05)",
+   "size": [
+    28.2,
+    9.75,
+    13.1
+   ],
+   "sourceTris": 4388,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-imaging-centre.quarter-b1.lod0.glb",
+     "tris": 4388,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 119,
+     "size": [
+      28.2,
+      9.75,
+      13.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-imaging-centre.quarter-b1.lod1.glb",
+     "tris": 618,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 34,
+     "size": [
+      28.2,
+      9.75,
+      13.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-imaging-centre.quarter-b1.lod2.glb",
+     "tris": 48,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      28.2,
+      9.75,
+      13.1
+     ]
+    }
+   ]
+  },
+  "hq-loggia-flats": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Loggia flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Lower Town: four storeys of white-rendered flats with muted green panels framing recessed loggias in a chequer, a dark standing-seam stair tower at the end rising a storey over the roof to a railed lookout, solar panels on the deck (modelled in Blender, 2026-12-05)",
+   "size": [
+    20.18,
+    16.2,
+    12.7
+   ],
+   "sourceTris": 10644,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-loggia-flats.quarter-b1.lod0.glb",
+     "tris": 10644,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 190,
+     "size": [
+      20.18,
+      16.2,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-loggia-flats.quarter-b1.lod1.glb",
+     "tris": 1650,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 46,
+     "size": [
+      20.18,
+      16.2,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-loggia-flats.quarter-b1.lod2.glb",
+     "tris": 42,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      20.18,
+      16.2,
+      12.7
+     ]
+    }
+   ]
+  },
+  "hq-loggia-flats-ochre": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Ochre loggia flats",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: five storeys of ochre-rendered flats, each with a recessed loggia (modelled in Blender, 2026-12-05)",
+   "size": [
+    20.18,
+    16.2,
+    12.7
+   ],
+   "sourceTris": 10644,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-loggia-flats-ochre.quarter-b1.lod0.glb",
+     "tris": 10644,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 190,
+     "size": [
+      20.18,
+      16.2,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-loggia-flats-ochre.quarter-b1.lod1.glb",
+     "tris": 1650,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 46,
+     "size": [
+      20.18,
+      16.2,
+      12.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-loggia-flats-ochre.quarter-b1.lod2.glb",
+     "tris": 42,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      20.18,
+      16.2,
+      12.7
+     ]
+    }
+   ]
+  },
+  "hq-minimarket": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Neighbourhood supermarket",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the supermarket opposite the hospital, a long sales hall in warm grey panels behind a glass front under a deep anthracite canopy on posts, its offices in a two-storey end block of dark seam metal, the hall's roof a deck (modelled in Blender, 2026-12-05)",
+   "size": [
+    25.18,
+    9.75,
+    15.1
+   ],
+   "sourceTris": 3582,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-minimarket.quarter-b1.lod0.glb",
+     "tris": 3582,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 94,
+     "size": [
+      25.18,
+      9.75,
+      15.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-minimarket.quarter-b1.lod1.glb",
+     "tris": 544,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 27,
+     "size": [
+      25.18,
+      9.75,
+      15.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-minimarket.quarter-b1.lod2.glb",
+     "tris": 42,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      25.18,
+      9.75,
+      15.1
+     ]
+    }
+   ]
+  },
+  "hq-outpatient-clinic": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Outpatient clinic",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the outpatient clinic, three storeys of off-white render with ribbons of muted blue panels under its windows, a covered walkway on slender posts along the front, a day ward behind under a standing-seam shed roof (modelled in Blender, 2026-12-05)",
+   "size": [
+    20.26,
+    12.85,
+    21
+   ],
+   "sourceTris": 7386,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-outpatient-clinic.quarter-b1.lod0.glb",
+     "tris": 7386,
+     "draws": 8,
+     "textureMB": 1,
+     "kB": 153,
+     "size": [
+      20.26,
+      12.85,
+      21
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-outpatient-clinic.quarter-b1.lod1.glb",
+     "tris": 814,
+     "draws": 5,
+     "textureMB": 0.25,
+     "kB": 34,
+     "size": [
+      20.26,
+      12.85,
+      21
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-outpatient-clinic.quarter-b1.lod2.glb",
+     "tris": 46,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      20.26,
+      12.85,
+      21
+     ]
+    }
+   ]
+  },
+  "hq-pharmacy": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Quarter pharmacy",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the pharmacy on the corner opposite the emergency department, terracotta rainscreen panels over a glazed corner shopfront under a deep anthracite canopy, its green cross lit on the corner, two floors of flats and a roof deck above (modelled in Blender, 2026-12-05)",
+   "size": [
+    14.4,
+    12.25,
+    13.1
+   ],
+   "sourceTris": 5684,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-pharmacy.quarter-b1.lod0.glb",
+     "tris": 5684,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 114,
+     "size": [
+      14.4,
+      12.25,
+      13.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-pharmacy.quarter-b1.lod1.glb",
+     "tris": 662,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 24,
+     "size": [
+      14.4,
+      12.25,
+      13.1
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-pharmacy.quarter-b1.lod2.glb",
+     "tris": 44,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      14.4,
+      12.25,
+      13.1
+     ]
+    }
+   ]
+  },
+  "hq-pump-house": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Pumping station and substation",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Lower Town: the quarter's pumping station and substation, a dark brick hall with tall narrow windows and a square brick vent tower twice its height whose top is a railed lookout, louvred plant on the hall's roof (modelled in Blender, 2026-12-05)",
+   "size": [
+    14.78,
+    14.8,
+    9.4
+   ],
+   "sourceTris": 5026,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-pump-house.quarter-b1.lod0.glb",
+     "tris": 5026,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 119,
+     "size": [
+      14.78,
+      14.8,
+      9.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-pump-house.quarter-b1.lod1.glb",
+     "tris": 854,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 31,
+     "size": [
+      14.78,
+      14.8,
+      9.4
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-pump-house.quarter-b1.lod2.glb",
+     "tris": 42,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      14.78,
+      14.8,
+      9.4
+     ]
+    }
+   ]
+  },
+  "hq-records-office": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Medical records and billing",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: medical records and billing, beige fair-faced concrete in long ribbon windows, a two-storey block stepping up to a three-storey head whose top floor opens on to the lower roof, anthracite bands at every slab (modelled in Blender, 2026-12-05)",
+   "size": [
+    21.18,
+    12.55,
+    13.9
+   ],
+   "sourceTris": 5286,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-records-office.quarter-b1.lod0.glb",
+     "tris": 5286,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 110,
+     "size": [
+      21.18,
+      12.55,
+      13.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-records-office.quarter-b1.lod1.glb",
+     "tris": 892,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 27,
+     "size": [
+      21.18,
+      12.55,
+      13.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-records-office.quarter-b1.lod2.glb",
+     "tris": 42,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      21.18,
+      12.55,
+      13.9
+     ]
+    }
+   ]
+  },
+  "hq-rehab-centre": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Rehabilitation and physiotherapy centre",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the rehabilitation centre, an L of moss-green rainscreen panels and timber slats, the therapy gym's tall windows facing the street, its roof a garden under a pergola reached by an outside stair, the treatment rooms over two storeys (modelled in Blender, 2026-12-05)",
+   "size": [
+    25.36,
+    9.55,
+    12.9
+   ],
+   "sourceTris": 5386,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-rehab-centre.quarter-b1.lod0.glb",
+     "tris": 5386,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 124,
+     "size": [
+      25.36,
+      9.55,
+      12.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-rehab-centre.quarter-b1.lod1.glb",
+     "tris": 1768,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 49,
+     "size": [
+      25.36,
+      9.55,
+      12.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-rehab-centre.quarter-b1.lod2.glb",
+     "tris": 42,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      25.36,
+      9.55,
+      12.9
+     ]
+    }
+   ]
+  },
+  "hq-sawtooth-rowhouses": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Sawtooth rowhouses",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Hillside: three narrow three-storey townhouses, the outer two under steep standing-seam shed roofs rising away from the middle one (a sawtooth against the hill), their fronts in terracotta, sage and blue panels, the middle house's roof a railed deck between them (modelled in Blender, 2026-12-05)",
+   "size": [
+    20.6,
+    11.95,
+    11.2
+   ],
+   "sourceTris": 8392,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-sawtooth-rowhouses.quarter-b1.lod0.glb",
+     "tris": 8392,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 154,
+     "size": [
+      20.6,
+      11.95,
+      11.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-sawtooth-rowhouses.quarter-b1.lod1.glb",
+     "tris": 1106,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 32,
+     "size": [
+      20.6,
+      11.95,
+      11.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-sawtooth-rowhouses.quarter-b1.lod2.glb",
+     "tris": 48,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      20.6,
+      11.95,
+      11.2
+     ]
+    }
+   ]
+  },
+  "hq-sawtooth-rowhouses-terra": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Terracotta sawtooth rowhouses",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: a row of three-storey houses in terracotta panels under sawtooth roofs (modelled in Blender, 2026-12-05)",
+   "size": [
+    20.6,
+    11.95,
+    11.2
+   ],
+   "sourceTris": 8392,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-sawtooth-rowhouses-terra.quarter-b1.lod0.glb",
+     "tris": 8392,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 154,
+     "size": [
+      20.6,
+      11.95,
+      11.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-sawtooth-rowhouses-terra.quarter-b1.lod1.glb",
+     "tris": 1106,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 32,
+     "size": [
+      20.6,
+      11.95,
+      11.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-sawtooth-rowhouses-terra.quarter-b1.lod2.glb",
+     "tris": 48,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      20.6,
+      11.95,
+      11.2
+     ]
+    }
+   ]
+  },
+  "hq-slat-villa": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Timber hill villa",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Hillside: a two-storey villa in silvered timber slats over a dark-rendered ground floor, wide glass to the hospital and the valley, a balcony along the upper floor and an outside steel stair to the railed roof deck (modelled in Blender, 2026-12-05)",
+   "size": [
+    14.34,
+    9.35,
+    11.5
+   ],
+   "sourceTris": 5608,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-slat-villa.quarter-b1.lod0.glb",
+     "tris": 5608,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 115,
+     "size": [
+      14.34,
+      9.35,
+      11.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-slat-villa.quarter-b1.lod1.glb",
+     "tris": 1778,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 39,
+     "size": [
+      14.34,
+      9.35,
+      11.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-slat-villa.quarter-b1.lod2.glb",
+     "tris": 20,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      14.34,
+      9.35,
+      11.5
+     ]
+    }
+   ]
+  },
+  "hq-specialist-centre": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Specialist medical centre",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the specialist centre (cardiology, oncology, day surgery), four storeys of light limestone with anthracite fins between tall windows, a blue-panelled two-storey entrance hall under a railed terrace, a plant room and roof lights on the deck (modelled in Blender, 2026-12-05)",
+   "size": [
+    29.18,
+    16.55,
+    15.7
+   ],
+   "sourceTris": 12522,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-specialist-centre.quarter-b1.lod0.glb",
+     "tris": 12522,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 217,
+     "size": [
+      29.18,
+      16.55,
+      15.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-specialist-centre.quarter-b1.lod1.glb",
+     "tris": 1352,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 38,
+     "size": [
+      29.18,
+      16.55,
+      15.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-specialist-centre.quarter-b1.lod2.glb",
+     "tris": 54,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      29.18,
+      16.55,
+      15.7
+     ]
+    }
+   ]
+  },
+  "hq-square-cafe": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Café on the square",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Lower Town: the café on the square, its ground floor glazed round the corner under a long anthracite canopy, warm red brick over it, a roof terrace under a timber pergola with planters looking over the square (modelled in Blender, 2026-12-05)",
+   "size": [
+    15.7,
+    9.55,
+    12.5
+   ],
+   "sourceTris": 3380,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-square-cafe.quarter-b1.lod0.glb",
+     "tris": 3380,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 97,
+     "size": [
+      15.7,
+      9.55,
+      12.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-square-cafe.quarter-b1.lod1.glb",
+     "tris": 464,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 25,
+     "size": [
+      15.7,
+      9.55,
+      12.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-square-cafe.quarter-b1.lod2.glb",
+     "tris": 44,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      15.7,
+      9.55,
+      12.5
+     ]
+    }
+   ]
+  },
+  "hq-square-cafe-blue": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Blue corner café",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: a café in steel-blue panels with flats over it (modelled in Blender, 2026-12-05)",
+   "size": [
+    15.7,
+    9.55,
+    12.5
+   ],
+   "sourceTris": 3380,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-square-cafe-blue.quarter-b1.lod0.glb",
+     "tris": 3380,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 85,
+     "size": [
+      15.7,
+      9.55,
+      12.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-square-cafe-blue.quarter-b1.lod1.glb",
+     "tris": 464,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 22,
+     "size": [
+      15.7,
+      9.55,
+      12.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-square-cafe-blue.quarter-b1.lod2.glb",
+     "tris": 44,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      15.7,
+      9.55,
+      12.5
+     ]
+    }
+   ]
+  },
+  "hq-staff-galleries": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Staff residence with galleries",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the nurses' and doctors' residence, three storeys of flats in muted terracotta panels and off-white render opening on to deck galleries along the front, an outside concrete stair at each end, a roof deck with solar panels (modelled in Blender, 2026-12-05)",
+   "size": [
+    22.18,
+    11.95,
+    11.2
+   ],
+   "sourceTris": 7184,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-staff-galleries.quarter-b1.lod0.glb",
+     "tris": 7184,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 137,
+     "size": [
+      22.18,
+      11.95,
+      11.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-staff-galleries.quarter-b1.lod1.glb",
+     "tris": 1472,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 39,
+     "size": [
+      22.18,
+      11.95,
+      11.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-staff-galleries.quarter-b1.lod2.glb",
+     "tris": 32,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      22.18,
+      11.95,
+      11.2
+     ]
+    }
+   ]
+  },
+  "hq-stepped-terraces": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Stepped hillside terraces",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Hillside: three homes stepping down the slope, three, two and one storeys of limestone and weathered timber slats, each roof the terrace of the one above with rails and planters, an outside stair from each terrace to the next (modelled in Blender, 2026-12-05)",
+   "size": [
+    23.18,
+    11.95,
+    12.5
+   ],
+   "sourceTris": 6260,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-stepped-terraces.quarter-b1.lod0.glb",
+     "tris": 6260,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 135,
+     "size": [
+      23.18,
+      11.95,
+      12.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-stepped-terraces.quarter-b1.lod1.glb",
+     "tris": 1646,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 42,
+     "size": [
+      23.18,
+      11.95,
+      12.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-stepped-terraces.quarter-b1.lod2.glb",
+     "tris": 52,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      23.18,
+      11.95,
+      12.5
+     ]
+    }
+   ]
+  },
+  "hq-training-centre": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Nursing and medical training centre",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: the nursing school, terracotta rainscreen panels between white concrete floor bands, a glass lantern tower on its flank rising a storey over the roof, lecture rooms and a skills lab, a roof deck with a pavilion and roof lights (modelled in Blender, 2026-12-05)",
+   "size": [
+    21.38,
+    14.73,
+    14.3
+   ],
+   "sourceTris": 7326,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-training-centre.quarter-b1.lod0.glb",
+     "tris": 7326,
+     "draws": 6,
+     "textureMB": 0.5,
+     "kB": 135,
+     "size": [
+      21.38,
+      14.73,
+      14.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-training-centre.quarter-b1.lod1.glb",
+     "tris": 872,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 28,
+     "size": [
+      21.38,
+      14.73,
+      14.3
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-training-centre.quarter-b1.lod2.glb",
+     "tris": 42,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      21.38,
+      14.73,
+      14.3
+     ]
+    }
+   ]
+  },
+  "hq-white-gable-house": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "White gable house",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Central Hospital quarter: a two-storey house rendered white under a steep dark gable (modelled in Blender, 2026-12-05)",
+   "size": [
+    12.84,
+    12.46,
+    11.7
+   ],
+   "sourceTris": 3296,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-white-gable-house.quarter-b1.lod0.glb",
+     "tris": 3296,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 88,
+     "size": [
+      12.84,
+      12.46,
+      11.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-white-gable-house.quarter-b1.lod1.glb",
+     "tris": 494,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 23,
+     "size": [
+      12.84,
+      12.46,
+      11.7
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-white-gable-house.quarter-b1.lod2.glb",
+     "tris": 24,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      12.84,
+      12.46,
+      11.7
+     ]
+    }
+   ]
+  },
+  "hq-works-depot": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "dwelling",
+   "scale": 1,
+   "title": "Works depot",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Lower Town: the works and maintenance depot, a high grey corrugated shed with two roller-door bays under a shallow gable, a brick office block at its end with a railed lookout roof (modelled in Blender, 2026-12-05)",
+   "size": [
+    22.64,
+    9.35,
+    11.08
+   ],
+   "sourceTris": 3970,
+   "lods": [
+    {
+     "file": "/fps/br/models/hq-works-depot.quarter-b1.lod0.glb",
+     "tris": 3970,
+     "draws": 7,
+     "textureMB": 0.75,
+     "kB": 111,
+     "size": [
+      22.64,
+      9.35,
+      11.08
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-works-depot.quarter-b1.lod1.glb",
+     "tris": 816,
+     "draws": 4,
+     "textureMB": 0.19,
+     "kB": 33,
+     "size": [
+      22.64,
+      9.35,
+      11.08
+     ]
+    },
+    {
+     "file": "/fps/br/models/hq-works-depot.quarter-b1.lod2.glb",
+     "tris": 34,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      22.64,
+      9.35,
+      11.08
+     ]
+    }
+   ]
+  },
   "humvee": {
    "title": "Low Poly Humvee FREE",
    "author": "MadTrollStudio",
@@ -54145,6 +56070,501 @@
       1.4,
       0.39,
       1.27
+     ]
+    }
+   ]
+  },
+  "sky-basalt-floor": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Skyline Residences: Basalt tower (residential floor)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)",
+   "size": [
+    27.2,
+    4.87,
+    25.24
+   ],
+   "sourceTris": 2796,
+   "lods": [
+    {
+     "file": "/fps/br/models/sky-basalt-floor.quarter-b1.lod0.glb",
+     "tris": 2796,
+     "draws": 4,
+     "textureMB": 0.5,
+     "kB": 62,
+     "size": [
+      27.2,
+      4.87,
+      25.24
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-basalt-floor.quarter-b1.lod1.glb",
+     "tris": 1200,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 30,
+     "size": [
+      27.2,
+      4.87,
+      25.24
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-basalt-floor.quarter-b1.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      27.2,
+      4.87,
+      25.24
+     ]
+    }
+   ]
+  },
+  "sky-basalt-lobby": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Skyline Residences: Basalt tower (lobby)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)",
+   "size": [
+    27.2,
+    4.87,
+    31.36
+   ],
+   "sourceTris": 2232,
+   "lods": [
+    {
+     "file": "/fps/br/models/sky-basalt-lobby.quarter-b1.lod0.glb",
+     "tris": 2232,
+     "draws": 5,
+     "textureMB": 0.75,
+     "kB": 63,
+     "size": [
+      27.2,
+      4.87,
+      31.36
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-basalt-lobby.quarter-b1.lod1.glb",
+     "tris": 1116,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 29,
+     "size": [
+      27.2,
+      4.87,
+      31.36
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-basalt-lobby.quarter-b1.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      27.2,
+      4.87,
+      31.36
+     ]
+    }
+   ]
+  },
+  "sky-basalt-roof": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Skyline Residences: Basalt tower (roof)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)",
+   "size": [
+    26.12,
+    3.8,
+    25.2
+   ],
+   "sourceTris": 982,
+   "lods": [
+    {
+     "file": "/fps/br/models/sky-basalt-roof.quarter-b1.lod0.glb",
+     "tris": 982,
+     "draws": 3,
+     "textureMB": 0.25,
+     "kB": 27,
+     "size": [
+      26.12,
+      3.8,
+      25.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-basalt-roof.quarter-b1.lod1.glb",
+     "tris": 516,
+     "draws": 3,
+     "textureMB": 0.06,
+     "kB": 17,
+     "size": [
+      26.12,
+      3.8,
+      25.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-basalt-roof.quarter-b1.lod2.glb",
+     "tris": 24,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      26.12,
+      3.8,
+      25.2
+     ]
+    }
+   ]
+  },
+  "sky-spire-floor": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Skyline Residences: Spire tower (residential floor)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)",
+   "size": [
+    26.9,
+    4.87,
+    22.9
+   ],
+   "sourceTris": 4404,
+   "lods": [
+    {
+     "file": "/fps/br/models/sky-spire-floor.quarter-b1.lod0.glb",
+     "tris": 4404,
+     "draws": 2,
+     "textureMB": 0,
+     "kB": 53,
+     "size": [
+      26.9,
+      4.87,
+      22.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-spire-floor.quarter-b1.lod1.glb",
+     "tris": 2100,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 29,
+     "size": [
+      26.9,
+      4.87,
+      22.9
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-spire-floor.quarter-b1.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      26.9,
+      4.87,
+      22.9
+     ]
+    }
+   ]
+  },
+  "sky-spire-lobby": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Skyline Residences: Spire tower (lobby)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)",
+   "size": [
+    27.2,
+    4.87,
+    31.36
+   ],
+   "sourceTris": 3732,
+   "lods": [
+    {
+     "file": "/fps/br/models/sky-spire-lobby.quarter-b1.lod0.glb",
+     "tris": 3732,
+     "draws": 4,
+     "textureMB": 0.5,
+     "kB": 63,
+     "size": [
+      27.2,
+      4.87,
+      31.36
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-spire-lobby.quarter-b1.lod1.glb",
+     "tris": 1992,
+     "draws": 2,
+     "textureMB": 0.06,
+     "kB": 32,
+     "size": [
+      27.2,
+      4.87,
+      31.36
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-spire-lobby.quarter-b1.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      27.2,
+      4.87,
+      31.36
+     ]
+    }
+   ]
+  },
+  "sky-spire-roof": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Skyline Residences: Spire tower (roof)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)",
+   "size": [
+    26.12,
+    14.7,
+    22.5
+   ],
+   "sourceTris": 1044,
+   "lods": [
+    {
+     "file": "/fps/br/models/sky-spire-roof.quarter-b1.lod0.glb",
+     "tris": 1044,
+     "draws": 3,
+     "textureMB": 0.25,
+     "kB": 25,
+     "size": [
+      26.12,
+      14.7,
+      22.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-spire-roof.quarter-b1.lod1.glb",
+     "tris": 744,
+     "draws": 3,
+     "textureMB": 0.06,
+     "kB": 17,
+     "size": [
+      26.12,
+      14.7,
+      22.5
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-spire-roof.quarter-b1.lod2.glb",
+     "tris": 36,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 3,
+     "size": [
+      26.12,
+      14.7,
+      22.5
+     ]
+    }
+   ]
+  },
+  "sky-terrace-floor": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Skyline Residences: Terrace tower (residential floor)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)",
+   "size": [
+    29.74,
+    4.87,
+    27.34
+   ],
+   "sourceTris": 2592,
+   "lods": [
+    {
+     "file": "/fps/br/models/sky-terrace-floor.quarter-b1.lod0.glb",
+     "tris": 2592,
+     "draws": 4,
+     "textureMB": 0.5,
+     "kB": 56,
+     "size": [
+      29.74,
+      4.87,
+      27.34
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-terrace-floor.quarter-b1.lod1.glb",
+     "tris": 1020,
+     "draws": 4,
+     "textureMB": 0.13,
+     "kB": 26,
+     "size": [
+      29.74,
+      4.87,
+      27.34
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-terrace-floor.quarter-b1.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      29.74,
+      4.87,
+      27.34
+     ]
+    }
+   ]
+  },
+  "sky-terrace-lobby": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Skyline Residences: Terrace tower (lobby)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)",
+   "size": [
+    27.2,
+    4.87,
+    31.36
+   ],
+   "sourceTris": 1848,
+   "lods": [
+    {
+     "file": "/fps/br/models/sky-terrace-lobby.quarter-b1.lod0.glb",
+     "tris": 1848,
+     "draws": 5,
+     "textureMB": 0.75,
+     "kB": 55,
+     "size": [
+      27.2,
+      4.87,
+      31.36
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-terrace-lobby.quarter-b1.lod1.glb",
+     "tris": 732,
+     "draws": 3,
+     "textureMB": 0.13,
+     "kB": 20,
+     "size": [
+      27.2,
+      4.87,
+      31.36
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-terrace-lobby.quarter-b1.lod2.glb",
+     "tris": 12,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      27.2,
+      4.87,
+      31.36
+     ]
+    }
+   ]
+  },
+  "sky-terrace-roof": {
+   "author": "PvPSpinArena",
+   "licence": "Original work (procedural)",
+   "textures": "Original work (procedural, art/blender/br/make_town_textures.py: brick, siding, battens, shingles, stucco) and Poly Haven (CC0): the owner's downloads, art/br/blackwater/tex",
+   "class": "building",
+   "ring": "building",
+   "scale": 1,
+   "title": "Skyline Residences: Terrace tower (roof)",
+   "source": "art/blender/br/build_towns.mjs",
+   "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)",
+   "size": [
+    29.72,
+    3.8,
+    27.2
+   ],
+   "sourceTris": 1182,
+   "lods": [
+    {
+     "file": "/fps/br/models/sky-terrace-roof.quarter-b1.lod0.glb",
+     "tris": 1182,
+     "draws": 4,
+     "textureMB": 0.5,
+     "kB": 38,
+     "size": [
+      29.72,
+      3.8,
+      27.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-terrace-roof.quarter-b1.lod1.glb",
+     "tris": 882,
+     "draws": 4,
+     "textureMB": 0.13,
+     "kB": 25,
+     "size": [
+      29.72,
+      3.8,
+      27.2
+     ]
+    },
+    {
+     "file": "/fps/br/models/sky-terrace-roof.quarter-b1.lod2.glb",
+     "tris": 24,
+     "draws": 1,
+     "textureMB": 0,
+     "kB": 2,
+     "size": [
+      29.72,
+      3.8,
+      27.2
      ]
     }
    ]

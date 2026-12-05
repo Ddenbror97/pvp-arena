@@ -30,8 +30,8 @@ test("real BR renderer never draws an audio-only decoy, including after a delaye
       import(worldPath),
     ]);
     const [meta, hf] = await Promise.all([
-      fetch("/fps/br/world.v6.json").then((r) => r.json()),
-      fetch("/fps/br/height.v7.hf")
+      fetch("/fps/br/world.v7.json").then((r) => r.json()),
+      fetch("/fps/br/height.v8.hf")
         .then((r) => r.arrayBuffer())
         .then(decodeHeightfield),
     ]);

@@ -23,7 +23,7 @@ import type { Placement } from "../src/lib/fps/br/layout";
 import { createProps, GROUND, RINGS, type ModelManifest } from "../src/lib/fps/br/props-renderer";
 import { WORLD_ASSETS } from "../src/lib/fps/br/world";
 import { loadScene } from "./helpers/glb";
-import meta from "../public/fps/br/world.v6.json";
+import meta from "../public/fps/br/world.v7.json";
 
 /**
  * One look at every distance (2026-11-30, owner: "Buildings … are visibly rendered or painted
@@ -95,7 +95,7 @@ describe("the glass in a building's pictures", () => {
     expect(glass(191.5)).toBeCloseTo(0.5, 5);
     // (A tower's storey is a quarter glass on its long sides; a house a twentieth.)
     for (const [atlas, revision, id, least] of [
-      [manifest.farFacades, "far-facades-v9", "condo-floor", 0.1],
+      [manifest.farFacades, "far-facades-v10", "condo-floor", 0.1],
       [manifest.facades, "facades-v4", "house", 0.03],
     ] as const) {
       const { data, info } = await sharp(pub(atlas.atlas))
@@ -141,8 +141,14 @@ describe("the glass in a building's pictures", () => {
       const mid = m.lods[1]!;
       if (mid.facade) atlas++;
       else if (/\.(looks-v2|roofs-v1|seams-v1|tjunc-v1)\.lod1\.glb$/.test(mid.file)) matched++;
-      // (The rest: textured as the near LOD is, or the near LOD itself.)
-      else expect(mid.textureMB > 0 || mid.file === m.lods[0]!.file, id).toBe(true);
+      // (The rest: textured as the near LOD is, or the near LOD itself; or, where the near LOD
+      // has no texture to carry over, painted as it is: the Spire's storeys, 2026-12-05, glass
+      // and painted bronze.)
+      else
+        expect(
+          mid.textureMB > 0 || mid.file === m.lods[0]!.file || m.lods[0]!.textureMB === 0,
+          id,
+        ).toBe(true);
     }
     expect(atlas).toBeGreaterThanOrEqual(10);
     expect(matched).toBeGreaterThanOrEqual(240);

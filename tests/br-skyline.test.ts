@@ -83,7 +83,7 @@ describe("Skyline Residences", () => {
     for (const t of towers) {
       const storeys = island.layout
         .filter((p) => Math.abs(p.x - t.x) < 0.01 && Math.abs(p.z - t.z) < 0.01)
-        .filter((p) => p.model.startsWith("condo-"));
+        .filter((p) => /^(condo|sky)-/.test(p.model));
       expect(storeys.length, t.id).toBe(t.floors + 2);
       expect(Math.min(...storeys.map((p) => p.y)), t.id).toBeCloseTo(pad, 2);
     }
@@ -95,9 +95,15 @@ describe("Skyline Residences", () => {
     };
     const tallA = (towers[0]!.floors + 1) * plan.storey + FL + 5.5;
     expect(tallA).toBeGreaterThan(50);
+    // The expansion's three (owner, 2026-12-05: "make the other buildings much higher then the
+    // two existing"): every one's roof at least 10 m over the tall tower's, the Spire past 90 m.
+    const roofOf = (t: (typeof towers)[number]) => (t.floors + 1) * plan.storey + FL;
+    for (const t of towers.slice(2))
+      expect(roofOf(t), t.id).toBeGreaterThan(roofOf(towers[0]!) + 10);
+    expect(Math.max(...towers.map(roofOf))).toBeGreaterThan(90);
     for (const p of island.layout) {
       const m = manifest.models[p.model];
-      if (!m || m.class !== "building" || p.model.startsWith("condo-")) continue;
+      if (!m || m.class !== "building" || /^(condo|sky)-/.test(p.model)) continue;
       if (p.model.startsWith("strait-pylon")) continue;
       expect(m.size[1]!, p.model).toBeLessThan(tallA - 10);
     }
@@ -121,7 +127,14 @@ describe("Skyline Residences", () => {
   });
 
   it("fits doors where the plan says, and the lobby doors lead in", () => {
-    for (const m of ["condo-lobby", "condo-floor", "condo-club", "condo-roof-a", "condo-roof-b"])
+    for (const m of [
+      "condo-lobby",
+      "condo-floor",
+      "condo-club",
+      "condo-roof-a",
+      "condo-roof-b",
+      ...towers.slice(2).flatMap((t) => [t.lobby, t.floor, t.roof]),
+    ])
       expect(modelDoors(collision, m).length, m).toBeGreaterThan(0);
     for (const t of towers) {
       // From 2 m out of the front door (on the entrance steps) to 4 m inside the hall.
@@ -175,9 +188,9 @@ describe("Skyline Residences", () => {
     }
   });
   it("rides each lift from the lobby to the roof and back down", () => {
-    // Skyline's two (Downtown's towers, 2026-11-13, have their own: br-downtown).
+    // Skyline's five (Downtown's towers, 2026-11-13, have their own: br-downtown).
     const all = lifts(hf).filter((l) => towers.some((t) => Math.hypot(t.x - l.x, t.z - l.z) < 12));
-    expect(all.length).toBe(2);
+    expect(all.length).toBe(5);
     for (const l of all) {
       const tower = towers.find((t) => Math.hypot(t.x - l.x, t.z - l.z) < 12)!;
       // The express: the lobby and the roof (owner: "should go up to the top floor, not stop at

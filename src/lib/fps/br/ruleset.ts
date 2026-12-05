@@ -91,6 +91,10 @@
  * off a trunk's top it falls onto instead of hanging inside it; and the pitched roofs of ten
  * models (world pitch-v1, art/blender/br/roof_ramps.mjs) collide as their drawn slope, in 10 cm
  * slices, in place of the 30 cm voxel steps they stood as; all of which the client's movement
- * and shot prediction run too.
+ * and shot prediction run too; 45 (2026-12-05, the Central Hospital and Skyline Residences
+ * expansion): world quarter-v2 and height.v8: 29 buildings ringing the hospital on their graded
+ * plots and streets, three Skyline towers of 18 to 26 storeys with their lifts, and five
+ * zip-lines between the Skyline roofs whose stations stand on the decks (zipline.ts
+ * zipStationBoxes), all of which the client's movement and shot prediction collide with.
  */
-export const BR_RULESET_VERSION = 44;
+export const BR_RULESET_VERSION = 45;

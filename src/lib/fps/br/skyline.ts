@@ -17,9 +17,59 @@ export const SKYLINE = {
   storey: skylinePlan.storey,
   towers: [
     // The tall tower (A): the lobby, 13 residential floors, the helipad roof (≈ 55 m).
-    { id: "a", dx: -28, dz: -22, floors: 13, roof: "condo-roof-a" },
+    {
+      id: "a",
+      dx: -28,
+      dz: -22,
+      floors: 13,
+      lobby: "condo-lobby",
+      floor: "condo-floor",
+      roof: "condo-roof-a",
+    },
     // Tower B: the lobby, 10 floors, the pool deck (≈ 44 m).
-    { id: "b", dx: 30, dz: -8, floors: 10, roof: "condo-roof-b" },
+    {
+      id: "b",
+      dx: 30,
+      dz: -8,
+      floors: 10,
+      lobby: "condo-lobby",
+      floor: "condo-floor",
+      roof: "condo-roof-b",
+    },
+    // The expansion (owner, 2026-12-05: "make the other buildings much higher then the two
+    // existing and add our already working zep-line to the roof tops"): three towers modelled in
+    // Blender (art/blender/br/towns/skytower.py) on the condo storeys' plan, so the stair, the
+    // lift and the furniture carry over; their roofs are the zip-lines' stations (zipline.ts).
+    // The Spire: 26 floors of bronze glass and fins, its deck 97.5 m over the pad.
+    {
+      id: "spire",
+      dx: 2,
+      dz: -56,
+      floors: 26,
+      lobby: "sky-spire-lobby",
+      floor: "sky-spire-floor",
+      roof: "sky-spire-roof",
+    },
+    // The Terrace tower: 22 floors of white terraces, a garden roof (83.1 m).
+    {
+      id: "terrace",
+      dx: 58,
+      dz: -44,
+      floors: 22,
+      lobby: "sky-terrace-lobby",
+      floor: "sky-terrace-floor",
+      roof: "sky-terrace-roof",
+    },
+    // The Basalt tower: 18 floors in a dark stone frame, a roof bar (68.7 m).
+    {
+      id: "basalt",
+      dx: -58,
+      dz: 40,
+      floors: 18,
+      lobby: "sky-basalt-lobby",
+      floor: "sky-basalt-floor",
+      roof: "sky-basalt-roof",
+    },
   ],
   club: { dx: -2, dz: 30 },
 } as const;
@@ -91,12 +141,16 @@ export function skylineTowers(poi: Poi): Placement[] {
         turn: 0,
         poi: poi.id,
       });
-    at("condo-lobby", 0);
-    for (let k = 1; k <= t.floors; k++) at("condo-floor", k);
+    at(t.lobby, 0);
+    for (let k = 1; k <= t.floors; k++) at(t.floor, k);
     at(t.roof, t.floors + 1);
   }
   return out;
 }
+
+/** What a storey is in the condo plan (furnishing): the other skins' and towers' storeys by role. */
+const roleOf = (model: string) =>
+  model.replace(/^(office|brick)-/, "condo-").replace(/^sky-(spire|terrace|basalt)-/, "condo-");
 
 type Turn = Placement["turn"];
 /** Furniture in a storey's own frame (x across, z towards the balconies; walking level). */
@@ -236,8 +290,9 @@ export function skyline(
         poi: poi.id,
       });
   for (const p of towers) {
-    if (p.model === "condo-floor") furnishFloor(inside(p));
-    else if (p.model === "condo-lobby") furnishLobby(inside(p));
+    const role = roleOf(p.model);
+    if (role === "condo-floor") furnishFloor(inside(p));
+    else if (role === "condo-lobby") furnishLobby(inside(p));
     else if (p.model === "condo-roof-b") furnishPoolDeck(inside(p));
     else if (p.model === "condo-roof-a") inside(p)("heli-ambulance", 0, 6.2, 1, 0.03);
   }
@@ -315,7 +370,35 @@ function grounds(at: (model: string, dx: number, dz: number, turn?: Turn, dy?: n
     at("tree-birch", -24, z);
     at("tree-birch", 22, z);
   }
-  for (const x of [-60, -48, 52, 64]) for (const z of [-60, -40, 50, 66]) at("tree-oak", x, z);
+  // (Not where the Terrace and Basalt towers stand, 2026-12-05.)
+  for (const x of [-60, -48, 52, 64])
+    for (const z of [-60, -40, 50, 66])
+      if (!(x > 0 && z < 0) && !(x < 0 && z === 50)) at("tree-oak", x, z);
+  // The new towers' forecourts: lamps either side of each entrance, benches, oaks moved clear.
+  for (const [x, z] of [
+    [-6, -38],
+    [10, -38],
+    [49, -26],
+    [67, -26],
+    [-67, 58],
+    [-49, 58],
+  ] as const)
+    at("street-lamp", x, z, 0);
+  for (const [x, z, t] of [
+    [-9, -36, 2],
+    [13, -36, 2],
+    [46, -24, 2],
+    [70, -24, 2],
+    [-70, 61, 0],
+    [-46, 61, 0],
+  ] as const)
+    at("bench", x, z, t);
+  for (const [x, z] of [
+    [40, -66],
+    [72, -66],
+    [-72, 26],
+  ] as const)
+    at("tree-oak", x, z);
   for (const [x, z] of [
     [-12, 14],
     [12, 14],

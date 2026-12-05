@@ -21,14 +21,14 @@ const buffer = (path: string) => {
   const f = readFileSync(path);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
-const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync("public/fps/br/world.v7.json", "utf8")) as WorldMeta;
 const collision = JSON.parse(
   readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"),
 ) as CollisionData;
 let hf: Heightfield, world: StaticWorld;
 beforeAll(async () => {
-  hf = await decodeHeightfield(buffer("public/fps/br/height.v7.hf"));
-  const cover = await decodeLandCover(buffer("public/fps/br/landcover.v5.lc"));
+  hf = await decodeHeightfield(buffer("public/fps/br/height.v8.hf"));
+  const cover = await decodeLandCover(buffer("public/fps/br/landcover.v6.lc"));
   world = buildIsland(hf, cover, meta, collision).solid;
 }, 60_000);
 

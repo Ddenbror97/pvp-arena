@@ -59,6 +59,13 @@ export const MATERIALS = {
   deck: { tex: "deck", tile: 6.0, rough: 0.85 },
   castconcrete: { tex: "castconcrete", tile: 2.4, rough: 0.88 },
   polished: { tex: "polished", tile: 3.6, rough: 0.45 },
+  // Generated (make_hospital_textures.py, 2026-12-05): the hospital quarter's and Skyline's new
+  // towers' limestone, rainscreen panels (tinted terracotta, muted green or blue), standing-seam
+  // cladding and weathered timber slats.
+  limestone: { tex: "limestone", tile: 2.4, rough: 0.9 },
+  panel: { tex: "panel", tile: 2.4, rough: 0.7 },
+  seam: { tex: "seam", tile: 2.0, rough: 0.5, metal: 0.35 },
+  slats: { tex: "slats", tile: 1.6, rough: 0.85 },
   paint: { tex: null, rough: 0.85 },
   glass: { tex: null, rough: 0.15, glass: true },
   // Rooms the game paints per placement (interior-style.ts): the material's name is the hook.

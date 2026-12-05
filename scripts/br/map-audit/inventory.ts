@@ -19,7 +19,7 @@ const buf = (p: string) => {
   const f = readFileSync(p);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
-const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync("public/fps/br/world.v7.json", "utf8")) as WorldMeta;
 const collision = JSON.parse(
   readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"),
 ) as CollisionData;
@@ -27,8 +27,8 @@ const models = JSON.parse(readFileSync(`public${WORLD_ASSETS.models}`, "utf8")).
   string,
   { class: string; use?: string; size: number[]; lods: { tris: number }[] }
 >;
-const hf = await decodeHeightfield(buf("public/fps/br/height.v7.hf"));
-const cover = await decodeLandCover(buf("public/fps/br/landcover.v5.lc"));
+const hf = await decodeHeightfield(buf("public/fps/br/height.v8.hf"));
+const cover = await decodeLandCover(buf("public/fps/br/landcover.v6.lc"));
 const island = buildIsland(hf, cover, meta, collision);
 const layout = island.layout;
 const loot = rollLoot(1, island.layout, collision, island.solid, meta);

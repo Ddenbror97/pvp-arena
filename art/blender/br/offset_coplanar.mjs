@@ -128,6 +128,105 @@ function overlapArea(t, u) {
 /** Overlaps smaller than this (m²) are edges meeting, not faces fighting. */
 const MIN_OVERLAP = 0.0004;
 
+/**
+ * Lifted edges closed (owner, 2026-12-05: "check for no gaps for the new buildings, rooftops,
+ * edges, corners", two screenshots of a hairline down a brick and a stone wall's corner). A face
+ * lifted LIFT off its plane leaves a slit along its edges where nothing in that plane continues
+ * it: at a wall's corner, a pier's or a parapet's end, the street saw between the lifted face and
+ * the one round the corner, a dashed line of the room or the sky behind. Each such edge gets a
+ * skirt, two triangles from the plane (or from a neighbour's lower lift) up to the lifted edge,
+ * facing out of the patch, with the edge's own texture coordinates. Returns how many.
+ */
+function closeLiftedEdges(tris, lifts) {
+  const q = (x) => Math.round(x * 1e4);
+  const plane = (t, c) =>
+    [q(t.n[0] / 10), q(t.n[1] / 10), q(t.n[2] / 10), Math.round((t.d - LIFT * c) / PLANE)].join();
+  const orig = (t, c) => t.v.map((v) => v.map((x, k) => x - t.n[k] * LIFT * c));
+  const ekey = (a, b) => {
+    const A = a.map(q).join(),
+      B = b.map(q).join();
+    return A < B ? A + "|" + B : B + "|" + A;
+  };
+  // Every triangle's edges, by plane (at its height before any lift) and end points.
+  const edges = new Map();
+  for (const t of tris) {
+    const c = lifts.get(t) ?? 0;
+    const o = orig(t, c),
+      pk = plane(t, c);
+    for (let k = 0; k < 3; k++) {
+      const key = pk + "/" + ekey(o[k], o[(k + 1) % 3]);
+      (edges.get(key) ?? edges.set(key, []).get(key)).push([t, c]);
+    }
+  }
+  const add = new Map(); // primitive → { [attribute]: number[] }
+  let count = 0;
+  for (const [t, c] of lifts) {
+    const o = orig(t, c),
+      pk = plane(t, c);
+    const pos = t.p.getAttribute("POSITION");
+    const m = t.m,
+      s = t.scale;
+    const ln = [
+      (m[0] * t.n[0] + m[1] * t.n[1] + m[2] * t.n[2]) / s,
+      (m[4] * t.n[0] + m[5] * t.n[1] + m[6] * t.n[2]) / s,
+      (m[8] * t.n[0] + m[9] * t.n[1] + m[10] * t.n[2]) / s,
+    ];
+    for (let k = 0; k < 3; k++) {
+      const others = edges.get(pk + "/" + ekey(o[k], o[(k + 1) % 3])).filter(([u]) => u !== t);
+      if (others.some(([, cu]) => cu >= c)) continue;
+      const from = Math.max(0, ...others.map(([, cu]) => cu));
+      const ia = t.i + k,
+        ib = t.i + ((k + 1) % 3);
+      const a = pos.getElement(ia, []),
+        b = pos.getElement(ib, []);
+      const top = (LIFT * c) / s,
+        bottom = (LIFT * from) / s;
+      const at = (v, h) => v.map((x, j) => x - ln[j] * ((LIFT * c) / s) + ln[j] * h);
+      const e = b.map((x, j) => x - a[j]);
+      let out = [
+        e[1] * ln[2] - e[2] * ln[1],
+        e[2] * ln[0] - e[0] * ln[2],
+        e[0] * ln[1] - e[1] * ln[0],
+      ];
+      const len = Math.hypot(...out);
+      if (len < 1e-9) continue;
+      out = out.map((x) => x / len);
+      // (a, b, b'), (a, b', a'): a and b at the bottom, primes at the lifted edge.
+      const verts = [
+        [ia, at(a, bottom)],
+        [ib, at(b, bottom)],
+        [ib, at(b, top)],
+        [ia, at(a, bottom)],
+        [ib, at(b, top)],
+        [ia, at(a, top)],
+      ];
+      const bucket = add.get(t.p) ?? add.set(t.p, {}).get(t.p);
+      for (const sem of t.p.listSemantics()) {
+        const acc = t.p.getAttribute(sem);
+        const arr = (bucket[sem] ??= []);
+        for (const [src, p] of verts) {
+          if (sem === "POSITION") arr.push(...p);
+          else if (sem === "NORMAL") arr.push(...out);
+          else arr.push(...acc.getElement(src, []));
+        }
+      }
+      count++;
+    }
+  }
+  for (const [p, bucket] of add) {
+    if (p.getIndices()) throw new Error("offset_coplanar: an indexed primitive after unweld");
+    for (const sem of p.listSemantics()) {
+      const acc = p.getAttribute(sem);
+      const old = acc.getArray();
+      const grown = new old.constructor(old.length + bucket[sem].length);
+      grown.set(old);
+      grown.set(bucket[sem], old.length);
+      acc.setArray(grown);
+    }
+  }
+  return count;
+}
+
 const report = [];
 for (const [id, model] of Object.entries(manifest.models)) {
   // (Models named with --only are taken whatever their class: the lot boundaries, 2026-11-29.)
@@ -234,7 +333,8 @@ for (const [id, model] of Object.entries(manifest.models)) {
         pos.setElement(t.i + k, [v[0] + ln[0] * off, v[1] + ln[1] * off, v[2] + ln[2] * off]);
       }
     }
-    report.push(`${id} lod${level}: ${lift.size} faces lifted`);
+    const skirts = closeLiftedEdges(tris, lifts);
+    report.push(`${id} lod${level}: ${lift.size} faces lifted, ${skirts} edges skirted`);
     if (WHY)
       for (const t of lift)
         report.push(

@@ -23,6 +23,8 @@ MATS = {
     "slate": ("slate", 2.2), "brick": ("brick", 1.8), "brickpale": ("brickpale", 1.8),
     "siding": ("siding", 2.4), "batten": ("batten", 2.4), "shingle": ("shingle", 1.68), "stucco": ("stucco", 2.4),
     "rubble": ("rubble", 2.6), "tiles": ("tiles", 2.5), "floor": ("floor", 3.0),
+    "castconcrete": ("castconcrete", 2.4), "polished": ("polished", 3.6), "deck": ("deck", 6.0),
+    "limestone": ("limestone", 2.4), "panel": ("panel", 2.4), "seam": ("seam", 2.0), "slats": ("slats", 1.6),
     "paint": (None, 3), "int": (None, 3), "flo": (None, 3), "glass": (None, 3),
 }
 

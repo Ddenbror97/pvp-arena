@@ -155,7 +155,11 @@ describe("Project Island models", () => {
     // panes framed (dress_generic.mjs: apartment, townhouse, bungalow, police station, strip
     // mall, modern house), ~1.1 MB, 2026-11-29; the towns' dead space built on, 18 designs
     // modelled in Blender (72 buildings in Millhaven, Riverwood and Northfield), and the far
-    // atlas laid out again with them, ~2.1 MB, 2026-11-29.
-    expect(total / 1024).toBeLessThan(114.9);
+    // atlas laid out again with them, ~2.1 MB, 2026-11-29; the hospital quarter's 29 buildings
+    // and Skyline's three towers (lobby, storey and roof each), modelled in Blender, two to six
+    // storeys with stairs, roof tops and interiors, ~5.0 MB, 2026-12-05; their lifted faces'
+    // edges closed (offset_coplanar.mjs skirts, owner: "check for no gaps … edges, corners"),
+    // ~0.45 MB, 2026-12-05.
+    expect(total / 1024).toBeLessThan(119.9);
   });
 });

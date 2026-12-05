@@ -4,7 +4,7 @@ import { brResult, createBrMatch, seatHuman } from "@/lib/fps/br/match";
 import type { WorldMeta } from "@/lib/fps/br/world";
 import { TICK_MS } from "@/lib/fps/simulation";
 
-const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync("public/fps/br/world.v7.json", "utf8")) as WorldMeta;
 
 describe("BR result rows", () => {
   // Production logs, 2026-11-30: br_result_not_recorded with HTTP 400 for every match. The

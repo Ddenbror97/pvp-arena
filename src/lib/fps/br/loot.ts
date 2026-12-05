@@ -86,16 +86,85 @@ put("residential", "indoor", 4, ["ruined-cabin", "log-cabin", "old-hut"]);
 put("city", "indoor", 90, ["hosp-main"]);
 put("city", "indoor", 64, ["hosp-west", "hosp-east"]);
 put("city", "indoor", 50, ["hosp-er"]);
+// The hospital quarter (2026-12-05, designs_hospital.py): the 29 buildings ringing the hospital,
+// two to six storeys with a stair to every floor and a roof top on each. The clinics, shops and
+// the ambulance station city loot (the POI's heal bias below makes them the medical haul), the
+// estates yards warehouse loot, the flats and houses residential.
+put("city", "indoor", 10, [
+  "hq-minimarket",
+  "hq-corner-store",
+  "hq-pharmacy",
+  "hq-ambulance-station",
+]);
+put("city", "indoor", 9, [
+  "hq-specialist-centre",
+  "hq-outpatient-clinic",
+  "hq-imaging-centre",
+  "hq-training-centre",
+  "hq-rehab-centre",
+]);
+put("city", "indoor", 8, [
+  "hq-admin-tower",
+  "hq-records-office",
+  "hq-dental-eye-clinic",
+  "hq-hill-restaurant",
+  "hq-square-cafe",
+  "hq-bakery-flats",
+  "hq-florist",
+]);
+put("warehouse", "indoor", 8, [
+  "hq-estates-garage",
+  "hq-works-depot",
+  "hq-pump-house",
+  "hq-cycle-workshop",
+]);
+put("residential", "indoor", 10, [
+  "hq-corner-flats",
+  "hq-loggia-flats",
+  "hq-gable-flats",
+  "hq-hill-flats",
+]);
+put("residential", "indoor", 9, [
+  "hq-staff-galleries",
+  "hq-stepped-terraces",
+  "hq-sawtooth-rowhouses",
+]);
+put("residential", "indoor", 7, ["hq-slat-villa", "hq-black-gable-house"]);
+// (And the ring's colourways, 2026-12-05, as the designs they repaint.)
+put("city", "indoor", 8, ["hq-square-cafe-blue"]);
+put("residential", "indoor", 10, [
+  "hq-hill-flats-brick",
+  "hq-loggia-flats-ochre",
+  "hq-gable-flats-sage",
+]);
+put("residential", "indoor", 9, ["hq-sawtooth-rowhouses-terra"]);
+put("residential", "indoor", 7, ["hq-white-gable-house"]);
 // Skyline Residences (2026-11-13): every residential storey of the two towers (two apartments
 // and the sky lounge), the lobbies, the roofs, the clubhouse. Luxury flats: city loot, a
 // little on every floor so the climb pays.
 // (Five a floor since Downtown's 2026-11-14 expansion: 16 towers there, ~200 floors; at nine a
 // floor the ground loot outgrew the room's checkpoint.)
-put("city", "indoor", 5, ["condo-floor", "office-floor", "brick-floor"]);
+put("city", "indoor", 5, [
+  "condo-floor",
+  "office-floor",
+  "brick-floor",
+  // Skyline's three new towers (2026-12-05).
+  "sky-spire-floor",
+  "sky-terrace-floor",
+  "sky-basalt-floor",
+]);
 // The Arena District (2026-11-14): the arena's two concourses and rooms, the station.
 put("city", "indoor", 110, ["arena"]);
 put("city", "indoor", 16, ["rail-station"]);
-put("city", "indoor", 8, ["condo-lobby", "condo-club", "office-lobby", "brick-lobby"]);
+put("city", "indoor", 8, [
+  "condo-lobby",
+  "condo-club",
+  "office-lobby",
+  "brick-lobby",
+  "sky-spire-lobby",
+  "sky-terrace-lobby",
+  "sky-basalt-lobby",
+]);
 put("military", "indoor", 4, [
   "condo-roof-a",
   "condo-roof-b",
@@ -103,6 +172,9 @@ put("military", "indoor", 4, [
   "office-roof-b",
   "brick-roof-a",
   "brick-roof-b",
+  "sky-spire-roof",
+  "sky-terrace-roof",
+  "sky-basalt-roof",
 ]);
 // Millhaven's works halls (2026-11-09).
 put("warehouse", "indoor", 5, ["factory-hall", "ind-warehouse-4", "ind-warehouse-5", "ind-smith"]);

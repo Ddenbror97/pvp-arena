@@ -239,6 +239,7 @@ async function photograph(
     poi: "",
   }));
   const one: ModelManifest = { models: { [id]: { ...entry, lods: [entry.lods[0]!] } } };
+  const near = new THREE.PerspectiveCamera();
   const still = new THREE.PerspectiveCamera();
   still.position.set(0, 1e5, 0);
   still.updateMatrixWorld();
@@ -305,6 +306,17 @@ async function photograph(
     const draw = (scene: THREE.Scene, k: number) => {
       const p = placements[k]!;
       const at = centre.clone().add(new THREE.Vector3(p.x, p.y, p.z));
+      // Its near LOD selected from 70 m out on this view's side, looking at it: the props
+      // renderer draws nothing past its rings or outside the view it selected for (since
+      // 2026-12-03 a selection from far above left the copies unselected: a blank atlas).
+      near.fov = 100;
+      near.near = 0.5;
+      near.far = 2000;
+      near.updateProjectionMatrix();
+      near.position.copy(at).addScaledVector(from, 70);
+      near.lookAt(at);
+      near.updateMatrixWorld();
+      (scene === colour.scene ? colour : glass).props.update(near, true);
       camera.position.copy(at).addScaledVector(from, AWAY);
       camera.lookAt(at);
       camera.updateMatrixWorld();

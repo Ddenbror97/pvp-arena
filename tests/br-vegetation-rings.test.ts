@@ -20,9 +20,9 @@ const buffer = (path: string) => {
 
 let world: ReturnType<typeof vegetationWorld>;
 beforeAll(async () => {
-  const hf = await decodeHeightfield(buffer("public/fps/br/height.v7.hf"));
-  const cover = await decodeLandCover(buffer("public/fps/br/landcover.v5.lc"));
-  const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
+  const hf = await decodeHeightfield(buffer("public/fps/br/height.v8.hf"));
+  const cover = await decodeLandCover(buffer("public/fps/br/landcover.v6.lc"));
+  const meta = JSON.parse(readFileSync("public/fps/br/world.v7.json", "utf8")) as WorldMeta;
   world = vegetationWorld(hf, cover, meta);
 });
 

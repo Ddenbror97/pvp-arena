@@ -1,0 +1,446 @@
+{
+ "poi": "central-hospital",
+ "lots": [
+  {
+   "design": "hq-specialist-centre",
+   "x": -128,
+   "z": -220.8,
+   "turn": 0
+  },
+  {
+   "design": "hq-outpatient-clinic",
+   "x": -80,
+   "z": -225.5,
+   "turn": 0
+  },
+  {
+   "design": "hq-imaging-centre",
+   "x": -30,
+   "z": -219.6,
+   "turn": 0
+  },
+  {
+   "design": "hq-records-office",
+   "x": 30,
+   "z": -219.9,
+   "turn": 0
+  },
+  {
+   "design": "hq-training-centre",
+   "x": 78,
+   "z": -223.2,
+   "turn": 0
+  },
+  {
+   "design": "hq-admin-tower",
+   "x": 128,
+   "z": -219.8,
+   "turn": 0
+  },
+  {
+   "design": "hq-corner-flats",
+   "x": 220.3,
+   "z": -182,
+   "turn": 3
+  },
+  {
+   "design": "hq-stepped-terraces",
+   "x": 223.2,
+   "z": -140,
+   "turn": 3
+  },
+  {
+   "design": "hq-slat-villa",
+   "x": 226.8,
+   "z": -100,
+   "turn": 3
+  },
+  {
+   "design": "hq-black-gable-house",
+   "x": 224.8,
+   "z": -68,
+   "turn": 3
+  },
+  {
+   "design": "hq-hill-restaurant",
+   "x": 220.4,
+   "z": -25,
+   "turn": 3
+  },
+  {
+   "design": "hq-hill-flats",
+   "x": 221.3,
+   "z": 30,
+   "turn": 3
+  },
+  {
+   "design": "hq-loggia-flats",
+   "x": 219.3,
+   "z": 80,
+   "turn": 3
+  },
+  {
+   "design": "hq-sawtooth-rowhouses",
+   "x": -118,
+   "z": 148.6,
+   "turn": 2
+  },
+  {
+   "design": "hq-corner-store",
+   "x": -82,
+   "z": 149.4,
+   "turn": 2
+  },
+  {
+   "design": "hq-square-cafe",
+   "x": -48,
+   "z": 149.2,
+   "turn": 2
+  },
+  {
+   "design": "hq-bakery-flats",
+   "x": -12,
+   "z": 154.8,
+   "turn": 2
+  },
+  {
+   "design": "hq-pharmacy",
+   "x": 18,
+   "z": 149.6,
+   "turn": 2
+  },
+  {
+   "design": "hq-ambulance-station",
+   "x": 84,
+   "z": 150.7,
+   "turn": 2
+  },
+  {
+   "design": "hq-minimarket",
+   "x": 124,
+   "z": 150.6,
+   "turn": 2
+  },
+  {
+   "design": "hq-florist",
+   "x": 163,
+   "z": 148.2,
+   "turn": 2
+  },
+  {
+   "design": "hq-estates-garage",
+   "x": -173.2,
+   "z": -180,
+   "turn": 1
+  },
+  {
+   "design": "hq-works-depot",
+   "x": -173.5,
+   "z": -140,
+   "turn": 1
+  },
+  {
+   "design": "hq-pump-house",
+   "x": -176.7,
+   "z": -108,
+   "turn": 1
+  },
+  {
+   "design": "hq-gable-flats",
+   "x": -174.4,
+   "z": -70,
+   "turn": 1
+  },
+  {
+   "design": "hq-dental-eye-clinic",
+   "x": -174.5,
+   "z": -30,
+   "turn": 1
+  },
+  {
+   "design": "hq-staff-galleries",
+   "x": -175.6,
+   "z": 10,
+   "turn": 1
+  },
+  {
+   "design": "hq-rehab-centre",
+   "x": -174.4,
+   "z": 52,
+   "turn": 1
+  },
+  {
+   "design": "hq-cycle-workshop",
+   "x": -175.4,
+   "z": 95,
+   "turn": 1
+  },
+  {
+   "design": "hq-square-cafe-blue",
+   "x": -57.0,
+   "z": -221.2,
+   "turn": 0,
+   "fill": true
+  },
+  {
+   "design": "hq-pharmacy",
+   "x": 1.8,
+   "z": -219.6,
+   "turn": 0,
+   "fill": true
+  },
+  {
+   "design": "hq-corner-flats",
+   "x": 54.0,
+   "z": -224.3,
+   "turn": 0,
+   "fill": true
+  },
+  {
+   "design": "hq-hill-flats-brick",
+   "x": 104.5,
+   "z": -220.3,
+   "turn": 0,
+   "fill": true
+  },
+  {
+   "design": "hq-square-cafe-blue",
+   "x": 183.5,
+   "z": -222.2,
+   "turn": 0,
+   "fill": true
+  },
+  {
+   "design": "hq-cycle-workshop",
+   "x": -177.4,
+   "z": -90.3,
+   "turn": 1,
+   "fill": true
+  },
+  {
+   "design": "hq-white-gable-house",
+   "x": -173.8,
+   "z": -48.6,
+   "turn": 1,
+   "fill": true
+  },
+  {
+   "design": "hq-cycle-workshop",
+   "x": -179.4,
+   "z": -11.9,
+   "turn": 1,
+   "fill": true
+  },
+  {
+   "design": "hq-white-gable-house",
+   "x": -174.8,
+   "z": 77.1,
+   "turn": 1,
+   "fill": true
+  },
+  {
+   "design": "hq-cycle-workshop",
+   "x": -178.4,
+   "z": 114.9,
+   "turn": 1,
+   "fill": true
+  },
+  {
+   "design": "hq-florist",
+   "x": -28.9,
+   "z": 150.2,
+   "turn": 2,
+   "fill": true
+  },
+  {
+   "design": "hq-florist",
+   "x": 34.8,
+   "z": 148.2,
+   "turn": 2,
+   "fill": true
+  },
+  {
+   "design": "hq-bakery-flats",
+   "x": 147.2,
+   "z": 152.8,
+   "turn": 2,
+   "fill": true
+  },
+  {
+   "design": "hq-sawtooth-rowhouses-terra",
+   "x": 183.8,
+   "z": 149.6,
+   "turn": 2,
+   "fill": true
+  },
+  {
+   "design": "hq-slat-villa",
+   "x": 218.8,
+   "z": -49.0,
+   "turn": 3,
+   "fill": true
+  },
+  {
+   "design": "hq-gable-flats-sage",
+   "x": 223.4,
+   "z": 4.1,
+   "turn": 3,
+   "fill": true
+  },
+  {
+   "design": "hq-loggia-flats-ochre",
+   "x": 220.3,
+   "z": 54.0,
+   "turn": 3,
+   "fill": true
+  },
+  {
+   "design": "hq-hill-flats-brick",
+   "x": 222.3,
+   "z": 109.8,
+   "turn": 3,
+   "fill": true
+  }
+ ],
+ "roads": [
+  {
+   "name": "Hospital Avenue",
+   "width": 7.0,
+   "points": [
+    [
+     -160.0,
+     -205.0
+    ],
+    [
+     205.0,
+     -205.0
+    ]
+   ]
+  },
+  {
+   "name": "Hill Road",
+   "width": 7.0,
+   "points": [
+    [
+     205.0,
+     -205.0
+    ],
+    [
+     205.0,
+     135.0
+    ]
+   ]
+  },
+  {
+   "name": "Market Street",
+   "width": 7.0,
+   "points": [
+    [
+     205.0,
+     135.0
+    ],
+    [
+     -160.0,
+     135.0
+    ]
+   ]
+  },
+  {
+   "name": "Clinic Street",
+   "width": 7.0,
+   "points": [
+    [
+     -160.0,
+     135.0
+    ],
+    [
+     -160.0,
+     -205.0
+    ]
+   ]
+  },
+  {
+   "name": "Ambulance Road",
+   "width": 7.0,
+   "points": [
+    [
+     51.0,
+     214.0
+    ],
+    [
+     51.0,
+     175.0
+    ],
+    [
+     51.0,
+     135.0
+    ]
+   ]
+  },
+  {
+   "name": "Clinic Lane",
+   "width": 7.0,
+   "points": [
+    [
+     -160.0,
+     135.0
+    ],
+    [
+     -150.0,
+     165.0
+    ],
+    [
+     -129.0,
+     196.0
+    ]
+   ]
+  },
+  {
+   "name": "Depot Road",
+   "width": 7.0,
+   "points": [
+    [
+     161.0,
+     -292.0
+    ],
+    [
+     161.0,
+     -250.0
+    ],
+    [
+     161.0,
+     -205.0
+    ]
+   ]
+  }
+ ],
+ "plazas": [
+  {
+   "name": "Ambulance bay",
+   "rect": [
+    38.0,
+    106.0,
+    74.0,
+    128.0
+   ]
+  },
+  {
+   "name": "Market Square",
+   "rect": [
+    -5.0,
+    146.0,
+    10.0,
+    170.0
+   ]
+  },
+  {
+   "name": "Hospital car park",
+   "rect": [
+    -112.0,
+    -251.0,
+    -94.0,
+    -213.0
+   ]
+  }
+ ]
+}
