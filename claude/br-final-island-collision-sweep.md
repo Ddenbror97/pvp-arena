@@ -172,19 +172,44 @@ Corrections per snapshot, with the client's replay after `lead` modelled:
 - Most corrections are exactly one step: 16.7 cm at a run, 25 cm at a sprint. They are **pushed back**: the room skipped a movement input the client had already taken (`BrInputQueue.take`, `TARGET_BACKLOG`), so the room is one step behind.
 - That is a netcode matter, not collision. Per the brief it is **not changed here**. A proposal for a separate PR: drain a backlog by taking two queued movement inputs in one tick (both stepped, so the room stays with the prediction) instead of skipping one. Bound it by a per-player step allowance (one step per room tick, banked for at most a few ticks) so a client sending inputs too fast gains nothing.
 
-## 10. Remaining issues and unverified scenarios
+## 10. Follow-up fixes (owner, 2026-12-04: "finish" the remaining items) and what remains
 
-- **Tree trunks during a fall (known since #423, documented, not fixed).** A body falling past a tree (off a silo, hangar or tower roof) can drop into the top of a trunk: trunks block but are not floors, and the fall step does not test the trunk. It is held against the trunk until it lands, and the landing's rescue moves it out. 55 cases in 91 M ticks, all mid-air. A fix (pushing a falling body off a trunk sideways) changes the fall for everyone and belongs with a dedicated test; standing on trunk tops would allow camping in tree crowns.
-- **Jumping through a doorway** meets the door head at the top of the jump and holds for two ticks (section 2). Intentional, and it reads as a head bump.
-- **Pitched roofs as stairs of boxes** (`house`, `rural-wood-1`): walking on them gives tread jolts and camera height snaps (2,042 frames over 20 houses). Only roofs, which are not normally reached on foot. Left as is.
-- **Low glass at the motel's ground floor:** a 0.53 m pane sits at the foot of the wall, inside the wall's thickness. It cannot be reached and has no effect on movement, but it looks odd. Left for an art pass.
-- Not verified: actual browser play, real GPUs, live rooms with 5–40 players, crawling (prone) in the narrowest rooms (crouch was swept), and closed-door gameplay beyond the envelope screen.
+**Falling past a tree trunk (fixed, `movement.ts`).** A fall into the top of something that
+blocks but is no floor (a trunk under its crown) now slides off it sideways at most 0.15 m a
+tick, held at that height for the tick and keeping the fall's speed (no softer landing). A
+move in the air over such a top is refused if this tick's fall would take the body into it.
+Before: the body hung inside the trunk until it landed and the rescue moved it out. Sweep of
+the eight models where it happened (6.5 M ticks): inside a wall 55 → 0; 5 ticks a little over
+the pace remain, the slide off the trunk mid-fall.
+
+**Jumping through a doorway (fixed, `movement.ts` `attempt`).** In the air, a move blocked by an
+edge overhead (a door's head, a beam) puts the body down under it, at most 0.4 m and never
+below what it would land on, and ends the jump's rise; the body goes on at its pace instead of
+standing two ticks in the air. Northfield's older buildings, crouch and jump sweep (8.39 M
+ticks): snags 1 in 2,027 → 1 in 2,483, air stutters 4,069 → 1,613, stalls 45,401 → 39,650,
+back / inside / fast still 0. (The rest of the jump snags are landings on furniture and steps.)
+
+**Pitched roofs (investigated, not changed).** The roofs of `house` (and of a few other older
+models) collide as a 30 cm voxel staircase of the drawn 44° slope. Walking on them the feet
+rise 0.3 m every other tick ("tread jolts"). The camera already eases those steps as it does
+stairs (`frame-view.ts` STEP_EASE_MS); of the 2,044 counted "height snaps" on the 20 Northfield
+houses, 1,717 are 6–7 cm a frame, the honest speed of a sprint down a 44° slope at 144 fps, and
+the rest 8–13 cm. A real fix is new roof collision (ramp slices along the drawn roof planes, as
+`stair_ramps.mjs` does for stairs), a collision revision for the affected models with their
+bullet fill rebuilt: a separate change. Removing the camera's reset of the step offset in the
+air was tried and changed nothing (reverted).
+
+Also unverified: actual browser play, real GPUs, live rooms with 5–40 players, crawling (prone)
+in the narrowest rooms, closed-door gameplay beyond the envelope screen. The motel's ground-floor
+low glass (inside the wall's thickness, unreachable) is a look for an art pass.
 
 ## 11. Regression tests
 
 The repository's `vitest` cannot be installed in this sandbox (no package network). The tests were run with a small local stand-in for vitest's `describe`, `it` and `expect` (not committed), against the real code:
 
-- The new motel step-down test fails on `main` and passes here.
+- New tests, each failing before its fix and passing now: the motel step-down; a jump through
+  the Northfield apartment block's stairwell door (a sprint's step every tick, never inside);
+  a fall off the silo cluster past a tree (never inside the trunk).
 - `br-building-movement` 13/13, `br-drop` 23/23, `br-static-world` 15/15, `br-ladder` 6/6, `br-rope` 11/11, `br-prone` 15/15, `br-prone-match` 5/5, `br-stair-sides` 2/2, `br-collision-grid` 2/2, `br-wall-surfaces` 4/4, `br-steep-jump` 1/1.
 - `br-bulletproof`: 5/5. It fails 2/5 on `main`.
 - The whole `br-*` suite (185 files) was run through the same stand-in: 152 files and 2,068 tests pass.

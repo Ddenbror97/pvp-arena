@@ -845,3 +845,52 @@ describe("a step down beside what blocks but is no floor (collision sweep, 2026-
     }
   });
 });
+
+describe("in the air by what blocks overhead or is no floor (collision sweep, 2026-12-04)", () => {
+  const sprint = (yaw: number, jump: boolean) =>
+    ({ forward: 1, strafe: 0, yaw, jump, sprint: true }) as DropInput;
+  // A jump through a Northfield apartment block's stairwell door met the door's head at the top
+  // of the jump and stood two ticks in the air (0 m, 0 m) before falling on through.
+  it("goes on under a door's head in a jump, a sprint's step every tick", () => {
+    const block = layout.find(
+      (p) => p.model === "apartment" && Math.hypot(p.x - 1487.7, p.z - 2470.6 * -1) < 30,
+    );
+    expect(block, "the apartment block in Northfield").toBeDefined();
+    const body = Object.assign(newDropBody(), {
+      x: 1479.07,
+      y: 37.61,
+      z: -2463.37,
+      grounded: true,
+      phase: "ground" as const,
+    });
+    for (let i = 0; i < 16; i++) {
+      const x0 = body.x;
+      stepDrop(world, meta, route, body, sprint(1.574, i === 5), 0, TICK_MS);
+      expect(x0 - body.x, `tick ${i}`).toBeGreaterThan(0.24);
+      expect(
+        world.blocked(body.x, body.y + 0.36, body.z, HULL - 0.36, PLAYER_RADIUS - 0.01),
+      ).toBe(false);
+    }
+  });
+  // Off the silo cluster's top, past a tree: the fall went into the trunk's top under the crown,
+  // and hung inside it (every move refused) until it landed and was put out.
+  it("falls past a tree's trunk, never inside it", () => {
+    const body = Object.assign(newDropBody(), {
+      x: 523.641,
+      y: 47.819,
+      z: -1002.733,
+      grounded: true,
+      phase: "ground" as const,
+    });
+    let fell = false;
+    for (let i = 0; i < 70; i++) {
+      stepDrop(world, meta, route, body, sprint(1.574, false), 0, TICK_MS);
+      if (!body.grounded) fell = true;
+      expect(
+        solid.blocked(body.x, body.y + 0.36, body.z, HULL - 0.36, PLAYER_RADIUS - 0.01),
+        `tick ${i} at ${body.x.toFixed(2)},${body.y.toFixed(2)},${body.z.toFixed(2)}`,
+      ).toBe(false);
+    }
+    expect(fell).toBe(true);
+  });
+});

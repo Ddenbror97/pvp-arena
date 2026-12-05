@@ -86,7 +86,9 @@
  * stand inside something that blocks but is no floor (movement.ts attempt: the roadside motel's
  * window glass proud of its annex roof), and the bullet fill rebuilt for the four models whose
  * collision seams-v1 changed (military-hq, ns-colonial, nf-colonial-revival, nf-prairie-house:
- * their fill was keyed to the old boxes and none was used), both of which the client's movement
- * and shot prediction run too.
+ * their fill was keyed to the old boxes and none was used); and in the air a body goes on under
+ * an edge overhead (a door's head in a jump: put down to clear it, as far as 0.4 m) and slides
+ * off a trunk's top it falls onto instead of hanging inside it; all of which the client's
+ * movement and shot prediction run too.
  */
 export const BR_RULESET_VERSION = 44;
