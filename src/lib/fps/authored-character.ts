@@ -53,6 +53,7 @@ import {
   measuredBody,
   outfitLods,
   outfitSource,
+  prepareSkin,
   retainSkinAsset,
 } from "./character-skin-mesh";
 import { createCloak, type Cloak } from "./character-cloak";
@@ -1880,6 +1881,7 @@ export function createCharacter(
     }
     const asset = retainSkinAsset(skin.asset);
     asset.ready
+      .then(prepareSkin)
       .then((gltf) => {
         if (stopped || token !== skinToken) return asset.release();
         const source = outfitSource(gltf.scene, rig);

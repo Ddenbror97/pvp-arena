@@ -259,7 +259,7 @@ import { TICK_MS } from "../simulation";
 import { KNIFE } from "../combat";
 import { releaseSharedRifleTextures } from "../rifle-materials";
 import { releaseWeaponSkins } from "../weapon-skin-material";
-import { keepSkinAssets } from "../character-skin-mesh";
+import { keepSkinAssets, setSkinPreparer, shrinkTexture } from "../character-skin-mesh";
 import {
   applyBackpackSkin,
   backpackSkinTier,
@@ -965,6 +965,28 @@ export function createBrArena(
   const releaseKeptSkins = keepSkinAssets(
     tier.tier === "standard" ? 13 : tier.tier === "balanced" ? 8 : 4,
   );
+  // And a skin first seen is readied before its outfit is drawn (character-skin-mesh.ts): its
+  // textures at most 1024 across below the high tier (resized off the main thread: a 2048 one
+  // took 30–70 ms to upload and is ~22 MB in video memory), uploaded one a frame, then its shader
+  // compiled. The outfit appears a few frames later than before.
+  const skinTextureMax = tier.tier === "standard" ? Infinity : 1024;
+  const skinUploads: { texture: THREE.Texture; done(): void }[] = [];
+  setSkinPreparer(async (gltf) => {
+    const textures = new Set<THREE.Texture>();
+    gltf.scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material])
+        for (const v of Object.values(m as object))
+          if (v instanceof THREE.Texture && v.userData["sharedKey"] === undefined) textures.add(v);
+    });
+    for (const texture of textures) await shrinkTexture(texture, skinTextureMax);
+    for (const texture of textures) {
+      if (disposed) return;
+      await new Promise<void>((done) => skinUploads.push({ texture, done }));
+    }
+    if (disposed) return;
+    await renderer.compileAsync(gltf.scene, camera, scene).catch(() => {});
+  });
   // As in 1v1/5v5, do not repeat a whole-scene walk in every render pass.
   scene.updateMatrixWorld(true);
   scene.matrixWorldAutoUpdate = false;
@@ -6361,6 +6383,12 @@ export function createBrArena(
     // Vehicles: the full model near, the far model beyond, for the camera as it is now.
     vehiclesFx?.present(camera, car?.id ?? -1, BASE_FOV);
     island.warm(renderer);
+    // A character skin's textures, one a frame (setSkinPreparer above).
+    const skinUpload = skinUploads.shift();
+    if (skinUpload) {
+      if (!context.lost) renderer.initTexture(skinUpload.texture);
+      skinUpload.done();
+    }
     updateSceneRoots(scene, island.root);
     gunBatch.update();
     // Your own damage feedback, turned to the camera as it is this frame; none while
@@ -6927,6 +6955,9 @@ export function createBrArena(
       releaseWeaponSkins();
       releaseBackpackSkins();
       releaseKeptSkins();
+      setSkinPreparer(null);
+      // (Whoever waits on a skin goes on: their outfit is let go as the arena is.)
+      for (const u of skinUploads.splice(0)) u.done();
       releaseSightLook();
       lookup?.dispose();
       resetCharacterGearFits();

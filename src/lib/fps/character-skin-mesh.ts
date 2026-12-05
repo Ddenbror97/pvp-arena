@@ -312,6 +312,49 @@ export function keptSkinAssets() {
   return [...kept.keys()];
 }
 
+/**
+ * Readies a skin file before its outfit is first drawn (br-arena.ts sets it for a match): its
+ * textures are uploaded a frame at a time and its shader compiled, instead of all on the frame
+ * the outfit appears (a 2048 texture alone took 30–70 ms to upload; cosmetics audit 2026-12-05).
+ */
+type SkinPreparer = (gltf: { scene: THREE.Object3D }) => Promise<void>;
+let preparer: SkinPreparer | null = null;
+const prepared = new WeakMap<object, Promise<void>>();
+export function setSkinPreparer(fn: SkinPreparer | null) {
+  preparer = fn;
+}
+/** The skin file, once readied (at once where nothing readies skins, or it was readied before). */
+export function prepareSkin<T extends { scene: THREE.Object3D }>(gltf: T): Promise<T> {
+  if (!preparer) return Promise.resolve(gltf);
+  let p = prepared.get(gltf);
+  if (!p) {
+    p = preparer(gltf).catch((error: unknown) => console.warn("Skin preparation failed", error));
+    prepared.set(gltf, p);
+  }
+  return p.then(() => gltf);
+}
+/**
+ * A texture made at most `max` pixels across (resized off the main thread), before it is first
+ * uploaded. Only an ImageBitmap (as GLTFLoader gives where it can); anything else is left.
+ */
+export async function shrinkTexture(texture: THREE.Texture, max: number) {
+  const image = texture.image as unknown;
+  if (typeof ImageBitmap === "undefined" || !(image instanceof ImageBitmap)) return;
+  const k = max / Math.max(image.width, image.height);
+  if (!(k < 1)) return;
+  const small = await createImageBitmap(image, {
+    resizeWidth: Math.max(1, Math.round(image.width * k)),
+    resizeHeight: Math.max(1, Math.round(image.height * k)),
+    resizeQuality: "high",
+    // As GLTFLoader's own bitmaps: the colours and normals untouched.
+    premultiplyAlpha: "none",
+    colorSpaceConversion: "none",
+  });
+  texture.image = small;
+  texture.needsUpdate = true;
+  image.close();
+}
+
 /** Load (shared, ref-counted) a skin file; the caller releases it with the outfit. */
 export function retainSkinAsset(url: string) {
   const asset = retainAuthoredAsset(url);
