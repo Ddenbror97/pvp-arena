@@ -216,6 +216,7 @@ async function duelMount(tag: string, initial: DuelSkins, script: (m: DuelMount)
   stepMatch(state, {}, now0, TICK_MS);
   const s = state as unknown as DuelSkins;
   Object.assign(s, initial);
+  const mountedAt = performance.now();
   const controls = mountArena(host, () => {}, () => {}, undefined, undefined, { mapId: "dustfront" });
   state.server.lastStepAt = Date.now();
   state.phaseEndsAt = Date.now() + 3_600_000;
@@ -275,7 +276,7 @@ async function duelMount(tag: string, initial: DuelSkins, script: (m: DuelMount)
   capture(canvas);
   turnView(face - ((controls.diagnostics().camera as number[])[3] ?? 0));
   const sweep = sweepView();
-  log(`duel ${tag} ready`);
+  log(`duel ${tag} ready in ${Math.round(performance.now() - mountedAt)} ms`);
   await script({
     canvas,
     diag: () => controls.diagnostics() as unknown as Diag,
