@@ -320,7 +320,9 @@ export function keptSkinAssets() {
 type SkinPreparer = (gltf: { scene: THREE.Object3D }) => Promise<void>;
 let preparer: SkinPreparer | null = null;
 const prepared = new WeakMap<object, Promise<void>>();
-export function setSkinPreparer(fn: SkinPreparer | null) {
+/** Set it (`only`: clear it only if it is still that one, a later match's being kept). */
+export function setSkinPreparer(fn: SkinPreparer | null, only?: SkinPreparer) {
+  if (only && preparer !== only) return;
   preparer = fn;
 }
 /** The skin file, once readied (at once where nothing readies skins, or it was readied before). */
@@ -333,13 +335,28 @@ export function prepareSkin<T extends { scene: THREE.Object3D }>(gltf: T): Promi
   }
   return p.then(() => gltf);
 }
+/** Character skins being put on now (asked for, not yet worn or given up): see skinsBusy. */
+let skinsInFlight = 0;
+/** One more skin being put on; call the returned function once when it is worn or given up. */
+export function skinWorkStarted() {
+  skinsInFlight++;
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    skinsInFlight--;
+  };
+}
+export const skinsBusy = () => skinsInFlight > 0;
+
 /**
  * When an outfit may be put on (br-arena.ts sets it for a match): one a frame. Putting one on
  * (binding it, measuring the back for the worn gear) is ~7 ms; the pool's 16 bodies all changing
  * skin at once took one frame of 100–160 ms (cosmetics audit 2026-12-05).
  */
 let bindGate: (() => Promise<void>) | null = null;
-export function setSkinBindGate(fn: (() => Promise<void>) | null) {
+export function setSkinBindGate(fn: (() => Promise<void>) | null, only?: () => Promise<void>) {
+  if (only && bindGate !== only) return;
   bindGate = fn;
 }
 export function skinBindSlot(): Promise<void> {

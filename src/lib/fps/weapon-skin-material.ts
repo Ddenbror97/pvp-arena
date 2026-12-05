@@ -485,12 +485,42 @@ function restore(root: THREE.Object3D, state: Applied) {
 }
 
 /**
+ * Compiles a skinned gun's shader before the skin is put on (skin-pipeline.ts sets it for a
+ * match). A weapon skin's shader is large: compiled on the frame the skin first appeared, it
+ * froze that frame for 200–400 ms on Intel UHD (1v1 match start, cosmetics audit 2026-12-05).
+ * `model`: the first-person guns are drawn in their own scene, with its own lights.
+ */
+type SkinCompiler = (object: THREE.Object3D, model: SkinModel) => Promise<void>;
+let compiler: SkinCompiler | null = null;
+/** Set it (`only`: clear it only if it is still that one, a later match's being kept). */
+export function setWeaponSkinCompiler(fn: SkinCompiler | null, only?: SkinCompiler) {
+  if (only && compiler !== only) return;
+  compiler = fn;
+}
+
+/**
  * Put a skin on a loaded gun (`root`: the gun model's root, as the loaders return it), or take
  * it off (`id` null). Resolves when drawn; a later call for the same root wins. A skin for a
  * different gun, a missing file or a model that does not match its UV file leaves the gun as it
  * is (never half-skinned).
  */
+let weaponSkinsInFlight = 0;
+/** Weapon skins being put on now (see skin-pipeline.ts, settled). */
+export const weaponSkinsBusy = () => weaponSkinsInFlight > 0;
 export async function applyWeaponSkin(
+  root: THREE.Object3D,
+  gun: SkinnableGun,
+  id: WeaponSkinId | null,
+  options: ApplyOptions,
+): Promise<boolean> {
+  weaponSkinsInFlight++;
+  try {
+    return await putOn(root, gun, id, options);
+  } finally {
+    weaponSkinsInFlight--;
+  }
+}
+async function putOn(
   root: THREE.Object3D,
   gun: SkinnableGun,
   id: WeaponSkinId | null,
@@ -558,6 +588,21 @@ export async function applyWeaponSkin(
     console.warn("[weapon-skin]", skin.id, "model does not match its UV file");
     if (options.own) material.dispose();
     return false;
+  }
+  if (compiler) {
+    // Its shader compiled (in parallel where the browser can) before the skin is drawn.
+    const probe = new THREE.Group();
+    for (const { mesh, geometry } of plan) {
+      const copy = mesh.clone(false) as THREE.Mesh;
+      copy.geometry = geometry;
+      copy.material = material;
+      probe.add(copy);
+    }
+    await compiler(probe, options.model).catch(() => {});
+    if (state.token !== token) {
+      if (options.own) material.dispose();
+      return false;
+    }
   }
   restore(root, state);
   state.skin = skin.id;

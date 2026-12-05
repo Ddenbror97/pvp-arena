@@ -108,6 +108,7 @@ import { releaseSharedRifleTextures } from "../rifle-materials";
 import { releaseWeaponSkins, weaponSkinDiagnostics } from "../weapon-skin-material";
 import { skinForGun } from "../weapon-skins";
 import { litLookup } from "../shared-release";
+import { startSkinPipeline } from "../skin-pipeline";
 
 /** The 1v1 renderer's camera and rifle framing (copied, not imported: that module is large). */
 const WORLD_FOV = 70;
@@ -247,6 +248,15 @@ export function mountBombArena(
   renderer.toneMappingExposure = lighting.exposure;
   host.appendChild(renderer.domElement);
   const camera = new THREE.PerspectiveCamera(WORLD_FOV, 1, 0.06, map.presentation.viewDistance);
+  // Character skins (skin-pipeline.ts): readied a frame at a time before they are first drawn
+  // (nine skins first seen together froze one frame for ~300 ms), kept for the match, put on one
+  // a frame.
+  const skins = startSkinPipeline({
+    renderer,
+    camera,
+    scene,
+    views: () => ({ scene: viewScene, camera: viewCamera }),
+  });
   const viewCamera = new THREE.PerspectiveCamera(60, 1, 0.03, 8);
   viewCamera.layers.set(1);
   camera.rotation.order = "YXZ";
@@ -566,6 +576,9 @@ export function mountBombArena(
       });
     renderer.shadowMap.needsUpdate = true;
     hooks.onLoadProgress?.({ value: 80, label: "Compiling arena graphics" });
+    // The skins already asked for go on now, behind the loading screen (skin-pipeline.ts).
+    await skins.settled(3000);
+    if (stopped) return;
     // Every part of every operator (body, world rifle, its muzzle flash, knife, fallback rig)
     // is made visible for this one compile: parts hidden until their first update() were
     // otherwise compiled mid-round, on first sight of an enemy or first shot (render audit:
@@ -1698,6 +1711,7 @@ export function mountBombArena(
     });
     environment.update?.(dt, now);
     camera.layers.set(0);
+    skins.step();
     renderer.info.autoReset = false;
     renderer.info.reset();
     perf.begin();
@@ -2051,6 +2065,7 @@ export function mountBombArena(
       gunBatch.dispose();
       groundGuns.dispose();
       for (const actor of allActors) actor.dispose();
+      skins.dispose();
       overlay.remove();
       // What the whole page shares, handed back so this renderer no longer listens on it and
       // can be collected once the match is over (shared-release.ts).

@@ -56,6 +56,7 @@ import {
   prepareSkin,
   retainSkinAsset,
   skinBindSlot,
+  skinWorkStarted,
 } from "./character-skin-mesh";
 import { createCloak, type Cloak } from "./character-cloak";
 import { createCoat } from "./character-coat";
@@ -1889,7 +1890,9 @@ export function createCharacter(
     }
     const asset = retainSkinAsset(skin.asset);
     pendingSkin = id;
+    const working = skinWorkStarted();
     const settled = () => {
+      working();
       if (token === skinToken) pendingSkin = null;
     };
     asset.ready
@@ -1900,7 +1903,10 @@ export function createCharacter(
         return gltf;
       })
       .then((gltf) => {
-        if (stopped || token !== skinToken) return asset.release();
+        if (stopped || token !== skinToken) {
+          working();
+          return asset.release();
+        }
         const source = outfitSource(gltf.scene, rig);
         const bound =
           source && instance
