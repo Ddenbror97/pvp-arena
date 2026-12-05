@@ -81,6 +81,25 @@ function openLine(p: { x: number; y: number; z: number }, map: Parameters<typeof
   }
   return { yaw: best, far };
 }
+/** Turn your own view by `delta` radians, as the mouse would (the client owns your yaw). */
+const turnView = (delta: number) => {
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  document.dispatchEvent(new MouseEvent("mousemove", { movementX: -delta / HANDLING.sensitivity }));
+};
+/** Pretend the pointer is captured and the page focused, so the renderer reads the mouse. */
+const capture = (canvas: HTMLCanvasElement) => {
+  Object.defineProperty(document, "pointerLockElement", { configurable: true, get: () => canvas });
+  document.hasFocus = () => true;
+};
+/** Your view sweeps ±0.5 rad around where it looks now, ~2 s a cycle. */
+const sweepView = () => {
+  let phase = 0;
+  return setInterval(() => {
+    phase += 0.05;
+    turnView(Math.cos(phase) * 0.025);
+  }, 16);
+};
 /** One measured window: every frame's interval, CPU and GPU time, long tasks, counts. */
 async function measure(
   name: string,
@@ -214,11 +233,9 @@ async function duelMount(tag: string, initial: DuelSkins, script: (m: DuelMount)
       "A",
     );
   let seq = 0;
-  const started = performance.now();
   const timer = setInterval(() => {
     const t = Date.now();
     if (t - state.server.lastStepAt < 34) return;
-    const sec = (performance.now() - started) / 1000;
     const input = {
       v: 1,
       type: "input",
@@ -227,7 +244,7 @@ async function duelMount(tag: string, initial: DuelSkins, script: (m: DuelMount)
       round: state.round,
       forward: 0,
       strafe: 0,
-      yaw: face + Math.sin(sec * 1.1) * 0.6,
+      yaw: face,
       pitch: 0,
       weapon: "rifle",
       fire: false,
@@ -246,6 +263,9 @@ async function duelMount(tag: string, initial: DuelSkins, script: (m: DuelMount)
   await controls.ready;
   const canvas = host.querySelector("canvas")!;
   (window as unknown as { __duel: unknown }).__duel = { controls, state };
+  capture(canvas);
+  turnView(face - ((controls.diagnostics().camera as number[])[3] ?? 0));
+  const sweep = sweepView();
   log(`duel ${tag} ready`);
   await script({
     canvas,
@@ -256,6 +276,7 @@ async function duelMount(tag: string, initial: DuelSkins, script: (m: DuelMount)
       delete s.wskins;
     },
   });
+  clearInterval(sweep);
   clearInterval(timer);
   controls.dispose();
   host.remove();
@@ -333,8 +354,7 @@ async function bombMount(
     "sandgate",
   );
   const canvas = host.querySelector("canvas")!;
-  Object.defineProperty(document, "pointerLockElement", { configurable: true, get: () => canvas });
-  document.hasFocus = () => true;
+  capture(canvas);
   const slots = Array.from({ length: 10 }, (_, i) => ({ id: `p${i}`, name: i ? `BOT ${i}` : "You", bot: i !== me }));
   const now = Date.now();
   const state: BombMatchState = createBombMatch(slots, now, 7, "sandgate");
@@ -367,12 +387,7 @@ async function bombMount(
       p.yaw = best + Math.PI;
     });
     // Your view turned onto the line, as a mouse would (the client owns your yaw).
-    let turn = best - m.yaw;
-    while (turn > Math.PI) turn -= Math.PI * 2;
-    while (turn < -Math.PI) turn += Math.PI * 2;
-    document.dispatchEvent(
-      new MouseEvent("mousemove", { movementX: -turn / HANDLING.sensitivity }),
-    );
+    turnView(best - m.yaw);
     placed = true;
     log(`bomb placed along ${far.toFixed(1)} m`);
   };
@@ -389,15 +404,7 @@ async function bombMount(
   }, 34);
   await controls.ready;
   log(`bomb ${tag} ready`);
-  // Your view sweeps ±0.5 rad across the line (mouse input, as the game reads it).
-  let phase = 0;
-  const sweep = setInterval(() => {
-    if (!placed) return;
-    phase += 0.05;
-    document.dispatchEvent(
-      new MouseEvent("mousemove", { movementX: (-Math.cos(phase) * 0.025) / HANDLING.sensitivity }),
-    );
-  }, 16);
+  const sweep = sweepView();
   const diag = () => controls.diagnostics() as unknown as Diag;
   if (startName) await measure(startName, 10000, canvas, diag);
   for (let i = 0; i < 100 && !placed; i++) await sleep(100);
