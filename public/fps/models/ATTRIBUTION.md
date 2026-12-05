@@ -575,3 +575,50 @@ License manifest: art/blender/skins/battle_bunny.licenses.json.
   Changes: decimated, scaled and set on the belt.
 - Downloaded and evaluated, not used (all CC BY 4.0; none of their geometry or textures ships in
   this skin): the other 8 models listed in the manifest's `evaluated_not_used`, each with why.
+
+## Blackwater Raider (skins/blackwater_raider.glb, skins/blackwater_raider-*.webp)
+
+A mythic Blackwater Corsairs skin (owner's brief and concept image, 2026-12-05; not on sale until
+approved): an original modern maritime raider built with the same pipeline (art/blender/skins,
+blackwater.py) on the unchanged Police and Terrorist skeletons. Not any existing game's character.
+Made for this project: the neck turns, the scarf's tail, the chest rig's harness, placard and
+canisters, the gold chains and the medallion, the belt and buckle plate, the burgundy sash with
+its knot and tails, the watch, wristbands, bead bracelet and brass knuckles, the tank and cargo
+trousers (from his own skin), the textile art, the maritime tattoos, every texture, the levels of
+detail, the first-person forearm and glove maps. License manifest:
+art/blender/skins/blackwater_raider.licenses.json.
+
+- **Mr Sexy Man (Fighter with 13 Animations)** (the base topology and skin weights), Jungle Jim:
+  https://sketchfab.com/3d-models/mr-sexy-man-fighter-with-13-animations-127cc242790c422fb9599f774b1c9642
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: fitted to each character's skeleton by its own weights; drawn onto the anatomy below;
+  retoned, tattoos and gloves painted; the skin under the clothes removed; decimated.
+- **Male base muscular anatomy** (the body's shape), Harshit Prajapati:
+  https://sketchfab.com/3d-models/male-base-muscular-anatomy-0954aa04666d45aab9633009318f7b66
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: used as a shape target only (none of its triangles or textures ship).
+- **shemag** (the head wrap's layers and folds), finnishssovec:
+  https://sketchfab.com/3d-models/shemag-ba78a5809c1f41a9bdb55d12ed8a3c29
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: fitted to the head and kept off the skin; recoloured black and burgundy with original
+  gold art painted over it; decimated.
+- **Glasses yellow** (the goggles), vinigor:
+  https://sketchfab.com/3d-models/glasses-yellow-2c38a0d71fc64064b162b33154334265
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: widened to a wraparound fit; decimated; repainted amber and black.
+- **Ammo Pouches PBR asset** (the three chest pouches), Dominik Biały:
+  https://sketchfab.com/3d-models/ammo-pouches-pbr-asset-e1c37b67c44f4e6391431fd11c99a46f
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: placed on the chest rig; decimated; its map darkened.
+- **Leather Ammo Pouch (ww1)** (the skull pouch), Janovich:
+  https://sketchfab.com/3d-models/leather-ammo-pouch-ww1-70ba62f647e940e691e78bf0b61997f7
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: the pouch alone, decimated, its map darkened.
+- **Ship's wheel** (the ship's-wheel pendant), galaxxxy:
+  https://sketchfab.com/3d-models/ships-wheel-7db785e378c848ba9c14f90f60d0c356
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: shrunk to a 6 cm pendant; decimated; turned antique gold; a medallion added on the hub.
+- **Medieval Anchor (Free)** (the anchor relief on the buckle), wolfgar74:
+  https://sketchfab.com/3d-models/medieval-anchor-free-5896ac54d63e4b84bd32e0b232619dfd
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Changes: flattened into a relief on the buckle plate; decimated; brass.

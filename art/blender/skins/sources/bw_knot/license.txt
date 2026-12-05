@@ -1,0 +1,11 @@
+Model Information:
+* title:	KNOTTED FABRIC
+* source:	https://sketchfab.com/3d-models/knotted-fabric-60d95d517d5143c68e8998c9bbd826ac
+* author:	tobia.cecchin (https://sketchfab.com/tobia.cecchin)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "KNOTTED FABRIC" (https://sketchfab.com/3d-models/knotted-fabric-60d95d517d5143c68e8998c9bbd826ac) by tobia.cecchin (https://sketchfab.com/tobia.cecchin) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

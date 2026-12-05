@@ -58,6 +58,7 @@ def shemag(skin):
     """The shemag on his head: scaled to the head, its crown band's centre on the head's (the
     band 3-9 cm under the top), its top 1 cm over the scalp; then kept 4 mm off the skin."""
     o = imported("bw_shemag", "wrap-head")
+    o["image"] = f"{HERE}/sources/bw_shemag/textures/ahmad_ghazzawi_head_Mat_INST_baseColor.png"
     P = S.verts(skin)
     Q = S.verts(o)
     ht = P[:, 2].max()
@@ -288,6 +289,41 @@ def goggles(skin, wrap, J):
 # ---- chest rig -----------------------------------------------------------------------------------
 
 
+def head_core(skin, J, margin=0.005):
+    """A dark closed shell inside the head (never seen: everywhere at least `margin` inside the
+    skin): at the far levels of detail the face's skin under the wrap is simplified away from
+    the wrap's eye slit, and level rays slipped between the eyelids and past the goggles into the
+    head (gap_check.py --lod 2/3). Shrunk toward the head's centre until it is inside."""
+    import bmesh
+    from mathutils import Vector
+    eyes = (np.asarray(J["CC_Base_L_Eye"], float) + np.asarray(J["CC_Base_R_Eye"], float)) / 2
+    c = eyes + np.array([0.0, 0.06, 0.005])
+    me = bpy.data.meshes.new("head-core")
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1.0)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("head-core", me)
+    G.link(o)
+    me.uv_layers.new()
+    U = S.verts(o)
+    tree, bm2 = S.bvh_of([skin])
+    rad = np.array([0.2, 0.2, 0.2])  # (the skin bounds it everywhere)
+    # Each vertex out along its own direction to the skin, less the margin (capped by `rad`).
+    P = np.empty_like(U)
+    for i, u in enumerate(U):
+        d = u * rad
+        d = d / np.linalg.norm(d)
+        hit = tree.ray_cast(Vector(c), Vector(d), 0.3)
+        lim = (hit[3] - margin) if hit[0] is not None else 0.04
+        P[i] = c + d * max(0.01, min(np.linalg.norm(u * rad), lim))
+    bm2.free()
+    S.set_verts(o, P)
+    r = np.linalg.norm(P - c, axis=1)
+    print("head core: centre", np.round(c, 3), "radius", round(float(r.min()), 3), "-", round(float(r.max()), 3), flush=True)
+    return o
+
+
 def place_box(o, centre, x, up, n, size, name):
     """Map a source mesh's bounding box onto a box at `centre` with axes x (across), up and n (out
     of the body): its own x -> x, z -> up, -y (its front) -> n; scaled to `size` (w, h, d)."""
@@ -319,7 +355,7 @@ def chest_rig(skin, top):
     out = [panel]
     # The three pouches, across the placard's front, standing up over its top.
     pr = imported("bw_leather_pouches", "src-pouches")
-    G.decimate_to(pr, 2600)
+    G.decimate_to(pr, 2000)
     pc, pn = G.cast(ptree, (0, -0.6, 1.24), (0, 1, 0), 1.2)
     place_box(pr, np.asarray(pc) + np.array([0, 0.012, 0.012]), np.array([1.0, 0, 0]), np.array([0, 0, 1.0]),
               np.array([0, -1.0, 0]), (0.25, 0.165, 0.05), "src-pouches")
@@ -339,7 +375,7 @@ def chest_rig(skin, top):
         if x.type == "EMPTY":
             bpy.data.objects.remove(x)
     sp = G.join(keep, "src-skullpouch")
-    G.decimate_to(sp, 1400)
+    G.decimate_to(sp, 900)
     a = math.radians(-58)
     d = np.array([math.sin(a), -math.cos(a), 0])
     cc, nn = G.outer_point(tree, (0, 0.0, 1.20), d, 0.5)
@@ -367,7 +403,7 @@ def chest_rig(skin, top):
         path, N = outermost(stree, path, N)
         out.append(G.ribbon(path, N, 0.046, 0.0045, f"src-hstrap-{'L' if sx > 0 else 'R'}", lift=0.004))
         cc, nn = G.cast(stree, (0.1 * sx, -0.6, 1.415), (0, 1, 0), 1.2)
-        out.append(G.box(cc + nn * 0.009, (1, 0, 0), (0, 0, 1), nn, (0.052, 0.026, 0.007), f"src-adjuster-{'L' if sx > 0 else 'R'}",
+        out.append(G.box(cc + nn * 0.009, (1, 0, 0), (0, 0, 1), nn, (0.036, 0.02, 0.006), f"src-adjuster-{'L' if sx > 0 else 'R'}",
                          bevel=0.002))
     # Canisters on his left strap (brass, brass, burgundy), upright, side by side.
     for k, (dx, h, r, kind) in enumerate(((0.0, 0.085, 0.017, "brass"), (0.036, 0.07, 0.014, "brass"),
@@ -411,7 +447,7 @@ def anchor_relief(plate_tree, centre, normal, height, name):
     depth = (thin - thin.min()) / max(np.ptp(thin), 1e-9) * 0.0035 - 0.001
     W = np.asarray(centre) + np.outer(long * s, up) + np.outer(wide * s, x) + np.outer(depth, n)
     S.set_verts(o, W)
-    G.decimate_to(o, 700)
+    G.decimate_to(o, 420)
     G.recalc_outward(o)
     return o
 
@@ -438,7 +474,7 @@ def chain_strand(tree, pts, r, name, lift=0.002):
     """A gold chain: a thin tube through `pts` (snapped onto the outermost surface seen from the
     front, lifted `r + lift`), its section lobed every few mm so the links read in silhouette."""
     pts = [np.asarray(p, float) for p in pts]
-    path = G.resample(G.catmull(pts, 160), 0.004)
+    path = G.resample(G.catmull(pts, 160), 0.006)
     from mathutils import Vector
     out = []
     for p in path:
@@ -470,7 +506,7 @@ def necklace(covers, rig_objs):
     out.append(long)
     # The pendant: the wheel stood in the xz plane (its axis along y), in front of the tank.
     w = imported("bw_wheel", "src-pendant")
-    G.decimate_to(w, 640)
+    G.decimate_to(w, 460)
     P = S.verts(w)
     P = (P - (P.max(0) + P.min(0)) / 2) * (0.058 / np.ptp(P[:, 0]))
     from mathutils import Vector

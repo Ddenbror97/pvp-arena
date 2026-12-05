@@ -1,0 +1,11 @@
+Model Information:
+* title:	Bracelet
+* source:	https://sketchfab.com/3d-models/bracelet-f1526584726d4e87a735d9732c227a74
+* author:	BehNaM (https://sketchfab.com/GbehnamG)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Bracelet" (https://sketchfab.com/3d-models/bracelet-f1526584726d4e87a735d9732c227a74) by BehNaM (https://sketchfab.com/GbehnamG) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

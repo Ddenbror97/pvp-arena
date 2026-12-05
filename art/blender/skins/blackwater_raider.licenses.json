@@ -1,0 +1,208 @@
+{
+  "_comment": "Blackwater Raider (src/lib/fps/character-skins.ts blackwater_raider): every third-party source in the shipped files, with its licence and what was changed; then every other model downloaded for it and why it was not used. Each source's license.txt is committed under sources/<folder>/. All CC BY 4.0, none marked NoAI or AI-generated; no paid assets; no ripped game models. An original character: no existing game character's outfit, logo or likeness; the tattoos and textile art are original. Credits: public/fps/models/ATTRIBUTION.md.",
+  "skin": "blackwater_raider",
+  "files": [
+    "public/fps/models/skins/blackwater_raider.glb",
+    "public/fps/models/skins/blackwater_raider-forearm.webp",
+    "public/fps/models/skins/blackwater_raider-gloves-rifle.webp",
+    "public/fps/models/skins/blackwater_raider-gloves-rifle-normal.webp",
+    "public/fps/models/skins/blackwater_raider-gloves-pistol.webp",
+    "public/fps/models/skins/blackwater_raider-gloves-pistol-normal.webp"
+  ],
+  "sources": [
+    {
+      "folder": "fighter",
+      "title": "Mr Sexy Man (Fighter with 13 Animations)",
+      "author": "Jungle Jim",
+      "url": "https://sketchfab.com/3d-models/mr-sexy-man-fighter-with-13-animations-127cc242790c422fb9599f774b1c9642",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the base: its CC4 topology and skin weights, his own skin (arms, hands, the face under the wrap)",
+      "changes": "fitted to the game's Police and Terrorist skeletons by its own weights; every body vertex drawn onto the anatomy below, an athletic build (arms bulked a little); the skin retoned to a sailor's tan, original maritime tattoos and fingerless gloves painted; the skin under the clothes removed; decimated. Shared with Mad Joker, the Undertaker and the Champion for topology only."
+    },
+    {
+      "folder": "anatomy",
+      "title": "Male base muscular anatomy",
+      "author": "Harshit Prajapati",
+      "url": "https://sketchfab.com/3d-models/male-base-muscular-anatomy-0954aa04666d45aab9633009318f7b66",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the body's shape: the target every body vertex of the fighter is drawn onto",
+      "changes": "warped from its own joints onto the fighter's; its surface sampled as a shape target only (none of its own triangles or textures ship)"
+    },
+    {
+      "folder": "bw_shemag",
+      "title": "shemag",
+      "author": "finnishssovec",
+      "url": "https://sketchfab.com/3d-models/shemag-ba78a5809c1f41a9bdb55d12ed8a3c29",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the head wrap: its layers over the crown and face, and its map's folds (shading)",
+      "changes": "scaled and fitted to the head, widened over the ears, the face cloth lifted off the lips and chin, kept 4 mm off the skin; its red-and-white map recoloured to black and burgundy (its folds' light and dark kept) with original gold art painted over it (compass roses, skulls and cutlasses, a bordered band)"
+    },
+    {
+      "folder": "bw_glasses",
+      "title": "Glasses yellow",
+      "author": "vinigor",
+      "url": "https://sketchfab.com/3d-models/glasses-yellow-2c38a0d71fc64064b162b33154334265",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the goggles: lens and frame",
+      "changes": "widened to a wraparound fit, set in front of the eyes and held 3 mm off the wrap; decimated; amber lens and black frame repainted (none of its own materials ship)"
+    },
+    {
+      "folder": "bw_leather_pouches",
+      "title": "Ammo Pouches PBR asset",
+      "author": "Dominik Biały",
+      "url": "https://sketchfab.com/3d-models/ammo-pouches-pbr-asset-e1c37b67c44f4e6391431fd11c99a46f",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the three leather pouches on the chest rig (mesh and colour map)",
+      "changes": "scaled and placed on the rig's placard, kept off the cloth; decimated to 2.6k; its colour map darkened to an aged black-brown"
+    },
+    {
+      "folder": "bw_leather_pouch",
+      "title": "Leather Ammo Pouch (ww1)",
+      "author": "Janovich",
+      "url": "https://sketchfab.com/3d-models/leather-ammo-pouch-ww1-70ba62f647e940e691e78bf0b61997f7",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the skull pouch on the rig's left (its pouch parts and colour map)",
+      "changes": "only the pouch kept, decimated to 1.4k, placed at the rig's side; its map darkened"
+    },
+    {
+      "folder": "bw_wheel",
+      "title": "Ship's wheel",
+      "author": "galaxxxy",
+      "url": "https://sketchfab.com/3d-models/ships-wheel-7db785e378c848ba9c14f90f60d0c356",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the ship's-wheel pendant",
+      "changes": "shrunk to 6 cm, flattened a little, decimated to 640; its map turned antique gold; a gold skull-and-compass medallion added on the hub"
+    },
+    {
+      "folder": "bw_anchor",
+      "title": "Medieval Anchor (Free)",
+      "author": "wolfgar74",
+      "url": "https://sketchfab.com/3d-models/medieval-anchor-free-5896ac54d63e4b84bd32e0b232619dfd",
+      "license": "CC-BY-4.0",
+      "commercial": true,
+      "used_for": "the anchor on the belt buckle",
+      "changes": "flattened into a 3.5 mm relief on the buckle plate, decimated to 700; brass (none of its own textures ship)"
+    }
+  ],
+  "evaluated_not_used": [
+    {
+      "folder": "bw_turban",
+      "title": "Turban (Open)",
+      "author": "shimtimultimedia",
+      "url": "https://sketchfab.com/3d-models/turban-open-069b38c215a94b47af85c02757f0e818",
+      "license": "CC-BY-4.0",
+      "why": "its twisted ring was tried as the neck turns, but decimated to budget it was noisy and full of slivers; the turns are built as closed rolled tubes instead"
+    },
+    {
+      "folder": "bw_shemagh_pack",
+      "title": "Helmet Mask Shemagh Pack",
+      "author": "00amza",
+      "url": "https://sketchfab.com/3d-models/helmet-mask-shemagh-pack-1d1889514b5047189d64ea690777134a",
+      "license": "CC-BY-4.0",
+      "why": "a fallback head wrap; the shemag above fitted the concept better"
+    },
+    {
+      "folder": "bw_bandana_mask",
+      "title": "Bandana Mask",
+      "author": "Tactical_Gamer",
+      "url": "https://sketchfab.com/3d-models/bandana-mask-1d39e7ae6b5748acb2ffddf420893f5a",
+      "license": "CC-BY-4.0",
+      "why": "a guide for the lower face layer; the shemag's own face cloth covers it"
+    },
+    {
+      "folder": "bw_knot",
+      "title": "KNOTTED FABRIC",
+      "author": "tobia.cecchin",
+      "url": "https://sketchfab.com/3d-models/knotted-fabric-60d95d517d5143c68e8998c9bbd826ac",
+      "license": "CC-BY-4.0",
+      "why": "215k triangles of sculpted knot; the knot at the back is in the shemag itself and the sash knot is built"
+    },
+    {
+      "folder": "bw_eyepro",
+      "title": "Eye protection glasses",
+      "author": "vinigor",
+      "url": "https://sketchfab.com/3d-models/eye-protection-glasses-0ba6c4545fe14f0d9b8406ff030fd042",
+      "license": "CC-BY-4.0",
+      "why": "an alternative goggle; the wraparound glasses above match the concept"
+    },
+    {
+      "folder": "bw_undershirt",
+      "title": "Undershirt",
+      "author": "Crezy3D",
+      "url": "https://sketchfab.com/3d-models/undershirt-2b27f3d96703411187aad64dde3e1f05",
+      "license": "CC-BY-4.0",
+      "why": "the tank is built from the torso's own skin (Mad Joker's method), so it moves with the skin and closes over the cut skin"
+    },
+    {
+      "folder": "bw_cargo",
+      "title": "Cargo Pants",
+      "author": "Alexandru Jardan",
+      "url": "https://sketchfab.com/3d-models/cargo-pants-15af6dd7d5274fc5be6e09e245154761",
+      "license": "CC-BY-4.0",
+      "why": "the trousers are built from the legs' own skin (Mad Joker's method) for a closed fit into the boots; the download's open cuffs and waist would need closing"
+    },
+    {
+      "folder": "bw_boot",
+      "title": "military combat boot",
+      "author": "denj666",
+      "url": "https://sketchfab.com/3d-models/military-combat-boot-fb5e38ab2dc840ebbc03ad01d95a17c2",
+      "license": "CC-BY-4.0",
+      "why": "open at the sole (holes the owner asked not to have); the pipeline's closed lace-up boot is used, painted black"
+    },
+    {
+      "folder": "bw_bracelet",
+      "title": "Bracelet",
+      "author": "BehNaM",
+      "url": "https://sketchfab.com/3d-models/bracelet-f1526584726d4e87a735d9732c227a74",
+      "license": "CC-BY-4.0",
+      "why": "the wristbands and the bead bracelet are built as closed bands round the wrist"
+    },
+    {
+      "folder": "bw_brass_knuckle",
+      "title": "Glove - Brass knuckle",
+      "author": "POLYTRICITY",
+      "url": "https://sketchfab.com/3d-models/glove-brass-knuckle-96144ab7335f4a2e9ff1939ef8b5c204",
+      "license": "CC-BY-4.0",
+      "why": "the brass knuckle domes are built as a closed bar over the knuckles; the glove's 20k triangles were not needed"
+    },
+    {
+      "folder": "bw_carabiner",
+      "title": "Carabiner",
+      "author": "Swingly",
+      "url": "https://sketchfab.com/3d-models/carabiner-76df2133137847febdb4d5fbe92b3ac2",
+      "license": "CC-BY-4.0",
+      "why": "left off to keep the belt line clean and the triangle budget"
+    },
+    {
+      "folder": "bw_sheath",
+      "title": "Dagger & Sheath",
+      "author": "avmkrj",
+      "url": "https://sketchfab.com/3d-models/dagger-sheath-9ce4964f9a424ede9a92239b240b147c",
+      "license": "CC-BY-4.0",
+      "why": "left off for now to keep the belt line clear (the brief allowed an empty sheath only); can be added later"
+    },
+    {
+      "folder": "bw_chain",
+      "title": "Gold necklace / chain",
+      "author": "Mckai",
+      "url": "https://sketchfab.com/3d-models/gold-necklace-chain-8bb2ebea4fbd4a3a9b21cba9f5d5fdc8",
+      "license": "CC-BY-4.0",
+      "why": "26k triangles for one chain; the chains are built as light tubes with link lobes"
+    },
+    {
+      "folder": "bw_compass",
+      "title": "Compass, brass in Victorian style. Glass, copper",
+      "author": "Rylae Shylna",
+      "url": "https://sketchfab.com/3d-models/compass-brass-in-victorian-style-glass-copper-e31ff1e1715d4fffad5634919c83c6dc",
+      "license": "CC-BY-4.0",
+      "why": "the pendant's compass is painted on the gold medallion instead of a 3D dial"
+    }
+  ]
+}
