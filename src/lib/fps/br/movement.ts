@@ -329,7 +329,8 @@ export function stepBody(world: StaticWorld, p: BrBody, input: BrMoveInput | nul
         for (let drop = UNDER_STEP; drop <= UNDER_EDGE + 1e-9; drop += UNDER_STEP) {
           const y = footY - drop;
           if (y < support) return null;
-          if (!world.blocked(nx, y + FOOT_SKIN, nz, height, r)) return { climbs, support, under: y };
+          if (!world.blocked(nx, y + FOOT_SKIN, nz, height, r))
+            return { climbs, support, under: y };
         }
         return null;
       }
