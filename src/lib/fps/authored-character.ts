@@ -1840,6 +1840,12 @@ export function createCharacter(
   let wantedSkin: CharacterSkinId = "default",
     wornSkin: CharacterSkinId = "default",
     skinToken = 0;
+  /**
+   * The skin being put on (loading, readied or waiting for its frame), not asked for again: the
+   * battle royale calls setSkin every frame, and each call restarted the request (while
+   * skinBindSlot waits a frame, for ever).
+   */
+  let pendingSkin: CharacterSkinId | null = null;
   let outfit: { mesh: THREE.SkinnedMesh; dispose(): void } | null = null,
     outfitAsset: { release(): void } | null = null,
     cloak: Cloak | null = null;
@@ -1871,6 +1877,7 @@ export function createCharacter(
       token = ++skinToken,
       skin = CHARACTER_SKINS[id],
       rig = police ? "police" : "terrorist";
+    pendingSkin = null;
     if (!skin.asset || !skin.rigs.includes(rig)) {
       dropOutfit();
       showBase(null);
@@ -1881,6 +1888,10 @@ export function createCharacter(
       return;
     }
     const asset = retainSkinAsset(skin.asset);
+    pendingSkin = id;
+    const settled = () => {
+      if (token === skinToken) pendingSkin = null;
+    };
     asset.ready
       .then(prepareSkin)
       .then(async (gltf) => {
@@ -1900,6 +1911,7 @@ export function createCharacter(
                 outfitLods(gltf.scene, rig),
               )
             : null;
+        settled();
         if (!bound) {
           asset.release();
           console.warn(`Skin ${id}: no outfit for the ${rig} rig; the base character stays.`);
@@ -1920,6 +1932,7 @@ export function createCharacter(
         measureBack();
       })
       .catch((error) => {
+        settled();
         asset.release();
         console.warn(`Skin ${id} unavailable; the base character stays.`, error);
       });
@@ -1936,8 +1949,10 @@ export function createCharacter(
      */
     setSkin(id: unknown) {
       wantedSkin = parseSkinId(id);
-      if (wantedSkin === wornSkin) skinToken++;
-      else applySkin();
+      if (wantedSkin === wornSkin) {
+        skinToken++;
+        pendingSkin = null;
+      } else if (wantedSkin !== pendingSkin) applySkin();
     },
     /** The skin drawn now (the default until a wanted one has loaded). */
     get skin() {
