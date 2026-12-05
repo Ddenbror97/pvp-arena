@@ -17,7 +17,11 @@ import { parseBackpackSkinId } from "@/lib/fps/backpack-skins";
 const params = new URLSearchParams(location.search);
 const W = Number(params.get("w") ?? 960),
   H = Number(params.get("h") ?? 540);
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  preserveDrawingBuffer: true,
+  alpha: true,
+});
 renderer.setSize(W, H);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -51,6 +55,10 @@ type Show = {
   /** The skin's clock (s): a fixed moment, for frames of a video. */
   t?: number;
   debug?: string;
+  /** A transparent background (the Store's art). */
+  alpha?: boolean;
+  /** Turn the packs (radians) on top of the view. */
+  yaw?: number;
 };
 const group = new THREE.Group();
 scene.add(group);
@@ -72,6 +80,8 @@ window.show = async ({
   tier = "high",
   t = 12,
   debug = "",
+  alpha = false,
+  yaw: turn = 0,
 }) => {
   setBackpackSkinDebugView(debug);
   group.clear();
@@ -105,7 +115,8 @@ window.show = async ({
     shadow: { bg: 0x6d7882, hemi: 0.9, sun: 0 },
     dark: { bg: 0x0b0d12, hemi: 0.12, sun: 0.05 },
   }[light];
-  scene.background = new THREE.Color(L.bg);
+  scene.background = alpha ? null : new THREE.Color(L.bg);
+  group.rotation.y = turn;
   hemi.intensity = L.hemi;
   sun.intensity = L.sun;
   renderer.render(scene, camera);

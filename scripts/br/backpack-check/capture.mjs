@@ -28,7 +28,7 @@ const js = (
   })
 ).outputFiles[0].text;
 const html =
-  "<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000}</style><script type=module src=/e.js></script>";
+  "<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:transparent}</style><script type=module src=/e.js></script>";
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split("?")[0]);
   if (url === "/") return res.end(html);
@@ -62,7 +62,7 @@ if (args.includes("--bench")) {
   const cases = JSON.parse(args.find((a) => a.startsWith("[")) ?? "null") ?? [["levels", {}]];
   for (const [name, o] of cases) {
     await page.evaluate((x) => window.show(x), o);
-    await page.screenshot({ path: path.join(outDir, `${name}.png`) });
+    await page.screenshot({ path: path.join(outDir, `${name}.png`), omitBackground: Boolean(o.alpha) });
   }
   console.log("wrote", cases.length, "to", outDir);
 }
