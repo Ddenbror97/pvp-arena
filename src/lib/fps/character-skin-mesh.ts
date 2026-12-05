@@ -266,7 +266,110 @@ export function bindOutfit(
  */
 export const COSMETIC_BONE = /^(cloak|coat|robe|ear)_[A-Z]\d$/;
 
+/**
+ * Skin files kept for the match (cosmetics audit, 2026-12-05). A skin's file is shared and
+ * counted: the last outfit to let go of it disposed it at once, file, geometry and its 2048
+ * texture. In the battle royale the 16 full bodies are a pool handed from player to player as
+ * they come near and go, so a skin went and came back many times a match: each time parsed and
+ * uploaded again (Intel UHD: up to half a second frozen; uploads ~100 MB a second while it
+ * happened). While a match keeps them (keepSkinAssets), the `limit` skins most recently put on
+ * stay loaded when nobody wears them (about 29 MB of textures each, so not every skin on a low
+ * machine); an older one is let go as before.
+ */
+const kept = new Map<string, { release(): void }>();
+let keepers = 0,
+  keepLimit = 0;
+/**
+ * Keep up to `limit` skin files loaded from now until the returned function is called (match
+ * end), the most recently put on first.
+ */
+export function keepSkinAssets(limit: number) {
+  keepers++;
+  keepLimit = Math.max(keepLimit, limit);
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    if (--keepers > 0) return;
+    keepLimit = 0;
+    for (const k of kept.values()) k.release();
+    kept.clear();
+  };
+}
+function keep(url: string) {
+  const had = kept.get(url);
+  // Most recent last (a Map keeps insertion order).
+  kept.delete(url);
+  kept.set(url, had ?? retainAuthoredAsset(url));
+  for (const [oldest, k] of kept) {
+    if (kept.size <= keepLimit) break;
+    kept.delete(oldest);
+    k.release();
+  }
+}
+/** Diagnostics (perf lab): the skin files kept now, oldest first. */
+export function keptSkinAssets() {
+  return [...kept.keys()];
+}
+
+/**
+ * Readies a skin file before its outfit is first drawn (br-arena.ts sets it for a match): its
+ * textures are uploaded a frame at a time and its shader compiled, instead of all on the frame
+ * the outfit appears (a 2048 texture alone took 30–70 ms to upload; cosmetics audit 2026-12-05).
+ */
+type SkinPreparer = (gltf: { scene: THREE.Object3D }) => Promise<void>;
+let preparer: SkinPreparer | null = null;
+const prepared = new WeakMap<object, Promise<void>>();
+export function setSkinPreparer(fn: SkinPreparer | null) {
+  preparer = fn;
+}
+/** The skin file, once readied (at once where nothing readies skins, or it was readied before). */
+export function prepareSkin<T extends { scene: THREE.Object3D }>(gltf: T): Promise<T> {
+  if (!preparer) return Promise.resolve(gltf);
+  let p = prepared.get(gltf);
+  if (!p) {
+    p = preparer(gltf).catch((error: unknown) => console.warn("Skin preparation failed", error));
+    prepared.set(gltf, p);
+  }
+  return p.then(() => gltf);
+}
+/**
+ * When an outfit may be put on (br-arena.ts sets it for a match): one a frame. Putting one on
+ * (binding it, measuring the back for the worn gear) is ~7 ms; the pool's 16 bodies all changing
+ * skin at once took one frame of 100–160 ms (cosmetics audit 2026-12-05).
+ */
+let bindGate: (() => Promise<void>) | null = null;
+export function setSkinBindGate(fn: (() => Promise<void>) | null) {
+  bindGate = fn;
+}
+export function skinBindSlot(): Promise<void> {
+  return bindGate ? bindGate() : Promise.resolve();
+}
+/**
+ * A texture made at most `max` pixels across (resized off the main thread), before it is first
+ * uploaded. Only an ImageBitmap (as GLTFLoader gives where it can); anything else is left.
+ */
+export async function shrinkTexture(texture: THREE.Texture, max: number) {
+  const image = texture.image as unknown;
+  if (typeof ImageBitmap === "undefined" || !(image instanceof ImageBitmap)) return;
+  const k = max / Math.max(image.width, image.height);
+  if (!(k < 1)) return;
+  const small = await createImageBitmap(image, {
+    resizeWidth: Math.max(1, Math.round(image.width * k)),
+    resizeHeight: Math.max(1, Math.round(image.height * k)),
+    resizeQuality: "high",
+    // As GLTFLoader's own bitmaps: the colours and normals untouched.
+    premultiplyAlpha: "none",
+    colorSpaceConversion: "none",
+  });
+  texture.image = small;
+  texture.needsUpdate = true;
+  image.close();
+}
+
 /** Load (shared, ref-counted) a skin file; the caller releases it with the outfit. */
 export function retainSkinAsset(url: string) {
-  return retainAuthoredAsset(url);
+  const asset = retainAuthoredAsset(url);
+  if (keepers > 0 && keepLimit > 0) keep(url);
+  return asset;
 }

@@ -260,6 +260,12 @@ import { KNIFE } from "../combat";
 import { releaseSharedRifleTextures } from "../rifle-materials";
 import { releaseWeaponSkins } from "../weapon-skin-material";
 import {
+  keepSkinAssets,
+  setSkinBindGate,
+  setSkinPreparer,
+  shrinkTexture,
+} from "../character-skin-mesh";
+import {
   applyBackpackSkin,
   backpackSkinTier,
   releaseBackpackSkins,
@@ -956,6 +962,47 @@ export function createBrArena(
     scene.background = v.outdoor || v.sky ? atmosphere.haze : mineDark;
     hemisphere.intensity = 1.15 * (0.32 + 0.68 * v.daylight);
     sun.intensity = sunNow.intensity * v.daylight;
+  };
+  // Character skins loaded in this match stay loaded (character-skin-mesh.ts), the most recent
+  // 4 / 8 / 13 by tier: the pooled bodies hand skins from player to player, and each time a
+  // skin's last wearer left view it was disposed, then parsed and uploaded again when the next
+  // came near (Intel UHD: frames of 200–500 ms, cosmetics audit 2026-12-05).
+  const releaseKeptSkins = keepSkinAssets(
+    tier.tier === "standard" ? 13 : tier.tier === "balanced" ? 8 : 4,
+  );
+  // And a skin first seen is readied before its outfit is drawn (character-skin-mesh.ts): its
+  // textures at most 1024 across below the high tier (resized off the main thread: a 2048 one
+  // took 30–70 ms to upload and is ~22 MB in video memory), uploaded one a frame, then its shader
+  // compiled. The outfit appears a few frames later than before.
+  const skinTextureMax = tier.tier === "standard" ? Infinity : 1024;
+  const skinUploads: { texture: THREE.Texture; done(): void }[] = [];
+  setSkinPreparer(async (gltf) => {
+    const textures = new Set<THREE.Texture>();
+    gltf.scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material])
+        for (const v of Object.values(m as object))
+          if (v instanceof THREE.Texture && v.userData["sharedKey"] === undefined) textures.add(v);
+    });
+    for (const texture of textures) await shrinkTexture(texture, skinTextureMax);
+    for (const texture of textures) {
+      if (disposed) return;
+      await new Promise<void>((done) => skinUploads.push({ texture, done }));
+    }
+    if (disposed) return;
+    await renderer.compileAsync(gltf.scene, camera, scene).catch(() => {});
+  });
+  // And the outfits are put on one a frame (skinBindSlot).
+  const skinBinds: (() => void)[] = [];
+  setSkinBindGate(() => new Promise<void>((go) => skinBinds.push(go)));
+  /** This frame's share of the skins' work: one texture upload and one outfit put on. */
+  const stepSkins = () => {
+    const upload = skinUploads.shift();
+    if (upload) {
+      if (!context.lost) renderer.initTexture(upload.texture);
+      upload.done();
+    }
+    skinBinds.shift()?.();
   };
   // As in 1v1/5v5, do not repeat a whole-scene walk in every render pass.
   scene.updateMatrixWorld(true);
@@ -3846,6 +3893,7 @@ export function createBrArena(
         paneFx?.follow();
         applyMineView();
         updateSceneRoots(scene, island.root);
+        stepSkins();
         renderer.render(scene, camera);
         sharpenScene();
         sceneTarget?.present(sharpenPresent());
@@ -6353,6 +6401,7 @@ export function createBrArena(
     // Vehicles: the full model near, the far model beyond, for the camera as it is now.
     vehiclesFx?.present(camera, car?.id ?? -1, BASE_FOV);
     island.warm(renderer);
+    stepSkins();
     updateSceneRoots(scene, island.root);
     gunBatch.update();
     // Your own damage feedback, turned to the camera as it is this frame; none while
@@ -6918,6 +6967,12 @@ export function createBrArena(
       releaseSharedRifleTextures();
       releaseWeaponSkins();
       releaseBackpackSkins();
+      releaseKeptSkins();
+      setSkinPreparer(null);
+      setSkinBindGate(null);
+      // (Whoever waits on a skin goes on: their outfit is let go as the arena is.)
+      for (const u of skinUploads.splice(0)) u.done();
+      for (const go of skinBinds.splice(0)) go();
       releaseSightLook();
       lookup?.dispose();
       resetCharacterGearFits();
