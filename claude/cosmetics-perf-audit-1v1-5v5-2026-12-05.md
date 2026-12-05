@@ -41,42 +41,62 @@ screen. The freeze comes mid-match, when skinned players first come into view.
 
 ## Fix (branch `fix/duel-bomb-skin-hitches`)
 
-The battle royale's skin handling moves into one shared module, `src/lib/fps/skin-pipeline.ts`,
-and the 1v1 and 5v5 renderers start it too. It keeps the skins worn in the match loaded. A skin
-seen for the first time is readied a frame at a time: textures capped at 1024 below the high
-tier, one upload per frame, then its shader compiled. Outfits are put on one per frame. The
-battle royale code behaves the same, now through the shared module. No gameplay or hitbox
-changes. Skin outfits can appear a few frames later.
+1. **Shared skin pipeline** (`src/lib/fps/skin-pipeline.ts`): the battle royale's handling (#524)
+   moves into one module, and the 1v1 and 5v5 renderers use it too. It keeps the match's skins
+   loaded, readies a skin seen for the first time a frame at a time (textures capped at 1024 below
+   the high tier, one upload per frame, shader compiled), and puts outfits on one per frame. The
+   battle royale behaves as before through it (Intel re-run: outfits worn, first sight 160 ms
+   against 132 ms in #524's measurement, within run spread).
+2. **Weapon-skin shaders compiled before the skin is put on** (`weapon-skin-material.ts`,
+   `setWeaponSkinCompiler`): compiled with `compileAsync`, in the scene that draws the gun (yours
+   in the first-person scene). A weapon skin's shader is large. Compiled on the frame the skin
+   appeared, it took 200–400 ms on Intel UHD (slow frames of 222, 327, 354 and 395 ms at a 1v1
+   start with only weapon skins).
+3. **Known skins put on behind the loading screen** (`skins.settled`): 1v1 and 5v5 wait, at most
+   3 s, before their loading compile until the skins already asked for are on. Their programs,
+   textures and outfits are then ready when play starts.
 
-## After (Intel UHD)
+No gameplay or hitbox changes. A skin can appear a few frames later than before. Load time with
+skins is +0 to +0.8 s (Intel 4.6–4.9 s against 4.1–4.7 s without; RTX 4.7–5.2 s against
+4.1–4.2 s), and part of that is downloading the skins.
 
-| Scenario | Worst frame | Long tasks |
-|---|---|---|
-| 5v5 nine skinned players come into view | 209 → **118 ms** | 276 → **0 ms** |
-| 5v5 half-time swap | 70 → **42 ms** | 65 → **0 ms** |
-| 5v5 stress (every 400 ms) | 195 → **104 ms** | 3445 → **516 ms**; avg 64 → 70 fps |
-| 5v5 weapon skins first put on | 56 → 49 ms | 109 → 0 ms |
-| 1v1 character skins first put on | 35 → 28 ms | 0 → 0 |
-| 1v1 half-time swap | 63 → 63 ms | 66 → 62 ms |
-| 1v1 stress | 70 → 63 ms | 288 → 164 ms |
-| 1v1 match start, all skinned | 118 → 132 ms | 234 → 277 ms (unchanged, see below) |
+## After
 
-The RTX "after" run is in `claude-rtx-after.csv` once it has run (the Claude app's browser was
-behind Chrome when this was written).
+| Scenario | RTX worst frame | RTX long tasks | Intel worst frame | Intel long tasks |
+|---|---|---|---|---|
+| 1v1 match start, both skinned + weapon skins | 139 → **49 ms** | 77 → **0** | 118 → **42 ms** | 234 → **0** |
+| 1v1 character skins first put on | 49 → 21 ms | 0 → 0 | 35 → 21 ms | 0 → 0 |
+| 1v1 weapon skins first put on | 63 → 56 ms | 62 → 50 ms | 28 → 42 ms | 0 → 0 |
+| 1v1 half-time swap | 63 → 63 ms | 63 → 61 ms | 63 → 70 ms | 66 → 70 ms |
+| 5v5 nine skinned players come into view | 285 → **125 ms** | 179 → **0** | 209 → **132 ms** | 276 → **0** |
+| 5v5 half-time swap | 70 → **49 ms** | 119 → **0** | 70 → **42 ms** | 65 → **0** |
+| 5v5 stress (every 400 ms) | 201 → 125 ms | 3939 → **550 ms** | 195 → 104 ms | 3445 → **536 ms** |
 
-**1v1 match start, the part not fixed.** Each cosmetic alone at match start lands within the
-start's own noise (Intel, after the fix: your skin 56 ms, the opponent's 56 ms, weapon skins
-69 ms, no cosmetics 63 ms). When everything lands at once, it adds up to 120–140 ms. The
-weapon skins link 4 shader programs then (programs 77 → 81), and your first-person arms recolour
-their textures on the CPU (`first-person-skin.ts`: canvas `getImageData`, up to 512²) and load
-glove maps through an image element (decoded on the main thread at upload). Next steps: warm
-the weapon-skin programs during the 1v1 loading screen, as the battle royale does, and move
-the arm recolour off the main thread or precompute it. Both happen once per match, at the start.
+1v1 start, each part alone after the fix (Intel / RTX worst frame): your skin 35 / 28 ms, the
+opponent's 56 / 49 ms, weapon skins 41 / 14 ms, all together 42 / 42 ms, no cosmetics 42 / 21 ms.
+
+Notes:
+- Steady play still costs nothing in either mode. The RTX 5v5 run after the fix read ~10 %
+  lower in every set, "none" included (138 → 122–127 fps): that is the machine between runs
+  (warmer), not cosmetics.
+- Start-of-match windows are noisy: the same "no cosmetics" start measured 49–83 ms (Intel) in
+  different runs. Compare the long-task totals there, which are steadier.
+- Weapon-skin shader compiles depend on the browser's shader cache: the worst case (200–400 ms)
+  is the first time a machine meets a skin.
+
+## Still left
+
+- **1v1 half-time swap, ~60–70 ms once per match.** Putting the other player's outfit on
+  measures the back for the worn gear by CPU-skinning every second vertex of the full outfit
+  (`authored-character.ts` measureBack). It could sample fewer vertices or be measured once per
+  skin, but either changes where gear sits by a little, so it needs a visual check.
+- **Weapon skins put on mid-match, ~50–60 ms once.** The textures and the skinned gun's geometry
+  upload on first draw. Rare in 1v1 and 5v5, since skins come with the ticket.
 
 ## Verdict
 
-- **5v5:** the same problem as the battle royale, and the shared fix removes the long freezes. The
-  worst first-sight frame drops by 45 %, and the half-time swap no longer freezes.
-- **1v1:** with only two players, cosmetics cost little. The one noticeable frame (~120–140 ms)
-  is at match start, from weapon-skin shaders and first-person arm textures; the pipeline does
-  not address it. That is a small follow-up.
+- **5v5:** the same problem as the battle royale. The long freezes are gone: first sight of
+  skinned players 285 → 125 ms (RTX) and 209 → 132 ms (Intel), with no long tasks, and the
+  half-time swap no longer freezes.
+- **1v1:** the match-start freeze is gone, 139 → 49 ms (RTX) and 118 → 42 ms (Intel). In the
+  worst, uncached case the weapon-skin shaders had cost 200–400 ms there.
