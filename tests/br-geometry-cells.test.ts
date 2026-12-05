@@ -127,8 +127,9 @@ describe("the island's roads and bridges", () => {
     const roads = structures.root.getObjectByName("br-runways") as THREE.BatchedMesh,
       bridges = structures.root.getObjectByName("br-bridges") as THREE.BatchedMesh;
     expect(roads.isBatchedMesh && bridges.isBatchedMesh).toBe(true);
-    // (The counts of the meshes before the cut, 2026-11-28.)
-    expect(roads.geometry.index!.count / 3).toBe(705_146);
+    // (The counts of the meshes before the cut, 2026-11-28; the hospital quarter's seven streets
+    // round the campus, 2026-12-05, 3,432 more.)
+    expect(roads.geometry.index!.count / 3).toBe(708_578);
     expect(bridges.geometry.getAttribute("position").count / 3).toBe(84_602);
     // One material each, as it was (the roads' shader, the bridges' own).
     expect(roads.material).not.toBe(bridges.material);

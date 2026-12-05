@@ -22,8 +22,13 @@ type Report = {
   match?: { phase: string };
   stages: Array<{ stage: string; lowMB: number; peakMB: number }>;
 };
-/** What the isolate may hold with two matches running (MB): 24 under the limit. */
-const HELD_BUDGET_MB = 104;
+/**
+ * What the isolate may hold with two matches running (MB): 21 under the limit. (104 until
+ * 2026-12-05, the map then holding 103.2; the hospital quarter and Skyline's three towers, 3,730
+ * placements, 516 doors and 5,000 panes more, hold 106.4; owner, 2026-12-05: 108 for the ring's
+ * 18 recoloured infill buildings, which hold 106.8 to 107.2.)
+ */
+const HELD_BUDGET_MB = 108;
 
 it("loads the baked island without building it and holds two matches inside the budget", async () => {
   const { stdout } = await promisify(execFile)(

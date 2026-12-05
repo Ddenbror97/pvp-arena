@@ -882,7 +882,9 @@ class Building:
                 # The gable end over the end wall, in the wall's material, and its collision.
                 sgn = -1 if end == end0 else 1
                 wm, wtint = v.wall
-                tri = [P(ea, C0, top), P(ea, C1, top), P(ea, cc, ridgeY - 0.08)]
+                # (Its edges up to the roof planes' tops: 8 cm under the ridge left a sliver of sky
+                # over it under steep roofs, hospital quarter 2026-12-05.)
+                tri = [P(ea, C0, top), P(ea, C1, top), P(ea, cc, ridgeY)]
                 out = (sgn, 0, 0) if along == "x" else (0, 0, sgn)
                 tri = self._facing(tri, out)
                 k.poly(tri, wm, wtint, lod)
@@ -976,6 +978,10 @@ class Building:
                       "left": abs(hr[0] - v.x0) < 1e-3, "right": abs(hr[2] - v.x1) < 1e-3}[s]
                 if on:
                     segs = interval_minus(segs, (hr[0], hr[2]) if g["axis"] == "x" else (hr[1], hr[3]))
+            # Openings the design leaves in the edge (where an outside stair lands on the roof).
+            for gs, ga0, ga1 in R.get("gaps", ()):
+                if gs == s:
+                    segs = interval_minus(segs, (ga0, ga1))
             for a0, a1 in segs:
                 if g["axis"] == "z":
                     # (The front and back parapets own the corners.)
@@ -1130,7 +1136,9 @@ class Building:
             for s in (-1, 1):
                 endc = (HL - over) if vol else HL
                 e = s * endc
-                tri = [P(e, -ws, top), P(e, ws, top), P(e, 0, ridgeY - 0.08)]
+                # (Up to the roof planes' tops: 8 cm under the ridge left a sliver of sky between
+                # the roof and its soffit over it under steep roofs, hospital quarter 2026-12-05.)
+                tri = [P(e, -ws, top), P(e, ws, top), P(e, 0, ridgeY)]
                 out = (s, 0, 0) if along == "x" else (0, 0, s)
                 tri = self._facing(tri, out)
                 k.poly(tri, wm, wtint, lod)

@@ -12388,6 +12388,358 @@
       "use": "World polish (2026-11-29; owner: \"empty and unrealistic interiors\"): steel shelving (houses' and works' rooms, placed against a wall, clear of doors, stairs and loot spots)",
       "gain": 2.3,
       "yaw": -90
+    },
+    {
+      "id": "hq-admin-tower",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the hospital trust's administration, five storeys of red brick with windows paired in tall anthracite frames, a steel fire escape down its side, a limestone base and a roof deck with a glazed stair house (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-ambulance-station",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the ambulance station, three wide bays in red brick with the crew's rest rooms over them, a slender four-storey hose and training tower in deep terracotta panels at its corner whose top is a railed lookout, a red stripe and the station's name over the doors (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-bakery-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Lower Town: the bakery, its shopfront in a limestone surround under a striped awning, dusty terracotta plaster above, a mansard of dark standing-seam metal round a roof deck (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-black-gable-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Hillside: a Nordic house in black-stained timber slats under a tall steep standing-seam gable, a glazed front gable storey, a low annex whose roof is a railed terrace off the bedroom floor (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-corner-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Lower Town: five storeys of brown-brick flats, balconies stacked on opposite corners floor by floor, a limestone ground floor of shops, a sixth-storey corner room clad in timber slats over the railed roof deck (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-corner-store",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Lower Town: the corner store, sage standing-seam metal and a full glass front under a dark canopy, two storeys under a flat roof with a railed deck, a loading dock wing whose roof is a deck too (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-cycle-workshop",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Lower Town: the cycle shop, a steep gable of weathered timber slats over a glazed ground floor facing the square, the workshop and its gallery storey behind, a dark metal roof (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-dental-eye-clinic",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the dental and eye clinic, a small Nordic building of light limestone under a steep anthracite standing-seam gable, a sage-panelled laboratory wing whose roof is a railed deck, a deep glazed entrance under a dark canopy (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-estates-garage",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the hospital's estates garage and stores, ochre rainscreen panels over three vehicle doors, the stores upstairs, a dark metal stair block, a water tank and solar panels on the roof (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-florist",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the florist and gift shop by the hospital, a small limestone house with a glazed winter-garden shopfront, sage window frames, a pergola'd roof terrace above the owners' flat (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-gable-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Lower Town: four storeys of red-brick flats under a steep dark slate gable, balconies set in deep anthracite frames on the front, a three-storey side wing whose flat roof is a railed deck off the top floor (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-hill-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Hillside: four storeys of flats in light limestone with charcoal brick bands at the slabs, balconies alternating left and right up the front, a dark canopy over the entrance, a railed roof deck with a water tank (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-hill-restaurant",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Hillside: the hill restaurant looking down on the hospital, a limestone bar block of two storeys and a long timber-slatted dining room under a shallow dark hip roof, a covered terrace on posts along its front, the bar's roof a railed lookout deck (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-imaging-centre",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the MRI and CT centre, a long anthracite standing-seam hall under three north-light sawtooth roofs, its two-storey entrance block clad in weathered timber slats inside a deep dark frame, the reception's roof a deck over the hall (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-loggia-flats",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Lower Town: four storeys of white-rendered flats with muted green panels framing recessed loggias in a chequer, a dark standing-seam stair tower at the end rising a storey over the roof to a railed lookout, solar panels on the deck (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-minimarket",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the supermarket opposite the hospital, a long sales hall in warm grey panels behind a glass front under a deep anthracite canopy on posts, its offices in a two-storey end block of dark seam metal, the hall's roof a deck (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-outpatient-clinic",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the outpatient clinic, three storeys of off-white render with ribbons of muted blue panels under its windows, a covered walkway on slender posts along the front, a day ward behind under a standing-seam shed roof (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-pharmacy",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the pharmacy on the corner opposite the emergency department, terracotta rainscreen panels over a glazed corner shopfront under a deep anthracite canopy, its green cross lit on the corner, two floors of flats and a roof deck above (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-pump-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Lower Town: the quarter's pumping station and substation, a dark brick hall with tall narrow windows and a square brick vent tower twice its height whose top is a railed lookout, louvred plant on the hall's roof (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-records-office",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: medical records and billing, beige fair-faced concrete in long ribbon windows, a two-storey block stepping up to a three-storey head whose top floor opens on to the lower roof, anthracite bands at every slab (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-rehab-centre",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the rehabilitation centre, an L of moss-green rainscreen panels and timber slats, the therapy gym's tall windows facing the street, its roof a garden under a pergola reached by an outside stair, the treatment rooms over two storeys (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-sawtooth-rowhouses",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Hillside: three narrow three-storey townhouses, the outer two under steep standing-seam shed roofs rising away from the middle one (a sawtooth against the hill), their fronts in terracotta, sage and blue panels, the middle house's roof a railed deck between them (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-slat-villa",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Hillside: a two-storey villa in silvered timber slats over a dark-rendered ground floor, wide glass to the hospital and the valley, a balcony along the upper floor and an outside steel stair to the railed roof deck (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-specialist-centre",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the specialist centre (cardiology, oncology, day surgery), four storeys of light limestone with anthracite fins between tall windows, a blue-panelled two-storey entrance hall under a railed terrace, a plant room and roof lights on the deck (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-square-cafe",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Lower Town: the café on the square, its ground floor glazed round the corner under a long anthracite canopy, warm red brick over it, a roof terrace under a timber pergola with planters looking over the square (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-staff-galleries",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the nurses' and doctors' residence, three storeys of flats in muted terracotta panels and off-white render opening on to deck galleries along the front, an outside concrete stair at each end, a roof deck with solar panels (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-stepped-terraces",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Hillside: three homes stepping down the slope, three, two and one storeys of limestone and weathered timber slats, each roof the terrace of the one above with rails and planters, an outside stair from each terrace to the next (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-training-centre",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: the nursing school, terracotta rainscreen panels between white concrete floor bands, a glass lantern tower on its flank rising a storey over the roof, lecture rooms and a skills lab, a roof deck with a pavilion and roof lights (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-works-depot",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Lower Town: the works and maintenance depot, a high grey corrugated shed with two roller-door bays under a shallow gable, a brick office block at its end with a railed lookout roof (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "sky-basalt-floor",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "sky-basalt-lobby",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "sky-basalt-roof",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "sky-spire-floor",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "sky-spire-lobby",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "sky-spire-roof",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "sky-terrace-floor",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "sky-terrace-lobby",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "sky-terrace-roof",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-gable-flats-sage",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: four storeys of flats under a steep slate gable, rendered in pale sage (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-hill-flats-brick",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: four storeys of flats in brown brick with charcoal bands at the slabs and balconies (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-loggia-flats-ochre",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: five storeys of ochre-rendered flats, each with a recessed loggia (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-sawtooth-rowhouses-terra",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: a row of three-storey houses in terracotta panels under sawtooth roofs (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-white-gable-house",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "building",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: a two-storey house rendered white under a steep dark gable (modelled in Blender, 2026-12-05)"
+    },
+    {
+      "id": "hq-square-cafe-blue",
+      "procedural": "art/blender/br/build_towns.mjs",
+      "class": "building",
+      "ring": "dwelling",
+      "collision": "boxes",
+      "use": "Central Hospital quarter: a café in steel-blue panels with flats over it (modelled in Blender, 2026-12-05)"
     }
   ],
   "skipped": [

@@ -11,9 +11,9 @@ import {
 } from "@/lib/fps/br/world";
 
 let hf: Heightfield;
-const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync("public/fps/br/world.v7.json", "utf8")) as WorldMeta;
 beforeAll(async () => {
-  const file = readFileSync("public/fps/br/height.v7.hf");
+  const file = readFileSync("public/fps/br/height.v8.hf");
   hf = await decodeHeightfield(
     file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
   );

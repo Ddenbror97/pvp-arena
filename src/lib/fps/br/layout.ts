@@ -5,6 +5,7 @@ import { islandWalls, PRISON_WALL } from "./walls";
 import entranceSites from "./entrance-sites.json";
 import arenaPlan from "./arena-plan.json";
 import hospitalPlan from "./hospital-plan.json";
+import hospitalQuarterPlan from "./hospital-quarter.json";
 import blackwaterPlan from "./blackwater-plan.json";
 import locationBuildings from "./location-buildings.json";
 import { FORTRESS } from "./fortress-plan";
@@ -4135,7 +4136,8 @@ function hospital(poi: Poi, out: Placement[], ctx: Context) {
   at("brick-shop", -40, -142, 0);
   at("helideck", 160, 50, 0);
   scatter("car-sedan", 8, -35, -175, 50, 20, 607);
-  scatter("car-sedan", 12, 0, 130, 120, 40, 604);
+  // (Inside the quarter's ring road since 2026-12-05: they stood across Market Street.)
+  scatter("car-sedan", 8, 100, 112, 40, 14, 604);
   scatter("car-cruiser", 4, -110, 90, 40, 40, 605);
   scatter("car-pickup", 5, 110, -100, 40, 30, 606);
   // The courtyard between the two wings (location audit 2026-11-09: 36 m of bare paving): a
@@ -4157,7 +4159,239 @@ function hospital(poi: Poi, out: Placement[], ctx: Context) {
     [5, -12, "oxygen-tank", 0],
   ] as const)
     at(m, dx, dz, t as Placement["turn"]);
-  void ctx;
+  hospitalQuarter(poi, out, ctx);
+}
+
+/**
+ * The hospital quarter (owner, 2026-12-05: "Central Hospital … Expansion", the hospital in the
+ * middle and the new buildings on all four sides; "the expended nighberhoods should be fun to
+ * play around not generic and flat"): 29 buildings modelled in Blender (towns/designs_hospital.py)
+ * outside a ring road round the campus, on the plots art/br/hospital_quarter.py graded for them
+ * (hospital-quarter.json: the lots, streets and plazas, POI-relative). Then what makes the
+ * streets a place to fight through: lamps along both pavements, the high street's benches, bins,
+ * shelters and café tables, the ambulance bay's ambulances and barriers, a car park, the hill's
+ * front gardens, the service yards' skips and pallets, and in each gap between two buildings a
+ * piece of cover across it (cars, barriers, hedges, skips), so no alley is a bare run.
+ */
+export const HOSPITAL_QUARTER = hospitalQuarterPlan as {
+  poi: string;
+  lots: Array<{ design: string; x: number; z: number; turn: Placement["turn"] }>;
+  roads: Array<{ name: string; width: number; points: Array<[number, number]> }>;
+  plazas: Array<{ name: string; rect: [number, number, number, number] }>;
+};
+
+function hospitalQuarter(poi: Poi, out: Placement[], ctx: Context) {
+  const Q = HOSPITAL_QUARTER;
+  const W = (dx: number, dz: number) => [poi.x + dx, poi.z + dz] as const;
+  // The buildings first, each on its plot (level at its street's height, which on the hill and
+  // the north-east rise is not the campus pad's: groundPlacer would sink a plot 0.3–1.5 m over
+  // the pad to the pad, its doors under the pavement), at the plot's low point; the hospital's
+  // own where that is the pad's, else on the terrain as the countryside's. Everything else then
+  // keeps clear of them and their doors.
+  const pad = poi.padHeight ?? 0;
+  for (const lot of Q.lots) {
+    const [x, z] = W(lot.x, lot.z);
+    const [w, d] = footAt(lot.design, lot.turn);
+    let low = Infinity;
+    for (const [px, pz] of [
+      [x, z],
+      [x - w / 2, z - d / 2],
+      [x + w / 2, z - d / 2],
+      [x - w / 2, z + d / 2],
+      [x + w / 2, z + d / 2],
+    ] as const)
+      low = Math.min(low, ctx.heightAt(px, pz));
+    out.push({
+      model: lot.design,
+      x: +x.toFixed(2),
+      y: +low.toFixed(2),
+      z: +z.toFixed(2),
+      turn: lot.turn,
+      poi: Math.abs(low - pad) < 1.4 ? poi.id : "countryside",
+    });
+  }
+  const put = groundPlacer(ctx, out, poi.id, poi.x, poi.z, 470);
+  const try_ = (model: string, dx: number, dz: number, turn: Placement["turn"], margin = 0.4) => {
+    const [x, z] = W(dx, dz);
+    return put(model, x, z, turn, { margin, flat: 0.8 });
+  };
+  /** Small dressing whose footprint the placers do not know (a hedge, a tree, a stretcher):
+   * set on the ground where it is put, in spots chosen clear of the doors and the streets. */
+  const set = (model: string, dx: number, dz: number, turn: Placement["turn"] = 0, up = 0) => {
+    const [x, z] = W(dx, dz);
+    const y = ctx.heightAt(x, z);
+    out.push({
+      model,
+      x: +x.toFixed(2),
+      y: +(y + up).toFixed(2),
+      z: +z.toFixed(2),
+      turn,
+      poi: Math.abs(y - pad) < 1.4 ? poi.id : "countryside",
+    });
+  };
+  // The ring's four sides (the JSON's first four roads), and the side of each the buildings
+  // stand on (+1: the larger coordinate).
+  const ring = Q.roads.slice(0, 4).map((r) => {
+    const [[x0, z0], [x1, z1]] = [r.points[0]!, r.points[r.points.length - 1]!];
+    const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+    const at = alongX ? z0 : x0;
+    const lots = Q.lots.filter((l) => Math.abs((alongX ? l.z : l.x) - at) < 40);
+    const outward = Math.sign(lots.reduce((s, l) => s + (alongX ? l.z : l.x) - at, 0)) || 1;
+    return {
+      alongX,
+      at,
+      outward,
+      lots,
+      a0: alongX ? Math.min(x0, x1) : Math.min(z0, z1),
+      a1: alongX ? Math.max(x0, x1) : Math.max(z0, z1),
+    };
+  });
+  // Lamps along both pavements (5.6 m off the centre line), staggered every 17 m.
+  for (const side of ring)
+    for (let a = side.a0 + 16, k = 0; a <= side.a1 - 16; a += 17, k++) {
+      const off = (k % 2 ? 1 : -1) * 5.6;
+      const facing: Placement["turn"] = side.alongX ? (off > 0 ? 2 : 0) : off > 0 ? 3 : 1;
+      if (side.alongX) try_("street-lamp", a, side.at + off, facing, 0.2);
+      else try_("street-lamp", side.at + off, a, facing, 0.2);
+    }
+  // Traffic signals at the ring's corners and where Ambulance Road meets it.
+  for (const [dx, dz, t] of [
+    [-166, -211, 1],
+    [211, -211, 3],
+    [211, 141, 3],
+    [-166, 141, 1],
+    [57, 141, 3],
+  ] as const)
+    try_("traffic-signal", dx, dz, t as Placement["turn"], 0.2);
+  // The high street (Market Street, facing the emergency department): shelters, benches, bins
+  // and bike stands on the shops' side, café tables, planters and trees on Market Square.
+  for (const [m, dx, dz, t] of [
+    ["tram-shelter", -100, 147.5, 2],
+    ["tram-shelter", 104, 147.5, 2],
+    ["bench-modern", -64, 141.8, 2],
+    ["bench-modern", -30, 141.8, 2],
+    ["bench-modern", 34, 141.8, 2],
+    ["bench-modern", 136, 141.8, 2],
+    ["city-bin", -70, 140.8, 0],
+    ["city-bin", 30, 140.8, 0],
+    ["city-bin", 130, 140.8, 0],
+    ["bay-bike-stand", -134, 142, 0],
+    ["bay-bike-stand", 72, 142, 0],
+    ["kiosk", 2, 166, 2],
+    ["picnic-table", -2, 150, 1],
+    ["picnic-table", 7, 152, 1],
+    ["bay-planter", -3, 158, 0],
+    ["bay-planter", 8, 160, 0],
+    ["phone-booth", -138, 147, 2],
+  ] as const)
+    try_(m, dx, dz, t as Placement["turn"]);
+  set("tree-birch", -3.5, 168.5);
+  set("tree-birch", 8.5, 168.5);
+  // The ambulance bay by the emergency department: its bays' lines, three ambulances backed in,
+  // stretchers, the sign and the barriers that close it to the street.
+  const [b0, b1, b2, b3] = Q.plazas.find((p) => p.name === "Ambulance bay")!.rect;
+  const bx = (b0 + b2) / 2,
+    bz = (b1 + b3) / 2;
+  try_("lot-lines", bx, bz, 0, 0.05);
+  for (const ax of [bx - 12, bx, bx + 12]) set("civ-ambulance", ax, bz - 1, 2);
+  set("hosp-stretcher", bx - 6, b1 + 1.5, 1);
+  set("hosp-stretcher", bx + 6, b1 + 1.5, 1);
+  set("hosp-sign", b2 + 2.5, b1 + 1.5, 3);
+  for (const ax of [b0 + 4, b0 + 15, b0 + 28]) try_("jersey", ax, b3 + 1.4, 0, 0.2);
+  // The car park off Hospital Avenue: a row of bays down each side of its aisle, cars in most.
+  const [c0, c1, c2, c3] = Q.plazas.find((p) => p.name === "Hospital car park")!.rect;
+  const cx = (c0 + c2) / 2,
+    cz = (c1 + c3) / 2;
+  try_("lot-lines", cx, cz, 1, 0.05);
+  for (let k = 0; k < 6; k++) {
+    const z = c1 + 4 + k * 6;
+    if (k !== 2) set(k % 2 ? "car-sedan" : "car-pickup", c0 + 3.2, z, 1);
+    if (k !== 4) set(k % 3 ? "car-sedan" : "car-cruiser", c2 - 3.2, z, 3);
+  }
+  set("dumpsters", cx, c1 - 1.5, 0);
+  // Cover across every gap between two neighbours on a side, in turn: a parked car behind a
+  // barrier, skips with pallets and crates, a hedge pair with a bench, bins behind a low wall.
+  // [model, along, out from the pavement's edge, quarter turn from facing the street, set]
+  const covers: Array<Array<[string, number, number, number, boolean]>> = [
+    [
+      ["car-sedan", 0, 3.5, 1, true],
+      ["jersey", 0, 8.5, 0, false],
+    ],
+    [
+      ["dumpsters", -1.5, 4, 0, false],
+      ["pallets", 2.5, 7, 0, false],
+      ["crates-barrels", -1, 10, 0, false],
+    ],
+    [
+      ["bush-tall", -2, 4, 0, true],
+      ["bush-tall", 2, 7, 0, true],
+      ["bench-park", 0, 10.5, 2, false],
+    ],
+    [
+      ["lot-wall-concrete", 0, 5, 0, true],
+      ["wheelie-bins", 0, 9, 0, false],
+    ],
+  ];
+  let salt = 0;
+  for (const side of ring) {
+    const spans = side.lots
+      .map((l) => {
+        const [w, d] = footAt(l.design, l.turn);
+        const a = side.alongX ? l.x : l.z;
+        const half = (side.alongX ? w : d) / 2;
+        return [a - half, a + half] as const;
+      })
+      .sort((p, q) => p[0] - q[0]);
+    for (let i = 0; i + 1 < spans.length; i++) {
+      const g0 = spans[i]![1],
+        g1 = spans[i + 1]![0];
+      if (g1 - g0 < 7) continue;
+      const mid = (g0 + g1) / 2;
+      // (Not across a link road or the car park.)
+      const [mx, mz] = side.alongX
+        ? [mid, side.at + side.outward * 12]
+        : [side.at + side.outward * 12, mid];
+      const [wx, wz] = W(mx, mz);
+      if (roadDistance(ctx.meta, wx, wz) < 10) continue;
+      if (
+        Q.plazas.some(
+          ({ rect: [p0, p1, p2, p3] }) => mx > p0 - 4 && mx < p2 + 4 && mz > p1 - 4 && mz < p3 + 4,
+        )
+      )
+        continue;
+      const base: Placement["turn"] = side.alongX
+        ? side.outward > 0
+          ? 0
+          : 2
+        : side.outward > 0
+          ? 1
+          : 3;
+      for (const [m, da, dout, t, small] of covers[salt++ % covers.length]!) {
+        const a = mid + da,
+          o = side.at + side.outward * (6.5 + dout);
+        const turn = ((base + t) % 4) as Placement["turn"];
+        const [dx, dz] = side.alongX ? [a, o] : [o, a];
+        if (small) set(m, dx, dz, turn);
+        else try_(m, dx, dz, turn, 0.3);
+      }
+    }
+  }
+  // Hill Road's houses: hedges along their front gardens.
+  for (const lot of Q.lots.filter((l) => l.x > 200)) {
+    const [, d] = footAt(lot.design, lot.turn);
+    set("bush-round", lot.x - 7, lot.z - d / 2 - 1.5);
+    set("bush-round", lot.x - 7, lot.z + d / 2 + 1.5);
+  }
+  // Clinic Street's service yards: a barrier at the works' gate, skips, pallets, a blast wall.
+  for (const [m, dx, dz, t] of [
+    ["road-barrier", -172, -158, 1],
+    ["pallets", -190, -160, 0],
+    ["dumpsters", -190, -122, 1],
+    ["crates-barrels", -190, -90, 0],
+    ["elec-cabinet", -172, -96, 1],
+  ] as const)
+    try_(m, dx, dz, t as Placement["turn"]);
+  set("hesco", -180, -126, 0);
 }
 
 /** The mega hospital's blocks (centre, POI-relative) and sky bridges (centre, floor height,

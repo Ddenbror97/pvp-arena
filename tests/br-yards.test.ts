@@ -11,7 +11,7 @@ const buffer = (path: string) => {
   const f = readFileSync(path);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
-const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync("public/fps/br/world.v7.json", "utf8")) as WorldMeta;
 const collision = JSON.parse(
   readFileSync("public/fps/br/models/collision.json", "utf8"),
 ) as CollisionData;
@@ -21,8 +21,8 @@ const manifest = JSON.parse(readFileSync("public/fps/br/models/models.json", "ut
 let island: Island;
 beforeAll(async () => {
   const [hf, cover] = await Promise.all([
-    decodeHeightfield(buffer("public/fps/br/height.v7.hf")),
-    decodeLandCover(buffer("public/fps/br/landcover.v5.lc")),
+    decodeHeightfield(buffer("public/fps/br/height.v8.hf")),
+    decodeLandCover(buffer("public/fps/br/landcover.v6.lc")),
   ]);
   island = buildIsland(hf, cover, meta, collision);
 }, 60_000);

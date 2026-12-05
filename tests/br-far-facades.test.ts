@@ -32,7 +32,7 @@ const manifest = JSON.parse(fs.readFileSync(pub(WORLD_ASSETS.models), "utf8")) a
   models: Record<string, Entry>;
 };
 const layout = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v9.json"), "utf8"),
+  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v10.json"), "utf8"),
 ) as {
   width: number;
   height: number;
@@ -142,7 +142,8 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
     // far-facades-v4. And La Shopping's garage and eight city buildings, lashop-v1, 2026-11-29:
     // far-facades-v5, the mall kept off it. And the towns' 18 new designs, more-v1, 2026-11-29:
     // far-facades-v6. And 53 town-kit designs with their slits closed and the rebuilt school,
-    // slits-v1, 2026-11-29: far-facades-v7.)
+    // slits-v1, 2026-11-29: far-facades-v7. And the hospital quarter's 29 buildings and the
+    // three Skyline towers' nine storeys, quarter-v1, 2026-12-05: far-facades-v10.)
     const before = {
       models: {
         ...kept["garrison-v2"]!.models,
@@ -152,6 +153,7 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         ...kept["lashop-v1"]!.models,
         ...kept["more-v1"]!.models,
         ...kept["slits-v1"]!.models,
+        ...kept["quarter-v1"]!.models,
       },
     };
     for (const [id, m] of far) {

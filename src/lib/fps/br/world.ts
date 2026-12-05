@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "pitch-v1",
+  revision: "quarter-v2",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -38,13 +38,17 @@ export const WORLD_ASSETS = {
   // height.v7 (2026-12-04, art/br/runway_trench.py; owner: "military land strip not correct"):
   // the old south road's cut across the same runway filled (up to 1.5 m deep, 944–980 m from
   // its west end, left when runway_road.py took the road off), from the apron to the coast.
-  height: "/fps/br/height.v7.hf",
+  // height.v8, landcover.v6, world.v7 (2026-12-05, art/br/hospital_quarter.py): the Central
+  // Hospital quarter: a ring road round the campus and three links onto the network, graded (at
+  // most 8 %, level across with their pavements), its 29 building plots and three plazas
+  // levelled, pavements and plots paved; the ground surface re-baked (surface-v6).
+  height: "/fps/br/height.v8.hf",
   // landcover.v5, world.v5 (2026-11-23, art/br/runway_road.py): the base's south road (1095)
   // ends 50 m out on the flight line instead of crossing the runway to the coast road; the
   // ground surface re-baked from it (surface-v5).
-  landcover: "/fps/br/landcover.v5.lc",
+  landcover: "/fps/br/landcover.v6.lc",
   // world.v6 (2026-11-29): world.v5 with Southgate named La Shopping (its mall, layout.ts).
-  meta: "/fps/br/world.v6.json",
+  meta: "/fps/br/world.v7.json",
   // sites-v1 (the facades-v1 manifest, its mid-distance LODs of 54 models on the facade atlas,
   // with the 2026-11-11 location models added by add_models.mjs; "sites" because a
   // locations-v1 revision already existed) with the works halls' fit-outs measured again and
@@ -484,10 +488,19 @@ export const WORLD_ASSETS = {
   // (10 cm, not 5: the server's baked island holds every placement's boxes, and 5 cm slices
   // put the room's memory over its budget, br-worker-memory; fire-lookout left as it was, and
   // hosp-main, whose roof stair head stands in a roof plane: br-hospital.)
-  models: "/fps/br/models/models.pitch-v1.json",
+  // quarter-v2 (2026-12-05, owner: "Battle Royale – Central Hospital & Skyline Residences
+  // Expansion"): pitch-v1 with the 38 new models modelled in Blender (art/blender/br/towns:
+  // designs_hospital.py, the 29 buildings ringing the hospital; skytower.py, the three new
+  // Skyline towers' lobby, floor and roof storeys), published as the town kit's are
+  // (build_towns.mjs header: quarter-b1 → quarter-a → zfix-v30 → quarter-v1, their glass
+  // breakable panes; collision filled), and the far atlas laid out and photographed again with
+  // them on it (far-facades-v10: 333 buildings on 4096 × 1984 at 1.9 px/m; the other buildings'
+  // views as they were).
+  models: "/fps/br/models/models.quarter-v2.json",
   // The collision is crates-v1's with seams-v1's stair and slot boxes (ruleset 42), relabelled
-  // with each models revision since, and pitch-v1's roofs (ruleset 44).
-  collision: "/fps/br/models/collision.pitch-v1.json",
+  // with each models revision since, pitch-v1's roofs (ruleset 44) and quarter-v1's 38 new
+  // models (ruleset 45).
+  collision: "/fps/br/models/collision.quarter-v2.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
@@ -503,8 +516,10 @@ export const DOOR_ASSETS = {
   // house tile the infill's doors use (the bake drew the same door again; the atlas unchanged).
   // v32 (2026-11-29): v31 with the 53 slits-v1 designs' and the new school's 180 doors
   // (build_towns.mjs), on the four tiles the town kit's doors use.
-  meta: "/fps/br/models/doors.v32.json",
-  atlas: "/fps/br/models/doors.v32.webp",
+  // v33 (2026-12-05): v32 with the hospital quarter's 29 buildings' and the three Skyline
+  // towers' storeys' doors (build_towns.mjs), on the town kit's tiles.
+  meta: "/fps/br/models/doors.v33.json",
+  atlas: "/fps/br/models/doors.v33.webp",
 } as const;
 
 /** Refuse a partially deployed/cached pair instead of drawing a different world than physics. */

@@ -36,14 +36,14 @@ const buffer = (path: string) => {
   const f = readFileSync(path);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
-const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync("public/fps/br/world.v7.json", "utf8")) as WorldMeta;
 const collision = JSON.parse(
   readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"),
 ) as CollisionData;
 let world: StaticWorld, layout: Placement[], a: WorldItem[], rollMs: number;
 beforeAll(async () => {
-  const hf = await decodeHeightfield(buffer("public/fps/br/height.v7.hf"));
-  const cover = await decodeLandCover(buffer("public/fps/br/landcover.v5.lc"));
+  const hf = await decodeHeightfield(buffer("public/fps/br/height.v8.hf"));
+  const cover = await decodeLandCover(buffer("public/fps/br/landcover.v6.lc"));
   ({ layout, solid: world } = buildIsland(hf, cover, meta, collision));
   const t = performance.now();
   a = rollLoot(1234, layout, collision, world, meta);

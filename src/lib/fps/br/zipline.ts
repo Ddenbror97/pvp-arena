@@ -1,3 +1,4 @@
+import { skylineZipDefs } from "./skyline-zip";
 import type { StaticWorld } from "./static-world";
 
 /**
@@ -100,6 +101,11 @@ export type ZipLineDef = {
   endSpeed: number;
   /** The pull-up over the start's rail (m the body rises over it). */
   pullLift: number;
+  /**
+   * A rooftop line's landing (skyline-zip.ts): the deck the rider drops onto (world y). Absent:
+   * a timber platform `platformY` over the ground under the cable's end.
+   */
+  landY?: number;
 };
 
 export const ZIPLINE_DEFS: readonly ZipLineDef[] = [
@@ -142,6 +148,8 @@ export const ZIPLINE_DEFS: readonly ZipLineDef[] = [
     // The platform's rail stands 1.1 m: a higher pull-up than over the watchtower's 0.76 m.
     pullLift: 1.15,
   },
+  // Skyline Residences' rooftop lines (2026-12-05).
+  ...skylineZipDefs(2),
 ];
 
 /** The ride's phases, from its elapsed time. */
@@ -282,7 +290,7 @@ function buildLine(def: ZipLineDef) {
   /** Where the rider steps off (feet, world): on the landing platform just past the cable's end. */
   const landing = (groundAt: (x: number, z: number) => number) => ({
     x: E.x + dir[0] * ZIPLINE.landAhead,
-    y: groundAt(E.x, E.z) + ZIPLINE.platformY,
+    y: def.landY ?? groundAt(E.x, E.z) + ZIPLINE.platformY,
     z: E.z + dir[1] * ZIPLINE.landAhead,
   });
   /** A rider's time into the ride from where they are (others: rows carry positions, not ride
@@ -575,6 +583,59 @@ export function zipStations(groundAt: (x: number, z: number) => number): {
     const [dx, dz] = line.dir,
       [sx, sz] = line.side;
     const e = line.end;
+    if (line.landY !== undefined) {
+      // A rooftop line (skyline-zip.ts). At its start, a steel gantry on the deck: two posts
+      // either side of the stand, a beam over it and an arm out over the parapet to the cable's
+      // first point. At its end, an A-frame standing on the landing deck, braced by two raking
+      // struts to plates ahead; the deck is the platform.
+      const st = line.stand,
+        s0 = line.start;
+      const gx = st.x - dx * 0.3,
+        gz = st.z - dz * 0.3;
+      const gTop = s0.y + 0.52;
+      for (const side of [-1, 1]) {
+        const px = gx + sx * 0.85 * side,
+          pz = gz + sz * 0.85 * side;
+        box("steel", px, pz, st.y, gTop, 0.08, 0.08);
+        box("steel", px, pz, st.y, st.y + 0.03, 0.22, 0.22, false);
+        stays.push({
+          from: [px, gTop - 0.2, pz],
+          to: [px - dx * 1.3, st.y + 0.05, pz - dz * 1.3],
+          strut: true,
+        });
+      }
+      // The beam across the gantry's top and the arm out to the cable's first point (drawn).
+      const bx = Math.abs(sx) * 0.86 + 0.08,
+        bz = Math.abs(sz) * 0.86 + 0.08;
+      box("steel", gx, gz, gTop - 0.18, gTop, bx, bz, false);
+      const ax = (gx + s0.x) / 2,
+        az = (gz + s0.z) / 2;
+      box(
+        "steel",
+        ax,
+        az,
+        gTop - 0.2,
+        gTop,
+        Math.abs(s0.x - gx) / 2 + 0.07,
+        Math.abs(s0.z - gz) / 2 + 0.07,
+        false,
+      );
+      const deck = line.landY;
+      const frameX = e.x + dx * 0.4,
+        frameZ = e.z + dz * 0.4;
+      const frameTop = e.y + 0.55;
+      for (const side of [-1, 1]) {
+        const px = frameX + sx * 1.55 * side,
+          pz = frameZ + sz * 1.55 * side;
+        box("steel", px, pz, deck, frameTop, 0.12, 0.12);
+        box("steel", px, pz, deck, deck + 0.03, 0.3, 0.3, false);
+        const ax2 = e.x + dx * 2.2 + sx * 2.0 * side,
+          az2 = e.z + dz * 2.2 + sz * 2.0 * side;
+        box("steel", ax2, az2, deck, deck + 0.04, 0.2, 0.2, false);
+        stays.push({ from: [px, frameTop - 0.4, pz], to: [ax2, deck + 0.04, az2], strut: true });
+      }
+      continue;
+    }
     const eg = groundAt(e.x, e.z);
     const frameX = e.x + dx * 0.4,
       frameZ = e.z + dz * 0.4;

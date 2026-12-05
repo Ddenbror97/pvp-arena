@@ -147,7 +147,9 @@ async function readBlender(file) {
       const nrm = p.getAttribute("NORMAL").getArray();
       // Blender writes its default colour layer first (white); the tints are the last one.
       const ca = p.getAttribute("COLOR_1") ?? p.getAttribute("COLOR_0");
-      const cmax = ca ? (ca.getComponentType() === 5123 ? 65535 : 255) : 1;
+      // (Blender 4.2 writes the tints as floats: 5126, already 0–1.)
+      const type = ca?.getComponentType();
+      const cmax = !ca || type === 5126 ? 1 : type === 5123 ? 65535 : 255;
       const col = ca?.getArray();
       const csz = ca?.getElementSize() ?? 4;
       const idx = p.getIndices()?.getArray() ?? [...Array(pos.length / 3).keys()];

@@ -17,12 +17,12 @@ const buffer = (path: string) => {
   const f = readFileSync(`${ROOT}/${path}`);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
-const meta = JSON.parse(readFileSync(`${ROOT}/public/fps/br/world.v6.json`, "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync(`${ROOT}/public/fps/br/world.v7.json`, "utf8")) as WorldMeta;
 const collision = JSON.parse(
   readFileSync(`${ROOT}/public${WORLD_ASSETS.collision}`, "utf8"),
 ) as CollisionData;
-const hf = await decodeHeightfield(buffer("public/fps/br/height.v7.hf"));
-const cover = await decodeLandCover(buffer("public/fps/br/landcover.v5.lc"));
+const hf = await decodeHeightfield(buffer("public/fps/br/height.v8.hf"));
+const cover = await decodeLandCover(buffer("public/fps/br/landcover.v6.lc"));
 const { solid: world } = buildIsland(hf, cover, meta, collision);
 
 type Route = number[][];

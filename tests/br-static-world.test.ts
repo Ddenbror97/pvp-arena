@@ -18,7 +18,7 @@ const buffer = (path: string) => {
   const f = readFileSync(path);
   return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength);
 };
-const meta = JSON.parse(readFileSync("public/fps/br/world.v6.json", "utf8")) as WorldMeta;
+const meta = JSON.parse(readFileSync("public/fps/br/world.v7.json", "utf8")) as WorldMeta;
 const collision = JSON.parse(
   readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"),
 ) as CollisionData;
@@ -28,9 +28,9 @@ const models = JSON.parse(readFileSync(`public${WORLD_ASSETS.models}`, "utf8")) 
 let hf: Heightfield, world: StaticWorld, layout: Placement[];
 let roadGrade: ReturnType<typeof createRoadGrade>;
 beforeAll(async () => {
-  hf = await decodeHeightfield(buffer("public/fps/br/height.v7.hf"));
+  hf = await decodeHeightfield(buffer("public/fps/br/height.v8.hf"));
   roadGrade = createRoadGrade(meta, (x, z) => hf.heightAt(x, z));
-  const cover = await decodeLandCover(buffer("public/fps/br/landcover.v5.lc"));
+  const cover = await decodeLandCover(buffer("public/fps/br/landcover.v6.lc"));
   ({ layout, solid: world } = buildIsland(hf, cover, meta, collision));
 }, 60_000);
 
@@ -276,6 +276,12 @@ describe("Project Island static world", () => {
           (big[i]!.model === "heli-ambulance" && /-roof-a$/.test(big[j]!.model)) ||
           // The station's platform runs up to its back wall; the arena's escalators, pitch lines
           // and goals stand inside it (Arena District, 2026-11-14).
+          // Skyline's three Blender towers (2026-12-05): one column of storeys, each storey's
+          // stair handrail rising into the landing of the storey over it.
+          (/^sky-/.test(big[i]!.model) &&
+            /^sky-/.test(big[j]!.model) &&
+            big[i]!.x === big[j]!.x &&
+            big[i]!.z === big[j]!.z) ||
           (big[i]!.model === "station-platform" && big[j]!.model === "rail-station") ||
           (big[i]!.model === "rail-station" && big[j]!.model === "station-platform") ||
           (big[i]!.model === "arena" && INSIDE_ARENA.has(big[j]!.model)) ||

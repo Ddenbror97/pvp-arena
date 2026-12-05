@@ -203,15 +203,20 @@ export function createDoorRenderer(scene: THREE.Scene, set: DoorSet, look: DoorL
     const s = slot[id]!;
     if (s < 0) return;
     const f = fit(id);
-    const w = f.width - 2 * f.lining - 0.01,
-      h = f.y1 - f.y0 - f.lining - 0.01;
+    // The leaf runs 5 mm into its jambs, its head and the floor (owner, 2026-12-05: "gaps at
+    // frontdoor and backdoor"): it stopped 5 mm short of each, a hairline of daylight round
+    // every closed door. Its edges are inside the lining's boxes, so nothing fights.
+    const lined = f.lining > 0,
+      w = lined ? f.width - 2 * f.lining + 0.01 : f.width - 0.01,
+      bottom = lined ? f.y0 - 0.005 : f.y0 + 0.005,
+      h = lined ? f.y1 - f.lining + 0.005 - bottom : f.y1 - f.y0 - 0.01;
     // Hinged on the left seen from outside; opening swings it inward.
     const rx = Math.cos(f.theta),
       rz = -Math.sin(f.theta);
     const hx = f.cx - (rx * w) / 2,
       hz = f.cz - (rz * w) / 2;
     const a = f.theta + angle[id]!;
-    pos.set(hx + (Math.cos(a) * w) / 2, f.y0 + 0.005 + h / 2, hz - (Math.sin(a) * w) / 2);
+    pos.set(hx + (Math.cos(a) * w) / 2, bottom + h / 2, hz - (Math.sin(a) * w) / 2);
     q.setFromAxisAngle(up, a);
     scl.set(w, h, DOOR_THICKNESS * 0.6);
     panels.setMatrixAt(s, m4.compose(pos, q, scl));
