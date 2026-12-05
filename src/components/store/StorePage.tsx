@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Backpack, Check, Crosshair, Grid2X2, Package, Shirt, ShoppingBag, Wind } from "lucide-react";
+import {
+  Backpack,
+  Check,
+  Crosshair,
+  Grid2X2,
+  Package,
+  Shirt,
+  ShoppingBag,
+  Wind,
+} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/jackpot/math";

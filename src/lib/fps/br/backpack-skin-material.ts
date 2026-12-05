@@ -457,7 +457,9 @@ function packMatrix(mesh: THREE.Object3D, root: THREE.Object3D) {
   }
   const h = fit.max[1]! - fit.min[1]!;
   const c = [0, 1, 2].map((i) => (fit.min[i]! + fit.max[i]!) / 2);
-  tmp.makeTranslation(-c[0]!, -c[1]!, -c[2]!).premultiply(new THREE.Matrix4().makeScale(1 / h, 1 / h, 1 / h));
+  tmp
+    .makeTranslation(-c[0]!, -c[1]!, -c[2]!)
+    .premultiply(new THREE.Matrix4().makeScale(1 / h, 1 / h, 1 / h));
   return m.premultiply(tmp);
 }
 
@@ -479,7 +481,8 @@ function skinMaterial(
   const L = LEVEL_LOOK[level];
   const f = files(look, tier);
   const noise = texture(`${DIR}bp-noise${tier === "low" ? "-low" : ""}.webp`, false);
-  const stars = look === "galaxy" && tier !== "low" ? texture(STARS, false) : { value: placeholder };
+  const stars =
+    look === "galaxy" && tier !== "low" ? texture(STARS, false) : { value: placeholder };
   const relief = look === "molten" && tier !== "low";
   const material = new THREE.MeshStandardMaterial({
     name: `BackpackSkin:${skin}:${level}:${tier}`,
@@ -558,13 +561,15 @@ bpAz = normalize( normalMatrix * ( bpPackToMesh * vec3( 0.0, 0.0, 1.0 ) ) );`,
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${EMIT}`);
   };
   if (debugView)
-    material.onBeforeCompile = ((inner) => (shader: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => {
-      inner(shader, r);
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <dithering_fragment>",
-        `#include <dithering_fragment>\ngl_FragColor = vec4(${debugView}, 1.0);`,
-      );
-    })(material.onBeforeCompile);
+    material.onBeforeCompile = (
+      (inner) => (shader: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => {
+        inner(shader, r);
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <dithering_fragment>",
+          `#include <dithering_fragment>\ngl_FragColor = vec4(${debugView}, 1.0);`,
+        );
+      }
+    )(material.onBeforeCompile);
   material.customProgramCacheKey = () =>
     `${debugView}backpack-skin-${defines.BP_LOOK}-${defines.BP_TRI}-${defines.BP_LAYERS}-${defines.BP_STARS}-${defines.BP_RELIEF}`;
   materials.set(key, material);

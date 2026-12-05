@@ -92,12 +92,11 @@ export const BACKPACK_SKINS: Readonly<Record<BackpackSkinId, BackpackSkin>> = {
 };
 
 /** The store's and the database's ids (cosmetics.metadata.skin): the brief's internal names. */
-export const BACKPACK_SKIN_PRODUCT: Readonly<Record<Exclude<BackpackSkinId, "default">, string>> =
-  {
-    molten_core: "molten_core_backpack",
-    cosmic_infinity: "cosmic_infinity_backpack",
-    rgb_hyperdrive: "rgb_hyperdrive_backpack",
-  };
+export const BACKPACK_SKIN_PRODUCT: Readonly<Record<Exclude<BackpackSkinId, "default">, string>> = {
+  molten_core: "molten_core_backpack",
+  cosmic_infinity: "cosmic_infinity_backpack",
+  rgb_hyperdrive: "rgb_hyperdrive_backpack",
+};
 
 export function isBackpackSkinId(value: unknown): value is BackpackSkinId {
   return typeof value === "string" && (BACKPACK_SKIN_IDS as readonly string[]).includes(value);

@@ -89,7 +89,9 @@ describe("backpack skin in the battle royale player row (bits 26–27)", () => {
         expect(brChuteOf(field)).toBe("purple_dominion");
         expect(brWeaponSkinOf(field)).toBe(5);
         expect(brKnifeSkinOf(field)).not.toBeUndefined();
-        expect(brSkinOf(field)).toBe(brSkinOf(field - BR_PACK_SKIN_UNIT * BACKPACK_SKINS[pack].code));
+        expect(brSkinOf(field)).toBe(
+          brSkinOf(field - BR_PACK_SKIN_UNIT * BACKPACK_SKINS[pack].code),
+        );
         // The worn levels the character draws are the gear's alone.
         expect(decodeGear(field)).toEqual(decodeGear(gear));
       }

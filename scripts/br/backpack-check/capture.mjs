@@ -14,7 +14,9 @@ import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
 const args = process.argv.slice(2);
-const outDir = path.resolve(args.find((a) => !a.startsWith("--") && !a.startsWith("[")) ?? "art/br/build/backpack-check");
+const outDir = path.resolve(
+  args.find((a) => !a.startsWith("--") && !a.startsWith("[")) ?? "art/br/build/backpack-check",
+);
 fs.mkdirSync(outDir, { recursive: true });
 const js = (
   await build({
@@ -46,14 +48,25 @@ const browser = await chromium.launch({
 const [W, H] = [Number(process.env.W ?? 960), Number(process.env.H ?? 540)];
 const page = await browser.newPage({ viewport: { width: W, height: H } });
 page.on("pageerror", (e) => console.log("pageerror", e.message));
-page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && console.log("console", m.text()));
+page.on(
+  "console",
+  (m) => (m.type() === "error" || m.type() === "warning") && console.log("console", m.text()),
+);
 await page.goto(`http://localhost:${server.address().port}/?w=${W}&h=${H}`);
 await page.waitForFunction(() => window.ready, null, { timeout: 120_000 });
 if (args.includes("--bench")) {
   const out = [];
   for (const n of (process.env.BENCH_N ?? "1,5,10,25,50").split(",").map(Number))
-    for (const skin of (process.env.BENCH_SKINS ?? "default,molten_core,cosmic_infinity,rgb_hyperdrive,mixed").split(",")) {
-      const r = await page.evaluate((o) => window.bench(o), { n, skin, seconds: Number(process.env.BENCH_S ?? 4), tier: process.env.TIER ?? "high", dist: Number(process.env.DIST ?? 0) });
+    for (const skin of (
+      process.env.BENCH_SKINS ?? "default,molten_core,cosmic_infinity,rgb_hyperdrive,mixed"
+    ).split(",")) {
+      const r = await page.evaluate((o) => window.bench(o), {
+        n,
+        skin,
+        seconds: Number(process.env.BENCH_S ?? 4),
+        tier: process.env.TIER ?? "high",
+        dist: Number(process.env.DIST ?? 0),
+      });
       console.log(JSON.stringify(r));
       out.push(r);
     }
@@ -62,7 +75,10 @@ if (args.includes("--bench")) {
   const cases = JSON.parse(args.find((a) => a.startsWith("[")) ?? "null") ?? [["levels", {}]];
   for (const [name, o] of cases) {
     await page.evaluate((x) => window.show(x), o);
-    await page.screenshot({ path: path.join(outDir, `${name}.png`), omitBackground: Boolean(o.alpha) });
+    await page.screenshot({
+      path: path.join(outDir, `${name}.png`),
+      omitBackground: Boolean(o.alpha),
+    });
   }
   console.log("wrote", cases.length, "to", outDir);
 }

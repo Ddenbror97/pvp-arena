@@ -104,7 +104,13 @@ window.show = async ({
     applyBackpackSkin(o, lv as 1 | 2 | 3, id, tier);
     group.add(o);
   });
-  const yaw = { front: 0, rear: Math.PI, side: Math.PI / 2, "three-quarter": Math.PI / 4, top: 0.3 }[view];
+  const yaw = {
+    front: 0,
+    rear: Math.PI,
+    side: Math.PI / 2,
+    "three-quarter": Math.PI / 4,
+    top: 0.3,
+  }[view];
   const dist = (0.35 + 0.42 * levels.length) / zoom;
   const elev = view === "top" ? 1.1 : 0.12;
   camera.position.set(Math.sin(yaw) * dist, 0.24 + elev * dist * 0.4, Math.cos(yaw) * dist);
@@ -164,7 +170,17 @@ window.bench = async (o: unknown) => {
     const t0 = performance.now();
     renderer.render(scene, camera);
     // Wait for the frame (readPixels flushes the software rasterizer).
-    renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4));
+    renderer
+      .getContext()
+      .readPixels(
+        0,
+        0,
+        1,
+        1,
+        renderer.getContext().RGBA,
+        renderer.getContext().UNSIGNED_BYTE,
+        new Uint8Array(4),
+      );
     times.push(performance.now() - t0);
     await new Promise((r) => setTimeout(r, 0));
   }

@@ -182,7 +182,9 @@ if (args.includes("--packs")) {
           skin,
           view: "back-diag",
           br: true,
-          gear: 16 * ((chars.indexOf(skin) % 3) + 1) + 67108864 * codes[packs[chars.indexOf(skin) % packs.length]],
+          gear:
+            16 * ((chars.indexOf(skin) % 3) + 1) +
+            67108864 * codes[packs[chars.indexOf(skin) % packs.length]],
         }),
       );
 }
