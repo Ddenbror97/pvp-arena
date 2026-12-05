@@ -1,0 +1,11 @@
+Model Information:
+* title:	POLICE CAP 1
+* source:	https://sketchfab.com/3d-models/police-cap-1-8c0da39338e645e8aae8e3dc27972d3e
+* author:	alexhanks (https://sketchfab.com/alexhanks1)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "POLICE CAP 1" (https://sketchfab.com/3d-models/police-cap-1-8c0da39338e645e8aae8e3dc27972d3e) by alexhanks (https://sketchfab.com/alexhanks1) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

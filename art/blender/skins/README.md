@@ -525,3 +525,37 @@ python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-776
   ../../../public/fps/models/skins/the_champion-gloves-pistol 0.357,0.235,0.176 shared-c9db72450b69 \
   --leather=0.82,0.8,0.753 --cover=0.1 --nail=0.55,0.4,0.34
 ```
+
+## Officer Vice (officer_vice.py)
+
+A legendary Vice City Patrol skin (owner's brief, 2026-12-05). Her own face: Anna's CC4 head
+wrapped onto Alexander Antipov's "Female Head Textured" (officer_vice_face.py: aligned by the eyes
+and nose, the face ray-projected onto it, its colour sampled per texel), then sculpted
+(`glam`) and made up (officer_vice_tex.paint_makeup; the wrapped head has no lid edges, so the lid
+lines are arcs round each eye). The outfit (officer_vice_design.py): the top and briefs cut from
+her surface by fields (`top_field`, `briefs_field`, the gusset closed between the thighs), the
+cropped jacket warped on and cut 1 cm clear of the top (`jacket_body_field`, which also decides
+the skin cut under it), the cap's pieces each one flat swatch, built boots and gear.
+No holes: the skin round every garment's edge takes that garment's weights (`follow_*`), the skin
+under the cups is cut and pulled deep, the nipples are painted out (`paint_modesty`). The far
+level draws plain stand-ins of the top, jacket and cap (`stand_ins`, LOD_RANGE).
+
+```bash
+pip install bpy scipy pillow && npm ci
+python officer_vice.py -- build/ov/officer_vice.glb            # --fast for half-size textures
+python officer_vice.py -- build/ov/x.glb --shape build/ov/s.png # flat colours, bind pose
+G=build/ov/officer_vice.glb
+for r in police terrorist; do for l in 0 1 2 3; do python hole_check.py -- $G $r --escape --lod $l; done
+  python gap_check.py -- $G $r; done
+python mad_queen_check.py -- $G                                  # same atlas cells (shorts = briefs, band = belt)
+python mad_queen_poses.py -- $G police build/ov/look --poses idle,aim,crouch
+cp $G build/ov/officer_vice-forearm.webp ../../../public/fps/models/skins/
+python whiskey_fp_gloves.py -- /tmp/m4_plain.glb /tmp/vshared.glb shared-702d3b47b2ef \
+  ../../../public/fps/models/skins/officer_vice-gloves-rifle 0.651,0.443,0.361 shared-fd8a5b914ab7 --leather=0.075,0.068,0.072
+python whiskey_fp_gloves.py -- /tmp/deagle_plain.glb /tmp/vshared.glb shared-77627a72bccc \
+  ../../../public/fps/models/skins/officer_vice-gloves-pistol 0.651,0.443,0.361 shared-c9db72450b69 --leather=0.075,0.068,0.072
+node ../../../scripts/store/render-previews.mjs officer_vice
+```
+
+Result (2026-12-05): 0 see-through in every pose on both rigs at every level; 30.6k triangles,
+levels 12k / 5.2k / 2.95k, 2.8 MB.
