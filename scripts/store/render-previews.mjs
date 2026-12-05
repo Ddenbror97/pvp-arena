@@ -37,6 +37,7 @@ const SKINS = process.argv.slice(2).length
       "the_champion",
       "battle_bunny",
       "officer_vice",
+      "blackwater_raider",
     ];
 
 /**

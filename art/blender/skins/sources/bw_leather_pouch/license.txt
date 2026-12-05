@@ -1,0 +1,11 @@
+Model Information:
+* title:	Leather Ammo Pouch (ww1)
+* source:	https://sketchfab.com/3d-models/leather-ammo-pouch-ww1-70ba62f647e940e691e78bf0b61997f7
+* author:	Janovich (https://sketchfab.com/janovich3D)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Leather Ammo Pouch (ww1)" (https://sketchfab.com/3d-models/leather-ammo-pouch-ww1-70ba62f647e940e691e78bf0b61997f7) by Janovich (https://sketchfab.com/janovich3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

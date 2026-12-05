@@ -1,0 +1,11 @@
+Model Information:
+* title:	Undershirt
+* source:	https://sketchfab.com/3d-models/undershirt-2b27f3d96703411187aad64dde3e1f05
+* author:	Crezy3D (https://sketchfab.com/mr.alex7007)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Undershirt" (https://sketchfab.com/3d-models/undershirt-2b27f3d96703411187aad64dde3e1f05) by Crezy3D (https://sketchfab.com/mr.alex7007) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

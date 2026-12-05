@@ -559,3 +559,44 @@ node ../../../scripts/store/render-previews.mjs officer_vice
 
 Result (2026-12-05): 0 see-through in every pose on both rigs at every level; 30.6k triangles,
 levels 12k / 5.2k / 2.95k, 2.8 MB.
+
+## Blackwater Raider (blackwater.py)
+
+A mythic Blackwater Corsairs skin, on sale at $19.99 (owner's brief and concept image,
+2026-12-05): an original modern maritime raider. The fighter (`sources/fighter`) on the muscular
+anatomy (`blackwater_body.py`), the look designed in his bind space (`blackwater_design.py`),
+painted into one atlas (`blackwater_tex.py`, tattoos `blackwater_ink.py`) and fitted to each rig.
+Sources and everything evaluated: `blackwater_raider.assets.md`, `blackwater_raider.licenses.json`.
+
+| Part       | How                                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| wrap       | the shemagh download (`sources/bw_shemag`) recoloured burgundy and black; gold compass, skull and band |
+| neck rolls | two procedural lobed, twisted tubes on the neck                                                        |
+| goggles    | `sources/bw_glasses`, amber lens                                                                       |
+| tank       | Mad Joker's tank built on his body (a vest here: the field's cut is NaN on this body), charcoal ribs   |
+| chest rig  | H-straps snapped to the outermost surface, band, pouches (`bw_leather_pouches`, `bw_leather_pouch`)    |
+| chains     | procedural gold strands; the ship's-wheel pendant (`bw_wheel`), a disc medallion                       |
+| belt, sash | leather belt, anchor buckle (`bw_anchor`); a burgundy band, knot and two tails                          |
+| wrists     | watch, beads, wristband and cord; brass knuckle bars over the gloves                                    |
+| trousers   | Mad Joker's trousers with cargo pockets, dark fatigues; the pipeline's boots (`SK.boot_source`)        |
+
+Cosmetic bones: the back tail on `cloak_M1/M2` (Spine2), the sash tails on `robe_A*` and
+`robe_B*` (Hips), swung by `src/lib/fps/character-cloak.ts`.
+
+Levels of detail: 34.1k triangles, then 13k, 6.5k and 2.7k (`LOD_LEVELS`). The far levels draw
+The Undertaker's dark core (head, neck, torso, arms, forearms, thighs, shins; `far_core`, sized
+in `tag_lods`) so collapsed slits never show through; the skin under the tank is sunk 1 to 2.5 cm
+(`sink_under`) so the 1.5 cm error at LOD2 never lifts it through the tank.
+
+```bash
+python blackwater.py -- build/blackwater_raider.glb        # ~55 s
+cp build/blackwater_raider.glb build/blackwater_raider-forearm.webp ../../../public/fps/models/skins/
+G=../../../public/fps/models/skins/blackwater_raider.glb
+for r in police terrorist; do for l in 0 1 2 3; do
+  python hole_check.py -- $G $r --escape --lod $l --poses rest,aim,crouch,arms-up,prone; python gap_check.py -- $G $r --lod $l
+done; done
+node ../../../scripts/store/render-previews.mjs blackwater_raider
+```
+
+First-person gloves: `whiskey_fp_gloves.py` with his skin (0.678,0.471,0.388) and black leather
+(`--leather=0.045,0.04,0.038`), for the rifles' and the pistol's hands as in Whiskey Rose's section.

@@ -27,6 +27,7 @@ export const CHARACTER_SKIN_IDS = [
   "the_champion",
   "battle_bunny",
   "officer_vice",
+  "blackwater_raider",
 ] as const;
 export type CharacterSkinId = (typeof CHARACTER_SKIN_IDS)[number];
 export type SkinRig = "police" | "terrorist";
@@ -497,6 +498,49 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
     preview: { swatch: ["#121A3D", "#F2D18C", "#131214", "#C9CBD0", "#B3121F"] },
     availability: "released",
     collection: "vice_city_patrol",
+  },
+  blackwater_raider: {
+    id: "blackwater_raider",
+    code: 15,
+    name: "Blackwater Raider",
+    description:
+      "A modern maritime raider: a black-and-burgundy shemagh wrapped over his head and face with gold compass roses and skull-and-cutlass art, amber wraparound goggles, a charcoal tank under a black chest rig with worn leather pouches and brass canisters, gold chains with a ship's-wheel pendant, nautical tattoo sleeves, black fingerless gloves with brass knuckles, a gold watch, a burgundy waist sash, an anchor-buckle belt, dark cargo trousers and black lace-up boots.",
+    rarity: "mythic",
+    modes: ["duel", "bomb", "br"],
+    rigs: ["police", "terrorist"],
+    // art/blender/skins blackwater.py (owner's brief and concept image, 2026-12-05): the CC4
+    // "fighter" (topology and weights) drawn onto the muscular anatomy as The Champion's, but
+    // athletic; the wrap built from finnishssovec's shemag, original textile art and tattoos.
+    // Fitted to both rigs by his own weights: skeletons, hitboxes, animation and camera
+    // unchanged. The scarf's tail down the back swings on a cloak chain (cloak_M*) and the sash's
+    // two tails on robe chains (robe_A*, robe_B*), character-cloak.ts. Levels of detail
+    // (skin_lods.mjs). No vest range: the battle royale draws him whole. Code 15 (14 is Officer
+    // Vice's). Mythic, Blackwater Corsairs, on sale at $19.99 (owner,
+    // 2026-12-05): 20261205150000_fps_blackwater_raider_skin.sql,
+    // 20261205151000_store_release_blackwater_raider.sql.
+    asset: "/fps/models/skins/blackwater_raider.glb",
+    keepBase: { police: [], terrorist: [] },
+    firstPerson: {
+      gloves: "#151314",
+      sleeves: "#AD7863",
+      // His tanned forearm with the octopus sleeve, the gold link watch and the bead bracelet
+      // painted at the wrist (blackwater.py forearm_texture).
+      bareForearms: "/fps/models/skins/blackwater_raider-forearm.webp",
+      // Black leather fingerless gloves (whiskey_fp_gloves.py: his skin, black leather).
+      gloveMaps: {
+        "shared-702d3b47b2ef": {
+          map: "/fps/models/skins/blackwater_raider-gloves-rifle.webp",
+          normalMap: "/fps/models/skins/blackwater_raider-gloves-rifle-normal.webp",
+        },
+        "shared-77627a72bccc": {
+          map: "/fps/models/skins/blackwater_raider-gloves-pistol.webp",
+          normalMap: "/fps/models/skins/blackwater_raider-gloves-pistol-normal.webp",
+        },
+      },
+    },
+    preview: { swatch: ["#5C0911", "#0E0B0C", "#C79436", "#3D3D2C", "#AD7863"] },
+    availability: "released",
+    collection: "blackwater_corsairs",
   },
 };
 

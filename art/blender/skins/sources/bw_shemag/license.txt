@@ -1,0 +1,11 @@
+Model Information:
+* title:	shemag
+* source:	https://sketchfab.com/3d-models/shemag-ba78a5809c1f41a9bdb55d12ed8a3c29
+* author:	finnishssovec (https://sketchfab.com/finnishssovec)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "shemag" (https://sketchfab.com/3d-models/shemag-ba78a5809c1f41a9bdb55d12ed8a3c29) by finnishssovec (https://sketchfab.com/finnishssovec) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

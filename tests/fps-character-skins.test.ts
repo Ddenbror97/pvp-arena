@@ -95,7 +95,8 @@ describe("character skin registry", () => {
     expect(skinFromCode(12)).toBe("the_champion");
     expect(skinFromCode(13)).toBe("battle_bunny");
     expect(skinFromCode(14)).toBe("officer_vice");
-    expect(skinFromCode(15)).toBe("default");
+    expect(skinFromCode(15)).toBe("blackwater_raider");
+    expect(skinFromCode(16)).toBe("default");
   });
 });
 
@@ -620,6 +621,68 @@ describe("Officer Vice", () => {
     const folders = manifest.sources.map((src) => src.folder);
     expect(folders).toContain("head");
     expect(folders).not.toContain("javer");
+    for (const source of manifest.sources) {
+      const license = readFileSync(
+        `art/blender/skins/sources/${source.folder}/license.txt`,
+        "utf8",
+      );
+      expect(source.license).toBe("CC-BY-4.0");
+      expect(license, source.folder).toContain(source.url);
+      expect(license, source.folder).toContain("CC-BY-4.0");
+      expect(credits, source.title).toContain(source.url);
+    }
+    for (const unused of manifest.evaluated_not_used) {
+      expect(unused.license).toBe("CC-BY-4.0");
+      expect(unused.why.length).toBeGreaterThan(10);
+      expect(
+        readFileSync(`art/blender/skins/sources/${unused.folder}/license.txt`, "utf8"),
+        unused.folder,
+      ).toContain(unused.url);
+    }
+  });
+});
+
+describe("Blackwater Raider", () => {
+  const manifest = JSON.parse(
+    readFileSync("art/blender/skins/blackwater_raider.licenses.json", "utf8"),
+  ) as {
+    skin: string;
+    files: string[];
+    sources: { folder: string; title: string; author: string; url: string; license: string }[];
+    evaluated_not_used: { folder: string; url: string; license: string; why: string }[];
+  };
+  it("is Blackwater Raider, mythic, Blackwater Corsairs, and not on sale yet", () => {
+    const s = CHARACTER_SKINS.blackwater_raider;
+    expect(s.code).toBe(15);
+    expect(s.name).toBe("Blackwater Raider");
+    expect(s.rarity).toBe("mythic");
+    expect(s.availability).toBe("released"); // on sale at $19.99 (owner, 2026-12-05)
+    expect(s.collection).toBe("blackwater_corsairs");
+    expect(s.keepBase).toEqual({ police: [], terrorist: [] });
+  });
+  it("hangs the scarf's tail and the sash's tails on cosmetic bones the game swings", () => {
+    const file = glb(`public${CHARACTER_SKINS.blackwater_raider.asset}`);
+    for (const rig of ["police", "terrorist"]) {
+      const node = file.json.nodes.find((n: { name?: string }) => n.name === `${rig}-outfit`);
+      const names = (file.json.skins[node.skin].joints as number[]).map(
+        (j) => file.json.nodes[j].name as string,
+      );
+      const cosmetic = names.filter((n) => /^(cloak|robe)_/.test(n)).sort();
+      expect(cosmetic).toEqual(["cloak_M1", "cloak_M2", "robe_A1", "robe_A2", "robe_B1", "robe_B2"]);
+      for (const n of cosmetic) expect(COSMETIC_BONE.test(n)).toBe(true);
+    }
+  });
+  it("lists only files that exist, each source with its committed licence and credit", () => {
+    expect(manifest.skin).toBe("blackwater_raider");
+    const s = CHARACTER_SKINS.blackwater_raider;
+    for (const url of [
+      s.asset!,
+      s.firstPerson!.bareForearms!,
+      ...Object.values(s.firstPerson!.gloveMaps!).flatMap((m) => [m.map, m.normalMap]),
+    ])
+      expect(manifest.files).toContain(`public${url}`);
+    for (const file of manifest.files) expect(existsSync(file), file).toBe(true);
+    const credits = readFileSync("public/fps/models/ATTRIBUTION.md", "utf8");
     for (const source of manifest.sources) {
       const license = readFileSync(
         `art/blender/skins/sources/${source.folder}/license.txt`,
