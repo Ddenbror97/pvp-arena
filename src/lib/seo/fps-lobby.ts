@@ -20,6 +20,13 @@ export function fpsLobbyHead() {
         type: "image/webp",
         fetchPriority: "high",
       },
+      {
+        rel: "preload",
+        as: "image",
+        href: "/store/skins/sakura_rogue-promo.webp",
+        type: "image/webp",
+        media: "(min-width: 768px) and (hover: hover)",
+      },
     ],
   });
 }

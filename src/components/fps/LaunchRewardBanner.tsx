@@ -20,9 +20,9 @@ export function LaunchRewardBanner() {
   // (The phase is worked out after mount: server and browser clocks must not disagree in markup.)
   const [phase, setPhase] = useState<LaunchRewardPhase | null>(null);
   useEffect(() => setPhase(launchRewardPhase()), []);
-  if (phase === null || phase === "ended") return null;
+  if (phase === "ended") return null;
   const when =
-    phase === "soon"
+    phase === null || phase === "soon"
       ? `Starts ${launchRewardDate(LAUNCH_REWARD.startsAt)}, ends ${LAUNCH_REWARD_DAYS} days later`
       : `Ends in ${launchRewardDaysLeft()} days`;
   return (
@@ -33,7 +33,8 @@ export function LaunchRewardBanner() {
         alt=""
         width={360}
         height={440}
-        loading="lazy"
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
       />
       <span className="strike-reward-tag">
