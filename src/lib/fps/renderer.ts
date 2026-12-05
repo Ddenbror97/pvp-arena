@@ -628,6 +628,9 @@ export function mountArena(
       });
     renderer.shadowMap.needsUpdate = true;
     onLoadProgress?.({ value: 80, label: "Compiling arena graphics" });
+    // The skins already asked for go on now, behind the loading screen (skin-pipeline.ts).
+    await skins.settled(3000);
+    if (stopped) return;
     // Prepare hidden combat effects and both lighting variants before Ready.
     // compileAsync uses parallel shader compilation where the driver supports it.
     // Both team models must be ready for halftime, even if one is hidden in POV.

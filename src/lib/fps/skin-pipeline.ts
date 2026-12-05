@@ -4,9 +4,10 @@ import {
   setSkinBindGate,
   setSkinPreparer,
   shrinkTexture,
+  skinsBusy,
 } from "./character-skin-mesh";
 import { detectBrTier } from "./br/quality-tier";
-import { setWeaponSkinCompiler } from "./weapon-skin-material";
+import { setWeaponSkinCompiler, weaponSkinsBusy } from "./weapon-skin-material";
 
 /**
  * How a match's renderer takes character skins (cosmetics performance audit, 2026-12-05).
@@ -83,6 +84,23 @@ export function startSkinPipeline(options: {
         upload.done();
       }
       binds.shift()?.();
+    },
+    /**
+     * Once the skins asked for so far are on (or after `maxMs`): a renderer waits for this before
+     * its loading compile, so the skins known at the start are ready behind the loading screen
+     * and the first frames of play do not take them on (1v1: 120–190 ms, audit 2026-12-05).
+     * Needs frames running (step), as the renderers draw while they load.
+     */
+    async settled(maxMs: number) {
+      const until = performance.now() + maxMs;
+      let quiet = 0;
+      while (!stopped && performance.now() < until) {
+        const busy = skinsBusy() || weaponSkinsBusy() || uploads.length > 0 || binds.length > 0;
+        quiet = busy ? 0 : quiet + 1;
+        // Idle twice in a row (a snapshot may still be asking for one).
+        if (quiet >= 2) return;
+        await new Promise((r) => setTimeout(r, 60));
+      }
     },
     dispose() {
       if (stopped) return;

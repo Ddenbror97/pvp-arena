@@ -576,6 +576,9 @@ export function mountBombArena(
       });
     renderer.shadowMap.needsUpdate = true;
     hooks.onLoadProgress?.({ value: 80, label: "Compiling arena graphics" });
+    // The skins already asked for go on now, behind the loading screen (skin-pipeline.ts).
+    await skins.settled(3000);
+    if (stopped) return;
     // Every part of every operator (body, world rifle, its muzzle flash, knife, fallback rig)
     // is made visible for this one compile: parts hidden until their first update() were
     // otherwise compiled mid-round, on first sight of an enemy or first shot (render audit:
