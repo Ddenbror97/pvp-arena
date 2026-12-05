@@ -15,7 +15,7 @@ import type { StaticWorld } from "@/lib/fps/br/static-world";
 import type { WorldMeta } from "@/lib/fps/br/world";
 import { PLAYER_RADIUS } from "@/lib/fps/map";
 import { MOVE_SPEED, TICK_MS, WALK_SPEED_SCALE } from "@/lib/fps/simulation";
-import type { BrInput } from "@/lib/fps/br/match";
+import { brReplayAfter, type BrInput } from "@/lib/fps/br/match";
 import { BrInputQueue } from "../../../workers/fps/br-input";
 import { Cadence } from "../../../workers/fps/room-clock";
 
@@ -413,7 +413,13 @@ export function reconcileSession(
     const cadence = new Cadence(hz);
     let roomSeq = -1;
     const up: Array<{ at: number; input: BrInput }> = [],
-      down: Array<{ at: number; seq: number; body: typeof room; timing: number }> = [];
+      down: Array<{
+        at: number;
+        seq: number;
+        body: typeof room;
+        timing: number;
+        lead: number | undefined;
+      }> = [];
     // Input-timing events in the room since the last snapshot went out (an input repeated
     // through a gap, or one skipped to drain a backlog).
     let timing = 0;
@@ -457,7 +463,15 @@ export function reconcileSession(
       stepDrop(world, meta, route, room, (taken as DropInput | undefined) ?? null, 0, TICK_MS);
       if (cadence.due(rAt) && roomSeq >= 0) {
         downLast = Math.max(downLast, rAt + delay(rAt));
-        down.push({ at: downLast, seq: roomSeq, body: wire(room), timing });
+        // (The room's bridged steps not yet paid back go out with it, workers/fps/br.ts
+        // `you.lead`, as the client replays after them: br-arena.ts brReplayAfter.)
+        down.push({
+          at: downLast,
+          seq: roomSeq,
+          body: wire(room),
+          timing,
+          lead: queue.lead || undefined,
+        });
         timing = 0;
       }
       // Client: snapshots that have arrived by its next tick.
@@ -466,7 +480,8 @@ export function reconcileSession(
         const was = { x: mine.x, y: mine.y, z: mine.z };
         Object.assign(mine, wire(snap.body));
         while (pending.length && pending[0]!.seq <= snap.seq) pending.shift();
-        for (const p of pending) stepDrop(world, meta, route, mine, p.input, 0, TICK_MS);
+        for (const p of brReplayAfter(pending, snap.lead))
+          stepDrop(world, meta, route, mine, p.input, 0, TICK_MS);
         const dx = mine.x - was.x,
           dy = mine.y - was.y,
           dz = mine.z - was.z;

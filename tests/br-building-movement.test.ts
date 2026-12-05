@@ -802,3 +802,135 @@ describe("every placement of every town-kit building (new-buildings collision au
     expect(total.bounce).toBeLessThan(total.ticks / 20_000);
   }, 180_000);
 });
+
+describe("a step down beside what blocks but is no floor (collision sweep, 2026-12-04)", () => {
+  // The roadside motel by the downtown gateway: an upper-storey window's glass stands 0.227 m
+  // proud of the annex roof below it (scripts/br/map-audit pane-floors). Running off the
+  // motel's edge onto that roof, the step was taken at the feet's old height and the tick then
+  // put the body down on the roof inside the glass; the next tick's rescue (unstick) carried it
+  // out up to 0.25 m in one tick: steps back of 36 mm three ticks running, then a tick of
+  // 0.40 m at a run (2.4 times the pace). Now the move into the glass is refused where the
+  // body would stand, and the corner assist takes it round.
+  it("never moves faster than its pace, never back, and never stands inside the glass", () => {
+    const motel = layout.find(
+      (p) => p.model === "roadside-motel" && Math.hypot(p.x - 951.6, p.z - 332.6) < 1,
+    );
+    expect(motel, "the motel by the downtown gateway").toBeDefined();
+    for (const [start, yaw, pace] of [
+      [[955.76, 17.329, 324.315], 4.715, 0.6],
+      [[955.76, 17.329, 324.315], 4.454, 0.6],
+      [[955.76, 17.329, 326.815], 5.501, 0.6],
+      [[955.76, 17.329, 324.315], 4.715, 1],
+    ] as const) {
+      const body = Object.assign(newDropBody(), {
+        x: start[0],
+        y: start[1],
+        z: start[2],
+        grounded: true,
+        phase: "ground" as const,
+      });
+      const input = { forward: 1, strafe: 0, yaw, jump: false, sprint: pace === 1 } as DropInput;
+      const step = (pace === 1 ? MOVE_SPEED * 1.5 : MOVE_SPEED) * (TICK_MS / 1000);
+      for (let i = 0; i < 45; i++) {
+        const x0 = body.x,
+          z0 = body.z;
+        stepDrop(world, meta, route, body, input, 0, TICK_MS);
+        const mx = body.x - x0,
+          mz = body.z - z0;
+        expect(Math.hypot(mx, mz), `tick ${i}`).toBeLessThanOrEqual(step * 1.02);
+        expect(mx * -Math.sin(yaw) + mz * -Math.cos(yaw), `tick ${i}`).toBeGreaterThan(-0.005);
+        if (body.grounded)
+          expect(world.blocked(body.x, body.y + 1e-4, body.z, HULL, PLAYER_RADIUS)).toBe(false);
+      }
+    }
+  });
+});
+
+describe("in the air by what blocks overhead or is no floor (collision sweep, 2026-12-04)", () => {
+  const sprint = (yaw: number, jump: boolean) =>
+    ({ forward: 1, strafe: 0, yaw, jump, sprint: true }) as DropInput;
+  // A jump through a Northfield apartment block's stairwell door met the door's head at the top
+  // of the jump and stood two ticks in the air (0 m, 0 m) before falling on through.
+  it("goes on under a door's head in a jump, a sprint's step every tick", () => {
+    const block = layout.find(
+      (p) => p.model === "apartment" && Math.hypot(p.x - 1487.7, p.z - 2470.6 * -1) < 30,
+    );
+    expect(block, "the apartment block in Northfield").toBeDefined();
+    const body = Object.assign(newDropBody(), {
+      x: 1479.07,
+      y: 37.61,
+      z: -2463.37,
+      grounded: true,
+      phase: "ground" as const,
+    });
+    for (let i = 0; i < 16; i++) {
+      const x0 = body.x;
+      stepDrop(world, meta, route, body, sprint(1.574, i === 5), 0, TICK_MS);
+      expect(x0 - body.x, `tick ${i}`).toBeGreaterThan(0.24);
+      expect(world.blocked(body.x, body.y + 0.36, body.z, HULL - 0.36, PLAYER_RADIUS - 0.01)).toBe(
+        false,
+      );
+    }
+  });
+  // Off the silo cluster's top, past a tree: the fall went into the trunk's top under the crown,
+  // and hung inside it (every move refused) until it landed and was put out.
+  it("falls past a tree's trunk, never inside it", () => {
+    const body = Object.assign(newDropBody(), {
+      x: 523.641,
+      y: 47.819,
+      z: -1002.733,
+      grounded: true,
+      phase: "ground" as const,
+    });
+    let fell = false;
+    for (let i = 0; i < 70; i++) {
+      stepDrop(world, meta, route, body, sprint(1.574, false), 0, TICK_MS);
+      if (!body.grounded) fell = true;
+      expect(
+        solid.blocked(body.x, body.y + 0.36, body.z, HULL - 0.36, PLAYER_RADIUS - 0.01),
+        `tick ${i} at ${body.x.toFixed(2)},${body.y.toFixed(2)},${body.z.toFixed(2)}`,
+      ).toBe(false);
+    }
+    expect(fell).toBe(true);
+  });
+});
+
+describe("pitched roofs as drawn (world pitch-v1, 2026-12-04)", () => {
+  // A house's roof stood as a staircase of 30 cm voxels: up it the feet rose 0, 0.3, 0, 0.3 a
+  // tick, down it they fell the same. Its slope is a ramp of 10 cm slices now
+  // (art/blender/br/roof_ramps.mjs): a steady rise every tick, no tread.
+  const run = (yaw: number) =>
+    ({ forward: 1, strafe: 0, yaw, jump: false, sprint: false }) as DropInput;
+  const walk = (start: readonly [number, number, number], yaw: number, ticks: number) => {
+    const body = Object.assign(newDropBody(), {
+      x: start[0],
+      y: start[1],
+      z: start[2],
+      grounded: true,
+      phase: "ground" as const,
+    });
+    const rises: number[] = [];
+    for (let i = 0; i < ticks; i++) {
+      const y0 = body.y;
+      stepDrop(world, meta, route, body, run(yaw), 0, TICK_MS);
+      expect(body.grounded, `tick ${i}`).toBe(true);
+      rises.push(body.y - y0);
+    }
+    return rises;
+  };
+  it("walks up and down a house's roof a little every tick", () => {
+    const house = layout.find((p) => p.model === "house" && Math.hypot(p.x + 764, p.z - 3772) < 15);
+    expect(house, "the house by -764, 3772").toBeDefined();
+    // (From the eave: its first tick is on the eave's flat.)
+    const up = walk([-764.19, 15.255, 3771.046], 3.145, 12).slice(1);
+    for (const [i, d] of up.entries()) {
+      expect(d, `up, tick ${i}`).toBeGreaterThan(0.08);
+      expect(d, `up, tick ${i}`).toBeLessThan(0.22);
+    }
+    const down = walk([-764.18, 17.346, 3773.4], 0.003, 13);
+    for (const [i, d] of down.entries()) {
+      expect(-d, `down, tick ${i}`).toBeGreaterThan(0.08);
+      expect(-d, `down, tick ${i}`).toBeLessThan(0.22);
+    }
+  });
+});
