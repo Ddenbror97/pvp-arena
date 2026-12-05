@@ -320,7 +320,9 @@ export function keptSkinAssets() {
 type SkinPreparer = (gltf: { scene: THREE.Object3D }) => Promise<void>;
 let preparer: SkinPreparer | null = null;
 const prepared = new WeakMap<object, Promise<void>>();
-export function setSkinPreparer(fn: SkinPreparer | null) {
+/** Set it (`only`: clear it only if it is still that one, a later match's being kept). */
+export function setSkinPreparer(fn: SkinPreparer | null, only?: SkinPreparer) {
+  if (only && preparer !== only) return;
   preparer = fn;
 }
 /** The skin file, once readied (at once where nothing readies skins, or it was readied before). */
@@ -339,7 +341,8 @@ export function prepareSkin<T extends { scene: THREE.Object3D }>(gltf: T): Promi
  * skin at once took one frame of 100–160 ms (cosmetics audit 2026-12-05).
  */
 let bindGate: (() => Promise<void>) | null = null;
-export function setSkinBindGate(fn: (() => Promise<void>) | null) {
+export function setSkinBindGate(fn: (() => Promise<void>) | null, only?: () => Promise<void>) {
+  if (only && bindGate !== only) return;
   bindGate = fn;
 }
 export function skinBindSlot(): Promise<void> {

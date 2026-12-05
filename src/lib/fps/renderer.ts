@@ -100,6 +100,7 @@ import { releaseSharedRifleTextures } from "./rifle-materials";
 import { releaseWeaponSkins } from "./weapon-skin-material";
 import { skinForGun } from "./weapon-skins";
 import { litLookup } from "./shared-release";
+import { startSkinPipeline } from "./skin-pipeline";
 
 /**
  * World camera vertical FOV. 70° ≈ 102° horizontal at 16:9 — between CS:GO (≈106°) and COD
@@ -233,6 +234,10 @@ export function mountArena(
   renderer.toneMappingExposure = lighting.exposure;
   host.appendChild(renderer.domElement);
   const camera = new THREE.PerspectiveCamera(WORLD_FOV, 1, 0.06, map.presentation.viewDistance);
+  // Character skins (skin-pipeline.ts): readied a frame at a time before they are first drawn
+  // (a skin first seen froze one frame for 100–300 ms), kept for the match (half time swaps them
+  // between the two bodies), put on one a frame.
+  const skins = startSkinPipeline({ renderer, camera, scene });
   const viewCamera = new THREE.PerspectiveCamera(60, 1, 0.03, 8);
   viewCamera.layers.set(1);
   camera.rotation.order = "YXZ";
@@ -1630,6 +1635,7 @@ export function mountArena(
     });
     environment.update?.(dt, now);
     camera.layers.set(0);
+    skins.step();
     renderer.info.autoReset = false;
     renderer.info.reset();
     perf.begin();
@@ -1976,6 +1982,7 @@ export function mountArena(
       blood.dispose();
       characters.A.dispose();
       characters.B.dispose();
+      skins.dispose();
       // What the whole page shares, handed back so this renderer no longer listens on it and
       // can be collected once the match is over (shared-release.ts).
       releaseSharedRifleTextures();
