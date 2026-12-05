@@ -867,9 +867,9 @@ describe("in the air by what blocks overhead or is no floor (collision sweep, 20
       const x0 = body.x;
       stepDrop(world, meta, route, body, sprint(1.574, i === 5), 0, TICK_MS);
       expect(x0 - body.x, `tick ${i}`).toBeGreaterThan(0.24);
-      expect(
-        world.blocked(body.x, body.y + 0.36, body.z, HULL - 0.36, PLAYER_RADIUS - 0.01),
-      ).toBe(false);
+      expect(world.blocked(body.x, body.y + 0.36, body.z, HULL - 0.36, PLAYER_RADIUS - 0.01)).toBe(
+        false,
+      );
     }
   });
   // Off the silo cluster's top, past a tree: the fall went into the trunk's top under the crown,
@@ -892,5 +892,45 @@ describe("in the air by what blocks overhead or is no floor (collision sweep, 20
       ).toBe(false);
     }
     expect(fell).toBe(true);
+  });
+});
+
+describe("pitched roofs as drawn (world pitch-v1, 2026-12-04)", () => {
+  // A house's roof stood as a staircase of 30 cm voxels: up it the feet rose 0, 0.3, 0, 0.3 a
+  // tick, down it they fell the same. Its slope is a ramp of 5 cm slices now
+  // (art/blender/br/roof_ramps.mjs): a steady rise every tick, no tread.
+  const run = (yaw: number) =>
+    ({ forward: 1, strafe: 0, yaw, jump: false, sprint: false }) as DropInput;
+  const walk = (start: readonly [number, number, number], yaw: number, ticks: number) => {
+    const body = Object.assign(newDropBody(), {
+      x: start[0],
+      y: start[1],
+      z: start[2],
+      grounded: true,
+      phase: "ground" as const,
+    });
+    const rises: number[] = [];
+    for (let i = 0; i < ticks; i++) {
+      const y0 = body.y;
+      stepDrop(world, meta, route, body, run(yaw), 0, TICK_MS);
+      expect(body.grounded, `tick ${i}`).toBe(true);
+      rises.push(body.y - y0);
+    }
+    return rises;
+  };
+  it("walks up and down a house's roof a little every tick", () => {
+    const house = layout.find((p) => p.model === "house" && Math.hypot(p.x + 764, p.z - 3772) < 15);
+    expect(house, "the house by -764, 3772").toBeDefined();
+    // (From the eave: its first tick is on the eave's flat.)
+    const up = walk([-764.19, 15.255, 3771.046], 3.145, 12).slice(1);
+    for (const [i, d] of up.entries()) {
+      expect(d, `up, tick ${i}`).toBeGreaterThan(0.1);
+      expect(d, `up, tick ${i}`).toBeLessThan(0.21);
+    }
+    const down = walk([-764.18, 17.346, 3773.4], 0.003, 14);
+    for (const [i, d] of down.entries()) {
+      expect(-d, `down, tick ${i}`).toBeGreaterThan(0.1);
+      expect(-d, `down, tick ${i}`).toBeLessThan(0.21);
+    }
   });
 });

@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "jambs-v1",
+  revision: "pitch-v1",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -475,10 +475,16 @@ export const WORLD_ASSETS = {
   // near LODs closed (art/blender/br/close_bay_gaps.mjs): their outside doors' jambs drawn
   // across the wall, and the undersides of the stair head's slab and the parapet copings where
   // they stand out past their walls. Collision unchanged (seams-v1).
-  models: "/fps/br/models/models.jambs-v1.json",
+  // pitch-v1 (2026-12-04, owner: "fix roof", after the final collision sweep: pitched roofs stood
+  // as 30 cm voxel steps, so walking on one rose 30 cm every other tick): the pitched roofs of
+  // house, hangar-j, rural-wood-1, old-barn, rural-wood-4, barn, lighthouse, cabin,
+  // rural-quonset, hosp-main, cottage-wood and fire-lookout collide as drawn
+  // (art/blender/br/roof_ramps.mjs, art/br/collision-patch-pitch-v1.json): each sloped plane of
+  // the near LOD a ramp of 5 cm slices, the voxel steps under it cut down. Meshes unchanged.
+  models: "/fps/br/models/models.pitch-v1.json",
   // The collision is crates-v1's with seams-v1's stair and slot boxes (ruleset 42), relabelled
-  // with each models revision since.
-  collision: "/fps/br/models/collision.jambs-v1.json",
+  // with each models revision since, and pitch-v1's roofs (ruleset 44).
+  collision: "/fps/br/models/collision.pitch-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
