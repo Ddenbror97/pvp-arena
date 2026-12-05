@@ -292,12 +292,16 @@ const SURFACE = /* glsl */ `
 	float bpN2 = 0.5;
 	#endif
 	float bpHeat = clamp( bpM.a * 0.55 + bpN1 * 0.85 + bpN2 * 0.45 - 0.55, 0.0, 1.0 );
+	// Magma travelling along the channels: brighter pulses drifting through them (a finer field
+	// moving faster than the heat), so the lava flows while the crust stays put.
+	float bpFlow = bpTri( bpNoise, bpQ * 2.1 + vec3( bpT / 24.0, bpT / 40.0, -bpT / 30.0 ), bpW3 ).g;
+	bpFlow = smoothstep( 0.3, 0.75, bpFlow );
 	float bpCh = smoothstep( 0.5, 0.97, bpM.r );
 	float bpGlow = smoothstep( 0.2, 0.6, bpM.r ) * ( 1.0 - bpCh );
 	float bpLava = max( bpCh * mix( 0.5, 1.0, bpHeat ), smoothstep( 0.35, 0.95, bpM.g ) * 0.7 * bpHeat * bpFine );
 	bpLava *= 1.0 - bpTrim * 0.85;
 	bpLava *= 1.0 - bpHard;
-	float bpTt = bpLava * ( 0.55 + 0.65 * bpHeat );
+	float bpTt = bpLava * ( 0.45 + 0.55 * bpHeat + 0.35 * bpFlow );
 	vec3 bpLc = mix( vec3( 0.32, 0.015, 0.0 ), vec3( 1.0, 0.3, 0.02 ), smoothstep( 0.12, 0.5, bpTt ) );
 	bpLc = mix( bpLc, vec3( 1.0, 0.62, 0.1 ), smoothstep( 0.55, 0.9, bpTt ) );
 	bpLc = mix( bpLc, vec3( 1.0, 0.88, 0.55 ), smoothstep( 0.95, 1.15, bpTt ) * bpHeat * bpFine );
@@ -305,7 +309,7 @@ const SURFACE = /* glsl */ `
 	vec3 bpCrust = mix( vec3( 0.016, 0.013, 0.011 ), vec3( 0.085, 0.074, 0.066 ), bpM.b );
 	bpCrust += vec3( 0.11, 0.018, 0.0 ) * smoothstep( 0.15, 0.55, bpM.r ) * ( 1.0 - bpM.r );
 	bpAlbedo = mix( bpCrust * bpShade, vec3( 0.03, 0.006, 0.0 ), smoothstep( 0.3, 0.7, bpLava ) );
-	bpEmit = bpLc * pow( bpLava, 1.2 ) * 2.4 + vec3( 0.6, 0.08, 0.0 ) * bpGlow * ( 0.35 + 0.65 * bpHeat ) * 0.45 * ( 1.0 - bpTrim );
+	bpEmit = bpLc * pow( bpLava, 1.2 ) * ( 1.7 + 1.2 * bpFlow ) + vec3( 0.6, 0.08, 0.0 ) * bpGlow * ( 0.35 + 0.65 * bpHeat ) * 0.45 * ( 1.0 - bpTrim );
 	bpRough = 0.86 - 0.28 * bpM.b * ( 1.0 - bpLava );
 	bpMetal = 0.18 * bpM.b * ( 1.0 - bpLava );
 	#if BP_RELIEF
