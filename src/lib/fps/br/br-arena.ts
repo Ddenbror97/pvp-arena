@@ -1972,7 +1972,8 @@ export function createBrArena(
   void loadRappelClip();
   void loadProneClip();
   const ready = (async () => {
-    const loaded = await loadIslandScene(base, progress, downloads.signal);
+    // The props' near LODs (53 MB) are not waited for: they load during the flight, below.
+    const loaded = await loadIslandScene(base, progress, downloads.signal, { streamNear: true });
     if (disposed) {
       loaded.dispose();
       return;
@@ -2172,6 +2173,9 @@ export function createBrArena(
     } finally {
       gunBatch.update();
     }
+    // The props' near LODs, nearest the plane first while it flies (frontend audit H2): each is
+    // compiled before it is drawn, its middle LOD standing in until then.
+    void island.streamNear(renderer, camera, scene).catch(() => {});
     scene.remove(warmGear, warmParts);
     if (disposed) return;
     // The inventory figure: its off-screen target needs its own shader variants.

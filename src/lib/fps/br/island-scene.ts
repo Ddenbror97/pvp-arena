@@ -133,6 +133,15 @@ export type IslandScene = {
   fadePin(index: number, out: Float32Array, at: number): void;
   /** The LOD fades' clock (lod-fade.ts), for the panes' shader. */
   fadeClock: FadeClock;
+  /**
+   * With `streamNear`: load the props' near LODs left out before Ready, nearest the camera
+   * first, each compiled before it is drawn (props-renderer.ts stream). Call once after Ready.
+   */
+  streamNear(
+    renderer: THREE.WebGLRenderer,
+    camera: THREE.Camera,
+    scene: THREE.Scene,
+  ): Promise<void>;
   /** Compile the shaders the LOD fades draw with (props-renderer.ts compileFades). */
   compileFades(
     renderer: THREE.WebGLRenderer,
@@ -161,13 +170,15 @@ export async function loadIslandScene(
   /**
    * `fades`: buildings cross-fade from LOD to LOD (lod-fade.ts), `pinned`: in a pattern pinned
    * to them; `warmLead`: their textures warmed this many seconds ahead of the camera
-   * (props-renderer.ts WARM_LEAD). For A/B checks.
+   * (props-renderer.ts WARM_LEAD). For A/B checks. `streamNear` (the game): the props' near
+   * LODs are not waited for, but loaded after Ready by `streamNear` (frontend audit H2).
    */
   {
     fades = true,
     pinned = true,
     warmLead,
-  }: { fades?: boolean; pinned?: boolean; warmLead?: number } = {},
+    streamNear = false,
+  }: { fades?: boolean; pinned?: boolean; warmLead?: number; streamNear?: boolean } = {},
 ): Promise<IslandScene> {
   const url = (path: string) => new URL(path.replace(/^\//, ""), base).href;
   // What this deploy's files contain (asset-download.ts): a stored copy that is still the
@@ -425,7 +436,7 @@ export async function loadIslandScene(
     anisotropy: Math.min(8, worldAnisotropy()),
   });
   const props = createProps(island.layout, fixed, loader, {
-    preload: true,
+    preload: streamNear ? "far" : true,
     facades,
     farFacades,
     weather,
@@ -542,6 +553,7 @@ export async function loadIslandScene(
     paneFade: (index, close) => props.paneFade(index, close),
     fadePin: (index, out, at) => props.fadePin(index, out, at),
     fadeClock: props.fadeClock,
+    streamNear: (renderer, camera, scene) => props.stream(renderer, camera, scene),
     compileFades: (renderer, camera, scene) => props.compileFades(renderer, camera, scene),
     footstepSurface: (() => {
       const outside = createBrFootstepSurface(hf, cover, island.layout, collision, meta);
