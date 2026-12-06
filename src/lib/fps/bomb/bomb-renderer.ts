@@ -63,8 +63,9 @@ import {
   type BoltPose,
 } from "../awp-animation";
 import { AWP_TIMELINE } from "../awp-timeline";
-import { createC4Viewmodel } from "../c4/c4-viewmodel";
-import { c4Up, initialC4State, stepC4 } from "../c4/c4-timeline";
+import { createC4Viewmodel, DEFUSE_CLOSE_M } from "../c4/c4-viewmodel";
+import { c4Up, defuseLeanTravel, initialC4State, stepC4, stepDefuseLean } from "../c4/c4-timeline";
+import { segmentOccluded } from "../visibility-occlusion";
 import { createWorldC4 } from "../c4/world-c4";
 import {
   AK_CASING,
@@ -112,6 +113,8 @@ import { startSkinPipeline } from "../skin-pipeline";
 
 /** The 1v1 renderer's camera and rifle framing (copied, not imported: that module is large). */
 const WORLD_FOV = 70;
+/** How far short of what stands between the eye and the planted bomb the defuser's lean stops (m). */
+const LEAN_MARGIN = 0.2;
 const VIEWMODEL_REST = { x: 0.14, y: -0.12, z: -0.2, pitch: 0.012, yaw: 0.014, roll: -0.05 };
 const M4_VIEWMODEL_REST = VIEWMODEL_REST;
 /** Suppressed M4 muzzle: a small, dim flash (as in the 1v1 renderer). */
@@ -480,6 +483,27 @@ export function mountBombArena(
   const plantedDevice = new THREE.Matrix4();
   let c4 = initialC4State(),
     rifleDown = 0;
+  /** The view's lean over the planted bomb while it is defused (c4-timeline.ts stepDefuseLean). */
+  let defuseLean = 0;
+  const leanTo = new THREE.Vector3();
+  /**
+   * How far the eye may go along `dir` (unit) toward the planted bomb before something solid
+   * (m, to 3 cm; Infinity with nothing in `need` metres): the lean never takes the view
+   * through a crate's corner or a wall the bomb lies behind.
+   */
+  const leanClear = (eye: THREE.Vector3, dir: THREE.Vector3, need: number) => {
+    const blocked = (reach: number) =>
+      segmentOccluded(map, eye.x, eye.y, eye.z, dir.x, dir.y, dir.z, reach + LEAN_MARGIN);
+    if (!blocked(need)) return Infinity;
+    let lo = 0,
+      hi = need;
+    for (let i = 0; i < 6; i++) {
+      const mid = (lo + hi) / 2;
+      if (blocked(mid)) hi = mid;
+      else lo = mid;
+    }
+    return lo;
+  };
   const casings = {
     ak: createShellCasings(1, AK_CASING),
     m4: createShellCasings(1, M4_CASING),
@@ -1359,6 +1383,28 @@ export function mountBombArena(
       // Dead with nobody to watch: a slow overhead view of where the player fell.
       camera.position.set(predicted.x, predicted.y + 6, predicted.z + 4);
       camera.rotation.set(-0.95, 0, 0, "YXZ");
+    }
+    // Defusing (you, or the Police player you watch): the view leans in over the planted bomb,
+    // to arm's length of it, and the bomb stays on the ground. Until 2026-12-03 the bomb came
+    // to the eye instead: its first-person copy was brought up along the line of sight to half
+    // a metre from the face while the floor it had lain on stayed where it was (owner,
+    // spectating a bot that defused: "the bomb should not be lifted up in the air while
+    // defuse"). The aim is not touched, and nothing but the picture moves: the room's player
+    // kneels where he is. (The view as of the last frame: stepC4 runs further down.)
+    defuseLean = stepDefuseLean(defuseLean, c4.view, dt / 1000);
+    if (defuseLean > 0) {
+      const device = worldC4.deviceMatrix(plantedDevice);
+      const distance = device
+        ? leanTo.setFromMatrixPosition(device).sub(camera.position).length()
+        : 0;
+      if (distance > DEFUSE_CLOSE_M) {
+        leanTo.multiplyScalar(1 / distance);
+        const clear = leanClear(camera.position, leanTo, distance - DEFUSE_CLOSE_M);
+        camera.position.addScaledVector(
+          leanTo,
+          defuseLeanTravel(distance, defuseLean, clear, DEFUSE_CLOSE_M),
+        );
+      }
     }
     camera.updateMatrixWorld();
     viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);

@@ -4,7 +4,10 @@
  * defuse, then a second defuse is interrupted by releasing the key. Screenshots along the way, the
  * room's bomb state at each and draw statistics.
  *
- *   node scripts/fps/bomb-harness/defuse.mjs <outDir> [--chromium=/path]
+ *   node scripts/fps/bomb-harness/defuse.mjs <outDir> [--chromium=/path] [--distance=0.55]
+ *
+ * --distance: how far from the bomb the defuser kneels (m; a bot starts within 1.4, the room
+ * allows 1.6). From further off the view has further to lean in to the bomb.
  */
 import { build } from "esbuild";
 import http from "node:http";
@@ -15,6 +18,7 @@ import { chromium } from "playwright";
 
 const outDir = process.argv[2] ?? "bomb-defuse-out";
 const exe = process.argv.find((a) => a.startsWith("--chromium="))?.slice(11);
+const DISTANCE = Number(process.argv.find((a) => a.startsWith("--distance="))?.slice(11) ?? 0.55);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 fs.mkdirSync(outDir, { recursive: true });
 const bundle = await build({
@@ -146,15 +150,23 @@ await page.evaluate(() => {
 });
 await advance(340);
 const yaw = await page.evaluate(() => window.harness.diagnostics().camera[3]);
-await page.evaluate((yaw) => {
-  window.harness.plant("A");
-  const s = window.harness.state();
-  const b = s.bomb;
-  // Stand 0.55 m short of the bomb, facing it (the camera looks along -z rotated by yaw).
-  window.harness.set(0, { x: b.x + Math.sin(yaw) * 0.55, z: b.z + Math.cos(yaw) * 0.55, y: 0 });
-}, yaw);
+await page.evaluate(
+  ([yaw, distance]) => {
+    window.harness.plant("A");
+    const s = window.harness.state();
+    const b = s.bomb;
+    // Stand short of the bomb, facing it (the camera looks along -z rotated by yaw).
+    window.harness.set(0, {
+      x: b.x + Math.sin(yaw) * distance,
+      z: b.z + Math.cos(yaw) * distance,
+      y: 0,
+    });
+  },
+  [yaw, DISTANCE],
+);
 await advance(340);
-await page.evaluate(() => window.harness.look(0, 520));
+// (Looking down at it: steeply from beside it, less from further off.)
+await page.evaluate((px) => window.harness.look(0, px), DISTANCE > 0.9 ? 260 : 520);
 await advance(170);
 await step("0-rifle-at-bomb");
 await page.evaluate(() => window.harness.key("KeyE", true));

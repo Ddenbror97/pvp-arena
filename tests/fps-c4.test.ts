@@ -5,8 +5,15 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { BOMB_RULES } from "../src/lib/fps/bomb/rules";
 import {
   c4Up,
+  DEFUSE_CLOSE,
+  DEFUSE_EXIT_SECONDS,
+  DEFUSE_LEAN_S,
+  DEFUSE_REACH,
   defuseClipTime,
+  defuseCopy,
+  defuseLeanTravel,
   initialC4State,
+  stepDefuseLean,
   stepC4,
   c4Raised,
   C4_EXIT_SECONDS,
@@ -344,5 +351,101 @@ describe("first-person defuse follows the room", () => {
         bomb: { state: "planting", carrier: 1, plantStartedAt: 22_000 },
       }).view.kind,
     ).toBe("hidden");
+  });
+});
+
+/**
+ * The defuser leans in over the planted bomb; the bomb stays on the ground (owner, 2026-12-03,
+ * spectating a bot that defused: "the bomb should not be lifted up in the air while defuse").
+ * Until then the first-person copy of the device was brought up along the line of sight to
+ * half a metre from the eye, while the floor it had lain on stayed where it was.
+ */
+describe("the defuse leans the view to the bomb, never the bomb to the view", () => {
+  const read = (file: string) => fs.readFileSync(file, "utf8").replace(/\s+/g, " ");
+
+  it("the first-person copy is always the planted bomb's own picture", () => {
+    // Within reach: the planted bomb itself, where it lies, life-size.
+    for (const d of [0.2, DEFUSE_CLOSE, DEFUSE_REACH])
+      expect(defuseCopy(d)).toEqual({ at: d, scale: 1 });
+    // Further off (a kneeling defuser's eye is 1 to 1.8 m from it): brought to reach and shrunk
+    // by the same factor, which from the eye is the same picture, at any distance and at every
+    // moment of the lean. Its size on screen is its scale over its distance: the planted bomb's.
+    for (const d of [0.61, 0.9, 1.3, 1.8, 2.5]) {
+      const copy = defuseCopy(d);
+      expect(copy.at).toBeCloseTo(DEFUSE_REACH, 9);
+      expect(copy.scale / copy.at).toBeCloseTo(1 / d, 9);
+    }
+    // (The copy took a lean of its own until 2026-12-03: 0.5 m from the eye at life size
+    // whatever the distance, 3.6 times the planted bomb's picture from 1.8 m.)
+    const viewmodel = read("src/lib/fps/c4/c4-viewmodel.ts");
+    expect(viewmodel).toContain("if (defuse) placeOnWorld(bombDevice!);");
+    expect(viewmodel).toContain("function placeOnWorld(world: THREE.Matrix4) {");
+    expect(viewmodel).toContain("leanAt.multiplyScalar(copy.scale);");
+    expect(viewmodel).not.toContain("(DEFUSE_CLOSE - DEFUSE_REACH) * lean");
+  });
+
+  it("the lean goes in on the room's clock and comes back from where it had got to", () => {
+    const defuse = (elapsed: number) => ({ kind: "defuse" as const, elapsed, total: 10 });
+    expect(stepDefuseLean(0, defuse(0), 1 / 60)).toBe(0);
+    expect(stepDefuseLean(0, defuse(DEFUSE_LEAN_S / 2), 1 / 60)).toBeCloseTo(0.5, 9);
+    expect(stepDefuseLean(0, defuse(DEFUSE_LEAN_S), 1 / 60)).toBe(1);
+    // A late joiner, or a spectator switching to the defuser three seconds in: already there.
+    expect(stepDefuseLean(0, defuse(3), 1 / 60)).toBe(1);
+    // Done: back out over the completion clip.
+    let lean = 1;
+    const frames = Math.round(DEFUSE_EXIT_SECONDS.defused * 60);
+    for (let i = 1; i <= frames; i++) {
+      const next = stepDefuseLean(lean, { kind: "defused", since: i / 60 }, 1 / 60);
+      expect(next).toBeLessThan(lean);
+      lean = next;
+    }
+    expect(lean).toBeCloseTo(0, 6);
+    // Let go of 0.2 s in: back from there (never first on to the bomb and then away from it).
+    const reached = stepDefuseLean(0, defuse(0.2), 1 / 60);
+    expect(reached).toBeCloseTo(0.2 / DEFUSE_LEAN_S, 9);
+    const after = stepDefuseLean(reached, { kind: "defuse-cancel", since: 0 }, 1 / 60);
+    expect(after).toBeLessThan(reached);
+    expect(reached - after).toBeCloseTo(1 / 60 / DEFUSE_EXIT_SECONDS["defuse-cancel"], 9);
+    // Nothing to lean over: the eye where it is (the Terrorist's plant, a new round, dead).
+    expect(stepDefuseLean(0.7, { kind: "hidden" }, 1 / 60)).toBe(0);
+    expect(stepDefuseLean(0.7, { kind: "plant", elapsed: 1 }, 1 / 60)).toBe(0);
+  });
+
+  it("at a full lean the eye is at arm's length of the bomb, and the hands on the bomb itself", () => {
+    // A kneeling defuser at the edge of the defuse radius: 1.6 m off, the eye 0.81 m over it.
+    const d = Math.hypot(BOMB_RULES.defuseRadius, 0.95 - 0.14);
+    expect(defuseLeanTravel(d, 0)).toBe(0);
+    expect(defuseLeanTravel(d, 1)).toBeCloseTo(d - DEFUSE_CLOSE, 9);
+    // Eased in and out: half way at half the time, slow at both ends.
+    expect(defuseLeanTravel(d, 0.5)).toBeCloseTo((d - DEFUSE_CLOSE) / 2, 9);
+    expect(defuseLeanTravel(d, 0.1)).toBeLessThan((d - DEFUSE_CLOSE) * 0.1);
+    // There, the copy is the planted bomb where it lies (within reach: no scaling at all).
+    expect(DEFUSE_CLOSE).toBeLessThanOrEqual(DEFUSE_REACH);
+    expect(defuseCopy(d - defuseLeanTravel(d, 1))).toEqual({ at: DEFUSE_CLOSE, scale: 1 });
+    // An eye already nearer than that stays where it is (never pushed back from the bomb).
+    expect(defuseLeanTravel(0.4, 1)).toBe(0);
+    // Something solid between the eye and the bomb: no further than is clear.
+    expect(defuseLeanTravel(d, 1, 0.3)).toBe(0.3);
+    expect(defuseLeanTravel(d, 1, 0)).toBe(0);
+  });
+
+  it("the renderer moves the camera, for the defuser and for whoever watches him", () => {
+    const renderer = read("src/lib/fps/bomb/bomb-renderer.ts");
+    // After the camera is placed (your own eye or the watched player's), before anything is
+    // drawn or culled with it.
+    const placed = renderer.indexOf("// Dead with nobody to watch"),
+      lean = renderer.indexOf("defuseLean = stepDefuseLean(defuseLean, c4.view, dt / 1000);"),
+      copy = renderer.indexOf("viewCamera.position.copy(camera.position);");
+    expect(placed).toBeGreaterThan(0);
+    expect(lean).toBeGreaterThan(placed);
+    expect(copy).toBeGreaterThan(lean);
+    expect(renderer).toContain("camera.position.addScaledVector( leanTo,");
+    expect(renderer).toContain("defuseLeanTravel(distance, defuseLean, clear, DEFUSE_CLOSE_M)");
+    // Never through what stands between the eye and the bomb (a crate's corner, a wall).
+    expect(renderer).toContain(
+      "segmentOccluded(map, eye.x, eye.y, eye.z, dir.x, dir.y, dir.z, reach + LEAN_MARGIN)",
+    );
+    // The copy still stands in for the planted bomb while it shows: same place, same picture.
+    expect(renderer).toContain("worldC4.root.visible = !c4DefuseView.root.visible;");
   });
 });
