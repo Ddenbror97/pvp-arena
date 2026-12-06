@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { biasLogDepth, LOG_BIAS } from "./depth-bias";
 import { STILL_WATER } from "./drop";
-import { damCuts, type HalfPlane } from "./water-cuts";
+import { damCuts, lakeMargin, type HalfPlane } from "./water-cuts";
 
 // (Moved to water-cuts.ts, which the server's water lookups share: drop.ts.)
 export { damCuts };
@@ -80,6 +80,12 @@ const LAKE_BANK_GLSL = `vec3(${LAKE_BANK.map((c) => c.toFixed(3)).join(", ")})`;
 export const SHORE_FOAM_GONE_M = 170;
 /** The water's edge fades out (alpha to coverage) up to the first distance, not past the second (m). */
 export const SHORE_SOFT_M = [120, 200] as const;
+/**
+ * The bed's least slope (rise per metre) the shore's bands of depth are read on, and how many
+ * times over a flat bed's depth they may count it (water.ts shoreDepth).
+ */
+export const SHORE_MIN_SLOPE = 0.1;
+export const SHORE_MAX_STRETCH = 10;
 
 /**
  * The terrain's height texture (terrain.ts: R16UI centimetres + offset on a regular grid), so
@@ -201,8 +207,8 @@ export function createWater(
     // (2: still water, the prison's moat: no waves, no foam lapping at its stone, drop.ts.)
     const kind = STILL_WATER.has(w.id) ? 2 : 1;
     // Cells of at most LAKE_CELL_M, each cut to the lake's side of its dams.
-    const xs = split(x0 - 20, x1 + 20, LAKE_CELL_M),
-      zs = split(z0 - 20, z1 + 20, LAKE_CELL_M);
+    const xs = split(x0 - lakeMargin(w.id), x1 + lakeMargin(w.id), LAKE_CELL_M),
+      zs = split(z0 - lakeMargin(w.id), z1 + lakeMargin(w.id), LAKE_CELL_M);
     for (let j = 0; j + 1 < zs.length; j++)
       for (let i = 0; i + 1 < xs.length; i++) {
         let pts: Array<[number, number]> = [
@@ -373,13 +379,32 @@ export function createWater(
         wDepth = mix(wTrue, wFarDepth, wFar);
         diffuseColor.a *= wFarAlpha;
         float waterDepth = max(wDepth, 0.0);
+        // How steep the bed is here (rise per metre, from the depth's change across the pixel
+        // and the pixel's footprint): the waterline's dither, the wash and the foam below are
+        // bands of depth, and over a flat beach a band of 0.3 m of depth is 15–30 m of ground,
+        // so the edge spread into wide blotches of white wash and dry patches (owner,
+        // 2026-12-06, the Old Dam: "broken UX here at the water"). They are read on the depth
+        // the bed would have if it fell at least SHORE_MIN_SLOPE: the bands keep the widths
+        // they have on an ordinary bank, a metre or three, on a flat one too.
+        float shoreDepth = waterDepth;
+        {
+          vec2 gx = dFdx(vMapUv) * ${WORLD_SIZE.toFixed(1)}, gy = dFdy(vMapUv) * ${WORLD_SIZE.toFixed(1)};
+          float det = gx.x * gy.y - gx.y * gy.x;
+          if (abs(det) > 1e-8) {
+            vec2 dd = vec2(dFdx(wTrue), dFdy(wTrue));
+            // The depth's gradient over the ground: solve [gx gy]ᵀ g = dd.
+            vec2 g = vec2(gy.y * dd.x - gx.y * dd.y, -gy.x * dd.x + gx.x * dd.y) / det;
+            float slope = length(g);
+            shoreDepth = waterDepth * clamp(${SHORE_MIN_SLOPE.toFixed(3)} / max(slope, 1e-3), 1.0, ${SHORE_MAX_STRETCH.toFixed(1)});
+          }
+        }
         // A wavy waterline: the thinnest film lets the wet ground show through along a noisy
         // contour, instead of the terrain mesh's triangles cutting a stepped edge.
         // Only where the terrain is drawn at full detail (its first LOD, ~390 m): further out the
         // coarser terrain sits lower than the true heights, and the cut-outs showed it as dark
         // notches along every bank (owner, 2026-11-08).
         wDist = length(vViewPosition);
-        if (waterDepth < (0.12 + 0.22 * wNoise(vMapUv * 4200.0)) * (1.0 - smoothstep(250.0, 380.0, wDist))) discard;
+        if (shoreDepth < (0.12 + 0.22 * wNoise(vMapUv * 4200.0)) * (1.0 - smoothstep(250.0, 380.0, wDist))) discard;
         {
           // Waves (owner, 2026-11-10: "more realistic, crisp from the parachute"). The surface
           // was a still mirror: its colour a smooth ramp of the depth, a blur from the air.
@@ -493,7 +518,7 @@ export function createWater(
           float fres = 0.04 + 0.96 * pow(1.0 - cosV, 5.0);
           // Shallows show the bottom more than the sky.
           float bottom = 1.0 - smoothstep(0.0, 2.5, waterDepth);
-          float film = 1.0 - smoothstep(0.0, 0.5, waterDepth);
+          float film = 1.0 - smoothstep(0.0, 0.5, shoreDepth);
           // The mirror image of the sky, in the direction this pixel's wave throws the eye's
           // ray (world space; a ray a steep wave sends below the horizon sees the haze).
           vec3 mirror = reflect(-toEye, normal) * mat3(viewMatrix);
@@ -557,14 +582,14 @@ export function createWater(
           // every river and pond with a white outline (owner, 2026-11-13: "the edges of the
           // water rivers is too white, looks like white lines").
           float shoreNear = 1.0 - smoothstep(${SHORE_FOAM_FULL_M.toFixed(1)}, ${SHORE_FOAM_GONE_M.toFixed(1)}, wDist);
-          if (waterDepth < 1.1 && shoreNear > 0.0 && vStill < 0.5) {
+          if (shoreDepth < 1.1 && shoreNear > 0.0 && vStill < 0.5) {
             vec2 wp = vMapUv * ${WORLD_SIZE.toFixed(1)};
             float broken = wNoise(wp * 0.34) * 0.6 + wNoise(wp * 0.09 + 3.0) * 0.4;
             // (In step with the waves' sound, br-audio.ts: a wave comes in every
             // ${WAVES_SWELL_S} s; along the bank the noise spreads its arrival over a second or two.)
             float lap = 0.5 + 0.5 * cos(6.2832 * (uTime - ${WAVES_SWELL_AT_S.toFixed(1)}) / ${WAVES_SWELL_S.toFixed(1)} + (broken - 0.5) * 2.4);
-            float line = 1.0 - smoothstep(0.0, 0.22, abs(waterDepth - (0.3 + 0.28 * lap)));
-            float wash = (1.0 - smoothstep(0.1, 1.0, waterDepth)) * 0.3;
+            float line = 1.0 - smoothstep(0.0, 0.22, abs(shoreDepth - (0.3 + 0.28 * lap)));
+            float wash = (1.0 - smoothstep(0.1, 1.0, shoreDepth)) * 0.3;
             float foam = clamp(line * smoothstep(0.3, 0.6, broken) * 0.75 + wash, 0.0, 1.0);
             outgoingLight = mix(outgoingLight, mix(uHaze, vec3(1.0), 0.55) * 1.1, foam * shoreNear * mix(1.0, 0.85, vLake));
           }
@@ -582,6 +607,10 @@ export function createWater(
         vec2 wDx = dFdx(vMapUv), wDy = dFdy(vMapUv);
         float wEdge = wInside ? wShore(vMapUv, wDx, wDy) : 40.0;
         if (vLake > 0.5 && wFar < 1.0 && textureLod(uCoverB, vMapUv, 0.0).a < 0.35) discard;
+        // Over the sea (ground under 0) the sea is the water, as it is to a swimmer (drop.ts
+        // waterSurface): a pond by the coast was drawn on over the beach and the sea beyond,
+        // its sheet standing metres over the waves (art/br/lake_banks.py, 2026-12-06).
+        if (vLake > 0.5 && wFar < 1.0 && wTrue > vWaterY) discard;
         if (all(greaterThanEqual(vMapUv, vec2(0.0))) && all(lessThanEqual(vMapUv, vec2(1.0)))) {
           wDepth = wEdge;
           float depth = wDepth - 0.02;
@@ -598,7 +627,7 @@ export function createWater(
         }`,
       );
   };
-  material.customProgramCacheKey = () => `br-water-v10-${ground ? "depth" : "flat"}`;
+  material.customProgramCacheKey = () => `br-water-v11-${ground ? "depth" : "flat"}`;
   // (The polygon offset above only works under reversed-Z: depth-bias.ts.)
   biasLogDepth(material, LOG_BIAS.water);
   const mesh = new THREE.Mesh(geometry, material);

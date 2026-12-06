@@ -1,5 +1,5 @@
 import type { Heightfield } from "./heightfield";
-import { damCuts } from "./water-cuts";
+import { damCuts, lakeMargin } from "./water-cuts";
 import { LAND_COVER, WORLD_HALF, WORLD_SIZE, type WorldMeta } from "./world";
 
 /**
@@ -68,10 +68,10 @@ export function wetLevels(hf: Heightfield, cover: Cover, meta: WorldMeta | null)
   for (const body of meta.waterBodies) {
     const [x0, z0, x1, z1] = body.bounds;
     const planes = cuts.get(body.id) ?? [];
-    const gx0 = Math.max(0, Math.floor(grid(x0 - 20))),
-      gx1 = Math.min(w - 1, Math.ceil(grid(x1 + 20))),
-      gz0 = Math.max(0, Math.floor(grid(z0 - 20))),
-      gz1 = Math.min(hf.height - 1, Math.ceil(grid(z1 + 20)));
+    const gx0 = Math.max(0, Math.floor(grid(x0 - lakeMargin(body.id)))),
+      gx1 = Math.min(w - 1, Math.ceil(grid(x1 + lakeMargin(body.id)))),
+      gz0 = Math.max(0, Math.floor(grid(z0 - lakeMargin(body.id)))),
+      gz1 = Math.min(hf.height - 1, Math.ceil(grid(z1 + lakeMargin(body.id))));
     for (let gz = gz0; gz <= gz1; gz++)
       for (let gx = gx0; gx <= gx1; gx++) {
         const i = gz * w + gx;
@@ -235,10 +235,10 @@ export function wetCoverage(
     for (const body of meta.waterBodies) {
       const [x0, z0, x1, z1] = body.bounds;
       const planes = cuts.get(body.id) ?? [];
-      const gx0 = Math.max(0, Math.ceil(grid(x0 - 20))),
-        gx1 = Math.min(n, Math.floor(grid(x1 + 20))),
-        gz0 = Math.max(0, Math.ceil(grid(z0 - 20))),
-        gz1 = Math.min(n, Math.floor(grid(z1 + 20)));
+      const gx0 = Math.max(0, Math.ceil(grid(x0 - lakeMargin(body.id)))),
+        gx1 = Math.min(n, Math.floor(grid(x1 + lakeMargin(body.id)))),
+        gz0 = Math.max(0, Math.ceil(grid(z0 - lakeMargin(body.id)))),
+        gz1 = Math.min(n, Math.floor(grid(z1 + lakeMargin(body.id))));
       for (let gz = gz0; gz <= gz1; gz++)
         for (let gx = gx0; gx <= gx1; gx++) {
           const i = gz * w + gx,

@@ -343,12 +343,12 @@ describe("stored copies of the island's files, checked by content", () => {
       mkdirSync(join(dir, "models"));
       writeFileSync(join(dir, "models/a.glb"), "model a");
       writeFileSync(join(dir, "models/b.glb"), Buffer.from([0, 1, 2, 255]));
-      writeFileSync(join(dir, "height.v8.hf"), "heights");
+      writeFileSync(join(dir, "height.v9.hf"), "heights");
       writeFileSync(join(dir, "models/ATTRIBUTION.md"), "credits");
       expect(emitBrAssetHashes(true, dir)).toBe(3);
       const listed = brAssetHashes(dir);
       // (Not itself, and not the attribution notes, which no match downloads.)
-      expect(Object.keys(listed)).toEqual(["height.v8.hf", "models/a.glb", "models/b.glb"]);
+      expect(Object.keys(listed)).toEqual(["height.v9.hf", "models/a.glb", "models/b.glb"]);
       for (const [file, hash] of Object.entries(listed)) {
         const b = readFileSync(join(dir, file));
         expect(

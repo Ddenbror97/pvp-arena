@@ -14,6 +14,7 @@ import { islandLayoutSteps, pavedLots, type Placement } from "./layout";
 import { collisionFill } from "./collision-fill";
 import { pavedSurface } from "./paved";
 import { registerLadders } from "./ladders";
+import { registerWaterMask } from "./water-cuts";
 import { registerLifts } from "./lifts";
 import { islandFences, type FenceSet } from "./fences";
 import { islandPanes, type PaneSet } from "./panes";
@@ -21,7 +22,7 @@ import { ropeClearings } from "./rope";
 import { StaticWorld, turnBox, type CollisionData } from "./static-world";
 import { vegetationWorld, type Species, type VegetationWorld } from "./vegetation";
 import { islandWalls, wallBoxes } from "./walls";
-import type { WorldMeta } from "./world";
+import { LAND_COVER, type WorldMeta } from "./world";
 
 /**
  * The whole solid world of Project Island, built the same way by the server room, client
@@ -111,6 +112,8 @@ export function* buildIslandSteps(
   }
   // Trees the layout planted (town yards) belong to the vegetation, not the props.
   const layout = placed.filter((p) => !PLANTED[p.model]);
+  // The lakes' drawn outlines, for where a swimmer is in the water (water-cuts.ts).
+  registerWaterMask(meta, cover, LAND_COVER.indexOf("water" as (typeof LAND_COVER)[number]));
   // The ladders drawn on placed models (the strait's watchtowers) climb like the Iron Peaks one.
   registerLadders(hf, layout);
   // The lifts (Skyline Residences): each column of storeys with a shaft (lifts.ts).
