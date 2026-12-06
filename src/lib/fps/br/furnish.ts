@@ -151,6 +151,16 @@ const PLAN: Record<string, { ground: SlotKind[]; upper: SlotKind[]; per?: number
 export const FURNISH_AS: Record<string, string> = {
   "la-shopping-mall": "store",
   school: "school",
+  // The hospital quarter's clinics and offices, painted as homes (interior-style.ts).
+  "hq-specialist-centre": "office",
+  "hq-outpatient-clinic": "office",
+  "hq-imaging-centre": "office",
+  "hq-dental-eye-clinic": "office",
+  "hq-rehab-centre": "office",
+  "hq-admin-tower": "office",
+  "hq-records-office": "office",
+  "hq-ambulance-station": "office",
+  "hq-training-centre": "office",
 };
 export const FURNISHED_KINDS = Object.keys(PLAN);
 /** Pieces a storey at most; arrangements a model; share of storeys left empty. */

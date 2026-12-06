@@ -1,0 +1,46 @@
+{
+ "base": "quarter-v4",
+ "version": "quarter-v4",
+ "revision": "quarter-v4",
+ "models": {
+  "fire-station": [
+   {
+    "add": [
+     [
+      -6.8,
+      0.12,
+      -11.51,
+      -6.6,
+      5.4,
+      -9.0
+     ],
+     [
+      -6.8,
+      2.4,
+      -9.0,
+      -6.6,
+      5.4,
+      -7.8
+     ],
+     [
+      -6.8,
+      0.12,
+      -7.8,
+      -6.6,
+      5.4,
+      -5.31
+     ],
+     [
+      -12.93,
+      0.12,
+      -5.31,
+      -6.6,
+      5.4,
+      -5.11
+     ]
+    ],
+    "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+   }
+  ]
+ }
+}

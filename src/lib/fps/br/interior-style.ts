@@ -187,15 +187,18 @@ export const INTERIOR_STYLE: Record<string, InteriorKind> = {
   chapel: "hall",
   conservatory: "hall",
   // The Central Hospital quarter (2026-12-05): clinics and offices, flats, shops, works.
-  "hq-specialist-centre": "office",
-  "hq-outpatient-clinic": "office",
-  "hq-imaging-centre": "office",
-  "hq-dental-eye-clinic": "office",
-  "hq-rehab-centre": "office",
-  "hq-admin-tower": "office",
-  "hq-records-office": "office",
-  "hq-ambulance-station": "office",
-  "hq-training-centre": "office",
+  // (The clinics and offices in the homes' colours, furnished as offices (furnish.ts FURNISH_AS):
+  // the offices' pale walls and grey carpet read as "grey inside. no colors on floor or wall"
+  // (owner, 2026-12-05).)
+  "hq-specialist-centre": "home",
+  "hq-outpatient-clinic": "home",
+  "hq-imaging-centre": "home",
+  "hq-dental-eye-clinic": "home",
+  "hq-rehab-centre": "home",
+  "hq-admin-tower": "home",
+  "hq-records-office": "home",
+  "hq-ambulance-station": "home",
+  "hq-training-centre": "home",
   "hq-loggia-flats": "modern",
   "hq-stepped-terraces": "modern",
   "hq-slat-villa": "modern",

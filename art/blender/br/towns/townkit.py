@@ -270,9 +270,16 @@ class Building:
         return segs
 
     # ------------------------------------------------------------------ walls
-    def run(self, axis, a0, a1, c0, c1, y0, y1, holes, m, tint, faces, lod="near", trim=None, out=None):
+    def run(self, axis, a0, a1, c0, c1, y0, y1, holes, m, tint, faces, lod="near", trim=None, out=None, collide=True):
         """A wall from a0 to a1 along axis at cross c0..c1 with holes (a, b, ya, yb, glass)."""
         k = self.k
+        if lod == "shell" and any(fm == "int" for fm, _ in faces.values()):
+            # A shell wall with a room behind it (a stair house): the room's face in the rooms'
+            # material up close, as every other room's wall is, and painted only in the middle
+            # LOD. In paint the stair houses' insides were flat grey with no colour or dado
+            # (owner, 2026-12-05: "grey inside. no colors on floor or wall").
+            self.run(axis, a0, a1, c0, c1, y0, y1, holes, m, tint, faces, "near", trim, out, collide=False)
+            lod = "mid"
         if lod != "near":
             # (The middle LOD never shows a room: its faces need not be the rooms' material.)
             faces = {f: ("paint", t) if m_ == "int" else (m_, t) for f, (m_, t) in faces.items()}
@@ -318,7 +325,7 @@ class Building:
                 bands[-1][1] = yb
             else:
                 bands.append([ya, yb, solid])
-        for ya, yb, solid in bands:
+        for ya, yb, solid in bands if collide else ():
             for a, b in solid:
                 k.box(B(a, ya, b, yb), m, tint, lod, visible=False)
 
@@ -431,7 +438,11 @@ class Building:
                             p0, p1 = max(p0, a0), min(p1, a1)
                             if p1 - p0 < 1e-3:
                                 continue
-                            lk = [[q["at"] - q["w"] / 2, q["at"] + q["w"] / 2, self.Y(L), self.Y(L + 1) - SLAB - 0.01, False]
+                            # (Its head under the rooms' ceilings, Y(L + 1) - SLAB - 0.02: 1 cm over
+                            # them, the step between the ceiling and the head's underside was open, a
+                            # dark line over the opening, owner, 2026-12-05: "gap inside", the
+                            # specialist centre's first floor.)
+                            lk = [[q["at"] - q["w"] / 2, q["at"] + q["w"] / 2, self.Y(L), self.Y(L + 1) - SLAB - 0.04, False]
                                   for q in self.links if q["floor"] == L and {q["a"], q["b"]} == {v.name, w.name}]
                             both = {g["inner"]: ("int", INT), g["outer"]: ("int", INT)}
                             self.run(g["axis"], p0, p1, g["c0"], g["c1"], y0, y1, lk, "int", INT, both)

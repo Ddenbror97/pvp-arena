@@ -12627,7 +12627,8 @@
       "class": "building",
       "ring": "building",
       "collision": "boxes",
-      "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)"
+      "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)",
+      "air": "far"
     },
     {
       "id": "sky-basalt-lobby",
@@ -12635,7 +12636,8 @@
       "class": "building",
       "ring": "building",
       "collision": "boxes",
-      "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)"
+      "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)",
+      "air": "far"
     },
     {
       "id": "sky-basalt-roof",
@@ -12651,7 +12653,8 @@
       "class": "building",
       "ring": "building",
       "collision": "boxes",
-      "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)"
+      "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)",
+      "air": "far"
     },
     {
       "id": "sky-spire-lobby",
@@ -12659,7 +12662,8 @@
       "class": "building",
       "ring": "building",
       "collision": "boxes",
-      "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)"
+      "use": "Skyline Residences: the Spire, 26 floors of bronze glass behind deep vertical fins, a lattice crown and the island's highest roof deck, where two zip-lines start (modelled in Blender, 2026-12-05)",
+      "air": "far"
     },
     {
       "id": "sky-spire-roof",
@@ -12675,7 +12679,8 @@
       "class": "building",
       "ring": "building",
       "collision": "boxes",
-      "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)"
+      "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)",
+      "air": "far"
     },
     {
       "id": "sky-terrace-lobby",
@@ -12683,7 +12688,8 @@
       "class": "building",
       "ring": "building",
       "collision": "boxes",
-      "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)"
+      "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)",
+      "air": "far"
     },
     {
       "id": "sky-terrace-roof",

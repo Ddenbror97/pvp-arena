@@ -25,7 +25,7 @@ import math
 from designs import (BLACK, CHARCOAL, CREAM, DESIGNS, WHITE, Plan, ac_units, awning, balcony, band, design, ext_stair, fire_escape,
                      flat, gable, hip, house, lamp, pergola, planters, porch, rgb, sawtooth, sign, solar, steps, vol,
                      water_tank, wing)
-from townkit import SLAB
+from townkit import SLAB, interval_minus
 
 HQ = "central-hospital"
 
@@ -72,12 +72,16 @@ def cladding(vname, y0, y1, m, tint, sides=("front", "back", "left", "right"), p
                 lo, hi = max(lo, a[0]), min(hi, a[1])
             # (Not where a neighbour's wall stands against this side.)
             segs = [(lo, hi)]
+            # Nor inside a lower neighbour this wall is shared with: the finish ran on through
+            # the rehab centre's gym and sealed the doors through from it (owner, 2026-12-05:
+            # "this building have a door issue").
             for L in range(v.floors):
                 yl0, yl1 = B.Y(L), B.Y(L + 1)
                 if yl1 <= y0 or yl0 >= y1:
                     continue
-                for p0, p1 in B.side_state(v, s, L)[0]:
-                    segs = [q for q in segs if not (p0 <= q[0] and q[1] <= p1)]
+                skip, party = B.side_state(v, s, L)
+                for p0, p1 in [*skip, *[(q[1], q[2]) for q in party]]:
+                    segs = interval_minus(segs, (p0, p1))
             if not segs:
                 continue
             holes = []
@@ -805,7 +809,9 @@ def _cafe():
         deco=[canopy("main", "front", P.x0 - 0.3, P.x1 + 0.3, 2.4, 3.0, ANTHRACITE, posts=False),
               canopy("main", "right", -1.2, P.z1 + 2.4, 2.4, 3.0, ANTHRACITE, posts=False),
               sign("main", "front", P.walk + 1.2, P.x1 - 0.8, 3.45, 0.5, rgb("e8dcc0"), letters=TERRA_DEEP),
-              pergola(-1.6, -4.0, 5.6, 1.0, tint=rgb("6a5a48")), planters([(-5.6, -4.2, -2.4, -3.4)]),
+              # (The planter clear of the roof flight's head: across it, it stopped players on
+              # the last step, 2026-12-06 stair walk of every new design.)
+              pergola(-1.6, -4.0, 5.6, 1.0, tint=rgb("6a5a48")), planters([(-3.4, -4.4, -1.8, -3.6)]),
               steps(P.walk, P.z1, 1.8)],
         loot=7,
     )
@@ -815,7 +821,10 @@ def _cafe():
 def _bakery():
     # A bakery with flats over it: dusty-rose plaster, a shopfront of tall arched-head windows in a
     # limestone surround, a mansard of dark seam metal with a deck.
-    P = Plan(11, 10, 2, fh=3.1, side="right")
+    # The stair stands clear of the mansard (off): against the side wall its roof flight ran up
+    # under the mansard's ring and stopped players half way (owner, 2026-12-05: "this new
+    # building have a block blocking the stairs"). ns-mansard-flats does the same.
+    P = Plan(11, 10, 2, fh=3.1, side="right", off=0.75)
     return house(
         town=HQ, title="Bakery with flats",
         use="Lower Town: the bakery, its shopfront in a limestone surround under a striped awning, dusty "
@@ -894,7 +903,9 @@ def _florist():
         parts=P.parts(doors=[1.8, -1.8]),
         deco=[awning("main", "front", P.walk + 0.8, P.x1 - 0.4, 2.85, 1.4, rgb("5e7a5e"), valance=False),
               sign("main", "front", P.walk + 1.0, P.x1 - 0.6, 3.0, 0.4, WHITE, letters=rgb("5e7a5e")),
-              pergola(-4.2, -3.6, 0.8, 0.6, tint=rgb("5e7a5e")), planters([(1.6, -3.6, 4.2, -2.8)]),
+              # (The pergola clear of the roof flight: its post stood over the flight and stopped
+              # players half way up, 2026-12-06 stair walk of every new design.)
+              pergola(-2.2, -3.6, 0.8, 0.6, tint=rgb("5e7a5e")), planters([(1.6, -3.6, 4.2, -2.8)]),
               steps(P.walk, P.z1, 1.6)],
         loot=6,
     )
@@ -998,7 +1009,9 @@ def _pump():
         links=[dict(a="main", b="vent", floor=L, at=P.z0 + 3.3) for L in (0, 1)],
         win={"step": 1.9, "w": 0.7, "head": 2.8, "sill": 0.6},
         parts=P.parts(doors=[2.0, -2.0]),
-        deco=[plant_room(-2.0, -3.0, 2.6, -0.4), ac_units([(3.8, -2.8, 0)]),
+        # (The air-conditioning box on the far side from the stair: at the roof flight's head it
+        # shut the way out on to the roof, 2026-12-06 stair walk of every new design.)
+        deco=[plant_room(-2.0, -3.0, 2.6, -0.4), ac_units([(-3.8, 2.6, 0)]),
               sign("main", "front", P.x0 + 0.6, P.walk - 1.2, 2.7, 0.4, rgb("2a3a4a"), letters=rgb("dfe6ea")),
               steps(P.walk, P.z1, 1.6)],
         loot=6,

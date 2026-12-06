@@ -32,7 +32,7 @@ const manifest = JSON.parse(fs.readFileSync(pub(WORLD_ASSETS.models), "utf8")) a
   models: Record<string, Entry>;
 };
 const layout = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v10.json"), "utf8"),
+  fs.readFileSync(path.join(process.cwd(), "art/br/far-facades-v12.json"), "utf8"),
 ) as {
   width: number;
   height: number;
@@ -143,7 +143,8 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
     // far-facades-v5, the mall kept off it. And the towns' 18 new designs, more-v1, 2026-11-29:
     // far-facades-v6. And 53 town-kit designs with their slits closed and the rebuilt school,
     // slits-v1, 2026-11-29: far-facades-v7. And the hospital quarter's 29 buildings and the
-    // three Skyline towers' nine storeys, quarter-v1, 2026-12-05: far-facades-v10.)
+    // three Skyline towers' nine storeys, quarter-v1, 2026-12-05: far-facades-v10; and 36 of
+    // them rebuilt after the owner's playtest, quarter-v5, 2026-12-06: far-facades-v12.)
     const before = {
       models: {
         ...kept["garrison-v2"]!.models,
@@ -154,6 +155,8 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         ...kept["more-v1"]!.models,
         ...kept["slits-v1"]!.models,
         ...kept["quarter-v1"]!.models,
+        ...kept["quarter-v3"]!.models,
+        ...kept["quarter-v4"]!.models,
       },
     };
     for (const [id, m] of far) {
@@ -245,6 +248,10 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // had split mended, mend_split_quads.mjs: faces cut, added or moved a few cm.)
         else if (/\.rooms-v1\.lod[01]\.glb$/.test(l.file))
           expect(Math.abs(l.tris - was.tris), id).toBeLessThan(0.15 * was.tris + 40 * openings(id));
+        // (fsroom-v2, 2026-12-06, owner: "in the new fire building at hospital there is no walls
+        // up there": the fire station's mezzanine walled in as a room, patch_parts.mjs: more.)
+        else if (/\.fsroom-v2\.lod[01]\.glb$/.test(l.file))
+          expect(l.tris, id).toBeGreaterThan(was.tris);
         else expect(l, id).toEqual(was);
       }
     }

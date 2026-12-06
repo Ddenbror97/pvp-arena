@@ -164,9 +164,11 @@ export function maskPixels(): Uint8Array {
  * is their outside and the rooms behind their glass alike. Weathered, the offices inside peeled
  * like a barn, and Downtown, rows of them seen through each other's glass, paid 9 % more GPU
  * time a frame for it on the RTX 2050 (2026-11-29). They keep their own three finishes.
+ * Skyline Residences' three towers (sky-*: the same stacked storeys) likewise (owner, 2026-12-05:
+ * "i want all those LOD optimizations the rest of the world have to the new buildings").
  */
 const NOT_BUILT =
-  /^((condo|office|brick)-(floor|lobby|roof-[ab])|quarry-face|.*-ship|.*yacht|.*-wreck|tugboat|trawler.*|lct-ferry|oil-tanker|ew-yard.*|ew-road|pitch-lines|tennis-court|ruin-paving|power-pole|pole-transformer|pylon|radio-mast|sniper-mast|traffic-signal|city-lamp|billboard.*|sign-gantry|rail-crossing|swimming-pool|campsite|.*tent.*|awning|a320|field-tractor|wreck-car|semi-cab|radar-truck|rope-bridge|catapult.*|trebuchet.*|siege-tower.*|strait-pylon-.*|iso-40-.*|rust-container)$/;
+  /^((condo|office|brick)-(floor|lobby|roof-[ab])|sky-(spire|terrace|basalt)-(floor|lobby|roof)|quarry-face|.*-ship|.*yacht|.*-wreck|tugboat|trawler.*|lct-ferry|oil-tanker|ew-yard.*|ew-road|pitch-lines|tennis-court|ruin-paving|power-pole|pole-transformer|pylon|radio-mast|sniper-mast|traffic-signal|city-lamp|billboard.*|sign-gantry|rail-crossing|swimming-pool|campsite|.*tent.*|awning|a320|field-tractor|wreck-car|semi-cab|radar-truck|rope-bridge|catapult.*|trebuchet.*|siege-tower.*|strait-pylon-.*|iso-40-.*|rust-container)$/;
 /** Classes whose models weather (props-renderer.ts RINGS). */
 export const WEATHER_CLASSES = new Set([
   "dwelling",
