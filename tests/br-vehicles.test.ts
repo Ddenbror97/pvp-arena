@@ -2,7 +2,8 @@ import { WORLD_ASSETS } from "@/lib/fps/br/world";
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { decodeHeightfield, type Heightfield } from "@/lib/fps/br/heightfield";
-import { pickUp } from "@/lib/fps/br/inventory";
+import { countOf, pickUp } from "@/lib/fps/br/inventory";
+import { ITEMS } from "@/lib/fps/br/items";
 import { buildIsland } from "@/lib/fps/br/island";
 import { decodeLandCover } from "@/lib/fps/br/landcover";
 import {
@@ -428,6 +429,34 @@ describe("vehicles", () => {
     expect(out).toMatchObject({ ok: true });
     expect(me.vehicle).toBeUndefined();
     expect(world.blocked(me.body.x, me.body.y + 0.05, me.body.z, 1.7, 0.35)).toBe(false);
+  });
+
+  it("heals taken while driving finish (owner, 2026-12-06: Painkillers sat at 0.0 seconds)", () => {
+    for (const item of ["painkillers", "bandage", "medkit"] as const) {
+      const { state } = scene();
+      const me = state.seats[0]!;
+      step(state, null);
+      expect(
+        step(state, { yaw: 0 }, [{ act: "enter", id: 0 }]).find((e) => e.type === "act"),
+      ).toMatchObject({ ok: true });
+      pickUp(me.kit, { item, qty: 1 });
+      me.kit.hp = 40;
+      const hp0 = me.kit.hp;
+      expect(
+        step(state, { forward: 1 }, [{ act: "heal", item }]).find((e) => e.type === "act"),
+      ).toMatchObject({ ok: true });
+      expect(me.hands.heal?.item).toBe(item);
+      const ticks = Math.ceil(ITEMS[item].useMs / TICK_MS) + 2;
+      for (let i = 0; i < ticks; i++) step(state, { forward: 1 });
+      expect(me.vehicle, item).toBe(0);
+      expect(me.hands.heal, item).toBeNull();
+      expect(countOf(me.kit, item), item).toBe(0);
+      if (item === "painkillers") {
+        // The dose is working: its ticks raise health while still driving.
+        for (let i = 0; i < Math.ceil(3000 / TICK_MS); i++) step(state, { forward: 1 });
+      }
+      expect(me.kit.hp, item).toBeGreaterThan(hp0);
+    }
   });
 
   it("is solid: players cannot walk through it and shots stop in its body and damage it", () => {
