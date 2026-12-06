@@ -20648,11 +20648,11 @@
    ],
    "lods": [
     {
-     "file": "/fps/br/models/fire-station.fix-v1.lod0.glb",
-     "tris": 4312,
+     "file": "/fps/br/models/fire-station.fsroom-v2.lod0.glb",
+     "tris": 4374,
      "draws": 2,
      "textureMB": 5.33,
-     "kB": 154,
+     "kB": 156,
      "size": [
       31.266,
       10.57,
@@ -25802,7 +25802,7 @@
    "sourceTris": 11928,
    "lods": [
     {
-     "file": "/fps/br/models/hq-admin-tower.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-admin-tower.quarter-b3.lod0.glb",
      "tris": 11928,
      "draws": 7,
      "textureMB": 0.75,
@@ -25814,7 +25814,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-admin-tower.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-admin-tower.quarter-b3.lod1.glb",
      "tris": 1764,
      "draws": 4,
      "textureMB": 0.19,
@@ -25826,7 +25826,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-admin-tower.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-admin-tower.quarter-b3.lod2.glb",
      "tris": 44,
      "draws": 1,
      "textureMB": 0,
@@ -25857,7 +25857,7 @@
    "sourceTris": 6420,
    "lods": [
     {
-     "file": "/fps/br/models/hq-ambulance-station.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-ambulance-station.quarter-b3.lod0.glb",
      "tris": 6420,
      "draws": 7,
      "textureMB": 0.75,
@@ -25869,7 +25869,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-ambulance-station.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-ambulance-station.quarter-b3.lod1.glb",
      "tris": 990,
      "draws": 4,
      "textureMB": 0.19,
@@ -25881,7 +25881,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-ambulance-station.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-ambulance-station.quarter-b3.lod2.glb",
      "tris": 40,
      "draws": 1,
      "textureMB": 0,
@@ -25909,14 +25909,14 @@
     9.15,
     11.64
    ],
-   "sourceTris": 3414,
+   "sourceTris": 3606,
    "lods": [
     {
-     "file": "/fps/br/models/hq-bakery-flats.quarter-b1.lod0.glb",
-     "tris": 3414,
+     "file": "/fps/br/models/hq-bakery-flats.quarter-b3.lod0.glb",
+     "tris": 3606,
      "draws": 8,
      "textureMB": 1,
-     "kB": 102,
+     "kB": 105,
      "size": [
       11.24,
       9.15,
@@ -25924,8 +25924,8 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-bakery-flats.quarter-b1.lod1.glb",
-     "tris": 424,
+     "file": "/fps/br/models/hq-bakery-flats.quarter-b3.lod1.glb",
+     "tris": 438,
      "draws": 5,
      "textureMB": 0.25,
      "kB": 29,
@@ -25936,7 +25936,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-bakery-flats.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-bakery-flats.quarter-b3.lod2.glb",
      "tris": 28,
      "draws": 1,
      "textureMB": 0,
@@ -25967,7 +25967,7 @@
    "sourceTris": 3296,
    "lods": [
     {
-     "file": "/fps/br/models/hq-black-gable-house.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-black-gable-house.quarter-b3.lod0.glb",
      "tris": 3296,
      "draws": 7,
      "textureMB": 0.75,
@@ -25979,7 +25979,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-black-gable-house.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-black-gable-house.quarter-b3.lod1.glb",
      "tris": 494,
      "draws": 4,
      "textureMB": 0.19,
@@ -25991,7 +25991,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-black-gable-house.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-black-gable-house.quarter-b3.lod2.glb",
      "tris": 24,
      "draws": 1,
      "textureMB": 0,
@@ -26022,7 +26022,7 @@
    "sourceTris": 15322,
    "lods": [
     {
-     "file": "/fps/br/models/hq-corner-flats.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-corner-flats.quarter-b3.lod0.glb",
      "tris": 15322,
      "draws": 7,
      "textureMB": 0.75,
@@ -26034,7 +26034,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-corner-flats.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-corner-flats.quarter-b3.lod1.glb",
      "tris": 2610,
      "draws": 4,
      "textureMB": 0.19,
@@ -26046,7 +26046,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-corner-flats.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-corner-flats.quarter-b3.lod2.glb",
      "tris": 30,
      "draws": 1,
      "textureMB": 0,
@@ -26077,7 +26077,7 @@
    "sourceTris": 3474,
    "lods": [
     {
-     "file": "/fps/br/models/hq-corner-store.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-corner-store.quarter-b3.lod0.glb",
      "tris": 3474,
      "draws": 6,
      "textureMB": 0.5,
@@ -26089,7 +26089,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-corner-store.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-corner-store.quarter-b3.lod1.glb",
      "tris": 660,
      "draws": 3,
      "textureMB": 0.13,
@@ -26101,7 +26101,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-corner-store.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-corner-store.quarter-b3.lod2.glb",
      "tris": 42,
      "draws": 1,
      "textureMB": 0,
@@ -26187,7 +26187,7 @@
    "sourceTris": 3560,
    "lods": [
     {
-     "file": "/fps/br/models/hq-dental-eye-clinic.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-dental-eye-clinic.quarter-b3.lod0.glb",
      "tris": 3560,
      "draws": 8,
      "textureMB": 1,
@@ -26199,7 +26199,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-dental-eye-clinic.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-dental-eye-clinic.quarter-b3.lod1.glb",
      "tris": 524,
      "draws": 5,
      "textureMB": 0.25,
@@ -26211,7 +26211,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-dental-eye-clinic.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-dental-eye-clinic.quarter-b3.lod2.glb",
      "tris": 36,
      "draws": 1,
      "textureMB": 0,
@@ -26242,7 +26242,7 @@
    "sourceTris": 3794,
    "lods": [
     {
-     "file": "/fps/br/models/hq-estates-garage.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-estates-garage.quarter-b3.lod0.glb",
      "tris": 3794,
      "draws": 8,
      "textureMB": 1,
@@ -26254,7 +26254,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-estates-garage.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-estates-garage.quarter-b3.lod1.glb",
      "tris": 582,
      "draws": 5,
      "textureMB": 0.25,
@@ -26266,7 +26266,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-estates-garage.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-estates-garage.quarter-b3.lod2.glb",
      "tris": 42,
      "draws": 1,
      "textureMB": 0,
@@ -26297,7 +26297,7 @@
    "sourceTris": 4060,
    "lods": [
     {
-     "file": "/fps/br/models/hq-florist.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-florist.quarter-b3.lod0.glb",
      "tris": 4060,
      "draws": 6,
      "textureMB": 0.5,
@@ -26309,7 +26309,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-florist.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-florist.quarter-b3.lod1.glb",
      "tris": 822,
      "draws": 3,
      "textureMB": 0.13,
@@ -26321,7 +26321,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-florist.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-florist.quarter-b3.lod2.glb",
      "tris": 20,
      "draws": 1,
      "textureMB": 0,
@@ -26352,7 +26352,7 @@
    "sourceTris": 8156,
    "lods": [
     {
-     "file": "/fps/br/models/hq-gable-flats.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-gable-flats.quarter-b3.lod0.glb",
      "tris": 8156,
      "draws": 7,
      "textureMB": 0.75,
@@ -26364,7 +26364,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-gable-flats.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-gable-flats.quarter-b3.lod1.glb",
      "tris": 938,
      "draws": 4,
      "textureMB": 0.19,
@@ -26376,7 +26376,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-gable-flats.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-gable-flats.quarter-b3.lod2.glb",
      "tris": 36,
      "draws": 1,
      "textureMB": 0,
@@ -26407,7 +26407,7 @@
    "sourceTris": 8156,
    "lods": [
     {
-     "file": "/fps/br/models/hq-gable-flats-sage.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-gable-flats-sage.quarter-b3.lod0.glb",
      "tris": 8156,
      "draws": 7,
      "textureMB": 0.75,
@@ -26419,7 +26419,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-gable-flats-sage.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-gable-flats-sage.quarter-b3.lod1.glb",
      "tris": 938,
      "draws": 4,
      "textureMB": 0.19,
@@ -26431,7 +26431,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-gable-flats-sage.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-gable-flats-sage.quarter-b3.lod2.glb",
      "tris": 36,
      "draws": 1,
      "textureMB": 0,
@@ -26462,7 +26462,7 @@
    "sourceTris": 9430,
    "lods": [
     {
-     "file": "/fps/br/models/hq-hill-flats.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-hill-flats.quarter-b3.lod0.glb",
      "tris": 9430,
      "draws": 7,
      "textureMB": 0.75,
@@ -26474,7 +26474,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-hill-flats.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-hill-flats.quarter-b3.lod1.glb",
      "tris": 822,
      "draws": 4,
      "textureMB": 0.19,
@@ -26486,7 +26486,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-hill-flats.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-hill-flats.quarter-b3.lod2.glb",
      "tris": 44,
      "draws": 1,
      "textureMB": 0,
@@ -26517,7 +26517,7 @@
    "sourceTris": 9430,
    "lods": [
     {
-     "file": "/fps/br/models/hq-hill-flats-brick.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-hill-flats-brick.quarter-b3.lod0.glb",
      "tris": 9430,
      "draws": 7,
      "textureMB": 0.75,
@@ -26529,7 +26529,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-hill-flats-brick.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-hill-flats-brick.quarter-b3.lod1.glb",
      "tris": 822,
      "draws": 4,
      "textureMB": 0.19,
@@ -26541,7 +26541,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-hill-flats-brick.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-hill-flats-brick.quarter-b3.lod2.glb",
      "tris": 44,
      "draws": 1,
      "textureMB": 0,
@@ -26572,7 +26572,7 @@
    "sourceTris": 4890,
    "lods": [
     {
-     "file": "/fps/br/models/hq-hill-restaurant.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-hill-restaurant.quarter-b3.lod0.glb",
      "tris": 4890,
      "draws": 8,
      "textureMB": 1,
@@ -26584,7 +26584,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-hill-restaurant.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-hill-restaurant.quarter-b3.lod1.glb",
      "tris": 1376,
      "draws": 5,
      "textureMB": 0.25,
@@ -26596,7 +26596,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-hill-restaurant.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-hill-restaurant.quarter-b3.lod2.glb",
      "tris": 45,
      "draws": 1,
      "textureMB": 0,
@@ -26627,7 +26627,7 @@
    "sourceTris": 4388,
    "lods": [
     {
-     "file": "/fps/br/models/hq-imaging-centre.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-imaging-centre.quarter-b3.lod0.glb",
      "tris": 4388,
      "draws": 8,
      "textureMB": 1,
@@ -26639,7 +26639,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-imaging-centre.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-imaging-centre.quarter-b3.lod1.glb",
      "tris": 618,
      "draws": 5,
      "textureMB": 0.25,
@@ -26651,7 +26651,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-imaging-centre.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-imaging-centre.quarter-b3.lod2.glb",
      "tris": 48,
      "draws": 1,
      "textureMB": 0,
@@ -26682,7 +26682,7 @@
    "sourceTris": 10644,
    "lods": [
     {
-     "file": "/fps/br/models/hq-loggia-flats.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-loggia-flats.quarter-b3.lod0.glb",
      "tris": 10644,
      "draws": 8,
      "textureMB": 1,
@@ -26694,7 +26694,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-loggia-flats.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-loggia-flats.quarter-b3.lod1.glb",
      "tris": 1650,
      "draws": 5,
      "textureMB": 0.25,
@@ -26706,7 +26706,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-loggia-flats.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-loggia-flats.quarter-b3.lod2.glb",
      "tris": 42,
      "draws": 1,
      "textureMB": 0,
@@ -26737,7 +26737,7 @@
    "sourceTris": 10644,
    "lods": [
     {
-     "file": "/fps/br/models/hq-loggia-flats-ochre.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-loggia-flats-ochre.quarter-b3.lod0.glb",
      "tris": 10644,
      "draws": 8,
      "textureMB": 1,
@@ -26749,7 +26749,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-loggia-flats-ochre.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-loggia-flats-ochre.quarter-b3.lod1.glb",
      "tris": 1650,
      "draws": 5,
      "textureMB": 0.25,
@@ -26761,7 +26761,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-loggia-flats-ochre.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-loggia-flats-ochre.quarter-b3.lod2.glb",
      "tris": 42,
      "draws": 1,
      "textureMB": 0,
@@ -26792,7 +26792,7 @@
    "sourceTris": 3582,
    "lods": [
     {
-     "file": "/fps/br/models/hq-minimarket.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-minimarket.quarter-b3.lod0.glb",
      "tris": 3582,
      "draws": 7,
      "textureMB": 0.75,
@@ -26804,7 +26804,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-minimarket.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-minimarket.quarter-b3.lod1.glb",
      "tris": 544,
      "draws": 4,
      "textureMB": 0.19,
@@ -26816,7 +26816,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-minimarket.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-minimarket.quarter-b3.lod2.glb",
      "tris": 42,
      "draws": 1,
      "textureMB": 0,
@@ -26847,7 +26847,7 @@
    "sourceTris": 7386,
    "lods": [
     {
-     "file": "/fps/br/models/hq-outpatient-clinic.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-outpatient-clinic.quarter-b3.lod0.glb",
      "tris": 7386,
      "draws": 8,
      "textureMB": 1,
@@ -26859,7 +26859,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-outpatient-clinic.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-outpatient-clinic.quarter-b3.lod1.glb",
      "tris": 814,
      "draws": 5,
      "textureMB": 0.25,
@@ -26871,7 +26871,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-outpatient-clinic.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-outpatient-clinic.quarter-b3.lod2.glb",
      "tris": 46,
      "draws": 1,
      "textureMB": 0,
@@ -26902,7 +26902,7 @@
    "sourceTris": 5684,
    "lods": [
     {
-     "file": "/fps/br/models/hq-pharmacy.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-pharmacy.quarter-b3.lod0.glb",
      "tris": 5684,
      "draws": 6,
      "textureMB": 0.5,
@@ -26914,7 +26914,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-pharmacy.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-pharmacy.quarter-b3.lod1.glb",
      "tris": 662,
      "draws": 3,
      "textureMB": 0.13,
@@ -26926,7 +26926,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-pharmacy.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-pharmacy.quarter-b3.lod2.glb",
      "tris": 44,
      "draws": 1,
      "textureMB": 0,
@@ -26957,7 +26957,7 @@
    "sourceTris": 5026,
    "lods": [
     {
-     "file": "/fps/br/models/hq-pump-house.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-pump-house.quarter-b3.lod0.glb",
      "tris": 5026,
      "draws": 6,
      "textureMB": 0.5,
@@ -26969,7 +26969,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-pump-house.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-pump-house.quarter-b3.lod1.glb",
      "tris": 854,
      "draws": 3,
      "textureMB": 0.13,
@@ -26981,7 +26981,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-pump-house.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-pump-house.quarter-b3.lod2.glb",
      "tris": 42,
      "draws": 1,
      "textureMB": 0,
@@ -27012,7 +27012,7 @@
    "sourceTris": 5286,
    "lods": [
     {
-     "file": "/fps/br/models/hq-records-office.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-records-office.quarter-b3.lod0.glb",
      "tris": 5286,
      "draws": 6,
      "textureMB": 0.5,
@@ -27024,7 +27024,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-records-office.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-records-office.quarter-b3.lod1.glb",
      "tris": 892,
      "draws": 3,
      "textureMB": 0.13,
@@ -27036,7 +27036,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-records-office.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-records-office.quarter-b3.lod2.glb",
      "tris": 42,
      "draws": 1,
      "textureMB": 0,
@@ -27064,14 +27064,14 @@
     9.55,
     12.9
    ],
-   "sourceTris": 5386,
+   "sourceTris": 5366,
    "lods": [
     {
-     "file": "/fps/br/models/hq-rehab-centre.quarter-b1.lod0.glb",
-     "tris": 5386,
+     "file": "/fps/br/models/hq-rehab-centre.quarter-b3.lod0.glb",
+     "tris": 5366,
      "draws": 7,
      "textureMB": 0.75,
-     "kB": 124,
+     "kB": 123,
      "size": [
       25.36,
       9.55,
@@ -27079,8 +27079,8 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-rehab-centre.quarter-b1.lod1.glb",
-     "tris": 1768,
+     "file": "/fps/br/models/hq-rehab-centre.quarter-b3.lod1.glb",
+     "tris": 1748,
      "draws": 4,
      "textureMB": 0.19,
      "kB": 49,
@@ -27091,7 +27091,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-rehab-centre.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-rehab-centre.quarter-b3.lod2.glb",
      "tris": 42,
      "draws": 1,
      "textureMB": 0,
@@ -27122,7 +27122,7 @@
    "sourceTris": 8392,
    "lods": [
     {
-     "file": "/fps/br/models/hq-sawtooth-rowhouses.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-sawtooth-rowhouses.quarter-b3.lod0.glb",
      "tris": 8392,
      "draws": 7,
      "textureMB": 0.75,
@@ -27134,7 +27134,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-sawtooth-rowhouses.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-sawtooth-rowhouses.quarter-b3.lod1.glb",
      "tris": 1106,
      "draws": 4,
      "textureMB": 0.19,
@@ -27146,7 +27146,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-sawtooth-rowhouses.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-sawtooth-rowhouses.quarter-b3.lod2.glb",
      "tris": 48,
      "draws": 1,
      "textureMB": 0,
@@ -27177,7 +27177,7 @@
    "sourceTris": 8392,
    "lods": [
     {
-     "file": "/fps/br/models/hq-sawtooth-rowhouses-terra.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-sawtooth-rowhouses-terra.quarter-b3.lod0.glb",
      "tris": 8392,
      "draws": 7,
      "textureMB": 0.75,
@@ -27189,7 +27189,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-sawtooth-rowhouses-terra.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-sawtooth-rowhouses-terra.quarter-b3.lod1.glb",
      "tris": 1106,
      "draws": 4,
      "textureMB": 0.19,
@@ -27201,7 +27201,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-sawtooth-rowhouses-terra.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-sawtooth-rowhouses-terra.quarter-b3.lod2.glb",
      "tris": 48,
      "draws": 1,
      "textureMB": 0,
@@ -27232,11 +27232,11 @@
    "sourceTris": 5608,
    "lods": [
     {
-     "file": "/fps/br/models/hq-slat-villa.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-slat-villa.quarter-b3.lod0.glb",
      "tris": 5608,
      "draws": 6,
      "textureMB": 0.5,
-     "kB": 115,
+     "kB": 114,
      "size": [
       14.34,
       9.35,
@@ -27244,7 +27244,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-slat-villa.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-slat-villa.quarter-b3.lod1.glb",
      "tris": 1778,
      "draws": 3,
      "textureMB": 0.13,
@@ -27256,7 +27256,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-slat-villa.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-slat-villa.quarter-b3.lod2.glb",
      "tris": 20,
      "draws": 1,
      "textureMB": 0,
@@ -27287,7 +27287,7 @@
    "sourceTris": 12522,
    "lods": [
     {
-     "file": "/fps/br/models/hq-specialist-centre.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-specialist-centre.quarter-b3.lod0.glb",
      "tris": 12522,
      "draws": 7,
      "textureMB": 0.75,
@@ -27299,7 +27299,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-specialist-centre.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-specialist-centre.quarter-b3.lod1.glb",
      "tris": 1352,
      "draws": 4,
      "textureMB": 0.19,
@@ -27311,7 +27311,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-specialist-centre.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-specialist-centre.quarter-b3.lod2.glb",
      "tris": 54,
      "draws": 1,
      "textureMB": 0,
@@ -27342,7 +27342,7 @@
    "sourceTris": 3380,
    "lods": [
     {
-     "file": "/fps/br/models/hq-square-cafe.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-square-cafe.quarter-b3.lod0.glb",
      "tris": 3380,
      "draws": 6,
      "textureMB": 0.5,
@@ -27354,7 +27354,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-square-cafe.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-square-cafe.quarter-b3.lod1.glb",
      "tris": 464,
      "draws": 3,
      "textureMB": 0.13,
@@ -27366,7 +27366,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-square-cafe.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-square-cafe.quarter-b3.lod2.glb",
      "tris": 44,
      "draws": 1,
      "textureMB": 0,
@@ -27397,7 +27397,7 @@
    "sourceTris": 3380,
    "lods": [
     {
-     "file": "/fps/br/models/hq-square-cafe-blue.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-square-cafe-blue.quarter-b3.lod0.glb",
      "tris": 3380,
      "draws": 6,
      "textureMB": 0.5,
@@ -27409,7 +27409,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-square-cafe-blue.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-square-cafe-blue.quarter-b3.lod1.glb",
      "tris": 464,
      "draws": 3,
      "textureMB": 0.13,
@@ -27421,7 +27421,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-square-cafe-blue.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-square-cafe-blue.quarter-b3.lod2.glb",
      "tris": 44,
      "draws": 1,
      "textureMB": 0,
@@ -27452,7 +27452,7 @@
    "sourceTris": 7184,
    "lods": [
     {
-     "file": "/fps/br/models/hq-staff-galleries.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-staff-galleries.quarter-b3.lod0.glb",
      "tris": 7184,
      "draws": 7,
      "textureMB": 0.75,
@@ -27464,7 +27464,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-staff-galleries.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-staff-galleries.quarter-b3.lod1.glb",
      "tris": 1472,
      "draws": 4,
      "textureMB": 0.19,
@@ -27476,7 +27476,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-staff-galleries.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-staff-galleries.quarter-b3.lod2.glb",
      "tris": 32,
      "draws": 1,
      "textureMB": 0,
@@ -27507,7 +27507,7 @@
    "sourceTris": 6260,
    "lods": [
     {
-     "file": "/fps/br/models/hq-stepped-terraces.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-stepped-terraces.quarter-b3.lod0.glb",
      "tris": 6260,
      "draws": 7,
      "textureMB": 0.75,
@@ -27519,7 +27519,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-stepped-terraces.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-stepped-terraces.quarter-b3.lod1.glb",
      "tris": 1646,
      "draws": 4,
      "textureMB": 0.19,
@@ -27531,7 +27531,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-stepped-terraces.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-stepped-terraces.quarter-b3.lod2.glb",
      "tris": 52,
      "draws": 1,
      "textureMB": 0,
@@ -27562,11 +27562,11 @@
    "sourceTris": 7326,
    "lods": [
     {
-     "file": "/fps/br/models/hq-training-centre.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-training-centre.quarter-b3.lod0.glb",
      "tris": 7326,
      "draws": 6,
      "textureMB": 0.5,
-     "kB": 135,
+     "kB": 136,
      "size": [
       21.38,
       14.73,
@@ -27574,7 +27574,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-training-centre.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-training-centre.quarter-b3.lod1.glb",
      "tris": 872,
      "draws": 3,
      "textureMB": 0.13,
@@ -27586,7 +27586,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-training-centre.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-training-centre.quarter-b3.lod2.glb",
      "tris": 42,
      "draws": 1,
      "textureMB": 0,
@@ -27617,7 +27617,7 @@
    "sourceTris": 3296,
    "lods": [
     {
-     "file": "/fps/br/models/hq-white-gable-house.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-white-gable-house.quarter-b3.lod0.glb",
      "tris": 3296,
      "draws": 7,
      "textureMB": 0.75,
@@ -27629,7 +27629,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-white-gable-house.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-white-gable-house.quarter-b3.lod1.glb",
      "tris": 494,
      "draws": 4,
      "textureMB": 0.19,
@@ -27641,7 +27641,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-white-gable-house.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-white-gable-house.quarter-b3.lod2.glb",
      "tris": 24,
      "draws": 1,
      "textureMB": 0,
@@ -27672,7 +27672,7 @@
    "sourceTris": 3970,
    "lods": [
     {
-     "file": "/fps/br/models/hq-works-depot.quarter-b1.lod0.glb",
+     "file": "/fps/br/models/hq-works-depot.quarter-b3.lod0.glb",
      "tris": 3970,
      "draws": 7,
      "textureMB": 0.75,
@@ -27684,7 +27684,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-works-depot.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/hq-works-depot.quarter-b3.lod1.glb",
      "tris": 816,
      "draws": 4,
      "textureMB": 0.19,
@@ -27696,7 +27696,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/hq-works-depot.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/hq-works-depot.quarter-b3.lod2.glb",
      "tris": 34,
      "draws": 1,
      "textureMB": 0,
@@ -56084,19 +56084,20 @@
    "title": "Skyline Residences: Basalt tower (residential floor)",
    "source": "art/blender/br/build_towns.mjs",
    "use": "Skyline Residences: the Basalt tower, 18 floors in a dark cast-stone frame over bronze panels and deep-set windows, recessed balconies, a roof bar under a canopy (modelled in Blender, 2026-12-05)",
+   "air": "far",
    "size": [
     27.2,
     4.87,
     25.24
    ],
-   "sourceTris": 2796,
+   "sourceTris": 2916,
    "lods": [
     {
-     "file": "/fps/br/models/sky-basalt-floor.quarter-b1.lod0.glb",
-     "tris": 2796,
+     "file": "/fps/br/models/sky-basalt-floor.quarter-b3.lod0.glb",
+     "tris": 2916,
      "draws": 4,
      "textureMB": 0.5,
-     "kB": 62,
+     "kB": 64,
      "size": [
       27.2,
       4.87,
@@ -56104,11 +56105,11 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-basalt-floor.quarter-b1.lod1.glb",
-     "tris": 1200,
+     "file": "/fps/br/models/sky-basalt-floor.quarter-b3.lod1.glb",
+     "tris": 1260,
      "draws": 3,
      "textureMB": 0.13,
-     "kB": 30,
+     "kB": 31,
      "size": [
       27.2,
       4.87,
@@ -56116,7 +56117,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-basalt-floor.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/sky-basalt-floor.quarter-b3.lod2.glb",
      "tris": 12,
      "draws": 1,
      "textureMB": 0,
@@ -56144,14 +56145,14 @@
     4.87,
     31.36
    ],
-   "sourceTris": 2232,
+   "sourceTris": 2268,
    "lods": [
     {
-     "file": "/fps/br/models/sky-basalt-lobby.quarter-b1.lod0.glb",
-     "tris": 2232,
+     "file": "/fps/br/models/sky-basalt-lobby.quarter-b2.lod0.glb",
+     "tris": 2268,
      "draws": 5,
      "textureMB": 0.75,
-     "kB": 63,
+     "kB": 64,
      "size": [
       27.2,
       4.87,
@@ -56159,7 +56160,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-basalt-lobby.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/sky-basalt-lobby.quarter-b2.lod1.glb",
      "tris": 1116,
      "draws": 3,
      "textureMB": 0.13,
@@ -56171,7 +56172,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-basalt-lobby.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/sky-basalt-lobby.quarter-b2.lod2.glb",
      "tris": 12,
      "draws": 1,
      "textureMB": 0,
@@ -56182,7 +56183,8 @@
       31.36
      ]
     }
-   ]
+   ],
+   "air": "far"
   },
   "sky-basalt-roof": {
    "author": "PvPSpinArena",
@@ -56199,14 +56201,14 @@
     3.8,
     25.2
    ],
-   "sourceTris": 982,
+   "sourceTris": 1018,
    "lods": [
     {
-     "file": "/fps/br/models/sky-basalt-roof.quarter-b1.lod0.glb",
-     "tris": 982,
+     "file": "/fps/br/models/sky-basalt-roof.quarter-b2.lod0.glb",
+     "tris": 1018,
      "draws": 3,
      "textureMB": 0.25,
-     "kB": 27,
+     "kB": 28,
      "size": [
       26.12,
       3.8,
@@ -56214,8 +56216,8 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-basalt-roof.quarter-b1.lod1.glb",
-     "tris": 516,
+     "file": "/fps/br/models/sky-basalt-roof.quarter-b2.lod1.glb",
+     "tris": 552,
      "draws": 3,
      "textureMB": 0.06,
      "kB": 17,
@@ -56226,7 +56228,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-basalt-roof.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/sky-basalt-roof.quarter-b2.lod2.glb",
      "tris": 24,
      "draws": 1,
      "textureMB": 0,
@@ -56254,14 +56256,14 @@
     4.87,
     22.9
    ],
-   "sourceTris": 4404,
+   "sourceTris": 4464,
    "lods": [
     {
-     "file": "/fps/br/models/sky-spire-floor.quarter-b1.lod0.glb",
-     "tris": 4404,
+     "file": "/fps/br/models/sky-spire-floor.quarter-b2.lod0.glb",
+     "tris": 4464,
      "draws": 2,
      "textureMB": 0,
-     "kB": 53,
+     "kB": 54,
      "size": [
       26.9,
       4.87,
@@ -56269,7 +56271,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-spire-floor.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/sky-spire-floor.quarter-b2.lod1.glb",
      "tris": 2100,
      "draws": 1,
      "textureMB": 0,
@@ -56281,7 +56283,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-spire-floor.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/sky-spire-floor.quarter-b2.lod2.glb",
      "tris": 12,
      "draws": 1,
      "textureMB": 0,
@@ -56292,7 +56294,8 @@
       22.9
      ]
     }
-   ]
+   ],
+   "air": "far"
   },
   "sky-spire-lobby": {
    "author": "PvPSpinArena",
@@ -56309,11 +56312,11 @@
     4.87,
     31.36
    ],
-   "sourceTris": 3732,
+   "sourceTris": 3768,
    "lods": [
     {
-     "file": "/fps/br/models/sky-spire-lobby.quarter-b1.lod0.glb",
-     "tris": 3732,
+     "file": "/fps/br/models/sky-spire-lobby.quarter-b2.lod0.glb",
+     "tris": 3768,
      "draws": 4,
      "textureMB": 0.5,
      "kB": 63,
@@ -56324,7 +56327,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-spire-lobby.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/sky-spire-lobby.quarter-b2.lod1.glb",
      "tris": 1992,
      "draws": 2,
      "textureMB": 0.06,
@@ -56336,7 +56339,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-spire-lobby.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/sky-spire-lobby.quarter-b2.lod2.glb",
      "tris": 12,
      "draws": 1,
      "textureMB": 0,
@@ -56347,7 +56350,8 @@
       31.36
      ]
     }
-   ]
+   ],
+   "air": "far"
   },
   "sky-spire-roof": {
    "author": "PvPSpinArena",
@@ -56364,14 +56368,14 @@
     14.7,
     22.5
    ],
-   "sourceTris": 1044,
+   "sourceTris": 1080,
    "lods": [
     {
-     "file": "/fps/br/models/sky-spire-roof.quarter-b1.lod0.glb",
-     "tris": 1044,
+     "file": "/fps/br/models/sky-spire-roof.quarter-b2.lod0.glb",
+     "tris": 1080,
      "draws": 3,
      "textureMB": 0.25,
-     "kB": 25,
+     "kB": 26,
      "size": [
       26.12,
       14.7,
@@ -56379,11 +56383,11 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-spire-roof.quarter-b1.lod1.glb",
-     "tris": 744,
+     "file": "/fps/br/models/sky-spire-roof.quarter-b2.lod1.glb",
+     "tris": 780,
      "draws": 3,
      "textureMB": 0.06,
-     "kB": 17,
+     "kB": 18,
      "size": [
       26.12,
       14.7,
@@ -56391,7 +56395,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-spire-roof.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/sky-spire-roof.quarter-b2.lod2.glb",
      "tris": 36,
      "draws": 1,
      "textureMB": 0,
@@ -56414,19 +56418,20 @@
    "title": "Skyline Residences: Terrace tower (residential floor)",
    "source": "art/blender/br/build_towns.mjs",
    "use": "Skyline Residences: the Terrace tower, 22 floors of white slabs running out as deep terraces on three sides with glass balustrades and planters, a garden roof under a pergola (modelled in Blender, 2026-12-05)",
+   "air": "far",
    "size": [
     29.74,
     4.87,
     27.34
    ],
-   "sourceTris": 2592,
+   "sourceTris": 2652,
    "lods": [
     {
-     "file": "/fps/br/models/sky-terrace-floor.quarter-b1.lod0.glb",
-     "tris": 2592,
+     "file": "/fps/br/models/sky-terrace-floor.quarter-b3.lod0.glb",
+     "tris": 2652,
      "draws": 4,
      "textureMB": 0.5,
-     "kB": 56,
+     "kB": 57,
      "size": [
       29.74,
       4.87,
@@ -56434,7 +56439,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-terrace-floor.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/sky-terrace-floor.quarter-b3.lod1.glb",
      "tris": 1020,
      "draws": 4,
      "textureMB": 0.13,
@@ -56446,7 +56451,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-terrace-floor.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/sky-terrace-floor.quarter-b3.lod2.glb",
      "tris": 12,
      "draws": 1,
      "textureMB": 0,
@@ -56474,14 +56479,14 @@
     4.87,
     31.36
    ],
-   "sourceTris": 1848,
+   "sourceTris": 1884,
    "lods": [
     {
-     "file": "/fps/br/models/sky-terrace-lobby.quarter-b1.lod0.glb",
-     "tris": 1848,
+     "file": "/fps/br/models/sky-terrace-lobby.quarter-b2.lod0.glb",
+     "tris": 1884,
      "draws": 5,
      "textureMB": 0.75,
-     "kB": 55,
+     "kB": 56,
      "size": [
       27.2,
       4.87,
@@ -56489,7 +56494,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-terrace-lobby.quarter-b1.lod1.glb",
+     "file": "/fps/br/models/sky-terrace-lobby.quarter-b2.lod1.glb",
      "tris": 732,
      "draws": 3,
      "textureMB": 0.13,
@@ -56501,7 +56506,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-terrace-lobby.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/sky-terrace-lobby.quarter-b2.lod2.glb",
      "tris": 12,
      "draws": 1,
      "textureMB": 0,
@@ -56512,7 +56517,8 @@
       31.36
      ]
     }
-   ]
+   ],
+   "air": "far"
   },
   "sky-terrace-roof": {
    "author": "PvPSpinArena",
@@ -56529,11 +56535,11 @@
     3.8,
     27.2
    ],
-   "sourceTris": 1182,
+   "sourceTris": 1218,
    "lods": [
     {
-     "file": "/fps/br/models/sky-terrace-roof.quarter-b1.lod0.glb",
-     "tris": 1182,
+     "file": "/fps/br/models/sky-terrace-roof.quarter-b2.lod0.glb",
+     "tris": 1218,
      "draws": 4,
      "textureMB": 0.5,
      "kB": 38,
@@ -56544,8 +56550,8 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-terrace-roof.quarter-b1.lod1.glb",
-     "tris": 882,
+     "file": "/fps/br/models/sky-terrace-roof.quarter-b2.lod1.glb",
+     "tris": 918,
      "draws": 4,
      "textureMB": 0.13,
      "kB": 25,
@@ -56556,7 +56562,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-terrace-roof.quarter-b1.lod2.glb",
+     "file": "/fps/br/models/sky-terrace-roof.quarter-b2.lod2.glb",
      "tris": 24,
      "draws": 1,
      "textureMB": 0,

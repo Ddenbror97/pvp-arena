@@ -110,6 +110,23 @@
  *     --models=public/fps/br/models/models.rooms-v1.json --collision=public/fps/br/models/collision.rooms-v1.json
  *   node scripts/br/map-audit/run.mjs furnish <the 30 with a stack>
  *   node art/blender/br/model-files.mjs; scripts/br/published-assets.mjs --check
+ *
+ * The hospital quarter's playtest fixes (2026-12-05/06, world quarter-v5): the designs fixed at
+ * the source and the changed ones published again from the live manifest:
+ *   /home/claude/bpyenv/bin/python art/blender/br/towns/build_towns.py <ids>
+ *   node scripts/br/map-audit/run.mjs towns-walk <ids>   (every route and stair, all four turns)
+ *   TAG=quarter-b3 BUILT=2026-12-05 node art/blender/br/build_towns.mjs <ids>
+ *   ONLY=<ids> node art/blender/br/build_collision.mjs
+ *   node art/blender/br/add_models.mjs models.<live>.json collision.<live>.json quarter-a <ids>
+ *   node art/blender/br/offset_coplanar.mjs models.quarter-a.json --tag=zfix-v33 --only=<ids>
+ *   node art/blender/br/glass_panes.mjs quarter-a quarter-v4 --only=<ids>   (cuts merged)
+ *   node art/blender/br/fill_collision.mjs --public=public --ids=<ids> --models=… --collision=…
+ *   node art/blender/br/external_textures.mjs
+ *   node art/blender/br/build_facades.mjs models.quarter-v4.json far-facades-v12 4096 --far --density=1.6
+ *   node scripts/br/facades/bake.mjs far-facades-v12
+ *     (models.far-facades-v12.json kept as models.quarter-v5.json, with collision.quarter-v4.json's copy)
+ *   BASE=doors.v33 ONLY=<ids> node scripts/br/doors/bake.mjs   (doors.v34)
+ *   node art/blender/br/model-files.mjs; scripts/br/published-assets.mjs --check
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -239,6 +256,9 @@ for (const id of ids) {
     // (The kit's entry may name another class and ring: La Shopping's mall is a hero.)
     class: KIT.get(id)?.class ?? "building",
     ring: KIT.get(id)?.ring ?? "dwelling",
+    // (And `air: "far"`: a block of storeys that goes flat early from the air, props-renderer.ts
+    // AIR_FLAT, as downtown's towers: Skyline's storeys and lobbies, 2026-12-05.)
+    ...(KIT.get(id)?.air ? { air: KIT.get(id).air } : {}),
     texture: 256,
     size: [+(2 * x).toFixed(2), +y.toFixed(2), +(2 * z).toFixed(2)],
   });

@@ -100,6 +100,9 @@ describe("building weather", () => {
       "condo-floor",
       "office-roof-a",
       "brick-lobby",
+      "sky-spire-floor",
+      "sky-terrace-lobby",
+      "sky-basalt-roof",
     ])
       expect(weathers(id, "structure"), id).toBe(false);
     expect(weathers("ns-colonial", "prop")).toBe(false);

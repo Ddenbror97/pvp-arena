@@ -95,7 +95,7 @@ describe("the glass in a building's pictures", () => {
     expect(glass(191.5)).toBeCloseTo(0.5, 5);
     // (A tower's storey is a quarter glass on its long sides; a house a twentieth.)
     for (const [atlas, revision, id, least] of [
-      [manifest.farFacades, "far-facades-v10", "condo-floor", 0.1],
+      [manifest.farFacades, "far-facades-v12", "condo-floor", 0.1],
       [manifest.facades, "facades-v4", "house", 0.03],
     ] as const) {
       const { data, info } = await sharp(pub(atlas.atlas))

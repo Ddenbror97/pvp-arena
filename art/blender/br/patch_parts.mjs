@@ -18,6 +18,8 @@
  *   the material's tile, for the kit-built models whose coordinates are that projection)
  *   { prim, poly: [[x,z], …] (convex, either winding), y, down?: bool, tint?, why }
  *   { prim, quad: [[x,y,z] × 4] (counter-clockwise seen from the front), tint?, why }
+ *   (any part: `uvRect` [u0, v0, u1, v1] with `uvSize` [w, h] lays that tile of the atlas on
+ *   each face from its lower corner, w metres along it and h up: keep a part within one tile)
  * Cuts (triangles of `prim`, or of every primitive, inside the box are removed):
  *   { prim?, box: [x0,y0,z0,x1,y1,z1], why }
  *
@@ -277,8 +279,21 @@ async function patch(src, out, model) {
         const own = part.uvTile && part.tint;
         const t = own ? tris[0] : reference(tris, face, normal, part.ref);
         const ln = unit(sub(apply(inv, normal), apply(inv, [0, 0, 0])));
+        // `uvRect` [u0, v0, u1, v1] over `uvSize` [w, h] metres: an atlas' tile laid on the face
+        // from its own lower corner, along the face (x or z) and up (y), each part within one
+        // tile (the atlas does not repeat: a mapping carried from a triangle ran off its tile).
+        const lo = [0, 1, 2].map((k) => Math.min(...face.map((v) => v[k])));
+        const along = Math.abs(normal[0]) > Math.abs(normal[2]) ? 2 : 0;
         for (const q of face) {
           const at = attributes(prim, t, q, ln, part.tint, part.uvTile, normal);
+          if (part.uvRect) {
+            const [u0, v0, u1, v1] = part.uvRect,
+              [w, h] = part.uvSize;
+            const vert = Math.abs(normal[1]) < 0.5;
+            const a = vert ? q[along] - lo[along] : q[0] - lo[0];
+            const b = vert ? q[1] - lo[1] : q[2] - lo[2];
+            at.TEXCOORD_0 = [u0 + (u1 - u0) * Math.min(1, a / w), v0 + (v1 - v0) * Math.min(1, b / h)];
+          }
           for (const s of sems) extra[s].push(...(s === "POSITION" ? apply(inv, q) : at[s]));
         }
         for (let k = 1; k + 1 < face.length; k++) newIdx.push(next, next + k, next + k + 1);

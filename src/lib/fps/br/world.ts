@@ -20,7 +20,7 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  * revision has left behind in public/.
  */
 export const WORLD_ASSETS = {
-  revision: "quarter-v2",
+  revision: "quarter-v5",
   // height.v2 (2026-11-16, art/br/grade_roads.py): height.v1 with the roads graded where the
   // later relief left them climbing a rock face (84 stretches, none steeper than 23 %).
   // height.v3, landcover.v2, world.v2 (2026-11-17, art/br/forgotten_ruins.py): Forgotten Ruins,
@@ -496,11 +496,23 @@ export const WORLD_ASSETS = {
   // breakable panes; collision filled), and the far atlas laid out and photographed again with
   // them on it (far-facades-v10: 333 buildings on 4096 × 1984 at 1.9 px/m; the other buildings'
   // views as they were).
-  models: "/fps/br/models/models.quarter-v2.json",
+  // quarter-v5 (2026-12-05/06, owner's playtest of the new quarter: "this new building have a
+  // block blocking the stairs", "grey inside", "in the new fire building at hospital there is no
+  // walls up there", "the new apartments have flimmer", "first floor Gap in the building with the
+  // hospital logo", Skyline's lift floor and lobby door gaps): the designs fixed at the source
+  // (towns/designs_hospital.py, townkit.py, skytower.py) and the 36 changed models published
+  // again by the same chain (quarter-b3 -> quarter-a -> zfix-v33 -> quarter-v4, their panes;
+  // collision filled), the fire station's mezzanine walled in as a room
+  // (art/br/fsroom-v2.parts.json by patch_parts.mjs, art/br/collision-patch-fsroom-v2.json), the
+  // florist's pergola, the pump house's air-conditioning box and the café's planter moved off
+  // their roof flights' heads (every new design's stairs walked, map-audit towns-walk), and
+  // the far atlas laid out and photographed again (far-facades-v12: 339 buildings on
+  // 4096 x 1904 at 1.6 px/m).
+  models: "/fps/br/models/models.quarter-v5.json",
   // The collision is crates-v1's with seams-v1's stair and slot boxes (ruleset 42), relabelled
   // with each models revision since, pitch-v1's roofs (ruleset 44) and quarter-v1's 38 new
-  // models (ruleset 45).
-  collision: "/fps/br/models/collision.quarter-v2.json",
+  // models (ruleset 45), with quarter-v5's rebuilt models' boxes and the fire station's walls.
+  collision: "/fps/br/models/collision.quarter-v5.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
@@ -518,8 +530,10 @@ export const DOOR_ASSETS = {
   // (build_towns.mjs), on the four tiles the town kit's doors use.
   // v33 (2026-12-05): v32 with the hospital quarter's 29 buildings' and the three Skyline
   // towers' storeys' doors (build_towns.mjs), on the town kit's tiles.
-  meta: "/fps/br/models/doors.v33.json",
-  atlas: "/fps/br/models/doors.v33.webp",
+  // v34 (2026-12-06): v33 with quarter-v5's 39 rebuilt models' doors baked again (the bakery
+  // flats moved 0.75 m, Skyline's lobbies' 2 m doors, the rehab centre's door opened).
+  meta: "/fps/br/models/doors.v34.json",
+  atlas: "/fps/br/models/doors.v34.webp",
 } as const;
 
 /** Refuse a partially deployed/cached pair instead of drawing a different world than physics. */

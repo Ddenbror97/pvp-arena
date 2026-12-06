@@ -381,8 +381,11 @@ class Storey(Base):
                       "shell", collide=False)
                 for xe in (x0, x1 - 0.25):
                     k.box([xe, y, Z, xe + 0.25, y + rail_h, Z + d - 0.25], sm, st, "shell")
+                # The fins stand behind the parapet's face and on its top: run through it to the
+                # slab's edge, their faces and the parapet's were one plane (z-fighting).
                 for xf in (-4.5, 4.5):
-                    k.box([xf - 0.12, y, Z, xf + 0.12, y + STOREY - FL, Z + d], sm, st, "shell")
+                    k.box([xf - 0.12, y, Z, xf + 0.12, y + rail_h, Z + d - 0.25], sm, st, "shell")
+                    k.box([xf - 0.12, y + rail_h, Z, xf + 0.12, y + STOREY - FL, Z + d], sm, st, "shell")
             else:
                 balustrade([x0, y, Z + d - 0.06, x1, y + rail_h, Z + d])
                 k.box([x0, y + rail_h - 0.05, Z + d - 0.08, x1, y + rail_h + 0.02, Z + d + 0.02], "paint", RAIL_C,
@@ -393,8 +396,11 @@ class Storey(Base):
                           "shell")
                     k.box([xc - 1.1, y + 0.75, Z + d - 0.7, xc + 1.1, y + 1.2, Z + d - 0.12], "paint", PLANT, "shell",
                           collide=False)
+                # The fins stop behind the glass: run out to the slab's edge, their ends were in
+                # the glass's plane and flickered up the tower (owner, 2026-12-05: "the new
+                # apartments have flimmer").
                 for xf in (-4.5, 4.5):
-                    k.box([xf - 0.08, y, Z, xf + 0.08, y + 2.6, Z + d], "paint", WHITE, "shell")
+                    k.box([xf - 0.08, y, Z, xf + 0.08, y + 2.6, Z + d - 0.1], "paint", WHITE, "shell")
         for side, sg in (("w", -1), ("e", 1)):
             if side not in B:
                 continue
@@ -403,12 +409,19 @@ class Storey(Base):
             k.box([xa, y0, -Z + 1.2, xb, y, Z], sm, st, "shell")
             k.box([xa, y - 0.005, -Z + 1.2, xb, y + 0.01, Z], "paint", DECK_C, "near", collide=False)
             xr = (xb - 0.06, xb) if sg > 0 else (xa, xa + 0.06)
-            balustrade([xr[0], y, -Z + 1.2, xr[1], y + rail_h, Z + (B.get("s", 0.0))])
+            # The side's glass runs between the end's and the front's, and its rail stops at the
+            # front's: drawn into each other at the corners, two panes and two rails in one place
+            # flickered (owner, 2026-12-05: "flicker on the rooftops eages as the glass rail").
+            zf = Z + B["s"] - 0.13 if "s" in B else Z
+            balustrade([xr[0], y, -Z + 1.33, xr[1], y + rail_h, zf])
+            k.box([xr[0], y, zf, xr[1], y + rail_h, Z + B.get("s", 0.0)], "paint", RAIL_C, "shell", visible=False)
             balustrade([xa, y, -Z + 1.2, xb, y + rail_h, -Z + 1.26])
-            k.box([xr[0] - 0.02, y + rail_h - 0.05, -Z + 1.2, xr[1] + 0.02, y + rail_h + 0.02, Z + B.get("s", 0.0)],
-                  "paint", RAIL_C, "shell", collide=False)
+            k.box([xr[0] - 0.02, y + rail_h - 0.05, -Z + 1.2, xr[1] + 0.02, y + rail_h + 0.02,
+                   Z + B["s"] - 0.08 if "s" in B else Z], "paint", RAIL_C, "shell", collide=False)
             # Privacy fins between the flats' terraces (in line with the bedroom partitions).
-            k.box([xa, y, -3.08, xb, y + 2.6, -2.92], "paint", WHITE, "shell")
+            # (Behind the side's glass, as the front's: above.)
+            k.box([xa + (0 if sg > 0 else 0.1), y, -3.08, xb - (0.1 if sg > 0 else 0), y + 2.6, -2.92], "paint", WHITE,
+                  "shell")
 
     # ---------------------------------------------------------------- the far LOD
     def far_box(self, y0, y1, extra=0.0):
@@ -426,7 +439,12 @@ class Storey(Base):
         y, top = FL, STOREY
         sm, st = self.S["slab"]
         self.slab(-X, -Z, X, Z, 0, FL, [STAIR_HOLE, SHAFT_HOLE], sm, st, "shell")
-        k.box([-X + T, FL - 0.005, -Z + T, X - T, FL + 0.003, Z - T], "paint", lin("cfc9bd"), "near", collide=False)
+        # The floor's finish open over the stair well and the shaft, as the slab under it (owner,
+        # 2026-12-05: drawn whole, it was a floor over the flight coming up from below that
+        # nobody could stand on, "a block on every level at the stairs … its walkthru", and a
+        # floor that swept through the lift's cab at every level it passed).
+        self.slab(-X + T, -Z + T, X - T, Z - T, FL - 0.005, FL + 0.003, [STAIR_HOLE, SHAFT_HOLE], "paint",
+                  lin("cfc9bd"), "near", collide=False)
         self.ceiling(top)
         doors = [("s", -8.6, 2.0), ("s", 8.6, 2.0), ("s", 0.0, 2.0)] if self.S["balcony"] else []
         if self.S["balcony"] and "w" in self.S["balcony"]:
@@ -457,7 +475,9 @@ class Storey(Base):
         # The plinth (its well and shaft open: the stair and the lift start here), steps up.
         k.box([-X - 0.6, 0, -Z - 0.6, X + 0.6, FL, Z + 4.0], "castconcrete", lin("b9b4aa"), "shell")
         k.box([-4.0, 0, Z + 4.0, 4.0, 0.15, Z + 4.6], "castconcrete", lin("b9b4aa"), "shell")
-        k.box([-X + T, FL - 0.005, -Z + T, X - T, FL + 0.01, Z - T], "polished", MARBLE, "near", collide=False)
+        # (Open over the shaft: the cab's own floor is there, at the same height.)
+        self.slab(-X + T, -Z + T, X - T, Z - T, FL - 0.005, FL + 0.01, [SHAFT_HOLE], "polished", MARBLE, "near",
+                  collide=False)
         self.ceiling(top)
         self.skin(y, top, [("s", 0.0, 2.0), ("w", 4.0, 1.6), ("e", 4.0, 1.6)], sill=0.4, head=3.1)
         self.core(y, up=True, below=False, lounge=False, side_doors=False, cab=True)
@@ -478,7 +498,9 @@ class Storey(Base):
             k.box([xc - 2.0, FL, Z + 1.6, xc + 2.0, FL + 0.7, Z + 3.0], "castconcrete", PLANTER, "shell")
             k.box([xc - 1.85, FL + 0.7, Z + 1.75, xc + 1.85, FL + 1.2, Z + 2.85], "paint", PLANT, "shell", collide=False)
         self.entrances = [
-            {"x": 0.0, "z": r3(Z - T / 2), "y0": FL, "y1": r3(FL + 2.5), "along": "x", "width": 1.8},
+            # (As wide as its opening, the skin's 2 m: 1.8 left a 10 cm slot down either side of
+            # the door, owner 2026-12-05: "gap at the door new sky apartment".)
+            {"x": 0.0, "z": r3(Z - T / 2), "y0": FL, "y1": r3(FL + 2.5), "along": "x", "width": 2.0},
             {"x": r3(-X + T / 2), "z": 4.0, "y0": FL, "y1": r3(FL + 2.5), "along": "z", "width": 1.6},
             {"x": r3(X - T / 2), "z": 4.0, "y0": FL, "y1": r3(FL + 2.5), "along": "z", "width": 1.6},
         ]
@@ -525,12 +547,23 @@ class Storey(Base):
         for bb in ([rx0, y, rz1 - 0.25, rx1, y + 0.5, rz1], [rx0, y, -Z, rx1, y + 0.5, -Z + 0.25],
                    [rx0, y, -Z + 0.25, rx0 + 0.25, y + 0.5, rz1 - 0.25], [rx1 - 0.25, y, -Z + 0.25, rx1, y + 0.5, rz1 - 0.25]):
             k.box(bb, pm, pt, "shell")
-        for bb in ([rx0, y + 0.5, rz1 - 0.15, rx1, y + P, rz1 - 0.1], [rx0, y + 0.5, -Z + 0.1, rx1, y + P, -Z + 0.15],
-                   [rx0 + 0.1, y + 0.5, -Z, rx0 + 0.15, y + P, rz1], [rx1 - 0.15, y + 0.5, -Z, rx1 - 0.1, y + P, rz1]):
-            k.box(guard_glass(bb), "glass", lin("9fb6c0"), "shell", collide=False)
+        # The sides' glass runs between the front's and the back's, and a rail caps all four
+        # (owner, 2026-12-05: "flicker on the rooftops eages as the glass rail": the four panes
+        # crossed at the corners, two sheets of glass in one place, and three had no cap).
+        for bb, glass in (([rx0, y + 0.5, rz1 - 0.15, rx1, y + P, rz1 - 0.1], None),
+                          ([rx0, y + 0.5, -Z + 0.1, rx1, y + P, -Z + 0.15], None),
+                          ([rx0 + 0.1, y + 0.5, -Z, rx0 + 0.15, y + P, rz1], (-Z + 0.225, rz1 - 0.225)),
+                          ([rx1 - 0.15, y + 0.5, -Z, rx1 - 0.1, y + P, rz1], (-Z + 0.225, rz1 - 0.225))):
+            g = guard_glass(bb)
+            if glass:
+                g[2], g[5] = glass
+            k.box(g, "glass", lin("9fb6c0"), "shell", collide=False)
             k.box(bb, "paint", RAIL_C, "shell", visible=False)
-        k.box([rx0 - 0.06, y + P - 0.04, rz1 - 0.2, rx1 + 0.06, y + P + 0.03, rz1 - 0.05], "paint", RAIL_C, "shell",
-              collide=False)
+        for cap in ([rx0 - 0.06, y + P - 0.04, rz1 - 0.2, rx1 + 0.06, y + P + 0.03, rz1 - 0.05],
+                    [rx0 - 0.06, y + P - 0.04, -Z + 0.05, rx1 + 0.06, y + P + 0.03, -Z + 0.2],
+                    [rx0 + 0.05, y + P - 0.04, -Z + 0.2, rx0 + 0.2, y + P + 0.03, rz1 - 0.2],
+                    [rx1 - 0.2, y + P - 0.04, -Z + 0.2, rx1 - 0.05, y + P + 0.03, rz1 - 0.2]):
+            k.box(cap, "paint", RAIL_C, "shell", collide=False)
         if self.style == "spire":
             self.spire_crown(y, rx0, rx1, rz1)
         elif self.style == "terrace":

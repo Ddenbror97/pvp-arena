@@ -1,0 +1,317 @@
+{
+ "tag": "fsroom-v2",
+ "models": {
+  "fire-station": {
+   "lods": [
+    0,
+    1
+   ],
+   "parts": [
+    {
+     "prim": "Material_65",
+     "box": [
+      -6.8,
+      0.12,
+      -11.51,
+      -6.6,
+      2.4,
+      -9.0
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "z0",
+      "z1"
+     ],
+     "uvRect": [
+      0,
+      0.82,
+      0.5,
+      1
+     ],
+     "uvSize": [
+      8,
+      3
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "box": [
+      -6.8,
+      0.12,
+      -11.51,
+      -6.6,
+      2.4,
+      -9.0
+     ],
+     "faces": [
+      "y1",
+      "y0"
+     ],
+     "uvRect": [
+      0.25,
+      0.9,
+      0.25,
+      0.9
+     ],
+     "uvSize": [
+      1,
+      1
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "box": [
+      -6.8,
+      0.12,
+      -7.8,
+      -6.6,
+      2.4,
+      -5.31
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "z0",
+      "z1"
+     ],
+     "uvRect": [
+      0,
+      0.82,
+      0.5,
+      1
+     ],
+     "uvSize": [
+      8,
+      3
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "box": [
+      -6.8,
+      0.12,
+      -7.8,
+      -6.6,
+      2.4,
+      -5.31
+     ],
+     "faces": [
+      "y1",
+      "y0"
+     ],
+     "uvRect": [
+      0.25,
+      0.9,
+      0.25,
+      0.9
+     ],
+     "uvSize": [
+      1,
+      1
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "box": [
+      -6.8,
+      2.4,
+      -11.51,
+      -6.6,
+      5.4,
+      -5.31
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "z0",
+      "z1"
+     ],
+     "uvRect": [
+      0,
+      0.82,
+      0.5,
+      1
+     ],
+     "uvSize": [
+      8,
+      3
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "box": [
+      -6.8,
+      2.4,
+      -11.51,
+      -6.6,
+      5.4,
+      -5.31
+     ],
+     "faces": [
+      "y1",
+      "y0"
+     ],
+     "uvRect": [
+      0.25,
+      0.9,
+      0.25,
+      0.9
+     ],
+     "uvSize": [
+      1,
+      1
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "box": [
+      -12.93,
+      0.12,
+      -5.31,
+      -6.6,
+      2.4,
+      -5.11
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "z0",
+      "z1"
+     ],
+     "uvRect": [
+      0,
+      0.82,
+      0.5,
+      1
+     ],
+     "uvSize": [
+      8,
+      3
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "box": [
+      -12.93,
+      0.12,
+      -5.31,
+      -6.6,
+      2.4,
+      -5.11
+     ],
+     "faces": [
+      "y1",
+      "y0"
+     ],
+     "uvRect": [
+      0.25,
+      0.9,
+      0.25,
+      0.9
+     ],
+     "uvSize": [
+      1,
+      1
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "box": [
+      -12.93,
+      2.4,
+      -5.31,
+      -6.6,
+      5.4,
+      -5.11
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "z0",
+      "z1"
+     ],
+     "uvRect": [
+      0,
+      0.82,
+      0.5,
+      1
+     ],
+     "uvSize": [
+      8,
+      3
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "box": [
+      -12.93,
+      2.4,
+      -5.31,
+      -6.6,
+      5.4,
+      -5.11
+     ],
+     "faces": [
+      "y1",
+      "y0"
+     ],
+     "uvRect": [
+      0.25,
+      0.9,
+      0.25,
+      0.9
+     ],
+     "uvSize": [
+      1,
+      1
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\")"
+    },
+    {
+     "prim": "Material_65",
+     "poly": [
+      [
+       -12.93,
+       -11.51
+      ],
+      [
+       -6.8,
+       -11.51
+      ],
+      [
+       -6.8,
+       -5.31
+      ],
+      [
+       -12.93,
+       -5.31
+      ]
+     ],
+     "y": 5.4,
+     "down": true,
+     "uvRect": [
+      0.25,
+      0.9,
+      0.25,
+      0.9
+     ],
+     "uvSize": [
+      1,
+      1
+     ],
+     "why": "fire-station: the upstairs room off the outside stair walled in from the hall, a door into the store under it (owner, 2026-12-05: \"when u take the staircase outside to the upper level it dont have walls inside\") (its ceiling)"
+    }
+   ]
+  }
+ }
+}
