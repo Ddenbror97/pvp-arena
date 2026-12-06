@@ -1856,6 +1856,8 @@ export function createBrArena(
     ms: 1,
   };
   const OWN_VIEW_MS = { exit: 600, land: 300, eye: 260 } as const;
+  /** The camera's turn the frame before touchdown (your eyes keep it). */
+  const landEuler = new THREE.Euler(0, 0, 0, "YXZ");
   let chuteFirstPerson = false,
     bank = 0,
     chutePitch = 0,
@@ -4854,6 +4856,22 @@ export function createBrArena(
       const view = canopyLook.view(dtMs);
       yaw = view.yaw;
       pitch = view.pitch;
+    }
+    // Touchdown (owner, 2026-12-06: landing "makes the camera angle push up"): the view behind
+    // you looks down on the canopy, about 43° below the aim it orbits on, and hanging under it
+    // the view tips with the swing. On the ground your eyes took that aim, so the view swung
+    // ~30° up as you landed. Your eyes now take the way the camera looked the frame before.
+    if (
+      (ownView.kind === "air" || ownView.kind === "hang") &&
+      ownView.set &&
+      (body.phase === "ground" || body.phase === "swim") &&
+      !car &&
+      flight.seat === null &&
+      !kit?.dead
+    ) {
+      landEuler.setFromQuaternion(ownView.quat, "YXZ");
+      yaw += Math.atan2(Math.sin(landEuler.y - yaw), Math.cos(landEuler.y - yaw));
+      pitch = clampPitch(landEuler.x);
     }
     const fx = -Math.sin(yaw) * Math.cos(pitch),
       fy = Math.sin(pitch),
