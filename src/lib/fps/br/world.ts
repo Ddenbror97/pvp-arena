@@ -25,7 +25,7 @@ export const WORLD_ASSETS = {
   height: "/fps/br/height.v9.hf",
   landcover: "/fps/br/landcover.v6.lc",
   meta: "/fps/br/world.v7.json",
-  models: "/fps/br/models/models.props-v1.json",
+  models: "/fps/br/models/models.looks-v4.json",
   collision: "/fps/br/models/collision.quarter-v5.json",
 } as const;
 
