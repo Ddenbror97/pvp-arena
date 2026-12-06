@@ -60,7 +60,9 @@ const NEAR = 0.6;
 /** A patch is recoloured if the photograph shows at least this share of it. */
 const SEEN = 0.3;
 /** The towers' storeys: their rooms' walls as well (see above). */
-const STOREY = /^(condo|office|brick)-(floor|lobby|club)$/;
+// (And Skyline's three new towers' storeys, 2026-12-06: the owner, "the dark/black sky residence
+// apartments still change color when driving a airplane".)
+const STOREY = /^(condo|office|brick)-(floor|lobby|club)$|^sky-(spire|terrace|basalt)-(floor|lobby)$/;
 /** A room wall the middle LOD lacks: this far from any wall it has (m), at least this large (m²). */
 const ROOM_WALL = { apart: 0.3, area: 5, fill: 0.5 };
 

@@ -557,6 +557,10 @@ class Storey(Base):
             g = guard_glass(bb)
             if glass:
                 g[2], g[5] = glass
+            # The glass stands in the parapet's top, not on it: its foot and the parapet's top were
+            # one plane, and the line between them flickered (owner, 2026-12-06: "still flimmer at
+            # new built sky rooftops", along the black parapet under the glass).
+            g[1] -= 0.03
             k.box(g, "glass", lin("9fb6c0"), "shell", collide=False)
             k.box(bb, "paint", RAIL_C, "shell", visible=False)
         for cap in ([rx0 - 0.06, y + P - 0.04, rz1 - 0.2, rx1 + 0.06, y + P + 0.03, rz1 - 0.05],

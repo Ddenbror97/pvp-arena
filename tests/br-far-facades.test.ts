@@ -236,8 +236,9 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // the colours the near LOD shows there, match_mid_lods.mjs, and on the towers'
         // storeys the rooms' walls it had left out: as many triangles or more. looks-v3: the
         // La Shopping mall's entrances and the floor under its skylight recoloured the same
-        // way, la_mall_mid.mjs: the same triangles.)
-        else if (/\.looks-v[123]\.lod1\.glb$/.test(l.file))
+        // way, la_mall_mid.mjs: the same triangles. looks-v4, 2026-12-06: the hospital
+        // quarter's buildings and Skyline's new storeys matched the same way.)
+        else if (/\.looks-v[1234]\.lod1\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         // (corners-v1: a near LOD's slots at its outside corners closed, close_corners.mjs: the
         // same faces and a strip a slot.)
@@ -250,6 +251,9 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
           expect(Math.abs(l.tris - was.tris), id).toBeLessThan(0.15 * was.tris + 40 * openings(id));
         // (fsroom-v2, 2026-12-06, owner: "in the new fire building at hospital there is no walls
         // up there": the fire station's mezzanine walled in as a room, patch_parts.mjs: more.)
+        // (zfix-v34, 2026-12-06, owner: "still flimmer at new built sky rooftops": Skyline's roofs'
+        // parapet glass sunk 3 cm into the parapet, its lifts made again: the same triangles.)
+        else if (/\.zfix-v34\.lod[01]\.glb$/.test(l.file)) expect(l.tris, id).toBe(was.tris);
         else if (/\.fsroom-v2\.lod[01]\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThan(was.tris);
         else expect(l, id).toEqual(was);

@@ -56204,7 +56204,7 @@
    "sourceTris": 1018,
    "lods": [
     {
-     "file": "/fps/br/models/sky-basalt-roof.quarter-b2.lod0.glb",
+     "file": "/fps/br/models/sky-basalt-roof.quarter-b4.lod0.glb",
      "tris": 1018,
      "draws": 3,
      "textureMB": 0.25,
@@ -56216,7 +56216,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-basalt-roof.quarter-b2.lod1.glb",
+     "file": "/fps/br/models/sky-basalt-roof.quarter-b4.lod1.glb",
      "tris": 552,
      "draws": 3,
      "textureMB": 0.06,
@@ -56228,7 +56228,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-basalt-roof.quarter-b2.lod2.glb",
+     "file": "/fps/br/models/sky-basalt-roof.quarter-b4.lod2.glb",
      "tris": 24,
      "draws": 1,
      "textureMB": 0,
@@ -56371,7 +56371,7 @@
    "sourceTris": 1080,
    "lods": [
     {
-     "file": "/fps/br/models/sky-spire-roof.quarter-b2.lod0.glb",
+     "file": "/fps/br/models/sky-spire-roof.quarter-b4.lod0.glb",
      "tris": 1080,
      "draws": 3,
      "textureMB": 0.25,
@@ -56383,7 +56383,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-spire-roof.quarter-b2.lod1.glb",
+     "file": "/fps/br/models/sky-spire-roof.quarter-b4.lod1.glb",
      "tris": 780,
      "draws": 3,
      "textureMB": 0.06,
@@ -56395,7 +56395,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-spire-roof.quarter-b2.lod2.glb",
+     "file": "/fps/br/models/sky-spire-roof.quarter-b4.lod2.glb",
      "tris": 36,
      "draws": 1,
      "textureMB": 0,
@@ -56538,7 +56538,7 @@
    "sourceTris": 1218,
    "lods": [
     {
-     "file": "/fps/br/models/sky-terrace-roof.quarter-b2.lod0.glb",
+     "file": "/fps/br/models/sky-terrace-roof.quarter-b4.lod0.glb",
      "tris": 1218,
      "draws": 4,
      "textureMB": 0.5,
@@ -56550,7 +56550,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-terrace-roof.quarter-b2.lod1.glb",
+     "file": "/fps/br/models/sky-terrace-roof.quarter-b4.lod1.glb",
      "tris": 918,
      "draws": 4,
      "textureMB": 0.13,
@@ -56562,7 +56562,7 @@
      ]
     },
     {
-     "file": "/fps/br/models/sky-terrace-roof.quarter-b2.lod2.glb",
+     "file": "/fps/br/models/sky-terrace-roof.quarter-b4.lod2.glb",
      "tris": 24,
      "draws": 1,
      "textureMB": 0,
