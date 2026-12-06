@@ -5,9 +5,9 @@
     "public/fps/models/skins/blackwater_raider.glb",
     "public/fps/models/skins/blackwater_raider-forearm.webp",
     "public/fps/models/skins/blackwater_raider-gloves-rifle.webp",
-    "public/fps/models/skins/blackwater_raider-gloves-rifle-normal.webp",
+    "public/fps/models/skins/whiskey_rose-gloves-rifle-normal.webp",
     "public/fps/models/skins/blackwater_raider-gloves-pistol.webp",
-    "public/fps/models/skins/blackwater_raider-gloves-pistol-normal.webp"
+    "public/fps/models/skins/whiskey_rose-gloves-pistol-normal.webp"
   ],
   "sources": [
     {

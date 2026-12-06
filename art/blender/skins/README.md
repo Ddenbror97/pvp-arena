@@ -39,6 +39,10 @@ pip install bpy   # Blender 5.x as a Python module (or run with Blender's own Py
 python build_skin.py -- shadow_operator build/shadow_operator.glb --checks build/checks
 python build_skin.py -- desert_raider  build/desert_raider.glb  --checks build/checks
 cp build/*.glb ../../../public/fps/models/skins/
+# Last step for every shipped skin: meshopt-compress it (positions, UVs, joints, triangle order and
+# bind matrices exact; ~40% smaller). Checks that read a shipped file with numpy (hole_check.py,
+# gap_check.py, layer_check.py ...) take it decoded: node fp_decode.mjs <shipped.glb> /tmp/plain.glb
+node compress_skins.mjs ../../../public/fps/models/skins/*.glb
 # Look at the result the way the game binds it (base skeleton, any pose, any side):
 python check_skin.py -- build/desert_raider.glb police build/dr-police --poses rest,aim,crouch,bike,prone
 # In the game's own renderer and animation (headless Chromium):
@@ -600,3 +604,10 @@ node ../../../scripts/store/render-previews.mjs blackwater_raider
 
 First-person gloves: `whiskey_fp_gloves.py` with his skin (0.678,0.471,0.388) and black leather
 (`--leather=0.045,0.04,0.038`), for the rifles' and the pistol's hands as in Whiskey Rose's section.
+
+## Shared glove normal maps
+
+Skins whose first-person gloves share a glove base use one normal map file: Mad Queen, Officer
+Vice and Blackwater Raider point at `whiskey_rose-gloves-{rifle,pistol}-normal.webp`, The
+Undertaker at `mad_joker-gloves-{rifle,pistol}-normal.webp` (byte-identical copies removed,
+frontend audit 2026-12-06). A skin given its own normal map gets its own file again.
