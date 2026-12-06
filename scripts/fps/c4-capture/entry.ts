@@ -9,7 +9,12 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { AK_VIEWMODEL, M4_VIEWMODEL } from "../../../src/lib/fps/authored-viewmodel";
 import { WORLD_C4_SCALE } from "../../../src/lib/fps/c4/world-c4";
 import { createC4Viewmodel } from "../../../src/lib/fps/c4/c4-viewmodel";
-import type { C4Presentation, C4View } from "../../../src/lib/fps/c4/c4-timeline";
+import {
+  defuseLeanTravel,
+  stepDefuseLean,
+  type C4Presentation,
+  type C4View,
+} from "../../../src/lib/fps/c4/c4-timeline";
 
 export type Shot = {
   name: string;
@@ -19,7 +24,9 @@ export type Shot = {
   /**
    * Police defuse instead of the plant: `t` seconds into a `total`-second defuse (10, or 5 with a
    * kit), the bomb `distance` metres ahead on the floor (horizontal) and turned `bearing` degrees,
-   * seen from a kneeling eye (0.95 m). `exit` plays the completion or the cancel after `t`.
+   * seen from a kneeling eye (0.95 m) that leans in over it as the game's does (bomb-renderer.ts;
+   * a floor grid and a ring round where the bomb lies show that it stays there). `exit` plays
+   * the completion or the cancel after `t`.
    */
   defuse?: {
     total: number;
@@ -106,6 +113,18 @@ async function init(variantId: "ak" | "m4", w: number, h: number) {
   }
   const vm = createC4Viewmodel(eye, variantId === "m4" ? M4_VIEWMODEL : AK_VIEWMODEL);
   await vm.ready;
+  // The floor the planted bomb lies on, and a ring round where it lies (defuse shots only).
+  const floor = new THREE.Group();
+  const grid = new THREE.GridHelper(8, 32, 0x2b3230, 0x475250);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.22, 0.235, 48).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xd8442f, toneMapped: false }),
+  );
+  ring.position.y = 0.002;
+  floor.add(grid, ring);
+  floor.traverse((o) => o.layers.set(1));
+  floor.visible = false;
+  scene.add(floor);
   // Wait for lazily loaded textures.
   for (let waited = 0; waited < 3000; waited += 50) {
     let missing = 0;
@@ -137,19 +156,35 @@ async function init(variantId: "ak" | "m4", w: number, h: number) {
           .multiply(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(d.bearing)))
           .multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2))
           .multiply(new THREE.Matrix4().makeScale(WORLD_C4_SCALE, WORLD_C4_SCALE, WORLD_C4_SCALE));
-        eye.position.set(0, 0.95, 0);
-        eye.lookAt(bomb.x, 0.08, bomb.z);
-        eye.updateMatrixWorld(true);
-        vm.update(0, { kind: "hidden" });
+        const kneeling = new THREE.Vector3(0, 0.95, 0);
+        // The view leans in over the bomb (the aim stays where it was), as bomb-renderer.ts
+        // leans the game's.
+        const leanTo = (lean: number) => {
+          eye.position.copy(kneeling);
+          eye.lookAt(bomb.x, 0.08, bomb.z);
+          const to = bomb.clone().sub(kneeling);
+          const distance = to.length();
+          eye.position.addScaledVector(to.normalize(), defuseLeanTravel(distance, lean));
+          eye.updateMatrixWorld(true);
+        };
+        floor.visible = true;
+        ring.position.set(bomb.x, 0.002, bomb.z);
         const step = 1 / 60;
-        vm.update(step, { kind: "defuse", elapsed: shot.t, total: d.total }, bombWorld);
+        const defusing: C4View = { kind: "defuse", elapsed: shot.t, total: d.total };
+        let lean = stepDefuseLean(0, defusing, step);
+        leanTo(lean);
+        vm.update(0, { kind: "hidden" });
+        vm.update(step, defusing, bombWorld);
         if (d.exit)
           for (let s = 0; s <= d.exit.since + 1e-6; s += step) {
             const view: C4View = { kind: d.exit.kind, since: s };
+            lean = stepDefuseLean(lean, view, s === 0 ? 0 : step);
+            leanTo(lean);
             vm.update(s === 0 ? 0 : step, view, bombWorld);
           }
         lastExit = 1;
       } else if (shot.exit) {
+        floor.visible = false;
         eye.position.set(0, 0, 0);
         eye.quaternion.identity();
         // Play the plant up to `t`, then the exit clip for `since` seconds at 60 fps.
@@ -165,6 +200,7 @@ async function init(variantId: "ak" | "m4", w: number, h: number) {
         }
         lastExit = 1;
       } else {
+        floor.visible = false;
         eye.position.set(0, 0, 0);
         eye.quaternion.identity();
         if (lastExit > 0) vm.update(0, { kind: "hidden" });

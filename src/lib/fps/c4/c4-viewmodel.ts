@@ -27,8 +27,11 @@ import {
 import {
   C4_EXIT_SECONDS,
   cuesBetween,
+  DEFUSE_CLOSE,
   DEFUSE_EXIT_SECONDS,
+  DEFUSE_REACH,
   defuseClipTime,
+  defuseCopy,
   defuseDisplay,
   keyDepressions,
   plantDisplay,
@@ -477,27 +480,29 @@ export function createC4Viewmodel(parent: THREE.Object3D, variant: ViewmodelVari
   }
 
   /**
-   * Defuse: put the device on the planted bomb as the view camera sees it, pulled toward the eye
-   * by the factor that brings it within reach (scaling about the eye keeps exactly the same image,
-   * so it stays on the world bomb), and size the arms by the same factor so the fingers keep the
-   * keypad's proportions (hands at the bomb look as large as hands that far away). The work frame
-   * turns so the hands come from the viewer's side however the bomb lies.
+   * Defuse: put the device on the planted bomb as the view camera sees it. Within reach it is
+   * exactly there, life-size, and the arms are their natural length. Further off it is pulled
+   * toward the eye by the factor that brings it within reach (scaling about the eye keeps
+   * exactly the same image, so it stays on the world bomb), and the arms are sized by the same
+   * factor so the fingers keep the keypad's proportions (hands at the bomb look as large as
+   * hands that far away). The work frame turns so the hands come from the viewer's side
+   * however the bomb lies.
+   *
+   * The bomb itself never moves. The defuser leans in over it instead: the renderer brings the
+   * view camera to working distance (bomb-renderer.ts, c4-timeline.ts defuseLeanTravel), which
+   * is also what makes the arms their natural length (owner, 2026-11-08: the arms reaching the
+   * bomb were far too long). Until 2026-12-03 the lean was faked here, by bringing this copy
+   * up to half a metre from the eye along the line of sight: the floor it had lain on stayed
+   * where it was, and the bomb was seen lifted into the air (owner, spectating a bot that
+   * defused: "the bomb should not be lifted up in the air while defuse").
    */
-  function placeOnWorld(world: THREE.Matrix4, lean: number) {
+  function placeOnWorld(world: THREE.Matrix4) {
     root.updateWorldMatrix(true, false);
     deviceInRoot.copy(root.matrixWorld).invert().multiply(world);
     deviceInRoot.decompose(leanAt, leanQ, leanScale);
-    const distance = Math.max(0.01, leanAt.length());
-    const k = THREE.MathUtils.clamp(DEFUSE_REACH / distance, 0.15, 1);
-    // Leaning in (owner, 2026-11-08: the arms reaching the bomb were far too long): the device
-    // starts exactly where the planted bomb is seen (scaled about the eye: the same image, the
-    // arms sized alike), then comes in along the same line of sight to a life-size device at
-    // working distance, as if the defuser leaned over it, so the arms are their natural length.
-    const near = leanScale.x * k,
-      life = meta!.scale;
-    const size = near + (life - near) * lean;
-    leanAt.multiplyScalar((DEFUSE_REACH + (DEFUSE_CLOSE - DEFUSE_REACH) * lean) / distance);
-    m.compose(leanAt, leanQ, leanScale.setScalar(size));
+    const copy = defuseCopy(Math.max(0.01, leanAt.length()), DEFUSE_REACH_M);
+    leanAt.multiplyScalar(copy.scale);
+    m.compose(leanAt, leanQ, leanScale.setScalar(leanScale.x * copy.scale));
     m.decompose(nodes.device.position, nodes.device.quaternion, nodes.device.scale);
     armsRoot.scale.setScalar(variant.forearms.scale * (nodes.device.scale.x / meta!.scale));
     // Viewer in device space: the work frame's -y toward it.
@@ -594,14 +599,8 @@ export function createC4Viewmodel(parent: THREE.Object3D, variant: ViewmodelVari
         if (exitTime > length + 0.15) root.visible = false;
       }
       state = kind;
-      if (defuse) {
-        // Lean in over the first moments of the defuse; back out on the way out.
-        const lean =
-          kind === "defuse"
-            ? smooth01(view.elapsed / DEFUSE_LEAN_S)
-            : 1 - smooth01(exitTime / DEFUSE_EXIT_SECONDS[kind]);
-        placeOnWorld(bombDevice!, lean);
-      } else armsRoot.scale.setScalar(variant.forearms.scale);
+      if (defuse) placeOnWorld(bombDevice!);
+      else armsRoot.scale.setScalar(variant.forearms.scale);
       root.updateMatrixWorld(true);
       root.getWorldQuaternion(rootInverse).invert();
       armsRoot.updateWorldMatrix(true, false);
@@ -708,16 +707,13 @@ const ARM = ((globalThis as { __c4arm?: Record<string, number | number[]> }).__c
 };
 const vec = (a: number[] | undefined, x: number, y: number, z: number) =>
   a ? new THREE.Vector3(a[0], a[1], a[2]) : new THREE.Vector3(x, y, z);
-/** Working distance (m) of the life-size device once leaned in (see placeOnWorld). */
-const DEFUSE_CLOSE = (ARM.close as number | undefined) ?? 0.5;
-/** How long the lean in takes at the start of a defuse (s). */
-const DEFUSE_LEAN_S = 0.55;
-const smooth01 = (x: number) => {
-  const t = Math.min(1, Math.max(0, x));
-  return t * t * (3 - 2 * t);
-};
-/** Eye distance (m) the defuse first brings the planted device to (see placeOnWorld). */
-const DEFUSE_REACH = (ARM.reach as number | undefined) ?? 0.6;
+/**
+ * The defuse's distances (m; c4-timeline.ts), or the fitting tool's own if it gave any: the
+ * eye from the device once the view has leaned in (the renderer's lean, bomb-renderer.ts),
+ * and the eye distance a device further off is brought to (see placeOnWorld).
+ */
+export const DEFUSE_CLOSE_M = (ARM.close as number | undefined) ?? DEFUSE_CLOSE;
+const DEFUSE_REACH_M = (ARM.reach as number | undefined) ?? DEFUSE_REACH;
 /**
  * Longest a forearm is drawn, relative to its length (see stretchForearm). Kept short (owner,
  * 2026-11-08: the arms were far too long): the arms reach from shoulders just under the view and

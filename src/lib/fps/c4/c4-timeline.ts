@@ -279,6 +279,58 @@ export function stepC4(state: C4State, input: C4Input): C4State {
   return { view: plant.presentation, exitAt: plant.exitAt, elapsed: plant.elapsed };
 }
 
+/** How long the lean in over the planted bomb takes at the start of a defuse (s). */
+export const DEFUSE_LEAN_S = 0.55;
+/**
+ * The defuser's eye from the planted device (m): within DEFUSE_REACH the hands work on it
+ * where it lies, at their natural length, and a full lean brings the eye to DEFUSE_CLOSE.
+ */
+export const DEFUSE_REACH = 0.6;
+export const DEFUSE_CLOSE = 0.5;
+
+/**
+ * The defuser's lean over the planted bomb, before easing (0: the eye where it is … 1: at
+ * working distance). In over DEFUSE_LEAN_S on the room's defuse clock, so a late joiner or a
+ * spectator who switches to the defuser is already there; and back out over the exit clip
+ * from wherever it had got to (a defuse let go of in its first half second comes back from
+ * there, not from all the way in). `dt` in seconds.
+ */
+export function stepDefuseLean(lean: number, view: C4View, dt: number): number {
+  if (view.kind === "defuse") return Math.min(1, Math.max(0, view.elapsed / DEFUSE_LEAN_S));
+  if (view.kind === "defused" || view.kind === "defuse-cancel")
+    return Math.max(0, Math.min(1, lean) - Math.max(0, dt) / DEFUSE_EXIT_SECONDS[view.kind]);
+  return 0;
+}
+
+/**
+ * How far the eye goes toward the planted device for a lean (m, along the line between them):
+ * eased in and out, to `close` from the device at a full lean, never away from it (an eye
+ * already nearer stays), and no further than `clear` (what stands in the way).
+ */
+export function defuseLeanTravel(
+  distance: number,
+  lean: number,
+  clear = Infinity,
+  close = DEFUSE_CLOSE,
+) {
+  const t = Math.min(1, Math.max(0, lean));
+  const eased = t * t * (3 - 2 * t);
+  return Math.min(Math.max(0, clear), Math.max(0, distance - close) * eased);
+}
+
+/**
+ * The first-person copy of the planted device, from the eye's distance to it (m): how far
+ * along the line of sight it is put (`at`) and its size as a share of the planted one's
+ * (`scale`). Within reach it is the planted bomb itself, where it lies. Further off it is
+ * brought to `reach` and shrunk by the same factor, which from the eye is the same picture.
+ * So the device is never seen to leave the ground (owner, 2026-12-03: "the bomb should not be
+ * lifted up in the air while defuse"): it is the eye that goes to it (defuseLeanTravel).
+ */
+export function defuseCopy(distance: number, reach = DEFUSE_REACH) {
+  const scale = Math.min(1, Math.max(0.15, reach / Math.max(distance, 1e-6)));
+  return { at: distance * scale, scale };
+}
+
 /** Whether the C4 (not the rifle) owns the first-person view. */
 export const c4Up = (v: C4View) =>
   v.kind === "defuse" ||
