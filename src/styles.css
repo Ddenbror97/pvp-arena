@@ -7,8 +7,8 @@
 @custom-variant short (@media (max-width: 639.98px) and (max-height: 700px));
 
 /* Metric-matched fallbacks, used only if a face cannot be decoded. The latin
-   Manrope and Unbounded files are inlined into this stylesheet, so a hard
-   refresh paints them with the first frame instead of swapping glyphs later. */
+   Manrope and Unbounded files are separate woff2 files that the document preloads
+   (__root.tsx TEXT_FACES), and the page stays hidden until they load (FONT_BOOT). */
 @font-face { font-family: "Manrope Fallback"; src: local("Arial"), local("Liberation Sans"), local("Helvetica"); size-adjust: 104.2%; ascent-override: 102.3%; descent-override: 28.79%; line-gap-override: 0%; }
 @font-face { font-family: "Unbounded Fallback"; src: local("Arial"), local("Liberation Sans"), local("Helvetica"); size-adjust: 138.58%; ascent-override: 71.8%; descent-override: 17.68%; line-gap-override: 0%; }
 @font-face { font-family: "JetBrains Mono Fallback"; src: local("Courier New"), local("Liberation Mono"), local("Menlo"); size-adjust: 99.98%; ascent-override: 102.02%; descent-override: 30%; line-gap-override: 0%; }

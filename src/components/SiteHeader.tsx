@@ -19,7 +19,6 @@ import {
   ShieldCheck,
   Circle,
   Crosshair,
-  ShoppingBag,
 } from "lucide-react";
 import { arenaLogo } from "@/assets/media";
 import { TokenMark } from "@/components/wallet/TokenMark";

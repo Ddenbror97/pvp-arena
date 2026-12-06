@@ -18,6 +18,8 @@ export default tseslint.config(
       ".tanstack",
       "public/guide-bodies",
       "src/content/guides/catalog.generated.ts",
+      // Audit notes and their throwaway scripts (claude/*), not project code.
+      "claude",
     ],
   },
   {

@@ -330,6 +330,7 @@
   font-size: 16px;
   font-weight: 400;
   color: #a99bb8;
+  margin-left: 8px;
 }
 .duel-health > div {
   height: 4px;
@@ -401,6 +402,7 @@
 }
 .duel-killfeed p > svg {
   filter: drop-shadow(0 1px 2px #000);
+  flex-shrink: 0;
 }
 .duel-killfeed p.mine {
   border-right: 2px solid #dba5ff;
@@ -411,9 +413,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.duel-killfeed p > svg {
-  flex-shrink: 0;
 }
 .duel-killfeed .weapon-glyph {
   height: 17px;
@@ -779,10 +778,6 @@
   align-items: baseline;
   min-width: 150px;
 }
-.duel-health strong span,
-.duel-ammo strong span {
-  margin-left: 8px;
-}
 .duel-hud-actions > span {
   width: 100px;
   text-align: center;
@@ -840,9 +835,6 @@
 .duel-round-players article {
   min-width: 0;
   padding: 18px;
-}
-.duel-round-avatar {
-  margin-bottom: 12px;
 }
 .duel-round-players strong {
   display: block;
@@ -928,9 +920,6 @@
   .duel-round-players article {
     padding: 12px;
   }
-  .duel-round-avatar {
-    margin-bottom: 8px;
-  }
   .duel-round-players dl {
     margin-top: 12px;
     gap: 8px;
@@ -956,12 +945,6 @@
 .duel-victory-portrait {
   position: relative;
   display: inline-flex;
-}
-.duel-round-avatar {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 5px #bd7aff20;
 }
 .duel-victory-portrait > svg {
   position: absolute;
@@ -1030,21 +1013,6 @@
     display: none;
   }
 }
-@keyframes duel-result-reveal {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@media (max-height: 720px) {
-  .duel-round-avatar {
-    width: 64px;
-    height: 64px;
-  }
-}
-
 /* One match-end presentation over the arena; no stacked rematch dialogs. */
 .duel-show-result > .duel-hud-top,
 .duel-show-result > .duel-hud-bottom,
@@ -1074,14 +1042,6 @@
   position: relative;
   width: 104px;
   margin: 26px auto 22px;
-}
-.duel-result-avatar {
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 5px #a666f118,
-    0 0 48px #9d5ae23d;
 }
 .duel-result-trophy {
   position: absolute;

@@ -61,9 +61,7 @@ export function startSkinPipeline(options: {
       await new Promise<void>((done) => uploads.push({ texture, done }));
     }
     if (stopped) return;
-    await options.renderer
-      .compileAsync(gltf.scene, options.camera, options.scene)
-      .catch(() => {});
+    await options.renderer.compileAsync(gltf.scene, options.camera, options.scene).catch(() => {});
   };
   const gate = () => new Promise<void>((go) => binds.push(go));
   const compileGun = (object: THREE.Object3D, model: "firstPerson" | "world") => {

@@ -339,6 +339,7 @@ export function CryptoRails({
     setWithdrawRail((current) =>
       current === "BTC" || keys.includes(current) ? current : fallbackRail(keys),
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- assetKeys is the stable key of assets
   }, [chain?.chain_id, requestedAsset, assetKeys, requestedMode]);
 
   useEffect(() => {

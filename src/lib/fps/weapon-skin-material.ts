@@ -643,10 +643,6 @@ function moveMuzzleTip(root: THREE.Object3D, state: Applied) {
   tip.position.z = rear;
 }
 
-/** The skin on a gun root, if any. */
-export const weaponSkinOn = (root: THREE.Object3D | null | undefined): WeaponSkinId | null =>
-  (root?.userData[APPLIED] as Applied | undefined)?.skin ?? null;
-
 /** Light the holder's own skinned gun for a moment (existing kill / reload / inspect events). */
 export function pulseWeaponSkin(root: THREE.Object3D | null | undefined, kind: SkinReaction) {
   const state = root?.userData[APPLIED] as Applied | undefined;

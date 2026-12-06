@@ -1191,9 +1191,7 @@ export class BrRoom {
         this.env.FPS_AC_CANARY === "1" && !!this.canaries.trialOf(a.seat),
       );
       // A running canary trial for this viewer rides in their view only.
-      this.canaries.inject(this.state, a.seat, view.players, (seat) =>
-        brFrameRow(this.state!, frame, seat),
-      );
+      this.canaries.inject(a.seat, view.players, (seat) => brFrameRow(this.state!, frame, seat));
       this.send(s, view);
       const challenge = this.timing.get(a.connectionId)?.challenge(now);
       if (challenge) this.send(s, { v: 1, type: "ping", id: challenge.id });

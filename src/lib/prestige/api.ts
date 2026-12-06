@@ -164,6 +164,45 @@ export async function fetchIdentities(ids: string[]): Promise<PrestigeIdentity[]
   });
 }
 
+/**
+ * One player's identity, asked for together with every other single-player lookup made in the
+ * same moment: a scoreboard of ten avatars (GamePlayerAvatar) is one request, not ten
+ * (frontend audit 2026-12-06).
+ */
+const waiting = new Map<string, Array<(row: PrestigeIdentity | null) => void>>();
+const failing = new Map<string, Array<(error: unknown) => void>>();
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flushIdentities() {
+  flushTimer = null;
+  const ids = [...waiting.keys()];
+  const done = new Map(waiting);
+  const fail = new Map(failing);
+  waiting.clear();
+  failing.clear();
+  for (let i = 0; i < ids.length; i += 40) {
+    const part = ids.slice(i, i + 40);
+    fetchIdentities(part).then(
+      (rows) => {
+        const byId = new Map(rows.map((row) => [row.user_id, row]));
+        for (const id of part)
+          for (const resolve of done.get(id) ?? []) resolve(byId.get(id) ?? null);
+      },
+      (error: unknown) => {
+        for (const id of part) for (const reject of fail.get(id) ?? []) reject(error);
+      },
+    );
+  }
+}
+
+export function fetchIdentityBatched(id: string): Promise<PrestigeIdentity | null> {
+  return new Promise((resolve, reject) => {
+    waiting.set(id, [...(waiting.get(id) ?? []), resolve]);
+    failing.set(id, [...(failing.get(id) ?? []), reject]);
+    flushTimer ??= setTimeout(flushIdentities, 0);
+  });
+}
+
 export async function equipCosmetic(id: string): Promise<PrestigeState> {
   const { data, error } = await supabase.rpc(
     "prestige_equip" as never,

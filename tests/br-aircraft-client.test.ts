@@ -7,7 +7,7 @@ import {
   type Aircraft,
 } from "@/lib/fps/br/aircraft";
 import { AircraftClient, boardable, flightHud, flightOf } from "@/lib/fps/br/aircraft-client";
-import { fly, takeoffPilot, testWorld, TICK } from "@/lib/fps/br/flight-harness";
+import { fly, takeoffPilot, testWorld, TICK } from "./helpers/flight-harness";
 
 /**
  * The aircraft on the client (aircraft-client.ts): the pilot's prediction resumes exactly where

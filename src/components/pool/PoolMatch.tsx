@@ -436,6 +436,7 @@ export function PoolMatch({ matchId }: { matchId: number }) {
       void poolNudge(liveId);
     }, delay);
     return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the skew is read once per deadline; a new server_now must not re-arm the timer
   }, [liveId, liveStatus, turnDeadline]);
 
   useEffect(() => {
@@ -547,6 +548,7 @@ export function PoolMatch({ matchId }: { matchId: number }) {
     tick();
     const id = window.setInterval(tick, 200);
     return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the view's identity fields; the whole view object changes on every poll
   }, [
     view?.id,
     view?.status,
@@ -741,6 +743,7 @@ export function PoolMatch({ matchId }: { matchId: number }) {
       shotLock.current = false;
       pendingShot.current = null;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the shot, turn and seat decide the unlock; the whole rack object changes on every poll
   }, [state?.shot, state?.turn, seat, liveStatus]);
 
   const previewBalls = useMemo(

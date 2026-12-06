@@ -225,7 +225,6 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.pool-seat-face,
 .pool-seat-open {
   width: 2.4rem;
   height: 2.4rem;
@@ -381,10 +380,6 @@
 }
 .pool-stage-games li:first-child {
   border-top: 0;
-}
-.pool-row-face {
-  width: 2.15rem;
-  height: 2.15rem;
 }
 .pool-row-who {
   min-width: 0;

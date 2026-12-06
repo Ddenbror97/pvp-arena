@@ -161,7 +161,7 @@ describe("wallhack canaries", () => {
         for (let seat = 0; seat < 40; seat++) {
           const view = brViewFor(state, world, sight, seat, now, undefined, frame, true);
           const before = view.players.length;
-          canaries.inject(state, seat, view.players, (s) => brFrameRow(state, frame, s));
+          canaries.inject(seat, view.players, (s) => brFrameRow(state, frame, s));
           if (view.players.length > before) {
             injected++;
             const t = canaries.trialOf(seat)!;

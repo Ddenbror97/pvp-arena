@@ -4,7 +4,7 @@ import { AIRCRAFT, attitude, toWorld, type Aircraft } from "@/lib/fps/br/aircraf
 import { aircraftSpawn, insideAircraft, withAircraft } from "@/lib/fps/br/aircraft-world";
 import { validateBrAct } from "@/lib/fps/br/actions";
 import { DROP } from "@/lib/fps/br/drop";
-import { takeoffPilot } from "@/lib/fps/br/flight-harness";
+import { takeoffPilot } from "./helpers/flight-harness";
 import { decodeHeightfield, type Heightfield } from "@/lib/fps/br/heightfield";
 import { buildIsland } from "@/lib/fps/br/island";
 import { decodeLandCover } from "@/lib/fps/br/landcover";

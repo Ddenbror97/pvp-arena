@@ -1,4 +1,4 @@
-import { setFirstPersonSkin } from "../first-person-skin";
+import { disposeFirstPersonSkins, setFirstPersonSkin } from "../first-person-skin";
 import {
   brChuteOf,
   brKnifeSkinOf,
@@ -6952,6 +6952,7 @@ export function createBrArena(
       // can be collected once the match is over (shared-release.ts).
       releaseSharedRifleTextures();
       releaseWeaponSkins();
+      disposeFirstPersonSkins();
       releaseBackpackSkins();
       skins.dispose();
       releaseSightLook();

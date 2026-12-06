@@ -65,10 +65,6 @@ export function setFirstPersonSkin(id: unknown) {
   for (const arms of registered) dress(arms, current);
 }
 
-export function firstPersonSkin() {
-  return current;
-}
-
 function dress(arms: Arms, id: CharacterSkinId) {
   const look = CHARACTER_SKINS[id].firstPerson;
   const base = glovesBase.get(arms.gloves)!;
@@ -220,7 +216,7 @@ function recolour(texture: THREE.Texture, colour: string): THREE.Texture | null 
   return out;
 }
 
-/** Leaving the game (renderer disposed): drop the recoloured copies; made again when needed. */
+/** Leaving the game (each match renderer calls it on dispose): drop the recoloured copies; made again when needed. */
 export function disposeFirstPersonSkins() {
   for (const t of recoloured.values()) t.dispose();
   for (const t of gloveMaps.values()) t.dispose();

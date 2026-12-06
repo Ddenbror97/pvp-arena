@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import "@/lib/roulette/tick.functions";
 import { GameFacts } from "@/components/seo/GameFacts";
 import { indexableHead } from "@/lib/seo/indexable-head";
 import { RouletteGame } from "@/components/roulette/RouletteGame";

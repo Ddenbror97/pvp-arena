@@ -7,7 +7,6 @@
  * Writes to public/fps/br/server/ (not in git: the files follow from the source):
  *   world-<digest>-<n>.bin   the sections, in chunks under the static-asset size limit
  *   island-v2.json           what a room reads: the collision tables and the rest of the island
- *   world-v1.json            the tables alone, for a Worker deployed before island-v2 existed
  *
  * Nothing is written when the source and the world's files are unchanged (the digest).
  */
@@ -42,8 +41,7 @@ hash.update(readFileSync(new URL(import.meta.url)));
 const digest = hash.digest("hex").slice(0, 20);
 const dir = "public/fps/br/server";
 mkdirSync(dir, { recursive: true });
-const islandPath = dir + "/island-v2.json",
-  tablesPath = dir + "/world-v1.json";
+const islandPath = dir + "/island-v2.json";
 const published = (path) => {
   try {
     const manifest = JSON.parse(readFileSync(path, "utf8"));
@@ -54,7 +52,7 @@ const published = (path) => {
     return false;
   }
 };
-if (published(islandPath) && published(tablesPath)) {
+if (published(islandPath)) {
   console.log("Server island bake current");
   process.exit(0);
 }
@@ -68,10 +66,8 @@ const chunks = result.chunks.map((chunk, i) => {
   return "/fps/br/server/" + file;
 });
 writeFileSync(islandPath, JSON.stringify({ ...result.islandManifest, chunks, digest }));
-writeFileSync(
-  tablesPath,
-  JSON.stringify({ ...result.manifest, chunks: chunks.slice(0, result.tableChunks), digest }),
-);
+// (world-v1.json, the tables alone for Workers older than island-v2, is no longer written.)
+rmSync(dir + "/world-v1.json", { force: true });
 rmSync(modulePath);
 console.log(
   JSON.stringify({

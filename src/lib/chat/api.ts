@@ -199,6 +199,7 @@ export function useGameChat(
     } finally {
       setLoadingOlder(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setHasMore and setMessages change only with room, which is listed
   }, [room, messages, hasMore, loadingOlder]);
 
   return { messages, historyLoaded, online, status, hasMore, loadingOlder, loadOlder };

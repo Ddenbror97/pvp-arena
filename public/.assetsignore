@@ -1,0 +1,4 @@
+# Art-tool working manifests: only art/ and scripts/ read them, never the game or a Worker
+# (frontend audit 2026-12-06, L9). They stay in public/ because the tools read them there.
+fps/br/models/models.json
+fps/br/models/collision.json

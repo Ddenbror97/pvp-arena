@@ -668,7 +668,14 @@ describe("Blackwater Raider", () => {
         (j) => file.json.nodes[j].name as string,
       );
       const cosmetic = names.filter((n) => /^(cloak|robe)_/.test(n)).sort();
-      expect(cosmetic).toEqual(["cloak_M1", "cloak_M2", "robe_A1", "robe_A2", "robe_B1", "robe_B2"]);
+      expect(cosmetic).toEqual([
+        "cloak_M1",
+        "cloak_M2",
+        "robe_A1",
+        "robe_A2",
+        "robe_B1",
+        "robe_B2",
+      ]);
       for (const n of cosmetic) expect(COSMETIC_BONE.test(n)).toBe(true);
     }
   });

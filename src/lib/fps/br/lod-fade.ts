@@ -59,10 +59,6 @@ export type FadeClock = { value: number };
 /** The code a placement's instance carries: fading in (`incoming`) or out since `since` (s). */
 export const fadeCode = (since: number, incoming: boolean) => (incoming ? since + 1 : -(since + 1));
 
-/** How far a fade begun at `since` has got at `now` (0–1). */
-export const fadeProgress = (since: number, now: number) =>
-  Math.min(1, Math.max(0, (now - since) / LOD_FADE.seconds));
-
 /**
  * Interleaved gradient noise (Jimenez 2014: fract( 52.9829189 × fract( 0.06711056 x +
  * 0.00583715 y ) )), its neighbours far apart so a share of the cells reads as an even tone, in

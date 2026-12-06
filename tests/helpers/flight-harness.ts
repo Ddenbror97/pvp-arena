@@ -1,6 +1,5 @@
 /**
- * A deterministic flight harness for aircraft.ts (tests/br-aircraft.test.ts and
- * scripts/br/flight-sim.ts): a flat test field (a runway at `ground` m, optional box obstacles,
+ * A deterministic flight harness for aircraft.ts (tests/br-aircraft*.test.ts): a flat test field (a runway at `ground` m, optional box obstacles,
  * the sea beyond `seaFrom` m east), and scripted pilots that fly the take-off, the climb, the
  * turns, the stall, the glide and the landing the way a player would, through the same
  * FlightInput a client sends. Nothing here is used by the game itself.
@@ -12,9 +11,9 @@ import {
   stepAircraft,
   type Aircraft,
   type FlightInput,
-} from "./aircraft";
-import type { StaticWorld } from "./static-world";
-import type { WorldMeta } from "./world";
+} from "@/lib/fps/br/aircraft";
+import type { StaticWorld } from "@/lib/fps/br/static-world";
+import type { WorldMeta } from "@/lib/fps/br/world";
 
 export const TICK = 33.333;
 

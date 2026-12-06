@@ -1,4 +1,4 @@
-import { setFirstPersonSkin } from "./first-person-skin";
+import { disposeFirstPersonSkins, setFirstPersonSkin } from "./first-person-skin";
 import { readStrikeBinds, strikeKey, type StrikeBinds } from "./key-bindings";
 import { warmPrograms } from "./program-warmup";
 import { clampPitch, mouseLook, moveAxes, PITCH_LIMIT, wrapYaw } from "@/lib/fps/look";
@@ -1995,6 +1995,7 @@ export function mountArena(
       // can be collected once the match is over (shared-release.ts).
       releaseSharedRifleTextures();
       releaseWeaponSkins();
+      disposeFirstPersonSkins();
       lookup?.dispose();
       renderer.dispose();
       // Each mount owns its context. Release the native drawing buffers on SPA

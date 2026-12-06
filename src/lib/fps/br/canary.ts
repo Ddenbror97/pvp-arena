@@ -194,12 +194,7 @@ export class BrCanaries {
   }
 
   /** The canary's row for this viewer's view, if a trial runs (rows as brViewFor's). */
-  inject(
-    state: BrMatchState,
-    seat: number,
-    rows: number[][],
-    frameRow: (seat: number) => number[],
-  ) {
+  inject(seat: number, rows: number[][], frameRow: (seat: number) => number[]) {
     const t = this.trials.get(seat);
     if (!t) return;
     // Never twice, and never over a real row of the same seat (the donor is far away and not

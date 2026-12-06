@@ -9,7 +9,7 @@ import {
   stepAircraft,
   type Aircraft,
 } from "@/lib/fps/br/aircraft";
-import { fly, takeoffPilot, testWorld, TICK, wrap } from "@/lib/fps/br/flight-harness";
+import { fly, takeoffPilot, testWorld, TICK, wrap } from "./helpers/flight-harness";
 import { occupantHarm } from "@/lib/fps/br/match";
 
 const env = testWorld();
