@@ -1,4 +1,4 @@
-import FILL from "./collision-fill.json";
+import { worldTable } from "./world-tables";
 import { COLOURWAY_OF } from "./colourways";
 import type { CollisionData } from "./static-world";
 
@@ -60,7 +60,7 @@ export const BODY_FILL = new Set([
  */
 export function collisionFill(
   collision: CollisionData,
-  fill: Fill = FILL as Fill,
+  fill: Fill = worldTable("collision-fill") as Fill,
 ): { shot: Record<string, Float32Array>; body: Record<string, Float32Array> } {
   const shot: Record<string, Float32Array> = {},
     body: Record<string, Float32Array> = {};

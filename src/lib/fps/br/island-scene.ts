@@ -1,4 +1,5 @@
 import { shareColourwayBoxes } from "./collision-fill";
+import { setWorldTables, WORLD_TABLE_URLS, type WorldTables } from "./world-tables";
 import * as THREE from "three";
 import {
   markTierSized,
@@ -213,6 +214,13 @@ export async function loadIslandScene(
     get(WORLD_ASSETS.meta).then((r) => r.json() as Promise<WorldMeta>),
     get(WORLD_ASSETS.models).then((r) => r.json() as Promise<ModelManifest>),
     get(WORLD_ASSETS.collision).then((r) => r.json() as Promise<CollisionData>),
+    // The browser build's baked tables (world-tables.ts): given before the island is built.
+    WORLD_TABLE_URLS &&
+      Promise.all(
+        Object.entries(WORLD_TABLE_URLS).map(([name, href]) =>
+          get(href).then(async (r) => [name, await r.json()] as const),
+        ),
+      ).then((list) => setWorldTables(Object.fromEntries(list) as unknown as WorldTables)),
   ]);
   assertIslandRevision(manifest, collision);
   shareColourwayBoxes(collision);

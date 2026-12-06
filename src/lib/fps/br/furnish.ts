@@ -2,7 +2,7 @@ import { modelDoors } from "./doors";
 import type { Placement } from "./layout";
 import { roomGraph, turnPoint, type Spot } from "./loot-spots";
 import type { CollisionData } from "./static-world";
-import sites from "./furniture-sites.json";
+import { worldTable } from "./world-tables";
 import { shapeOf } from "./colourways";
 
 /**
@@ -433,10 +433,12 @@ export function furnishModel(
   return out;
 }
 
-const SITES = sites as unknown as {
-  kinds: Record<string, string>;
-  models: Record<string, Site[][]>;
-};
+/** (A function: the browser build has the table once the island's files are in.) */
+const siteTable = () =>
+  worldTable("furniture-sites") as unknown as {
+    kinds: Record<string, string>;
+    models: Record<string, Site[][]>;
+  };
 
 const mix = (a: number, b: number) =>
   (Math.imul((Math.round(a * 4) * 73856093) ^ (Math.round(b * 4) * 19349663), 2654435761) >>> 0) /
@@ -450,6 +452,7 @@ const mix = (a: number, b: number) =>
 export function furnish(layout: readonly Placement[]): Placement[] {
   const out: Placement[] = [];
   for (const p of layout) {
+    const SITES = siteTable();
     const variants = SITES.models[shapeOf(p.model)];
     if (!variants?.length) continue;
     const fill = FILL[SITES.kinds[shapeOf(p.model)] ?? ""];

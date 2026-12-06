@@ -81,6 +81,19 @@ export default defineConfig({
     },
     plugins: [
       {
+        // The island's big baked tables (src/lib/fps/br/world-tables.ts) as files of their own
+        // in the browser build: its world-tables.client.ts downloads them with the world
+        // instead of carrying 1.5 MB in the game's script (frontend audit M9, 2026-12-06).
+        // The server, tests and tools keep them built in.
+        name: "br-world-tables",
+        enforce: "pre",
+        async resolveId(id, importer) {
+          if (this.environment?.name !== "client" || id !== "./world-tables") return null;
+          if (!importer || !/[\\/]src[\\/]lib[\\/]fps[\\/]br[\\/]/.test(importer)) return null;
+          return this.resolve("./world-tables.client", importer, { skipSelf: true });
+        },
+      },
+      {
         name: "require-browser-supabase-config",
         configResolved(config) {
           if (config.command !== "build") return;
