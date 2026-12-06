@@ -239,7 +239,7 @@ describe("a change of LOD cross-fades", () => {
     props.dispose();
   });
 
-  it("leaves other classes as they were: a change at once", async () => {
+  it("fades the props too: a rock, a wreck, a lamp on a field (map LOD audit 2026-12-06)", async () => {
     const { props, drawn, fading } = await make();
     at(80);
     props.update(camera, true);
@@ -247,10 +247,33 @@ describe("a change of LOD cross-fades", () => {
     later(0.016);
     at(66);
     props.update(camera);
+    // Both LODs drawn while it changes: the near one coming in, the middle one going.
+    const [incoming] = drawn("lamp", 0);
+    const [outgoing] = drawn("lamp", 1);
+    expect(incoming).toBeGreaterThan(0);
+    expect(outgoing).toBeLessThan(0);
+    expect(fading("lamp", 0)).toBe(true);
+    later(LOD_FADE.seconds + 0.02);
+    props.update(camera);
     expect(drawn("lamp", 0)).toEqual([0]);
     expect(drawn("lamp", 1)).toEqual([]);
-    expect(fading("lamp", 0)).toBe(false);
     void lamp;
+    props.dispose();
+  });
+
+  it("fades a prop in and out at its far ring", async () => {
+    const { props, drawn } = await make();
+    at(1100);
+    props.update(camera, true);
+    expect(drawn("lamp", 2)).toEqual([]);
+    later(0.016);
+    at(990);
+    props.update(camera);
+    const [incoming] = drawn("lamp", 2);
+    expect(incoming).toBeGreaterThan(0);
+    later(LOD_FADE.seconds + 0.02);
+    props.update(camera);
+    expect(drawn("lamp", 2)).toEqual([0]);
     props.dispose();
   });
 

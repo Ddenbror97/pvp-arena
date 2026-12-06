@@ -49,7 +49,9 @@ describe("building texture quality (2026-11-09)", () => {
 
   it("maps the flat mid-distance LODs of the common buildings onto one atlas", () => {
     expect(facades.length).toBe(manifest.facades.models);
-    expect(facades.length).toBeGreaterThanOrEqual(50);
+    // (52 until 2026-12-06: the props among them whose atlas LOD was off the near model's
+    // shape by pixels where it took over now have a rebuilt one, match_prop_lods.mjs.)
+    expect(facades.length).toBeGreaterThanOrEqual(35);
     for (const id of ["house", "rural-house", "cabin", "barn", "garage", "shed", "superstore"])
       expect(manifest.models[id]!.lods[1]!.facade, id).toBe(true);
     for (const [id, m] of facades) {
@@ -60,10 +62,12 @@ describe("building texture quality (2026-11-09)", () => {
         json.materials.map((x) => x.name),
         id,
       ).toEqual(["facade"]);
-      expect(Object.keys(json.meshes[0]!.primitives[0]!.attributes).sort(), id).toEqual([
-        "POSITION",
-        "TEXCOORD_0",
-      ]);
+      // (And the props' (match_prop_lods.mjs, 2026-12-06) their near model's normals: without,
+      // three shaded them faceted, a car's body a set of flat panels from 35 m.)
+      const attributes = Object.keys(json.meshes[0]!.primitives[0]!.attributes).sort();
+      if (m.lods[1]!.file.includes(".props-v"))
+        expect(attributes, id).toEqual(["NORMAL", "POSITION", "TEXCOORD_0"]);
+      else expect(attributes, id).toEqual(["POSITION", "TEXCOORD_0"]);
       // No texture memory of its own, and no more triangles than the near model.
       expect(m.lods[1]!.textureMB, id).toBe(0);
       expect(m.lods[1]!.tris, id).toBeLessThanOrEqual(m.lods[0]!.tris);

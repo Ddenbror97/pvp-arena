@@ -190,23 +190,26 @@ export const LOD_HYSTERESIS = 1.08;
  */
 export const FAR_HYSTERESIS = 1.04;
 /**
- * The classes whose changes of LOD cross-fade (lod-fade.ts): the buildings, and what is seen
- * through their windows (furniture, a store's fit-out). A building's change to or from nothing
- * is its far proxy's handover, 1.5 km out at the least (far-buildings.ts), and stays as it
- * was; the furniture fades in and out at its far ring too (FADE_EDGES). Where each change
- * happens is unchanged: by distance, the same for every player.
+ * The classes whose changes of LOD cross-fade (lod-fade.ts): every one. First the buildings,
+ * and what is seen through their windows (furniture, a store's fit-out); since the final map LOD
+ * audit (2026-12-06, owner: "i have seen some single items change form/shift depend on
+ * distance, example Rocks. none drivable cars, often single objects on fields … i dont want any
+ * item randomly shift/change style") the props too: rocks, wrecks, crates, field clutter,
+ * fences, the undergrowth. Their coarser LODs are made to look like the near one
+ * (art/blender/br/match_prop_lods.mjs: the near LOD's normals and colours, its shape to half a
+ * pixel where they take over), and what still differs, a texture's detail against vertex
+ * colours, now dissolves over `LOD_FADE.seconds` instead of changing in one frame.
+ *
+ * A building's change to or from nothing is its far proxy's handover, 1.5 km out at the least
+ * (far-buildings.ts), and stays as it was; everything else fades in and out at its far ring too
+ * (FADE_EDGES): a rock, a car or a scarecrow on a field no longer pops in. Where each change
+ * happens is unchanged: by distance, the same for every player (a rock that stops bullets is
+ * drawn whole from its ring on, and its fade is over in under half a second).
  */
-export const FADE_CLASSES = new Set([
-  "building",
-  "dwelling",
-  "shop",
-  "outbuilding",
-  "hero",
-  "structure",
-  "furniture",
-  "fitout",
-]);
-const FADE_EDGES = new Set(["furniture", "fitout"]);
+export const FADE_CLASSES = new Set(Object.keys(RINGS));
+const FADE_EDGES = new Set(
+  Object.keys(RINGS).filter((c) => !FAR_BUILDINGS.classes.includes(c as never)),
+);
 /**
  * The far atlas' mip levels (of the atlas as it was baked) over which a far LOD's wall fades
  * from its texture to its mean colour. The atlas packs a view of one building against views of

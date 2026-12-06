@@ -159,7 +159,10 @@ describe("Project Island models", () => {
     // and Skyline's three towers (lobby, storey and roof each), modelled in Blender, two to six
     // storeys with stairs, roof tops and interiors, ~5.0 MB, 2026-12-05; their lifted faces'
     // edges closed (offset_coplanar.mjs skirts, owner: "check for no gaps … edges, corners"),
-    // ~0.45 MB, 2026-12-05.
-    expect(total / 1024).toBeLessThan(119.9);
+    // ~0.45 MB, 2026-12-05; the props' coarser LODs rebuilt to look like their near LOD (final
+    // map LOD audit, match_prop_lods.mjs: normals, colours per vertex and the shape to half a
+    // pixel where they take over, owner: rocks and wrecks "change form/shift depend on
+    // distance"), ~5 MB, 2026-12-06.
+    expect(total / 1024).toBeLessThan(125.5);
   });
 });
