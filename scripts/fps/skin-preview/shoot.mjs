@@ -31,9 +31,14 @@ const browser = await chromium.launch({
   executablePath: "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
-const page = await browser.newPage({ viewport: { width: 480, height: 480 } });
+const page = await browser.newPage({
+  viewport: { width: Number(process.env.SZ ?? 480), height: Number(process.env.SZ ?? 480) },
+});
 page.on("pageerror", (e) => console.log("pageerror", e.message));
-await page.goto(`http://localhost:${server.address().port}/?w=480&h=480`);
+if (process.env.LOG) page.on("console", (m) => console.log("console", m.text()));
+await page.goto(
+  `http://localhost:${server.address().port}/?w=${process.env.SZ ?? 480}&h=${process.env.SZ ?? 480}`,
+);
 await page.evaluate(() => window.ready);
 const shots = JSON.parse(process.argv[2]);
 let i = 0;
