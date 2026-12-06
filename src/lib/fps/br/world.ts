@@ -511,7 +511,12 @@ export const WORLD_ASSETS = {
   // their roof flights' heads (every new design's stairs walked, map-audit towns-walk), and
   // the far atlas laid out and photographed again (far-facades-v12: 339 buildings on
   // 4096 x 1904 at 1.6 px/m).
-  models: "/fps/br/models/models.quarter-v5.json",
+  // props-v1 (2026-12-06, final map LOD audit, owner: rocks, wrecked cars, single objects on
+  // fields "change form/shift depend on distance"): quarter-v5 with the props' coarser LODs made
+  // to look like their near LOD (art/blender/br/match_prop_lods.mjs: the near LOD's normals and
+  // colours, rebuilt to half a pixel where they take over, the finer LOD kept where a coarser
+  // one had lost parts); the world, LOD0 and collision unchanged (its worldRevision too).
+  models: "/fps/br/models/models.props-v1.json",
   // The collision is crates-v1's with seams-v1's stair and slot boxes (ruleset 42), relabelled
   // with each models revision since, pitch-v1's roofs (ruleset 44) and quarter-v1's 38 new
   // models (ruleset 45), with quarter-v5's rebuilt models' boxes and the fire station's walls.
