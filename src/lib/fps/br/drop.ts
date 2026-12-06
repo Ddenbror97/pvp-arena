@@ -4,7 +4,7 @@ import { lifts, stepRide, type LiftState } from "./lifts";
 import { EYE_HEIGHT, PLAYER_RADIUS, STEP_HEIGHT } from "../map";
 import { stepBody, type BrBody, type BrMoveInput } from "./movement";
 import { PRONE, endProne } from "./prone";
-import { damCuts, keptBy, type HalfPlane } from "./water-cuts";
+import { damCuts, inLakeMask, keptBy, lakeMargin, type HalfPlane } from "./water-cuts";
 import type { StaticWorld } from "./static-world";
 import { WORLD_HALF, type WorldMeta } from "./world";
 import { stepZip, type ZipState } from "./zipline";
@@ -266,18 +266,23 @@ function cutsOf(meta: WorldMeta) {
   return c;
 }
 
-/** Water surface height at x/z, or null where there is no water above the ground. */
+/**
+ * Water surface height at x/z, or null where there is no water above the ground. A lake is
+ * where it is drawn (water.ts): over its bounds and their margin, on its side of a dam, and
+ * where the land cover says water (inLakeMask, once the island is built).
+ */
 export function waterSurface(meta: WorldMeta, ground: number, x: number, z: number): number | null {
   if (ground < 0) return 0; // the sea
   for (const w of meta.waterBodies) {
     const [x0, z0, x1, z1] = w.bounds;
     if (
-      x >= x0 &&
-      x <= x1 &&
-      z >= z0 &&
-      z <= z1 &&
+      x >= x0 - lakeMargin(w.id) &&
+      x <= x1 + lakeMargin(w.id) &&
+      z >= z0 - lakeMargin(w.id) &&
+      z <= z1 + lakeMargin(w.id) &&
       ground < w.level &&
-      keptBy(cutsOf(meta).get(w.id), x, z)
+      keptBy(cutsOf(meta).get(w.id), x, z) &&
+      inLakeMask(meta, w.id, x, z)
     )
       return w.level;
   }
@@ -297,12 +302,13 @@ export function waterBodyAt(meta: WorldMeta, ground: number, x: number, z: numbe
   for (const w of meta.waterBodies) {
     const [x0, z0, x1, z1] = w.bounds;
     if (
-      x >= x0 &&
-      x <= x1 &&
-      z >= z0 &&
-      z <= z1 &&
+      x >= x0 - lakeMargin(w.id) &&
+      x <= x1 + lakeMargin(w.id) &&
+      z >= z0 - lakeMargin(w.id) &&
+      z <= z1 + lakeMargin(w.id) &&
       ground < w.level &&
-      keptBy(cutsOf(meta).get(w.id), x, z)
+      keptBy(cutsOf(meta).get(w.id), x, z) &&
+      inLakeMask(meta, w.id, x, z)
     )
       return w.id;
   }

@@ -42,7 +42,7 @@ const collision = JSON.parse(
 ) as CollisionData;
 let island: Island;
 beforeAll(async () => {
-  const hf = await decodeHeightfield(buffer("public/fps/br/height.v8.hf"));
+  const hf = await decodeHeightfield(buffer("public/fps/br/height.v9.hf"));
   const cover = await decodeLandCover(buffer("public/fps/br/landcover.v6.lc"));
   island = buildIsland(hf, cover, meta, collision);
 }, 60_000);

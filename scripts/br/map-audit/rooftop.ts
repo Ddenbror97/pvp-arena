@@ -15,7 +15,7 @@ const buf = (p: string) => {
 };
 const meta = JSON.parse(readFileSync("public/fps/br/world.v7.json", "utf8"));
 const collision = JSON.parse(readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"));
-const hf = await decodeHeightfield(buf("public/fps/br/height.v8.hf"));
+const hf = await decodeHeightfield(buf("public/fps/br/height.v9.hf"));
 const cover = await decodeLandCover(buf("public/fps/br/landcover.v6.lc"));
 const island = buildIsland(hf, cover, meta, collision);
 const world = island.solid;

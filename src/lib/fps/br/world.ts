@@ -42,7 +42,10 @@ export const WORLD_ASSETS = {
   // Hospital quarter: a ring road round the campus and three links onto the network, graded (at
   // most 8 %, level across with their pavements), its 29 building plots and three plazas
   // levelled, pavements and plots paved; the ground surface re-baked (surface-v6).
-  height: "/fps/br/height.v8.hf",
+  // height.v9 (2026-12-06, art/br/lake_banks.py; owner: "broken UX here at the water", the Old
+  // Dam): a bank built up along every lake edge where the water stood in the air over lower
+  // ground (the reservoir's east bank and the dam's ends, two ponds by the south coast).
+  height: "/fps/br/height.v9.hf",
   // landcover.v5, world.v5 (2026-11-23, art/br/runway_road.py): the base's south road (1095)
   // ends 50 m out on the flight line instead of crossing the runway to the coast road; the
   // ground surface re-baked from it (surface-v5).

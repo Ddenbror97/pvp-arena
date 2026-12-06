@@ -95,6 +95,9 @@
  * expansion): world quarter-v2 and height.v8: 29 buildings ringing the hospital on their graded
  * plots and streets, three Skyline towers of 18 to 26 storeys with their lifts, and five
  * zip-lines between the Skyline roofs whose stations stand on the decks (zipline.ts
- * zipStationBoxes), all of which the client's movement and shot prediction collide with.
+ * zipStationBoxes), all of which the client's movement and shot prediction collide with; 46
+ * (2026-12-06, the Old Dam's shore): height.v9's lake banks (art/br/lake_banks.py), and a lake
+ * swum in only where it is drawn (drop.ts waterSurface: the land cover's outline, the reservoir's
+ * wider margin and two coast ponds cut at their mouths), which the client's movement predicts.
  */
-export const BR_RULESET_VERSION = 45;
+export const BR_RULESET_VERSION = 46;

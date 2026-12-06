@@ -21,7 +21,7 @@ const manifest = JSON.parse(readFileSync("public/fps/br/models/models.json", "ut
 let island: Island;
 beforeAll(async () => {
   const [hf, cover] = await Promise.all([
-    decodeHeightfield(buffer("public/fps/br/height.v8.hf")),
+    decodeHeightfield(buffer("public/fps/br/height.v9.hf")),
     decodeLandCover(buffer("public/fps/br/landcover.v6.lc")),
   ]);
   island = buildIsland(hf, cover, meta, collision);

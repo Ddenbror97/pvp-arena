@@ -48,7 +48,7 @@ let scene = "airfield",
 let manualFeed = false;
 const ready = (async () => {
   const [h, l, m, c] = await Promise.all([
-    fetch("/fps/br/height.v8.hf").then((r) => r.arrayBuffer()),
+    fetch("/fps/br/height.v9.hf").then((r) => r.arrayBuffer()),
     fetch("/fps/br/landcover.v6.lc").then((r) => r.arrayBuffer()),
     fetch("/fps/br/world.v7.json").then((r) => r.json()),
     fetch(WORLD_ASSETS.collision).then((r) => r.json()),

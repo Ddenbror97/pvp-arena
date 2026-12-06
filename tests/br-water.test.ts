@@ -80,9 +80,9 @@ describe("battle royale water", () => {
     // The costly parts sit behind branches only the pixels that show them take.
     expect(f).toMatch(/if \(lobe > 0\.004\)/);
     expect(f).toMatch(/if \(see > 0\.0\)/);
-    expect(f).toMatch(/if \(waterDepth < 1\.1 && shoreNear > 0\.0 && vStill < 0\.5\)/);
+    expect(f).toMatch(/if \(shoreDepth < 1\.1 && shoreNear > 0\.0 && vStill < 0\.5\)/);
     // (With the shore's depth bias for logarithmic depth: depth-bias.ts.)
-    expect(material.customProgramCacheKey()).toBe(`br-water-v10-depth|log-bias-${LOG_BIAS.water}`);
+    expect(material.customProgramCacheKey()).toBe(`br-water-v11-depth|log-bias-${LOG_BIAS.water}`);
   });
 
   // Owner, 2026-11-13: "in the parachute ... the edges of the water rivers is too white, looks
@@ -137,8 +137,8 @@ describe("BR water at a dam (owner, 2026-11-16: the reservoir over the dam's fac
     };
     expect(keep("lake-4")).toBe(-down);
     expect(keep("lake-3")).toBe(down);
-    // No other lake is cut.
-    expect([...cuts.keys()].sort()).toEqual(["lake-3", "lake-4"]);
+    // No other lake is cut by a dam; two coast ponds are cut at their mouths (COAST_CUTS).
+    expect([...cuts.keys()].sort()).toEqual(["lake-13", "lake-15", "lake-3", "lake-4"]);
   });
 });
 
