@@ -4,6 +4,7 @@ import hospitalPlan from "./hospital-plan.json";
 import skylinePlan from "./skyline-plan.json";
 import stationPlan from "./station-plan.json";
 import windowPanes from "./window-panes.json";
+import { shapeOf } from "./colourways";
 import { turnBox, type StaticWorld } from "./static-world";
 
 /**
@@ -104,7 +105,7 @@ const cellKey = (c: number, r: number) => (r + 2048) * 4096 + c + 2048;
 export function islandPanes(layout: readonly Placement[]): PaneSet {
   let count = 0;
   for (const p of layout)
-    count += (MODEL_PANES[p.model]?.length ?? 0) + (WINDOW_PANES[p.model]?.length ?? 0);
+    count += (MODEL_PANES[p.model]?.length ?? 0) + (WINDOW_PANES[shapeOf(p.model)]?.length ?? 0);
   const boxes = new Float32Array(count * 6),
     placement = new Int32Array(count).fill(-1);
   // (cell key, id) pairs as one number each (key · 2^20 + id: exact in a double), sorted.
@@ -120,7 +121,7 @@ export function islandPanes(layout: readonly Placement[]): PaneSet {
   for (let at = 0; at < layout.length; at++) {
     const p = layout[at]!;
     const planned = MODEL_PANES[p.model] ?? [],
-      windows = WINDOW_PANES[p.model] ?? [];
+      windows = WINDOW_PANES[shapeOf(p.model)] ?? [];
     if (!planned.length && !windows.length) continue;
     for (let k = 0; k < planned.length + windows.length; k++, id++) {
       const window = k >= planned.length;
@@ -193,12 +194,12 @@ const PAIR = 2 ** 20;
 export function paneOwners(layout: readonly Placement[]): Int32Array {
   let count = 0;
   for (const p of layout)
-    count += (MODEL_PANES[p.model]?.length ?? 0) + (WINDOW_PANES[p.model]?.length ?? 0);
+    count += (MODEL_PANES[p.model]?.length ?? 0) + (WINDOW_PANES[shapeOf(p.model)]?.length ?? 0);
   const owner = new Int32Array(count);
   let id = 0;
   for (let at = 0; at < layout.length; at++) {
     const p = layout[at]!;
-    const n = (MODEL_PANES[p.model]?.length ?? 0) + (WINDOW_PANES[p.model]?.length ?? 0);
+    const n = (MODEL_PANES[p.model]?.length ?? 0) + (WINDOW_PANES[shapeOf(p.model)]?.length ?? 0);
     owner.fill(at, id, id + n);
     id += n;
   }

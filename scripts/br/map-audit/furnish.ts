@@ -10,6 +10,7 @@ import { INTERIOR_STYLE } from "@/lib/fps/br/interior-style";
 import { modelLootSpots } from "@/lib/fps/br/loot";
 import type { CollisionData } from "@/lib/fps/br/static-world";
 import { WORLD_ASSETS } from "@/lib/fps/br/world";
+import { COLOURWAY_OF } from "@/lib/fps/br/colourways";
 
 const collision = JSON.parse(
   readFileSync(`public${WORLD_ASSETS.collision}`, "utf8"),
@@ -30,6 +31,8 @@ let total = 0;
 for (const [model, painted] of Object.entries(INTERIOR_STYLE)) {
   const kind = FURNISH_AS[model] ?? painted;
   if (only.length && !only.includes(model)) continue;
+  // (A colourway takes its base's sites: colourways.ts.)
+  if (COLOURWAY_OF[model]) continue;
   if (!FURNISHED_KINDS.includes(kind) || !collision.models[model]?.length) continue;
   const t0 = performance.now();
   const variants = furnishModel(

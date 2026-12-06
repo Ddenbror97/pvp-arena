@@ -19,6 +19,7 @@ import {
 import type { CollisionData } from "@/lib/fps/br/static-world";
 import { TICK_MS } from "@/lib/fps/simulation";
 import windowPanes from "@/lib/fps/br/window-panes.json";
+import { shapeOf } from "@/lib/fps/br/colourways";
 import { WORLD_ASSETS, type WorldMeta } from "@/lib/fps/br/world";
 
 /**
@@ -240,11 +241,11 @@ describe("the buildings' windows are breakable glass", () => {
   it("are placed with every building that has them, each knowing its building", () => {
     const windows = all.filter((p) => p.placement !== undefined);
     let expected = 0;
-    for (const p of island.layout) expected += models[p.model]?.length ?? 0;
+    for (const p of island.layout) expected += models[shapeOf(p.model)]?.length ?? 0;
     expect(windows.length).toBe(expected);
     expect(windows.length).toBeGreaterThan(20_000);
     for (const p of windows.slice(0, 5000))
-      expect(models[island.layout[p.placement!]!.model]).toBeDefined();
+      expect(models[shapeOf(island.layout[p.placement!]!.model)]).toBeDefined();
   });
 
   // (The procedural houses, the textured kit's towns and works, and the windows cut_windows.mjs
@@ -270,7 +271,7 @@ describe("the buildings' windows are breakable glass", () => {
       const at = island.layout.findIndex((p) => p.model === model);
       expect(at).toBeGreaterThanOrEqual(0);
       const panes = all.filter((p) => p.placement === at);
-      expect(panes.length).toBe(models[model]!.length);
+      expect(panes.length).toBe(models[shapeOf(model)]!.length);
       // A pane with room for a hull (the widest at the lowest storey).
       const lowest = Math.min(...panes.map((p) => p.box[1]));
       const pane = panes

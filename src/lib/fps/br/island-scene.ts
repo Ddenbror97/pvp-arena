@@ -1,3 +1,4 @@
+import { shareColourwayBoxes } from "./collision-fill";
 import * as THREE from "three";
 import {
   markTierSized,
@@ -214,6 +215,7 @@ export async function loadIslandScene(
     get(WORLD_ASSETS.collision).then((r) => r.json() as Promise<CollisionData>),
   ]);
   assertIslandRevision(manifest, collision);
+  shareColourwayBoxes(collision);
   progress(0.2, "Building terrain");
   const [hf, cover] = await Promise.all([decodeHeightfield(hfBuf), decodeLandCover(lcBuf)]);
   const root = new THREE.Group();
