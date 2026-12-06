@@ -359,11 +359,15 @@ describe("the steadying pass", () => {
       target.steady(foot);
       target.present(0, null, true);
     }
-    expect(STEADY_LITE).toEqual({ slim: true, cross: true });
+    expect(STEADY_LITE).toEqual({ slim: true, cross: true, edge: true });
     const passes = drawn.filter((d) => d.material.name === "br-steady");
     expect(passes).toHaveLength(3);
     const pass = passes.at(-1)!.material;
-    expect(Object.keys(pass.defines ?? {}).sort()).toEqual(["STEADY_CROSS", "STEADY_SLIM"]);
+    expect(Object.keys(pass.defines ?? {}).sort()).toEqual([
+      "STEADY_CROSS",
+      "STEADY_EDGE",
+      "STEADY_SLIM",
+    ]);
     // Two pictures still (the distances kept, the same surface checked), the second a single
     // half float: the drawn frame's brightness.
     const history = passes.at(-1)!.target!;
@@ -396,5 +400,106 @@ describe("the steadying pass", () => {
     expect(Object.keys(full.material.defines ?? {})).toEqual([]);
     expect(drawn.at(-1)!.material.uniforms["uUnderLuma"]!.value).toBe(0);
     target.dispose();
+  });
+
+  it("the edge hold (lite): the standing world's edges keep their past every frame", () => {
+    // Owner on Intel UHD, 2026-12-06: "edges of the specific items that flimmer when character
+    // is walking, looking around … it must be a pattern since its on the entire map". Without
+    // MSAA a window frame or a roof line was a jump over the on-foot cap, shown as drawn; and
+    // a jump is held for its one frame, a crawling edge changes for several.
+    const { renderer, drawn } = fakeRenderer();
+    const target = createSceneTarget(renderer, 0, { fxaa: true });
+    const foot = { camera: eye(0, 1.7, 0), strength: STEADY.strength, ...STEADY.foot, lite: true };
+    for (let f = 0; f < 3; f++) {
+      target.steady(foot);
+      target.present(0, null, true);
+    }
+    const pass = drawn.filter((d) => d.material.name === "br-steady").at(-1)!.material;
+    const f = pass.fragmentShader;
+    expect(pass.defines).toHaveProperty("STEADY_EDGE");
+    // An edge: where the depth does not run on in a plane, from the five taps read anyway.
+    expect(f).toContain("abs(dE + dW - 2.0 * d) + abs(dN + dS - 2.0 * d)");
+    expect(f.match(/texture2D\(tDepth,/g)).toHaveLength(5);
+    // Held whatever the jump: the larger of the shimmer rule's share and the hold's.
+    expect(f).toContain("float hold = uEdge.x * edge * same * still;");
+    expect(f).toContain("share = max(share, hold);");
+    expect(f).toContain("c = mix(c, h, share * reach);");
+    // Only the same surface as a frame ago (tighter than the blend's own check). What is drawn
+    // where something else stood a frame ago is shown at once: taking what stood behind for a
+    // past too steadied a roof's edge further, and would hide a grenade in the air.
+    expect(f).toContain("float same = 1.0 - smoothstep(tight, 2.0 * tight, off);");
+    expect(f).not.toContain("float behind");
+    // Nothing that moves (the scene's alpha: mover-mask.ts). No rule of its own for a new
+    // light: the clamp to the colours round the pixel lets one through, and such a rule washed
+    // out the dark panes of a town seen from under the canopy.
+    expect(f).not.toContain("flare");
+    expect(f).toContain("float moves = step(here.a, 0.0);");
+    expect(f).toContain(
+      "still = step(STEADY_STILL, min(still, min(min(nM.a, sM.a), min(eM.a, wM.a))));",
+    );
+    expect(STEADY.edge.sameShare).toBeLessThan(STEADY.depth);
+    // What moves keeps no past: the next frame finds nothing of it to hold or to blend.
+    expect(f).toContain("steadyOut = vec4(swell(c), moves > 0.5 ? -dist : dist);");
+    // Most of the past, never all of it; none before there is a frame to remember.
+    const u = pass.uniforms["uEdge"]!.value as THREE.Vector3;
+    expect(u.x).toBe(STEADY.edge.strength);
+    expect(STEADY.edge.strength).toBeGreaterThan(STEADY.strength);
+    expect(STEADY.edge.strength).toBeLessThanOrEqual(0.96);
+    expect([u.y, u.z]).toEqual([STEADY.edge.from, STEADY.edge.to]);
+    const first = drawn.filter((d) => d.material.name === "br-steady");
+    expect(first).toHaveLength(3);
+    // A pass may ask for less of it, or none (`hold`).
+    target.steady({ ...foot, hold: 0 });
+    expect(
+      (
+        drawn.filter((d) => d.material.name === "br-steady").at(-1)!.material.uniforms["uEdge"]!
+          .value as THREE.Vector3
+      ).x,
+    ).toBe(0);
+    target.dispose();
+    // The full pass (the high tier, 4× MSAA) is as it was: no edge hold compiled into it.
+    const high = fakeRenderer();
+    const full = createSceneTarget(high.renderer, 4);
+    const on = { camera: eye(0, 1.7, 0), strength: STEADY.strength, ...STEADY.foot };
+    for (let i = 0; i < 3; i++) {
+      full.steady(on);
+      full.present(0.4, null, true);
+    }
+    expect(
+      Object.keys(
+        high.drawn.filter((d) => d.material.name === "br-steady").at(-1)!.material.defines ?? {},
+      ),
+    ).toEqual([]);
+    full.dispose();
+  });
+
+  it("the edge measure: nothing on a plane, the step's share of the distance at a break", () => {
+    // The pass's arithmetic in doubles. Reversed depth as the renderer writes it:
+    // d = near (far / z − 1) / (far − near), so d + near / (far − near) runs as 1 / z, which
+    // is even steps across the screen on any plane.
+    const near = 0.1,
+      far = 14000;
+    const depth = (z: number) => (near * (far / z - 1)) / (far - near);
+    const measure = (zW: number, z: number, zE: number) =>
+      Math.abs(depth(zE) + depth(zW) - 2 * depth(z)) / (depth(z) + near / (far - near));
+    const edge = (k: number) => {
+      const t = Math.min(
+        1,
+        Math.max(0, (k - STEADY.edge.from) / (STEADY.edge.to - STEADY.edge.from)),
+      );
+      return t * t * (3 - 2 * t);
+    };
+    // A wall seen at a slant, 50 m off: 1 / z in even steps from pixel to pixel.
+    const slant = (i: number) => 1 / (1 / 50 + i * 2e-5);
+    expect(measure(slant(-1), slant(0), slant(1))).toBeLessThan(1e-9);
+    expect(edge(measure(slant(-1), slant(0), slant(1)))).toBe(0);
+    // A window frame 5 cm proud of its pane at 50 m: a thousandth of the distance, an edge.
+    expect(measure(50, 50, 50.05)).toBeCloseTo(0.001, 4);
+    expect(edge(measure(50, 50, 50.05))).toBe(1);
+    // A roof against the sky (the far plane), from either side of the line: an edge.
+    expect(edge(measure(120, 120, far))).toBe(1);
+    expect(edge(measure(120, far, far))).toBe(1);
+    // A crease of a few millimetres at the same range is not.
+    expect(edge(measure(50, 50, 50.004))).toBe(0);
   });
 });
