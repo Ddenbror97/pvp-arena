@@ -585,6 +585,22 @@ export function createVehicleRenderer(
       posed.speed = s.drawnSpeed;
       return posed;
     },
+    /**
+     * The vehicles that move this frame (driven, or still rolling), as boxes for the
+     * steadying pass's mover mask (mover-mask.ts): centre, size (across, up, along) and
+     * heading. A rider sits up out of a bike, and a body leans and bounces: a little room.
+     */
+    movers(
+      add: (x: number, y: number, z: number, w: number, h: number, d: number, yaw: number) => void,
+    ) {
+      for (const s of shown.values()) {
+        if (s.wrecked || (Math.abs(s.drawnSpeed) < 0.2 && (s.b[11] ?? -1) < 0)) continue;
+        const k = spec(s.kind),
+          p = s.object.position,
+          h = k.height + 1;
+        add(p.x, p.y + h / 2 - 0.1, p.z, k.width + 0.8, h, k.length + 0.8, s.object.rotation.y);
+      }
+    },
     /** A vehicle as it is drawn this frame (after update): its object, or undefined. */
     drawn(id: number): THREE.Object3D | undefined {
       return shown.get(id)?.object;

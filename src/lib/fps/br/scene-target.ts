@@ -112,6 +112,43 @@ export function reversedDepthSupported(): boolean {
  * the weapon pass left a depth). On foot (`STEADY.foot`) only the shimmer is held: from `near`
  * to `far` metres, and only jumps under `cap` (a tracer, a muzzle flash, a player stepping out
  * are big jumps and are shown as drawn).
+ *
+ * The edge hold (`SteadyVariant.edge`, `STEADY.edge`; 2026-12-06, owner on Intel UHD: "edges of
+ * buildings, window frames, thin structures … flicker, shimmer, vibrate, or move when the
+ * player moves or changes the camera angle", "its basicly eadges of the specific items that
+ * flimmer when character is walking, looking around", "it must be a pattern since its on the
+ * entire map"). It was a pattern: without MSAA an edge of something built is the biggest jump
+ * a frame has (a white frame beside its dark pane), so on foot it was over the cap and shown
+ * as drawn, and the blend above holds a pixel for the one frame it jumps in, while a roof line
+ * crawling a stair-step a second, or a frame a pixel thin, changes for several frames running.
+ * Following each point of the airfield's sheds through 40 frames of a walk (scripts/br/
+ * explorer/edge-walk.mjs), the low tier at 720p had 630 points restless where the same view
+ * with 4× MSAA and the full pass (the RTX's picture) had 56.
+ *
+ * So where the depth breaks (a frame proud of its pane, a sill, a roof against the sky: the
+ * five depth taps the pass reads anyway) and the surface there a frame ago is the same one,
+ * the pixel keeps `STEADY.edge.strength` of its past every frame, jump or none: the edge shows
+ * the mean of where the last frames drew it, which is what anti-aliasing would have drawn. A
+ * flat wall, the ground and the sky are as before (drawn, or the shimmer rule), so the
+ * picture's detail stays as sharp as it was; and a player, a vehicle, a canopy, a grenade, an
+ * aircraft or a falling crate is not held (mover-mask.ts marks them in the scene's alpha, read
+ * with the colours: such a pixel keeps no past either, so nothing of a player is carried into
+ * the frames after him). The grass sways in the wind and is not marked: at the pace a blade
+ * moves, 20–60 m off, the hold measured as next to nothing on it (a meadow's detail 1.5 %
+ * softer, its frame-to-frame change 1.5 % less). No tap is added: the pass costs what it did.
+ *
+ * Only the same surface: what is drawn where a frame ago something else stood is shown at
+ * once. Taking what stood behind for a past as well (a roof's edge as it moves on a pixel, a
+ * mast a pixel thin: drawn where a frame ago it was not) was tried: the airfield's tower went
+ * from 34 flashing points to 14, and its mast, which blinks, all but vanished while walking.
+ * So would a grenade in the air or anything else that moves and has no mark: taken out.
+ *
+ * A light that was not there a frame ago needs no rule of its own: the past is clamped to the
+ * colours round the pixel now, so a flash, a fire or a laser's glow (anything three pixels
+ * across) comes through at once. A rule that showed any pixel much brighter than its past as
+ * drawn was tried and taken out: under the canopy, where the view moves pixels a frame, it let
+ * every pale wall through at once and held every dark pane back, and a school's windows
+ * washed out (132 points of it restless against 45 without the rule, 207 before the hold).
  */
 export const STEADY = {
   /** The previous frame's share where this frame jumped away from it. */
@@ -162,6 +199,24 @@ export const STEADY = {
    * Cost: 0.2–0.6 ms a frame at 1632 × 918 (the pass and a depth resolve).
    */
   foot: { near: 6, far: 14, from: 0, to: 0.004, capFrom: 0.18, capTo: 0.3 },
+  /**
+   * The edge hold (SteadyVariant.edge; see "The edge hold" above): the past's share at an edge
+   * of the standing world, what counts as an edge (the break in the depth's run, as a share of
+   * the distance: none under `from`, all over `to`; a frame 5 cm proud of its pane is 0.001 at
+   * 50 m), and how near the past's surface must be to count as the same one (`sameShare` of
+   * the distance plus `sameMetres`; twice that: not at all).
+   *
+   * The share, measured on the airfield's sheds and Northstar's blocks. Headless (points
+   * flashing as an eye following the view sees it, 309 and 624 before the hold, and how much
+   * softer the edges' part of the picture is):
+   *   0.80: 104 and 59, 2.3 and 3.1 % softer     0.92: 102 and 31, 3.8 and 5.0 %
+   *   0.88:  99 and 53, 2.8 and 3.8 %            0.95:  95 and 30, 4.6 and 5.7 %
+   * On the owner's Intel UHD (pixels flashing by over 40 of 255 and back; 4,474 and 13,440
+   * before): 2,612 and 7,191 at 0.88, 1,992 and 6,053 at 0.92, 1,477 and 5,146 at 0.95.
+   * 0.92: past it the edges soften for less and less gained, and the past takes longer to let
+   * go once you stand still (to nine tenths in 28 frames; 45 at 0.95: a second on that GPU).
+   */
+  edge: { strength: 0.92, from: 1e-4, to: 4e-4, sameShare: 0.01, sameMetres: 0.15 },
   /** Frames without it after which its two history buffers are freed. */
   idleFrames: 600,
 };
@@ -189,13 +244,20 @@ export type SteadyVariant = {
   cross?: boolean;
   depth1?: boolean;
   fixed?: boolean;
+  /** The standing world's edges held from frame to frame (STEADY.edge). Not with `depth1`. */
+  edge?: boolean;
+  /**
+   * Tools only: the picture is what the edge hold reads (red: an edge; green: standing; blue:
+   * the same surface as before; magenta: marked as moving).
+   */
+  show?: boolean;
 };
 /** The variant a `lite` steadying runs (SteadyArgs.lite). */
-export const STEADY_LITE: SteadyVariant = { slim: true, cross: true };
+export const STEADY_LITE: SteadyVariant = { slim: true, cross: true, edge: true };
 /** Tools only (gpu-bench, the perf lab): every steadying runs this variant instead. */
 export const STEADY_LAB: { variant: SteadyVariant | null } = { variant: null };
 const variantKey = (v: SteadyVariant) =>
-  (["slim", "cross", "depth1", "fixed"] as const).filter((k) => v[k]).join(",");
+  (["slim", "cross", "depth1", "fixed", "edge", "show"] as const).filter((k) => v[k]).join(",");
 
 /**
  * The steadying pass's settings for a frame: the camera the scene was drawn with, the old
@@ -213,6 +275,8 @@ export type SteadyArgs = {
   to?: number;
   /** The cheaper pass (STEADY_LITE). */
   lite?: boolean;
+  /** The edge hold's share of the past (STEADY.edge.strength unless given; 0: none). */
+  hold?: number;
 };
 
 /** The player's or tester's switch: localStorage "br-steady" = "off" (never throws). */
@@ -246,6 +310,8 @@ export type SceneTarget = {
   steady: (steady: SteadyArgs | null) => void;
   /** Whether the last frame presented was blended with the one before (tools, tests). */
   steadied: () => boolean;
+  /** The scene's depth as it was last drawn (tools: the explorer's distance read-out). */
+  depthTexture: THREE.DepthTexture;
   dispose: () => void;
 };
 
@@ -429,6 +495,8 @@ export function createSceneTarget(
       uRange: { value: new THREE.Vector4(STEADY.near, STEADY.far, 0, 0) },
       // A jump: from x to y.
       uJump: { value: new THREE.Vector2(STEADY.from, STEADY.to) },
+      // The edge hold (STEADY.edge): its share of the past; an edge from y to z.
+      uEdge: { value: new THREE.Vector3(0, STEADY.edge.from, STEADY.edge.to) },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -450,13 +518,23 @@ export function createSceneTarget(
       uniform float uStrength;
       uniform vec4 uRange;
       uniform vec2 uJump;
+      uniform vec3 uEdge;
       varying vec2 vUv;
       #define STEADY_DEPTH ${STEADY.depth.toFixed(3)}
+      // (Tools: the alpha from which a pixel counts as standing still.)
+      #ifndef STEADY_STILL
+      #define STEADY_STILL 0.0001
+      #endif
       // Half-float light into a range a clamp and a mix behave in (a sun glint does not own
       // its neighbourhood), and back.
       vec3 squash(vec3 c) { return c / (1.0 + max(c.r, max(c.g, c.b))); }
       vec3 swell(vec3 c) { return c / max(1e-4, 1.0 - max(c.r, max(c.g, c.b))); }
       vec3 now(vec2 offset) { return squash(max(texture2D(tScene, vUv + offset * uTexel).rgb, 0.0)); }
+      // (With what stands still marked beside it: the scene's alpha, mover-mask.ts.)
+      vec4 nowMarked(vec2 offset) {
+        vec4 t = texture2D(tScene, vUv + offset * uTexel);
+        return vec4(squash(max(t.rgb, 0.0)), t.a);
+      }
       // Catmull-Rom, five taps (the corners of the nine dropped): sharper than bilinear, which
       // blurs a little more with every frame a moving picture is carried.
       vec3 before(sampler2D past, vec2 uv) {
@@ -480,14 +558,39 @@ export function createSceneTarget(
         return max(sum.rgb / sum.a, 0.0);
       }
       void main() {
+        #ifdef STEADY_EDGE
+        vec4 here = nowMarked(vec2(0.0));
+        vec3 c = here.rgb;
+        // (What moves is marked with an alpha of nothing at all: mover-mask.ts.)
+        float moves = step(here.a, 0.0);
+        float still = here.a;
+        #ifdef STEADY_SHOW
+        if (moves > 0.5) {
+          steadyOut = vec4(swell(vec3(0.6, 0.0, 0.3)), -1.0);
+          drawnOut = vec4(0.0);
+          return;
+        }
+        #endif
+        #else
         vec3 c = now(vec2(0.0));
+        #endif
         // The nearest surface of the five (reversed depth: the largest): an edge moves with
         // the thing in front. Its distance is kept beside the colour, for the next frame.
         float d = texture2D(tDepth, vUv).r;
         #ifndef STEADY_DEPTH1
-        d = max(d, max(
-          max(texture2D(tDepth, vUv + vec2(uTexel.x, 0.0)).r, texture2D(tDepth, vUv - vec2(uTexel.x, 0.0)).r),
-          max(texture2D(tDepth, vUv + vec2(0.0, uTexel.y)).r, texture2D(tDepth, vUv - vec2(0.0, uTexel.y)).r)));
+        float dE = texture2D(tDepth, vUv + vec2(uTexel.x, 0.0)).r;
+        float dW = texture2D(tDepth, vUv - vec2(uTexel.x, 0.0)).r;
+        float dN = texture2D(tDepth, vUv + vec2(0.0, uTexel.y)).r;
+        float dS = texture2D(tDepth, vUv - vec2(0.0, uTexel.y)).r;
+        #ifdef STEADY_EDGE
+        // An edge of something built: where the depth does not run on in a plane (a plane's
+        // depth is even steps across the screen, so its step's own change is nothing; a frame
+        // proud of its pane, a sill, a roof against the sky is a break in it), as a share of
+        // the distance.
+        float edge = smoothstep(uEdge.y, uEdge.z,
+          (abs(dE + dW - 2.0 * d) + abs(dN + dS - 2.0 * d)) / (d + uLens.z / (uLens.w - uLens.z)));
+        #endif
+        d = max(d, max(max(dE, dW), max(dN, dS)));
         #endif
         float dist = uLens.z * uLens.w / (d * (uLens.w - uLens.z) + uLens.z);
         #ifdef STEADY_SLIM
@@ -507,12 +610,24 @@ export function createSceneTarget(
         reach = 0.0;
         #endif
         if (uStrength <= 0.0 || reach <= 0.0) {
+          #ifdef STEADY_EDGE
+          steadyOut = vec4(swell(c), moves > 0.5 ? -dist : dist);
+          #else
           steadyOut = vec4(swell(c), dist);
+          #endif
           return;
         }
         // The colours round this pixel now: the box, tightened toward the cross.
+        #ifdef STEADY_EDGE
+        vec4 nM = nowMarked(vec2(0.0, 1.0)), sM = nowMarked(vec2(0.0, -1.0));
+        vec4 eM = nowMarked(vec2(1.0, 0.0)), wM = nowMarked(vec2(-1.0, 0.0));
+        vec3 n = nM.rgb, s = sM.rgb, e = eM.rgb, w = wM.rgb;
+        // (Standing still: this pixel and the four beside it.)
+        still = step(STEADY_STILL, min(still, min(min(nM.a, sM.a), min(eM.a, wM.a))));
+        #else
         vec3 n = now(vec2(0.0, 1.0)), s = now(vec2(0.0, -1.0));
         vec3 e = now(vec2(1.0, 0.0)), w = now(vec2(-1.0, 0.0));
+        #endif
         vec3 lo = min(c, min(min(n, s), min(e, w)));
         vec3 hi = max(c, max(max(n, s), max(e, w)));
         #ifndef STEADY_CROSS
@@ -529,8 +644,11 @@ export function createSceneTarget(
         // What was drawn there must be this surface: about as far from the last camera as
         // this point was. A thing that moves on its own (the aircraft you sit in, your canopy,
         // another player) was somewhere else, and what stood behind it then is not its past.
-        if (valid > 0.5)
-          valid = step(abs(texture2D(tHistory, uv).a - was.w), STEADY_DEPTH * was.w + 0.3);
+        float off = 0.0;
+        if (valid > 0.5) {
+          off = abs(texture2D(tHistory, uv).a - was.w);
+          valid = step(off, STEADY_DEPTH * was.w + 0.3);
+        }
         // (Off the previous frame, or behind its camera: this frame alone, and no arithmetic
         // on what was read there.)
         if (valid > 0.5) {
@@ -551,9 +669,29 @@ export function createSceneTarget(
           float jump = smoothstep(uJump.x, uJump.y, g);
           // (On foot: only the shimmer; a tracer, a flash, a player stepping out as drawn.)
           if (uRange.w > uRange.z) jump *= 1.0 - smoothstep(uRange.z, uRange.w, g);
-          c = mix(c, h, uStrength * jump * reach);
+          float share = uStrength * jump;
+          #ifdef STEADY_EDGE
+          // The edge hold (STEADY.edge): an edge of the standing world keeps the mean of what
+          // the last frames drew there, whatever the jump. Only over the same surface as a
+          // frame ago: what is drawn where a frame ago something else stood (a grenade in the
+          // air, a door's edge, a rail a pixel thin) is shown at once.
+          float tight = ${STEADY.edge.sameShare.toFixed(3)} * was.w + ${STEADY.edge.sameMetres.toFixed(3)};
+          float same = 1.0 - smoothstep(tight, 2.0 * tight, off);
+          float hold = uEdge.x * edge * same * still;
+          share = max(share, hold);
+          #ifdef STEADY_SHOW
+          steadyOut = vec4(swell(vec3(edge, still * 0.5, same) * 0.6), dist);
+          return;
+          #endif
+          #endif
+          c = mix(c, h, share * reach);
         }
+        #ifdef STEADY_EDGE
+        // (What moves keeps no past: the next frame finds nothing of it to hold.)
+        steadyOut = vec4(swell(c), moves > 0.5 ? -dist : dist);
+        #else
         steadyOut = vec4(swell(c), dist);
+        #endif
       }`,
     glslVersion: THREE.GLSL3,
     depthTest: false,
@@ -671,6 +809,7 @@ export function createSceneTarget(
         Number.isFinite(capTo) ? capTo : 0,
       );
       u["uJump"]!.value.set(steady!.from ?? STEADY.from, steady!.to ?? STEADY.to);
+      u["uEdge"]!.value.x = remembered ? Math.min(0.98, steady!.hold ?? STEADY.edge.strength) : 0;
       renderer.setRenderTarget(history[to]!);
       // (Every pixel is written: no clear first. Release audit 2026-11-24, Intel UHD at 720p:
       // the clear of the two half-float pictures was a fifth of the pass.)
@@ -720,6 +859,7 @@ export function createSceneTarget(
       renderer.setRenderTarget(target);
     },
     steadied: () => lastSteadied,
+    depthTexture: depth,
     dispose() {
       renderer.setRenderTarget(null);
       target.dispose();

@@ -242,6 +242,7 @@ import { createSwimSplash } from "./swim-splash";
 import { createDamageFeedback } from "../damage-feedback";
 import { anchorHit, createImpactEffects } from "../impacts";
 import { createLaserBeams, laserBodyHit, lookDirection, type LaserBody } from "./laser-beam";
+import { createMoverMask, markPlayers } from "./mover-mask";
 import { characterLaserEmitter } from "./attachment-fit";
 import { brFlierLead } from "./flier-playback";
 import { laserPitch } from "./match";
@@ -890,6 +891,11 @@ export function createBrArena(
   // as you land.
   const steadyOn = !!sceneTarget && steadyWanted();
   // (The balanced tier too: it draws with FXAA, and the lite pass needs no depth resolve.)
+  // The lite pass also holds the standing world's edges from frame to frame (STEADY.edge,
+  // 2026-12-06, owner on Intel UHD: "edges of the specific items that flimmer when character
+  // is walking, looking around"): without MSAA a window frame, a roof line or a tower was a
+  // jump too big for the pass's shimmer rule and shown as drawn, a pixel on and a pixel off
+  // as the view moved. What moves on its own is marked first (`movers` below, mover-mask.ts).
   const steadyLite = tier.tier === "low" || tier.tier === "balanced";
   let steadyNow = 0;
   const steadyArgs = (aloft: boolean, dtMs: number): SteadyArgs | null => {
@@ -899,13 +905,16 @@ export function createBrArena(
     steadyNow += (to - steadyNow) * Math.min(1, dtMs / 250);
     if (Math.abs(to - steadyNow) < 0.01) steadyNow = to;
     if (steadyNow <= 0) return null;
+    // (The edge hold eases out and in with the rest of the pass.)
+    const hold = STEADY.edge.strength * (steadyNow / STEADY.strength);
     return aloft
-      ? { camera, strength: steadyNow, lite: steadyLite }
+      ? { camera, strength: steadyNow, lite: steadyLite, hold }
       : {
           camera,
           strength: steadyNow,
           ...STEADY.foot,
           lite: steadyLite,
+          hold,
         };
   };
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%";
@@ -934,6 +943,9 @@ export function createBrArena(
   const gpu = new GpuTimer(renderer.getContext() as WebGL2RenderingContext);
   const overlay = new DevOverlay(host, false);
   const scene = new THREE.Scene();
+  // Players, vehicles, canopies and falling crates, marked for the lite steadying pass's edge
+  // hold: nothing that moves on its own is held (mover-mask.ts).
+  const movers = steadyOn && steadyLite ? createMoverMask(scene) : null;
   const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.1, 14000);
   const hemisphere = new THREE.HemisphereLight(0xc9dcf0, 0x5a5040, 1.15);
   scene.add(hemisphere);
@@ -6448,6 +6460,40 @@ export function createBrArena(
     drawLasers(pov);
     laserCost.ms += performance.now() - laserT0;
     laserCost.frames++;
+    // Aloft: in the drop plane, falling, under the canopy, or flying the airfield's aircraft.
+    const inTheAir =
+      body.phase === "plane" ||
+      body.phase === "freefall" ||
+      body.phase === "parachute" ||
+      flight.seat !== null;
+    if (movers) {
+      // What moves on its own this frame, for the edge hold (mover-mask.ts): the players as
+      // they are drawn (the nearest first), a canopy over each flier, the vehicles driven or
+      // rolling, the grenades thrown, the aircraft and the drop plane, a crate under its
+      // parachute. (None nearer than the pass reaches: there every pixel is as drawn.)
+      movers.begin(camera.position, inTheAir ? STEADY.near : STEADY.foot.near);
+      markPlayers(movers, others, now, deathAt);
+      vehiclesFx?.movers(movers.add);
+      nadeFx.movers(movers.add);
+      if (plane3d) movers.add(plane3d.x, plane3d.y + 1.2, plane3d.z, 13, 5, 13);
+      // (The drop plane: 40 m across the wings, 29 m long, 12 m to the fin's tip.)
+      if (plane.visible)
+        movers.add(
+          plane.position.x,
+          plane.position.y,
+          plane.position.z,
+          44,
+          16,
+          34,
+          plane.rotation.y,
+        );
+      for (const d of latest.drops ?? []) {
+        if (server < d[4]! || server >= d[5]!) continue;
+        const y = d[3]! + ((d[5]! - server) / 1000) * AIRDROP.fallSpeed;
+        movers.add(d[1]!, y + 4.5, d[2]!, 9, 13, 9);
+      }
+      movers.end();
+    }
     gpu.begin();
     renderer.render(scene, camera);
     // The scene pass's counts (the viewmodel, portrait and present passes reset renderer.info).
@@ -6461,12 +6507,6 @@ export function createBrArena(
       povGunNow || (povSeat >= 0 && povKnife)
         ? scopeUp || inventoryOpen
         : !onFoot() || seatedMe() || scopeUp || inventoryOpen || !!kit?.dead || rappelBlend > 0.05;
-    // Aloft: in the drop plane, falling, under the canopy, or flying the airfield's aircraft.
-    const inTheAir =
-      body.phase === "plane" ||
-      body.phase === "freefall" ||
-      body.phase === "parachute" ||
-      flight.seat !== null;
     // The steadying, on the scene alone: the gun pass clears the depth it reads.
     sceneTarget?.steady(steadyArgs(inTheAir, dtMs));
     const gunDrawn = viewmodel?.render(camera, gunHidden) ?? false;
@@ -6948,6 +6988,7 @@ export function createBrArena(
       torchFx?.dispose();
       rappelRopes?.dispose();
       nadeFx.dispose();
+      movers?.dispose();
       dropSmoke.dispose();
       viewmodel?.dispose();
       figure?.dispose();

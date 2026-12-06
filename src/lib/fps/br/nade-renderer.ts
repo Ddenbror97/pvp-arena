@@ -327,6 +327,16 @@ export function createNadeRenderer(
       }
     },
     /**
+     * The grenades in the air, bouncing or rolling, where each is drawn this frame (after
+     * update), as boxes for the steadying pass's mover mask (mover-mask.ts). One lobbed across
+     * the sky is drawn over what stood far behind and is shown as drawn anyway; one rolling
+     * over the ground 20 m off is three pixels on a surface as near as itself, and held like
+     * the ground it would be all but gone until it lay still.
+     */
+    movers(add: (x: number, y: number, z: number, w: number, h: number, d: number) => void) {
+      for (const n of flying.values()) add(n.sim.x, n.sim.y, n.sim.z, 0.4, 0.4, 0.4);
+    },
+    /**
      * The eye is in or beside a smoke cloud: the steadying pass (scene-target.ts) must not blend
      * it. The cloud draws no depth, so the pass took its pixels for the far ground behind and
      * carried the old frame's smoke on screen as you moved through it.

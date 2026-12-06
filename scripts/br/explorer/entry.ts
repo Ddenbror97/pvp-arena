@@ -28,10 +28,12 @@ import {
   createSceneTarget,
   STEADY,
   STEADY_LAB,
+  type SteadyArgs,
   type SteadyVariant,
   wantReversedDepth,
 } from "../../../src/lib/fps/br/scene-target";
 import { detectBrTier, tierPixelRatio, type BrTier } from "../../../src/lib/fps/br/quality-tier";
+import { createMoverMask, PLAYER_BOX, type MoverMask } from "../../../src/lib/fps/br/mover-mask";
 
 declare global {
   interface Window {
@@ -97,6 +99,21 @@ declare global {
           after?: string;
         }
       >;
+      /**
+       * How far the last frame's surfaces are from the camera's plane (m), a half float a pixel,
+       * top row first, as base64 (scripts/br/explorer/edge-walk.mjs: with it a frame can be put
+       * back onto another, point by point, and what then differs is not the camera's motion).
+       */
+      distances: () => string;
+      /**
+       * A stand-in for a player (a box 0.6 × 1.8 × 0.4 m, its feet at x, y, z; `tone`: its
+       * grey, 0–1), for what the steadying pass does to something that moves on its own
+       * (scripts/br/explorer/edge-walk.mjs "each"). `mask`: marked as the match marks its
+       * players (mover-mask.ts). `null`: gone.
+       */
+      figure: (
+        at: { x: number; y: number; z: number; tone?: number; mask?: boolean } | null,
+      ) => void;
       /** The last frame's LOD fades checked pixel by pixel (see fadeViews below). */
       fadeViews: (keep?: boolean) => Promise<{
         differing: number;
@@ -303,8 +320,14 @@ function present(steady = true) {
     // ?steady=foot: as it runs on foot (STEADY.foot).
     steady && steadyMode.on
       ? steadyMode.foot
-        ? { camera, strength: STEADY.strength, ...STEADY.foot, lite: steadyMode.lite }
-        : { camera, strength: STEADY.strength, lite: steadyMode.lite }
+        ? {
+            camera,
+            strength: STEADY.strength,
+            ...STEADY.foot,
+            lite: steadyMode.lite,
+            ...steadyMode.extra,
+          }
+        : { camera, strength: STEADY.strength, lite: steadyMode.lite, ...steadyMode.extra }
       : null,
   );
   return { calls, triangles };
@@ -393,6 +416,8 @@ const steadyMode = {
   on: steadyParam === "1" || steadyParam === "foot",
   foot: steadyParam === "foot",
   lite: new URLSearchParams(location.search).get("lite") === "1",
+  // Any of the pass's settings, over the game's (measuring: `brSteadyMode.extra = { … }`).
+  extra: {} as Partial<SteadyArgs>,
 };
 (window as unknown as { brSteadyMode: unknown }).brSteadyMode = steadyMode;
 const steadyVariant = new URLSearchParams(location.search).get("sv");
@@ -680,6 +705,80 @@ window.explorer = {
    * in grey, incoming magenta, outgoing green, neither red). Best with ?sharpen=off: the
    * sharpening mixes each pixel with its neighbours.
    */
+  distances() {
+    if (!sceneTarget) return "";
+    const gl = renderer.getContext();
+    const w = gl.drawingBufferWidth,
+      h = gl.drawingBufferHeight;
+    distanceTarget ??= new THREE.WebGLRenderTarget(w, h, {
+      type: THREE.FloatType,
+      depthBuffer: false,
+    });
+    distanceTarget.setSize(w, h);
+    distancePass ??= new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        uniforms: {
+          tDepth: { value: sceneTarget.depthTexture },
+          uLens: { value: new THREE.Vector2() },
+        },
+        vertexShader:
+          "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+        // (Reversed depth, as scene-target.ts's steadying pass reads it.)
+        fragmentShader:
+          "uniform sampler2D tDepth; uniform vec2 uLens; varying vec2 vUv; void main() { float d = texture2D(tDepth, vUv).r; gl_FragColor = vec4(uLens.x * uLens.y / (d * (uLens.y - uLens.x) + uLens.x)); }",
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    (distancePass.material as THREE.ShaderMaterial).uniforms["uLens"]!.value.set(
+      camera.near,
+      camera.far,
+    );
+    const bound = renderer.getRenderTarget();
+    renderer.setRenderTarget(distanceTarget);
+    renderer.render(distancePass, distanceCamera);
+    const px = new Float32Array(w * h * 4);
+    renderer.readRenderTargetPixels(distanceTarget, 0, 0, w, h, px);
+    renderer.setRenderTarget(bound);
+    // Half floats, top row first.
+    const out = new Uint16Array(w * h);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        out[y * w + x] = THREE.DataUtils.toHalfFloat(
+          Math.min(65000, px[((h - 1 - y) * w + x) * 4]!),
+        );
+    const bytes = new Uint8Array(out.buffer);
+    let text = "";
+    for (let i = 0; i < bytes.length; i += 0x8000)
+      text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(text);
+  },
+  figure(at) {
+    if (!at) {
+      if (figure) figure.visible = false;
+      movers?.begin();
+      movers?.end();
+      return;
+    }
+    if (!figure) {
+      figure = new THREE.Mesh(
+        new THREE.BoxGeometry(0.6, 1.8, 0.4),
+        new THREE.MeshStandardMaterial({ roughness: 0.9 }),
+      );
+      scene.add(figure);
+    }
+    figure.visible = true;
+    (figure.material as THREE.MeshStandardMaterial).color.setScalar(at.tone ?? 0.2);
+    figure.position.set(at.x, at.y + 0.9, at.z);
+    figure.updateMatrixWorld();
+    movers ??= createMoverMask(scene);
+    movers.begin();
+    if (at.mask)
+      movers.add(at.x, at.y + PLAYER_BOX.h / 2, at.z, PLAYER_BOX.w, PLAYER_BOX.h, PLAYER_BOX.w);
+    movers.end();
+  },
   async fadeViews(keep = false) {
     await ready;
     const clock = islandScene.fadeClock,
@@ -734,6 +833,11 @@ window.explorer = {
     };
   },
 };
+/** `figure`: the stand-in and its mark. */
+let figure: THREE.Mesh | undefined, movers: MoverMask | undefined;
+/** `distances`: its target and pass (made when first asked for). */
+let distanceTarget: THREE.WebGLRenderTarget | undefined, distancePass: THREE.Mesh | undefined;
+const distanceCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 /** popFrame's two pictures (kept between frames: 2 MB each at 960 × 540). */
 let popBefore: Uint8Array | undefined, popAfter: Uint8Array | undefined;
 void RENDER_CAP;
