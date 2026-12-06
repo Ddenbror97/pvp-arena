@@ -25,7 +25,12 @@ import {
 } from "@/lib/store/api";
 import { ProductArt } from "./ProductArt";
 import { BACKPACK_TAGLINE, GUN_LABEL, displayName, itemAccent, modesText } from "./labels";
-const ItemTurntable = lazy(() => import("./ItemTurntable"));
+// The 3D turntable only ever renders in the browser (WebGL, after a click): the server build
+// gets a stub, so three.js and the turntable stay out of the Worker.
+const ItemTurntable = lazy(
+  (): Promise<{ default: (typeof import("./ItemTurntable"))["default"] }> =>
+    import.meta.env.SSR ? Promise.resolve({ default: () => <></> }) : import("./ItemTurntable"),
+);
 
 type Phase = { at: "confirm" } | { at: "buying" } | { at: "failed"; code: StoreErrorCode };
 

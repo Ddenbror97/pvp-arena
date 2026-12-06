@@ -2,6 +2,9 @@ import * as THREE from "three";
 import type { HandleGrip } from "./authored-viewmodel";
 import { SHORT_FOREARMS, type ForearmShape } from "./fitted-rifle-hands";
 import { at, EASE, type Key, type ReloadClip, type ReloadKind, type Vec } from "./reload-animation";
+import { SPAS12_RELOAD } from "./spas12-reload-timing";
+
+export { SPAS12_RELOAD, spas12ClipTime } from "./spas12-reload-timing";
 
 /**
  * Franchi SPAS-12 first person (art/blender/spas12, battle royale). Research notes (2026-11-13):
@@ -29,18 +32,6 @@ import { at, EASE, type Key, type ReloadClip, type ReloadKind, type Vec } from "
  * clip's "magazine") in the gun's space (−Y down, −Z toward the muzzle, 0 = pushed home inside
  * the tube); the bolt along +Z (rearward).
  */
-
-/** The clip's three parts (fractions of the clip; the server's stage times map onto them). */
-export const SPAS12_RELOAD = {
-  /** The start ends and the first shell's pass begins. */
-  insertFrom: 0.3,
-  /** A pass ends: another one starts over at `insertFrom`, or the end plays on to 1. */
-  insertTo: 0.65,
-  /** Where in a pass the shell's rim snaps past the shell stop (the click). */
-  seatAt: 0.6,
-  /** Where in the end part an open bolt runs home (empty reload). */
-  boltHomeAt: 0.3,
-} as const;
 
 /** Bolt travel (rig units ≈ 8.5 cm: the bolt face clears the ejection port). */
 export const SPAS12_BOLT = { travel: 0.17 } as const;
@@ -263,14 +254,3 @@ export const SPAS12_RELOAD_CLIPS: Record<ReloadKind, ReloadClip> = {
   tactical: clip("tactical"),
   empty: clip("empty"),
 };
-
-/**
- * The clip time of a shell-by-shell reload: `stage` 0 the start, 1 a shell going in, 2 the end
- * (br/combat.ts), each `progress` 0 → 1 of its own length.
- */
-export function spas12ClipTime(stage: 0 | 1 | 2, progress: number) {
-  const k = Math.min(1, Math.max(0, progress));
-  const t = stage === 0 ? A * k : stage === 1 ? u(k) : e(k);
-  // Strictly inside the clip: 0 and 1 are the viewmodel's "not reloading".
-  return Math.min(0.9999, Math.max(1e-4, t));
-}
