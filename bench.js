@@ -6897,8 +6897,10 @@ void main() {
         // the thing in front. Its distance is kept beside the colour, for the next frame.
         float d = texture2D(tDepth, vUv).r;
         #ifndef STEADY_DEPTH1
-        float dE = texture2D(tDepth, vUv + vec2(uTexel.x, 0.0)).r, dW = texture2D(tDepth, vUv - vec2(uTexel.x, 0.0)).r;
-        float dN = texture2D(tDepth, vUv + vec2(0.0, uTexel.y)).r, dS = texture2D(tDepth, vUv - vec2(0.0, uTexel.y)).r;
+        float dE = texture2D(tDepth, vUv + vec2(uTexel.x, 0.0)).r;
+        float dW = texture2D(tDepth, vUv - vec2(uTexel.x, 0.0)).r;
+        float dN = texture2D(tDepth, vUv + vec2(0.0, uTexel.y)).r;
+        float dS = texture2D(tDepth, vUv - vec2(0.0, uTexel.y)).r;
         #ifdef STEADY_EDGE
         // An edge of something built: where the depth does not run on in a plane (a plane's
         // depth is even steps across the screen, so its step's own change is nothing; a frame
@@ -6962,63 +6964,44 @@ void main() {
         // this point was. A thing that moves on its own (the aircraft you sit in, your canopy,
         // another player) was somewhere else, and what stood behind it then is not its past.
         float off = 0.0;
-        #ifdef STEADY_EDGE
-        float behind = 0.0;
-        #endif
         if (valid > 0.5) {
-          float further = texture2D(tHistory, uv).a - was.w;
-          off = abs(further);
+          off = abs(texture2D(tHistory, uv).a - was.w);
           valid = step(off, STEADY_DEPTH * was.w + 0.3);
-          #ifdef STEADY_EDGE
-          // (What stood behind this surface a frame ago; a mover's past, kept as a distance
-          // under nothing, is never that.)
-          behind = step(0.0, further);
-          #endif
         }
-        #ifdef STEADY_EDGE
-        // The edge hold (STEADY.edge): an edge of the standing world keeps the mean of what
-        // the last frames drew there, whatever the jump. Its past is the same surface, or what
-        // stood behind it: a line a pixel thin, or a roof's edge as it moves on a pixel, is
-        // drawn where a frame ago it was not, and shown at once it would blink in as it
-        // blinks out.
-        float tight = ${LA.edge.sameShare.toFixed(3)} * was.w + ${LA.edge.sameMetres.toFixed(3)};
-        float same = max(behind, 1.0 - smoothstep(tight, 2.0 * tight, off));
-        float hold = uEdge.x * edge * same * still * step(0.5, max(valid, behind));
-        #ifdef STEADY_SHOW
-        if (max(valid, behind) > 0.5) {
-          steadyOut = vec4(swell(vec3(edge, still * 0.5, same) * 0.6), dist);
-          return;
-        }
-        #endif
-        if (valid > 0.5 || hold > 0.0) {
-        #else
         // (Off the previous frame, or behind its camera: this frame alone, and no arithmetic
         // on what was read there.)
         if (valid > 0.5) {
-        #endif
           vec3 h = clamp(squash(before(tHistory, uv)), lo, hi);
-          float share = 0.0;
-          if (valid > 0.5) {
-            #ifdef STEADY_SLIM
-            // (The last frame's brightness as drawn: one filtered tap.)
-            float g = abs(lumaNow - texture2D(tDrawn, uv).r);
-            #else
-            // (The last frame as drawn, read the same way: squashed already.)
-            vec3 was0 = before(tDrawn, uv);
-            // Only where this frame disagrees with the last: a pixel that kept its colour is
-            // shown as drawn (and remembered so), so a picture that is merely moving stays as
-            // sharp as it was; one that jumped is held near where it was.
-            // (Measured as the eye sees it: a step from dark green to black is a jump.)
-            vec3 gap = abs(sqrt(c) - sqrt(was0));
-            float g = max(gap.r, max(gap.g, gap.b));
-            #endif
-            float jump = smoothstep(uJump.x, uJump.y, g);
-            // (On foot: only the shimmer; a tracer, a flash, a player stepping out as drawn.)
-            if (uRange.w > uRange.z) jump *= 1.0 - smoothstep(uRange.z, uRange.w, g);
-            share = uStrength * jump;
-          }
+          #ifdef STEADY_SLIM
+          // (The last frame's brightness as drawn: one filtered tap.)
+          float g = abs(lumaNow - texture2D(tDrawn, uv).r);
+          #else
+          // (The last frame as drawn, read the same way: squashed already.)
+          vec3 was0 = before(tDrawn, uv);
+          // Only where this frame disagrees with the last: a pixel that kept its colour is
+          // shown as drawn (and remembered so), so a picture that is merely moving stays as
+          // sharp as it was; one that jumped is held near where it was.
+          // (Measured as the eye sees it: a step from dark green to black is a jump.)
+          vec3 gap = abs(sqrt(c) - sqrt(was0));
+          float g = max(gap.r, max(gap.g, gap.b));
+          #endif
+          float jump = smoothstep(uJump.x, uJump.y, g);
+          // (On foot: only the shimmer; a tracer, a flash, a player stepping out as drawn.)
+          if (uRange.w > uRange.z) jump *= 1.0 - smoothstep(uRange.z, uRange.w, g);
+          float share = uStrength * jump;
           #ifdef STEADY_EDGE
+          // The edge hold (STEADY.edge): an edge of the standing world keeps the mean of what
+          // the last frames drew there, whatever the jump. Only over the same surface as a
+          // frame ago: what is drawn where a frame ago something else stood (a grenade in the
+          // air, a door's edge, a rail a pixel thin) is shown at once.
+          float tight = ${LA.edge.sameShare.toFixed(3)} * was.w + ${LA.edge.sameMetres.toFixed(3)};
+          float same = 1.0 - smoothstep(tight, 2.0 * tight, off);
+          float hold = uEdge.x * edge * same * still;
           share = max(share, hold);
+          #ifdef STEADY_SHOW
+          steadyOut = vec4(swell(vec3(edge, still * 0.5, same) * 0.6), dist);
+          return;
+          #endif
           #endif
           c = mix(c, h, share * reach);
         }
