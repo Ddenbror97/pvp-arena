@@ -1358,16 +1358,18 @@ function stepHands(
   // starts).
   const took = s.body.phase as DropPhase;
   if (took === "zip" || took === "ladder" || took === "rappel" || took === "lift") return;
+  // A heal taken in a vehicle or aircraft finishes there too (owner, 2026-12-06: Painkillers
+  // used while driving counted down and sat at 0.0 seconds until the player got out).
+  if (s.hands.heal && now >= s.hands.heal.until) {
+    finishHeal(s.kit, s.hands.heal.item, now);
+    s.hands.heal = null;
+    s.kitVersion++;
+  }
   if (seated(s)) return; // driving or flying: no weapons until out
   const onFoot = s.body.phase === "ground" || s.body.phase === "swim";
   if (!onFoot) return;
   const h = s.hands;
   updateHands(s, now);
-  if (h.heal && now >= h.heal.until) {
-    finishHeal(s.kit, h.heal.item, now);
-    h.heal = null;
-    s.kitVersion++;
-  }
   if (!input) return;
   // Switch: a main gun (0, 1), the pistol (3: guns[2]), or the Karambit (2), which is in the
   // hand whenever no gun is drawn.
@@ -3561,6 +3563,7 @@ export function brViewFor(
       ? {
           watch: {
             seat: watched.seat,
+            ...(!watched.bot ? { userId: watched.id } : {}),
             name: watched.name,
             kills: watched.kills,
             pitch: Math.round((watched.pitch ?? 0) * 1000) / 1000,

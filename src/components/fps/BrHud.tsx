@@ -1808,6 +1808,7 @@ export function BrEnd({
   if (!out || hidden)
     return hud.watch ? (
       <SpectatorCard
+        userId={hud.watch.userId}
         name={hud.watch.name}
         avatar={hud.watch.avatar}
         bot={hud.watch.bot}

@@ -9,7 +9,7 @@ import { readAuthHint } from "@/lib/auth-hint";
 import { useWallet, useWalletRealtime } from "@/lib/jackpot/api";
 import { formatUsd, parseUsdToCents } from "@/lib/jackpot/math";
 import { friendlyError } from "@/lib/jackpot/errors";
-import { PlayerAvatar } from "@/components/jackpot/Avatar";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import { PlayerPrestigeIdentity } from "@/components/prestige/PlayerPrestigeIdentity";
 import { equippedAssets, usePrestige } from "@/components/prestige/PrestigeProvider";
 import { Button } from "@/components/ui/button";
@@ -890,10 +890,11 @@ function YourMatch({ g, started }: { g: SlotGameView; started: boolean }) {
       params={{ gameId: String(g.id) }}
       className="mb-2 flex items-center gap-2.5 rounded-xl border border-primary/50 bg-primary/15 px-2.5 py-2 shadow-[0_0_22px_-12px_var(--primary)]"
     >
-      <PlayerAvatar
+      <GamePlayerAvatar
+        userId={g.creator_id}
         name={g.creator?.username}
         src={g.creator?.avatar_url}
-        className="h-9 w-9 shrink-0"
+        size={36}
       />
       <div className="min-w-0 flex-1 leading-tight">
         <div className="truncate text-sm font-semibold">
@@ -1156,10 +1157,11 @@ function MatchCard({
   if (lobby) {
     return (
       <div className="slott-row flex min-w-0 items-center gap-2.5 rounded-xl p-2">
-        <PlayerAvatar
+        <GamePlayerAvatar
+          userId={g.creator_id}
           name={g.creator?.username}
           src={g.creator?.avatar_url}
-          className="h-9 w-9 shrink-0"
+          size={36}
         />
         <div className="min-w-0 flex-1 leading-tight">
           <div className="truncate text-sm font-semibold">{g.creator?.username ?? "player"}</div>
@@ -1206,17 +1208,19 @@ function MatchCard({
         dense ? "gap-1.5 rounded-lg p-1.5" : "gap-3 rounded-xl p-3",
       )}
     >
-      <div className="flex shrink-0 -space-x-2">
-        <PlayerAvatar
+      <div className="flex shrink-0 items-center gap-1">
+        <GamePlayerAvatar
+          userId={g.creator_id}
           name={g.creator?.username}
           src={g.creator?.avatar_url}
-          className={cn("ring-2 ring-background", dense ? "h-6 w-6" : "h-[34px] w-[34px]")}
+          size={dense ? 24 : 34}
         />
         {g.opponent_id ? (
-          <PlayerAvatar
+          <GamePlayerAvatar
+            userId={g.opponent_id}
             name={g.opponent?.username}
             src={g.opponent?.avatar_url}
-            className={cn("ring-2 ring-background", dense ? "h-6 w-6" : "h-[34px] w-[34px]")}
+            size={dense ? 24 : 34}
           />
         ) : (
           <div

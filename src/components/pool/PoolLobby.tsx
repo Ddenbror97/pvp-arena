@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, RefreshCw, ShieldCheck, Target, Trophy, UserRound, Users } from "lucide-react";
 import { toast } from "sonner";
 import room from "@/assets/pool/room.webp";
-import { PlayerAvatar } from "@/components/jackpot/Avatar";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import { PoolTable } from "@/components/pool/PoolTable";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
@@ -57,10 +57,12 @@ function BallPips() {
 }
 
 function SeatFace({
+  userId,
   name,
   src,
   open,
 }: {
+  userId?: string | null | undefined;
   name: string;
   src?: string | null | undefined;
   open?: boolean | undefined;
@@ -72,31 +74,25 @@ function SeatFace({
       </span>
     );
   }
-  return (
-    <PlayerAvatar
-      name={name}
-      src={src}
-      color="#c084fc"
-      className="pool-seat-face rounded-full"
-      priority
-    />
-  );
+  return <GamePlayerAvatar userId={userId} name={name} src={src} size={48} priority />;
 }
 
 function Seat({
+  userId,
   name,
   src,
   amount,
   open,
   align,
 }: {
+  userId?: string | null | undefined;
   name: string;
   src?: string | null | undefined;
   amount: string;
   open?: boolean | undefined;
   align: "start" | "end";
 }) {
-  const face = <SeatFace name={name} src={src} open={open} />;
+  const face = <SeatFace userId={userId} name={name} src={src} open={open} />;
   return (
     <div className={align === "end" ? "pool-seat is-end" : "pool-seat"}>
       {align === "start" ? face : null}
@@ -277,6 +273,7 @@ export function PoolLobby() {
             <Seat
               align="start"
               name={featured ? featured.username : youName}
+              userId={featured?.creator_id ?? userId}
               src={featured ? featured.avatar_url : profile?.avatar_url}
               amount={formatCents(shownStake)}
             />
@@ -372,11 +369,11 @@ export function PoolLobby() {
                     const own = table.creator_id === userId;
                     return (
                       <li key={table.id}>
-                        <PlayerAvatar
+                        <GamePlayerAvatar
+                          userId={table.creator_id}
                           name={table.username}
                           src={table.avatar_url}
-                          color="#c084fc"
-                          className="pool-row-face rounded-full"
+                          size={36}
                         />
                         <div className="pool-row-who">
                           <strong>{table.username}</strong>

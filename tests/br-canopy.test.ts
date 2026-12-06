@@ -151,3 +151,14 @@ describe("the players' ram-air canopy (owner's parachute spec)", () => {
     expect(Math.abs(up.x)).toBeLessThan(1e-6);
   });
 });
+
+describe("others' landings (landingSeen)", () => {
+  it("collapses a canopy only for a landing seen as it happened", async () => {
+    const { landingSeen, LANDING_SEEN_MS } = await import("@/lib/fps/br/canopy");
+    // Flying in the last frame, on the ground in this one: the collapse plays there.
+    expect(landingSeen(10_000, 10_016)).toBe(true);
+    expect(landingSeen(10_000, 10_000 + LANDING_SEEN_MS)).toBe(true);
+    // Last seen in the air a minute ago (they landed out of sight): no canopy now.
+    expect(landingSeen(10_000, 70_000)).toBe(false);
+  });
+});

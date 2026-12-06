@@ -1,5 +1,5 @@
 import { Trophy } from "lucide-react";
-import { PlayerAvatar } from "@/components/jackpot/Avatar";
+import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import type { RoundRecap } from "@/lib/fps/protocol";
 
 export type DuelProfile = { id: string; username: string | null; avatar_url: string | null };
@@ -53,10 +53,11 @@ export function RoundBreak({
           <div className="duel-round-players">
             <article className="is-winner">
               <span className="duel-victory-portrait">
-                <PlayerAvatar
+                <GamePlayerAvatar
+                  userId={profile?.id}
                   src={profile?.avatar_url}
                   name={name}
-                  className="duel-round-avatar"
+                  size={72}
                   priority
                 />
                 <Trophy aria-hidden />

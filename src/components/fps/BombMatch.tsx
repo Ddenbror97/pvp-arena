@@ -919,6 +919,7 @@ export function BombMatch() {
         <div className={watched ? "bomb-spectator-layer" : "bomb-spectate"}>
           {watched ? (
             <SpectatorCard
+              userId={watched.userId}
               name={watched.name}
               avatar={watched.avatar}
               bot={watched.bot}

@@ -26,6 +26,7 @@ export type PublicPlayer = Pick<
   BombPlayer,
   "slot" | "group" | "name" | "bot" | "kills" | "deaths" | "assists" | "headshots" | "primary"
 > & {
+  userId?: string;
   avatar?: string;
   /** The character skin (character-skins.ts); absent: the default. Cosmetic only. */
   skin?: import("../character-skins").CharacterSkinId;
@@ -210,6 +211,7 @@ export function bombViewFor(
       slot: p.slot,
       group: p.group,
       name: p.name,
+      ...(!p.bot ? { userId: p.id } : {}),
       ...(p.avatar ? { avatar: p.avatar } : {}),
       ...(p.skin ? { skin: p.skin } : {}),
       ...(p.wskins ? { wskins: p.wskins } : {}),

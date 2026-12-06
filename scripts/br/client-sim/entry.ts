@@ -158,6 +158,10 @@ declare global {
        * player's) and both players' health set to `hp`.
        */
       givePills?: (hp: number) => void;
+      /** Driving check (?vehicles=1): beside the nearest car, and get in (its id, or -1). */
+      toCar?: () => number;
+      /** Driving check: the car you drive (id, speed m/s), or null on foot. */
+      car?: () => { id: number; speed: number } | null;
       /** Laser Sight check: the server's switch for you (true: off). */
       laserOff?: () => boolean;
       /** Laser Sight check: beams and dots drawn last frame, and drawLasers' summed cost. */
@@ -1030,6 +1034,35 @@ const ready = (async () => {
       s.kit.hp = hp;
       s.kitVersion++;
     }
+  };
+  window.sim.toCar = () => {
+    const s = state.seats[me]!;
+    let best: (typeof state.vehicles)[number] | undefined;
+    for (const v of state.vehicles)
+      if (v.kind !== "bike" && !v.destroyed && v.driver < 0)
+        if (
+          !best ||
+          Math.hypot(v.x - s.body.x, v.z - s.body.z) <
+            Math.hypot(best.x - s.body.x, best.z - s.body.z)
+        )
+          best = v;
+    if (!best) return -1;
+    // Beside the driver's door (as tests/br-vehicles.test.ts stands there).
+    const ux = -Math.sin(best.yaw),
+      uz = -Math.cos(best.yaw);
+    s.body.x = best.x + uz * 2.2;
+    s.body.z = best.z - ux * 2.2;
+    s.body.y = world.supportAt(s.body.x, s.body.z, 0.35, 1e4);
+    Object.assign(s.body, { phase: "ground", grounded: true, vx: 0, vy: 0, vz: 0 });
+    mirroring = false;
+    mirror = null;
+    actQueue.push({ act: "enter", id: best.id });
+    return best.id;
+  };
+  window.sim.car = () => {
+    const s = state.seats[me]!;
+    const v = s.vehicle !== undefined ? state.vehicles[s.vehicle] : undefined;
+    return v ? { id: v.id, speed: v.speed } : null;
   };
   window.sim.laserDrawn = () => arena.debug().laser;
   window.sim.laserCrowd = (count, on) => {
