@@ -20,7 +20,8 @@ import {
   type SkinnableGun,
   type WeaponSkinId,
 } from "../weapon-skins";
-import type { CharacterSkinId } from "../character-skins";
+import { CHARACTER_SKINS, type CharacterSkinId } from "../character-skins";
+import { prefetchSkinAssets } from "../character-skin-mesh";
 import { inVoid, voidSector } from "./mine";
 import { MINE_SECTORS } from "./mine-layout";
 import { MINE_WATER } from "./mine-surface";
@@ -259,11 +260,12 @@ import { createWeaponKit } from "../weapon";
 import { TICK_MS } from "../simulation";
 import { KNIFE } from "../combat";
 import { releaseSharedRifleTextures } from "../rifle-materials";
-import { releaseWeaponSkins } from "../weapon-skin-material";
+import { preloadWeaponSkin, releaseWeaponSkins } from "../weapon-skin-material";
 import { startSkinPipeline } from "../skin-pipeline";
 import {
   applyBackpackSkin,
   backpackSkinTier,
+  preloadBackpackSkin,
   releaseBackpackSkins,
 } from "./backpack-skin-material";
 import { litLookup } from "../shared-release";
@@ -3732,6 +3734,23 @@ export function createBrArena(
   };
   const posePool: OtherPose[] = [];
   const others: OtherPose[] = [];
+  /**
+   * Aboard the plane, the character skins the players have on are loaded and readied (the
+   * commonest first, as many as the match keeps): an outfit met after landing then goes on
+   * without its download and upload on the spot. Every 2 s while aboard.
+   */
+  let skinPrefetchAt = 0;
+  function prefetchFlightSkins(now: number) {
+    if (now < skinPrefetchAt) return;
+    skinPrefetchAt = now + 2000;
+    const counts = new Map<string, number>();
+    for (const o of others) {
+      const asset = CHARACTER_SKINS[o.skin]?.asset;
+      if (asset) counts.set(asset, (counts.get(asset) ?? 0) + 1);
+    }
+    if (counts.size)
+      prefetchSkinAssets([...counts].sort((x, y) => y[1] - x[1]).map(([url]) => url));
+  }
   const near = new Set<number>();
   const presentedRows = new Map<number, number[]>();
   const actorForward = new THREE.Vector3();
@@ -4337,6 +4356,7 @@ export function createBrArena(
       if (near.size < CHARACTERS) near.add(o.seat);
     }
     for (const slot of actors) if (!near.has(slot.seat)) slot.seat = -1;
+    if (body.phase === "plane") prefetchFlightSkins(now);
     // Canopies: track every flier (deploy, steering, sink, landing) from their motion.
     for (const far of farCanopies.values()) far.begin();
     for (const pool of canopyPools.values()) pool.used = 0;
@@ -6745,6 +6765,8 @@ export function createBrArena(
       ownKnife = isWeaponSkinId(skin) && WEAPON_SKINS[skin].gun === "karambit" ? skin : null;
       viewmodel?.setKnifeSkin(ownKnife);
       figureKey = "";
+      // Downloaded during the flight, not when the knife first comes out.
+      if (ownKnife) preloadWeaponSkin(ownKnife, "firstPerson");
     },
     setOwnChute(chute) {
       myChute = parseParachuteSkinId(chute);
@@ -6752,6 +6774,9 @@ export function createBrArena(
     },
     setOwnPack(pack) {
       myPack = parseBackpackSkinId(pack);
+      // Its textures load during the flight, before the first pack is picked up.
+      if (myPack !== "default")
+        void preloadBackpackSkin(myPack, backpackSkinTier()).catch(() => {});
     },
     setInventoryOpen(open) {
       if (open) flight.holdPitch(false);

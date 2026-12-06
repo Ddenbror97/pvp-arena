@@ -12,6 +12,9 @@ import { applyBackpackSkin, preloadBackpackSkin } from "@/lib/fps/br/backpack-sk
 import { ProductArt } from "./ProductArt";
 import { displayName, type AnyProduct } from "./labels";
 
+/** The pack levels a backpack skin is shown on. */
+const LEVELS = [1, 2, 3] as const;
+
 export function PreviewArt({ product }: { product: AnyProduct }) {
   return (
     <ProductArt
@@ -43,6 +46,8 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
   const pack = kind === "backpack_skin" ? product.pack : null;
   // A backpack skin is shown on each pack level in turn (one skin covers all three).
   const [level, setLevel] = useState<1 | 2 | 3>(3);
+  const levelNow = useRef(level);
+  const showLevel = useRef<((level: 1 | 2 | 3) => void) | null>(null);
 
   useEffect(() => {
     const box = host.current;
@@ -97,6 +102,22 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
     const observer = new ResizeObserver(resize);
     observer.observe(box);
     redraw.current = draw;
+
+    /** Centres `model` on the turntable and frames it (once per model, then from `placed`). */
+    function place(model: THREE.Object3D, placed?: Map<THREE.Object3D, number>) {
+      const known = placed?.get(model);
+      if (known !== undefined) {
+        radius = known;
+      } else {
+        const bounds = new THREE.Box3().setFromObject(model, true);
+        const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+        if (!(sphere.radius > 0)) throw new Error("Model unavailable");
+        radius = sphere.radius;
+        model.position.sub(sphere.center);
+        placed?.set(model, radius);
+      }
+      turntable.add(model);
+    }
 
     async function load() {
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -153,10 +174,12 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
         cleanups.push(() => disposeModel(canopy.root));
         canopy.pose({ deploy: 10, landed: -1, brakeL: 0, brakeR: 0, dive: 0, time: 0 });
       } else if (pack) {
-        // The game's own worn packs (gear.glb), in the skin's live material, animating.
+        // The game's own worn packs (gear.glb), in the skin's live material, animating. All
+        // three levels are dressed once, so the level buttons swap the model in this scene
+        // instead of building a new renderer and loading gear.glb again.
         const gear = (await loader.loadAsync("/fps/br/models/gear.glb")).scene;
-        const source = gear.getObjectByName(`backpack-${level}`);
-        if (!source) throw new Error("Backpack unavailable");
+        const sources = LEVELS.map((lv) => gear.getObjectByName(`backpack-${lv}`));
+        if (sources.some((source) => !source)) throw new Error("Backpack unavailable");
         if (disposed) {
           disposeModel(gear);
           return;
@@ -166,14 +189,21 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
           disposeModel(gear);
           return;
         }
-        model = source;
-        applyBackpackSkin(model, level, pack, "high");
+        const packs = sources as THREE.Object3D[];
+        packs.forEach((source, i) => applyBackpackSkin(source, LEVELS[i]!, pack, "high"));
         cleanups.push(() => {
-          // Back to the pack's own materials (the skin's are shared, kept for the game).
-          applyBackpackSkin(source, level, "default");
+          // Back to the packs' own materials (the skin's are shared, kept for the game).
+          packs.forEach((source, i) => applyBackpackSkin(source, LEVELS[i]!, "default"));
           disposeModel(gear);
-          disposeModel(source);
+          for (const source of packs) disposeModel(source);
         });
+        const shown = new Map<THREE.Object3D, number>();
+        showLevel.current = (lv) => {
+          if (disposed || !ready) return;
+          turntable.clear();
+          place(packs[lv - 1]!, shown);
+          resize();
+        };
         // The material moves on its own clock: drawn at up to 30 frames a second while open.
         let last = 0;
         const tick = (now: number) => {
@@ -185,14 +215,14 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
           requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
+        place(packs[levelNow.current - 1]!, shown);
+        ready = true;
+        resize();
+        setStatus("ready");
+        return;
       } else return;
       if (disposed) return;
-      const bounds = new THREE.Box3().setFromObject(model, true);
-      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-      if (!(sphere.radius > 0)) throw new Error("Model unavailable");
-      radius = sphere.radius;
-      model.position.sub(sphere.center);
-      turntable.add(model);
+      place(model);
       ready = true;
       resize();
       setStatus("ready");
@@ -206,13 +236,19 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
     return () => {
       disposed = true;
       redraw.current = null;
+      showLevel.current = null;
       observer.disconnect();
       for (const cleanup of cleanups) cleanup();
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [skin, gun, finish, chute, pack, level]);
+  }, [skin, gun, finish, chute, pack]);
+
+  useEffect(() => {
+    levelNow.current = level;
+    showLevel.current?.(level);
+  }, [level]);
 
   function rotate(next: number) {
     angle.current = next;
