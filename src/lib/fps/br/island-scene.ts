@@ -1,3 +1,5 @@
+import { shareColourwayBoxes } from "./collision-fill";
+import { setWorldTables, WORLD_TABLE_URLS, type WorldTables } from "./world-tables";
 import * as THREE from "three";
 import {
   markTierSized,
@@ -133,6 +135,15 @@ export type IslandScene = {
   fadePin(index: number, out: Float32Array, at: number): void;
   /** The LOD fades' clock (lod-fade.ts), for the panes' shader. */
   fadeClock: FadeClock;
+  /**
+   * With `streamNear`: load the props' near LODs left out before Ready, nearest the camera
+   * first, each compiled before it is drawn (props-renderer.ts stream). Call once after Ready.
+   */
+  streamNear(
+    renderer: THREE.WebGLRenderer,
+    camera: THREE.Camera,
+    scene: THREE.Scene,
+  ): Promise<void>;
   /** Compile the shaders the LOD fades draw with (props-renderer.ts compileFades). */
   compileFades(
     renderer: THREE.WebGLRenderer,
@@ -161,13 +172,15 @@ export async function loadIslandScene(
   /**
    * `fades`: buildings cross-fade from LOD to LOD (lod-fade.ts), `pinned`: in a pattern pinned
    * to them; `warmLead`: their textures warmed this many seconds ahead of the camera
-   * (props-renderer.ts WARM_LEAD). For A/B checks.
+   * (props-renderer.ts WARM_LEAD). For A/B checks. `streamNear` (the game): the props' near
+   * LODs are not waited for, but loaded after Ready by `streamNear` (frontend audit H2).
    */
   {
     fades = true,
     pinned = true,
     warmLead,
-  }: { fades?: boolean; pinned?: boolean; warmLead?: number } = {},
+    streamNear = false,
+  }: { fades?: boolean; pinned?: boolean; warmLead?: number; streamNear?: boolean } = {},
 ): Promise<IslandScene> {
   const url = (path: string) => new URL(path.replace(/^\//, ""), base).href;
   // What this deploy's files contain (asset-download.ts): a stored copy that is still the
@@ -201,8 +214,16 @@ export async function loadIslandScene(
     get(WORLD_ASSETS.meta).then((r) => r.json() as Promise<WorldMeta>),
     get(WORLD_ASSETS.models).then((r) => r.json() as Promise<ModelManifest>),
     get(WORLD_ASSETS.collision).then((r) => r.json() as Promise<CollisionData>),
+    // The browser build's baked tables (world-tables.ts): given before the island is built.
+    WORLD_TABLE_URLS &&
+      Promise.all(
+        Object.entries(WORLD_TABLE_URLS).map(([name, href]) =>
+          get(href).then(async (r) => [name, await r.json()] as const),
+        ),
+      ).then((list) => setWorldTables(Object.fromEntries(list) as unknown as WorldTables)),
   ]);
   assertIslandRevision(manifest, collision);
+  shareColourwayBoxes(collision);
   progress(0.2, "Building terrain");
   const [hf, cover] = await Promise.all([decodeHeightfield(hfBuf), decodeLandCover(lcBuf)]);
   const root = new THREE.Group();
@@ -235,12 +256,15 @@ export async function loadIslandScene(
   // first person. Each caller still parses its own copy (GLTFLoader copies what it reads out of
   // the buffer, so the buffer is shared unchanged).
   const modelDownloads = new Map<string, Promise<ArrayBuffer>>();
+  // Keyed by the file's fingerprint where the deploy lists one, so two LOD files with the same
+  // bytes (19 in the manifest of 2026-12-06: a level its pipeline left unchanged) also come once.
   loader.loadAsync = async (path) => {
-    let pending = modelDownloads.get(path);
+    const key = brAssetHash(await hashes, path) ?? path;
+    let pending = modelDownloads.get(key);
     if (!pending) {
       pending = download(path, "Restoring model download");
-      modelDownloads.set(path, pending);
-      const forget = () => modelDownloads.delete(path);
+      modelDownloads.set(key, pending);
+      const forget = () => modelDownloads.delete(key);
       pending.then(forget, forget);
     }
     const data = await pending;
@@ -422,7 +446,7 @@ export async function loadIslandScene(
     anisotropy: Math.min(8, worldAnisotropy()),
   });
   const props = createProps(island.layout, fixed, loader, {
-    preload: true,
+    preload: streamNear ? "far" : true,
     facades,
     farFacades,
     weather,
@@ -539,6 +563,7 @@ export async function loadIslandScene(
     paneFade: (index, close) => props.paneFade(index, close),
     fadePin: (index, out, at) => props.fadePin(index, out, at),
     fadeClock: props.fadeClock,
+    streamNear: (renderer, camera, scene) => props.stream(renderer, camera, scene),
     compileFades: (renderer, camera, scene) => props.compileFades(renderer, camera, scene),
     footstepSurface: (() => {
       const outside = createBrFootstepSurface(hf, cover, island.layout, collision, meta);

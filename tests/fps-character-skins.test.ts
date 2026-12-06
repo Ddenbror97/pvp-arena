@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from "node:fs";
+import { MeshoptDecoder } from "meshoptimizer";
 import { describe, expect, it, vi } from "vitest";
 import {
   CHARACTER_SKINS,
@@ -23,19 +24,36 @@ import {
 import { COSMETIC_BONE } from "@/lib/fps/character-skin-mesh";
 import { assignSlot, createBombMatch } from "@/lib/fps/bomb/match";
 
-/** The JSON chunk of a GLB (glTF 2.0 binary). */
+await MeshoptDecoder.ready;
+
+/** The JSON chunk of a GLB (glTF 2.0 binary); `floats` reads an accessor, meshopt-compressed or not. */
 function glb(path: string) {
   const b = readFileSync(path);
   const n = b.readUInt32LE(12);
   const json = JSON.parse(b.subarray(20, 20 + n).toString("utf8"));
   const bin = b.subarray(20 + n + 8);
-  const floats = (accessor: number) => {
-    const a = json.accessors[accessor],
-      v = json.bufferViews[a.bufferView];
-    const off = (v.byteOffset ?? 0) + (a.byteOffset ?? 0);
-    return new Float32Array(
-      bin.buffer.slice(bin.byteOffset + off, bin.byteOffset + off + a.count * 16 * 4),
+  const view = (i: number): Uint8Array => {
+    const v = json.bufferViews[i];
+    const ext = v.extensions?.EXT_meshopt_compression;
+    if (!ext) return bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength);
+    const out = new Uint8Array(ext.count * ext.byteStride);
+    const from = ext.byteOffset ?? 0;
+    MeshoptDecoder.decodeGltfBuffer(
+      out,
+      ext.count,
+      ext.byteStride,
+      bin.subarray(from, from + ext.byteLength),
+      ext.mode,
+      ext.filter ?? "NONE",
     );
+    return out;
+  };
+  const floats = (accessor: number) => {
+    const a = json.accessors[accessor];
+    const data = view(a.bufferView);
+    const off = a.byteOffset ?? 0;
+    // (A copy: a Node Buffer's own slice shares its pool, so its .buffer is not these bytes.)
+    return new Float32Array(Uint8Array.from(data.subarray(off, off + a.count * 16 * 4)).buffer);
   };
   return { json, floats, bytes: b.length };
 }
@@ -668,7 +686,14 @@ describe("Blackwater Raider", () => {
         (j) => file.json.nodes[j].name as string,
       );
       const cosmetic = names.filter((n) => /^(cloak|robe)_/.test(n)).sort();
-      expect(cosmetic).toEqual(["cloak_M1", "cloak_M2", "robe_A1", "robe_A2", "robe_B1", "robe_B2"]);
+      expect(cosmetic).toEqual([
+        "cloak_M1",
+        "cloak_M2",
+        "robe_A1",
+        "robe_A2",
+        "robe_B1",
+        "robe_B2",
+      ]);
       for (const n of cosmetic) expect(COSMETIC_BONE.test(n)).toBe(true);
     }
   });

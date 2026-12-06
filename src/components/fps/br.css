@@ -1167,6 +1167,9 @@
   --br-accent: #79d2ff;
   --br-text: var(--hud-text);
   font-family: var(--hud-font);
+  --hud-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.45);
+  --hud-blood: #e0172e;
+  --hud-blood-deep: #8e0b1b;
 }
 .br-game .br-hint {
   font-size: 12px;
@@ -3307,11 +3310,6 @@
  * No backdrop filters: the world shows through a plain gradient, and text carries its own
  * shadow so it reads on snow, sky and night alike. Overrides the rules above (same selectors).
  * ===================================================================================== */
-.br-game {
-  --hud-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.45);
-  --hud-blood: #e0172e;
-  --hud-blood-deep: #8e0b1b;
-}
 
 /* ---- top right: aircraft, kills, players alive */
 .br-counters {

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { fetchMySlot, useSlotRealtime } from "@/lib/slott/api";
+import { isMatchPath } from "@/lib/match-route";
 import { slotJoinAnnouncement } from "@/lib/slott/join-notice";
 
 const TOLD_KEY = "pvp-slot-join-told";
@@ -43,7 +44,8 @@ export function SlotJoinNotice() {
     queryKey: ["slot-mine", userId],
     queryFn: () => fetchMySlot(userId!),
     enabled: !!userId,
-    refetchInterval: (q) => (q.state.data?.status === "WAITING" ? 4000 : 60_000),
+    refetchInterval: (q) =>
+      q.state.data?.status === "WAITING" ? 4000 : isMatchPath(pathname) ? false : 60_000,
   });
   const hosting = mine.data?.status === "WAITING" && mine.data.creator_id === userId;
   const told = useRef<number | null | undefined>(undefined);

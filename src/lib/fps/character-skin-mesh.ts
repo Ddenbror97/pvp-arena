@@ -390,3 +390,23 @@ export function retainSkinAsset(url: string) {
   if (keepers > 0 && keepLimit > 0) keep(url);
   return asset;
 }
+
+/**
+ * Load and ready skin files before anyone near wears them (the battle royale's flight: the
+ * skins the players aboard have on). Only while a match keeps skins (keepSkinAssets), and at
+ * most as many as it keeps, first ones first: each is held as a kept skin, so it costs no more
+ * memory than wearing it would, and the outfit goes on without a download after landing.
+ */
+export function prefetchSkinAssets(urls: readonly string[]) {
+  if (keepers <= 0 || keepLimit <= 0) return;
+  for (const url of urls.slice(0, keepLimit).reverse()) {
+    const fresh = !kept.has(url);
+    keep(url);
+    if (!fresh) continue;
+    const asset = retainAuthoredAsset(url);
+    void asset.ready
+      .then((gltf) => prepareSkin(gltf))
+      .catch(() => {})
+      .finally(() => asset.release());
+  }
+}

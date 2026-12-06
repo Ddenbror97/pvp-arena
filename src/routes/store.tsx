@@ -1,13 +1,17 @@
 import { useSyncExternalStore } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { z } from "zod";
 import { StorePage } from "@/components/store/StorePage";
 import { StoreSkeleton } from "@/components/store/StoreSkeleton";
 
-const search = z.object({
-  /** featured | character_skin | weapon_skin | parachute_skin | backpack_skin | locker (unknown: Featured). */
-  tab: z.string().max(40).optional().catch(undefined),
-});
+/**
+ * `tab`: featured | character_skin | weapon_skin | parachute_skin | backpack_skin | locker
+ * (unknown: Featured). Checked by hand: a zod schema here sat in every page's entry chunk,
+ * because route options are not code-split (frontend audit 2026-12-06).
+ */
+function search(raw: Record<string, unknown>): { tab?: string | undefined } {
+  const tab = raw["tab"];
+  return { tab: typeof tab === "string" && tab.length <= 40 ? tab : undefined };
+}
 
 export const Route = createFileRoute("/store")({
   ssr: false,

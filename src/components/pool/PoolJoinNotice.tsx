@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMyPool } from "@/lib/pool/api";
+import { isMatchPath } from "@/lib/match-route";
 import { poolJoinAnnouncement } from "@/lib/pool/join-notice";
 
 const TOLD_KEY = "pvp-pool-join-told";
@@ -65,7 +66,11 @@ export function PoolJoinNotice() {
     queryFn: () => fetchMyPool(userId!),
     enabled: !!userId,
     refetchInterval: (q) =>
-      q.state.data?.status === "WAITING" && q.state.data.creator_id === userId ? 4_000 : 60_000,
+      q.state.data?.status === "WAITING" && q.state.data.creator_id === userId
+        ? 4_000
+        : isMatchPath(pathname)
+          ? false
+          : 60_000,
   });
   const hosting = mine.data?.status === "WAITING" && mine.data.creator_id === userId;
   const told = useRef<number | null | undefined>(undefined);

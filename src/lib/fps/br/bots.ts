@@ -1,5 +1,4 @@
 import { eyeHeight } from "../map";
-import { GRENADES } from "../grenades/rules";
 import type { BrAct } from "./actions";
 import { activeGun, ammoFor, capacity, countOf, type Loadout } from "./inventory";
 import { BR_NADE_GRAVITY, BR_NADE_TIMES, brHeDue, brThrowSpeed } from "./grenades";

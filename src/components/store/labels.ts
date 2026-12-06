@@ -60,9 +60,6 @@ export function packAccent(pack: BackpackSkinId) {
 /** The Store's line for a backpack skin: one purchase, every pack level. */
 export const BACKPACK_TAGLINE = "One skin. All three backpack levels.";
 
-/** The default outfit's art (Locker). */
-export const DEFAULT_ART = "/store/skins/default-card.webp";
-
 /** The gun a weapon skin is for, as players know it. */
 export const GUN_LABEL: Record<SkinnableGun, string> = {
   ak47: "AK-47",
@@ -78,10 +75,6 @@ export const GUN_LABEL: Record<SkinnableGun, string> = {
 /** A weapon skin's accent for glows (weapon-skins.ts). */
 export function weaponAccent(id: WeaponSkinId) {
   return WEAPON_SKINS[id]?.accent ?? "#8b35ec";
-}
-
-export function productCategory(p: StoreProduct): StoreCategory {
-  return p.kind;
 }
 
 /** The glow behind an item's art: its own palette colour. */

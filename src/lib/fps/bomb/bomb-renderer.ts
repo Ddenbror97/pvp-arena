@@ -1,4 +1,4 @@
-import { setFirstPersonSkin } from "../first-person-skin";
+import { disposeFirstPersonSkins, setFirstPersonSkin } from "../first-person-skin";
 import { readStrikeBinds, strikeKey, type StrikeBinds } from "../key-bindings";
 import { clampPitch, mouseLook, moveAxes, PITCH_LIMIT, wrapYaw } from "@/lib/fps/look";
 import { isMacOS, MouseResampler } from "@/lib/fps/mouse-resample";
@@ -2071,6 +2071,7 @@ export function mountBombArena(
       // can be collected once the match is over (shared-release.ts).
       releaseSharedRifleTextures();
       releaseWeaponSkins();
+      disposeFirstPersonSkins();
       lookup?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

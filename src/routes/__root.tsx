@@ -23,6 +23,7 @@ import { FpsQueueNotice } from "@/components/fps/FpsQueueNotice";
 import { SlotJoinNotice } from "@/components/slott/SlotJoinNotice";
 import { GameSignupPromo } from "@/components/promo/GameSignupPromo";
 import { installStaleChunkReload } from "@/lib/build-freshness";
+import { isMatchPath } from "@/lib/match-route";
 
 const ProfileSetupDialog = lazy(() =>
   import("@/components/ProfileSetupDialog").then((m) => ({ default: m.ProfileSetupDialog })),
@@ -45,8 +46,7 @@ const TEXT_FACES = [manropeFace, unboundedFace];
 const FONT_BOOT =
   '(function(){var shown=false;function show(){if(shown)return;shown=true;var root=document.documentElement;root.classList.add("fonts-ready");new MutationObserver(function(){if(!root.classList.contains("fonts-ready"))root.classList.add("fonts-ready");}).observe(root,{attributes:true,attributeFilter:["class"]});}try{Promise.all([document.fonts.load("16px Manrope"),document.fonts.load("16px Unbounded")]).then(show,show);}catch(e){show();}setTimeout(show,1200);})();';
 
-const THEME_BOOT =
-  '(function(){try{localStorage.removeItem("pvp-spin-arena-theme");}catch(e){}document.documentElement.setAttribute("data-theme","dark");})();';
+const THEME_BOOT = 'document.documentElement.setAttribute("data-theme","dark");';
 
 /** First paint is the dark shell, before stylesheets or React. */
 const PAINT_CSS = `
@@ -251,7 +251,7 @@ function RootComponent() {
   const pokerLobby = pathname === "/poker" || pathname === "/poker/";
   const poolLobby = pathname === "/8-ball-pool" || pathname === "/8-ball-pool/";
   const poolMatch = /^\/pool\/[^/]+\/?$/.test(pathname);
-  const fpsMatch = /^\/fps\/[^/]+\/?$/.test(pathname) || /^\/fps-(bomb|br)\/?$/.test(pathname);
+  const fpsMatch = isMatchPath(pathname);
   const fpsLobby = pathname === "/";
   // The Store runs edge to edge (its own category rail and panels), like the game lobbies.
   const store = pathname === "/store" || pathname === "/store/";

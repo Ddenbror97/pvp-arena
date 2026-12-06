@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import FILL from "@/lib/fps/br/collision-fill.json";
+import { COLOURWAY_OF } from "@/lib/fps/br/colourways";
 import {
   BODY_FILL,
   boxesFingerprint,
@@ -43,7 +44,11 @@ describe("collision fill", () => {
   it("is for shots and sight only: a body walks where it walked before", () => {
     const c = load();
     const { shot, body } = collisionFill(c);
-    expect(Object.keys(shot).length + Object.keys(body).length).toBe(Object.keys(fill).length);
+    // (A colourway has its base's fill, held once: colourways.ts.)
+    const colourways = Object.entries(COLOURWAY_OF).filter(([, base]) => base in fill).length;
+    expect(Object.keys(shot).length + Object.keys(body).length).toBe(
+      Object.keys(fill).length + colourways,
+    );
     expect(Object.keys(body).sort()).toEqual([...BODY_FILL].filter((id) => id in fill).sort());
     expect(Object.values(c.models).flat().length).toBe(Object.values(load().models).flat().length);
   });

@@ -153,6 +153,7 @@ export function VerifiedWalletActions({
       for (const stops of Object.values(unsubs.current)) stops?.forEach((stop) => stop());
       unsubs.current = {};
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- subscribe once on mount; apply and watch read refs
   }, []);
 
   function patchUi(
@@ -232,6 +233,7 @@ export function VerifiedWalletActions({
     if (payments && activeRef.current?.toLowerCase() !== next.toLowerCase())
       publishAddress(next, kind);
     setErr((current) => (current === "ADDRESS_MISMATCH" ? null : current));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- verified is derived from wallets.data, which is listed
   }, [connected, kind, payments, wallets.data, wallets.isLoading]);
 
   function apply(nextKind: WalletKind, address: string, chainIdHex: string) {
@@ -274,6 +276,7 @@ export function VerifiedWalletActions({
       stopped = true;
       window.clearInterval(timer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- apply reads refs; re-running would restart the 2 s check
   }, [ui, focus, kind]);
 
   function activeSession() {

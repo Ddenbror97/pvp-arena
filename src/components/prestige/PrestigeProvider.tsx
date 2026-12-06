@@ -9,10 +9,13 @@ import {
   type ReactNode,
 } from "react";
 import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
+import { isMatchPath } from "@/lib/match-route";
 import {
   cosmeticRows,
   fetchIdentities,
+  fetchIdentityBatched,
   fetchPrestigeState,
   identityQueryKey,
   type PrestigeIdentity,
@@ -44,13 +47,15 @@ export function PrestigeProvider({ children }: { children: ReactNode }) {
   }, []);
   // Wait for the session: fetching earlier returns the signed-out state, which a
   // signed-in visitor would see swap to a skeleton and then to their own page.
+  const inMatch = useRouterState({ select: (s) => isMatchPath(s.location.pathname) });
   const q = useQuery({
     ...prestigeQuery(userId),
     // userId comes straight from the session, so a signed-in visitor never asks for the guest state.
     enabled: !!userId || (ready && guestDemand > 0),
     // Experience moves with the wallet, and every wallet change already refreshes this
     // (useWalletRealtime). The poll only backs up a missed realtime event.
-    refetchInterval: userId ? 60_000 : false,
+    // Paused during a match, where no prestige UI is on screen.
+    refetchInterval: userId && !inMatch ? 60_000 : false,
     retry: 1,
   });
   const seen = useRef<number | null>(null);
@@ -80,6 +85,7 @@ export function PrestigeProvider({ children }: { children: ReactNode }) {
       reload: () => void q.refetch(),
       wantGuestState,
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the query object is new each render; its fields are listed
     [ready, q.data, q.isPending, q.error, q.refetch, wantGuestState],
   );
 
@@ -168,7 +174,11 @@ export function usePrestigeIdentities(ids: string[]) {
   const key = identityQueryKey(ids);
   const q = useQuery({
     queryKey: ["prestige-identities", key],
-    queryFn: () => fetchIdentities(key),
+    // A single player (an avatar on its own) joins the other single lookups of this moment.
+    queryFn: () =>
+      key.length === 1
+        ? fetchIdentityBatched(key[0]!).then((row) => (row ? [row] : []))
+        : fetchIdentities(key),
     enabled: key.length > 0,
     staleTime: 30_000,
     placeholderData: () => identityRowsOnHand(qc, key),

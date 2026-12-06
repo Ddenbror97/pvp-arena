@@ -32,6 +32,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { COLOURWAYS } from "./colourways.mjs";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dequantize, meshopt, prune, weld } from "@gltf-transform/functions";
@@ -319,6 +320,8 @@ if (!dry) {
   manifest.worldRevision = collision.worldRevision = revision;
   fs.writeFileSync(path.join(dir, `models.${revision}.json`), JSON.stringify(manifest));
   fs.writeFileSync(path.join(dir, `collision.${revision}.json`), JSON.stringify(collision));
+  // A colourway takes its base's panes (src/lib/fps/br/colourways.ts): not kept twice.
+  for (const id of COLOURWAYS) delete panes[id];
   fs.writeFileSync(
     "src/lib/fps/br/window-panes.json",
     JSON.stringify({ revision, models: panes }, null, 1) + "\n",

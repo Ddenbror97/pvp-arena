@@ -653,7 +653,6 @@ export function buildMineGeometry(mf: MineField): MineGeometry[] {
   const nv = pos.length / 3;
   const used = new Uint8Array(nv);
   for (const list of quads) for (const q of list) used[q] = 1;
-  const T3 = performance.now();
   TIMES.cells = T1 - T0;
   TIMES.faces = T2 - T1;
 

@@ -407,6 +407,8 @@ type LodMeshes = {
   fading: number;
   /** Each mesh's own material (`fading`: its twin is drawn instead). */
   main: THREE.Material[];
+  /** Streamed in during the match (stream): not drawn until its shaders are compiled. */
+  compiling?: boolean;
 };
 type ModelState = {
   id: string;
@@ -440,8 +442,21 @@ type ModelState = {
 
 export type PropsControls = {
   root: THREE.Object3D;
-  /** Resolves when the farthest LOD of every placed model is loaded. */
+  /**
+   * Resolves when the farthest LOD of every placed model is loaded (`preload`: every LOD;
+   * "far": every LOD but the near ones of the models that have more than one).
+   */
   ready: Promise<void>;
+  /**
+   * After `ready` with `preload: "far"`: load the near LODs left, nearest to the camera first,
+   * each compiled (and its fading twin) before it is drawn; the next coarser one is drawn until
+   * then. Resolves when all are in.
+   */
+  stream: (
+    renderer: THREE.WebGLRenderer,
+    camera: THREE.Camera,
+    scene: THREE.Scene,
+  ) => Promise<void>;
   /** Reselect LODs (spread over frames; `full`: finish the pass now, e.g. a still capture). */
   update: (camera: THREE.Camera, full?: boolean) => void;
   /** View distance: detail and draw distances of the non-cover classes × `k` (0.7–1.6). */
@@ -583,9 +598,10 @@ export function createProps(
   manifest: ModelManifest,
   loader: GLTFLoader,
   /**
-   * Load every LOD before `ready` (2,735 files, 95 MB, as of 2026-11-23): the game does this
-   * behind the loading screen so it can compile every shader up front and never hitch
-   * mid-match. Off, nearer LODs stream in on demand (tools).
+   * Load every LOD before `ready` (2,735 files, 95 MB, as of 2026-11-23) so every shader is
+   * compiled up front. "far" (the game, frontend audit H2 2026-12-06): every LOD but the near
+   * ones (53 of the 84.5 MB), which `stream` loads after Ready, during the flight, nearest
+   * first and compiled before they are drawn. Off, nearer LODs stream in on demand (tools).
    */
   {
     preload = false,
@@ -598,7 +614,7 @@ export function createProps(
     pinned = true,
     warmLead = WARM_LEAD,
   }: {
-    preload?: boolean;
+    preload?: boolean | "far";
     /** Close-up surface grain on the buildings' near LOD (building-detail.ts; off: low tier). */
     detail?: boolean;
     /** Each building aged and painted its own way, every LOD alike (building-weather.ts). */
@@ -764,6 +780,13 @@ export function createProps(
   /** Moves whenever a placement's drawn LOD does (what follows the LODs reads it: the panes). */
   let lodChanges = 0;
   const materialShare = createMaterialShare([facades, farFacades]);
+  /**
+   * With `preload: "far"`, what a near LOD is compiled with before it is drawn: given by
+   * `stream` (one the view asks for before then waits for it, undrawn).
+   */
+  type Compiler = { renderer: THREE.WebGLRenderer; camera: THREE.Camera; scene: THREE.Scene };
+  let startStream: (c: Compiler) => void = () => {};
+  const compiler = new Promise<Compiler>((go) => (startStream = go));
   const load = async (state: ModelState, level: number) => {
     if (state.lods[level]) return;
     state.lods[level] = "loading";
@@ -1018,6 +1041,23 @@ export function createProps(
       fading: 0,
       main: meshes.map((m) => m.material as THREE.Material),
     };
+    if (preload === "far" && level === 0 && state.lods.length > 1) {
+      // Streamed in mid-match: its programs (and its fading twins') compiled before it is drawn.
+      const lod = state.lods[level] as LodMeshes;
+      lod.compiling = true;
+      const { renderer, camera, scene } = await compiler;
+      if (stopped) return;
+      const jobs = lod.meshes.map((m) => renderer.compileAsync(m, camera, scene));
+      if (lod.fade)
+        lod.meshes.forEach((m, k) => {
+          const own = m.material;
+          m.material = twins.variant(lod.main[k]!);
+          jobs.push(renderer.compileAsync(m, camera, scene));
+          m.material = own;
+        });
+      await Promise.all(jobs).catch(() => {});
+      lod.compiling = false;
+    }
     loadedFiles++;
     dirty = true;
     // (What waited for this file is drawn at it from the next pass.)
@@ -1127,7 +1167,11 @@ export function createProps(
   };
   const ready = Promise.all(
     [...states.values()].flatMap((s) =>
-      preload ? s.lods.map((_, level) => load(s, level)) : [load(s, s.lods.length - 1)],
+      preload === true
+        ? s.lods.map((_, level) => load(s, level))
+        : preload === "far"
+          ? s.lods.flatMap((_, level) => (level > 0 || s.lods.length === 1 ? [load(s, level)] : []))
+          : [load(s, s.lods.length - 1)],
     ),
   ).then(() => {
     if (stopped) return;
@@ -1140,6 +1184,43 @@ export function createProps(
     if (preload) batchFarLods();
     dirty = true;
   });
+  const stream: PropsControls["stream"] = async (renderer, camera, scene) => {
+    await ready;
+    if (stopped) return;
+    startStream({ renderer, camera, scene });
+    const left = [...states.values()].filter((s) => s.lods.length > 1);
+    /** The distance² from the camera (the last pass's) to a model's nearest placement. */
+    const nearest = (s: ModelState) => {
+      const x = Number.isFinite(last.x) ? last.x : 0,
+        z = Number.isFinite(last.z) ? last.z : 0;
+      let d = Infinity;
+      for (const p of byModel.get(s.id)!) d = Math.min(d, (p.x - x) ** 2 + (p.z - z) ** 2);
+      return d;
+    };
+    let order: ModelState[] = [];
+    let sortedAt = -Infinity;
+    const next = () => {
+      // Re-sorted every 2 s as the plane flies on.
+      if (performance.now() - sortedAt > 2000) {
+        order = left
+          .filter((s) => !s.lods[0])
+          .map((s) => [nearest(s), s] as const)
+          .sort((a, b) => a[0] - b[0])
+          .map(([, s]) => s);
+        sortedAt = performance.now();
+      }
+      while (order.length && order[0]!.lods[0]) order.shift();
+      return order.shift() ?? null;
+    };
+    const worker = async () => {
+      for (let s = next(); s && !stopped; s = next()) await load(s, 0).catch(() => {});
+    };
+    await Promise.all(Array.from({ length: 4 }, worker));
+    // (A LOD asked for by the view meanwhile is still on its way: wait for those too.)
+    while (!stopped && left.some((s) => s.lods[0] === "loading"))
+      await new Promise((r) => setTimeout(r, 250));
+    dirty = true;
+  };
   /** Where the last pass started (the camera then). */
   const last = new THREE.Vector3(Infinity, Infinity, Infinity);
   let dirty = true;
@@ -1297,7 +1378,12 @@ export function createProps(
     const drawable = (level: number) => {
       if (level < 0) return null;
       if (!state.lods[level]) void load(state, level);
-      while (level < state.lods.length && (!state.lods[level] || state.lods[level] === "loading"))
+      while (
+        level < state.lods.length &&
+        (!state.lods[level] ||
+          state.lods[level] === "loading" ||
+          (state.lods[level] as LodMeshes).compiling)
+      )
         level++;
       const lod = state.lods[level];
       return lod && lod !== "loading" ? lod : null;
@@ -1599,6 +1685,7 @@ export function createProps(
   return {
     root,
     ready,
+    stream,
     levelOf(index) {
       const p = placements[index];
       const state = p && states.get(p.model);

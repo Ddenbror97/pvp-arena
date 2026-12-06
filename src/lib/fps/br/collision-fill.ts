@@ -1,4 +1,5 @@
-import FILL from "./collision-fill.json";
+import { worldTable } from "./world-tables";
+import { COLOURWAY_OF } from "./colourways";
 import type { CollisionData } from "./static-world";
 
 /**
@@ -59,7 +60,7 @@ export const BODY_FILL = new Set([
  */
 export function collisionFill(
   collision: CollisionData,
-  fill: Fill = FILL as Fill,
+  fill: Fill = worldTable("collision-fill") as Fill,
 ): { shot: Record<string, Float32Array>; body: Record<string, Float32Array> } {
   const shot: Record<string, Float32Array> = {},
     body: Record<string, Float32Array> = {};
@@ -67,5 +68,27 @@ export function collisionFill(
     const v = variants[boxesFingerprint(collision.models[id] ?? [])];
     if (v) (BODY_FILL.has(id) ? body : shot)[id] = decodeBoxes(v);
   }
+  // A colourway has its base's fill (colourways.ts), while its boxes are still its base's.
+  for (const [id, base] of Object.entries(COLOURWAY_OF)) {
+    const own = collision.models[id];
+    if (!own || boxesFingerprint(own) !== boxesFingerprint(collision.models[base] ?? [])) continue;
+    if (shot[base]) shot[id] = shot[base];
+    if (body[base]) body[id] = body[base];
+  }
   return { shot, body };
+}
+
+/**
+ * One copy of a colourway's collision boxes (colourways.ts): the file lists them under both
+ * names; while they are its base's boxes, the colourway's entry becomes the base's (one set
+ * of boxes held, not two). Returns `collision`.
+ */
+export function shareColourwayBoxes<T extends CollisionData>(collision: T): T {
+  for (const [id, base] of Object.entries(COLOURWAY_OF)) {
+    const own = collision.models[id],
+      shared = collision.models[base];
+    if (own && shared && boxesFingerprint(own) === boxesFingerprint(shared))
+      collision.models[id] = shared;
+  }
+  return collision;
 }

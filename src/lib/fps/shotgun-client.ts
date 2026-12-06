@@ -1,5 +1,5 @@
 import { SPAS12 } from "./primary";
-import { SPAS12_RELOAD, spas12ClipTime } from "./spas12-animation";
+import { SPAS12_RELOAD, spas12ClipTime } from "./spas12-reload-timing";
 
 /**
  * The SPAS-12's shell-by-shell reload on a client (1v1 / 5v5; the battle royale has its own

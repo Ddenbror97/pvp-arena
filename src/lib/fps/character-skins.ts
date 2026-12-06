@@ -328,11 +328,11 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       gloveMaps: {
         "shared-702d3b47b2ef": {
           map: "/fps/models/skins/mad_queen-gloves-rifle.webp",
-          normalMap: "/fps/models/skins/mad_queen-gloves-rifle-normal.webp",
+          normalMap: "/fps/models/skins/whiskey_rose-gloves-rifle-normal.webp",
         },
         "shared-77627a72bccc": {
           map: "/fps/models/skins/mad_queen-gloves-pistol.webp",
-          normalMap: "/fps/models/skins/mad_queen-gloves-pistol-normal.webp",
+          normalMap: "/fps/models/skins/whiskey_rose-gloves-pistol-normal.webp",
         },
       },
     },
@@ -368,11 +368,11 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       gloveMaps: {
         "shared-702d3b47b2ef": {
           map: "/fps/models/skins/the_undertaker-gloves-rifle.webp",
-          normalMap: "/fps/models/skins/the_undertaker-gloves-rifle-normal.webp",
+          normalMap: "/fps/models/skins/mad_joker-gloves-rifle-normal.webp",
         },
         "shared-77627a72bccc": {
           map: "/fps/models/skins/the_undertaker-gloves-pistol.webp",
-          normalMap: "/fps/models/skins/the_undertaker-gloves-pistol-normal.webp",
+          normalMap: "/fps/models/skins/mad_joker-gloves-pistol-normal.webp",
         },
       },
     },
@@ -487,11 +487,11 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       gloveMaps: {
         "shared-702d3b47b2ef": {
           map: "/fps/models/skins/officer_vice-gloves-rifle.webp",
-          normalMap: "/fps/models/skins/officer_vice-gloves-rifle-normal.webp",
+          normalMap: "/fps/models/skins/whiskey_rose-gloves-rifle-normal.webp",
         },
         "shared-77627a72bccc": {
           map: "/fps/models/skins/officer_vice-gloves-pistol.webp",
-          normalMap: "/fps/models/skins/officer_vice-gloves-pistol-normal.webp",
+          normalMap: "/fps/models/skins/whiskey_rose-gloves-pistol-normal.webp",
         },
       },
     },
@@ -530,11 +530,11 @@ export const CHARACTER_SKINS: Readonly<Record<CharacterSkinId, CharacterSkin>> =
       gloveMaps: {
         "shared-702d3b47b2ef": {
           map: "/fps/models/skins/blackwater_raider-gloves-rifle.webp",
-          normalMap: "/fps/models/skins/blackwater_raider-gloves-rifle-normal.webp",
+          normalMap: "/fps/models/skins/whiskey_rose-gloves-rifle-normal.webp",
         },
         "shared-77627a72bccc": {
           map: "/fps/models/skins/blackwater_raider-gloves-pistol.webp",
-          normalMap: "/fps/models/skins/blackwater_raider-gloves-pistol-normal.webp",
+          normalMap: "/fps/models/skins/whiskey_rose-gloves-pistol-normal.webp",
         },
       },
     },

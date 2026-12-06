@@ -29,6 +29,7 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import { boxesFingerprint, encodeBoxes } from "./collision-fingerprint.mjs";
+import { COLOURWAYS } from "./colourways.mjs";
 
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const PUB = arg("public", "public");
@@ -232,4 +233,6 @@ for (const mid of ids) {
     `${mid}: ${own.length} boxes, ${voxels} uncovered voxels → ${boxes.length} fill boxes`,
   );
 }
+// A colourway takes its base's fill (src/lib/fps/br/colourways.ts COLOURWAY_OF): not kept twice.
+for (const id of COLOURWAYS) delete fill[id];
 fs.writeFileSync(OUT, JSON.stringify(fill));

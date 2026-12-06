@@ -292,7 +292,10 @@ async function patch(src, out, model) {
             const vert = Math.abs(normal[1]) < 0.5;
             const a = vert ? q[along] - lo[along] : q[0] - lo[0];
             const b = vert ? q[1] - lo[1] : q[2] - lo[2];
-            at.TEXCOORD_0 = [u0 + (u1 - u0) * Math.min(1, a / w), v0 + (v1 - v0) * Math.min(1, b / h)];
+            at.TEXCOORD_0 = [
+              u0 + (u1 - u0) * Math.min(1, a / w),
+              v0 + (v1 - v0) * Math.min(1, b / h),
+            ];
           }
           for (const s of sems) extra[s].push(...(s === "POSITION" ? apply(inv, q) : at[s]));
         }

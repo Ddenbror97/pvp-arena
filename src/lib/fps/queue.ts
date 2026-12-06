@@ -11,8 +11,12 @@ export function useFpsQueue(enabled = false) {
     enabled: enabled && !!userId,
     refetchInterval: (q) => {
       const cash = q.state.data?.cash;
-      return cash?.status === "WAITING" || cash?.ready_deadline ? 2000 : 30000;
+      if (cash?.status === "WAITING" || cash?.ready_deadline) return 2000;
+      // Idle: every 30 s while the tab is visible. A hidden tab stops polling until it is
+      // focused again (refetch on focus), so it no longer asks twice a minute all day.
+      return typeof document !== "undefined" && document.hidden ? false : 30000;
     },
+    // In the queue or a ready check, keep polling in a background tab (the ready deadline).
     refetchIntervalInBackground: true,
     staleTime: 1000,
     retry: 1,

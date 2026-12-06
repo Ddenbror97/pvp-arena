@@ -177,6 +177,38 @@ describe("BR props are culled against the view (performance audit 2026-11-14)", 
     props.dispose();
   });
 
+  it("preload far: Ready without the near LODs, streamed after it nearest first, compiled before drawn (audit H2)", async () => {
+    const asked: string[] = [];
+    const base = boxLoader(2, 0);
+    const loader = {
+      loadAsync: async (file: string) => {
+        asked.push(file);
+        return base.loadAsync(file);
+      },
+    } as unknown as GLTFLoader;
+    const props = createProps(
+      [place("near", 10, 0, 0), place("far", 900, 0, 0)],
+      manifest(["near", "far"]),
+      loader,
+      { preload: "far" },
+    );
+    await props.ready;
+    expect(asked.filter((f) => f.includes(".lod0.")).length).toBe(0);
+    expect(props.stats().loadedFiles).toBe(4);
+    look(1, 0, 0);
+    // (The view asks for the near LOD by it at once; it is not drawn until compiled.)
+    props.update(camera, true);
+    const compiled: THREE.Object3D[] = [];
+    const renderer = {
+      compileAsync: async (o: THREE.Object3D) => void compiled.push(o),
+    } as unknown as THREE.WebGLRenderer;
+    await props.stream(renderer, camera, new THREE.Scene());
+    // Both near LODs, the one by the camera first, each compiled.
+    expect(asked.filter((f) => f.includes(".lod0."))).toEqual(["/near.lod0.glb", "/far.lod0.glb"]);
+    expect(props.stats().loadedFiles).toBe(6);
+    expect(compiled.length).toBeGreaterThanOrEqual(2);
+    props.dispose();
+  });
   it("keeps every drawn instance inside its mesh's cull sphere, geometry and turn included", async () => {
     let seed = 7;
     const random = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff), seed / 0x7fffffff);

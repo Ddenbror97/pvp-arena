@@ -196,6 +196,7 @@ export function BtcDepositPanel({
   useEffect(() => {
     if (!open) return;
     setAmount(String(open.usdCents / 100));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset the amount only when the open invoice changes, not on every refetch
   }, [open?.id, open?.usdCents]);
 
   // An open invoice is picked up when the tab opens. A new one is made only when the player
