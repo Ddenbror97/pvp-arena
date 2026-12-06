@@ -285,6 +285,10 @@ const VIEWS: Record<string, [number, number, number]> = {
   "high-back-r": [2.4, 3.2, 3.0],
   "hip-l": [-2.6, 1.0, 0.6],
   "hip-r": [2.6, 1.0, 0.6],
+  // The seat close, sitting back on the rope: from behind and below, and either side low.
+  "seat-under": [0.25, 0.1, 1.5],
+  "seat-l": [-1.5, 0.5, 0.9],
+  "seat-r": [1.5, 0.5, 0.9],
 };
 function aim(view: string, target: THREE.Vector3, zoom = 1) {
   const e = VIEWS[view] ?? VIEWS["front"]!;
@@ -329,6 +333,12 @@ declare global {
       /** Metres between side-by-side characters (default 1.25). */
       spacing?: number;
       zoom?: number;
+      /** Look at this bone (by name) rather than the figure's centre. */
+      at?: string;
+      /** The camera at this offset from what it looks at, in place of the view. */
+      eye?: [number, number, number];
+      /** Debug: every inside (back) face drawn magenta, so a gap shows as a hole in the colour. */
+      inside?: boolean;
     }) => Promise<{ tris: number; calls: number }>;
     /** Your own first-person gun and arms (the AK: Terrorist sleeves, the M4: Police) in a skin. */
     firstPerson: (o: {
@@ -396,6 +406,9 @@ window.show = async ({
   zoom = 1,
   back,
   primary,
+  at,
+  eye,
+  inside,
 }) => {
   light(l);
   if (exposure !== undefined) renderer.toneMappingExposure = exposure;
@@ -425,7 +438,40 @@ window.show = async ({
   const c = shown.length === 1 ? centre(shown[0]!) : new THREE.Vector3(0, 0.9, 0);
   c.x += offsetX;
   if (focusY !== undefined) c.y = focusY;
-  aim(view, c, list.length > 1 ? zoom / (0.55 * list.length) : zoom);
+  if (inside)
+    for (const a of shown) {
+      const skinned: THREE.SkinnedMesh[] = [];
+      a.root.traverse((o) => {
+        if ((o as THREE.SkinnedMesh).isSkinnedMesh && !o.userData.inside && o.visible)
+          skinned.push(o as THREE.SkinnedMesh);
+      });
+      for (const m of skinned) {
+        const back = new THREE.SkinnedMesh(
+          m.geometry,
+          new THREE.MeshBasicMaterial({ color: 0xff00ff, side: THREE.BackSide }),
+        );
+        back.userData.inside = true;
+        back.bind(m.skeleton, m.bindMatrix);
+        back.frustumCulled = false;
+        m.parent!.add(back);
+        back.position.copy(m.position);
+        back.quaternion.copy(m.quaternion);
+        back.scale.copy(m.scale);
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        for (const mt of mats) mt.side = THREE.FrontSide;
+      }
+    }
+  // A bone to look at, from an eye offset from it (close-ups: the seat on the rope).
+  let bone: THREE.Object3D | undefined;
+  if (at)
+    shown[0]?.root.traverse((o) => {
+      if (!bone && o.name.replace(/^mixamorig:?/, "").replace(/_\d+$/, "") === at) bone = o;
+    });
+  if (bone) bone.getWorldPosition(c);
+  if (eye) {
+    cam.position.set(c.x + eye[0], c.y + eye[1], c.z + eye[2]);
+    cam.lookAt(c);
+  } else aim(view, c, list.length > 1 ? zoom / (0.55 * list.length) : zoom);
   renderer.info.reset();
   renderer.render(scene, cam);
   return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls };
