@@ -235,12 +235,15 @@ export async function loadIslandScene(
   // first person. Each caller still parses its own copy (GLTFLoader copies what it reads out of
   // the buffer, so the buffer is shared unchanged).
   const modelDownloads = new Map<string, Promise<ArrayBuffer>>();
+  // Keyed by the file's fingerprint where the deploy lists one, so two LOD files with the same
+  // bytes (19 in the manifest of 2026-12-06: a level its pipeline left unchanged) also come once.
   loader.loadAsync = async (path) => {
-    let pending = modelDownloads.get(path);
+    const key = brAssetHash(await hashes, path) ?? path;
+    let pending = modelDownloads.get(key);
     if (!pending) {
       pending = download(path, "Restoring model download");
-      modelDownloads.set(path, pending);
-      const forget = () => modelDownloads.delete(path);
+      modelDownloads.set(key, pending);
+      const forget = () => modelDownloads.delete(key);
       pending.then(forget, forget);
     }
     const data = await pending;
