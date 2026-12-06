@@ -4718,8 +4718,9 @@ export function createBrArena(
           // No gun drawn on foot: the Karambit in the hand (swings from "melee" events).
           weapon: !gun && o.phase === "ground" ? "knife" : "rifle",
           // Taking Painkillers: the bottle in the hands, at the same moments as their own view
-          // (painkiller-anim.ts), from when their row first showed it.
-          ...(o.pills > 0 && o.phase === "ground" && !dead
+          // (painkiller-anim.ts), from when their row first showed it; not in a seat (the hands
+          // are on the wheel or the bars).
+          ...(o.pills > 0 && o.phase === "ground" && o.vehicle === -1 && !dead
             ? { pills: pillsShare(o.seat, true, now) ?? 0 }
             : {}),
           // Dead: the guns went to the loot.
