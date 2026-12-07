@@ -736,22 +736,22 @@ window.explorer = {
    * material replaced by one flat colour per object and material name. See-through ones (glass)
    * are drawn over what is behind them, named "(see-through)": a pixel there shows the glass and
    * what is behind it at once, which a measure that holds each point of the view still cannot
-   * follow (survey.py counts them apart); shader materials draw into depth only (id 0, as the
-   * sky). A material with a shader of its own (onBeforeCompile) is drawn as itself
-   * and only its colour replaced, last: its shader may move or drop what it draws (the far
-   * buildings fold a proxy away while its model is drawn, the water is cut where the banks
-   * stand over it), and a flat colour in its place would draw what is not seen. Bars are drawn
-   * at their own width here (no thin-bar rule), so a thin thing still has its id at three times
-   * the size. Returns the ids (base64 RGBA, top row first, 24-bit ids) and the names.
+   * follow (world-survey.py counts them apart); shader materials draw into depth only (id 0, as
+   * the sky). The far buildings and the water are drawn as themselves, only their colour
+   * replaced, last: their shaders move or drop what they draw (a proxy folds away while its
+   * model is drawn, the water is cut where the banks stand over it), and a flat colour in their
+   * place would draw what is not seen. Bars are drawn at their own width here (no thin-bar
+   * rule), so a thin thing still has its id at three times the size. The names and the
+   * materials are kept from one call to the next (one page walks many places: a material and
+   * its program made once). Returns the ids (base64 RGBA, top row first, 24-bit ids) and the
+   * names.
    */
   ids(scale = 3) {
     const gl = renderer.getContext();
     const w = gl.drawingBufferWidth * scale,
       h = gl.drawingBufferHeight * scale;
     const target = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true });
-    const names = ["(sky, ground, water, other)"];
-    const byName = new Map<string, number>();
-    const made: THREE.Material[] = [];
+    const { names, byName, made } = idPass;
     const swapped: Array<[THREE.Object3D, THREE.Material | THREE.Material[], boolean]> = [];
     const idOf = (o: THREE.Object3D, m: THREE.Material, tag = "") => {
       const key = `${o.name || o.type}|${m.name || m.type}${tag}`;
@@ -759,19 +759,29 @@ window.explorer = {
       if (id === undefined) byName.set(key, (id = names.push(key) - 1));
       return id;
     };
-    const flatId = (id: number, params: THREE.MeshBasicMaterialParameters) => {
-      const f = new THREE.MeshBasicMaterial({ ...params, fog: false, toneMapped: false });
-      const colour = new THREE.Vector3((id & 255) / 255, ((id >> 8) & 255) / 255, (id >> 16) / 255);
-      f.onBeforeCompile = (shader) => {
-        shader.uniforms["uBrId"] = { value: colour };
-        shader.fragmentShader = shader.fragmentShader
-          .replace("#include <common>", "#include <common>\nuniform vec3 uBrId;")
-          .replace("#include <opaque_fragment>", "gl_FragColor = vec4( uBrId, 1.0 );");
-      };
-      f.customProgramCacheKey = () => `br-id-${f.map ? 1 : 0}-${f.alphaTest}-${f.side}`;
-      made.push(f);
-      return f;
+    const colourOf = (id: number) =>
+      new THREE.Vector3((id & 255) / 255, ((id >> 8) & 255) / 255, (id >> 16) / 255);
+    const kept = (key: string, make: () => THREE.Material) => {
+      let m = made.get(key);
+      if (!m) made.set(key, (m = make()));
+      return m;
     };
+    const flatId = (id: number, params: THREE.MeshBasicMaterialParameters) =>
+      kept(
+        `flat|${id}|${params.map?.uuid ?? ""}|${params.alphaTest}|${params.side}|${params.transparent}|${params.polygonOffset}|${params.polygonOffsetFactor}|${params.polygonOffsetUnits}`,
+        () => {
+          const f = new THREE.MeshBasicMaterial({ ...params, fog: false, toneMapped: false });
+          const colour = colourOf(id);
+          f.onBeforeCompile = (shader) => {
+            shader.uniforms["uBrId"] = { value: colour };
+            shader.fragmentShader = shader.fragmentShader
+              .replace("#include <common>", "#include <common>\nuniform vec3 uBrId;")
+              .replace("#include <opaque_fragment>", "gl_FragColor = vec4( uBrId, 1.0 );");
+          };
+          f.customProgramCacheKey = () => `br-id-${f.map ? 1 : 0}-${f.alphaTest}-${f.side}`;
+          return f;
+        },
+      );
     // (Drawn after the opaque ones and over them where nearer; a picture keeps its cut-out.)
     const seeThrough = (o: THREE.Object3D, m: THREE.Material): THREE.Material => {
       if ((m as THREE.ShaderMaterial).isShaderMaterial) return flatHidden(m);
@@ -785,29 +795,29 @@ window.explorer = {
       });
     };
     const flat = (o: THREE.Object3D, m: THREE.Material): THREE.Material => {
-      if ((m as THREE.ShaderMaterial).isShaderMaterial) {
-        const depth = m.clone();
-        depth.colorWrite = false;
-        made.push(depth);
-        return depth;
-      }
+      if ((m as THREE.ShaderMaterial).isShaderMaterial)
+        return kept(`depth|${m.uuid}`, () => {
+          const depth = m.clone();
+          depth.colorWrite = false;
+          return depth;
+        });
       const id = idOf(o, m);
-      const colour = new THREE.Vector3((id & 255) / 255, ((id >> 8) & 255) / 255, (id >> 16) / 255);
-      if (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) {
-        const own = m.clone();
-        const base = m.onBeforeCompile.bind(m);
-        own.onBeforeCompile = (shader, r) => {
-          base(shader, r);
-          shader.uniforms["uBrId"] = { value: colour };
-          shader.fragmentShader = shader.fragmentShader
-            .replace("#include <common>", "#include <common>\nuniform vec3 uBrId;")
-            .replace(/\}\s*$/, "  gl_FragColor = vec4( uBrId, 1.0 );\n}");
-        };
-        const key = m.customProgramCacheKey();
-        own.customProgramCacheKey = () => `${key}|br-id`;
-        made.push(own);
-        return own;
-      }
+      if (m.name === "far-buildings" || o.name === "br-water")
+        return kept(`own|${m.uuid}|${id}`, () => {
+          const own = m.clone();
+          const base = m.onBeforeCompile.bind(m);
+          const colour = colourOf(id);
+          own.onBeforeCompile = (shader, r) => {
+            base(shader, r);
+            shader.uniforms["uBrId"] = { value: colour };
+            shader.fragmentShader = shader.fragmentShader
+              .replace("#include <common>", "#include <common>\nuniform vec3 uBrId;")
+              .replace(/\}\s*$/, "  gl_FragColor = vec4( uBrId, 1.0 );\n}");
+          };
+          const key = m.customProgramCacheKey();
+          own.customProgramCacheKey = () => `${key}|br-id`;
+          return own;
+        });
       const src = m as THREE.MeshStandardMaterial;
       return flatId(id, {
         map: src.alphaTest > 0 ? (src.map ?? null) : null,
@@ -826,10 +836,11 @@ window.explorer = {
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
     });
     function flatHidden(m: THREE.Material) {
-      const none = m.clone();
-      none.visible = false;
-      made.push(none);
-      return none;
+      return kept(`none|${m.uuid}`, () => {
+        const none = m.clone();
+        none.visible = false;
+        return none;
+      });
     }
     // (The fog stays: a shader of its own may read it, and its colour is replaced after.)
     const background = scene.background;
@@ -850,16 +861,23 @@ window.explorer = {
       (o as THREE.Mesh).material = m;
       o.visible = v;
     }
-    for (const m of made) m.dispose();
     target.dispose();
-    // Top row first.
-    const out = new Uint8Array(w * h * 4);
-    for (let y = 0; y < h; y++)
-      out.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
-    let text = "";
-    for (let i = 0; i < out.length; i += 0x8000)
-      text += String.fromCharCode(...out.subarray(i, i + 0x8000));
-    return { width: w, height: h, names, ids: btoa(text) };
+    // Top row first, flipped in place; then base64 a few rows at a time (no copy of it all as a
+    // string: a 3x picture is 33 MB).
+    const row = w * 4,
+      line = new Uint8Array(row);
+    for (let y = 0; y < h >> 1; y++) {
+      const a = y * row,
+        b = (h - 1 - y) * row;
+      line.set(px.subarray(a, a + row));
+      px.copyWithin(a, b, b + row);
+      px.set(line, b);
+    }
+    const parts: string[] = [];
+    const step = 3 * 0x4000;
+    for (let i = 0; i < px.length; i += step)
+      parts.push(btoa(String.fromCharCode(...px.subarray(i, Math.min(px.length, i + step)))));
+    return { width: w, height: h, names, ids: parts.join("") };
   },
   distances() {
     if (!sceneTarget) return "";
@@ -999,6 +1017,12 @@ window.explorer = {
 };
 /** `figure`: the stand-in and its mark. */
 let figure: THREE.Mesh | undefined, movers: MoverMask | undefined;
+/** `ids`: the names and the materials, kept from one call to the next. */
+const idPass = {
+  names: ["(sky, ground, water, other)"],
+  byName: new Map<string, number>(),
+  made: new Map<string, THREE.Material>(),
+};
 /** `distances`: its target and pass (made when first asked for). */
 let distanceTarget: THREE.WebGLRenderTarget | undefined, distancePass: THREE.Mesh | undefined;
 const distanceCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
