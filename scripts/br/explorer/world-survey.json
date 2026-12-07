@@ -1,0 +1,344 @@
+{
+  "runs": [
+    {
+      "name": "low",
+      "query": "tier=low&steady=foot&lite=1&fov=75&view=1300",
+      "distances": true,
+      "ids": true,
+      "sequences": [
+        "owner-apron",
+        "w-northstar-town",
+        "w-iron-peaks",
+        "w-pine-ridge",
+        "w-redstone-quarry",
+        "w-millhaven",
+        "w-crossroads",
+        "w-central-hospital",
+        "w-old-dam",
+        "w-murder-cabins",
+        "w-blackwater-prison",
+        "w-riverwood",
+        "w-southern-military-base",
+        "w-east-works",
+        "w-island-superstore",
+        "w-island-village",
+        "w-west-point",
+        "w-island-airfield",
+        "w-bayview",
+        "w-northfield",
+        "w-fishers-cove",
+        "w-eastport",
+        "w-skyline",
+        "w-downtown",
+        "w-southgate",
+        "w-east-yards",
+        "w-riverside-park",
+        "w-stadium",
+        "w-forgotten-ruins",
+        "w-old-fortress"
+      ]
+    }
+  ],
+  "sequences": {
+    "w-northstar-town": {
+      "eye": [-3292.4, 0, -3631.4],
+      "look": [-3228.8, 0, -3567.8],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0636, 0, 0.0636],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-iron-peaks": {
+      "eye": [-574.6, 0, -4322.5],
+      "look": [-491.5, 0, -4288.1],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0831, 0, 0.0344],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-pine-ridge": {
+      "eye": [-936.5, 0, -3038.2],
+      "look": [-872.9, 0, -2974.6],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0636, 0, 0.0636],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-redstone-quarry": {
+      "eye": [3398.8, 0, -3523.8],
+      "look": [3364.4, 0, -3440.7],
+      "ground": true,
+      "lookUp": 5,
+      "step": [-0.0344, 0, 0.0831],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-millhaven": {
+      "eye": [-2351.7, 0, -1792.3],
+      "look": [-2415.3, 0, -1855.9],
+      "ground": true,
+      "lookUp": 5,
+      "step": [-0.0636, 0, -0.0636],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-crossroads": {
+      "eye": [-17.5, 0, -1362.8],
+      "look": [16.9, 0, -1279.7],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0344, 0, 0.0831],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-central-hospital": {
+      "eye": [2120.6, 0, -1395.3],
+      "look": [2178, 0, -1533.9],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0344, 0, -0.0831],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-old-dam": {
+      "eye": [-2908.4, 0, -160.5],
+      "look": [-2991.5, 0, -194.9],
+      "ground": true,
+      "lookUp": 5,
+      "step": [-0.0831, 0, -0.0344],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-murder-cabins": {
+      "eye": [-3028.4, 0, 1786.2],
+      "look": [-2889.8, 0, 1728.8],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0831, 0, -0.0344],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-blackwater-prison": {
+      "eye": [-352.4, 0, 339.7],
+      "look": [-398.3, 0, 228.8],
+      "ground": true,
+      "lookUp": 5,
+      "step": [-0.0344, 0, -0.0831],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-riverwood": {
+      "eye": [3152.5, 0, 113.4],
+      "look": [3152.5, 0, 203.4],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0, 0, 0.09],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-southern-military-base": {
+      "eye": [1055, 0, 1665.3],
+      "look": [1118.6, 0, 1601.7],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0636, 0, -0.0636],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-east-works": {
+      "eye": [3957.6, 0, 1734.1],
+      "look": [3957.6, 0, 1644.1],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0, 0, -0.09],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-island-superstore": {
+      "eye": [440.7, 0, 3997.5],
+      "look": [440.7, 0, 3847.5],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0, 0, -0.09],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-island-village": {
+      "eye": [-913.6, 0, 3907.3],
+      "look": [-830.5, 0, 3872.9],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0831, 0, -0.0344],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-west-point": {
+      "eye": [-1448.7, 0, 4040.7],
+      "look": [-1483.1, 0, 3957.6],
+      "ground": true,
+      "lookUp": 5,
+      "step": [-0.0344, 0, -0.0831],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-island-airfield": {
+      "eye": [3202.9, 0, 3888.2],
+      "look": [3237.3, 0, 3805.1],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0344, 0, -0.0831],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-bayview": {
+      "eye": [-4216.1, 0, -1716.1],
+      "look": [-4152.5, 0, -1652.5],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0636, 0, 0.0636],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-northfield": {
+      "eye": [1500, 0, -2488.3],
+      "look": [1500, 0, -2398.3],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0, 0, 0.09],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-fishers-cove": {
+      "eye": [-3703.4, 0, 3166.3],
+      "look": [-3703.4, 0, 3076.3],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0, 0, -0.09],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-eastport": {
+      "eye": [4699.2, 0, -1470.3],
+      "look": [4635.6, 0, -1533.9],
+      "ground": true,
+      "lookUp": 5,
+      "step": [-0.0636, 0, -0.0636],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-skyline": {
+      "eye": [3364.2, 0, -1593.1],
+      "look": [3470.3, 0, -1699.2],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0636, 0, -0.0636],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-downtown": {
+      "eye": [1438.6, 0, 362.9],
+      "look": [1300, 0, 420.3],
+      "ground": true,
+      "lookUp": 5,
+      "step": [-0.0831, 0, 0.0344],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-southgate": {
+      "eye": [1440.8, 0, 1074.7],
+      "look": [1334.7, 0, 968.6],
+      "ground": true,
+      "lookUp": 5,
+      "step": [-0.0636, 0, -0.0636],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-east-yards": {
+      "eye": [1828, 0, 335.1],
+      "look": [1828, 0, 455.1],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0, 0, 0.09],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-riverside-park": {
+      "eye": [1250, 0, -129.8],
+      "look": [1250, 0, -39.8],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0, 0, 0.09],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-stadium": {
+      "eye": [-1688.9, 0, 2681.9],
+      "look": [-1827.5, 0, 2624.5],
+      "ground": true,
+      "lookUp": 5,
+      "step": [-0.0831, 0, -0.0344],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-forgotten-ruins": {
+      "eye": [2385.6, 0, 1873.1],
+      "look": [2420, 0, 1790],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0.0344, 0, -0.0831],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "w-old-fortress": {
+      "eye": [-1080, 0, 1960],
+      "look": [-1080, 0, 1810],
+      "ground": true,
+      "lookUp": 5,
+      "step": [0, 0, -0.09],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    },
+    "owner-apron": {
+      "eye": [3297, 0, 3852],
+      "look": [3290, 0, 3790],
+      "ground": true,
+      "lookUp": 3,
+      "step": [0.06, 0, -0.06],
+      "turn": 0.05321,
+      "frames": 24,
+      "settle": 4000
+    }
+  }
+}
