@@ -86,12 +86,12 @@ export function hasTrim(material: THREE.Material): boolean {
  *
  * `lot-rail`, the post-and-rail fence round the house lots: two rails of 8 x 9 cm and a post,
  * 1,564 of them placed, the same 36 triangles from its near LOD to its far one at 350 to 500 m.
- * At 720p a rail is under a pixel from 65 m, so over most of the distance it was drawn at it
+ * At 720p a rail is under a pixel from 45 m, so over most of the distance it was drawn at it
  * was a line that came and went with every step: on the owner's Intel UHD, 8 to 10 % of what
  * still flickered looking round a street of houses and 1 to 2 % of it walking
  * (claude/thin-trim-door-linings-2026-12-06.md). Under the rule a rail is a line 1.2 pixels
  * wide from where it would be thinner and is not drawn from where it would be under 0.6 of
- * one: about 65 to 90 m at 720p, further on a bigger picture. A fence that far off is not
+ * one: from about 70 m at 720p, further on a bigger picture. A fence that far off is not
  * something to stand behind or to find a way by, and with MSAA (the high tier) it is drawn as
  * before.
  *
