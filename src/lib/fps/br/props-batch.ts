@@ -54,6 +54,24 @@ export function batchable(
   return true;
 }
 
+/**
+ * Plain glass: see-through, untextured, with no shader of its own (2026-12-07, the audit's
+ * identical tower materials). The towers' and the mall's panes arrive as a material each, alike
+ * in everything: 12 of them Downtown, near LODs and middle ones, each set up again whenever a
+ * draw of it followed another. They draw with one.
+ */
+export function plainGlass(material: THREE.Material | THREE.Material[]): boolean {
+  if (Array.isArray(material)) return false;
+  const m = material as THREE.MeshStandardMaterial;
+  if (!m.isMeshStandardMaterial || (m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial)
+    return false;
+  if (!m.transparent || m.alphaTest > 0 || m.alphaToCoverage || m.vertexColors) return false;
+  if (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return false;
+  if (m.emissive.getHex() !== 0) return false;
+  for (const v of Object.values(m)) if (v instanceof THREE.Texture) return false;
+  return true;
+}
+
 function materialKey(m: THREE.MeshStandardMaterial, g: THREE.BufferGeometry) {
   return [
     m.side,
@@ -94,7 +112,8 @@ export function createMaterialShare(shared: Shared = null) {
   const users = new Map<THREE.Material, number>();
   return {
     share(material: THREE.Material | THREE.Material[], geometry: THREE.BufferGeometry) {
-      if (Array.isArray(material) || !batchable(material, shared)) return material;
+      if (Array.isArray(material) || !(batchable(material, shared) || plainGlass(material)))
+        return material;
       const m = material as THREE.MeshStandardMaterial;
       if (Object.hasOwn(m, "onBeforeCompile") && !Object.hasOwn(m, "customProgramCacheKey"))
         return material;
@@ -117,6 +136,13 @@ export function createMaterialShare(shared: Shared = null) {
         m.precision,
         m.visible,
         JSON.stringify(m.defines ?? null),
+        // (What only glass sets: always the same for the opaque ones above.)
+        m.transparent,
+        m.opacity.toFixed(3),
+        m.blending,
+        m.blendSrc,
+        m.blendDst,
+        m.blendEquation,
       ].join("|");
       const first = kept.get(key) ?? material;
       if (first === material) kept.set(key, material);
