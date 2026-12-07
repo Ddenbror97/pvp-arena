@@ -174,13 +174,22 @@ export async function loadIslandScene(
    * to them; `warmLead`: their textures warmed this many seconds ahead of the camera
    * (props-renderer.ts WARM_LEAD). For A/B checks. `streamNear` (the game): the props' near
    * LODs are not waited for, but loaded after Ready by `streamNear` (frontend audit H2).
+   * `thinBars` (the tiers without MSAA): the buildings' trim never drawn under a pixel wide
+   * (thin-bars.ts).
    */
   {
     fades = true,
     pinned = true,
     warmLead,
     streamNear = false,
-  }: { fades?: boolean; pinned?: boolean; warmLead?: number; streamNear?: boolean } = {},
+    thinBars = false,
+  }: {
+    fades?: boolean;
+    pinned?: boolean;
+    warmLead?: number;
+    streamNear?: boolean;
+    thinBars?: boolean;
+  } = {},
 ): Promise<IslandScene> {
   const url = (path: string) => new URL(path.replace(/^\//, ""), base).href;
   // What this deploy's files contain (asset-download.ts): a stored copy that is still the
@@ -453,6 +462,7 @@ export async function loadIslandScene(
     ground: (x, z) => hf.heightAt(x, z),
     fades,
     pinned,
+    thinBars,
     ...(warmLead === undefined ? {} : { warmLead }),
   });
   root.add(props.root);

@@ -1,0 +1,341 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import * as THREE from "three";
+import {
+  applyThinBars,
+  BAR_A,
+  BAR_B,
+  barAttributes,
+  barFrame,
+  barScale,
+  barWidth,
+  hasTrim,
+  noBars,
+  THIN_BARS,
+} from "@/lib/fps/br/thin-bars";
+
+/**
+ * The buildings' trim never drawn under a pixel wide (thin-bars.ts, 2026-12-06): a window's
+ * sill, head and glazing bar, a balcony's rail are 5–12 cm of pale paint, thinner than a pixel
+ * of a 720p frame from 25–50 m, and blinked in and out as the view moved. A bar is found as a
+ * model loads, and drawn a pixel wide down to half a pixel, not at all below.
+ */
+
+/** A box (x0, y0, z0, x1, y1, z1), each face with vertices of its own, as the models' are. */
+function boxes(list: number[][], ints: { scale: number } | null = null) {
+  const at: number[] = [],
+    index: number[] = [];
+  for (const [x0, y0, z0, x1, y1, z1] of list as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ][]) {
+    const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate(
+      (x0 + x1) / 2,
+      (y0 + y1) / 2,
+      (z0 + z1) / 2,
+    );
+    const base = at.length / 3;
+    at.push(...(g.getAttribute("position").array as Float32Array));
+    index.push(...Array.from(g.getIndex()!.array, (i) => i + base));
+  }
+  const geometry = new THREE.BufferGeometry();
+  const matrix = new THREE.Matrix4();
+  if (ints) {
+    // Quantized, as the published models: whole numbers read as themselves over 32767, the
+    // node's scale back to metres.
+    const raw = new Int16Array(at.map((v) => Math.round((v / ints.scale) * 32767)));
+    geometry.setAttribute("position", new THREE.BufferAttribute(raw, 3, true));
+    matrix.makeScale(ints.scale, ints.scale, ints.scale);
+  } else geometry.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  geometry.setIndex(index);
+  return { geometry, matrix };
+}
+/** The offset a vertex's attributes give it from its bar's middle line (geometry units). */
+function offset(a: THREE.BufferAttribute, b: THREE.BufferAttribute, i: number) {
+  return new THREE.Vector3(a.getX(i), a.getY(i), a.getZ(i))
+    .multiplyScalar(a.getW(i))
+    .add(new THREE.Vector3(b.getX(i), b.getY(i), b.getZ(i)).multiplyScalar(b.getW(i)));
+}
+
+describe("which parts of a building's trim are bars", () => {
+  // A window as the kit builds it (townkit.py trims): sill, head, glazing bar, two shutters.
+  const sill = [-0.68, 0.83, 4.5, 0.68, 0.9, 4.59],
+    head = [-0.66, 2.2, 4.5, 0.66, 2.32, 4.55],
+    bar = [-0.6, 1.52, 4.33, 0.6, 1.58, 4.43],
+    shutter = [-1.24, 0.9, 4.5, -0.7, 2.2, 4.54],
+    post = [3, 0.15, 3, 3.08, 1.15, 3.08],
+    fascia = [-5, 5.47, 4.81, 5.7, 5.73, 4.89],
+    wall = [-6, 0, -4.5, 6, 6, 4.5];
+
+  it("finds the sill, the head, the glazing bar and a post; not a shutter or a wall", () => {
+    const { geometry, matrix } = boxes([sill, head, bar, shutter, post, wall]);
+    const found = barAttributes(geometry, matrix)!;
+    expect(found.bars).toBe(4);
+    expect(found.vertices).toBe(4 * 24);
+    // The shutter's vertices (the fourth box) and the wall's carry nothing.
+    for (const i of [3 * 24, 3 * 24 + 7, 5 * 24, 5 * 24 + 23]) {
+      expect([found.a.getX(i), found.a.getY(i), found.a.getZ(i), found.a.getW(i)]).toEqual([
+        0, 0, 0, 0,
+      ]);
+      expect([found.b.getX(i), found.b.getY(i), found.b.getZ(i), found.b.getW(i)]).toEqual([
+        0, 0, 0, 0,
+      ]);
+    }
+  });
+
+  it("a board 26 cm across is a bar too (thinner than a pixel from 100 m); 40 cm is not", () => {
+    expect(
+      barAttributes(...(Object.values(boxes([fascia])) as [THREE.BufferGeometry, THREE.Matrix4]))!
+        .bars,
+    ).toBe(1);
+    const wide = boxes([[-5, 5.4, 4.8, 5.7, 5.8, 4.89]]);
+    expect(barAttributes(wide.geometry, wide.matrix)).toBeNull();
+    expect(THIN_BARS.across).toBeLessThan(0.4);
+  });
+
+  it("nothing found: no attributes (the mesh draws with its own shader, as before)", () => {
+    const { geometry, matrix } = boxes([shutter, wall]);
+    expect(barAttributes(geometry, matrix)).toBeNull();
+  });
+
+  it("each vertex's offset from the bar's middle line is its own corner's", () => {
+    const { geometry, matrix } = boxes([sill]);
+    const { a, b } = barAttributes(geometry, matrix)!;
+    const position = geometry.getAttribute("position");
+    for (let i = 0; i < position.count; i++) {
+      const off = offset(a, b, i);
+      // The sill runs along x: its middle line is at the middle of its height and depth.
+      expect(off.x).toBeCloseTo(0, 6);
+      expect(off.y).toBeCloseTo(position.getY(i) - 0.865, 6);
+      expect(off.z).toBeCloseTo(position.getZ(i) - 4.545, 6);
+    }
+    // The two half sides: 4.5 cm of depth (level, across the bar) and 3.5 cm of height.
+    expect(Math.hypot(a.getX(0), a.getY(0), a.getZ(0))).toBeCloseTo(0.045, 6);
+    expect(Math.abs(a.getZ(0))).toBeCloseTo(0.045, 6);
+    expect(Math.hypot(b.getX(0), b.getY(0), b.getZ(0))).toBeCloseTo(0.035, 6);
+    expect(Math.abs(b.getY(0))).toBeCloseTo(0.035, 6);
+  });
+
+  it("an upright bar's two sides are the model's x and z", () => {
+    const { geometry, matrix } = boxes([post]);
+    const { a, b } = barAttributes(geometry, matrix)!;
+    expect(Math.abs(a.getX(0))).toBeCloseTo(0.04, 6);
+    expect(Math.abs(b.getZ(0))).toBeCloseTo(0.04, 6);
+    const position = geometry.getAttribute("position");
+    for (let i = 0; i < position.count; i++) {
+      const off = offset(a, b, i);
+      expect(off.x).toBeCloseTo(position.getX(i) - 3.04, 6);
+      expect(off.y).toBeCloseTo(0, 6);
+      expect(off.z).toBeCloseTo(position.getZ(i) - 3.04, 6);
+    }
+  });
+
+  it("a quantized model: the same offsets in its own whole numbers, read as the positions are", () => {
+    const { geometry, matrix } = boxes([sill, shutter], { scale: 12 });
+    const { a, b } = barAttributes(geometry, matrix)!;
+    expect(a.array).toBeInstanceOf(Int16Array);
+    expect(a.normalized).toBe(true);
+    const position = geometry.getAttribute("position");
+    for (let i = 0; i < 24; i++) {
+      // (In metres: the geometry's units times the node's scale. To a millimetre: the
+      // positions themselves are whole steps of 0.37 mm.)
+      const off = offset(a, b, i).multiplyScalar(12);
+      expect(off.x).toBeCloseTo(0, 3);
+      expect(off.y).toBeCloseTo(position.getY(i) * 12 - 0.865, 2);
+      expect(off.z).toBeCloseTo(position.getZ(i) * 12 - 4.545, 2);
+    }
+  });
+
+  it("a sloped rail is a bar along its own line", () => {
+    // A 5 cm square rail from (0, 1, 0) to (3, 3, 0): a box turned about z.
+    const rail = new THREE.BoxGeometry(Math.hypot(3, 2), 0.05, 0.05)
+      .rotateZ(Math.atan2(2, 3))
+      .translate(1.5, 2, 0);
+    const position = rail.getAttribute("position");
+    const part = Array.from({ length: position.count }, (_, i) => i);
+    const frame = barFrame(position.array as Float32Array, part)!;
+    expect(frame.length).toBeGreaterThan(3.5);
+    expect(2 * Math.max(frame.a, frame.b)).toBeLessThan(0.08);
+    expect(Math.abs(frame.axis[0] * 2 - frame.axis[1] * 3)).toBeLessThan(0.05);
+    expect(barAttributes(rail, new THREE.Matrix4())!.bars).toBe(1);
+  });
+
+  it("a strip with no thickness is not a bar: a line painted on a yard's concrete stays", () => {
+    // One face, 12 cm wide, lying on the ground; and the same as a slab a centimetre thick.
+    const line = new THREE.PlaneGeometry(6, 0.12).rotateX(-Math.PI / 2).translate(0, 0.02, 0);
+    expect(barAttributes(line, new THREE.Matrix4())).toBeNull();
+    const slab = boxes([[-3, 0.02, -0.06, 3, 0.03, 0.06]]);
+    expect(barAttributes(slab.geometry, slab.matrix)).toBeNull();
+    // (Seen along the ground from eye height it is a hundredth of its width high: as a bar it
+    // would be gone a dozen metres off.)
+    expect(THIN_BARS.thin).toBeGreaterThan(0.01);
+  });
+
+  it("a wire is left as it is; a railing's balusters are bars", () => {
+    // The strands over the military base's wall: 2 cm square, 4 m long.
+    const wire = boxes([[0, 3.77, -0.01, 4, 3.79, 0.01]]);
+    expect(barAttributes(wire.geometry, wire.matrix)).toBeNull();
+    // Balusters 3 cm square, a metre high, 12 cm apart.
+    const comb = boxes(
+      Array.from({ length: 8 }, (_, k) => [k * 0.12, 3.15, 0, k * 0.12 + 0.03, 4.15, 0.03]),
+    );
+    expect(barAttributes(comb.geometry, comb.matrix)!.bars).toBe(8);
+    expect(THIN_BARS.thin).toBeGreaterThan(0.02);
+    expect(THIN_BARS.thin).toBeLessThanOrEqual(0.03);
+  });
+
+  it("two boxes that touch are one part: a door's frame is left as it is", () => {
+    const frame = boxes([
+      [-0.77, 0, 4.5, -0.65, 2.42, 4.57],
+      [0.65, 0, 4.5, 0.77, 2.42, 4.57],
+      [-0.65, 2.3, 4.5, 0.65, 2.42, 4.57],
+    ]);
+    expect(barAttributes(frame.geometry, frame.matrix)).toBeNull();
+  });
+
+  it("looks at the painted trim only", () => {
+    expect(hasTrim(new THREE.MeshStandardMaterial({ name: "rw-stone-cottage-paint" }))).toBe(true);
+    expect(hasTrim(new THREE.MeshStandardMaterial({ name: "Window trim" }))).toBe(true);
+    expect(hasTrim(new THREE.MeshStandardMaterial({ name: "rw-stone-cottage-rubble" }))).toBe(
+      false,
+    );
+    expect(hasTrim(new THREE.MeshStandardMaterial({ name: "Interior walls and ceiling" }))).toBe(
+      false,
+    );
+  });
+});
+
+describe("a mesh with no bars", () => {
+  it("carries the two attributes as nothing, once for every instance", () => {
+    const [a, b] = noBars();
+    for (const attribute of [a, b]) {
+      expect((attribute as THREE.InstancedBufferAttribute).isInstancedBufferAttribute).toBe(true);
+      expect((attribute as THREE.InstancedBufferAttribute).meshPerAttribute).toBeGreaterThan(1e6);
+      expect(Array.from(attribute.array)).toEqual([0, 0, 0, 0]);
+      expect(attribute.itemSize).toBe(4);
+    }
+    expect(a).not.toBe(b);
+  });
+});
+
+describe("how wide a bar is drawn", () => {
+  it("as it is from a pixel up, a pixel wide down to half of one, not at all below", () => {
+    const p = THIN_BARS.pixels;
+    expect(barScale(3)).toBe(1);
+    expect(barScale(p)).toBe(1);
+    expect(barScale(0.8) * 0.8).toBeCloseTo(p, 6);
+    expect(barScale(p / 2) * (p / 2)).toBeCloseTo(p, 6);
+    expect(barScale(p / 2 - 0.01)).toBe(0);
+    expect(barScale(0)).toBe(0);
+    // Never more than twice its own width.
+    for (let px = 0.05; px < 3; px += 0.05) expect(barScale(px)).toBeLessThanOrEqual(2 + 1e-9);
+  });
+
+  it("a sill seen from the street is as wide as it is high, from above as it is deep too", () => {
+    // 7 cm high (b, upright), 9 cm deep (a, level across the bar).
+    const e1 = [0, 0, 1] as const,
+      e2 = [0, -1, 0] as const;
+    expect(barWidth([0, 0, -1], e1, e2, 0.045, 0.035)).toBeCloseTo(0.07, 6);
+    expect(barWidth([0, -1, 0], e1, e2, 0.045, 0.035)).toBeCloseTo(0.09, 6);
+    const down = Math.SQRT1_2;
+    expect(barWidth([0, -down, -down], e1, e2, 0.045, 0.035)).toBeCloseTo((0.07 + 0.09) * down, 6);
+    // From along the wall (level, at 45° to the bar): still its height.
+    expect(barWidth([down, 0, -down], e1, e2, 0.045, 0.035)).toBeCloseTo(0.07, 6);
+  });
+
+  it("from 720p: a 7 cm sill is kept a pixel wide from 25 m, and gone past 51 m", () => {
+    // (Half the picture's height in pixels over the tangent of half its 75°: 469 pixels a radian.)
+    const focal = 360 / Math.tan((37.5 * Math.PI) / 180);
+    const px = (m: number, far: number) => (m * focal) / far;
+    expect(barScale(px(0.07, 20))).toBe(1);
+    expect(barScale(px(0.07, 40))).toBeGreaterThan(1);
+    expect(barScale(px(0.07, 60))).toBe(0);
+  });
+});
+
+describe("the shader's side", () => {
+  const compiled = () => {
+    const material = new THREE.MeshStandardMaterial({ name: "house-paint", vertexColors: true });
+    let before = 0;
+    material.onBeforeCompile = (shader) => {
+      before++;
+      shader.vertexShader = shader.vertexShader.replace(
+        "#include <common>",
+        "#include <common>\n// own",
+      );
+    };
+    material.customProgramCacheKey = () => "own-key";
+    applyThinBars(material);
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: THREE.ShaderLib.standard.vertexShader,
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    };
+    material.onBeforeCompile(shader as never, null as never);
+    return { material, shader, before: () => before };
+  };
+
+  it("keeps the material's own patch and key, and adds its own", () => {
+    const { material, shader, before } = compiled();
+    expect(before()).toBe(1);
+    expect(shader.vertexShader).toContain("// own");
+    expect(material.customProgramCacheKey()).toBe("own-key|br-thin-bars-v1");
+    // Twice is once.
+    applyThinBars(material);
+    expect(material.customProgramCacheKey()).toBe("own-key|br-thin-bars-v1");
+  });
+
+  it("moves a bar's vertices along their offsets, by the rule above, in the vertex shader only", () => {
+    const { shader } = compiled();
+    const v = shader.vertexShader.replace(/\s+/g, " ");
+    expect(v).toContain(`attribute vec4 ${BAR_B};`);
+    expect(shader.uniforms["uBrBarView"]).toBeDefined();
+    // A vertex of no bar is left alone; a batch of far LODs has no such attributes, and no rule.
+    expect(v).toContain(
+      `#ifndef USE_BATCHING if ( ! isOrthographic && dot( ${BAR_A}.xyz, ${BAR_A}.xyz ) > 0.0 ) {`,
+    );
+    expect(v).toContain(`#ifndef USE_BATCHING attribute vec4 ${BAR_A};`);
+    expect(v).toContain(`vec3 brBarOff = ${BAR_A}.xyz * ${BAR_A}.w + ${BAR_B}.xyz * ${BAR_B}.w;`);
+    // By its distance, not its depth: turning the view changes nothing.
+    expect(v).toContain("float brBarFar = length( brBarAt );");
+    expect(v).toContain(
+      "float brBarPx = brBarWide * projectionMatrix[ 1 ][ 1 ] * uBrBarView / brBarFar;",
+    );
+    const p = THIN_BARS.pixels.toFixed(2),
+      half = (THIN_BARS.pixels / 2).toFixed(2);
+    expect(v).toContain(
+      `float brBarScale = brBarPx >= ${p} ? 1.0 : brBarPx >= ${half} ? ${p} / brBarPx : 0.0;`,
+    );
+    expect(v).toContain("transformed += brBarOff * ( brBarScale - 1.0 );");
+    // After the vertex's own position is set, before it is projected.
+    expect(v.indexOf("#include <begin_vertex>")).toBeLessThan(v.indexOf("brBarOff"));
+    expect(v.indexOf("brBarScale - 1.0")).toBeLessThan(v.indexOf("#include <project_vertex>"));
+    expect(shader.fragmentShader).toBe(THREE.ShaderLib.standard.fragmentShader);
+  });
+});
+
+describe("where it runs", () => {
+  const read = (file: string) => readFileSync(file, "utf8").replace(/\s+/g, " ");
+  it("on the tiers without MSAA, on the near LOD and the middle one, not the far picture", () => {
+    const arena = read("src/lib/fps/br/br-arena.ts");
+    expect(arena).toContain("thinBars: steadyLite,");
+    const props = read("src/lib/fps/br/props-renderer.ts");
+    expect(props).toContain("thinBars = false,");
+    // Every trim material takes the shader (one program for them all, as before)…
+    expect(props).toContain(
+      "if (thinBars && !Array.isArray(mesh.material) && hasTrim(mesh.material)) { applyThinBars(mesh.material);",
+    );
+    // …and the bars are looked for where the building is geometry, not a picture of itself.
+    expect(props).toContain(
+      "level === 0 || level < state.lods.length - 1 ? barAttributes(mesh.geometry, mesh.matrixWorld) : null;",
+    );
+    // A mesh with none still carries the attributes (never a value another draw left behind).
+    expect(props).toContain("const [a, b] = found ? [found.a, found.b] : noBars();");
+    expect(props).toContain("if (barred) trackBarView(im);");
+    expect(read("src/lib/fps/br/island-scene.ts")).toContain("thinBars,");
+  });
+});

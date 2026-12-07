@@ -14,7 +14,7 @@ import { createDoorRenderer } from "../../../src/lib/fps/br/door-renderer";
 import { createPaneRenderer } from "../../../src/lib/fps/br/pane-renderer";
 import { paneOwners } from "../../../src/lib/fps/br/panes";
 import { createTorchFlames } from "../../../src/lib/fps/br/torch-flames";
-import { initialDoors } from "../../../src/lib/fps/br/doors";
+import { doorOwners, initialDoors } from "../../../src/lib/fps/br/doors";
 import { TICK_MS } from "../../../src/lib/fps/simulation";
 import { WORLD_HALF, type WorldMeta } from "../../../src/lib/fps/br/world";
 import { CELL_SIZE, CELLS, cellTrees, TREE_STRIDE } from "../../../src/lib/fps/br/vegetation";
@@ -34,6 +34,7 @@ import {
 } from "../../../src/lib/fps/br/scene-target";
 import { detectBrTier, tierPixelRatio, type BrTier } from "../../../src/lib/fps/br/quality-tier";
 import { createMoverMask, PLAYER_BOX, type MoverMask } from "../../../src/lib/fps/br/mover-mask";
+import { viewParams } from "../../../src/lib/fps/br/br-settings";
 
 declare global {
   interface Window {
@@ -189,7 +190,9 @@ const overlay = new DevOverlay(
 let pixelRatioOverride: number | null = null;
 const scene = new THREE.Scene();
 (window as unknown as { brScene: THREE.Scene }).brScene = scene;
-const camera = new THREE.PerspectiveCamera(70, 1, 0.5, 14000);
+// ?fov=75: the match's field of view (br-arena.ts BASE_FOV); 70 here unless asked.
+const baseFov = Number(new URLSearchParams(location.search).get("fov")) || 70;
+const camera = new THREE.PerspectiveCamera(baseFov, 1, 0.5, 14000);
 const hemisphere = new THREE.HemisphereLight(0xc9dcf0, 0x5a5040, 1.15);
 scene.add(hemisphere);
 const sun = new THREE.DirectionalLight(0xfff0d8, 2.4);
@@ -224,6 +227,9 @@ const ready = (async () => {
   islandScene = await loadIslandScene(base, undefined, undefined, {
     fades: new URLSearchParams(location.search).get("fade") !== "0",
     pinned: new URLSearchParams(location.search).get("pin") !== "0",
+    // As the game (br-arena.ts): the trim's thin bars a pixel wide on the tiers without MSAA
+    // (thin-bars.ts); ?bars=0: as they were, to compare.
+    thinBars: tier !== "standard" && new URLSearchParams(location.search).get("bars") !== "0",
     ...(lead === null ? {} : { warmLead: Number(lead) }),
   });
   // Buildings and props all round the camera, as before the view cut (view-guard.ts): ?cut=off,
@@ -241,6 +247,18 @@ const ready = (async () => {
   if (sceneTarget && new URLSearchParams(location.search).get("order") !== "0") {
     islandScene.setEarlyDepthOrder(true);
     atmosphere.root.renderOrder = 1000;
+  }
+  // ?view=1300: the match's view distance (br-settings.ts; the low and balanced tiers start
+  // at 1300): its fog, and how far the buildings keep their detailed models (a house's near
+  // LOD to 70 m there, not 100).
+  const viewParam = Number(new URLSearchParams(location.search).get("view"));
+  if (viewParam) {
+    const v = viewParams(viewParam);
+    islandScene.setViewDistance(v.trees, v.detail);
+    (scene.fog as THREE.Fog).near = v.fog[0];
+    (scene.fog as THREE.Fog).far = v.fog[1];
+    camera.far = v.far;
+    camera.updateProjectionMatrix();
   }
   scene.add(islandScene.root);
   meta = islandScene.meta;
@@ -270,7 +288,17 @@ const ready = (async () => {
     );
   // Doors as a match starts them (seed 1).
   const doorSet = islandScene.island.doors;
-  doorsFx = createDoorRenderer(scene, doorSet, islandScene.doorLook);
+  // A door's lining goes with its building's near LOD (door-renderer.ts). ?doorlods=0, or
+  // `window.brDoorLinings.all = true` without a reload: every lining within reach, as before
+  // 2026-12-06, to compare.
+  const doorLinings = { all: new URLSearchParams(location.search).get("doorlods") === "0" };
+  (window as unknown as { brDoorLinings: unknown }).brDoorLinings = doorLinings;
+  doorsFx = createDoorRenderer(scene, doorSet, islandScene.doorLook, {
+    owner: doorOwners(islandScene.island.layout, doorSet),
+    near: (i) => doorLinings.all || islandScene.nearDrawn(i),
+    // (A flip of the switch moves the count too: the linings are matched again.)
+    changes: () => islandScene.lodChanges() + (doorLinings.all ? 0.5 : 0),
+  });
   const start = initialDoors(1, doorSet.doors.length);
   doorsFx.apply(
     { open: [...start.keys()].filter((i) => start[i]) },
@@ -365,6 +393,7 @@ function draw(match = 0) {
   if (match) panesFx?.update(match);
   const { selectMs } = islandScene.update(camera);
   panesFx?.follow();
+  doorsFx?.follow();
   if (match) islandScene.warm(renderer);
   else panesFx?.update(16);
   torchFx?.update(performance.now(), camera);
@@ -601,8 +630,8 @@ window.explorer = {
     interactive = false;
     // Optional: a straight-down view needs another "up" (north at the top), and a field of view.
     camera.up.set(...((opts.up ?? [0, 1, 0]) as [number, number, number]));
-    if (camera.fov !== (opts.fov ?? 70) || camera.near !== (opts.near ?? 0.5)) {
-      camera.fov = opts.fov ?? 70;
+    if (camera.fov !== (opts.fov ?? baseFov) || camera.near !== (opts.near ?? 0.5)) {
+      camera.fov = opts.fov ?? baseFov;
       // The game's camera near plane can be passed in (depth-precision checks).
       camera.near = opts.near ?? 0.5;
       camera.updateProjectionMatrix();
