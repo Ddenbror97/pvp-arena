@@ -2,12 +2,18 @@ import * as THREE from "three";
 import {
   keepSkinAssets,
   setSkinBindGate,
+  setSkinLoading,
   setSkinPreparer,
   shrinkTexture,
   skinsBusy,
 } from "./character-skin-mesh";
 import { detectBrTier } from "./br/quality-tier";
 import { setWeaponSkinCompiler, weaponSkinsBusy } from "./weapon-skin-material";
+
+/** Frames from one skin file's fetch and parse beginning to the next's. */
+const LOAD_EVERY = 2;
+/** And never longer than this between two (ms). */
+const LOAD_WITHIN_MS = 100;
 
 /**
  * How a match's renderer takes character skins (cosmetics performance audit, 2026-12-05).
@@ -19,8 +25,11 @@ import { setWeaponSkinCompiler, weaponSkinsBusy } from "./weapon-skin-material";
  *    bodies hand skins on: each time the last wearer of one let go, it was disposed and later
  *    parsed and uploaded again);
  *  - a skin first seen is readied before its outfit is drawn: its textures at most 1024 across
- *    below the high tier (resized off the main thread), uploaded one a frame, then its shader
- *    compiled;
+ *    below the high tier (decoded at that size, off the main thread: sized-pictures.ts),
+ *    uploaded one a frame, then its shader compiled;
+ *  - skin files not held yet are fetched and parsed one every other frame (LOAD_EVERY), not all
+ *    in the frames they happen to arrive in (a crowd in a dozen different skins coming into
+ *    view: 2026-12-07);
  *  - outfits are put on one a frame (~7 ms each: binding, the back measured for the worn gear);
  *  - a weapon skin's shader is compiled before the skin is put on (200–400 ms on Intel UHD when
  *    it was compiled on the frame the skin appeared).
@@ -46,6 +55,9 @@ export function startSkinPipeline(options: {
   const textureMax = tier === "standard" ? Infinity : 1024;
   const uploads: { texture: THREE.Texture; done(): void }[] = [];
   const binds: (() => void)[] = [];
+  const loads: (() => void)[] = [];
+  let sinceLoad = LOAD_EVERY,
+    loadedAt = -Infinity;
   let stopped = false;
   const prepare = async (gltf: { scene: THREE.Object3D }) => {
     const textures = new Set<THREE.Texture>();
@@ -64,6 +76,10 @@ export function startSkinPipeline(options: {
     await options.renderer.compileAsync(gltf.scene, options.camera, options.scene).catch(() => {});
   };
   const gate = () => new Promise<void>((go) => binds.push(go));
+  const loading = {
+    textureMax,
+    gate: () => (stopped ? Promise.resolve() : new Promise<void>((go) => loads.push(go))),
+  };
   const compileGun = (object: THREE.Object3D, model: "firstPerson" | "world") => {
     const view = model === "firstPerson" ? options.views?.() : null;
     return options.renderer
@@ -72,10 +88,19 @@ export function startSkinPipeline(options: {
   };
   setSkinPreparer(prepare);
   setSkinBindGate(gate);
+  setSkinLoading(loading);
   setWeaponSkinCompiler(compileGun);
   return {
     /** This frame's share of the skins' work: one texture upload and one outfit put on. */
     step() {
+      // (Every other frame; every frame where frames are long, so a slow machine does not
+      // wait a second a skin.)
+      const now = performance.now();
+      if (loads.length && (++sinceLoad >= LOAD_EVERY || now - loadedAt > LOAD_WITHIN_MS)) {
+        sinceLoad = 0;
+        loadedAt = now;
+        loads.shift()!();
+      }
       const upload = uploads.shift();
       if (upload) {
         if (!options.lost?.()) options.renderer.initTexture(upload.texture);
@@ -93,7 +118,12 @@ export function startSkinPipeline(options: {
       const until = performance.now() + maxMs;
       let quiet = 0;
       while (!stopped && performance.now() < until) {
-        const busy = skinsBusy() || weaponSkinsBusy() || uploads.length > 0 || binds.length > 0;
+        const busy =
+          skinsBusy() ||
+          weaponSkinsBusy() ||
+          uploads.length > 0 ||
+          binds.length > 0 ||
+          loads.length > 0;
         quiet = busy ? 0 : quiet + 1;
         // Idle twice in a row (a snapshot may still be asking for one).
         if (quiet >= 2) return;
@@ -106,10 +136,12 @@ export function startSkinPipeline(options: {
       release();
       setSkinPreparer(null, prepare);
       setSkinBindGate(null, gate);
+      setSkinLoading(null, loading);
       setWeaponSkinCompiler(null, compileGun);
       // (Whoever waits on a skin goes on: their outfit is let go as the arena is.)
       for (const u of uploads.splice(0)) u.done();
       for (const go of binds.splice(0)) go();
+      for (const go of loads.splice(0)) go();
     },
   };
 }
