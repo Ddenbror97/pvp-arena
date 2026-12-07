@@ -806,9 +806,23 @@ function drawMap(island: IslandScene) {
 
 /**
  * The low tier's anti-aliasing (2026-11-24): without any, Intel UHD's picture crawled and
- * blinked at edges, roof lines and the ground as the camera moved. "fxaa" (default): FXAA in
- * the present pass (scene-target.ts FXAA_LOW_GLSL); "msaa2" / "msaa4": 2× / 4× MSAA; "off": none, as before.
- * localStorage "br-low-aa" picks one (comparisons).
+ * blinked at edges, roof lines and the ground as the camera moved. "fxaa": FXAA in the present
+ * pass (scene-target.ts FXAA_LOW_GLSL); "msaa2" / "msaa4": 2× / 4× MSAA; "msaa2fxaa": 2× MSAA
+ * and FXAA in the present pass over it; "off": none, as before. localStorage "br-low-aa" picks
+ * one (comparisons).
+ *
+ * The low tier's default is "msaa2fxaa" since 2026-12-07 (owner on Intel UHD: "the white
+ * window frames" still flickered; "no flimmer at all"). What was left there was no bar thinner
+ * than a pixel (thin-bars.ts) but a white frame 2–3 pixels wide whose outline stepped from
+ * pixel to pixel as the view moved, and FXAA and the edge hold do not take that out. Measured
+ * on the owner's Intel UHD (explorer, the same bundle, points whose brightness wanders by more
+ * than 4 / 8 grey levels with the view followed, FXAA → 2× MSAA + FXAA): the airfield store's
+ * framed wall at 30 m 803 / 280 → 595 / 121, the quonset 415 / 136 → 219 / 120, the warehouse
+ * at 40 m 577 / 6 → 61 / 11, the airfield walk's buildings 2,283 / 330 → 1,458 / 198 and its
+ * ground 385 / 45 → 427 / 35 (2× MSAA alone: 514 / 81, the ground's shimmer as the audits
+ * found it). GPU per frame at 760 × 726: 17.5 → 19.2 ms at the store, 22.7 → 26.6 on the
+ * apron, 23.6 → 26.2 Downtown, with the steadying pass's depth resolve (claude/unattended-
+ * 2026-12-07-afternoon.md).
  *
  * The balanced tier too since the medium audit (2026-11-25), with the lite steadying pass:
  * measured at its 1600 × 900, with 4× MSAA the ground and the trees crawled more (the
@@ -818,14 +832,16 @@ function drawMap(island: IslandScene) {
  * sharp (claude/final-medium-graphics-render-performance-audit.md). localStorage "br-mid-aa"
  * picks another for it.
  */
-function lowTierAa(key = "br-low-aa"): "fxaa" | "msaa2" | "msaa4" | "off" {
+type LowAa = "fxaa" | "msaa2" | "msaa4" | "msaa2fxaa" | "off";
+function lowTierAa(key = "br-low-aa", fallback: LowAa = "fxaa"): LowAa {
   try {
     const v = localStorage.getItem(key);
-    if (v === "msaa2" || v === "msaa4" || v === "off") return v;
+    if (v === "fxaa" || v === "msaa2" || v === "msaa4" || v === "msaa2fxaa" || v === "off")
+      return v;
   } catch {
     // storage blocked: the default
   }
-  return "fxaa";
+  return fallback;
 }
 
 export function createBrArena(
@@ -860,13 +876,20 @@ export function createBrArena(
   // on Windows (provoking-vertex.ts).
   const provoking = provokeByFirstVertex(renderer);
   setTextureQuality(renderer, tier.tier);
-  // The low and balanced tiers' anti-aliasing (lowTierAa): FXAA in the present pass by default.
+  // The low and balanced tiers' anti-aliasing (lowTierAa): on the low tier 2× MSAA with FXAA
+  // over it, on the balanced tier FXAA in the present pass.
   const lowAa =
-    tier.tier === "low" ? lowTierAa() : tier.tier === "balanced" ? lowTierAa("br-mid-aa") : null;
+    tier.tier === "low"
+      ? lowTierAa("br-low-aa", "msaa2fxaa")
+      : tier.tier === "balanced"
+        ? lowTierAa("br-mid-aa")
+        : null;
   const sceneTarget = renderer.capabilities.reversedDepthBuffer
-    ? createSceneTarget(renderer, lowAa === "msaa2" ? 2 : lowAa && lowAa !== "msaa4" ? 0 : 4, {
-        fxaa: lowAa === "fxaa",
-      })
+    ? createSceneTarget(
+        renderer,
+        lowAa === "msaa2" || lowAa === "msaa2fxaa" ? 2 : lowAa && lowAa !== "msaa4" ? 0 : 4,
+        { fxaa: lowAa === "fxaa" || lowAa === "msaa2fxaa" },
+      )
     : null;
   // Sharpening over the finished scene (sharpen.ts). Not on the low tier, where a fullscreen
   // pass is not free, and not with the offscreen scene target (its own present pass).
