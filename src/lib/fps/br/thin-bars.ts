@@ -306,7 +306,7 @@ export function splitFrames(
     if (
       (a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute ||
       (a instanceof THREE.InterleavedBufferAttribute &&
-        (a.data as THREE.InstancedInterleavedBuffer).isInstancedInterleavedBuffer)
+        a.data instanceof THREE.InstancedInterleavedBuffer)
     ) {
       out.setAttribute(name, a);
       continue;
