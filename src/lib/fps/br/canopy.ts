@@ -1,3 +1,4 @@
+import { skipWhileEmpty } from "../empty-pool";
 import * as THREE from "three";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
@@ -223,6 +224,7 @@ export function createFarCanopies(template: CanopyTemplate, max: number) {
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.count = 0;
   mesh.frustumCulled = false;
+  skipWhileEmpty(mesh);
   const m = new THREE.Matrix4(),
     q = new THREE.Quaternion(),
     e = new THREE.Euler(),

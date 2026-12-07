@@ -39,13 +39,19 @@ describe("the mover mask", () => {
   });
 
   it("is one draw, after everything else in the scene pass", () => {
-    const { mesh, material } = mask();
+    const { m, mesh, material } = mask();
     // (After the panes and the smoke: a blended draw over a marked pixel would give it an
     // alpha again.)
     expect(material.transparent).toBe(true);
     expect(mesh.renderOrder).toBeGreaterThanOrEqual(1e6);
-    expect(mesh.frustumCulled).toBe(false);
     expect(mesh.count).toBe(0);
+    // With no box it is left out of the frame (empty-pool.ts: the view test, so the loading
+    // screen still compiles it); with boxes, anywhere on the island, it is never culled as one.
+    expect(mesh.frustumCulled).toBe(true);
+    m.begin();
+    m.add(0, 1, 0, PLAYER_BOX.w, PLAYER_BOX.h, PLAYER_BOX.w);
+    m.end();
+    expect(mesh.frustumCulled).toBe(false);
   });
 
   it("takes a frame's boxes: centre, size, and turn about the vertical", () => {

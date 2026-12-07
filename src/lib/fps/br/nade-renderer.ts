@@ -1,3 +1,4 @@
+import { skipWhileEmpty } from "../empty-pool";
 import { FIRE_BED, nearestCell, type GrenadeCue } from "../grenades/grenade-audio";
 import * as THREE from "three";
 import { GRENADES } from "../grenades/rules";
@@ -66,6 +67,7 @@ export function createNadeRenderer(
   );
   balls.frustumCulled = false;
   balls.count = 0;
+  skipWhileEmpty(balls);
   root.add(balls);
   const noise = makeNoiseTexture();
   const smokeUniforms = {

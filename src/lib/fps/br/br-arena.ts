@@ -22,6 +22,7 @@ import {
 } from "../weapon-skins";
 import { CHARACTER_SKINS, type CharacterSkinId } from "../character-skins";
 import { prefetchSkinAssets } from "../character-skin-mesh";
+import { skipWhileEmpty } from "../empty-pool";
 import { inVoid, voidSector } from "./mine";
 import { MINE_SECTORS } from "./mine-layout";
 import { MINE_WATER } from "./mine-surface";
@@ -1470,6 +1471,7 @@ export function createBrArena(
   stand.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   stand.count = 0;
   stand.frustumCulled = false;
+  skipWhileEmpty(stand);
   scene.add(stand);
   /** Supply drops keep the round cargo canopy; players fly the ram-air wing (canopy.ts). */
   let chuteTemplate: THREE.Object3D | null = null;

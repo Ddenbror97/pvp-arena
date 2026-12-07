@@ -1,3 +1,4 @@
+import { skipWhileEmpty } from "../empty-pool";
 import * as THREE from "three";
 
 /**
@@ -148,6 +149,7 @@ export function createMoverMask(scene: THREE.Scene, room = MOVER_ROOM): MoverMas
   // (Boxes anywhere on the island: never culled as one, and after everything else, so no
   // pane or smoke drawn over a mover gives its pixels an alpha again.)
   mesh.frustumCulled = false;
+  skipWhileEmpty(mesh);
   mesh.renderOrder = 1e9;
   mesh.matrixAutoUpdate = false;
   scene.add(mesh);

@@ -1,3 +1,4 @@
+import { skipWhileEmpty } from "../empty-pool";
 import * as THREE from "three";
 import { DEPTH_PULL, pullDepth } from "./depth-bias";
 import { patchFade, trackView, type FadeClock } from "./lod-fade";
@@ -228,6 +229,7 @@ export function createPaneRenderer(
   windows.count = 0;
   windows.renderOrder = 1;
   windows.frustumCulled = false;
+  skipWhileEmpty(windows);
   if (buildings.length) scene.add(windows);
   let frame = 0,
     stale = true,
@@ -320,6 +322,7 @@ export function createPaneRenderer(
   const shards = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), shardMat, POOL);
   shards.frustumCulled = false;
   shards.count = 0;
+  skipWhileEmpty(shards);
   scene.add(shards);
   type Shard = {
     p: THREE.Vector3;

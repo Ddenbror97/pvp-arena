@@ -8,6 +8,9 @@ their column sums. Lab: `scripts/br/perf-lab/lab.md`. "Before" is main e89f1e24,
 | `intel-game-low-before-after.csv` | Intel UHD, real client, Low, 1280 x 720, 144 Hz: 190 rows, before (B) and after (A) side by side |
 | `intel-game-low-first-run-sound-not-started.csv` | The first Intel baseline, set aside: the sound had not started and the page slowed as it ran (finding 2) |
 | `intel-controls-uncapped-after.csv` | Intel, the four control places uncapped: a frame is the script's time plus the GPU's |
+| `intel-session-60min.csv`, `intel-session-60min-counters.csv` | Intel, the hour that was missing (2026-12-07, later): 23 laps of 29 places; textures, geometries, programs and heap at each lap |
+| `intel-skin-first-sight-gl-time.csv` | Intel: the slow frames while a crowd in mixed skins appears, and how little of them is spent inside WebGL calls |
+| `draws-after-empty-pools.csv` | Draws a frame before and after empty pools and empty batches stopped being drawn |
 | `intel-world-low-720-base.txt`, `-after.txt` | Intel, the world alone, 307 views: before and after (the heatmaps) |
 | `intel-ab-provoking.csv` | Intel, one page, the first-vertex rule switched back and forth |
 | `intel-audio-listener-fix.csv` | Intel, the page that had slowed down: schedules cleared before each write |

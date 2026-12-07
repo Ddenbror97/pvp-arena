@@ -1102,6 +1102,19 @@ export function createProps(
 
   /** Far-LOD batches, and per batch and model the instance id of each placement (-1: none). */
   const batches: THREE.BatchedMesh[] = [];
+  /**
+   * Per batch, how many of its instances are shown: a batch showing none is not drawn (as the
+   * instanced LODs are not, `visible`). It was: a multi-draw of nothing with its own material's
+   * set-up, for 8 of the 26 batches Downtown and 23 at Iron Peaks, every frame (remaining-work
+   * pass, 2026-12-07).
+   */
+  const batchShown: number[] = [];
+  const showBatched = (k: number, slot: number, on: boolean) => {
+    const batch = batches[k]!;
+    if (batch.getVisibleAt(slot) === on) return;
+    batch.setVisibleAt(slot, on);
+    batch.visible = (batchShown[k]! += on ? 1 : -1) > 0;
+  };
   const batchIds = new Map<string, Int32Array[]>();
   /**
    * Per batch, its instances' fade codes (lod-fade.ts: a texel each, read by the batch's
@@ -1172,6 +1185,8 @@ export function createProps(
     for (const b of built) {
       const k = batches.length;
       batches.push(b.mesh);
+      batchShown.push(0);
+      b.mesh.visible = false;
       batchFades.push({
         ids: { value: fadeTexture(b.mesh.maxInstanceCount) },
         fading: 0,
@@ -1366,7 +1381,7 @@ export function createProps(
       for (let k = 0; k < ids.length; k++) {
         const slot = ids[k];
         if (k !== keep && k !== also && slot && slot[i]! >= 0) {
-          batches[k]!.setVisibleAt(slot[i]!, false);
+          showBatched(k, slot[i]!, false);
           setBatchCode(k, slot[i]!, 0);
         }
       }
@@ -1442,11 +1457,13 @@ export function createProps(
         if (slot[i]! < 0) {
           slot[i] = batch.addInstance(geometry);
           batch.setMatrixAt(slot[i]!, matrix.fromArray(mats, i * 16));
-          if (!seen) batch.setVisibleAt(slot[i]!, false);
+          // (A new instance is shown.)
+          batch.visible = ++batchShown[k]! > 0;
+          if (!seen) showBatched(k, slot[i]!, false);
         } else {
           if (batch.getGeometryIdAt(slot[i]!) !== geometry)
             batch.setGeometryIdAt(slot[i]!, geometry);
-          batch.setVisibleAt(slot[i]!, seen);
+          showBatched(k, slot[i]!, seen);
         }
         setBatchCode(k, slot[i]!, code, state.pin, i * 4);
         return;
@@ -1650,11 +1667,10 @@ export function createProps(
         if (first < 0) continue;
         cuts++;
         if (lod.batched) {
-          const batch = batches[lod.batched.batch]!,
-            slot = batchIds.get(state.id)![lod.batched.batch]!;
+          const slot = batchIds.get(state.id)![lod.batched.batch]!;
           let n = kept;
           for (let s = first; s < lod.count; s++) {
-            batch.setVisibleAt(slot[members[s]!]!, inside[s] === 1);
+            showBatched(lod.batched.batch, slot[members[s]!]!, inside[s] === 1);
             n += inside[s]!;
           }
           lod.seen = n;

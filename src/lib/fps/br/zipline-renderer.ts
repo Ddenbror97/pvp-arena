@@ -1,3 +1,4 @@
+import { skipWhileEmpty } from "../empty-pool";
 import { LADDER, ladderParts, ladders } from "./ladders";
 import * as THREE from "three";
 import { ZIPLINE, ZIPLINES, zipStations } from "./zipline";
@@ -380,6 +381,7 @@ export function createZiplineRenderer(
   for (const m of [carriage, handle]) {
     m.frustumCulled = false;
     m.count = 0;
+    skipWhileEmpty(m);
     root.add(m);
   }
   scene.add(root);

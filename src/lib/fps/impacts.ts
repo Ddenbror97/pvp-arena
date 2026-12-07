@@ -1,3 +1,4 @@
+import { skipWhileEmpty } from "./empty-pool";
 import * as THREE from "three";
 import type { Vector } from "./collision";
 import {
@@ -330,6 +331,7 @@ export function createImpactEffects(scene: THREE.Scene, options: ImpactOptions =
     mesh.count = 0;
     mesh.frustumCulled = false;
     mesh.renderOrder = 1;
+    skipWhileEmpty(mesh);
     scene.add(mesh);
     holes[kind] = { mesh, next: 0, texture };
   }

@@ -1,3 +1,4 @@
+import { skipWhileEmpty } from "./empty-pool";
 import * as THREE from "three";
 import { decalDepthOffset } from "./maps/depth-layers";
 import { DEFAULT_MAP, type GameMap } from "./maps/registry";
@@ -56,6 +57,7 @@ export function createBloodEffects(
   marks.name = "confirmed-blood-splatter";
   marks.count = 0;
   marks.frustumCulled = false;
+  skipWhileEmpty(marks);
   scene.add(marks);
   const dummy = new THREE.Object3D(),
     axis = new THREE.Vector3(0, 0, 1),
