@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { meshoptDecoder } from "./meshopt-workers";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { drawGlassOnce } from "./blended-once";
 import { fetchFpsAsset, fpsAssetHashesBuilt } from "./asset-cache";
@@ -127,7 +127,7 @@ export function retainAuthoredAsset(
   let entry = entries.get(url);
   if (!entry) {
     const loader = new GLTFLoader();
-    loader.setMeshoptDecoder(MeshoptDecoder);
+    loader.setMeshoptDecoder(meshoptDecoder());
     const max = options.textureMax;
     if (max !== undefined && Number.isFinite(max) && typeof createImageBitmap !== "undefined")
       loader.register((parser) => {
