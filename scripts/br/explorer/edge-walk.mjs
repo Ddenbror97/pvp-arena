@@ -9,6 +9,9 @@
  *   "set": "window.brSteadyMode.on = true" (optional, run in the page once it is up),
  *   "sequences": ["apron-walk", "apron-pan"] } ] }
  * "each": "(k) => …" is run in the page before each frame (k: the frame's number).
+ * A plan may bring sequences of its own beside its runs ("sequences": { "name": { "eye": …,
+ * "look": …, "step": …, "turn": …, "ground": true, "lookUp": 3, "frames": 40 } }), as the
+ * ones below are written; `turn` there in degrees a frame.
  * Runs that share a query share a page (the world loads once).
  * "scale": 3 draws a run at three times the size each way (and "set" the anti-aliasing off):
  * averaged back down by edge-walk.py it is the picture an ideal anti-aliasing would show, the
@@ -136,6 +139,9 @@ export const SEQUENCES = {
   },
 };
 
+// (A plan's own sequences, beside these.)
+Object.assign(SEQUENCES, plan.sequences ?? {});
+
 fs.mkdirSync(outDir, { recursive: true });
 const js = (
   await build({
@@ -251,9 +257,11 @@ for (const run of plan.runs) {
           Buffer.from(await page.evaluate(() => window.explorer.distances()), "base64"),
         );
     }
+    // (The view's height in degrees: 70 unless the run's query asks, as the page reads it.)
+    const fov = Number(new URLSearchParams(run.query).get("fov")) || 70;
     fs.writeFileSync(
       path.join(dir, "cameras.json"),
-      JSON.stringify({ width: W, height: H, fov: 70, cameras }),
+      JSON.stringify({ width: W, height: H, fov, cameras }),
     );
     console.log(
       `${run.name}.${name}: ${q.frames} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s`,

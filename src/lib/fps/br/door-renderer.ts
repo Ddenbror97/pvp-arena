@@ -19,6 +19,8 @@ import { DOOR_THICKNESS, type Door, type DoorSet } from "./doors";
  * "lag-spike sometimes in there"). A door swings 90° inward on its hinge in about a quarter
  * second. Presentation only: the server owns which doors are open, and their collision
  * (doors.ts) is unchanged.
+ *
+ * A lining goes with its building's near LOD (`DoorLods`), the one with the doorway it lines.
  */
 export const DOOR_DRAW_M = 260;
 const DRAW_M = DOOR_DRAW_M;
@@ -52,6 +54,17 @@ export type DoorLookData = {
   >;
 };
 export type DoorLook = { data: DoorLookData; atlas: THREE.Texture };
+
+/**
+ * The buildings' LODs, for the linings: each door's building (`owner`: doors.ts doorOwners; -1
+ * none), whether a building is drawn at its near LOD (`near`: props-renderer.ts nearDrawn), and
+ * a count that moves when any building's LOD does (`changes`: lodChanges).
+ */
+export type DoorLods = {
+  owner: Int32Array;
+  near: (placement: number) => boolean;
+  changes: () => number;
+};
 
 /** One door's fitted shape in the world (computed once, when first drawn). */
 type Fit = {
@@ -135,7 +148,29 @@ function fitOf(d: Door, look: DoorLook | null): Fit {
   };
 }
 
-export function createDoorRenderer(scene: THREE.Scene, set: DoorSet, look: DoorLook | null = null) {
+export function createDoorRenderer(
+  scene: THREE.Scene,
+  set: DoorSet,
+  look: DoorLook | null = null,
+  /**
+   * With the buildings' LODs a door's lining is drawn only where its building is drawn at its
+   * near LOD (owner, 2026-12-06, after the edges were steadied: "still ALOT of buildings windows
+   * that flimmer", "its mostly all buildings on the map"). A lining is fitted to the near LOD's
+   * doorway: as deep as the wall and the door frame built on it (`front`, `back`), flush with
+   * the frame's face. The middle and far LODs have no doorway and no frame: a whole wall, the
+   * door in its picture. Every door within DRAW_M had its lining all the same, so past the near
+   * ring (70 to 260 m at the Low tier's view distance) it stood out of that wall by the frame's
+   * depth, 7 cm on the towns' houses: two pale strips and a head a third of a pixel wide and
+   * less round every door, each drawn in one frame and missed in the next as the camera moved.
+   * On his Intel UHD, walking in Riverwood, a house 92 m off on its middle LOD: 278 points of
+   * it wandering by more than 4 grey levels and 34 by more than 8 with the linings, 184 and 13
+   * without (looking round: 303 and 44, 197 and 7); the houses at their near LOD the same to
+   * a point. A lining comes and goes whole with the LOD (it is under a third of a pixel wide
+   * where that changes), and the leaf is drawn as before: behind the whole wall it is not seen.
+   * Without (tools, tests): every lining within reach.
+   */
+  lods: DoorLods | null = null,
+) {
   const n = set.doors.length;
   const box = new THREE.BoxGeometry(1, 1, 1);
   const rects = new Float32Array(MAX_DRAWN * 4);
@@ -254,6 +289,21 @@ export function createDoorRenderer(scene: THREE.Scene, set: DoorSet, look: DoorL
   };
 
   const none = new THREE.Matrix4().makeScale(0, 0, 0);
+  /** Whether the lining in each place is laid out (and not its three boxes left empty). */
+  const lined = new Uint8Array(MAX_DRAWN);
+  /** A door has a lining, and its building is drawn with the doorway it lines. */
+  const wantsLining = (id: number, f: Fit) => {
+    if (!(f.lining > 0)) return false;
+    const at = lods ? (lods.owner[id] ?? -1) : -1;
+    return at < 0 || lods!.near(at);
+  };
+  /** (A door's lining has its door's place: one without leaves its three boxes empty.) */
+  const layLining = (id: number, i: number, f: Fit) => {
+    const on = wantsLining(id, f);
+    lined[i] = on ? 1 : 0;
+    if (on) lining(i, f);
+    else for (let k = 0; k < 3; k++) linings.setMatrixAt(i * 3 + k, none);
+  };
   /** Put a door in a place in the buffers. */
   const place = (id: number, i: number) => {
     slot[id] = i;
@@ -265,9 +315,31 @@ export function createDoorRenderer(scene: THREE.Scene, set: DoorSet, look: DoorL
       rects.set([rx / aw, 1 - (ry + rh) / ah, rw / aw, rh / ah], i * 4);
     }
     write(id);
-    // (A door's lining has its door's place: one without leaves its three boxes empty.)
-    if (f.lining > 0) lining(i, f);
-    else for (let k = 0; k < 3; k++) linings.setMatrixAt(i * 3 + k, none);
+    layLining(id, i, f);
+  };
+  /** The buildings' LODs' count (`DoorLods.changes`) the linings were last matched at. */
+  let seen = lods ? lods.changes() : 0;
+  /**
+   * The linings of the doors drawn, as their buildings' LODs are now: only those of a building
+   * that took its near LOD or left it are written, and only they go up.
+   */
+  const match = () => {
+    seen = lods!.changes();
+    let moved = false,
+      coloured = false;
+    for (let i = 0; i < drawn.length; i++) {
+      const id = drawn[i]!,
+        f = fit(id);
+      if (!(f.lining > 0) || wantsLining(id, f) === (lined[i] === 1)) continue;
+      layLining(id, i, f);
+      linings.instanceMatrix.addUpdateRange(i * 48, 48);
+      moved = true;
+      if (!lined[i] || !linings.instanceColor) continue;
+      linings.instanceColor.addUpdateRange(i * 9, 9);
+      coloured = true;
+    }
+    if (moved) linings.instanceMatrix.needsUpdate = true;
+    if (coloured) linings.instanceColor!.needsUpdate = true;
   };
   const pick = (x: number, z: number) => {
     pickedX = x;
@@ -344,6 +416,8 @@ export function createDoorRenderer(scene: THREE.Scene, set: DoorSet, look: DoorL
     },
     update(dtMs: number, _now: number, camera: THREE.Vector3) {
       if (Math.hypot(camera.x - pickedX, camera.z - pickedZ) > REPICK_M) pick(camera.x, camera.z);
+      // (The net under `follow`: where nothing calls it, the linings are a frame behind.)
+      if (lods && lods.changes() !== seen) match();
       const step = (SPEED * dtMs) / 1000;
       for (const id of moving) {
         const a = angle[id]!,
@@ -353,9 +427,25 @@ export function createDoorRenderer(scene: THREE.Scene, set: DoorSet, look: DoorL
         if (angle[id] === t) moving.delete(id);
       }
     },
-    /** The doors drawn now (ids), and how often the set has been worked out (tests). */
+    /**
+     * After the frame's LODs are chosen: the linings of the doors whose buildings changed LOD
+     * in it (nothing to do in a frame where none did).
+     */
+    follow() {
+      if (lods && lods.changes() !== seen) match();
+    },
+    /**
+     * The doors drawn now (ids), those of them with their lining laid out, and how often the
+     * set has been worked out (tests).
+     */
     stats() {
-      return { drawn: [...drawn], picks, panels, linings };
+      return {
+        drawn: [...drawn],
+        lined: drawn.filter((_, i) => lined[i] === 1),
+        picks,
+        panels,
+        linings,
+      };
     },
     dispose() {
       for (const m of [panels, linings]) {

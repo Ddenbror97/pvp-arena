@@ -220,7 +220,7 @@ import {
 import { createOperatorFigure } from "./operator-figure";
 import { createOperatorGunBatch } from "../operator-gun-batch";
 import { createDoorRenderer } from "./door-renderer";
-import { DOOR_REACH, hullOnDoor, rayDoor, withDoors } from "./doors";
+import { DOOR_REACH, doorOwners, hullOnDoor, rayDoor, withDoors } from "./doors";
 import type { StaticWorld } from "./static-world";
 import {
   brReplayAfter,
@@ -1987,7 +1987,11 @@ export function createBrArena(
   void loadProneClip();
   const ready = (async () => {
     // The props' near LODs (53 MB) are not waited for: they load during the flight, below.
-    const loaded = await loadIslandScene(base, progress, downloads.signal, { streamNear: true });
+    // (Without MSAA, the buildings' trim is never drawn under a pixel wide: thin-bars.ts.)
+    const loaded = await loadIslandScene(base, progress, downloads.signal, {
+      streamNear: true,
+      thinBars: steadyLite,
+    });
     if (disposed) {
       loaded.dispose();
       return;
@@ -2058,7 +2062,12 @@ export function createBrArena(
       },
       () => vehicleGen,
     );
-    doorsFx = createDoorRenderer(scene, island.island.doors, island.doorLook);
+    // (A door's lining goes with its building's near LOD, as its windows do: door-renderer.ts.)
+    doorsFx = createDoorRenderer(scene, island.island.doors, island.doorLook, {
+      owner: doorOwners(island.island.layout, island.island.doors),
+      near: nearDrawn,
+      changes: island.lodChanges,
+    });
     zipFx = createZiplineRenderer(scene, (x, z) => island!.hf.heightAt(x, z));
     liftFx = createLiftRenderer(scene, island.loader, base, lifts(island.hf));
     ropeFx = createRopeRenderer(scene, island.hf);
@@ -3900,6 +3909,7 @@ export function createBrArena(
         setGroundFootprint(camera, drawSize.x, drawSize.y);
         island.update(camera);
         paneFx?.follow();
+        doorsFx?.follow();
         applyMineView();
         updateSceneRoots(scene, island.root);
         skins.step();
@@ -6435,8 +6445,10 @@ export function createBrArena(
     renderer.getDrawingBufferSize(drawSize);
     setGroundFootprint(camera, drawSize.x, drawSize.y);
     const { selectMs } = island.update(camera);
-    // The windows of the buildings that just changed LOD, in this frame (pane-renderer.ts).
+    // The windows of the buildings that just changed LOD, in this frame (pane-renderer.ts),
+    // and their doors' linings (door-renderer.ts).
     paneFx?.follow();
+    doorsFx?.follow();
     applyMineView();
     // Vehicles: the full model near, the far model beyond, for the camera as it is now.
     vehiclesFx?.present(camera, car?.id ?? -1, BASE_FOV);

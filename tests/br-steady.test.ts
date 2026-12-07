@@ -421,14 +421,21 @@ describe("the steadying pass", () => {
     expect(f).toContain("abs(dE + dW - 2.0 * d) + abs(dN + dS - 2.0 * d)");
     expect(f.match(/texture2D\(tDepth,/g)).toHaveLength(5);
     // Held whatever the jump: the larger of the shimmer rule's share and the hold's.
-    expect(f).toContain("float hold = uEdge.x * edge * same * still;");
+    expect(f).toContain("float hold = edge * still * max(uEdge.x * same, uEdge.w * behind);");
     expect(f).toContain("share = max(share, hold);");
     expect(f).toContain("c = mix(c, h, share * reach);");
-    // Only the same surface as a frame ago (tighter than the blend's own check). What is drawn
-    // where something else stood a frame ago is shown at once: taking what stood behind for a
-    // past too steadied a roof's edge further, and would hide a grenade in the air.
-    expect(f).toContain("float same = 1.0 - smoothstep(tight, 2.0 * tight, off);");
-    expect(f).not.toContain("float behind");
+    // Its past: most of it over the same surface as a frame ago (tighter than the blend's own
+    // check), and less of it over what stood behind then. A window's bar or a roof's edge is
+    // drawn, as the view moves, where a frame ago it was not: shown at once it blinked in at
+    // its full contrast (owner, 2026-12-06, after the hold over the same surface alone:
+    // "still ALOT of buildings windows that flimmer"). Never what stood in front (a thing gone
+    // from there), and a mover's past, kept as a distance under nothing, is neither.
+    expect(f).toContain("float further = texture2D(tHistory, uv).a - was.w;");
+    expect(f).toContain("behind = step(0.0, further);");
+    expect(f).toContain("float same = valid * (1.0 - smoothstep(tight, 2.0 * tight, off));");
+    // (The pass's own rule still asks for the same surface: only the hold takes the other.)
+    expect(f).toContain("if (valid > 0.5 || hold > 0.0) {");
+    expect(f).toMatch(/if \(valid > 0\.5\) \{\s+#ifdef STEADY_SLIM/);
     // Nothing that moves (the scene's alpha: mover-mask.ts). No rule of its own for a new
     // light: the clamp to the colours round the pixel lets one through, and such a rule washed
     // out the dark panes of a town seen from under the canopy.
@@ -441,21 +448,27 @@ describe("the steadying pass", () => {
     // What moves keeps no past: the next frame finds nothing of it to hold or to blend.
     expect(f).toContain("steadyOut = vec4(swell(c), moves > 0.5 ? -dist : dist);");
     // Most of the past, never all of it; none before there is a frame to remember.
-    const u = pass.uniforms["uEdge"]!.value as THREE.Vector3;
+    const u = pass.uniforms["uEdge"]!.value as THREE.Vector4;
     expect(u.x).toBe(STEADY.edge.strength);
+    // What stood behind: less of it than of the same surface, so what newly appears is seen
+    // from its first frame (a quarter of it at least), and is all there within a few.
+    expect(u.w).toBe(STEADY.edge.behind);
+    expect(STEADY.edge.behind).toBeLessThan(STEADY.edge.strength);
+    expect(STEADY.edge.behind).toBeLessThanOrEqual(0.8);
     expect(STEADY.edge.strength).toBeGreaterThan(STEADY.strength);
     expect(STEADY.edge.strength).toBeLessThanOrEqual(0.96);
     expect([u.y, u.z]).toEqual([STEADY.edge.from, STEADY.edge.to]);
     const first = drawn.filter((d) => d.material.name === "br-steady");
     expect(first).toHaveLength(3);
-    // A pass may ask for less of it, or none (`hold`).
+    // A pass may ask for less of it, or none (`hold`): less, or none, of both shares.
+    const edgeNow = () =>
+      drawn.filter((d) => d.material.name === "br-steady").at(-1)!.material.uniforms["uEdge"]!
+        .value as THREE.Vector4;
+    target.steady({ ...foot, hold: STEADY.edge.strength / 2 });
+    expect(edgeNow().x).toBeCloseTo(STEADY.edge.strength / 2, 9);
+    expect(edgeNow().w).toBeCloseTo(STEADY.edge.behind / 2, 9);
     target.steady({ ...foot, hold: 0 });
-    expect(
-      (
-        drawn.filter((d) => d.material.name === "br-steady").at(-1)!.material.uniforms["uEdge"]!
-          .value as THREE.Vector3
-      ).x,
-    ).toBe(0);
+    expect([edgeNow().x, edgeNow().w]).toEqual([0, 0]);
     target.dispose();
     // The full pass (the high tier, 4× MSAA) is as it was: no edge hold compiled into it.
     const high = fakeRenderer();

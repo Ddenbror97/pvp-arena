@@ -7,6 +7,15 @@ import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
 import { ORIGIN, repaints, weathers, type BuildingWeather } from "./building-weather";
 import { drawGlassApart, finishGlass, glassOfAlpha, NO_GLASS, splitGlass } from "./facade-glass";
 import { applyWindowFrames, isWindowFrames } from "./window-frames";
+import {
+  applyThinBars,
+  BAR_A,
+  BAR_B,
+  barAttributes,
+  hasTrim,
+  noBars,
+  trackBarView,
+} from "./thin-bars";
 import { prepareFoliageMaterial } from "./foliage-material";
 import { markFoliage } from "./sharpen";
 import { applySuperstoreStyle, SUPERSTORE_STYLED } from "./superstore-style";
@@ -613,6 +622,7 @@ export function createProps(
     fades = true,
     pinned = true,
     warmLead = WARM_LEAD,
+    thinBars = false,
   }: {
     preload?: boolean | "far";
     /** Close-up surface grain on the buildings' near LOD (building-detail.ts; off: low tier). */
@@ -631,6 +641,11 @@ export function createProps(
     pinned?: boolean;
     /** WARM_LEAD (s; 0: textures warmed from where the camera is only, as before). */
     warmLead?: number;
+    /**
+     * The trim's thin bars never drawn under a pixel wide (thin-bars.ts): for the tiers
+     * without MSAA.
+     */
+    thinBars?: boolean;
   } = {},
 ): PropsControls {
   const root = new THREE.Group();
@@ -921,6 +936,23 @@ export function createProps(
       // Window frames that fade out with distance (window-frames.ts: dress_generic.mjs's bars).
       if (level === 0 && !Array.isArray(mesh.material) && isWindowFrames(mesh.material))
         applyWindowFrames(mesh.material);
+      // The trim's bars (sills, heads, glazing bars, rails and their posts) a pixel wide where
+      // they would be thinner, and not drawn under half of one (thin-bars.ts): the near LOD,
+      // and the middle one where it keeps them. Not the far LOD: a picture of the building.
+      // (Every trim material takes the shader, bars or none: one program for them all, as
+      // before. A mesh with no bar carries the two attributes all the same, as nothing.)
+      let barred = false;
+      if (thinBars && !Array.isArray(mesh.material) && hasTrim(mesh.material)) {
+        applyThinBars(mesh.material);
+        const found =
+          level === 0 || level < state.lods.length - 1
+            ? barAttributes(mesh.geometry, mesh.matrixWorld)
+            : null;
+        const [a, b] = found ? [found.a, found.b] : noBars();
+        mesh.geometry.setAttribute(BAR_A, a);
+        mesh.geometry.setAttribute(BAR_B, b);
+        barred = !!found;
+      }
       // A room's surfaces in the building's other materials, in the rooms' shade from outside
       // (interior-style.ts applyRoomShade: the faces room_surfaces.mjs marked).
       if (
@@ -1004,6 +1036,7 @@ export function createProps(
         // Culled against the view by one sphere round the instances it draws now (selectModel).
         im.boundingSphere = new THREE.Sphere(new THREE.Vector3(), -1);
         im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        if (barred) trackBarView(im);
         root.add(im);
         meshes.push(im);
         local.push(mesh.matrixWorld.clone());

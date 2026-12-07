@@ -137,11 +137,21 @@ export function reversedDepthSupported(): boolean {
  * moves, 20–60 m off, the hold measured as next to nothing on it (a meadow's detail 1.5 %
  * softer, its frame-to-frame change 1.5 % less). No tap is added: the pass costs what it did.
  *
- * Only the same surface: what is drawn where a frame ago something else stood is shown at
- * once. Taking what stood behind for a past as well (a roof's edge as it moves on a pixel, a
- * mast a pixel thin: drawn where a frame ago it was not) was tried: the airfield's tower went
- * from 34 flashing points to 14, and its mast, which blinks, all but vanished while walking.
- * So would a grenade in the air or anything else that moves and has no mark: taken out.
+ * Most of it over the same surface as a frame ago, less of it (`behind`) over what stood
+ * behind a frame ago. On an island that stands still, a point drawn now was in view a frame
+ * ago too, at the place this pass works out: if something further off was drawn there, the
+ * point was not drawn then. That is a thing thinner than a pixel, drawn in the rows whose
+ * middles it happens to cover: a leaf at the rim of a tree's crown, a mast, a wire against the
+ * sky. Shown at once it is there, gone and there again at its full contrast; it now comes in at
+ * a quarter of it and builds up while it stays, as it would be grey, not black, under
+ * anti-aliasing. (The whole share was tried first, 2026-12-06: the airfield's tower went from
+ * 34 flashing points to 14 and its masts all but vanished while walking. At three quarters
+ * they are faint lines in the frames that draw them; shown at once they were two black strokes
+ * in one frame and nothing in the next.) What moves on its own does arrive where something
+ * else stood: marked, it is not held at all (mover-mask.ts: players, vehicles, canopies,
+ * grenades, aircraft, crates); not marked (a door swinging, a rope thrown), the pixels it
+ * newly covers each frame come in soft. The trim of the buildings, the thinnest thing there
+ * was most of, is not left to this: thin-bars.ts draws it a pixel wide.
  *
  * A light that was not there a frame ago needs no rule of its own: the past is clamped to the
  * colours round the pixel now, so a flash, a fire or a laser's glow (anything three pixels
@@ -204,7 +214,8 @@ export const STEADY = {
    * of the standing world, what counts as an edge (the break in the depth's run, as a share of
    * the distance: none under `from`, all over `to`; a frame 5 cm proud of its pane is 0.001 at
    * 50 m), and how near the past's surface must be to count as the same one (`sameShare` of
-   * the distance plus `sameMetres`; twice that: not at all).
+   * the distance plus `sameMetres`; twice that: not at all). `behind`: the past's share where
+   * it was something further off (a thing thinner than a pixel, not drawn a frame ago).
    *
    * The share, measured on the airfield's sheds and Northstar's blocks. Headless (points
    * flashing as an eye following the view sees it, 309 and 624 before the hold, and how much
@@ -215,8 +226,19 @@ export const STEADY = {
    * before): 2,612 and 7,191 at 0.88, 1,992 and 6,053 at 0.92, 1,477 and 5,146 at 0.95.
    * 0.92: past it the edges soften for less and less gained, and the past takes longer to let
    * go once you stand still (to nine tenths in 28 frames; 45 at 0.95: a second on that GPU).
+   *
+   * `behind`, on the same GPU from a field in Riverwood (walking; points of a tree's crown
+   * against the sky whose brightness wanders by over 4 and over 8 grey levels with the view
+   * followed): 403 and 42 with none of it, 243 and 31 at a half, 232 and 30 at 0.75.
    */
-  edge: { strength: 0.92, from: 1e-4, to: 4e-4, sameShare: 0.01, sameMetres: 0.15 },
+  edge: {
+    strength: 0.92,
+    behind: 0.75,
+    from: 1e-4,
+    to: 4e-4,
+    sameShare: 0.01,
+    sameMetres: 0.15,
+  },
   /** Frames without it after which its two history buffers are freed. */
   idleFrames: 600,
 };
@@ -277,6 +299,8 @@ export type SteadyArgs = {
   lite?: boolean;
   /** The edge hold's share of the past (STEADY.edge.strength unless given; 0: none). */
   hold?: number;
+  /** Its share over what stood behind an edge (STEADY.edge.behind, less with `hold`; tools). */
+  holdBehind?: number;
 };
 
 /** The player's or tester's switch: localStorage "br-steady" = "off" (never throws). */
@@ -495,8 +519,9 @@ export function createSceneTarget(
       uRange: { value: new THREE.Vector4(STEADY.near, STEADY.far, 0, 0) },
       // A jump: from x to y.
       uJump: { value: new THREE.Vector2(STEADY.from, STEADY.to) },
-      // The edge hold (STEADY.edge): its share of the past; an edge from y to z.
-      uEdge: { value: new THREE.Vector3(0, STEADY.edge.from, STEADY.edge.to) },
+      // The edge hold (STEADY.edge): the past's share over the same surface (x) and over what
+      // stood behind (w); an edge from y to z.
+      uEdge: { value: new THREE.Vector4(0, STEADY.edge.from, STEADY.edge.to, 0) },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -518,7 +543,7 @@ export function createSceneTarget(
       uniform float uStrength;
       uniform vec4 uRange;
       uniform vec2 uJump;
-      uniform vec3 uEdge;
+      uniform vec4 uEdge;
       varying vec2 vUv;
       #define STEADY_DEPTH ${STEADY.depth.toFixed(3)}
       // (Tools: the alpha from which a pixel counts as standing still.)
@@ -645,44 +670,63 @@ export function createSceneTarget(
         // this point was. A thing that moves on its own (the aircraft you sit in, your canopy,
         // another player) was somewhere else, and what stood behind it then is not its past.
         float off = 0.0;
+        #ifdef STEADY_EDGE
+        float behind = 0.0;
+        #endif
         if (valid > 0.5) {
-          off = abs(texture2D(tHistory, uv).a - was.w);
+          float further = texture2D(tHistory, uv).a - was.w;
+          off = abs(further);
           valid = step(off, STEADY_DEPTH * was.w + 0.3);
+          #ifdef STEADY_EDGE
+          // (What stood there a frame ago was behind this surface. A mover's past, kept as a
+          // distance under nothing, is never that.)
+          behind = step(0.0, further);
+          #endif
         }
+        #ifdef STEADY_EDGE
+        // The edge hold (STEADY.edge): an edge of the standing world keeps the mean of what
+        // the last frames drew there, whatever the jump: most of it over the same surface as
+        // a frame ago, less of it over what stood behind (a window's bar or a roof's edge
+        // drawn where a frame ago it was not: shown at once it blinks in at its full contrast,
+        // however it is let go).
+        float tight = ${STEADY.edge.sameShare.toFixed(3)} * was.w + ${STEADY.edge.sameMetres.toFixed(3)};
+        float same = valid * (1.0 - smoothstep(tight, 2.0 * tight, off));
+        float hold = edge * still * max(uEdge.x * same, uEdge.w * behind);
+        #ifdef STEADY_SHOW
+        if (max(valid, behind) > 0.5) {
+          steadyOut = vec4(swell(vec3(edge, still * 0.5, max(same, 0.5 * behind)) * 0.6), dist);
+          return;
+        }
+        #endif
+        if (valid > 0.5 || hold > 0.0) {
+        #else
         // (Off the previous frame, or behind its camera: this frame alone, and no arithmetic
         // on what was read there.)
         if (valid > 0.5) {
+        #endif
           vec3 h = clamp(squash(before(tHistory, uv)), lo, hi);
-          #ifdef STEADY_SLIM
-          // (The last frame's brightness as drawn: one filtered tap.)
-          float g = abs(lumaNow - texture2D(tDrawn, uv).r);
-          #else
-          // (The last frame as drawn, read the same way: squashed already.)
-          vec3 was0 = before(tDrawn, uv);
-          // Only where this frame disagrees with the last: a pixel that kept its colour is
-          // shown as drawn (and remembered so), so a picture that is merely moving stays as
-          // sharp as it was; one that jumped is held near where it was.
-          // (Measured as the eye sees it: a step from dark green to black is a jump.)
-          vec3 gap = abs(sqrt(c) - sqrt(was0));
-          float g = max(gap.r, max(gap.g, gap.b));
-          #endif
-          float jump = smoothstep(uJump.x, uJump.y, g);
-          // (On foot: only the shimmer; a tracer, a flash, a player stepping out as drawn.)
-          if (uRange.w > uRange.z) jump *= 1.0 - smoothstep(uRange.z, uRange.w, g);
-          float share = uStrength * jump;
+          float share = 0.0;
+          if (valid > 0.5) {
+            #ifdef STEADY_SLIM
+            // (The last frame's brightness as drawn: one filtered tap.)
+            float g = abs(lumaNow - texture2D(tDrawn, uv).r);
+            #else
+            // (The last frame as drawn, read the same way: squashed already.)
+            vec3 was0 = before(tDrawn, uv);
+            // Only where this frame disagrees with the last: a pixel that kept its colour is
+            // shown as drawn (and remembered so), so a picture that is merely moving stays as
+            // sharp as it was; one that jumped is held near where it was.
+            // (Measured as the eye sees it: a step from dark green to black is a jump.)
+            vec3 gap = abs(sqrt(c) - sqrt(was0));
+            float g = max(gap.r, max(gap.g, gap.b));
+            #endif
+            float jump = smoothstep(uJump.x, uJump.y, g);
+            // (On foot: only the shimmer; a tracer, a flash, a player stepping out as drawn.)
+            if (uRange.w > uRange.z) jump *= 1.0 - smoothstep(uRange.z, uRange.w, g);
+            share = uStrength * jump;
+          }
           #ifdef STEADY_EDGE
-          // The edge hold (STEADY.edge): an edge of the standing world keeps the mean of what
-          // the last frames drew there, whatever the jump. Only over the same surface as a
-          // frame ago: what is drawn where a frame ago something else stood (a grenade in the
-          // air, a door's edge, a rail a pixel thin) is shown at once.
-          float tight = ${STEADY.edge.sameShare.toFixed(3)} * was.w + ${STEADY.edge.sameMetres.toFixed(3)};
-          float same = 1.0 - smoothstep(tight, 2.0 * tight, off);
-          float hold = uEdge.x * edge * same * still;
           share = max(share, hold);
-          #ifdef STEADY_SHOW
-          steadyOut = vec4(swell(vec3(edge, still * 0.5, same) * 0.6), dist);
-          return;
-          #endif
           #endif
           c = mix(c, h, share * reach);
         }
@@ -809,7 +853,13 @@ export function createSceneTarget(
         Number.isFinite(capTo) ? capTo : 0,
       );
       u["uJump"]!.value.set(steady!.from ?? STEADY.from, steady!.to ?? STEADY.to);
-      u["uEdge"]!.value.x = remembered ? Math.min(0.98, steady!.hold ?? STEADY.edge.strength) : 0;
+      // (Less of the hold, or none, is less of both its shares.)
+      const hold = remembered ? Math.min(0.98, steady!.hold ?? STEADY.edge.strength) : 0;
+      u["uEdge"]!.value.x = hold;
+      u["uEdge"]!.value.w = Math.min(
+        hold,
+        steady!.holdBehind ?? STEADY.edge.behind * (hold / STEADY.edge.strength),
+      );
       renderer.setRenderTarget(history[to]!);
       // (Every pixel is written: no clear first. Release audit 2026-11-24, Intel UHD at 720p:
       // the clear of the two half-float pictures was a fifth of the pass.)

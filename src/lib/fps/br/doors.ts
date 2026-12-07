@@ -474,6 +474,27 @@ export function islandDoors(layout: readonly Placement[], collision: CollisionDa
   return { doors, cells, minY, maxY };
 }
 
+/**
+ * Each door's building: its index in the layout. The doors are listed building by building in
+ * layout order, each building's by doorway from 0 (`islandDoors`), so the list says whose each
+ * is. For the renderer, which draws a door's lining only where its building is drawn at its
+ * near LOD (door-renderer.ts); the match room has no use for it and does not hold it.
+ */
+export function doorOwners(layout: readonly Placement[], set: DoorSet): Int32Array {
+  const { doors } = set;
+  const owner = new Int32Array(doors.length).fill(-1);
+  let id = 0;
+  for (let at = 0; at < layout.length && id < doors.length; at++) {
+    const { model } = layout[at]!;
+    for (let index = 0; id < doors.length; index++, id++) {
+      const d = doors[id]!;
+      if (d.model !== model || d.index !== index) break;
+      owner[id] = at;
+    }
+  }
+  return owner;
+}
+
 const CELL = 16;
 const cellOf = (v: number) => Math.floor(v / CELL);
 const cellKey = (c: number, r: number) => (r + 2048) * 4096 + c + 2048;
