@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { OutfitLod, measuredBody, outfitLods } from "@/lib/fps/character-skin-mesh";
+import { OutfitLod, bindOutfit, measuredBody, outfitLods } from "@/lib/fps/character-skin-mesh";
 
 /** A skinned mesh on a one-bone skeleton, named and with extras as GLTFLoader leaves them. */
 function skinned(name: string, extras: Record<string, unknown> = {}) {
@@ -93,6 +93,65 @@ describe("skin outfit levels of detail (character-skin-mesh.ts)", () => {
     expect(lod.getCurrentLevel()).toBe(1);
     lod.update(camera(60));
     expect(lod.getCurrentLevel()).toBe(2);
+  });
+
+  it("draws each level without its own vest where the vest is left out (the battle royale)", () => {
+    // A character (one skinned base mesh) and an outfit of four triangles, the last its vest
+    // (vestStart 9); its levels each with their own vest range, as skin_lods.mjs writes them.
+    const outfit = (name: string, triangles: number, extras: Record<string, unknown>) => {
+      const m = skinned(name, extras);
+      m.geometry.setIndex(Array.from({ length: triangles * 3 }, (_, i) => i % 3));
+      // (On the one bone: bindOutfit works out the outfit's bounds by skinning it once.)
+      m.geometry.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(new Uint16Array(12), 4));
+      m.geometry.setAttribute(
+        "skinWeight",
+        new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4),
+      );
+      return m;
+    };
+    const character = () => {
+      const root = new THREE.Group();
+      root.add(skinned("Object_8"));
+      return root;
+    };
+    const source = outfit("police-outfit", 4, { vestStart: 9 });
+    const levels = [
+      { mesh: outfit("police-lod1-outfit", 3, { lodDistance: 8, vestStart: 6 }), distance: 8 },
+      { mesh: outfit("police-lod2-outfit", 2, { lodDistance: 24, vestStart: 3 }), distance: 24 },
+    ];
+    const drawn = (root: THREE.Object3D) => {
+      const out: [string, number][] = [];
+      root.traverse((o) => {
+        const m = o as THREE.SkinnedMesh;
+        if (m.userData["skinOutfit"])
+          out.push([m.name, Math.min(m.geometry.drawRange.count, m.geometry.index!.count)]);
+      });
+      return out.sort();
+    };
+    // Without the vest: every level, each cut at its own vest.
+    const br = character();
+    expect(bindOutfit(source, br, { noVest: true }, levels)).not.toBeNull();
+    expect(br.getObjectByName("skin-outfit-lod")).toBeInstanceOf(OutfitLod);
+    expect(drawn(br)).toEqual([
+      ["skin-outfit", 9],
+      ["skin-outfit-lod1", 6],
+      ["skin-outfit-lod2", 3],
+    ]);
+    // With it: the levels whole.
+    const arena = character();
+    bindOutfit(source, arena, { noVest: false }, levels);
+    expect(drawn(arena)).toEqual([
+      ["skin-outfit", 12],
+      ["skin-outfit-lod1", 9],
+      ["skin-outfit-lod2", 6],
+    ]);
+    // A level without a vest range of its own (a file made before the levels kept the vest
+    // apart) would show the vest: the outfit is drawn whole, without levels.
+    const old = character();
+    const unmarked = [{ mesh: outfit("police-lod1-outfit", 3, { lodDistance: 8 }), distance: 8 }];
+    bindOutfit(source, old, { noVest: true }, unmarked);
+    expect(old.getObjectByName("skin-outfit-lod")).toBeUndefined();
+    expect(drawn(old)).toEqual([["skin-outfit", 9]]);
   });
 
   it("measures a character by its full outfit, whichever level the distance shows", () => {
