@@ -421,7 +421,12 @@ export function BrCentre({
         <div
           className={`br-hitmark ${hit!.head ? "head" : ""} ${hit!.kill ? "kill" : ""}`}
           aria-hidden
-        />
+        >
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
       )}
       {action && (
         <div className={`br-progress ${action.icon ? "with-icon" : ""}`} role="status">
