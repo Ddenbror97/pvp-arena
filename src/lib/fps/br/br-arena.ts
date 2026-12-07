@@ -857,7 +857,7 @@ export function createBrArena(
   const drawOrder = orderOpaqueByProgram(renderer);
   // Flat varyings from a triangle's first vertex: no geometry shader behind the trees' programs
   // on Windows (provoking-vertex.ts).
-  provokeByFirstVertex(renderer);
+  const provoking = provokeByFirstVertex(renderer);
   setTextureQuality(renderer, tier.tier);
   // The low and balanced tiers' anti-aliasing (lowTierAa): FXAA in the present pass by default.
   const lowAa =
@@ -6991,6 +6991,7 @@ export function createBrArena(
       renderer.domElement.removeEventListener("click", lock);
       resizeObserver.disconnect();
       context.dispose();
+      provoking.dispose();
       gpu.dispose();
       overlay.dispose();
       loot?.dispose();

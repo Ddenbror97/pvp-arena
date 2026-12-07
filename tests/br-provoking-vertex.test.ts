@@ -26,6 +26,11 @@ function fakeRenderer(supported: boolean) {
     domElement: {
       addEventListener: (type: string, f: () => void) =>
         void listeners.set(type, [...(listeners.get(type) ?? []), f]),
+      removeEventListener: (type: string, f: () => void) =>
+        void listeners.set(
+          type,
+          (listeners.get(type) ?? []).filter((g) => g !== f),
+        ),
     },
   };
   return {
@@ -39,13 +44,13 @@ function fakeRenderer(supported: boolean) {
 describe("flat varyings take the first vertex (provoking-vertex.ts)", () => {
   it("asks for the first-vertex rule where the browser has the extension", () => {
     const r = fakeRenderer(true);
-    expect(provokeByFirstVertex(r.renderer)).toBe(true);
+    expect(provokeByFirstVertex(r.renderer).set).toBe(true);
     expect(r.calls).toEqual([FIRST]);
   });
 
   it("draws as before where it has not", () => {
     const r = fakeRenderer(false);
-    expect(provokeByFirstVertex(r.renderer)).toBe(false);
+    expect(provokeByFirstVertex(r.renderer).set).toBe(false);
     expect(r.calls).toEqual([]);
   });
 
@@ -56,6 +61,13 @@ describe("flat varyings take the first vertex (provoking-vertex.ts)", () => {
     expect(r.calls).toEqual([FIRST, FIRST]);
     // (The extension is asked for anew: the old context's object is dead.)
     expect(r.getExtension).toHaveBeenCalledTimes(2);
+  });
+
+  it("listens to nothing once the renderer is disposed of", () => {
+    const r = fakeRenderer(true);
+    provokeByFirstVertex(r.renderer).dispose();
+    r.fire("webglcontextrestored");
+    expect(r.calls).toEqual([FIRST]);
   });
 });
 

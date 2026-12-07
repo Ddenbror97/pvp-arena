@@ -20,19 +20,27 @@ import type { WebGLRenderer } from "three";
  * worked out from its instance's own numbers and from uniforms, the same at all three vertices
  * of a triangle (tests/br-provoking-vertex.test.ts holds the shaders to that).
  *
- * Returns whether the rule was set (false: the browser has no such extension, and draws as
- * before). Set again after a lost context comes back: a new context starts at WebGL's rule.
+ * `set`: whether the rule was set (false: the browser has no such extension, and draws as
+ * before). It is set again after a lost context comes back (a new context starts at WebGL's
+ * rule), until `dispose` (the renderer's own end: nothing of it is left listening).
  */
-export function provokeByFirstVertex(renderer: WebGLRenderer): boolean {
-  const set = () => {
+export function provokeByFirstVertex(renderer: WebGLRenderer): {
+  readonly set: boolean;
+  dispose(): void;
+} {
+  const ask = () => {
     const gl = renderer.getContext();
     const ext = gl.getExtension("WEBGL_provoking_vertex") as ProvokingVertex | null;
     if (!ext) return false;
     ext.provokingVertexWEBGL(ext.FIRST_VERTEX_CONVENTION_WEBGL);
     return true;
   };
-  renderer.domElement.addEventListener("webglcontextrestored", set);
-  return set();
+  const again = () => void ask();
+  renderer.domElement.addEventListener("webglcontextrestored", again);
+  return {
+    set: ask(),
+    dispose: () => renderer.domElement.removeEventListener("webglcontextrestored", again),
+  };
 }
 
 /** WEBGL_provoking_vertex (not in TypeScript's DOM library yet). */
