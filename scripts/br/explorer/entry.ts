@@ -731,13 +731,154 @@ window.explorer = {
     };
   },
   /**
-   * The last frame drawn again three ways (lod-fade.ts): as it was, with every fade at its end
-   * (the incoming LODs whole) and at its start (the outgoing ones whole). Where those two
-   * differ, each pixel drawn should be one of them: `incoming`, `outgoing`, or `neither` (a
-   * hole in the fade, or both drawn over each other). `keep`: and a picture of it (the frame
-   * in grey, incoming magenta, outgoing green, neither red). Best with ?sharpen=off: the
-   * sharpening mixes each pixel with its neighbours.
+   * What each pixel of the last view shows, by model and material (the world's flicker audit,
+   * 2026-12-07): the view drawn again, `scale` times the size each way, with every opaque
+   * material replaced by one flat colour per object and material name. See-through ones (glass)
+   * are drawn over what is behind them, named "(see-through)": a pixel there shows the glass and
+   * what is behind it at once, which a measure that holds each point of the view still cannot
+   * follow (world-survey.py counts them apart); shader materials draw into depth only (id 0, as
+   * the sky). The far buildings and the water are drawn as themselves, only their colour
+   * replaced, last: their shaders move or drop what they draw (a proxy folds away while its
+   * model is drawn, the water is cut where the banks stand over it), and a flat colour in their
+   * place would draw what is not seen. Bars are drawn at their own width here (no thin-bar
+   * rule), so a thin thing still has its id at three times the size. The names and the
+   * materials are kept from one call to the next (one page walks many places: a material and
+   * its program made once). Returns the ids (base64 RGBA, top row first, 24-bit ids) and the
+   * names.
    */
+  ids(scale = 3) {
+    const gl = renderer.getContext();
+    const w = gl.drawingBufferWidth * scale,
+      h = gl.drawingBufferHeight * scale;
+    const target = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true });
+    const { names, byName, made } = idPass;
+    const swapped: Array<[THREE.Object3D, THREE.Material | THREE.Material[], boolean]> = [];
+    const idOf = (o: THREE.Object3D, m: THREE.Material, tag = "") => {
+      const key = `${o.name || o.type}|${m.name || m.type}${tag}`;
+      let id = byName.get(key);
+      if (id === undefined) byName.set(key, (id = names.push(key) - 1));
+      return id;
+    };
+    const colourOf = (id: number) =>
+      new THREE.Vector3((id & 255) / 255, ((id >> 8) & 255) / 255, (id >> 16) / 255);
+    const kept = (key: string, make: () => THREE.Material) => {
+      let m = made.get(key);
+      if (!m) made.set(key, (m = make()));
+      return m;
+    };
+    const flatId = (id: number, params: THREE.MeshBasicMaterialParameters) =>
+      kept(
+        `flat|${id}|${params.map?.uuid ?? ""}|${params.alphaTest}|${params.side}|${params.transparent}|${params.polygonOffset}|${params.polygonOffsetFactor}|${params.polygonOffsetUnits}`,
+        () => {
+          const f = new THREE.MeshBasicMaterial({ ...params, fog: false, toneMapped: false });
+          const colour = colourOf(id);
+          f.onBeforeCompile = (shader) => {
+            shader.uniforms["uBrId"] = { value: colour };
+            shader.fragmentShader = shader.fragmentShader
+              .replace("#include <common>", "#include <common>\nuniform vec3 uBrId;")
+              .replace("#include <opaque_fragment>", "gl_FragColor = vec4( uBrId, 1.0 );");
+          };
+          f.customProgramCacheKey = () => `br-id-${f.map ? 1 : 0}-${f.alphaTest}-${f.side}`;
+          return f;
+        },
+      );
+    // (Drawn after the opaque ones and over them where nearer; a picture keeps its cut-out.)
+    const seeThrough = (o: THREE.Object3D, m: THREE.Material): THREE.Material => {
+      if ((m as THREE.ShaderMaterial).isShaderMaterial) return flatHidden(m);
+      const src = m as THREE.MeshStandardMaterial;
+      return flatId(idOf(o, m, " (see-through)"), {
+        map: src.map ?? null,
+        alphaTest: src.map ? 0.5 : 0,
+        side: src.side,
+        transparent: true,
+        depthWrite: false,
+      });
+    };
+    const flat = (o: THREE.Object3D, m: THREE.Material): THREE.Material => {
+      if ((m as THREE.ShaderMaterial).isShaderMaterial)
+        return kept(`depth|${m.uuid}`, () => {
+          const depth = m.clone();
+          depth.colorWrite = false;
+          return depth;
+        });
+      const id = idOf(o, m);
+      if (m.name === "far-buildings" || o.name === "br-water")
+        return kept(`own|${m.uuid}|${id}`, () => {
+          const own = m.clone();
+          const base = m.onBeforeCompile.bind(m);
+          const colour = colourOf(id);
+          own.onBeforeCompile = (shader, r) => {
+            base(shader, r);
+            shader.uniforms["uBrId"] = { value: colour };
+            shader.fragmentShader = shader.fragmentShader
+              .replace("#include <common>", "#include <common>\nuniform vec3 uBrId;")
+              .replace(/\}\s*$/, "  gl_FragColor = vec4( uBrId, 1.0 );\n}");
+          };
+          const key = m.customProgramCacheKey();
+          own.customProgramCacheKey = () => `${key}|br-id`;
+          return own;
+        });
+      const src = m as THREE.MeshStandardMaterial;
+      return flatId(id, {
+        map: src.alphaTest > 0 ? (src.map ?? null) : null,
+        alphaTest: src.alphaTest,
+        side: src.side,
+        polygonOffset: src.polygonOffset,
+        polygonOffsetFactor: src.polygonOffsetFactor,
+        polygonOffsetUnits: src.polygonOffsetUnits,
+      });
+    };
+    scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || !o.visible) return;
+      swapped.push([o, mesh.material, o.visible]);
+      const swap = (m: THREE.Material) => (m.transparent ? seeThrough(o, m) : flat(o, m));
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
+    });
+    function flatHidden(m: THREE.Material) {
+      return kept(`none|${m.uuid}`, () => {
+        const none = m.clone();
+        none.visible = false;
+        return none;
+      });
+    }
+    // (The fog stays: a shader of its own may read it, and its colour is replaced after.)
+    const background = scene.background;
+    scene.background = null;
+    const bound = renderer.getRenderTarget();
+    const clear = renderer.getClearColor(new THREE.Color()),
+      clearAlpha = renderer.getClearAlpha();
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(0x000000, 1);
+    renderer.clear();
+    renderer.render(scene, camera);
+    const px = new Uint8Array(w * h * 4);
+    renderer.readRenderTargetPixels(target, 0, 0, w, h, px);
+    renderer.setRenderTarget(bound);
+    renderer.setClearColor(clear, clearAlpha);
+    scene.background = background;
+    for (const [o, m, v] of swapped) {
+      (o as THREE.Mesh).material = m;
+      o.visible = v;
+    }
+    target.dispose();
+    // Top row first, flipped in place; then base64 a few rows at a time (no copy of it all as a
+    // string: a 3x picture is 33 MB).
+    const row = w * 4,
+      line = new Uint8Array(row);
+    for (let y = 0; y < h >> 1; y++) {
+      const a = y * row,
+        b = (h - 1 - y) * row;
+      line.set(px.subarray(a, a + row));
+      px.copyWithin(a, b, b + row);
+      px.set(line, b);
+    }
+    const parts: string[] = [];
+    const step = 3 * 0x4000;
+    for (let i = 0; i < px.length; i += step)
+      parts.push(btoa(String.fromCharCode(...px.subarray(i, Math.min(px.length, i + step)))));
+    return { width: w, height: h, names, ids: parts.join("") };
+  },
   distances() {
     if (!sceneTarget) return "";
     const gl = renderer.getContext();
@@ -812,6 +953,14 @@ window.explorer = {
       movers.add(at.x, at.y + PLAYER_BOX.h / 2, at.z, PLAYER_BOX.w, PLAYER_BOX.h, PLAYER_BOX.w);
     movers.end();
   },
+  /**
+   * The last frame drawn again three ways (lod-fade.ts): as it was, with every fade at its end
+   * (the incoming LODs whole) and at its start (the outgoing ones whole). Where those two
+   * differ, each pixel drawn should be one of them: `incoming`, `outgoing`, or `neither` (a
+   * hole in the fade, or both drawn over each other). `keep`: and a picture of it (the frame
+   * in grey, incoming magenta, outgoing green, neither red). Best with ?sharpen=off: the
+   * sharpening mixes each pixel with its neighbours.
+   */
   async fadeViews(keep = false) {
     await ready;
     const clock = islandScene.fadeClock,
@@ -868,6 +1017,12 @@ window.explorer = {
 };
 /** `figure`: the stand-in and its mark. */
 let figure: THREE.Mesh | undefined, movers: MoverMask | undefined;
+/** `ids`: the names and the materials, kept from one call to the next. */
+const idPass = {
+  names: ["(sky, ground, water, other)"],
+  byName: new Map<string, number>(),
+  made: new Map<string, THREE.Material>(),
+};
 /** `distances`: its target and pass (made when first asked for). */
 let distanceTarget: THREE.WebGLRenderTarget | undefined, distancePass: THREE.Mesh | undefined;
 const distanceCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);

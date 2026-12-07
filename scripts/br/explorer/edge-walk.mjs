@@ -223,6 +223,18 @@ for (const run of plan.runs) {
     // Eight frames first, standing where the walk begins (the LODs chosen, their fades over,
     // the steadying pass's history made); then the walk.
     const WARM = 8;
+    // ("settle": real time to wait first, standing at the start: the LOD files a new place needs
+    // come from the page's server and are not there in the first frames after a long jump.)
+    if (q.settle) {
+      await page.evaluate(
+        ([p, l]) => window.explorer.frame(p, l, 100),
+        [
+          [ex, ey, ez],
+          [q.look[0], lookY, q.look[2]],
+        ],
+      );
+      await new Promise((r) => setTimeout(r, q.settle));
+    }
     const cameras = [];
     for (let i = -WARM; i < q.frames; i++) {
       const k = Math.max(0, i);
@@ -256,6 +268,16 @@ for (const run of plan.runs) {
           path.join(dir, `${String(i).padStart(3, "0")}.f16`),
           Buffer.from(await page.evaluate(() => window.explorer.distances()), "base64"),
         );
+      // "ids": true keeps what the first frame shows, model by model, at three times the size
+      // (window.explorer.ids), for flicker to be put down to the things that flicker.
+      if (run.ids && i === 0) {
+        const got = await page.evaluate(() => window.explorer.ids(3));
+        fs.writeFileSync(path.join(dir, "ids.rgba"), Buffer.from(got.ids, "base64"));
+        fs.writeFileSync(
+          path.join(dir, "ids.json"),
+          JSON.stringify({ width: got.width, height: got.height, names: got.names }),
+        );
+      }
     }
     // (The view's height in degrees: 70 unless the run's query asks, as the page reads it.)
     const fov = Number(new URLSearchParams(run.query).get("fov")) || 70;

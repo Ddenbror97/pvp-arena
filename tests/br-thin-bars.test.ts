@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { MeshoptDecoder } from "meshoptimizer";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
   applyThinBars,
   BAR_A,
@@ -11,9 +12,13 @@ import {
   barFrame,
   barScale,
   barWidth,
+  dropRims,
+  FRAME_MIN,
   findBars,
   hasTrim,
   noBars,
+  RIM_MATERIAL,
+  splitFrames,
   THIN_BARS,
 } from "@/lib/fps/br/thin-bars";
 
@@ -212,6 +217,195 @@ describe("which parts of a building's trim are bars", () => {
   });
 });
 
+/**
+ * A window frame of four 5 cm bars welded where they meet (thin-bars.ts splitFrames,
+ * 2026-12-07): art/blender/br/cut_windows.mjs frames each window it cuts that way, and the
+ * weld made the four one part, the size of the window: no bar, and drawn as it was, blinking
+ * from 30 m (the brick stores by the airfield's quonset, on the owner's Intel UHD).
+ */
+describe("a window frame welded at its corners", () => {
+  // The four sides of a window 1.2 m wide and 1.4 m high, 5 cm by 5 cm, as one welded mesh.
+  const sides = [
+    [-0.6, 0, 0, -0.55, 1.4, 0.05],
+    [0.55, 0, 0, 0.6, 1.4, 0.05],
+    [-0.55, 0, 0, 0.55, 0.05, 0.05],
+    [-0.55, 1.35, 0, 0.55, 1.4, 0.05],
+  ];
+  const welded = (list: number[][], ints: { scale: number } | null = null) => {
+    const { geometry, matrix } = boxes(list, ints);
+    return { geometry: mergeVertices(geometry), matrix };
+  };
+
+  it("is one part and no bar until it is cut into its four sides", () => {
+    const { geometry, matrix } = welded(sides);
+    expect(findBars(geometry, matrix)).toHaveLength(0);
+    const split = splitFrames(geometry, matrix);
+    expect(split.sides).not.toBeNull();
+    expect(split.geometry).not.toBe(geometry);
+    const bars = findBars(split.geometry, matrix, split.sides);
+    expect(bars).toHaveLength(4);
+    // Every vertex is in one side, and every side is 5 cm across both ways.
+    expect(bars.reduce((n, b) => n + b.part.length, 0)).toBe(
+      split.geometry.getAttribute("position").count,
+    );
+    for (const { frame } of bars) {
+      expect(2 * frame.a).toBeCloseTo(0.05, 3);
+      expect(2 * frame.b).toBeCloseTo(0.05, 3);
+      expect(frame.length).toBeGreaterThan(1);
+    }
+    // And the shader's attributes for all four.
+    expect(barAttributes(split.geometry, matrix, split.sides)?.bars).toBe(4);
+  });
+
+  it("gives a corner shared by two sides a copy for each: the same place, the same triangles", () => {
+    const { geometry, matrix } = welded(sides);
+    const split = splitFrames(geometry, matrix);
+    const before = geometry.getAttribute("position"),
+      after = split.geometry.getAttribute("position");
+    expect(after.count).toBeGreaterThan(before.count);
+    expect(split.geometry.getIndex()!.count).toBe(geometry.getIndex()!.count);
+    // Each triangle stands where it stood.
+    const at = (g: THREE.BufferGeometry, i: number) =>
+      new THREE.Vector3().fromBufferAttribute(
+        g.getAttribute("position") as THREE.BufferAttribute,
+        i,
+      );
+    const ia = geometry.getIndex()!.array,
+      ib = split.geometry.getIndex()!.array;
+    for (let k = 0; k < ia.length; k++)
+      expect(at(split.geometry, ib[k]!).distanceTo(at(geometry, ia[k]!))).toBeLessThan(1e-6);
+    // A vertex's side is the side of every triangle that uses it.
+    for (let k = 0; k < ib.length; k += 3)
+      expect(new Set([0, 1, 2].map((c) => split.sides![ib[k + c]!])).size).toBe(1);
+  });
+
+  it("a door's frame, three sides, is cut too; a panel, a wide frame and a lone bar are not", () => {
+    const door = welded([
+      [-0.5, 0, 0, -0.43, 2.1, 0.06],
+      [0.43, 0, 0, 0.5, 2.1, 0.06],
+      [-0.43, 2.03, 0, 0.43, 2.1, 0.06],
+    ]);
+    const split = splitFrames(door.geometry, door.matrix);
+    expect(findBars(split.geometry, door.matrix, split.sides)).toHaveLength(3);
+    // A pane welded into its frame: one part with faces over its middle, a panel, not a ring.
+    const panel = welded([...sides, [-0.55, 0.05, 0, 0.55, 1.35, 0.05]]);
+    expect(splitFrames(panel.geometry, panel.matrix).sides).toBeNull();
+    // Sides 40 cm wide are no bars: the frame stays whole.
+    const wide = welded([
+      [-1.2, 0, 0, -0.8, 2, 0.05],
+      [0.8, 0, 0, 1.2, 2, 0.05],
+      [-0.8, 0, 0, 0.8, 0.4, 0.05],
+      [-0.8, 1.6, 0, 0.8, 2, 0.05],
+    ]);
+    expect(splitFrames(wide.geometry, wide.matrix).sides).toBeNull();
+    // A ring smaller than FRAME_MIN across is a knot, not a window.
+    expect(FRAME_MIN).toBeGreaterThanOrEqual(0.3);
+    const knot = welded([
+      [-0.1, 0, 0, -0.08, 0.2, 0.02],
+      [0.08, 0, 0, 0.1, 0.2, 0.02],
+      [-0.08, 0, 0, 0.08, 0.02, 0.02],
+      [-0.08, 0.18, 0, 0.08, 0.2, 0.02],
+    ]);
+    expect(splitFrames(knot.geometry, knot.matrix).sides).toBeNull();
+    // A bar is a bar already.
+    const bar = welded([sides[0]!]);
+    expect(splitFrames(bar.geometry, bar.matrix).sides).toBeNull();
+    expect(findBars(bar.geometry, bar.matrix)).toHaveLength(1);
+  });
+
+  it("a quantized model's frame, read through its node's scale, and its other attributes copied", () => {
+    const { geometry, matrix } = welded(sides, { scale: 4 });
+    // An interleaved attribute beside the positions, as meshopt's files carry them.
+    const n = geometry.getAttribute("position").count;
+    const data = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) data.set([i, 2 * i, 3 * i, 4 * i], i * 4);
+    const buffer = new THREE.InterleavedBuffer(data, 4);
+    geometry.setAttribute("uv", new THREE.InterleavedBufferAttribute(buffer, 2, 2));
+    const split = splitFrames(geometry, matrix);
+    expect(findBars(split.geometry, matrix, split.sides)).toHaveLength(4);
+    const uv = split.geometry.getAttribute("uv");
+    const ia = geometry.getIndex()!.array,
+      ib = split.geometry.getIndex()!.array;
+    // A copy carries the values of the vertex it copies.
+    for (let k = 0; k < ia.length; k++) {
+      expect(uv.getX(ib[k]!)).toBe(3 * ia[k]!);
+      expect(uv.getY(ib[k]!)).toBe(4 * ia[k]!);
+    }
+    expect(split.geometry.getAttribute("position").array).toBeInstanceOf(Int16Array);
+  });
+
+  it("keeps an instanced attribute as it is: one value for every instance, not a vertex's", () => {
+    // Where the building stands (building-weather.ts ORIGIN), placed on the geometry before
+    // its trim is cut. Copied as a vertex's, every vertex but the first had none, and a
+    // store's white window frames and a hall's cornice drew black.
+    const { geometry, matrix } = welded(sides);
+    const origin = new THREE.InstancedBufferAttribute(
+      new Float32Array([3, 4, 5]),
+      3,
+      false,
+      1 << 24,
+    );
+    geometry.setAttribute("brOrigin", origin);
+    const [a] = noBars();
+    geometry.setAttribute("_lateInstanced", a);
+    const split = splitFrames(geometry, matrix);
+    expect(split.sides).not.toBeNull();
+    expect(split.geometry.getAttribute("brOrigin")).toBe(origin);
+    expect(
+      (split.geometry.getAttribute("brOrigin") as THREE.InstancedBufferAttribute).meshPerAttribute,
+    ).toBe(1 << 24);
+    expect(split.geometry.getAttribute("_lateInstanced")).toBe(a);
+    // And every per-vertex attribute a value for every vertex, the copies' too.
+    const count = split.geometry.getAttribute("position").count;
+    for (const [name, attr] of Object.entries(split.geometry.attributes)) {
+      if ((attr as THREE.InstancedBufferAttribute).isInstancedBufferAttribute) continue;
+      expect(attr.count, name).toBe(count);
+      for (let i = 0; i < count; i++) expect(Number.isFinite(attr.getX(i)), name).toBe(true);
+    }
+  });
+});
+
+/**
+ * The middle LOD's window rims (thin-bars.ts dropRims): white rims 6 cm wide, flat on the
+ * wall, drawn from 220 m where they are a tenth of a pixel.
+ */
+describe("the middle LOD's window rims", () => {
+  const coloured = (colours: number[][]) => {
+    const geometry = new THREE.BufferGeometry();
+    const at: number[] = [],
+      colour: number[] = [];
+    colours.forEach((c, t) => {
+      at.push(t, 0, 0, t + 1, 0, 0, t, 1, 0);
+      for (let v = 0; v < 3; v++) colour.push(...c);
+    });
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colour, 3));
+    geometry.setIndex(at.map((_, i) => i).slice(0, at.length / 3));
+    return geometry;
+  };
+
+  it("leaves out the light triangles and keeps the glass", () => {
+    const geometry = coloured([
+      [0.05, 0.06, 0.08],
+      [0.92, 0.92, 0.9],
+      [0.1, 0.12, 0.15],
+    ]);
+    const out = dropRims(geometry);
+    expect(out).not.toBe(geometry);
+    expect(Array.from(out.getIndex()!.array)).toEqual([0, 1, 2, 6, 7, 8]);
+    // The original is left as it was (the model's other users).
+    expect(geometry.getIndex()!.count).toBe(9);
+  });
+
+  it("returns the same geometry where there is nothing light, or no colour", () => {
+    const dark = coloured([[0.1, 0.1, 0.1]]);
+    expect(dropRims(dark)).toBe(dark);
+    const plain = new THREE.BoxGeometry(1, 1, 1);
+    expect(dropRims(plain)).toBe(plain);
+    expect(RIM_MATERIAL).toBe("Window glass and frames");
+  });
+});
+
 describe("a mesh with no bars", () => {
   it("carries the two attributes as nothing, once for every instance", () => {
     const [a, b] = noBars();
@@ -332,9 +526,14 @@ describe("where it runs", () => {
     expect(props).toContain(
       "if (thinBars && !Array.isArray(mesh.material) && (allBars || hasTrim(mesh.material))) { applyThinBars(mesh.material);",
     );
-    // …and the bars are looked for where the building is geometry, not a picture of itself.
+    // …and the bars are looked for where the building is geometry, not a picture of itself,
+    // a welded frame cut into its sides first.
     expect(props).toContain(
-      "allBars || level === 0 || level < state.lods.length - 1 ? barAttributes(mesh.geometry, mesh.matrixWorld) : null;",
+      "const near = allBars || level === 0 || level < state.lods.length - 1; const split = near ? splitFrames(mesh.geometry, mesh.matrixWorld) : null; if (split?.sides) mesh.geometry = split.geometry; const found = near ? barAttributes(mesh.geometry, mesh.matrixWorld, split?.sides ?? null) : null;",
+    );
+    // The middle LOD's white rims are left out, there only and without MSAA only.
+    expect(props).toContain(
+      "if ( thinBars && level > 0 && !Array.isArray(mesh.material) && mesh.material.name === RIM_MATERIAL ) mesh.geometry = dropRims(mesh.geometry);",
     );
     // A mesh with none still carries the attributes (never a value another draw left behind).
     expect(props).toContain("const [a, b] = found ? [found.a, found.b] : noBars();");
