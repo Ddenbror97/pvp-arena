@@ -1,0 +1,29 @@
+# RTX 2050, Claude browser (Chromium 156), real client, this branch (opt3 @0d9c191), High tier, 1920x1080, the display's clock (144 Hz). ALONE (no other page running). 2026-12-07 05:36-06:37 local.
+# 60 minutes round the island's 29 locations (a look round at each, 3 s measured; a crowd of 16 in changing kits at every fourth). One row a lap: medians over its locations.
+# Sound running for laps 0-10; from minute 30.85 (lap 11 on) the AudioContext suspended, its clock standing at 1796.5 s: the condition of finding 2.
+# heapMB, textures, geometries, programs: the page at the end of the lap. over33: frames over 33 ms in the lap (each location is reached by a jump).
+lap,minute,rows,fps,low1,scriptMs,updateMs,renderMs,gpuMs,over33,draws,heapMB,textures,geometries,programs
+0,4.09,29,130.2,71.2,5.9,2.5,3.7,6.09,47,284,1401,1576,3637,473
+1,6.76,29,128,71.3,6.5,2.5,4.2,5.68,50,310,1608,1617,3723,476
+2,9.42,29,137.4,71.8,5.4,1.6,3.7,5.84,53,288,1413,1624,3732,476
+3,12.09,29,137.7,71.3,5.4,1.6,3.7,5.79,31,287,1510,1611,3742,476
+4,14.76,29,140.7,71.7,5.4,1.5,3.8,6.13,48,288,1539,1630,3745,476
+5,17.43,29,131.3,71.4,5.3,1.5,3.8,6.61,36,285,1619,1630,3745,476
+6,20.09,29,136.3,71.2,5.5,1.5,3.9,6.82,64,285,1380,1636,3737,476
+7,22.76,29,130.7,71.3,5.8,1.5,4.1,6.84,63,287,1500,1636,3737,476
+8,25.43,29,133,71.4,5.8,1.6,4,6.83,44,286,1466,1614,3736,476
+9,28.09,29,137.3,71.4,5.8,1.5,3.9,6.84,58,287,1528,1630,3749,476
+10,30.76,29,131,71,5.9,1.5,4.1,6.37,33,284,1539,1632,3748,476
+11,33.42,29,130.6,71.3,5.6,1.5,4.1,6.82,41,300,1677,1638,3802,476
+12,36.09,29,140.3,71.6,5.5,1.5,4,6.62,53,301,1418,1638,3813,476
+13,38.76,29,133.7,71.4,5.6,1.5,4,6.8,33,286,1408,1616,3812,476
+14,41.42,29,139.3,71.3,5.5,1.5,4,6.79,54,287,1402,1632,3813,476
+15,44.09,29,133.7,70.9,5.7,1.5,4.2,6.76,29,294,1506,1632,3809,476
+16,46.75,29,136,71,5.5,1.5,4,6.77,43,289,1392,1638,3800,476
+17,49.42,29,133.3,70.9,5.5,1.5,3.9,6.83,51,301,1387,1638,3812,476
+18,52.09,29,137.3,71.4,5.6,1.5,4,6.84,36,288,1469,1616,3812,476
+19,54.76,29,134,71.4,5.9,1.6,4.3,6.82,50,287,1536,1632,3817,476
+20,57.42,29,138.3,71.6,5.5,1.5,4,6.8,22,298,1422,1632,3810,476
+21,60.09,29,136.6,71.6,5.5,1.5,4,6.8,42,287,1386,1638,3802,476
+22,61.47,15,140.3,71.4,5.5,1.5,4,5.69,32,306,1449,1616,3813,476
+# Leaving the match at the end (sim.arena.dispose()): what the page had asked the GPU to hold (the lab's ledger): textures 1620 -> 91, buffers 23882 -> 447, renderbuffers 6 -> 1 (the rest goes with the WebGL context, which the arena loses on purpose); canvases left 0; AudioContext closed; script heap 1364 -> 1188 MB six seconds later.
