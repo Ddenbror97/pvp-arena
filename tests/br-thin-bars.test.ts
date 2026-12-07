@@ -1,14 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
+import { MeshoptDecoder } from "meshoptimizer";
 import {
   applyThinBars,
   BAR_A,
   BAR_B,
+  BAR_MODELS,
   barAttributes,
   barFrame,
   barScale,
   barWidth,
+  findBars,
   hasTrim,
   noBars,
   THIN_BARS,
@@ -327,15 +330,135 @@ describe("where it runs", () => {
     expect(props).toContain("thinBars = false,");
     // Every trim material takes the shader (one program for them all, as before)…
     expect(props).toContain(
-      "if (thinBars && !Array.isArray(mesh.material) && hasTrim(mesh.material)) { applyThinBars(mesh.material);",
+      "if (thinBars && !Array.isArray(mesh.material) && (allBars || hasTrim(mesh.material))) { applyThinBars(mesh.material);",
     );
     // …and the bars are looked for where the building is geometry, not a picture of itself.
     expect(props).toContain(
-      "level === 0 || level < state.lods.length - 1 ? barAttributes(mesh.geometry, mesh.matrixWorld) : null;",
+      "allBars || level === 0 || level < state.lods.length - 1 ? barAttributes(mesh.geometry, mesh.matrixWorld) : null;",
     );
     // A mesh with none still carries the attributes (never a value another draw left behind).
     expect(props).toContain("const [a, b] = found ? [found.a, found.b] : noBars();");
     expect(props).toContain("if (barred) trackBarView(im);");
     expect(read("src/lib/fps/br/island-scene.ts")).toContain("thinBars,");
+    // A model that is bars and nothing else is held to the rule whole, its far LOD too.
+    expect(props).toContain("const allBars = BAR_MODELS.has(state.id);");
+  });
+});
+
+/**
+ * The post-and-rail fence round the house lots (2026-12-07; the owner's call of 2026-12-06,
+ * "for MY call fix whats best"): the same three boxes from its near LOD to its far one, drawn
+ * to 350-500 m and under a pixel from 65 m at 720p.
+ */
+describe("the models that are bars and nothing else", () => {
+  type Gltf = {
+    accessors: Array<{
+      bufferView: number;
+      byteOffset?: number;
+      componentType: number;
+      count: number;
+      normalized?: boolean;
+    }>;
+    bufferViews: Array<{
+      extensions?: {
+        EXT_meshopt_compression?: {
+          byteOffset?: number;
+          byteLength: number;
+          byteStride: number;
+          count: number;
+          mode: string;
+          filter?: string;
+        };
+      };
+    }>;
+    meshes: Array<{ primitives: Array<{ attributes: Record<string, number>; indices: number }> }>;
+    nodes: Array<{ mesh?: number; scale?: number[]; translation?: number[] }>;
+  };
+  /** A shipped model's one mesh as the island loads it: whole-number positions, and to metres. */
+  async function shipped(file: string) {
+    await MeshoptDecoder.ready;
+    const glb = readFileSync(`public/fps/br/models/${file}`);
+    const jsonLength = glb.readUInt32LE(12);
+    const json = JSON.parse(glb.subarray(20, 20 + jsonLength).toString()) as Gltf;
+    const bin = glb.subarray(20 + jsonLength + 8);
+    const view = (i: number) => {
+      const m = json.bufferViews[i]!.extensions!.EXT_meshopt_compression!;
+      const out = new Uint8Array(m.count * m.byteStride);
+      MeshoptDecoder.decodeGltfBuffer(
+        out,
+        m.count,
+        m.byteStride,
+        new Uint8Array(bin.buffer, bin.byteOffset + (m.byteOffset ?? 0), m.byteLength),
+        m.mode,
+        m.filter ?? "NONE",
+      );
+      return { bytes: new DataView(out.buffer), stride: m.byteStride };
+    };
+    const node = json.nodes.find((n) => n.mesh !== undefined)!;
+    const primitive = json.meshes[node.mesh!]!.primitives[0]!;
+    const position = json.accessors[primitive.attributes["POSITION"]!]!;
+    expect(position.componentType).toBe(5122); // (whole numbers: KHR_mesh_quantization)
+    const p = view(position.bufferView);
+    const at = new Int16Array(position.count * 3);
+    for (let i = 0; i < position.count; i++)
+      for (let k = 0; k < 3; k++) at[i * 3 + k] = p.bytes.getInt16(i * p.stride + k * 2, true);
+    const indices = json.accessors[primitive.indices]!;
+    const q = view(indices.bufferView);
+    const index: number[] = [];
+    for (let i = 0; i < indices.count; i++)
+      index.push(
+        q.stride === 4 ? q.bytes.getUint32(i * 4, true) : q.bytes.getUint16(i * q.stride, true),
+      );
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(at, 3, position.normalized));
+    geometry.setIndex(index);
+    const toMetres = new THREE.Matrix4().compose(
+      new THREE.Vector3(...((node.translation ?? [0, 0, 0]) as [number, number, number])),
+      new THREE.Quaternion(),
+      new THREE.Vector3(...((node.scale ?? [1, 1, 1]) as [number, number, number])),
+    );
+    return { geometry, toMetres };
+  }
+
+  it("the rail fence is one; the plank fence, a wall of boards, is not", () => {
+    expect([...BAR_MODELS]).toEqual(["lot-rail"]);
+    expect(BAR_MODELS.has("lot-planks")).toBe(false);
+  });
+
+  it("its two rails and its post are bars at every LOD, the far one too", async () => {
+    for (const file of ["lot-rail.lod0.glb", "lot-rail.lod1.glb", "lot-rail.props-v1.lod2.glb"]) {
+      const { geometry, toMetres } = await shipped(file);
+      const bars = findBars(geometry, toMetres);
+      expect(bars, file).toHaveLength(3);
+      // Every vertex of the model is in one of them: nothing of it is drawn outside the rule.
+      expect(
+        bars.reduce((n, b) => n + b.part.length, 0),
+        file,
+      ).toBe(geometry.getAttribute("position").count);
+      const sides = bars.map((b) => [2 * b.frame.a, 2 * b.frame.b, b.frame.length]);
+      // The post, 16 by 9 cm and a metre high; the rails, 8 by 9-10 cm and 2.3 m long.
+      expect(
+        sides.filter((s) => s[2]! < 1.2),
+        file,
+      ).toHaveLength(1);
+      for (const [a, b, length] of sides as [number, number, number][]) {
+        expect(Math.max(a, b), file).toBeLessThan(0.17);
+        expect(Math.min(a, b), file).toBeGreaterThan(0.079);
+        expect(length, file).toBeGreaterThan(1);
+      }
+      // And carries the attributes the shader reads.
+      expect(barAttributes(geometry, toMetres)?.bars, file).toBe(3);
+    }
+  });
+
+  it("a rail, 10 cm seen from the side, is a line from 36 m and gone past 72 m at 661 rows", () => {
+    // (The owner's frame on the Intel UHD: 1392 x 661, a field of view of 75 degrees.)
+    const half = 661 / 2,
+      lens = 1 / Math.tan((75 * Math.PI) / 360);
+    const pixels = (far: number) => (0.1 * lens * half) / far;
+    expect(barScale(pixels(35))).toBe(1);
+    expect(barScale(pixels(40))).toBeGreaterThan(1);
+    expect(barScale(pixels(70))).toBeGreaterThan(1);
+    expect(barScale(pixels(73))).toBe(0);
   });
 });

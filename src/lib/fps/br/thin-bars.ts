@@ -80,6 +80,26 @@ export function hasTrim(material: THREE.Material): boolean {
   return /-paint$/.test(material.name) || material.name === "Window trim";
 }
 
+/**
+ * Models that are nothing but bars, held to the rule whole and at every LOD (2026-12-07, the
+ * owner's call left open on 2026-12-06: "for MY call fix whats best").
+ *
+ * `lot-rail`, the post-and-rail fence round the house lots: two rails of 8 x 9 cm and a post,
+ * 1,564 of them placed, the same 36 triangles from its near LOD to its far one at 350 to 500 m.
+ * At 720p a rail is under a pixel from 65 m, so over most of the distance it was drawn at it
+ * was a line that came and went with every step: on the owner's Intel UHD, 8 to 10 % of what
+ * still flickered looking round a street of houses and 1 to 2 % of it walking
+ * (claude/thin-trim-door-linings-2026-12-06.md). Under the rule a rail is a line 1.2 pixels
+ * wide from where it would be thinner and is not drawn from where it would be under 0.6 of
+ * one: about 65 to 90 m at 720p, further on a bigger picture. A fence that far off is not
+ * something to stand behind or to find a way by, and with MSAA (the high tier) it is drawn as
+ * before.
+ *
+ * Not `lot-planks` (a plank fence is a wall of boards: closed, it would be a gap in a garden's
+ * edge 72 m off), nor anything a player can hide behind.
+ */
+export const BAR_MODELS: ReadonlySet<string> = new Set(["lot-rail"]);
+
 type Bars = {
   /** `BAR_A`, `BAR_B`: per vertex (h1, α) and (h2, β); all zero for a vertex of no bar. */
   a: THREE.BufferAttribute;
