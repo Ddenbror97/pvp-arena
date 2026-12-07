@@ -327,6 +327,56 @@ const BACK_MOUNT = {
 };
 /** The arms' and hands' bones (not the shoulder blades): never the back the guns lie on. */
 const ARM_BONE = /(Arm|ForeArm|Hand|Thumb|Index|Middle|Ring|Pinky)/;
+/**
+ * The vertices a body mesh's back is measured by (measureBack): every other one, of the drawn
+ * triangles' corners only (the battle royale's outfit leaves its vest out), and not mostly an
+ * arm's. They are the same for every wearer of the geometry (its bones named alike, in the same
+ * order), so they are worked out once per geometry, draw range and bones, not at each outfit put
+ * on: with a Set of the corners and the weights read one by one, that was half the measuring
+ * (first-sight skins, 2026-12-07).
+ */
+const backPointsOf = new WeakMap<THREE.BufferGeometry, { key: string; points: Int32Array }>();
+export function backPoints(mesh: THREE.SkinnedMesh): Int32Array {
+  const g = mesh.geometry;
+  const limb = mesh.skeleton.bones.map((b) => ARM_BONE.test(b.name));
+  const key = `${g.drawRange.start}|${g.drawRange.count}|${g.index?.version ?? -1}|${limb.map(Number).join("")}`;
+  const had = backPointsOf.get(g);
+  if (had && had.key === key) return had.points;
+  const count = (g.attributes["position"] as THREE.BufferAttribute).count;
+  const used = drawnCorners(g);
+  const si = g.attributes["skinIndex"],
+    sw = g.attributes["skinWeight"];
+  // Read straight from the arrays where they are plain (the skin files' are): the same test, as
+  // the quantized weights summed whole are never on the half (127.5 of 255).
+  const plain = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined) =>
+    a && !(a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute && a.itemSize === 4;
+  const ia = plain(si) && !si!.normalized ? (si!.array as ArrayLike<number>) : null;
+  const wa =
+    plain(sw) &&
+    sw!.normalized &&
+    (sw!.array instanceof Uint8Array || sw!.array instanceof Uint16Array)
+      ? sw!.array
+      : null;
+  const half = wa instanceof Uint16Array ? 65535 / 2 : 255 / 2;
+  const points: number[] = [];
+  for (let i = 0; i < count; i += 2) {
+    if (used && !used[i]) continue;
+    if (si && sw) {
+      let arm = 0;
+      if (ia && wa) {
+        for (let k = i * 4; k < i * 4 + 4; k++) if (limb[ia[k]!]) arm += wa[k]!;
+        if (arm > half) continue;
+      } else {
+        for (let k = 0; k < 4; k++) if (limb[si.getComponent(i, k)]) arm += sw.getComponent(i, k);
+        if (arm > 0.5) continue;
+      }
+    }
+    points.push(i);
+  }
+  const out = Int32Array.from(points);
+  backPointsOf.set(g, { key, points: out });
+  return out;
+}
 /** Hands to back, and back to hands (ms): the outgoing gun goes first, then the other comes. */
 const HOLSTER_MS = 300,
   DRAW_MS = 300;
@@ -1832,26 +1882,16 @@ export function createCharacter(
         .multiply(chestRestQInverse)
         .invert();
     } else chestNow.copy(chestRestP);
+    // (root.worldToLocal inverts the root's matrix for each point: once for all of them.)
+    const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
     instance?.root.traverse((o) => {
       // (Of an outfit with levels of detail, the full one, whichever the distance shows.)
       if (!measuredBody(o) || o.name === "swim-view-arms") return;
       const m = o;
       m.skeleton.update();
-      const pos = m.geometry.attributes["position"] as THREE.BufferAttribute;
-      // Only the drawn triangles' corners (the battle royale's outfit leaves its vest out).
-      const used = drawnCorners(m.geometry);
-      const limb = m.skeleton.bones.map((b) => ARM_BONE.test(b.name));
-      const si = m.geometry.attributes["skinIndex"],
-        sw = m.geometry.attributes["skinWeight"];
-      for (let i = 0; i < pos.count; i += 2) {
-        if (used && !used[i]) continue;
-        if (si && sw) {
-          let arm = 0;
-          for (let k = 0; k < 4; k++) if (limb[si.getComponent(i, k)]) arm += sw.getComponent(i, k);
-          if (arm > 0.5) continue;
-        }
+      for (const i of backPoints(m)) {
         m.getVertexPosition(i, v);
-        root.worldToLocal(v.applyMatrix4(m.matrixWorld)).sub(chestNow).applyQuaternion(toRest);
+        v.applyMatrix4(m.matrixWorld).applyMatrix4(toRoot).sub(chestNow).applyQuaternion(toRest);
         if (Math.abs(Math.abs(v.x) - BACK_MOUNT.x) < 0.06 && Math.abs(v.y) < 0.18)
           back = Math.max(back, v.z);
       }

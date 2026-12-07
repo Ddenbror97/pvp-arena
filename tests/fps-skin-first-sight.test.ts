@@ -4,6 +4,7 @@ import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { backPoints } from "@/lib/fps/authored-character";
 import { fitCharacterGear, measureBody, pointsBox } from "@/lib/fps/br/character-gear";
 import {
   bindOutfit,
@@ -266,6 +267,53 @@ describe("a skin's outfit and its wearer, measured", () => {
     expect(skin.chest).toBe(1); // the pack
     expect(skin.root.userData["helmetFit"]).toBeUndefined();
     expect(skin.root.userData["torsoFit"]).toEqual(plain.root.userData["torsoFit"]);
+  });
+
+  it("measures the back by the same vertices as before, worked out once per geometry", () => {
+    // As measureBack chose them at each outfit put on (before 2026-12-07).
+    const before = (m: THREE.SkinnedMesh) => {
+      const g = m.geometry,
+        range = g.drawRange,
+        index = g.index;
+      const used = index && range.count !== Infinity ? new Set<number>() : null;
+      if (used && index)
+        for (let k = range.start; k < Math.min(index.count, range.start + range.count); k++)
+          used.add(index.getX(k));
+      const limb = m.skeleton.bones.map((b) =>
+        /(Arm|ForeArm|Hand|Thumb|Index|Middle|Ring|Pinky)/.test(b.name),
+      );
+      const si = g.attributes["skinIndex"]!,
+        sw = g.attributes["skinWeight"]!;
+      const out: number[] = [];
+      for (let i = 0; i < g.attributes["position"]!.count; i += 2) {
+        if (used && !used.has(i)) continue;
+        let arm = 0;
+        for (let k = 0; k < 4; k++) if (limb[si.getComponent(i, k)]) arm += sw.getComponent(i, k);
+        if (arm > 0.5) continue;
+        out.push(i);
+      }
+      return out;
+    };
+    for (const rig of ["police", "terrorist"] as const) {
+      const source = outfitSource(gltf.scene, rig)!;
+      const whole = new THREE.SkinnedMesh(source.geometry, source.material);
+      whole.bind(source.skeleton, source.bindMatrix);
+      // A part of it drawn (as the battle royale draws an outfit without its vest).
+      const triangles = source.geometry.index!.count / 3;
+      const vestless = new THREE.SkinnedMesh(source.geometry.clone(), source.material);
+      vestless.geometry.setDrawRange(0, Math.floor(triangles * 0.8) * 3);
+      vestless.bind(source.skeleton, source.bindMatrix);
+      for (const m of [whole, vestless]) {
+        const points = backPoints(m);
+        expect(points.length).toBeGreaterThan(1000);
+        expect(Array.from(points)).toEqual(before(m));
+        expect(backPoints(m)).toBe(points);
+      }
+      expect(backPoints(vestless).length).toBeLessThan(backPoints(whole).length);
+      // A new range: worked out again.
+      vestless.geometry.setDrawRange(0, Math.floor(triangles * 0.5) * 3);
+      expect(Array.from(backPoints(vestless))).toEqual(before(vestless));
+    }
   });
 
   it("flags a geometry's drawn corners once per geometry and range", () => {
