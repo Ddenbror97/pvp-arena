@@ -624,7 +624,9 @@ describe("swimming against what stands in the water (Blackwater's moat)", () => 
           swims++;
         }
       }
-    expect(swims).toBeGreaterThan(1000);
+    // 840 on this grid since the lakes are swum only where they are drawn (drop.ts waterSurface,
+    // 2026-12-06): the ground under the keep is no longer water. It was 1,272 before.
+    expect(swims).toBeGreaterThan(800);
     expect(inside).toBe(0);
     expect(bed).toBe(0);
   }, 120_000);

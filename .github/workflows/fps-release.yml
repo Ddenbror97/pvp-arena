@@ -14,7 +14,8 @@ concurrency:
 jobs:
   full-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # (The unit suite alone is 42 minutes and the SQL suite 12, 2026-12-07: 60 left the build no room.)
+    timeout-minutes: 90
     services:
       postgres:
         image: postgres:17
