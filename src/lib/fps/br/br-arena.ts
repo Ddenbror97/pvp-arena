@@ -32,6 +32,7 @@ import { BrAimRecoil, type BrRecoilState } from "./aim-recoil";
 import { NEAR_MISS_M, passBy, SHOT_AT_GAP_MS } from "../shot-awareness";
 import * as THREE from "three";
 import { orderOpaqueByProgram } from "./draw-order";
+import { provokeByFirstVertex } from "./provoking-vertex";
 import { OWN_MATRICES, updateSceneRoots } from "./scene-transforms";
 import type { ActEvent, BrAct } from "./actions";
 import { AIRDROP } from "./airdrops";
@@ -854,6 +855,9 @@ export function createBrArena(
   renderer.toneMappingExposure = 1.05;
   // Opaque draws by program, then material (draw-order.ts).
   const drawOrder = orderOpaqueByProgram(renderer);
+  // Flat varyings from a triangle's first vertex: no geometry shader behind the trees' programs
+  // on Windows (provoking-vertex.ts).
+  provokeByFirstVertex(renderer);
   setTextureQuality(renderer, tier.tier);
   // The low and balanced tiers' anti-aliasing (lowTierAa): FXAA in the present pass by default.
   const lowAa =
