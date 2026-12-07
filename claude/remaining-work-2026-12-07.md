@@ -4,15 +4,15 @@ Follow-up to `claude/final-performance-audit-2026-12-07.md` (section 6 of the su
 
 ## 0. Bottom line
 
-| Item                                      | State                                               | Result                                                                                                                       |
-| ----------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Intel UHD one-hour test                   | **Done**                                            | No leak, no steady slowdown. Two levels all hour: the display's 48 and 36 steps (section 1).                                 |
-| Shader compilation after Ready            | **Fixed**                                           | One cause found: the first vehicle near you. Programs compiled inside a frame after Ready: 4 -> 0 (section 2).               |
-| Building draw calls and material switches | **Part fixed**                                      | 23 to 38 draws a frame gone everywhere (5 to 30 %): they drew nothing. Merging buildings' own draws is not done (section 3). |
-| First-sight skin spikes                   | **Fixed in code, not yet measured on the two GPUs** | The cause was script, not the driver. Three changes; script while 16 outfits arrive 2,128 -> 1,458 ms headless (section 4).  |
-| Identical tower materials                 | **Not done, on purpose**                            | Worth 11 material set-ups a frame Downtown, not 86 (section 5).                                                              |
-| LODs for the eight older skins            | **Not done**                                        | The tool refuses them: all eight have a vest range. What it takes is in section 6.                                           |
-| Collision, frontend clean-up              | Not touched                                         | Very low priority in the list.                                                                                               |
+| Item                                      | State                    | Result                                                                                                                                      |
+| ----------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Intel UHD one-hour test                   | **Done**                 | No leak, no steady slowdown. Two levels all hour: the display's 48 and 36 steps (section 1).                                                |
+| Shader compilation after Ready            | **Fixed**                | One cause found: the first vehicle near you. Programs compiled inside a frame after Ready: 4 -> 0 (section 2).                              |
+| Building draw calls and material switches | **Part fixed**           | 23 to 38 draws a frame gone everywhere (5 to 30 %): they drew nothing. Merging buildings' own draws is not done (section 3).                |
+| First-sight skin spikes                   | **Not fixed**            | Cause found: script, not the driver. A change was written and taken out again: no improvement on the Intel in the one run made (section 4). |
+| Identical tower materials                 | **Not done, on purpose** | Worth 11 material set-ups a frame Downtown, not 86 (section 5).                                                                             |
+| LODs for the eight older skins            | **Not done**             | The tool refuses them: all eight have a vest range. What it takes is in section 6.                                                          |
+| Collision, frontend clean-up              | Not touched              | Very low priority in the list.                                                                                                              |
 
 ## 1. Intel UHD, one hour (Low, 1280 x 720, display clock, sound not started)
 
@@ -76,17 +76,15 @@ Each is a few days with its own visual check, not a step to take blind. In order
 
 **Where it is.** `intel-skin-first-sight-gl-time.csv`: with 10 to 98 players in mixed skins appearing, 4 to 14 frames of 45 to 200 ms each time; 4 to 65 ms of those 360 to 1,260 ms is spent inside WebGL calls. The rest is script: about 90 ms a newly seen skin. It happens only with many different skins at once; one skin on everyone costs nothing. The Low tier keeps 4 skin files loaded (Standard 13), so a crowd in a dozen skins loads most of them as it appears.
 
-**What the script was doing** (profile of the real client, low tier, 16 outfits arriving):
+**What the script was doing** (profile of the real client run headless, low tier, 16 outfits arriving; 2,128 ms outside rendering):
 
-| Step                                                                                                             |  ms | Change                                                                                                            |
-| ---------------------------------------------------------------------------------------------------------------- | --: | ----------------------------------------------------------------------------------------------------------------- |
-| Making each 2048 picture 1024 from the decoded bitmap, on the main thread                                        | 418 | Decoded at 1024 from the file's bytes, off the main thread (`sized-pictures.ts`). Same 1024/1024/512 on the GPU.  |
-| three skinning every vertex of an outfit in script the frame it is first drawn, per mesh and per level of detail |  58 | Worked out once per skin file and rig, when the outfit is put on (one a frame); every wearer and level shares it. |
-| Reading and unpacking the files (unpack 109, copy 99, read 78, weights 56)                                       | 342 | Not cheaper, but no longer bunched: files begin loading one every other frame (`skin-pipeline.ts`).               |
+| Step                                                                                                             |  ms |
+| ---------------------------------------------------------------------------------------------------------------- | --: |
+| Making each 2048 picture 1024 from the decoded bitmap, on the main thread                                        | 418 |
+| Reading and unpacking the files (unpack 109, copy 99, read 78, weights 56)                                       | 342 |
+| three skinning every vertex of an outfit in script the frame it is first drawn, per mesh and per level of detail |  58 |
 
-Script outside rendering over the same window: 2,128 -> 1,458 ms. Outfits checked after the change: on Low 16 drawn at 1024/1024/512 as before; on High 2048/1024/512, untouched (a crowd of 6: headless runs out of memory with more, on `main` as well); bounds as three worked them out before (0.91 to 1.11 m round the body's middle).
-
-**Not done:** the measurement on the Intel and the RTX after the change. The owner needed the machine; it takes about 6 minutes a GPU.
+**What was tried, and why it is not in this branch.** Three changes: pictures decoded at 1024 straight from the file's bytes, off the main thread; skin files started one every other frame; an outfit's bounds worked out once per file. Headless the script outside rendering fell from 2,128 to 1,458 ms and the outfits came out the same. On the Intel, in the one run the owner's time allowed, the spike was still there: 17 slow frames (worst 193 ms) with 10 players and 26 (worst 224 ms) with 25. The laptop was busy in that run (GPU time 20 to 35 ms a frame where the morning's run had 12 to 15), so it is not a fair before and after either way; but it shows no gain, so the change was reverted here. It is kept on the branch `perf/skin-first-sight` for a clean run on an idle machine (about 6 minutes a GPU, twice).
 
 ## 5. Identical tower materials
 
@@ -104,6 +102,6 @@ Left alone: the gain does not pay for the risk in the per-building paint.
 
 ## 7. Tests
 
-- New: `tests/fps-empty-pool.test.ts`, `tests/fps-sized-pictures.test.ts`. Updated: `tests/br-mover-mask.test.ts` (an empty mask is left out).
-- The suites round the changed modules pass locally (235 tests in 26 files), `tsc`, ESLint, Prettier.
-- CI on this branch needs #548 (the 23 tests failing on `main`) merged first.
+- New: `tests/fps-empty-pool.test.ts`. Updated: `tests/br-mover-mask.test.ts` (an empty mask is left out).
+- The suites round the changed modules pass locally, with `tsc`, ESLint and Prettier.
+- Merged at the owner's word after #548 (the 24 tests failing on `main`), without waiting for its own CI run.
