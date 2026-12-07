@@ -631,6 +631,87 @@ describe("swimming against what stands in the water (Blackwater's moat)", () => 
     expect(bed).toBe(0);
   }, 120_000);
 
+  it("keeps a swimmer in the water to its walls, at its diagonal corners too", () => {
+    // The moat's water was drawn and swum where the land cover's blurred weight is 0.35 or
+    // more, which at the ring's four diagonal corners stopped a metre or two short of the
+    // walls: 25 of these 560 swims from its open water sprinted into a corner, left the water
+    // and dropped 3.6 m onto the bed (water-cuts.ts WALLED_WATER, 2026-12-07). The water a
+    // swimmer reaches from the north arm, on a 1 m grid; from it, sprints in eight headings.
+    const w = moat(),
+      [x0, z0, x1, z1] = w.bounds;
+    const M = 8;
+    const nx = Math.ceil(x1 - x0 + 2 * M),
+      nz = Math.ceil(z1 - z0 + 2 * M);
+    const px = (i: number) => x0 - M + i + 0.5,
+      pz = (k: number) => z0 - M + k + 0.5;
+    const swim = new Uint8Array(nx * nz);
+    for (let k = 0; k < nz; k++)
+      for (let i = 0; i < nx; i++) {
+        const x = px(i),
+          z = pz(k);
+        if (waterSurface(meta, world.hf.heightAt(x, z), x, z) === null) continue;
+        if (world.blocked(x, w.level - SWIM_DEEP, z, SWIM_DEEP + SWIM_HEAD, PLAYER_RADIUS))
+          continue;
+        swim[k * nx + i] = 1;
+      }
+    const reached = new Uint8Array(nx * nz);
+    const seed = Math.floor(192.3 - (z0 - M)) * nx + Math.floor(-446.3 - (x0 - M));
+    expect(swim[seed]).toBe(1);
+    const todo = [seed];
+    reached[seed] = 1;
+    while (todo.length) {
+      const c = todo.pop()!;
+      const i = c % nx,
+        k = (c - i) / nx;
+      for (const [di, dk] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const a = i + di,
+          b = k + dk;
+        if (a < 0 || b < 0 || a >= nx || b >= nz) continue;
+        const n = b * nx + a;
+        if (swim[n] && !reached[n]) {
+          reached[n] = 1;
+          todo.push(n);
+        }
+      }
+    }
+    let swims = 0,
+      sunk = 0;
+    for (let x = x0 + 4; x < x1; x += 8)
+      for (let z = z0 + 4; z < z1; z += 8) {
+        const ground = world.hf.heightAt(x, z);
+        if (waterSurface(meta, ground, x, z) === null || w.level - ground <= 1.5) continue;
+        if (world.blocked(x, w.level - SWIM_DEEP, z, SWIM_DEEP + SWIM_HEAD, PLAYER_RADIUS))
+          continue;
+        if (!reached[Math.floor(z - (z0 - M)) * nx + Math.floor(x - (x0 - M))]) continue;
+        for (let h = 0; h < 16; h += 2) {
+          const input = {
+            forward: 1,
+            strafe: 0,
+            yaw: heading(h) + 0.05,
+            jump: false,
+            sprint: true,
+          };
+          const b = Object.assign(newDropBody(), { x, y: w.level, z, phase: "swim" as const });
+          for (let i = 0; i < 180; i++) {
+            const was = b.phase;
+            stepDrop(world, meta, route, b, input, 0, TICK_MS);
+            if (was === "swim" && b.phase !== "swim" && b.y < w.level - 1.5) {
+              sunk++;
+              break;
+            }
+          }
+          swims++;
+        }
+      }
+    expect(swims).toBeGreaterThan(500);
+    expect(sunk).toBe(0);
+  }, 120_000);
+
   it("gets out on each of the quay's four flights of steps", () => {
     // The flights run down the quay's face into the water (build_blackwater.mjs quay): swum at
     // from 2 m off their low ends, a swimmer steps onto the first tread and walks up them.
