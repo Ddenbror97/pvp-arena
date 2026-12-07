@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MatchResult, type MatchResultProps } from "../src/components/fps/MatchResult";
@@ -20,8 +21,19 @@ const base: MatchResultProps = {
   lobbyLink: <a href="/">Back to lobby</a>,
   walletLink: <a href="/wallet">Open wallet</a>,
 };
-const render = (extra: Partial<MatchResultProps> = {}) =>
-  renderToStaticMarkup(<MatchResult {...base} {...extra} />);
+// The winner's portrait wears their equipped frame and crown (GamePlayerAvatar), read through
+// the app's query client: the result is rendered inside one, as in the app. A static render
+// fetches nothing.
+const render = (extra: Partial<MatchResultProps> = {}) => {
+  const client = new QueryClient();
+  const html = renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <MatchResult {...base} {...extra} />
+    </QueryClientProvider>,
+  );
+  client.clear();
+  return html;
+};
 const disabled = (html: string) => /<button[^>]*disabled/.test(html);
 
 describe("FPS match result and replay eligibility", () => {

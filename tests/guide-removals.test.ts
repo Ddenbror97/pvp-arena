@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GUIDES, CLUSTER_GROUPS } from "@/content/guides";
+import { BROWSER_ROYALE_PLAY_GUIDES } from "@/content/guides/browser-royale-play-guides";
 import { FPS_PLAN_REUSE } from "@/content/guides/fps-topics";
 import { pruneGuideAssets } from "../scripts/emit-guide-assets";
 import removals from "../docs/seo/review-removals-2026-11-15.json";
@@ -80,7 +81,9 @@ describe("retired review articles", () => {
   it("removes the guides about products the site does not offer, with every link to them", () => {
     expect(removals3.removed).toHaveLength(461);
     expect(removals4.guidesBefore).toBe(removals3.guidesAfter);
-    expect(GUIDES).toHaveLength(removals4.guidesAfter);
+    // What the last removal pass left, and the guides published since (the three Browser Royale
+    // play guides, 2026-12-04): nothing else has gone or come back.
+    expect(GUIDES).toHaveLength(removals4.guidesAfter + BROWSER_ROYALE_PLAY_GUIDES.length);
     const published = new Set(GUIDES.map((guide) => guide.slug));
     // Every place a guide names another: related lists, topic groups, the FPS plan, and links
     // in the text (a section id may share a removed guide's name; that is not a reference).

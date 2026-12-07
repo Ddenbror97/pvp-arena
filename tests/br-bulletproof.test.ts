@@ -86,11 +86,17 @@ describe("collision fill", () => {
   it("has real boxes, none in a doorway", () => {
     const c = load();
     for (const [id, variants] of Object.entries(fill)) {
+      // The doors are this revision's, and they bind the variant this revision loads
+      // (collisionFill: the one made against the boxes the model has now). An older variant was
+      // made against other boxes, the strip mall's before its doors were authored (2026-12-05),
+      // and is in no world built from this revision.
+      const live = variants[boxesFingerprint(c.models[id] ?? [])];
       for (const text of Object.values(variants))
         for (const b of boxesOf(text)) {
           expect(b[3]! - b[0]!).toBeGreaterThan(0);
           expect(b[4]! - b[1]!).toBeGreaterThan(0);
           expect(b[5]! - b[2]!).toBeGreaterThan(0);
+          if (text !== live) continue;
           for (const e of c.entrances?.[id] ?? []) {
             // The opening itself, 0.4 m either side of the threshold, from knee to 2.1 m (headroom).
             const [ax, az] = e.along === "x" ? [e.width / 2, 0.4] : [0.4, e.width / 2];

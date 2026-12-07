@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BombScoreboard } from "../src/components/fps/BombScoreboard";
@@ -17,9 +18,15 @@ describe("Bomb scoreboard and weapon icons", () => {
     s.players[5]!.hp = 0;
     s.players[0]!.kills = 12;
     s.players[0]!.headshots = 6;
+    // The rows' portraits wear each player's equipped frame (GamePlayerAvatar), read through the
+    // app's query client: the scoreboard is rendered inside one, as in the app.
+    const client = new QueryClient();
     const html = renderToStaticMarkup(
-      <BombScoreboard view={bombViewFor(s, 0, null, new BombReveal(), 0)} />,
+      <QueryClientProvider client={client}>
+        <BombScoreboard view={bombViewFor(s, 0, null, new BombReveal(), 0)} />
+      </QueryClientProvider>,
     );
+    client.clear();
     expect(html).toContain('aria-label="Alive"');
     expect(html).toContain('aria-label="Dead"');
     expect(html).not.toContain(">Alive<");
