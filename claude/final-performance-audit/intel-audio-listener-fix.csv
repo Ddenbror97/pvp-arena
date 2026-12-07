@@ -1,0 +1,12 @@
+# Intel UHD page, 45+ min into a lab session, Downtown, 1 actor. AudioParam.value setter wrapped at run time:
+# before: as shipped; patched: cancelScheduledValues(0) before each .value set (what placeParam does); render = time in renderer.render.
+# (The RTX page was drawing uncapped next to it during this test: GPU ms and fps are not valid here, script ms is.)
+label,fps,low1,medianMs,scriptMs,scriptP99,renderMs,gpuMs,drawCalls,pacerBeat
+before-0,25.3,14.4,41.6,30,42.9,8.43,19.73,438,5
+before-1,24.8,16,41.6,31.7,43.5,8.85,19.76,436,5
+patched-0,26.6,18,41.5,11,15.7,7.82,20.43,437,4
+patched-1,27.8,20.5,34.7,11.3,16.7,8.02,19.18,438,5
+patched-2,25.9,18,41.5,10.7,17.2,7.69,20.49,437,5
+unpatched-again,25.7,20.5,41.5,11.2,19,7.99,20.55,437,5
+# api timing just before (per frame): AudioParam.value set: 9 calls, 21.7 ms, max 138 ms. On the RTX page at the end of its run
+# (in the mine, the hum's panner sounding): 9 calls, 0.018 ms.

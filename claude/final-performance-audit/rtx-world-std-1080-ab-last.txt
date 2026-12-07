@@ -1,0 +1,43 @@
+# RTX 2050, Claude browser (Chromium 156), D3D11. Standard tier, 1920x1080, MSAA 4x, steady foot (full), world only (labWorld), uncapped. A/B in ONE page: this half with the LAST-vertex rule (WebGL's default: a geometry shader behind every flat-varying program = how main draws). 100 grid cells + 29 location centres. 2026-12-07 04:10-04:14 local.
+# STATS items 129; gpu median 6.12; frame median 5.22; cpu median 3.60; env {"size":[1920,1080],"tier":"standard","msaa":4,"depth":"reversed","programs":334,"textures":1049,"geometries":3521,"heapMB":1518}
+# POI gpu/frame/cpu (centre)
+northstar-town 6.48/5.03/4.60
+iron-peaks 4.48/3.98/2.80
+pine-ridge 6.61/5.91/3.40
+redstone-quarry 3.87/3.57/3.40
+millhaven 6.09/5.18/4.50
+crossroads 5.26/4.74/4.40
+central-hospital 4.24/4.63/4.30
+old-dam 4.08/3.58/3.40
+murder-cabins 7.19/7.80/3.50
+blackwater-prison 3.88/4.27/4.00
+riverwood 6.24/4.80/4.50
+southern-military-base 3.91/4.10/4.00
+east-works 3.54/4.02/3.80
+island-superstore 3.83/4.31/4.10
+island-village 4.16/4.31/4.10
+west-point 4.03/4.01/3.70
+island-airfield 3.54/3.76/3.60
+bayview 3.76/4.74/4.60
+northfield 4.15/5.01/4.90
+fishers-cove 6.44/6.14/3.10
+eastport 3.69/4.73/4.50
+skyline 5.08/5.06/4.40
+downtown 4.66/5.52/5.30
+southgate 4.79/5.57/5.20
+east-yards 3.77/4.40/4.30
+riverside-park 6.31/6.22/3.60
+stadium 3.42/4.42/4.20
+forgotten-ruins 6.45/6.12/4.60
+old-fortress 4.48/4.89/4.50
+# GRID gpu/frame (~ sea) columns A-J, rows 1-10
+1: 3.79/3.83 6.81/5.61 6.41/6.12 4.11/3.62 4.02/3.27 3.87/3.78 6.92/5.45 4.87/3.80 6.88/6.96 6.17/5.76
+2: 4.28/3.77 5.83/5.22 6.56/5.97 7.22/6.52 7.12/6.09 6.30/5.86 6.94/6.51 4.95/3.87 4.08/4.16 6.86/5.54
+3: 3.82/3.67 6.56/5.99 6.12/5.27 6.76/6.13 7.73/7.09 6.51/5.88 5.19/4.92 6.70/6.16 6.62/6.22 6.72/6.43
+4: 6.63/4.34 7.19/6.16 6.66/5.86 5.91/4.57 6.28/6.12 6.55/5.93 5.58/5.43 5.32/4.66 6.67/6.09 4.80/4.56
+5: 5.83/5.00 4.94/4.06 6.99/6.30 7.22/6.22 6.68/6.59 5.60/5.22 7.03/6.41 6.26/5.99 6.51/5.89 6.37/5.60
+6: 6.49/5.75 7.26/6.74 7.16/6.31 7.81/6.91 5.44/4.66 6.95/6.19 4.82/5.05 6.30/5.63 6.59/5.53 5.05/4.56
+7: 7.02/5.93 7.13/6.28 6.47/5.52 8.00/7.13 7.06/6.51 5.43/4.74 7.27/6.68 7.50/6.44 5.12/4.66 6.43/5.65
+8: 3.90/3.24 7.10/6.26 6.76/5.89 7.05/5.30 4.44/4.03 3.91/3.65 5.45/4.76 4.61/4.37 5.71/4.95 6.70/7.14
+9: 3.57/3.22 3.65/3.59 4.26/3.87 5.61/4.63 7.14/6.43 6.21/4.44 6.63/6.09 5.78/5.20 4.89/4.43 3.25/2.94
+10: ~2.55/2.64 ~2.73/2.99 3.45/3.38 6.38/5.57 6.88/5.56 5.71/4.03 6.91/6.18 6.67/5.51 5.86/4.99 3.17/2.98
