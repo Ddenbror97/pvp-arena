@@ -187,3 +187,57 @@ test("plain guns are drawn instanced, a draw a part for the kind; fitted ones ke
   for (const m of kinds()) expect(m.count).toBe(0);
   loot.dispose();
 });
+
+test("a plain gun's instanced parts stand as the parts of a pooled model of it would", async () => {
+  const loot = lootWithRifles();
+  await loot.ready;
+  // A plain AK, and one with a compensator: the pack holds no parts here, so the pooled one
+  // shows the plain gun's parts (nothing fitted, the same parts hidden).
+  loot.apply({
+    add: [
+      [1, itemCode("ak47"), 3, 0, 2, 1, -1, -1, -1, -1, -1, -1, 0] as never,
+      [2, itemCode("ak47"), -4, 0, 5, 1, -1, -1, -1, itemCode("compensator"), -1, -1, 0] as never,
+    ],
+    del: [],
+  });
+  loot.update(new THREE.Vector3(0, 1.6, 0));
+  loot.root.updateMatrixWorld(true);
+  const pooled = loot.root.children.find((c) => c.visible && c.getObjectByName("MuzzleDeviceTip"))!;
+  const parts = loot.root.children.filter(
+    (c) => c.name === "ground-gun-ak47",
+  ) as THREE.InstancedMesh[];
+  expect(pooled).toBeDefined();
+  // The pooled model's drawn meshes, each relative to its gun.
+  const own: THREE.Mesh[] = [];
+  pooled.traverseVisible((o) => {
+    if ((o as THREE.Mesh).isMesh) own.push(o as THREE.Mesh);
+  });
+  expect(parts).toHaveLength(own.length);
+  const gunInverse = pooled.matrixWorld.clone().invert();
+  // The instanced gun's own pose: where its first part stands, taken back by that part's place
+  // in a gun (the same in both, if the two agree).
+  const at = new THREE.Matrix4();
+  parts[0]!.getMatrixAt(0, at);
+  const firstOwn = gunInverse.clone().multiply(own[0]!.matrixWorld);
+  const pose = at.clone().multiply(firstOwn.clone().invert());
+  const poseInverse = pose.clone().invert();
+  for (let k = 0; k < parts.length; k++) {
+    parts[k]!.getMatrixAt(0, at);
+    const mine = poseInverse.clone().multiply(at);
+    const theirs = gunInverse.clone().multiply(own[k]!.matrixWorld);
+    for (let e = 0; e < 16; e++) expect(mine.elements[e]!).toBeCloseTo(theirs.elements[e]!, 5);
+    // The same geometry and material as the model's part.
+    expect(parts[k]!.geometry).toBe(own[k]!.geometry);
+    expect(parts[k]!.material).toBe(own[k]!.material);
+  }
+  // And the pose is a placement: no scale, upright on flat ground, at the gun's x and z.
+  const position = new THREE.Vector3(),
+    scale = new THREE.Vector3(),
+    turn = new THREE.Quaternion();
+  pose.decompose(position, turn, scale);
+  expect(scale.x).toBeCloseTo(1, 6);
+  expect(scale.y).toBeCloseTo(1, 6);
+  expect(position.x).toBeCloseTo(3, 4);
+  expect(position.z).toBeCloseTo(2, 4);
+  loot.dispose();
+});
