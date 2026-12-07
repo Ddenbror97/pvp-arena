@@ -153,9 +153,6 @@ export function baseJoints(root: THREE.Object3D) {
  * Bind a copy of `source` to the character under `root`; null if a bone is missing. With
  * `lods` (outfitLods), the levels share the skeleton and the material, under an OutfitLod.
  */
-/** An outfit's bounds in its wearer's own space, by its vertices (bindOutfit). */
-const OUTFIT_BOUNDS = new WeakMap<object, THREE.Sphere>();
-
 export function bindOutfit(
   source: THREE.SkinnedMesh,
   root: THREE.Object3D,
@@ -230,7 +227,6 @@ export function bindOutfit(
       l.mesh.skeleton.bones.every((b, i) => b.name === source.skeleton.bones[i]!.name),
   );
   let drawn: THREE.Object3D = mesh;
-  const levelMeshes: THREE.SkinnedMesh[] = [];
   // (Levels are made only for outfits without a vest, skin_lods.mjs; one with a vest range is
   // drawn whole, as before, rather than its levels showing the vest the battle royale leaves out.)
   const vest = source.userData["vestStart"] !== undefined;
@@ -245,36 +241,12 @@ export function bindOutfit(
       m.userData["skinOutfit"] = true;
       m.userData["skinLod"] = i + 1;
       dress(m);
-      levelMeshes.push(m);
       m.visible = false; // (until the first frame chooses; the full one stands meanwhile)
       lod.addLevel(m, l.distance, 0.1);
     });
     drawn = lod;
   }
   parent.add(drawn);
-  // Its bounds, which three reads for the draw order, worked out here and once per outfit file
-  // and rig. Left to three, every outfit mesh skinned each of its vertices in script the frame
-  // it was first drawn (4 to 6 ms each, 58 ms of one profile: sixteen players coming into view
-  // paid it in the same frame, and each paid it again at every level of detail first shown).
-  // In the wearer's own space, so one wearer's serve every other's; the levels share the full
-  // outfit's vertices, so they share its bounds.
-  const position = mesh.geometry.getAttribute("position");
-  let bounds = OUTFIT_BOUNDS.get(position);
-  if (!bounds) {
-    // (Where the wearer stands now: the mesh's own matrix, its skin's, the cosmetic bones'.)
-    mesh.updateWorldMatrix(true, false);
-    mesh.updateMatrixWorld(true);
-    for (const c of cosmetic) c.updateWorldMatrix(true, false);
-    skeleton.update();
-    mesh.computeBoundingSphere();
-    const found = mesh.boundingSphere;
-    // A body is under 3 m across and stands at its own origin: anything else is left to three.
-    if (found && found.radius > 0.3 && found.radius < 3 && found.center.length() < 3) {
-      bounds = found;
-      OUTFIT_BOUNDS.set(position, bounds);
-    } else mesh.boundingSphere = null as unknown as THREE.Sphere;
-  }
-  if (bounds) for (const m of [mesh, ...levelMeshes]) m.boundingSphere = bounds;
   return {
     mesh,
     cosmetic,
@@ -328,7 +300,7 @@ function keep(url: string) {
   const had = kept.get(url);
   // Most recent last (a Map keeps insertion order).
   kept.delete(url);
-  kept.set(url, had ?? retainAuthoredAsset(url, skinLoading()));
+  kept.set(url, had ?? retainAuthoredAsset(url));
   for (const [oldest, k] of kept) {
     if (kept.size <= keepLimit) break;
     kept.delete(oldest);
@@ -363,21 +335,6 @@ export function prepareSkin<T extends { scene: THREE.Object3D }>(gltf: T): Promi
   }
   return p.then(() => gltf);
 }
-/**
- * How a match loads a skin file it does not hold yet (skin-pipeline.ts): its pictures decoded at
- * most `textureMax` pixels across, off the main thread (sized-pictures.ts), and its fetch and
- * parse begun when `gate` says (a frame or two apart: twelve files parsed in the frames they
- * happened to arrive in were frames of 110 to 200 ms on the Intel UHD). Outside a match: as
- * the file is, at once.
- */
-type SkinLoading = { textureMax?: number; gate?: () => Promise<void> };
-let loading: SkinLoading | null = null;
-export function setSkinLoading(options: SkinLoading | null, only?: SkinLoading) {
-  if (only && loading !== only) return;
-  loading = options;
-}
-const skinLoading = (): SkinLoading => loading ?? {};
-
 /** Character skins being put on now (asked for, not yet worn or given up): see skinsBusy. */
 let skinsInFlight = 0;
 /** One more skin being put on; call the returned function once when it is worn or given up. */
@@ -429,7 +386,7 @@ export async function shrinkTexture(texture: THREE.Texture, max: number) {
 
 /** Load (shared, ref-counted) a skin file; the caller releases it with the outfit. */
 export function retainSkinAsset(url: string) {
-  const asset = retainAuthoredAsset(url, skinLoading());
+  const asset = retainAuthoredAsset(url);
   if (keepers > 0 && keepLimit > 0) keep(url);
   return asset;
 }
@@ -446,7 +403,7 @@ export function prefetchSkinAssets(urls: readonly string[]) {
     const fresh = !kept.has(url);
     keep(url);
     if (!fresh) continue;
-    const asset = retainAuthoredAsset(url, skinLoading());
+    const asset = retainAuthoredAsset(url);
     void asset.ready
       .then((gltf) => prepareSkin(gltf))
       .catch(() => {})

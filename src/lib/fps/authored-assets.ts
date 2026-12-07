@@ -4,7 +4,6 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { drawGlassOnce } from "./blended-once";
 import { fetchFpsAsset, fpsAssetHashesBuilt } from "./asset-cache";
-import { sizedPictures } from "./sized-pictures";
 
 type AssetEntry = {
   refs: number;
@@ -115,45 +114,23 @@ function disposeSource(root: THREE.Object3D) {
   for (const texture of textures) texture.dispose();
 }
 /** One decoded mesh/texture source per arena asset; rigs and materials are instance-owned. */
-export function retainAuthoredAsset(
-  url: string,
-  /**
-   * For a file loaded now (not one already held): `textureMax`, its own pictures decoded at
-   * most that many pixels across (sized-pictures.ts); `gate`, awaited before it is fetched and
-   * parsed (a match hands these out a frame apart, skin-pipeline.ts).
-   */
-  options: { textureMax?: number; gate?: () => Promise<void> } = {},
-) {
+export function retainAuthoredAsset(url: string) {
   let entry = entries.get(url);
   if (!entry) {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    const max = options.textureMax;
-    if (max !== undefined && Number.isFinite(max) && typeof createImageBitmap !== "undefined")
-      loader.register((parser) => {
-        const pictures = parser.textureLoader as unknown as Parameters<typeof sizedPictures>[0];
-        if (pictures.isImageBitmapLoader)
-          (parser as unknown as { textureLoader: unknown }).textureLoader = sizedPictures(
-            pictures,
-            max,
-          );
-        return { name: "PVP_sized_pictures" };
-      });
     // Built with the deploy's file list: the file's bytes through the game's file cache
     // (asset-cache.ts), parsed by this loader. Otherwise (development, tests) as before.
-    const load = () =>
-      fpsAssetHashesBuilt()
+    const created: AssetEntry = {
+      refs: 0,
+      ready: fpsAssetHashesBuilt()
         ? fetchFpsAsset(url)
             .then((r) => {
               if (!r.ok) throw new Error(`Arena asset HTTP ${r.status}`);
               return r.arrayBuffer();
             })
             .then((data) => loader.parseAsync(data, THREE.LoaderUtils.extractUrlBase(url)))
-        : loader.loadAsync(url);
-    const created: AssetEntry = {
-      refs: 0,
-      // (At once without a gate, as before: nothing waits a turn it does not need.)
-      ready: options.gate ? options.gate().then(load) : load(),
+        : loader.loadAsync(url),
     };
     created.ready = created.ready.then(async (source) => {
       if (url === SHARED_PACK) {
