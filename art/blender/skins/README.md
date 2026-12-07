@@ -611,3 +611,49 @@ Skins whose first-person gloves share a glove base use one normal map file: Mad 
 Vice and Blackwater Raider point at `whiskey_rose-gloves-{rifle,pistol}-normal.webp`, The
 Undertaker at `mad_joker-gloves-{rifle,pistol}-normal.webp` (byte-identical copies removed,
 frontend audit 2026-12-06). A skin given its own normal map gets its own file again.
+
+## Levels for the older skins (2026-12-07)
+
+The eight skins made before the levels of detail (Shadow Operator, Desert Raider, Azrael — Death
+Stalker, The Enforcer, Neon Maverick, Sakura Rogue, Whiskey Rose, Woodland Ghillie) were given
+theirs from their shipped files, not from a new Blender build: decoded with every attribute in
+a view of its own, run through `skin_lods.mjs`, compressed again.
+
+```bash
+# From the repository's root (skin_lods.mjs loads the game's meshoptimizer from there).
+S=art/blender/skins; P=public/fps/models/skins
+for s in shadow_operator desert_raider neon_maverick sakura_rogue the_enforcer whiskey_rose \
+         azrael_death_stalker woodland_ghillie; do
+  node $S/fp_decode.mjs $P/$s.glb /tmp/$s.plain.glb --separate
+done
+for s in shadow_operator desert_raider neon_maverick sakura_rogue the_enforcer whiskey_rose; do
+  node $S/skin_lods.mjs /tmp/$s.plain.glb --out $P/$s.glb
+done
+# Azrael: the first level at 5 mm, so it takes over at 8 m (the budget's first distance).
+node $S/skin_lods.mjs /tmp/azrael_death_stalker.plain.glb --out $P/azrael_death_stalker.glb \
+  --levels 12000:0.005,5200:0.015,2600:0.027
+# Woodland Ghillie: its strands are cards (islands of ≤ 16 triangles, 11.8k of its 17k), thinned
+# furthest-out first; the levels at the top of their budgets, so as many strands stay as can.
+node $S/skin_lods.mjs /tmp/woodland_ghillie.plain.glb --out $P/woodland_ghillie.glb \
+  --levels 12800:0.005,6800:0.015,2950:0.027 --cards 16 --pose-weight 1
+node $S/compress_skins.mjs $P/*.glb
+```
+
+(Each needs the file as it was before: `skin_lods.mjs` stops on a file that already has levels.)
+
+- **Poses.** Their builds wrote no posed copies, so `skin_lods.mjs` poses them itself in the game's
+  own poses (`game-poses.json`: aim, crouch, canopy, run) and weighs every collapse in them, as
+  the newer builds' `_pose_*` attributes do.
+- **Vest.** Their vests are a marked range of triangles the battle royale leaves out. Each level
+  reduces the vest apart, after the rest, and records its own range (`vestStart`);
+  `character-skin-mesh.ts` cuts each level's vest as it cuts the full outfit's (and draws an
+  outfit whole if a level has no range of its own). On the far level the vest may also collapse
+  across its UV seams (its pieces' seams held Azrael's at 1,300 triangles).
+- **Triangles** per rig (full / 8 m / 23 m / 40 m): about 12.5–22k / 12k / 5.2k / 2.6k; the
+  Woodland Ghillie 17.1k / 12.8k / 6.8k / 2.95k. The files grew by their index lists, about
+  0.1 MB each.
+- **Checked:** `tests/fps-character-skins.test.ts` and `tests/cosmetic-budget.test.ts` (budgets,
+  distances, shared vertex buffers, sizes), `tests/fps-skin-lod.test.ts` (each level's vest cut
+  in the battle royale), and every skin before and after at 10, 22, 30, 45 and 60 m in the
+  game's renderer (`capture.mjs --lods`): the same figure at every distance; the Ghillie's
+  outline holds, its far level a little darker where fewer strands cover the suit.
