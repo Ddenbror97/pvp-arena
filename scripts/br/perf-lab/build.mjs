@@ -50,10 +50,69 @@ const swapIn = (src, a, b, what) => {
 };
 /** A swap for code that only newer trees have (a bundle of an older tree is built without). */
 const swapIfThere = (src, a, b) => (src.includes(a) ? src.replace(a, b) : src);
-/** The three changes above, made as the game's files are read. */
+/**
+ * What the client's files have come to import since the lab was written, and a bundle run on a
+ * bare page has no use for (2026-12-07): pictures (a transparent pixel each), and the site's
+ * server functions with the server's own modules behind them. A server function called from
+ * the lab never answers (the HUD's shop, wallet and profile calls stay "loading"): nothing of
+ * the lab reaches the site's server or the account signed in on the page.
+ */
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const NOTHING = `const hole = new Proxy(function () {}, {
+  get: (_, k) => (k === "then" || k === "__esModule" ? undefined : hole),
+  apply: () => hole,
+  construct: () => hole,
+});
+module.exports = hole;`;
+const NO_SERVER = `const never = () => new Promise(() => {});
+const chain = () => {
+  const call = new Proxy(function () {}, {
+    get: (_, k) => (k === "then" ? undefined : () => call),
+    apply: () => never(),
+  });
+  return call;
+};
+export const createServerFn = () => chain();
+export const createMiddleware = () => chain();
+export const createCsrfMiddleware = () => chain();
+export const createStart = () => ({});
+export const useServerFn = (fn) => fn;
+export const createIsomorphicFn = () => {
+  let client = () => undefined;
+  const fn = (...args) => client(...args);
+  fn.client = (f) => ((client = f), fn);
+  fn.server = () => fn;
+  return fn;
+};`;
+/** The changes above, made as the game's files are read. */
 const lab = {
   name: "perf-lab",
   setup(b) {
+    b.onResolve({ filter: /\.(webp|png|jpe?g|gif|avif|svg)$/ }, (args) =>
+      args.kind === "import-statement" || args.kind === "dynamic-import"
+        ? { path: args.path, namespace: "lab-picture" }
+        : null,
+    );
+    b.onLoad({ filter: /.*/, namespace: "lab-picture" }, () => ({
+      loader: "js",
+      contents: `export default ${JSON.stringify(PIXEL)};`,
+    }));
+    b.onResolve({ filter: /^@tanstack\/react-start$/ }, (args) => ({
+      path: args.path,
+      namespace: "lab-no-server",
+    }));
+    b.onLoad({ filter: /.*/, namespace: "lab-no-server" }, () => ({
+      loader: "js",
+      contents: NO_SERVER,
+    }));
+    b.onResolve(
+      { filter: /^(node:|#tanstack-|tanstack-start-manifest:|@tanstack\/react-start\/)/ },
+      (args) => ({ path: args.path, namespace: "lab-nothing" }),
+    );
+    b.onLoad({ filter: /.*/, namespace: "lab-nothing" }, () => ({
+      loader: "js",
+      contents: NOTHING,
+    }));
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]quality-tier\.ts$/ }, (args) => ({
       loader: "ts",
       contents: swapIn(
@@ -132,7 +191,12 @@ const lab = {
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]br-arena\.ts$/ }, (args) => ({
       loader: "ts",
       contents: swapIfThere(
-        fs.readFileSync(args.path, "utf8"),
+        // (The first-person view's own scene beside the world's, for the texture census.)
+        swapIfThere(
+          fs.readFileSync(args.path, "utf8"),
+          "        scene: scene as unknown,",
+          "        scene: scene as unknown,\n        viewScene: (viewmodel?.viewScene ?? null) as unknown,",
+        ),
         "const drawOrder = orderOpaqueByProgram(renderer);",
         `const drawOrder = orderOpaqueByProgram(renderer);
   (globalThis as { __labDrawOrder?: unknown }).__labDrawOrder = {
@@ -142,6 +206,43 @@ const lab = {
   if ((globalThis as { __labOff?: { order?: boolean } }).__labOff?.order) renderer.setOpaqueSort(null as never);`,
       ),
     }));
+    // LAB_REACT=1: React's profiling build with the HUD inside a <Profiler>, so each
+    // measurement also says how often the HUD rendered and for how long (`reactCommits`,
+    // `reactMsPerSec`). A build apart: the profiling build is a little slower than the one
+    // players get.
+    if (process.env.LAB_REACT === "1")
+      b.onLoad({ filter: /scripts[\\/]br[\\/]client-sim[\\/]ui\.tsx$/ }, (args) => ({
+        loader: "tsx",
+        contents: swapIn(
+          swapIn(
+            fs.readFileSync(args.path, "utf8"),
+            'import { useEffect, useState } from "react";',
+            'import { Profiler, useEffect, useState } from "react";\n(globalThis as { __labReactOn?: boolean }).__labReactOn = true;',
+            "client-sim/ui.tsx",
+          ),
+          ".render(<Harness />)",
+          '.render(<Profiler id="hud" onRender={(globalThis as unknown as { __labReact: () => void }).__labReact}><Harness /></Profiler>)',
+          "client-sim/ui.tsx",
+        ),
+      }));
+    // `__labBotLook`: the bots' rows carry the outfit, canopy, pack and knife skins their seats
+    // are given (a match gives bots none): crowds of cosmetics without a hundred accounts.
+    b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]match\.ts$/ }, (args) => {
+      const LOOK = "(globalThis as { __labBotLook?: boolean }).__labBotLook";
+      let src = fs.readFileSync(args.path, "utf8");
+      for (const field of ["skin", "chute", "pack"])
+        src = swapIfThere(
+          src,
+          `return s.bot || !s.${field} ? 0`,
+          `return (s.bot && !${LOOK}) || !s.${field} ? 0`,
+        );
+      src = swapIfThere(
+        src,
+        "return s.bot ? 0 : knifeSkinIndex(",
+        `return s.bot && !${LOOK} ? 0 : knifeSkinIndex(`,
+      );
+      return { loader: "ts", contents: src };
+    });
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]tactical-map\.ts$/ }, (args) => ({
       loader: "ts",
       contents: swapIn(
@@ -166,7 +267,10 @@ const common = {
     "import.meta.env.DEV": "false",
     __BR_ASSET_HASHES__: "globalThis.__labHashes",
   },
-  alias: { "@": path.join(ROOT, "src") },
+  alias: {
+    "@": path.join(ROOT, "src"),
+    ...(process.env.LAB_REACT === "1" ? { "react-dom/client": "react-dom/profiling" } : {}),
+  },
   plugins: [lab],
   // The package is marked free of side effects; the harness's imports are all side effects.
   ignoreAnnotations: true,

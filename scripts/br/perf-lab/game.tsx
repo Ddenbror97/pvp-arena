@@ -9,6 +9,10 @@
  */
 import "./patches";
 import "../client-sim/ui";
+import { BACKPACK_SKIN_IDS } from "@/lib/fps/backpack-skins";
+import { CHARACTER_SKIN_IDS, type CharacterSkinId } from "@/lib/fps/character-skins";
+import { PARACHUTE_SKINS, type ParachuteSkinId } from "@/lib/fps/parachute-skins";
+import { WEAPON_SKINS, type WeaponSkinId } from "@/lib/fps/weapon-skins";
 import { ITEMS } from "@/lib/fps/br/items";
 import { pickUp } from "@/lib/fps/br/inventory";
 import { MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "@/lib/fps/br/mine-layout";
@@ -500,6 +504,55 @@ async function breakdown(
   await base();
 }
 
+/**
+ * The textures in use by size and by who uses them (the world's scene and the first-person
+ * view's): [pixels across, name or the first material and object using it, uses], those at
+ * least `least` pixels across, largest first. What the ledger's megabytes are made of.
+ */
+function texCensus(least = 1024) {
+  type Tex = {
+    isTexture?: boolean;
+    uuid: string;
+    name?: string;
+    image?: { width?: number; height?: number; depth?: number };
+  };
+  type Node = { name?: string; material?: unknown; traverse(f: (o: Node) => void): void };
+  const d = arena().debug() as unknown as { scene: Node; viewScene?: Node | null };
+  const seen = new Map<
+    string,
+    { size: string; edge: number; name: string; uses: number; where: string }
+  >();
+  for (const [where, root] of [
+    ["world", d.scene],
+    ["view", d.viewScene],
+  ] as const) {
+    root?.traverse((o) => {
+      const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of mats as Array<Record<string, unknown> & { name?: string }>)
+        for (const [slot, v] of Object.entries(m)) {
+          const t = v as Tex | null;
+          if (!t?.isTexture || !t.image) continue;
+          const w = t.image.width ?? 0,
+            h = t.image.height ?? 0;
+          if (Math.max(w, h) < least) continue;
+          const e = seen.get(t.uuid);
+          if (e) e.uses++;
+          else
+            seen.set(t.uuid, {
+              size: `${w}×${h}${t.image.depth ? `×${t.image.depth}` : ""}`,
+              edge: Math.max(w, h),
+              name: `${t.name || "?"} (${slot} of ${m.name || "?"} on ${o.name || "?"})`,
+              uses: 1,
+              where,
+            });
+        }
+    });
+  }
+  return [...seen.values()]
+    .sort((a, b) => b.edge - a.edge)
+    .map((e) => [e.size, e.where, e.name, e.uses]);
+}
+
 /** The results as rows of text (one line each), for reading out of the page. */
 const COLS = [
   "fps", "low1", "low01", "medianMs", "p99Ms", "maxMs", "sdMs", "uneven", "scriptMs", "scriptP99",
@@ -551,11 +604,140 @@ const mineRoute = (ids: string[]) =>
     ),
   );
 
+// ── The final audit's cosmetics (2026-12-07): crowds wearing what the store sells. ─────────────
+
+/**
+ * `n` players in rows across the view from `yaw`, 10 m off and further (1.8 m apart, a row
+ * every 3.2 m: a hundred of them inside the view at once), each with a gun in hand. The rest of
+ * an earlier crowd goes to a far corner. The nearest sixteen are full characters (br-arena.ts
+ * CHARACTERS), the others the stand-ins: as in a match.
+ */
+function crowdRows(n: number, yaw: number) {
+  const { state, hf, me, other } = inside();
+  const b = state.seats[me]!.body;
+  const guns = ["ak47", "m4", "awp", "mp5", "deagle", "spas12", "hunting"] as const;
+  const fx = -Math.sin(yaw),
+    fz = -Math.cos(yaw);
+  const perRow = 14;
+  let placed = 0;
+  for (const s of state.seats) {
+    if (s.seat === me || s.seat === other) continue;
+    if (placed >= n) {
+      if (
+        s.bot === false &&
+        s.body.phase === "ground" &&
+        Math.hypot(s.body.x - b.x, s.body.z - b.z) < 200
+      ) {
+        s.body.x = -4700 + (s.seat % 10) * 3;
+        s.body.z = 4700;
+        s.body.y = hf.heightAt(s.body.x, s.body.z);
+      }
+      continue;
+    }
+    const row = Math.floor(placed / perRow),
+      col = (placed % perRow) - (Math.min(n - row * perRow, perRow) - 1) / 2;
+    const ahead = 10 + row * 3.2,
+      side = col * 1.8;
+    Object.assign(s.body, {
+      phase: "ground",
+      grounded: true,
+      x: b.x + fx * ahead + fz * side,
+      z: b.z + fz * ahead - fx * side,
+      vx: 0,
+      vz: 0,
+      velocityY: 0,
+    });
+    s.body.y = hf.heightAt(s.body.x, s.body.z);
+    s.dead = false;
+    s.kit.hp = 100;
+    s.bot = false;
+    if (!s.kit.guns[0]) {
+      const item = guns[placed % guns.length]!;
+      pickUp(s.kit, { item, qty: 1, mag: (ITEMS[item] as { magazine: number }).magazine });
+    }
+    s.kitVersion++;
+    placed++;
+  }
+  return placed;
+}
+/** What the crowd wears, seat by seat, as their tickets and their loot would have it. */
+const WEARS = ["default", "plain-skin", "lod-skin", "mixed", "full"] as const;
+type Wear = (typeof WEARS)[number];
+function dress(wear: Wear) {
+  const { state, me, other } = inside();
+  const skins = CHARACTER_SKIN_IDS.filter((id) => id !== "default");
+  const packs = BACKPACK_SKIN_IDS.filter((id) => id !== "default");
+  const gunSkin: Record<string, number> = {};
+  const knives: WeaponSkinId[] = [];
+  for (const w of Object.values(WEAPON_SKINS))
+    if (w.gun === "karambit") knives.push(w.id);
+    else gunSkin[w.gun] = w.code;
+  let k = 0;
+  for (const s of state.seats) {
+    if (s.seat === me || s.seat === other || s.bot) continue;
+    const full = wear === "full";
+    // "plain-skin": an outfit with one level of detail; "lod-skin": one with four.
+    const skin: CharacterSkinId | undefined =
+      wear === "default"
+        ? undefined
+        : wear === "plain-skin"
+          ? "sakura_rogue"
+          : wear === "lod-skin"
+            ? "the_undertaker"
+            : skins[k % skins.length];
+    Object.assign(s, {
+      skin,
+      pack: full ? packs[k % packs.length] : undefined,
+      wskins: full ? { karambit: knives[k % knives.length] } : undefined,
+    });
+    if (full) {
+      // Everything a player can wear and carry: level 3 helmet, vest and pack, a second gun
+      // on the back, a skin on every gun.
+      for (const item of ["helmet-3", "vest-3", "backpack-3"] as const)
+        pickUp(s.kit, { item, qty: 1 });
+      if (!s.kit.guns[1]) {
+        const item = (["m4", "ak47", "awp"] as const)[k % 3]!;
+        if (s.kit.guns[0]?.item !== item)
+          pickUp(s.kit, { item, qty: 1, mag: (ITEMS[item] as { magazine: number }).magazine });
+      }
+    }
+    for (const g of s.kit.guns)
+      if (g) {
+        if (full && gunSkin[g.item]) g.skin = gunSkin[g.item]!;
+        else delete g.skin;
+      }
+    s.kitVersion++;
+    k++;
+  }
+  return k;
+}
+
 const SCENARIOS: Record<string, () => Promise<void>> = {
   async warmup() {
     await measure("warmup-airfield", 8000, pan(-0.05, 0.5));
   },
   async plane() {
+    // `__labBotLook`: everyone aboard flies a canopy from the store and wears an outfit and a
+    // pack skin (the bots too: build.mjs lets their rows carry them), for the cosmetics in the
+    // air against the same flight without.
+    if ((globalThis as { __labBotLook?: boolean }).__labBotLook) {
+      const { state, me } = inside();
+      const skins = CHARACTER_SKIN_IDS.filter((id) => id !== "default");
+      const chutes = (Object.keys(PARACHUTE_SKINS) as ParachuteSkinId[]).filter(
+        (id) => PARACHUTE_SKINS[id].code > 0,
+      );
+      const packs = BACKPACK_SKIN_IDS.filter((id) => id !== "default");
+      for (const [k, s] of state.seats.entries()) {
+        if (s.seat === me) continue;
+        Object.assign(s, {
+          skin: skins[k % skins.length],
+          chute: chutes[k % Math.max(1, chutes.length)],
+          pack: packs[k % packs.length],
+        });
+        pickUp(s.kit, { item: "backpack-3", qty: 1 });
+        s.kitVersion++;
+      }
+    }
     sim().takeOff!();
     if (!(await waitFor(() => phase() === "plane", 20000))) return log("no plane");
     await wait(3000);
@@ -837,6 +1019,123 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     await measure("late-fight", 6000, sweep(at.yaw, 0.6));
     mouse(0, false);
   },
+  /**
+   * Every named location of the island (final audit, 2026-12-07: "The entire map must receive
+   * coverage"): from open ground at its middle a turn on the spot, a sprint, and a fast spin.
+   * The same places, views and moves on any computer.
+   */
+  async map() {
+    for (const p of inside().meta.pois) {
+      const at = await goTo(p.x, p.z);
+      await measure(`map|${p.id}|look`, 5000, pan(-0.04, 1, at.yaw));
+      arena().look(at.yaw, -0.04);
+      key("ShiftLeft", true);
+      key("KeyW", true);
+      await measure(`map|${p.id}|run`, 4000);
+      key("KeyW", false);
+      key("ShiftLeft", false);
+      await measure(`map|${p.id}|spin`, 2000, pan(-0.04, 2, at.yaw));
+    }
+  },
+  /**
+   * What cosmetics cost with many players in view (synthetic: the crowd stands in rows on the
+   * airfield's apron, where the island itself is cheap to draw). Crowds of 1 to 98, each in
+   * five kits: nothing bought, one outfit without levels of detail on everyone, one with them,
+   * every outfit mixed, and everything at once (mixed outfits, a skin on every gun, a second
+   * gun on the back, level 3 helmet, vest and pack with the pack skins). `|first` is the three
+   * seconds after the change (files, textures and shader programs arriving), the other the
+   * steady six seconds after.
+   */
+  async cosmetics() {
+    const p = inside().meta.pois.find((q) => q.id === "island-airfield")!;
+    const at = await goTo(p.x, p.z);
+    const seats = inside().state.seats.length - 2;
+    for (const n of [1, 10, 25, 50, 98].map((v) => Math.min(v, seats))) {
+      for (const wear of WEARS) {
+        const placed = crowdRows(n, at.yaw);
+        dress(wear);
+        await measure(`cos|${n}|${wear}|first`, 3000, sweep(at.yaw, 0.5));
+        const r = await measure(`cos|${n}|${wear}`, 6000, sweep(at.yaw, 0.5));
+        (r as Record<string, unknown>).placed = placed;
+      }
+    }
+    dress("default");
+    crowdRows(0, at.yaw);
+  },
+  /**
+   * Your own gun in first person, each as issued and then in its skin (held, then fired): the
+   * skins' textures and shader programs as they first arrive (`links`, `uploads`) and what
+   * they cost to draw after.
+   */
+  async fpskins() {
+    const { state, me } = inside();
+    const p = inside().meta.pois.find((q) => q.id === "island-airfield")!;
+    const at = await goTo(p.x, p.z);
+    for (const w of Object.values(WEAPON_SKINS)) {
+      if (w.gun === "karambit") continue;
+      for (const code of [0, w.code]) {
+        sim().giveGun!(w.gun, null, null);
+        await wait(300);
+        const kit = state.seats[me]!.kit;
+        for (const g of kit.guns)
+          if (g?.item === w.gun) {
+            if (code) g.skin = code;
+            else delete g.skin;
+          }
+        state.seats[me]!.kitVersion++;
+        await hold(w.gun === "deagle" ? "Digit3" : "Digit1", 300);
+        await wait(1200);
+        mouse(0, true);
+        await measure(`fp|${w.gun}|${code ? w.look : "issued"}`, 3500, sweep(at.yaw, 0.4));
+        mouse(0, false);
+        await wait(300);
+      }
+    }
+  },
+  /**
+   * A long session (`__labSessionMin` minutes, 15 unless given): round the island's locations
+   * again and again, a look and a sprint at each, with what the page holds noted every lap
+   * (frame rate, script heap, textures, buffers and programs on the GPU). Does the game get
+   * slower or keep growing as more of the island and more cosmetics have been seen?
+   */
+  async session() {
+    const minutes = (globalThis as { __labSessionMin?: number }).__labSessionMin ?? 15;
+    const laps: unknown[] = [];
+    out.session = laps;
+    const t0 = performance.now();
+    const pois = inside().meta.pois;
+    for (let lap = 0; performance.now() - t0 < minutes * 60_000; lap++) {
+      const fps: number[] = [],
+        gpu: number[] = [];
+      for (const [i, p] of pois.entries()) {
+        if (performance.now() - t0 >= minutes * 60_000) break;
+        const at = await goTo(p.x, p.z);
+        // A crowd in the kits by turns at every fourth location: cosmetics come and go.
+        if (i % 4 === 0) {
+          crowdRows(16, at.yaw);
+          dress(WEARS[(lap + i / 4) % WEARS.length]!);
+        } else crowdRows(0, at.yaw);
+        const r = (await measure(`session|${lap}|${p.id}`, 3000, pan(-0.04, 1, at.yaw))) as {
+          fps?: number;
+          gpuMs?: number;
+        };
+        if (r.fps) fps.push(r.fps);
+        if (r.gpuMs) gpu.push(r.gpuMs);
+        delete (out.results as Record<string, unknown>)[`session|${lap}|${p.id}`];
+      }
+      const median = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1] ?? null;
+      const memory = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+      laps.push({
+        lap,
+        minute: +((performance.now() - t0) / 60_000).toFixed(1),
+        fps: median(fps),
+        gpuMs: median(gpu),
+        heapMB: memory ? Math.round(memory.usedJSHeapSize / 1048576) : null,
+        ...snapshot(),
+      });
+    }
+    crowdRows(0, 0);
+  },
   async drive() {
     const { state, me } = inside();
     const b = state.seats[me]!.body;
@@ -895,7 +1194,10 @@ async function suite() {
   // (The late game plays the match on for minutes: asked for by name.)
   // (And the audit's own scenarios: `__labPlan` names them.)
   const plan =
-    L.__labPlan ?? Object.keys(SCENARIOS).filter((n) => !["late", "audit", "routes"].includes(n));
+    L.__labPlan ??
+    Object.keys(SCENARIOS).filter(
+      (n) => !["late", "audit", "routes", "map", "cosmetics", "fpskins", "session"].includes(n),
+    );
   for (const name of plan) {
     try {
       await SCENARIOS[name]!();
@@ -913,6 +1215,9 @@ L.labGame = {
   measure,
   goTo,
   crowdHere,
+  crowdRows,
+  dress,
+  texCensus,
   SCENARIOS,
   PLACES,
   // The audit's tools, for use from the page once the suite is done.

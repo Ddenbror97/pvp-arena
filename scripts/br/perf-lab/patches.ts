@@ -89,13 +89,19 @@ class Recorder {
   /** Every frame ever drawn (frame count and the last stamp), for liveness checks. */
   total = 0;
   last = 0;
+  /** React's commits of the HUD while measuring (ms each; the profiling build only). */
+  react: number[] = [];
   start() {
     this.frames = [];
     this.gpu = [];
     this.gpuAt = [];
     this.long = [];
     this.heap = [];
+    this.react = [];
     this.on = true;
+  }
+  reactCommit(ms: number) {
+    if (this.on) this.react.push(ms);
   }
   frameStart(t: number) {
     if (this.cur && this.cur.t === t) return this.cur;
@@ -301,11 +307,27 @@ class Recorder {
       ),
       heapMinMB: this.heap.length ? +Math.min(...this.heap).toFixed(0) : null,
       heapMaxMB: this.heap.length ? +Math.max(...this.heap).toFixed(0) : null,
+      // The HUD's React renders (LAB_REACT=1 builds only): commits a second, their time in ms
+      // a second of play, and the longest.
+      ...(this.react.length || (L as { __labReactOn?: boolean }).__labReactOn
+        ? {
+            reactCommits: span > 0 ? +((this.react.length * 1000) / span).toFixed(1) : null,
+            reactMsPerSec:
+              span > 0 ? +((this.react.reduce((a, b) => a + b, 0) * 1000) / span).toFixed(2) : null,
+            reactMaxMs: this.react.length ? +Math.max(...this.react).toFixed(2) : 0,
+          }
+        : {}),
     };
   }
 }
 const rec = new Recorder();
 L.__labRec = rec;
+// (React's <Profiler onRender> in a LAB_REACT=1 build: build.mjs wraps the HUD in one.)
+(L as unknown as { __labReact: unknown }).__labReact = (
+  _id: string,
+  _phase: string,
+  actualDuration: number,
+) => rec.reactCommit(actualDuration);
 
 /**
  * The frame clock. "display" (default): the browser's requestAnimationFrame, paced by the
@@ -484,6 +506,8 @@ const BPP: Record<number, number> = {
 }; // prettier-ignore
 const ledger = {
   tex: new Map<WebGLTexture, number>(),
+  /** Each texture's size as allocated ("2048×2048", an array's "1024×1024×12"), for `sizes`. */
+  shape: new Map<WebGLTexture, string>(),
   rb: new Map<WebGLRenderbuffer, number>(),
   buf: new Map<WebGLBuffer, number>(),
   boundTex: new Map<number, WebGLTexture | null>(),
@@ -503,6 +527,21 @@ const sumMap = (m: Map<unknown, number>) => {
 };
 (L as unknown as { __labGl: unknown }).__labGl = {
   ledger,
+  /** The textures held by size, largest share first: [size, how many, MB]. */
+  sizes: (least = 4) => {
+    const by = new Map<string, [number, number]>();
+    for (const [t, bytes] of ledger.tex) {
+      const key = ledger.shape.get(t) ?? "?";
+      const e = by.get(key) ?? [0, 0];
+      e[0]++;
+      e[1] += bytes;
+      by.set(key, e);
+    }
+    return [...by]
+      .map(([size, [n, bytes]]) => [size, n, +(bytes / 1048576).toFixed(1)] as const)
+      .filter((e) => e[2] >= least)
+      .sort((a, b) => b[2] - a[2]);
+  },
   totals: () => ({
     textures: ledger.tex.size,
     textureMB: +(sumMap(ledger.tex) / 1048576).toFixed(0),
@@ -531,11 +570,13 @@ const sumMap = (m: Map<unknown, number>) => {
   };
   const faces = (target: number) => (target === 0x8513 ? 6 : 1);
   const mips = (levels: number) => (levels > 1 ? 4 / 3 : 1);
-  const setTex = (target: number, bytes: number) => {
+  const setTex = (target: number, bytes: number, shape?: string) => {
     const t = ledger.boundTex.get(
       target === 0x8513 || (target >= 0x8515 && target <= 0x851a) ? 0x8513 : target,
     );
-    if (t) ledger.tex.set(t, bytes);
+    if (!t) return;
+    ledger.tex.set(t, bytes);
+    if (shape) ledger.shape.set(t, shape);
   };
   before(
     "bindTexture",
@@ -551,6 +592,7 @@ const sumMap = (m: Map<unknown, number>) => {
         (BPP[a[2] as number] ?? 4) *
         mips(a[1] as number) *
         faces(a[0] as number),
+      `${a[3]}×${a[4]}${faces(a[0] as number) > 1 ? " cube" : ""}`,
     ),
   );
   before("texStorage3D", (a) =>
@@ -561,6 +603,7 @@ const sumMap = (m: Map<unknown, number>) => {
         (a[5] as number) *
         (BPP[a[2] as number] ?? 4) *
         mips(a[1] as number),
+      `${a[3]}×${a[4]}×${a[5]}`,
     ),
   );
   before("texImage2D", (a) => {
@@ -575,13 +618,14 @@ const sumMap = (m: Map<unknown, number>) => {
     if (target >= 0x8515 && target <= 0x851a) {
       const t = ledger.boundTex.get(0x8513);
       if (t) ledger.tex.set(t, (target === 0x8515 ? 0 : (ledger.tex.get(t) ?? 0)) + bytes);
-    } else setTex(target, bytes);
+    } else setTex(target, bytes, `${w}×${h}`);
   });
   before("texImage3D", (a) => {
     if (a[1] === 0)
       setTex(
         a[0] as number,
         (a[3] as number) * (a[4] as number) * (a[5] as number) * (BPP[a[2] as number] ?? 4),
+        `${a[3]}×${a[4]}×${a[5]}`,
       );
   });
   before("compressedTexImage2D", (a) => {
@@ -594,7 +638,10 @@ const sumMap = (m: Map<unknown, number>) => {
     const t = ledger.boundTex.get(a[0] as number);
     if (t && ledger.tex.has(t)) ledger.tex.set(t, ledger.tex.get(t)! * (4 / 3));
   });
-  before("deleteTexture", (a) => void ledger.tex.delete(a[0] as WebGLTexture));
+  before("deleteTexture", (a) => {
+    ledger.tex.delete(a[0] as WebGLTexture);
+    ledger.shape.delete(a[0] as WebGLTexture);
+  });
   before("renderbufferStorage", (a) => {
     if (ledger.boundRb)
       ledger.rb.set(
