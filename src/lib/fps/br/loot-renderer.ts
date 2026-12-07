@@ -6,6 +6,7 @@ import { WORLD_RIFLES } from "../model-assets";
 import { applyWeaponSkin } from "../weapon-skin-material";
 import { isSkinnableGun, weaponSkinByCode } from "../weapon-skins";
 import { OWN_MATRICES } from "./scene-transforms";
+import { skipWhileEmpty } from "../empty-pool";
 import {
   findMount,
   fitAttachments,
@@ -41,6 +42,14 @@ export type LootClient = ReturnType<typeof createLootRenderer>;
 
 const MAX_PER_KIND = 256;
 const GUN_MODELS = 24;
+/** A pooled gun's fitting key (optic:muzzle:laser:skin) when nothing is fitted. */
+const PLAIN_KEY = "null:null:null:null";
+/** A gun on the ground with nothing fitted and no skin of its own kind: drawn instanced. */
+export function isPlain(gun: Pick<WorldItem, "item" | "optic" | "muzzle" | "laser" | "skin">) {
+  if (gun.optic || gun.muzzle || gun.laser) return false;
+  const skin = weaponSkinByCode(gun.skin ?? 0);
+  return !(skin && skin.gun === gun.item);
+}
 type Kind = GroundLootKind;
 
 function crossTexture() {
@@ -457,6 +466,9 @@ export function createLootRenderer(
       }
     }),
   ]).then(() => {
+    // (Before the loading screen's shader compile, which waits for `ready`: the instanced
+    // programs are compiled with the rest.)
+    if (!stopped) for (const id of Object.keys(templates) as WeaponId[]) plainParts(id);
     dirty = true;
   });
   let fitParts: AttachmentParts | null = null;
@@ -479,6 +491,7 @@ export function createLootRenderer(
   gunBar.frustumCulled = false;
   root.add(gunBar);
   const m4 = new THREE.Matrix4(),
+    at = new THREE.Matrix4(),
     q = new THREE.Quaternion(),
     yaw = new THREE.Quaternion(),
     v = new THREE.Vector3(),
@@ -514,6 +527,84 @@ export function createLootRenderer(
     if (!master || !tip) return null;
     object.updateWorldMatrix(true, true);
     return findMount(master, id, master.worldToLocal(tip.getWorldPosition(new THREE.Vector3())));
+  }
+
+  /**
+   * Fitted as in the hands: the optic on its rail, the muzzle device, the Laser Sight (the M4
+   * is unsuppressed unless it carries the Silencer). Once the pack is in; until then (or
+   * without a mount) only the M4's own suppressor.
+   */
+  function fit(
+    slot: (typeof gunPool)[number],
+    id: WeaponId,
+    optic: ItemId | null,
+    muzzle: ItemId | null,
+    laser: ItemId | null,
+    skinId: NonNullable<ReturnType<typeof weaponSkinByCode>>["id"] | null,
+    key: string,
+  ) {
+    if (slot.mount && fitParts) {
+      if (slot.key !== key) {
+        removeAttachments(slot.added);
+        slot.added = fitAttachments(
+          slot.mount,
+          id,
+          fitParts,
+          optic,
+          muzzle,
+          { skin: { id: skinId, model: "world" } },
+          laser,
+        ).added;
+        slot.key = key;
+      }
+    } else if (slot.suppressor) slot.suppressor.visible = muzzle === "silencer";
+  }
+
+  /**
+   * Guns lying as they were found (no skin, nothing fitted: most of the loot), drawn one
+   * instanced draw per part for every gun of a kind (2026-12-07, the audit's "merging the
+   * buildings' own draws", ground guns first): a gun modelled on the floor is a clone of its
+   * kind's model, and each of its 6 to 14 parts was a draw of its own, every gun again (up to
+   * 24 modelled at once: up to 300 draws in a room full of loot). The parts as a plain gun of
+   * the kind shows them (fitted with nothing, by `fit`), each with its place in the gun.
+   */
+  const plain = new Map<WeaponId, Array<{ mesh: THREE.InstancedMesh; local: THREE.Matrix4 }>>();
+  function plainParts(id: WeaponId) {
+    const known = plain.get(id);
+    if (known) return known;
+    const template = templates[id];
+    if (!template) return null;
+    const object = template.clone(true);
+    object.visible = true;
+    object.position.set(0, 0, 0);
+    object.quaternion.identity();
+    const slot = {
+      id,
+      object,
+      suppressor: object.getObjectByName("SuppressorGeometry") ?? null,
+      mount: mountOf(id, object),
+      key: "",
+      added: [] as THREE.Object3D[],
+    };
+    fit(slot, id, null, null, null, null, PLAIN_KEY);
+    object.updateMatrixWorld(true);
+    const parts: Array<{ mesh: THREE.InstancedMesh; local: THREE.Matrix4 }> = [];
+    object.traverseVisible((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, GUN_MODELS);
+      im.name = `ground-gun-${id}`;
+      im.renderOrder = mesh.renderOrder;
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      im.count = 0;
+      skipWhileEmpty(im);
+      root.add(im);
+      parts.push({ mesh: im, local: mesh.matrixWorld.clone() });
+    });
+    // (Nothing is fitted to a plain gun: the clone's fitted parts, if any, go with it.)
+    removeAttachments(slot.added);
+    plain.set(id, parts);
+    return parts;
   }
 
   function gunObject(gun: WorldItem) {
@@ -561,24 +652,7 @@ export function createLootRenderer(
       root.add(slot.object);
     }
     if (!slot) return null;
-    // Fitted as in the hands: the optic on its rail, the muzzle device, the Laser Sight (the
-    // M4 is unsuppressed unless it carries the Silencer). Once the pack is in; until then (or
-    // without a mount) only the M4's own suppressor.
-    if (slot.mount && fitParts) {
-      if (slot.key !== key) {
-        removeAttachments(slot.added);
-        slot.added = fitAttachments(
-          slot.mount,
-          id,
-          fitParts,
-          optic,
-          muzzle,
-          { skin: { id: skinId, model: "world" } },
-          laser,
-        ).added;
-        slot.key = key;
-      }
-    } else if (slot.suppressor) slot.suppressor.visible = muzzle === "silencer";
+    fit(slot, id, optic, muzzle, laser, skinId, key);
     // A skinned gun keeps its skin on the ground (weapon-skins.ts; the pool's model wears it
     // while it lies here, the standard finish once it shows another gun).
     if (isSkinnableGun(id))
@@ -597,6 +671,7 @@ export function createLootRenderer(
     shadows.count = 0;
     gunBar.count = 0;
     for (const g of gunPool) g.object.visible = false;
+    for (const parts of plain.values()) for (const p of parts) p.mesh.count = 0;
     const guns = [...items.values()]
       .filter((i) => ITEMS[i.item].category === "weapon" && !hidden.has(i.id))
       .sort(
@@ -605,18 +680,34 @@ export function createLootRenderer(
       );
     const modelled = new Set<number>();
     for (const g of guns) {
+      // (The nearest GUN_MODELS guns are modelled, plain ones and the pool's alike.)
+      if (modelled.size >= GUN_MODELS) break;
+      // Lying flat on the floor (layFlat put it in a holder), along a slope, turned per item.
+      v.set(g.x, floorAt(g.x, g.z, g.y), g.z);
+      q.copy(tiltAt(g.x, g.z, g.y)).multiply(yaw.setFromAxisAngle(UP, turnOf(g.id)));
+      const parts = isPlain(g) ? plainParts(g.item as WeaponId) : null;
+      if (parts) {
+        m4.compose(v, q, s);
+        for (const p of parts) p.mesh.setMatrixAt(p.mesh.count++, at.multiplyMatrices(m4, p.local));
+        modelled.add(g.id);
+        continue;
+      }
       // (No model for this one, its kind still loading or every model in use by a nearer gun:
       // it lies as the bar, the next may still get its model.)
       const o = gunObject(g);
       if (!o) continue;
       o.visible = true;
-      // Lying flat on the floor (layFlat put it in a holder), along a slope, turned per item.
-      o.position.set(g.x, floorAt(g.x, g.z, g.y), g.z);
-      o.quaternion
-        .copy(tiltAt(g.x, g.z, g.y))
-        .multiply(q.setFromAxisAngle(v.set(0, 1, 0), turnOf(g.id)));
+      o.position.copy(v);
+      o.quaternion.copy(q);
       modelled.add(g.id);
     }
+    for (const parts of plain.values())
+      for (const p of parts) {
+        if (!p.mesh.count) continue;
+        p.mesh.instanceMatrix.needsUpdate = true;
+        // (Culled as one: the sphere round the guns of the kind laid out now.)
+        p.mesh.computeBoundingSphere();
+      }
     for (const i of items.values()) {
       if (hidden.has(i.id)) continue;
       const turn = turnOf(i.id);
@@ -771,6 +862,8 @@ export function createLootRenderer(
       (shadows.material as THREE.Material).dispose();
       // (The fitted parts share the pack's geometry: only their lit reticles are released.)
       for (const g of gunPool) removeAttachments(g.added);
+      // (The plain guns' parts share the models' geometry and materials, freed below.)
+      for (const parts of plain.values()) for (const p of parts) p.mesh.dispose();
       gunBar.dispose();
       gunBar.geometry.dispose();
       (gunBar.material as THREE.Material).dispose();

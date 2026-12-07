@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { orderOpaqueByProgram } from "@/lib/fps/br/draw-order";
-import { createMaterialShare } from "@/lib/fps/br/props-batch";
+import { createMaterialShare, plainGlass } from "@/lib/fps/br/props-batch";
 
 type Item = {
   id: number;
@@ -174,6 +174,42 @@ describe("one material for the instanced LODs that draw alike (props-batch.ts)",
     expect(share.share(keyed, box())).toBe(keyed);
     expect(share.share(patch(1, true), box())).toBe(keyed);
     expect(share.share(patch(2, true), box())).not.toBe(keyed);
+  });
+
+  it("shares plain glass too: see-through, untextured, unpatched, alike to the opacity", () => {
+    // The towers' and the mall's panes (2026-12-07: 12 materials alike Downtown).
+    const pane = (over: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
+      new THREE.MeshStandardMaterial({
+        color: 0xcedfe7,
+        roughness: 0.15,
+        metalness: 0,
+        transparent: true,
+        opacity: 0.3,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        ...over,
+      });
+    const share = createMaterialShare();
+    const first = pane();
+    expect(plainGlass(first)).toBe(true);
+    expect(share.share(first, new THREE.BoxGeometry())).toBe(first);
+    expect(share.share(pane(), new THREE.BoxGeometry())).toBe(first);
+    // A pane of another opacity, colour or side is its own.
+    expect(share.share(pane({ opacity: 0.4 }), new THREE.BoxGeometry())).not.toBe(first);
+    expect(share.share(pane({ color: 0xffffff }), new THREE.BoxGeometry())).not.toBe(first);
+    expect(share.share(pane({ side: THREE.BackSide }), new THREE.BoxGeometry())).not.toBe(first);
+    // Not glass: a picture of its own, a patch, or opaque.
+    expect(plainGlass(pane({ map: new THREE.Texture() }))).toBe(false);
+    const patched = pane();
+    patched.onBeforeCompile = () => {};
+    expect(plainGlass(patched)).toBe(false);
+    expect(plainGlass(pane({ transparent: false, opacity: 1 }))).toBe(false);
+    // A back pass made the way twoPasses makes it (the prototype's own function, assigned) is
+    // still plain.
+    const back = first.clone();
+    back.onBeforeCompile = first.onBeforeCompile;
+    back.side = THREE.BackSide;
+    expect(plainGlass(back)).toBe(true);
   });
 
   it("disposes a shared material with its last user only", () => {
