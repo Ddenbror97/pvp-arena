@@ -1,0 +1,5 @@
+row,slowFramesOver45ms,worstFrameMs,slowFramesTotalMs,ofThatInsideWebGLCallsMs,p99Ms,framesOver33ms
+cos|10|mixed|first,6,127.6,466,13,90.2,11
+cos|25|mixed|first,14,200,1260,65,145.6,23
+cos|50|mixed|first,7,135.6,638,6,125,14
+cos|98|mixed|first,4,122.5,357,4,104.2,10

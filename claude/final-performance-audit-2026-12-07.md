@@ -524,7 +524,7 @@ No shared code changed: every changed file is under `src/lib/fps/br/` or is new.
 - Native resolution on the Intel (the low tier renders at 0.83 of the CSS size by design) and memory pressure from other programs.
 - Cold cache against warm: every run after the first was warm.
 - Spectator mode; smoke-heavy fights beyond the grenades scenario; several moving vehicles at once.
-- An hour on the Intel (section 12), and entering and leaving several matches in one page: the lab runs one match a page, and leaving was checked once per page (section 12).
+- An hour on the Intel (section 12; run later the same day: `claude/remaining-work-2026-12-07.md`), and entering and leaving several matches in one page: the lab runs one match a page, and leaving was checked once per page (section 12).
 - GPU memory in megabytes (a page cannot read it): counts of textures, geometries and programs instead.
 - The lab's window was half the screen on each side, so the browser composited half of what a fullscreen match does.
 - Single runs. Where a row moved by a few percent without a reason, it is noise (East Works read 1 to 2 ms worse after; switched back and forth in one page it is 9.4 against 9.7 ms, better).

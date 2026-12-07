@@ -1,0 +1,5 @@
+place,tier,drawsBefore,drawsAfter,emptyPoolDrawsBefore,emptyBatchesBefore
+iron-peaks,standard,126,88,15,23
+pine-ridge,standard,189,156,15,18
+old-dam,standard,174,148,15,16
+downtown,standard,429,393,15,8
