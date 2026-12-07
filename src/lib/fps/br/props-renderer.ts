@@ -15,6 +15,9 @@ import {
   barAttributes,
   hasTrim,
   noBars,
+  splitFrames,
+  dropRims,
+  RIM_MATERIAL,
   trackBarView,
 } from "./thin-bars";
 import { prepareFoliageMaterial } from "./foliage-material";
@@ -945,12 +948,23 @@ export function createProps(
       // (And the models that are bars and nothing else, at every LOD: BAR_MODELS.)
       let barred = false;
       const allBars = BAR_MODELS.has(state.id);
+      // (And the middle LOD's white window rims, a tenth of a pixel where it is drawn.)
+      if (
+        thinBars &&
+        level > 0 &&
+        !Array.isArray(mesh.material) &&
+        mesh.material.name === RIM_MATERIAL
+      )
+        mesh.geometry = dropRims(mesh.geometry);
       if (thinBars && !Array.isArray(mesh.material) && (allBars || hasTrim(mesh.material))) {
         applyThinBars(mesh.material);
-        const found =
-          allBars || level === 0 || level < state.lods.length - 1
-            ? barAttributes(mesh.geometry, mesh.matrixWorld)
-            : null;
+        // (A window frame of four bars welded at its corners is cut into its sides first.)
+        const near = allBars || level === 0 || level < state.lods.length - 1;
+        const split = near ? splitFrames(mesh.geometry, mesh.matrixWorld) : null;
+        if (split?.sides) mesh.geometry = split.geometry;
+        const found = near
+          ? barAttributes(mesh.geometry, mesh.matrixWorld, split?.sides ?? null)
+          : null;
         const [a, b] = found ? [found.a, found.b] : noBars();
         mesh.geometry.setAttribute(BAR_A, a);
         mesh.geometry.setAttribute(BAR_B, b);

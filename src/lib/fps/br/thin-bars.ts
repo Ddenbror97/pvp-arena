@@ -130,7 +130,12 @@ function metres(position: THREE.BufferAttribute, toMetres: THREE.Matrix4) {
  * metres. A part is the vertices joined by triangles or standing on the same spot (to a
  * millimetre: a box's faces have vertices of their own).
  */
-export function findBars(geometry: THREE.BufferGeometry, toMetres: THREE.Matrix4) {
+export function findBars(
+  geometry: THREE.BufferGeometry,
+  toMetres: THREE.Matrix4,
+  /** A frame's sides, per vertex (splitFrames; −1: none): each side a part of its own. */
+  sides: Int32Array | null = null,
+) {
   const position = geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
   if (!position || position.itemSize !== 3) return [];
   const n = position.count;
@@ -173,9 +178,263 @@ export function findBars(geometry: THREE.BufferGeometry, toMetres: THREE.Matrix4
   const bars: Array<{ part: number[]; frame: NonNullable<ReturnType<typeof barFrame>> }> = [];
   for (const part of parts.values()) {
     const frame = barFrame(at, part);
-    if (frame) bars.push({ part, frame });
+    if (frame) {
+      bars.push({ part, frame });
+      continue;
+    }
+    // A frame's sides stand on the same spots where they meet: one part, each side a bar.
+    if (!sides || sides[part[0]!]! < 0) continue;
+    const bySide = new Map<number, number[]>();
+    for (const i of part) {
+      const list = bySide.get(sides[i]!);
+      if (list) list.push(i);
+      else bySide.set(sides[i]!, [i]);
+    }
+    for (const [side, list] of bySide) {
+      const f = side >= 0 ? barFrame(at, list) : null;
+      if (f) bars.push({ part: list, frame: f });
+    }
   }
   return bars;
+}
+
+/**
+ * The window frames that are four bars meeting at the corners (2026-12-07, owner on Intel UHD:
+ * "the last window flimmer … the white window frames", the brick stores by the airfield's
+ * quonset; "audit cross map"). art/blender/br/cut_windows.mjs frames each window it cut with
+ * four boxes 5 cm wide round the glass, and the file's weld joins them where they meet: one part
+ * the size of the window, which is no bar, so `findBars` passed every such frame by. At 720p a
+ * 5 cm side is under a pixel from 30 m, and the near LOD is drawn to 150 m and beyond: the
+ * frames blinked.
+ *
+ * Here a part that is no bar but a flat ring (thin through, at least `FRAME_MIN` across both
+ * ways, with nothing over its middle) is cut into its sides: each triangle goes to the side it
+ * runs along (a top or bottom side's faces are wider than tall, a left or right one's taller
+ * than wide; a face as wide as tall goes to the side it is nearest), and if every side is then
+ * a bar on its own, the vertices two sides share get a copy each, so each side can be drawn a
+ * pixel wide on its own middle line. Returns the geometry to draw (the same one when nothing
+ * was cut) and each vertex's side (null: none).
+ */
+export const FRAME_MIN = 0.3;
+export function splitFrames(
+  geometry: THREE.BufferGeometry,
+  toMetres: THREE.Matrix4,
+): { geometry: THREE.BufferGeometry; sides: Int32Array | null } {
+  const position = geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
+  const index = geometry.getIndex();
+  if (!position || position.itemSize !== 3 || !index) return { geometry, sides: null };
+  const n = position.count;
+  const at = metres(position, toMetres);
+  const parent = new Int32Array(n);
+  for (let i = 0; i < n; i++) parent[i] = i;
+  const find = (i: number) => {
+    while (parent[i] !== i) {
+      parent[i] = parent[parent[i]!]!;
+      i = parent[i]!;
+    }
+    return i;
+  };
+  const join = (i: number, j: number) => {
+    const a = find(i),
+      b = find(j);
+    if (a !== b) parent[a] = b;
+  };
+  const spot = new Map<string, number>();
+  for (let i = 0; i < n; i++) {
+    const key = `${Math.round(at[i * 3]! * 1000)},${Math.round(at[i * 3 + 1]! * 1000)},${Math.round(at[i * 3 + 2]! * 1000)}`;
+    const first = spot.get(key);
+    if (first === undefined) spot.set(key, i);
+    else join(i, first);
+  }
+  const ix = index.array;
+  for (let k = 0; k + 2 < index.count; k += 3) {
+    join(ix[k]!, ix[k + 1]!);
+    join(ix[k]!, ix[k + 2]!);
+  }
+  // Each part's vertices and triangles.
+  const parts = new Map<number, { verts: number[]; tris: number[] }>();
+  for (let i = 0; i < n; i++) {
+    const r = find(i);
+    const p = parts.get(r);
+    if (p) p.verts.push(i);
+    else parts.set(r, { verts: [i], tris: [] });
+  }
+  for (let k = 0; k + 2 < index.count; k += 3) parts.get(find(ix[k]!))!.tris.push(k);
+  const side = new Int32Array(n).fill(-1);
+  const newIndex = Array.from(ix);
+  const copies: number[] = [];
+  const copyOf = new Map<number, number>();
+  let sides = 0;
+  for (const { verts, tris } of parts.values()) {
+    if (tris.length < 8 || barFrame(at, verts)) continue;
+    const found = frameSides(at, ix, verts, tris);
+    if (!found) continue;
+    const members = endsToTheirSides(at, ix, found);
+    if (!members) continue;
+    for (const list of members) {
+      const id = sides++;
+      for (const k of list)
+        for (let c = 0; c < 3; c++) {
+          const v = ix[k + c]!;
+          if (side[v] === -1 || side[v] === id) {
+            side[v] = id;
+            continue;
+          }
+          // Shared with a side already given it: this side's own copy.
+          const key = v * 1048576 + id;
+          let copy = copyOf.get(key);
+          if (copy === undefined) {
+            copy = n + copies.length / 2;
+            copies.push(v, id);
+            copyOf.set(key, copy);
+          }
+          newIndex[k + c] = copy;
+        }
+    }
+  }
+  if (!sides) return { geometry, sides: null };
+  const extra = copies.length / 2;
+  // Every attribute copied out whole (it may be interleaved: meshopt's files are), with the
+  // copies' values after the vertices they copy.
+  const out = new THREE.BufferGeometry();
+  for (const [name, attr] of Object.entries(geometry.attributes)) {
+    const a = attr as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+    // An instanced attribute is one value for every instance, not the vertices' (where the
+    // building stands: building-weather.ts places it before the trim is cut, interior-style
+    // buildings first). Copied as a vertex's, it gave every vertex but the first no value, and
+    // the cut trim drew black. Kept as it is.
+    if (
+      (a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute ||
+      (a instanceof THREE.InterleavedBufferAttribute &&
+        a.data instanceof THREE.InstancedInterleavedBuffer)
+    ) {
+      out.setAttribute(name, a);
+      continue;
+    }
+    const size = a.itemSize;
+    const src = a.array as THREE.TypedArray;
+    const Kind = src.constructor as new (n: number) => THREE.TypedArray;
+    const dst = new Kind((n + extra) * size);
+    const stride = a instanceof THREE.InterleavedBufferAttribute ? a.data.stride : size;
+    const offset = a instanceof THREE.InterleavedBufferAttribute ? a.offset : 0;
+    for (let i = 0; i < n + extra; i++) {
+      const from = i < n ? i : copies[(i - n) * 2]!;
+      for (let c = 0; c < size; c++) dst[i * size + c] = src[from * stride + offset + c]!;
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(dst, size, a.normalized));
+  }
+  out.setIndex(
+    n + extra > 65535 ? newIndex : new THREE.BufferAttribute(Uint16Array.from(newIndex), 1),
+  );
+  for (const g of geometry.groups) out.addGroup(g.start, g.count, g.materialIndex);
+  out.name = geometry.name;
+  out.userData = { ...geometry.userData };
+  const all = new Int32Array(n + extra);
+  all.set(side);
+  for (let e = 0; e < extra; e++) all[n + e] = copies[e * 2 + 1]!;
+  return { geometry: out, sides: all };
+}
+
+/** The vertices a list of triangles uses. */
+function vertsOf(ix: ArrayLike<number>, list: readonly number[]): number[] {
+  const own = new Set<number>();
+  for (const k of list) for (let c = 0; c < 3; c++) own.add(ix[k + c]!);
+  return [...own];
+}
+
+/**
+ * A frame's sides, each a bar (null: one is not). A side made only of the others' ends goes to
+ * the sides whose ends they are: a door's frame has no bottom, and its posts' feet, faces wider
+ * than tall, were a side of their own, two specks a door's width apart (each face to the side
+ * whose box holds its middle, to a millimetre).
+ */
+function endsToTheirSides(
+  at: ArrayLike<number>,
+  ix: ArrayLike<number>,
+  sides: number[][],
+): number[][] | null {
+  const bar = sides.map((list) => !!barFrame(at, vertsOf(ix, list)));
+  if (bar.every(Boolean)) return sides;
+  const boxes = sides.map((list, s) => {
+    if (!bar[s]) return null;
+    const lo = [Infinity, Infinity, Infinity],
+      hi = [-Infinity, -Infinity, -Infinity];
+    for (const i of vertsOf(ix, list))
+      for (let c = 0; c < 3; c++) {
+        lo[c] = Math.min(lo[c]!, at[i * 3 + c]! - 0.001);
+        hi[c] = Math.max(hi[c]!, at[i * 3 + c]! + 0.001);
+      }
+    return { lo, hi };
+  });
+  const out = sides.map((list, s) => (bar[s] ? [...list] : []));
+  for (let s = 0; s < sides.length; s++) {
+    if (bar[s]) continue;
+    for (const k of sides[s]!) {
+      const mid = [0, 1, 2].map(
+        (c) => (at[ix[k]! * 3 + c]! + at[ix[k + 1]! * 3 + c]! + at[ix[k + 2]! * 3 + c]!) / 3,
+      );
+      const to = boxes.findIndex((b) => !!b && mid.every((m, c) => m >= b.lo[c]! && m <= b.hi[c]!));
+      if (to < 0) return null;
+      out[to]!.push(k);
+    }
+  }
+  const kept = out.filter((list, s) => bar[s] && list.length);
+  return kept.length >= 2 && kept.every((list) => barFrame(at, vertsOf(ix, list))) ? kept : null;
+}
+
+/**
+ * A part's triangles by the side of its frame they run along (top, bottom, left, right; any
+ * of them may be empty), or null if the part is no flat ring.
+ */
+function frameSides(
+  at: ArrayLike<number>,
+  ix: ArrayLike<number>,
+  verts: readonly number[],
+  tris: readonly number[],
+): number[][] | null {
+  const lo = [Infinity, Infinity, Infinity],
+    hi = [-Infinity, -Infinity, -Infinity];
+  for (const i of verts)
+    for (let c = 0; c < 3; c++) {
+      lo[c] = Math.min(lo[c]!, at[i * 3 + c]!);
+      hi[c] = Math.max(hi[c]!, at[i * 3 + c]!);
+    }
+  const size = [0, 1, 2].map((c) => hi[c]! - lo[c]!);
+  const through = size.indexOf(Math.min(...size));
+  if (size[through]! > THIN_BARS.across) return null;
+  const [u, v] = [0, 1, 2].filter((c) => c !== through) as [number, number];
+  if (size[u]! < FRAME_MIN || size[v]! < FRAME_MIN) return null;
+  const um = (lo[u]! + hi[u]!) / 2,
+    vm = (lo[v]! + hi[v]!) / 2;
+  const out: number[][] = [[], [], [], []];
+  for (const k of tris) {
+    let u0 = Infinity,
+      u1 = -Infinity,
+      v0 = Infinity,
+      v1 = -Infinity;
+    for (let c = 0; c < 3; c++) {
+      const i = ix[k + c]!;
+      u0 = Math.min(u0, at[i * 3 + u]!);
+      u1 = Math.max(u1, at[i * 3 + u]!);
+      v0 = Math.min(v0, at[i * 3 + v]!);
+      v1 = Math.max(v1, at[i * 3 + v]!);
+    }
+    // Nothing over the middle: a ring, not a panel.
+    if (u0 < um && u1 > um && v0 < vm && v1 > vm) return null;
+    const du = u1 - u0,
+      dv = v1 - v0;
+    const cu = (u0 + u1) / 2,
+      cv = (v0 + v1) / 2;
+    let s: number;
+    if (dv < du - 1e-4) s = cv < vm ? 0 : 1;
+    else if (du < dv - 1e-4) s = cu < um ? 2 : 3;
+    else {
+      const d = [cv - lo[v]!, hi[v]! - cv, cu - lo[u]!, hi[u]! - cu];
+      s = d.indexOf(Math.min(...d));
+    }
+    out[s]!.push(k);
+  }
+  return out.filter((l) => l.length).length >= 2 ? out.filter((l) => l.length) : null;
 }
 
 /**
@@ -189,8 +448,9 @@ export function findBars(geometry: THREE.BufferGeometry, toMetres: THREE.Matrix4
 export function barAttributes(
   geometry: THREE.BufferGeometry,
   toMetres: THREE.Matrix4,
+  sides: Int32Array | null = null,
 ): Bars | null {
-  const found = findBars(geometry, toMetres);
+  const found = findBars(geometry, toMetres, sides);
   if (!found.length) return null;
   const position = geometry.getAttribute("position") as THREE.BufferAttribute;
   const n = position.count;
@@ -401,6 +661,36 @@ export function barWidth(v: Vec, e1: Vec, e2: Vec, a: number, b: number) {
   const c1 = v[0] * e1[0] + v[1] * e1[1] + v[2] * e1[2],
     c2 = v[0] * e2[0] + v[1] * e2[1] + v[2] * e2[2];
   return (2 * (a * Math.abs(c2) + b * Math.abs(c1))) / Math.max(1e-4, Math.hypot(c1, c2));
+}
+
+/**
+ * The middle LOD's window rims, taken off (2026-12-07, the same audit as `splitFrames`).
+ * cut_windows.mjs drew each window it cut on its building's middle LOD as dark glass in a white
+ * rim 6 cm wide, flat on the wall ("Window glass and frames": five models, 167 placed). That LOD
+ * is drawn from 220 m, where 6 cm is a tenth of a pixel: the rims were white specks that came
+ * and went with every step, and no rule can draw a flat strip a pixel wide (seen along the wall
+ * it would be a sheet). Without MSAA they are left out; the near LOD's frames, held to the bar
+ * rule, are not drawn at that distance either, so the window looks the same on both sides of
+ * the change of LOD. Returns the geometry without its light triangles (the same one if none).
+ */
+export const RIM_MATERIAL = "Window glass and frames";
+export function dropRims(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  const colour = geometry.getAttribute("color") as
+    THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined;
+  const index = geometry.getIndex();
+  if (!colour || !index) return geometry;
+  const light = (i: number) =>
+    0.2126 * colour.getX(i) + 0.7152 * colour.getY(i) + 0.0722 * colour.getZ(i) > 0.5;
+  const kept: number[] = [];
+  const ix = index.array;
+  for (let k = 0; k + 2 < index.count; k += 3)
+    if (!(light(ix[k]!) && light(ix[k + 1]!) && light(ix[k + 2]!)))
+      kept.push(ix[k]!, ix[k + 1]!, ix[k + 2]!);
+  if (kept.length === index.count) return geometry;
+  const out = geometry.clone();
+  out.setIndex(kept);
+  out.clearGroups();
+  return out;
 }
 
 /**
