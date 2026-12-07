@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { dropDuplicateFaces } from "./duplicate-faces";
-import { buildBatches, createMaterialShare } from "./props-batch";
+import { buildBatches, createMaterialShare, plainGlass } from "./props-batch";
 import { createViewGuard } from "./view-guard";
 import { sharpenMaterials, worldAnisotropy, worldTextureScale } from "./texture-quality";
 import { createBuildingDetail, DETAIL_CLASSES } from "./building-detail";
@@ -1029,8 +1029,10 @@ export function createProps(
       reach = Math.max(reach, ball.center.length() + ball.radius);
       for (const own of twoPasses(mesh.material)) {
         // The far and middle LODs that draw alike, with one material (props-batch.ts). Not the
-        // near LOD: its rooms' paint and shade are worked out per building.
-        const material = level > 0 ? materialShare.share(own, mesh.geometry) : own;
+        // near LOD: its rooms' paint and shade are worked out per building (its plain glass,
+        // which carries neither, is shared too).
+        const material =
+          level > 0 || plainGlass(own) ? materialShare.share(own, mesh.geometry) : own;
         const im = new THREE.InstancedMesh(mesh.geometry, material, capacity);
         im.name = `${state.id}.lod${level}`;
         im.userData["lod"] = level;

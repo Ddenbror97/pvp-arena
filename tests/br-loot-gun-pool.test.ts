@@ -34,7 +34,8 @@ function rifle(rail: boolean) {
   return scene;
 }
 
-test("a pooled AK takes its seated rail from the model it is cloned from", async () => {
+/** The loot renderer with the two rifles above for its AK and M4 (nothing else loads). */
+function lootWithRifles() {
   // (The loot's own pictures, a tablet's screen among them, are drawn on canvases: any call
   // on one answers with another such stand-in.)
   const blank: unknown = new Proxy(function () {}, {
@@ -43,7 +44,6 @@ test("a pooled AK takes its seated rail from the model it is cloned from", async
     apply: () => blank,
   });
   vi.stubGlobal("document", { createElement: () => blank });
-  const rays = vi.spyOn(THREE.Raycaster.prototype, "intersectObjects");
   const loader = {
     loadAsync: async (url: string) => {
       if (url.includes("ak47-world")) return { scene: rifle(true) };
@@ -51,14 +51,34 @@ test("a pooled AK takes its seated rail from the model it is cloned from", async
       throw new Error("not in this test");
     },
   } as unknown as GLTFLoader;
-  const loot = createLootRenderer(new THREE.Scene(), loader, "https://example.test/");
+  return createLootRenderer(new THREE.Scene(), loader, "https://example.test/");
+}
+
+test("a pooled AK takes its seated rail from the model it is cloned from", async () => {
+  const rays = vi.spyOn(THREE.Raycaster.prototype, "intersectObjects");
+  const loot = lootWithRifles();
   await loot.ready;
   // The rail was measured: once, on the model itself.
   const measured = rays.mock.calls.length;
   expect(measured).toBeGreaterThan(0);
 
+  // (Each with a muzzle device: a gun with nothing fitted is drawn instanced, not pooled.)
   const row = (id: number, item: ItemId, x: number) =>
-    [id, itemCode(item), x, 0, (id % 6) * 2, 1, -1, -1, -1, -1, -1, -1, 0] as never;
+    [
+      id,
+      itemCode(item),
+      x,
+      0,
+      (id % 6) * 2,
+      1,
+      -1,
+      -1,
+      -1,
+      itemCode("compensator"),
+      -1,
+      -1,
+      0,
+    ] as never;
   // Two fields of guns half a kilometre apart, each more than the pool holds of one kind.
   loot.apply({
     add: [
@@ -102,5 +122,68 @@ test("a pooled AK takes its seated rail from the model it is cloned from", async
   // And has the one riser under it, every clone's the same geometry (nothing new to free).
   expect(risers(again)).toHaveLength(24);
   expect(new Set(risers([...first, ...again]).map((r) => r.geometry)).size).toBe(1);
+  loot.dispose();
+});
+
+/**
+ * A gun lying as it was found, nothing fitted and no skin (most of the loot), is drawn as an
+ * instance of its kind's parts: one draw a part for every such gun of the kind, where a model
+ * each drew every part (2026-12-07). Fitted or skinned guns keep their own models (the pool).
+ */
+test("plain guns are drawn instanced, a draw a part for the kind; fitted ones keep the pool", async () => {
+  const loot = lootWithRifles();
+  await loot.ready;
+  const kinds = () =>
+    loot.root.children.filter((c) => c.name.startsWith("ground-gun-")) as THREE.InstancedMesh[];
+  const ak = kinds().filter((m) => m.name === "ground-gun-ak47");
+  const m4 = kinds().filter((m) => m.name === "ground-gun-m4");
+  // One instanced mesh for each part a plain gun shows (made at loading: compiled with the
+  // rest), sharing the model's geometry and materials.
+  expect(ak.length).toBeGreaterThanOrEqual(3);
+  expect(m4.length).toBeGreaterThanOrEqual(2);
+  for (const m of kinds()) {
+    expect(m.count).toBe(0);
+    expect(m.visible).toBe(true);
+  }
+  const plainRow = (id: number, item: ItemId, x: number) =>
+    [id, itemCode(item), x, 0, 1, 1, -1, -1, -1, -1, -1, -1, 0] as never;
+  const fitted = (id: number, x: number) =>
+    [id, itemCode("ak47"), x, 0, 1, 1, -1, -1, -1, itemCode("compensator"), -1, -1, 0] as never;
+  loot.apply({
+    add: [
+      ...Array.from({ length: 20 }, (_, k) => plainRow(1 + k, "ak47", 2 + k)),
+      ...Array.from({ length: 3 }, (_, k) => plainRow(40 + k, "m4", -2 - k)),
+      fitted(60, 1),
+      fitted(61, -1),
+      // Further than the 24 nearest: lies as a bar.
+      ...Array.from({ length: 5 }, (_, k) => plainRow(80 + k, "ak47", 100 + k)),
+    ],
+    del: [],
+  });
+  loot.update(new THREE.Vector3(0, 1.6, 1));
+  // The 24 nearest: 19 plain AKs, 3 plain M4s and the two fitted AKs (the pool's models).
+  const pooled = loot.root.children.filter(
+    (c) => c.visible && c.getObjectByName("MuzzleDeviceTip"),
+  );
+  expect(pooled).toHaveLength(2);
+  for (const m of ak) expect(m.count).toBe(19);
+  for (const m of m4) expect(m.count).toBe(3);
+  // Each instance stands where a pooled model of it would: its receiver's middle over the gun.
+  const receiver = ak[0]!;
+  const xs = Array.from({ length: receiver.count }, (_, i) => {
+    const m = new THREE.Matrix4();
+    receiver.getMatrixAt(i, m);
+    return new THREE.Vector3().setFromMatrixPosition(m);
+  });
+  const near = new Set(Array.from({ length: 19 }, (_, k) => 2 + k));
+  for (const p of xs) {
+    expect(near.has(Math.round(p.x))).toBe(true);
+    expect(p.z).toBeCloseTo(1, 0);
+  }
+  // Moving off: the kinds are emptied, nothing left drawn.
+  loot.update(new THREE.Vector3(5000, 1.6, 0));
+  loot.apply({ add: [], del: Array.from({ length: 100 }, (_, k) => k) });
+  loot.update(new THREE.Vector3(0, 1.6, 1));
+  for (const m of kinds()) expect(m.count).toBe(0);
   loot.dispose();
 });
