@@ -9,6 +9,7 @@ import { drawGlassApart, finishGlass, glassOfAlpha, NO_GLASS, splitGlass } from 
 import { applyWindowFrames, isWindowFrames } from "./window-frames";
 import {
   applyThinBars,
+  BAR_MODELS,
   BAR_A,
   BAR_B,
   barAttributes,
@@ -941,11 +942,13 @@ export function createProps(
       // and the middle one where it keeps them. Not the far LOD: a picture of the building.
       // (Every trim material takes the shader, bars or none: one program for them all, as
       // before. A mesh with no bar carries the two attributes all the same, as nothing.)
+      // (And the models that are bars and nothing else, at every LOD: BAR_MODELS.)
       let barred = false;
-      if (thinBars && !Array.isArray(mesh.material) && hasTrim(mesh.material)) {
+      const allBars = BAR_MODELS.has(state.id);
+      if (thinBars && !Array.isArray(mesh.material) && (allBars || hasTrim(mesh.material))) {
         applyThinBars(mesh.material);
         const found =
-          level === 0 || level < state.lods.length - 1
+          allBars || level === 0 || level < state.lods.length - 1
             ? barAttributes(mesh.geometry, mesh.matrixWorld)
             : null;
         const [a, b] = found ? [found.a, found.b] : noBars();
