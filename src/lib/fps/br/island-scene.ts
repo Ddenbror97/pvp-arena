@@ -10,7 +10,7 @@ import {
 } from "./texture-quality";
 import { createBuildingWeather } from "./building-weather";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { meshoptDecoder } from "../meshopt-workers";
 import {
   BR_ASSET_HASHES,
   brAssetHash,
@@ -248,7 +248,7 @@ export async function loadIslandScene(
   progress(0.3, "Placing buildings and forests");
   const island = buildIsland(hf, cover, meta, collision);
   const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
+  loader.setMeshoptDecoder(meshoptDecoder());
   // An image an earlier file brought is not decoded again (shared-textures.ts). Pictures kept
   // as files of their own (art/blender/br/external_textures.mjs) are downloaded once, by the
   // same path as the models, and at half size where this tier would halve them anyway.
