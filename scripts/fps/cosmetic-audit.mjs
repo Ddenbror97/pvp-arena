@@ -147,6 +147,25 @@ export async function modelCost(file) {
     textureBytes += gpuBytes(data);
   }
   const used = [...materials].map((i) => json.materials[i]);
+  // Each drawn node by name (a skin's outfits: "<rig>-outfit", and its levels of detail,
+  // "<rig>-lod<N>-outfit" with the distance each takes over at).
+  const parts = (json.nodes ?? [])
+    .filter((n) => n.mesh !== undefined)
+    .map((n) => ({
+      name: n.name ?? "",
+      triangles: Math.round(
+        json.meshes[n.mesh].primitives.reduce(
+          (sum, q) =>
+            sum +
+            (q.indices !== undefined
+              ? json.accessors[q.indices].count
+              : json.accessors[q.attributes.POSITION].count) /
+              3,
+          0,
+        ),
+      ),
+      ...(typeof n.extras?.lodDistance === "number" ? { lodDistance: n.extras.lodDistance } : {}),
+    }));
   return {
     file: path.relative(path.join(ROOT, "public"), file),
     kB: Math.round(b.length / 1024),
@@ -166,6 +185,7 @@ export async function modelCost(file) {
     textureMP: +(texturePixels / 1e6).toFixed(2),
     textureMB: +(textureBytes / 1048576).toFixed(1),
     animations: (json.animations ?? []).length,
+    parts,
   };
 }
 
