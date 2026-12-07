@@ -231,16 +231,18 @@ export function bindOutfit(
   );
   let drawn: THREE.Object3D = mesh;
   const levelMeshes: THREE.SkinnedMesh[] = [];
-  // (Levels are made only for outfits without a vest, skin_lods.mjs; one with a vest range is
-  // drawn whole, as before, rather than its levels showing the vest the battle royale leaves out.)
-  const vest = source.userData["vestStart"] !== undefined;
-  if (levels.length && !(options.noVest && vest)) {
+  // An outfit with a vest range: each level carries its own (skin_lods.mjs), and the battle
+  // royale draws each without it, as the full one. A level without one (a file made before
+  // the levels kept the vest apart) would show the vest: then the outfit is drawn whole.
+  const vest = options.noVest && source.userData["vestStart"] !== undefined;
+  const levelsFit = !vest || levels.every((l) => l.mesh.userData["vestStart"] !== undefined);
+  if (levels.length && levelsFit) {
     const lod = new OutfitLod();
     lod.name = "skin-outfit-lod";
     mesh.userData["skinLod"] = 0;
     lod.addLevel(mesh, 0);
     levels.forEach((l, i) => {
-      const m = new THREE.SkinnedMesh(l.mesh.geometry, material);
+      const m = new THREE.SkinnedMesh(vest ? withoutVest(l.mesh) : l.mesh.geometry, material);
       m.name = `skin-outfit-lod${i + 1}`;
       m.userData["skinOutfit"] = true;
       m.userData["skinLod"] = i + 1;

@@ -28,7 +28,7 @@ export const COSMETIC_BUDGET = {
     fullTriangles: 37_000,
     /**
      * A skin with no levels of detail is its full model at every distance: lighter, then.
-     * (The eight skins made before the levels: SKINS_WITHOUT_LEVELS.)
+     * (Skins made before the levels and still without them: SKINS_WITHOUT_LEVELS, now none.)
      */
     plainTriangles: 22_000,
     /**
@@ -74,18 +74,11 @@ export const COSMETIC_BUDGET = {
 /**
  * Skins made before the levels of detail (2026-12-03) and still without them: the full model at
  * every distance. This list only gets shorter: a new skin ships with levels, and a skin given
- * its levels leaves the list (the test fails either way until it is true).
+ * its levels leaves the list (the test fails either way until it is true). Empty since
+ * 2026-12-07: the eight it held were given theirs from their shipped files (skin_lods.mjs,
+ * weighed in the game's own poses; art/blender/skins/README.md, "Levels for the older skins").
  */
-export const SKINS_WITHOUT_LEVELS = [
-  "azrael_death_stalker",
-  "desert_raider",
-  "neon_maverick",
-  "sakura_rogue",
-  "shadow_operator",
-  "the_enforcer",
-  "whiskey_rose",
-  "woodland_ghillie",
-] as const;
+export const SKINS_WITHOUT_LEVELS: readonly string[] = [];
 
 /**
  * Pictures over their kind's largest side, known and to be made smaller: [file, side]. The M4's
