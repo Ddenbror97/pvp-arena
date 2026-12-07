@@ -299,6 +299,18 @@ export function splitFrames(
   const out = new THREE.BufferGeometry();
   for (const [name, attr] of Object.entries(geometry.attributes)) {
     const a = attr as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+    // An instanced attribute is one value for every instance, not the vertices' (where the
+    // building stands: building-weather.ts places it before the trim is cut, interior-style
+    // buildings first). Copied as a vertex's, it gave every vertex but the first no value, and
+    // the cut trim drew black. Kept as it is.
+    if (
+      (a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute ||
+      (a instanceof THREE.InterleavedBufferAttribute &&
+        (a.data as THREE.InstancedInterleavedBuffer).isInstancedInterleavedBuffer)
+    ) {
+      out.setAttribute(name, a);
+      continue;
+    }
     const size = a.itemSize;
     const src = a.array as THREE.TypedArray;
     const Kind = src.constructor as new (n: number) => THREE.TypedArray;

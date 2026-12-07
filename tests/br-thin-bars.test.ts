@@ -333,6 +333,36 @@ describe("a window frame welded at its corners", () => {
     }
     expect(split.geometry.getAttribute("position").array).toBeInstanceOf(Int16Array);
   });
+
+  it("keeps an instanced attribute as it is: one value for every instance, not a vertex's", () => {
+    // Where the building stands (building-weather.ts ORIGIN), placed on the geometry before
+    // its trim is cut. Copied as a vertex's, every vertex but the first had none, and a
+    // store's white window frames and a hall's cornice drew black.
+    const { geometry, matrix } = welded(sides);
+    const origin = new THREE.InstancedBufferAttribute(
+      new Float32Array([3, 4, 5]),
+      3,
+      false,
+      1 << 24,
+    );
+    geometry.setAttribute("brOrigin", origin);
+    const [a] = noBars();
+    geometry.setAttribute("_lateInstanced", a);
+    const split = splitFrames(geometry, matrix);
+    expect(split.sides).not.toBeNull();
+    expect(split.geometry.getAttribute("brOrigin")).toBe(origin);
+    expect(
+      (split.geometry.getAttribute("brOrigin") as THREE.InstancedBufferAttribute).meshPerAttribute,
+    ).toBe(1 << 24);
+    expect(split.geometry.getAttribute("_lateInstanced")).toBe(a);
+    // And every per-vertex attribute a value for every vertex, the copies' too.
+    const count = split.geometry.getAttribute("position").count;
+    for (const [name, attr] of Object.entries(split.geometry.attributes)) {
+      if ((attr as THREE.InstancedBufferAttribute).isInstancedBufferAttribute) continue;
+      expect(attr.count, name).toBe(count);
+      for (let i = 0; i < count; i++) expect(Number.isFinite(attr.getX(i)), name).toBe(true);
+    }
+  });
 });
 
 /**
