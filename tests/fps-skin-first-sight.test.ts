@@ -11,7 +11,9 @@ import {
   measuredBody,
   outfitLods,
   outfitSource,
+  skinBindSlot,
 } from "@/lib/fps/character-skin-mesh";
+import { startSkinPipeline } from "@/lib/fps/skin-pipeline";
 import { installSkinWeightNormalizer, weightsSumToOne } from "@/lib/fps/skin-weights";
 
 /**
@@ -305,5 +307,42 @@ describe("a skin's outfit and its wearer, measured", () => {
       noVest: true,
     })!;
     expect(again.mesh.boundingSphere).toBe(sphere);
+  });
+});
+
+describe("outfits put on in a match", () => {
+  it("one every other frame (the gear is fitted in between), every frame when frames are long", async () => {
+    let now = 0;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+    const renderer = {
+      compileAsync: () => Promise.resolve(),
+      initTexture: () => {},
+    } as unknown as THREE.WebGLRenderer;
+    const skins = startSkinPipeline({
+      renderer,
+      camera: new THREE.PerspectiveCamera(),
+      scene: new THREE.Scene(),
+    });
+    const frames = async (n: number, ms: number) => {
+      const on: number[] = [];
+      let frame = 0;
+      const waiting = Array.from({ length: 3 }, () => skinBindSlot().then(() => on.push(frame)));
+      for (; frame < n; frame++) {
+        now += ms;
+        skins.step();
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      await Promise.all(waiting);
+      return on;
+    };
+    try {
+      expect(await frames(6, 16)).toEqual([0, 2, 4]);
+      // After a quiet spell the first goes on at once; frames over 100 ms take one each.
+      now += 1000;
+      expect(await frames(3, 120)).toEqual([0, 1, 2]);
+    } finally {
+      skins.dispose();
+      clock.mockRestore();
+    }
   });
 });
