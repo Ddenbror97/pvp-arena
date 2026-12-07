@@ -1,3 +1,4 @@
+import { skipWhileEmpty } from "./empty-pool";
 import * as THREE from "three";
 
 /**
@@ -289,6 +290,7 @@ export function createShellCasings(layer = 1, spec: CasingSpec = M4_CASING) {
     for (let i = 0; i < CASING_POOL; i++) mesh.setColorAt(i, white);
   }
   mesh.count = 0;
+  skipWhileEmpty(mesh);
   const born = new Float64Array(CASING_POOL).fill(-Infinity),
     p = new Float32Array(CASING_POOL * 3),
     v = new Float32Array(CASING_POOL * 3),

@@ -308,7 +308,28 @@ export function createVehicleRenderer(
       });
     }
   }
-  const ready = Promise.all([stand, drivable]).then(buildFar);
+  /**
+   * What a vehicle is first drawn with close by, in the scene from the start and never shown, so
+   * the loading screen's shader compile takes it (remaining-work pass, 2026-12-07): each kind's
+   * near model (the vehicles are clones of the templates and share their materials), a wreck's
+   * material on a plain mesh, and the health bar's sprites. Left out, the first car within reach
+   * compiled its body, glass, plates and decals in the frame it appeared in: four programs for
+   * the police car, 28 to 77 ms a frame on the owner's two GPUs, and the first wreck and the
+   * first damaged car one more each.
+   */
+  const warm = new THREE.Group();
+  warm.name = "br-vehicles-warm";
+  warm.visible = false;
+  root.add(warm);
+  const ready = Promise.all([stand, drivable]).then(() => {
+    buildFar();
+    for (const template of new Set(templates.values())) warm.add(template.clone(true));
+    warm.add(
+      new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), wreckMat),
+      new THREE.Sprite(barTrack),
+      new THREE.Sprite(barColors[0]),
+    );
+  });
   const posed = { x: 0, y: 0, z: 0, kind: "sedan" as VehicleKind, speed: 0 };
   /** The room's time of the newest snapshot applied. */
   let lastAt = -Infinity;
