@@ -5,6 +5,7 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { drawGlassOnce } from "./blended-once";
 import { fetchFpsAsset, fpsAssetHashesBuilt } from "./asset-cache";
 import { sizedPictures } from "./sized-pictures";
+import { installSkinWeightNormalizer } from "./skin-weights";
 
 type AssetEntry = {
   refs: number;
@@ -126,6 +127,8 @@ export function retainAuthoredAsset(
 ) {
   let entry = entries.get(url);
   if (!entry) {
+    // (Skin weights normalized once per buffer, where they need it: skin-weights.ts.)
+    installSkinWeightNormalizer();
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(meshoptDecoder());
     const max = options.textureMax;

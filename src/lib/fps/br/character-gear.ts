@@ -216,18 +216,22 @@ const HELMET_CLEAR = { side: 0.012, back: 0.016, crown: 0.014 };
 const HELMET_DEPTH = 0.075;
 const SHELL = { r: 0.132, y: 0.92, z: 1.1, lift: 0.005 };
 
-function headBox(root: THREE.Object3D, head: THREE.Object3D) {
-  // The skull: vertices driven mostly by the head bone (or the bones under it).
-  const headBones = new Set<THREE.Object3D>();
-  head.traverse((o) => headBones.add(o));
-  return skinnedBox(root, headBones);
-}
-
 /**
- * Box (character space) of the posed vertices driven mostly by one of `bones`; `band` keeps
- * only those between two heights (the chest, where a vest's plates sit).
+ * The body measured for its gear, in character space: the box of the posed vertices driven
+ * mostly by one of `head`'s bones (the skull), and the points driven mostly by one of `spine`'s
+ * (the torso: `pointsBox` gives its boxes).
+ *
+ * One pass (first-sight skins, 2026-12-07). It was four: the skull, the whole torso, the chest
+ * band and the upper chest, each over every corner of every drawn triangle with a Set of the
+ * vertices seen, each skinning its own vertices again in script. A character of a new kind (any
+ * skin seen for the first time) was measured in one frame, as the next outfit was put on.
+ * Same vertices, same order, same arithmetic: the same boxes.
  */
-function skinnedBox(root: THREE.Object3D, headBones: Set<THREE.Object3D>, band?: [number, number]) {
+export function measureBody(
+  root: THREE.Object3D,
+  head: ReadonlySet<THREE.Object3D> | null,
+  spine: ReadonlySet<THREE.Object3D>,
+) {
   // updateMatrixWorld, not updateWorldMatrix: only the former refreshes a skinned mesh's
   // bindMatrixInverse (three.js SkinnedMesh, bindMode "attached"), which getVertexPosition
   // below goes through. Stale, it still held where the character was drawn last frame, so a
@@ -238,10 +242,10 @@ function skinnedBox(root: THREE.Object3D, headBones: Set<THREE.Object3D>, band?:
   root.updateWorldMatrix(true, false);
   root.updateMatrixWorld(true);
   const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
-  const box = new THREE.Box3(),
+  const skull = new THREE.Box3(),
     v = new THREE.Vector3();
-  /** In a band: every point kept, for a percentile box (a hood or a strap does not count). */
-  const pts: number[][] = [];
+  /** The torso's points, x y z one after another. */
+  const points: number[] = [];
   root.traverse((o) => {
     // (Of a skin's outfit with levels of detail, the full one, whichever the distance shows.)
     if (!measuredBody(o)) return;
@@ -252,14 +256,16 @@ function skinnedBox(root: THREE.Object3D, headBones: Set<THREE.Object3D>, band?:
     if (!si || !sw) return;
     const bones = o.skeleton.bones;
     // The drawn part only (a skin's outfit leaves its vest out in the battle royale).
-    const all = index ? index.count : g.getAttribute("position").count;
+    const vertices = g.getAttribute("position").count;
+    const all = index ? index.count : vertices;
     const from = Math.max(0, g.drawRange.start),
       count = Math.min(all, from + g.drawRange.count);
-    const seen = new Set<number>();
+    // (Each vertex once, where it first is a corner.)
+    const seen = new Uint8Array(vertices);
     for (let k = from; k < count; k++) {
       const i = index ? index.getX(k) : k;
-      if (seen.has(i)) continue;
-      seen.add(i);
+      if (seen[i]) continue;
+      seen[i] = 1;
       let best = -1,
         w = 0;
       for (let j = 0; j < 4; j++)
@@ -267,22 +273,45 @@ function skinnedBox(root: THREE.Object3D, headBones: Set<THREE.Object3D>, band?:
           w = sw.getComponent(i, j);
           best = si.getComponent(i, j);
         }
-      if (best < 0 || !headBones.has(bones[best]!)) continue;
+      if (best < 0) continue;
+      const bone = bones[best]!;
+      const inHead = head !== null && head.has(bone);
+      if (!inHead && !spine.has(bone)) continue;
       o.getVertexPosition(i, v);
       v.applyMatrix4(o.matrixWorld).applyMatrix4(toRoot);
-      if (band && (v.y < band[0] || v.y > band[1])) continue;
-      if (band) pts.push([v.x, v.y, v.z]);
-      else box.expandByPoint(v);
+      if (inHead) skull.expandByPoint(v);
+      else points.push(v.x, v.y, v.z);
     }
   });
-  if (band && pts.length) {
-    const pick = (axis: number, q: number) => {
-      const a = pts.map((p) => p[axis]!).sort((x, y) => x - y);
-      return a[Math.min(a.length - 1, Math.floor(a.length * q))]!;
-    };
-    box.min.set(pick(0, 0.02), pick(1, 0), pick(2, 0.02));
-    box.max.set(pick(0, 0.98), pick(1, 1), pick(2, 0.98));
+  return { skull, spine: points };
+}
+
+/**
+ * The box of `points` (x y z one after another, measureBody); with `band`, of the points between
+ * two heights only, by percentiles across (a hood or a strap does not count): the chest, where a
+ * vest's plates sit.
+ */
+export function pointsBox(points: readonly number[], band?: readonly [number, number]) {
+  const box = new THREE.Box3(),
+    v = new THREE.Vector3();
+  if (!band) {
+    for (let k = 0; k < points.length; k += 3)
+      box.expandByPoint(v.set(points[k]!, points[k + 1]!, points[k + 2]!));
+    return box;
   }
+  const pts: number[][] = [];
+  for (let k = 0; k < points.length; k += 3) {
+    const y = points[k + 1]!;
+    if (y < band[0] || y > band[1]) continue;
+    pts.push([points[k]!, y, points[k + 2]!]);
+  }
+  if (!pts.length) return box;
+  const pick = (axis: number, q: number) => {
+    const a = pts.map((p) => p[axis]!).sort((x, y) => x - y);
+    return a[Math.min(a.length - 1, Math.floor(a.length * q))]!;
+  };
+  box.min.set(pick(0, 0.02), pick(1, 0), pick(2, 0.02));
+  box.max.set(pick(0, 0.98), pick(1, 1), pick(2, 0.98));
   return box;
 }
 
@@ -615,9 +644,22 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
     // bare head like on the masked fighter's; with his helmet on, the shell sits larger over it.
     const police = root.name === "officer";
     const levels = [1, 2, 3] as const;
-    // The helmet on this head: centred over the skull, scaled to clear it (headBox above).
-    const skull = headBox(root, head);
-    if (skull.isEmpty()) return;
+    // A character skin shows a backpack only: no helmet, vest or hat is drawn over it (below).
+    // Its skull and upper chest are not measured and only the packs are fitted (first-sight
+    // skins, 2026-12-07: every skin seen for the first time was a new kind, fitted in a frame).
+    const skinned = skin !== "default";
+    // The skull (the head bone and those under it) and the torso, in one pass.
+    const headBones = new Set<THREE.Object3D>();
+    if (!skinned) head.traverse((o) => headBones.add(o));
+    const spine = new Set<THREE.Object3D>();
+    for (const n of ["Spine", "Spine1", "Spine2"]) {
+      const b = findBone(root, n);
+      if (b) spine.add(b);
+    }
+    const body = measureBody(root, skinned ? null : headBones, spine);
+    // The helmet on this head: centred over the skull, scaled to clear it.
+    const skull = body.skull;
+    if (!skinned && skull.isEmpty()) return;
     const centre = skull.getCenter(new THREE.Vector3()),
       size = skull.getSize(new THREE.Vector3());
     const originY = skull.max.y - HELMET_DEPTH;
@@ -631,7 +673,9 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
     const headPos = head.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
     const headAt = new THREE.Vector3(centre.x, originY, centre.z).sub(headPos),
       chestAt = new THREE.Vector3(0, -0.07, 0.0);
-    root.userData["helmetFit"] = { skull: skull.clone(), fit: fit.clone(), at: headAt.clone() };
+    if (skinned) delete root.userData["helmetFit"];
+    else
+      root.userData["helmetFit"] = { skull: skull.clone(), fit: fit.clone(), at: headAt.clone() };
     // A loaded helmet model: scaled as a whole (no stretching) so its crown band — the shell
     // without straps or headset — clears the skull, its top just above the crown.
     const helmetModel = (lv: 1 | 2 | 3) => {
@@ -649,28 +693,24 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
       return bindObject(root, head, m.object, at, scale, HELMET_YAW[lv]);
     };
     // The torso (spine-driven vertices; for the officer, his own vest) for vests and packs.
-    const spine = new Set<THREE.Object3D>();
-    for (const n of ["Spine", "Spine1", "Spine2"]) {
-      const b = findBone(root, n);
-      if (b) spine.add(b);
-    }
-    const whole = skinnedBox(root, spine);
+    const whole = pointsBox(body.spine);
     // The chest band (below the shoulders): its width and depth are what a vest wraps and
     // its back is where a pack lies (the whole torso's box also counts belly, hips and hood).
     const torso = whole.isEmpty()
       ? whole
-      : skinnedBox(root, spine, [
+      : pointsBox(body.spine, [
           whole.max.y - MODEL_FIT.chestBand[0],
           whole.max.y - MODEL_FIT.chestBand[1],
         ]);
     torso.max.y = whole.max.y;
-    // The upper chest, under the collar: where the vest's top edge lies.
-    const upper = whole.isEmpty()
-      ? whole
-      : skinnedBox(root, spine, [
-          whole.max.y - MODEL_FIT.upperBand[0],
-          whole.max.y - MODEL_FIT.upperBand[1],
-        ]);
+    // The upper chest, under the collar: where the vest's top edge lies (no vest on a skin).
+    const upper =
+      skinned || whole.isEmpty()
+        ? whole
+        : pointsBox(body.spine, [
+            whole.max.y - MODEL_FIT.upperBand[0],
+            whole.max.y - MODEL_FIT.upperBand[1],
+          ]);
     const torsoC = torso.getCenter(new THREE.Vector3()),
       torsoS = torso.getSize(new THREE.Vector3());
     const chestPos = chest.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
@@ -745,35 +785,36 @@ export function fitCharacterGear(character: { root: THREE.Object3D }, code: numb
     root.userData["torsoFit"] = { torso: torso.clone() };
     // The officer's hat (his helmet is taken off in the battle royale: authored `bareHead`).
     const hatModel = models?.get("hat");
-    const hat = !(police && root.userData["bareHead"])
-      ? null
-      : hatModel
-        ? (() => {
-            // The detective's hat: its crown over the skull (scaled as a whole), the top a
-            // little above the crown of the head.
-            const c = hatModel.fit.crown,
-              scale = (size.x + MODEL_HAT.width) / (c.maxX - c.minX);
-            const at = new THREE.Vector3(
-              centre.x - ((c.minX + c.maxX) / 2) * scale,
-              skull.max.y + MODEL_HAT.crown - hatModel.fit.max[1]! * scale,
-              centre.z + MODEL_HAT.back,
-            ).sub(headPos);
-            return bindObject(root, head, hatModel.object, at, scale, MODEL_HAT.yaw);
-          })()
-        : bind(
-            root,
-            head,
-            hatKit(),
-            new THREE.Vector3(centre.x, skull.max.y - HAT_FIT.brim, centre.z).sub(headPos),
-            new THREE.Vector3(size.x / 2 + HAT_FIT.side, 1, size.z / 2 + HAT_FIT.back),
-          );
+    const hat =
+      skinned || !(police && root.userData["bareHead"])
+        ? null
+        : hatModel
+          ? (() => {
+              // The detective's hat: its crown over the skull (scaled as a whole), the top a
+              // little above the crown of the head.
+              const c = hatModel.fit.crown,
+                scale = (size.x + MODEL_HAT.width) / (c.maxX - c.minX);
+              const at = new THREE.Vector3(
+                centre.x - ((c.minX + c.maxX) / 2) * scale,
+                skull.max.y + MODEL_HAT.crown - hatModel.fit.max[1]! * scale,
+                centre.z + MODEL_HAT.back,
+              ).sub(headPos);
+              return bindObject(root, head, hatModel.object, at, scale, MODEL_HAT.yaw);
+            })()
+          : bind(
+              root,
+              head,
+              hatKit(),
+              new THREE.Vector3(centre.x, skull.max.y - HAT_FIT.brim, centre.z).sub(headPos),
+              new THREE.Vector3(size.x / 2 + HAT_FIT.side, 1, size.z / 2 + HAT_FIT.back),
+            );
     rig = {
       code: -1,
       hat,
       models: !!models,
       pieces: {
-        helmet: levels.map(helmetModel),
-        vest: levels.map(vestModel),
+        helmet: skinned ? [] : levels.map(helmetModel),
+        vest: skinned ? [] : levels.map(vestModel),
         backpack: levels.map(packModel),
       },
     };

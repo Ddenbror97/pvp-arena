@@ -14,6 +14,13 @@ import { setWeaponSkinCompiler, weaponSkinsBusy } from "./weapon-skin-material";
 const LOAD_EVERY = 2;
 /** And never longer than this between two (ms). */
 const LOAD_WITHIN_MS = 100;
+/**
+ * Frames from one outfit put on to the next. The wearer's gear is fitted again in the frame
+ * after its outfit goes on (character-gear.ts, a new skin being a new kind of wearer): one a
+ * frame, that fit and the next outfit's binding fell in the same frame (2026-12-07).
+ */
+const BIND_EVERY = 2;
+const BIND_WITHIN_MS = 100;
 
 /**
  * How a match's renderer takes character skins (cosmetics performance audit, 2026-12-05).
@@ -30,7 +37,8 @@ const LOAD_WITHIN_MS = 100;
  *  - skin files not held yet are fetched and parsed one every other frame (LOAD_EVERY), not all
  *    in the frames they happen to arrive in (a crowd in a dozen different skins coming into
  *    view: 2026-12-07);
- *  - outfits are put on one a frame (~7 ms each: binding, the back measured for the worn gear);
+ *  - outfits are put on one every other frame (BIND_EVERY: binding, the back measured for the
+ *    gun mounts, and in the next frame the wearer's gear fitted);
  *  - a weapon skin's shader is compiled before the skin is put on (200–400 ms on Intel UHD when
  *    it was compiled on the frame the skin appeared).
  *
@@ -57,7 +65,9 @@ export function startSkinPipeline(options: {
   const binds: (() => void)[] = [];
   const loads: (() => void)[] = [];
   let sinceLoad = LOAD_EVERY,
-    loadedAt = -Infinity;
+    loadedAt = -Infinity,
+    sinceBind = BIND_EVERY,
+    boundAt = -Infinity;
   let stopped = false;
   const prepare = async (gltf: { scene: THREE.Object3D }) => {
     const textures = new Set<THREE.Texture>();
@@ -91,7 +101,10 @@ export function startSkinPipeline(options: {
   setSkinLoading(loading);
   setWeaponSkinCompiler(compileGun);
   return {
-    /** This frame's share of the skins' work: one texture upload and one outfit put on. */
+    /**
+     * This frame's share of the skins' work: one texture upload, and every other frame a skin
+     * file begun and an outfit put on.
+     */
     step() {
       // (Every other frame; every frame where frames are long, so a slow machine does not
       // wait a second a skin.)
@@ -106,7 +119,11 @@ export function startSkinPipeline(options: {
         if (!options.lost?.()) options.renderer.initTexture(upload.texture);
         upload.done();
       }
-      binds.shift()?.();
+      if (binds.length && (++sinceBind >= BIND_EVERY || now - boundAt > BIND_WITHIN_MS)) {
+        sinceBind = 0;
+        boundAt = now;
+        binds.shift()!();
+      }
     },
     /**
      * Once the skins asked for so far are on (or after `maxMs`): a renderer waits for this before

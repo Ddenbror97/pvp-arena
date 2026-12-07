@@ -108,6 +108,35 @@ export function measuredBody(o: THREE.Object3D): o is THREE.SkinnedMesh {
   return typeof level === "number" ? level === 0 : m.visible;
 }
 
+/**
+ * The vertices that are corners of a geometry's drawn triangles (its draw range), flagged; null
+ * where everything is drawn (no index or no range). Worked out once per geometry and range: a
+ * body is measured each time someone puts its outfit on (authored-character.ts measureBack),
+ * and a Set of every corner (an outfit's 40–170 thousand) was built each time.
+ */
+const corners = new WeakMap<
+  THREE.BufferGeometry,
+  { start: number; count: number; version: number; flags: Uint8Array }
+>();
+export function drawnCorners(geometry: THREE.BufferGeometry): Uint8Array | null {
+  const index = geometry.index,
+    range = geometry.drawRange;
+  if (!index || range.count === Infinity) return null;
+  const had = corners.get(geometry);
+  if (
+    had &&
+    had.start === range.start &&
+    had.count === range.count &&
+    had.version === index.version
+  )
+    return had.flags;
+  const flags = new Uint8Array(geometry.getAttribute("position").count);
+  for (let k = range.start; k < Math.min(index.count, range.start + range.count); k++)
+    flags[index.getX(k)] = 1;
+  corners.set(geometry, { start: range.start, count: range.count, version: index.version, flags });
+  return flags;
+}
+
 function withoutVest(source: THREE.SkinnedMesh) {
   const geometry = source.geometry;
   let g = vestless.get(geometry);
@@ -254,27 +283,27 @@ export function bindOutfit(
     drawn = lod;
   }
   parent.add(drawn);
-  // Its bounds, which three reads for the draw order, worked out here and once per outfit file
-  // and rig. Left to three, every outfit mesh skinned each of its vertices in script the frame
-  // it was first drawn (4 to 6 ms each, 58 ms of one profile: sixteen players coming into view
-  // paid it in the same frame, and each paid it again at every level of detail first shown).
-  // In the wearer's own space, so one wearer's serve every other's; the levels share the full
-  // outfit's vertices, so they share its bounds.
+  // Its bounds, which three reads for the draw order: the outfit's own as its file gives them,
+  // once per outfit file and rig. Left to three, every outfit mesh skinned each of its vertices
+  // in script the frame it was first drawn (4 to 6 ms each, 58 ms of one profile: sixteen
+  // players coming into view paid it in the same frame, and each paid it again at every level of
+  // detail first shown). Skinned here instead, once per file and rig in the wearer's pose, it
+  // was still 5–19 ms in the frame the first wearer put it on (2026-12-07). The geometry's own
+  // sphere (from its accessors' extents: GLTFLoader reads it without a loop) is the outfit at
+  // its bind pose in the same space: a little larger (arms out), as good for the draw order,
+  // and never culled by (frustumCulled is off). A copy: three skins into a mesh's sphere in place
+  // when asked to compute it. The levels share the full outfit's vertices, so its bounds.
   const position = mesh.geometry.getAttribute("position");
   let bounds = OUTFIT_BOUNDS.get(position);
   if (!bounds) {
-    // (Where the wearer stands now: the mesh's own matrix, its skin's, the cosmetic bones'.)
-    mesh.updateWorldMatrix(true, false);
-    mesh.updateMatrixWorld(true);
-    for (const c of cosmetic) c.updateWorldMatrix(true, false);
-    skeleton.update();
-    mesh.computeBoundingSphere();
-    const found = mesh.boundingSphere;
+    const geometry = source.geometry;
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    const found = geometry.boundingSphere;
     // A body is under 3 m across and stands at its own origin: anything else is left to three.
     if (found && found.radius > 0.3 && found.radius < 3 && found.center.length() < 3) {
-      bounds = found;
+      bounds = found.clone();
       OUTFIT_BOUNDS.set(position, bounds);
-    } else mesh.boundingSphere = null as unknown as THREE.Sphere;
+    }
   }
   if (bounds) for (const m of [mesh, ...levelMeshes]) m.boundingSphere = bounds;
   return {
