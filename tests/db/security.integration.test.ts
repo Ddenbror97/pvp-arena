@@ -787,6 +787,9 @@ d("live database permissions (read-only catalog checks)", () => {
       "poker_admin_recover_settlement(bigint,text,text)",
       "poker_worker_health()",
       "pool_forfeit(bigint)",
+      // The creator's cancel of an unjoined cash table, refunded once (20261203151857): signed
+      // in, a live session, its own table only.
+      "pool_cancel(bigint)",
       "pool_leave(bigint)",
       "pool_join(bigint,text)",
       "pool_matchmake(bigint,text)",

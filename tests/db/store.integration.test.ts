@@ -639,11 +639,24 @@ d("premium skin store (isolated schema)", () => {
         "desert_raider",
         "woodland_ghillie",
         "neon_maverick",
+        // The outfits released 2026-12-03 to 2026-12-05 (20261203213500 to 20261205181000).
+        "whiskey_rose",
+        "mad_joker",
+        "mad_queen",
+        "the_champion",
+        "the_undertaker",
+        "battle_bunny",
+        "officer_vice",
+        "blackwater_raider",
         "purple_dominion",
-        // Weapon skins (20261202090000), released at the owner's prices.
+        // Weapon skins (20261202090000), released at the owner's prices; the backpack skins
+        // (20261205020000) sorted among them.
         "ak47_rainbow_overdrive",
+        "molten_core_backpack",
+        "cosmic_infinity_backpack",
         "m4_galaxy_rift",
         "awp_crimson_cosmos",
+        "rgb_hyperdrive_backpack",
         "deagle_scarlet_nebula",
         "mp5_crystal_chrome",
         "spas12_cosmic_marble",
@@ -663,7 +676,7 @@ d("premium skin store (isolated schema)", () => {
         available: true,
         featured: false,
       });
-      expect(anon.products[6]).toMatchObject({
+      expect(anon.products[14]).toMatchObject({
         kind: "parachute_skin",
         skin: "purple_dominion",
         name: "Violet Descent",
@@ -972,10 +985,21 @@ d("premium skin store (isolated schema)", () => {
         "desert_raider",
         "woodland_ghillie",
         "neon_maverick",
+        "whiskey_rose",
+        "mad_joker",
+        "mad_queen",
+        "the_champion",
+        "the_undertaker",
+        "battle_bunny",
+        "officer_vice",
+        "blackwater_raider",
         "purple_dominion",
         "ak47_rainbow_overdrive",
+        "molten_core_backpack",
+        "cosmic_infinity_backpack",
         "m4_galaxy_rift",
         "awp_crimson_cosmos",
+        "rgb_hyperdrive_backpack",
         "deagle_scarlet_nebula",
         "mp5_crystal_chrome",
         "spas12_cosmic_marble",
@@ -995,7 +1019,7 @@ d("premium skin store (isolated schema)", () => {
         available: true,
         cosmetic_active: true,
       });
-      expect(list[6]).toMatchObject({
+      expect(list[14]).toMatchObject({
         kind: "parachute_skin",
         name: "Violet Descent",
         price_cents: 499,

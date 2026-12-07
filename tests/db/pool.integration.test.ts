@@ -225,8 +225,8 @@ d("pool ledger (isolated schema)", () => {
   });
 
   it("lets only the creator cancel an unjoined table and refunds once", async () => {
-    const creator = await newUser("pool-cancel-creator");
-    const outsider = await newUser("pool-cancel-outsider");
+    const creator = await newUser("pool_cancel_creator");
+    const outsider = await newUser("pool_cancel_outsider");
     const before = await bal(creator);
     const created = await as(creator, async (tx) => {
       const [row] = await tx`select pvp_test.pool_matchmake(500, ${randomUUID()}) r`;

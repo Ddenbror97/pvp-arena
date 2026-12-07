@@ -91,7 +91,10 @@ d("battle royale launch reward: Sakura Rogue", () => {
 
   it("grants nothing before the window opens", async () => {
     const u = await user("early");
-    // (Today is before 6 December: a win recorded now is outside the window.)
+    // A win recorded a day before the window opens is outside it. (The test set the clock by
+    // the calendar, "today is before 6 December", and failed from the day the window opened.)
+    await sql`update pvp_test.reward_campaigns set starts_at = now() + interval '1 day'
+      where id = 'br_launch_sakura_rogue'`;
     expect(await record(randomUUID(), u, [u])).toBe(true);
     expect(await owns(u)).toBe(false);
   });
