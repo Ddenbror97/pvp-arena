@@ -404,6 +404,13 @@ export function createLootRenderer(
         // Hidden in the scene, so the arena's shader warm-up compiles its materials (its clones
         // share them): otherwise the first gun lying in view stalled a frame for each.
         const template = (templates[id] = layFlat(loaded.scene));
+        // Its mount found here, once, on the model every pooled gun is a clone of: the AK's side
+        // rail is set down on the dust cover and given its riser by measuring the gun with rays
+        // into its meshes (attachment-fit.ts findMount), and a clone takes both with it. Left
+        // to each clone, every gun the pool handed over was measured again as the loot was laid
+        // out round a player on the move (final audit 2026-12-07: half of a layout's time on
+        // the road), and each left a riser's geometry behind it.
+        mountOf(id, template);
         template.visible = false;
         root.add(template);
       } catch {

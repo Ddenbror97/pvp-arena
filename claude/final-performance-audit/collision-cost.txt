@@ -1,0 +1,43 @@
+# Movement cost at the densest collision spots (sandbox CPU, node; 2026-12-07). scripts/br/map-audit frame-cost and collision-bench.
+## frame-cost (default models)
+open country                          11.1 µs a frame      104 µs a reconciliation
+condo-floor: into its walls           41.0 µs a frame      511 µs a reconciliation
+prison-block: into its walls          33.4 µs a frame      326 µs a reconciliation
+bauhaus-block: into its walls         25.9 µs a frame      254 µs a reconciliation
+apartment: into its walls             11.5 µs a frame      119 µs a reconciliation
+house: into its walls                 24.4 µs a frame      343 µs a reconciliation
+bw-keep: into its walls                9.3 µs a frame       71 µs a reconciliation
+## collision-bench (default models)
+open country                                    23.6 µs/tick     0 boxes at the end  moved 65.8 m
+house: door → middle, then pressed              14.0 µs/tick   218 boxes at the end  moved 6.0 m
+house: 30° off                                  21.5 µs/tick   218 boxes at the end  moved 5.0 m
+apartment: door → middle, then pressed           6.8 µs/tick    40 boxes at the end  moved 6.5 m
+apartment: 30° off                              27.2 µs/tick    40 boxes at the end  moved 12.2 m
+bauhaus-block: door → middle, then pressed      17.4 µs/tick    11 boxes at the end  moved 3.8 m
+bauhaus-block: 30° off                           2.4 µs/tick     0 boxes at the end  moved 149.7 m
+hosp-main: door → middle, then pressed           5.7 µs/tick    12 boxes at the end  moved 4.8 m
+hosp-main: 30° off                               2.4 µs/tick     0 boxes at the end  moved 149.3 m
+condo-floor: door → middle, then pressed        30.1 µs/tick   205 boxes at the end  moved 21.2 m
+condo-floor: 30° off                            13.6 µs/tick   173 boxes at the end  moved 24.5 m
+prison-block: door → middle, then pressed       24.2 µs/tick   127 boxes at the end  moved 2.1 m
+prison-block: 30° off                           10.9 µs/tick   186 boxes at the end  moved 2.4 m
+fort-keep: door → middle, then pressed           5.7 µs/tick     0 boxes at the end  moved 150.0 m
+fort-keep: 30° off                               8.5 µs/tick     7 boxes at the end  moved 42.7 m
+bay-apartments: door → middle, then pressed     19.0 µs/tick    44 boxes at the end  moved 9.4 m
+bay-apartments: 30° off                          6.5 µs/tick     0 boxes at the end  moved 130.1 m
+superstore: door → middle, then pressed         14.4 µs/tick     5 boxes at the end  moved 1.2 m
+superstore: 30° off                              5.5 µs/tick     0 boxes at the end  moved 130.2 m
+## named places' densest models: Skyline concierge-desk/kitchen-run, Downtown bathtub, hospital hq-corner-flats, Blackwater bw-tower/bw-bunk, East Works ind-tank-2/ew-boiler-tower, Northfield furn-armchair, Superstore pallets
+open country                           9.2 µs a frame       79 µs a reconciliation
+concierge-desk: into its walls        44.3 µs a frame      390 µs a reconciliation
+kitchen-run: into its walls           34.8 µs a frame      355 µs a reconciliation
+bathtub: into its walls               17.2 µs a frame      171 µs a reconciliation
+hq-corner-flats: into its walls       13.8 µs a frame      112 µs a reconciliation
+bw-tower: into its walls              13.2 µs a frame      125 µs a reconciliation
+bw-bunk: into its walls                5.2 µs a frame       43 µs a reconciliation
+ew-boiler-tower: into its walls       12.2 µs a frame      120 µs a reconciliation
+furn-armchair: into its walls         23.6 µs a frame      234 µs a reconciliation
+pallets: into its walls               19.8 µs a frame      189 µs a reconciliation
+condo-floor: into its walls           37.7 µs a frame      487 µs a reconciliation
+office-floor: into its walls          25.0 µs a frame      308 µs a reconciliation
+hosp-main: into its walls              9.3 µs a frame       92 µs a reconciliation

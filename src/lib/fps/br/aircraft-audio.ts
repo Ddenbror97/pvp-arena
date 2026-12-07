@@ -157,8 +157,12 @@ export function createAircraftAudio(
       const far =
         !a || (!inside && Math.hypot(a.x - listener.x, a.z - listener.z) > AIRCRAFT_HEAR_M + 100);
       if (far) {
-        absentSince ??= frameMs;
-        bus.gain.setTargetAtTime(0, context.currentTime, 0.1);
+        if (absentSince === undefined) {
+          absentSince = frameMs;
+          // Once, as it leaves hearing: asked for every frame none was near (nearly every
+          // frame of a match), it was an automation event a frame for a fade long finished.
+          bus.gain.setTargetAtTime(0, context.currentTime, 0.1);
+        }
         if (frameMs - absentSince > 1500 && (start || roll)) silence();
         return;
       }

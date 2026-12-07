@@ -1,0 +1,11 @@
+# RTX 2050, Claude browser, world only (labWorld), High tier, 1920x1080, uncapped. Three page loads, the same 8 views, each twice. 2026-12-07 05:07-05:13 local.
+# GPU ms a frame (timer queries). msaa4 = how High draws today; msaa2 and fxaa (no MSAA) = the explorer's ?aa= switch, for the cost only.
+view,msaa4_a,msaa4_b,msaa2_a,msaa2_b,fxaa_a,fxaa_b
+northstar-town|edge,7.16,7.11,6.52,6.51,5.92,5.90
+pine-ridge|dense,5.88,5.95,5.58,5.53,5.03,5.02
+murder-cabins|centre,6.30,6.33,5.88,5.96,5.18,5.13
+island-airfield|centre,3.51,3.59,3.31,3.37,3.45,3.20
+downtown|dense,4.42,4.55,4.55,4.42,4.68,4.38
+riverside-park|centre,6.35,6.40,5.88,5.93,5.43,5.44
+grid E3,7.51,7.55,6.92,6.90,6.24,6.10
+grid D7,7.59,7.61,6.92,6.95,6.07,6.16

@@ -51,6 +51,7 @@ import {
   mineImpulse,
 } from "./mine-audio";
 import type { PainkillerCue } from "./painkiller-anim";
+import { placeParam } from "./audio-schedule";
 
 export { SPAS12_CUE_LEAD_MS };
 type ShotKey =
@@ -392,19 +393,24 @@ export function createBrAudio(base: string) {
     nextCreak = 0,
     mineVariant = 0;
   /** The Web Audio listener on the camera (every frame). */
+  /** The listener's nine parameters as last sent (audio-schedule.ts placeParam). */
+  const heardFrom = new Float64Array(9).fill(NaN);
   function placeListener(c: AudioContext) {
     const L = c.listener,
       o = listener;
     if (L.positionX) {
-      L.positionX.value = o.x;
-      L.positionY.value = o.y;
-      L.positionZ.value = o.z;
-      L.forwardX.value = o.fx;
-      L.forwardY.value = o.fy;
-      L.forwardZ.value = o.fz;
-      L.upX.value = o.ux;
-      L.upY.value = o.uy;
-      L.upZ.value = o.uz;
+      // Each at its value with nothing left scheduled: written plainly every frame, their
+      // schedules grew by a frame's nine events until the next placed sound was rendered, and
+      // every frame read them all through (audio-schedule.ts).
+      placeParam(L.positionX, heardFrom, 0, o.x);
+      placeParam(L.positionY, heardFrom, 1, o.y);
+      placeParam(L.positionZ, heardFrom, 2, o.z);
+      placeParam(L.forwardX, heardFrom, 3, o.fx);
+      placeParam(L.forwardY, heardFrom, 4, o.fy);
+      placeParam(L.forwardZ, heardFrom, 5, o.fz);
+      placeParam(L.upX, heardFrom, 6, o.ux);
+      placeParam(L.upY, heardFrom, 7, o.uy);
+      placeParam(L.upZ, heardFrom, 8, o.uz);
     } else {
       // (Older engines without the listener's AudioParams.)
       L.setPosition(o.x, o.y, o.z);

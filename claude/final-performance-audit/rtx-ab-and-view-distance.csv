@@ -1,0 +1,21 @@
+# RTX 2050, real client (opt3), High tier, 1920x1080, uncapped, 2026-12-07 03:47. One page.
+# A/B: the first-vertex rule switched back and forth (first = this branch, last = WebGL's own rule, as on main).
+place,rule,fps,scriptMs,gpuMs,gpuP95
+pine-ridge-densest,first-1,129.4,4.1,7.42,8.42
+pine-ridge-densest,last-1,122.6,4.1,7.82,9.02
+pine-ridge-densest,first-2,130,4.1,7.38,8.48
+pine-ridge-densest,last-2,112.4,4.7,7.87,9.1
+northstar-town,first-1,126.2,5.8,7.64,8.39
+northstar-town,last-1,124.4,5.8,7.72,8.63
+northstar-town,first-2,124.2,5.9,7.68,8.59
+northstar-town,last-2,118.5,6.1,7.85,8.79
+# View distance (the one graphics setting): place,metres,fps,low1,scriptMs,updateMs,renderMs,gpuMs,draws,mtris
+downtown,1300,122.2,62.6,7,1.8,5.2,5.74,378,2.18
+downtown,1800,123.3,74.9,7.3,1.8,5.5,5.89,418,2.41
+downtown,2400,117.1,70.9,7.7,1.8,5.8,6.08,431,2.62
+northstar-town,1300,109,21.3,6.9,1.7,5.1,7.61,297,3.31
+northstar-town,1800,125.8,71.1,5.9,1.4,4.4,7.49,316,3.44
+northstar-town,2400,124.4,73.1,6,1.5,4.6,7.66,326,3.58
+dense-forest,1300,136.5,77.8,4,1.4,2.6,7.01,130,1.83
+dense-forest,1800,138,77.1,4.1,1.4,2.6,7.09,142,1.89
+dense-forest,2400,133.8,77.3,4.2,1.4,2.7,7.25,142,2

@@ -5,6 +5,7 @@
  * page for real-GPU checks: WASD + mouse to fly, F toggles walking on the ground.
  */
 import { orderOpaqueByProgram } from "../../../src/lib/fps/br/draw-order";
+import { provokeByFirstVertex } from "../../../src/lib/fps/br/provoking-vertex";
 import { GRASS_RANGE } from "@/lib/fps/br/grass";
 import * as THREE from "three";
 import { stepBody, type BrBody } from "../../../src/lib/fps/br/movement";
@@ -154,6 +155,9 @@ setTextureQuality(renderer, tier);
 // own order, to compare pictures and draw statistics against.
 if (new URLSearchParams(location.search).get("order") !== "material")
   orderOpaqueByProgram(renderer);
+// Flat varyings from a triangle's first vertex, as the game asks (provoking-vertex.ts);
+// ?provoke=last: WebGL's own rule, to measure the two against each other.
+if (new URLSearchParams(location.search).get("provoke") !== "last") provokeByFirstVertex(renderer);
 // The low tier's anti-aliasing as the game picks it (br-arena.ts lowTierAa): FXAA in the
 // present pass, or ?aa=msaa2 / msaa4 / off for comparisons.
 const aaParam = new URLSearchParams(location.search).get("aa");

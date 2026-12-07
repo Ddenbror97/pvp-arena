@@ -48,6 +48,29 @@ server, so client frame rates here are slightly pessimistic.
 
 `window.__lab.status` reads `done` when the suite has finished.
 
+Added for the final audit (2026-12-07):
+
+- **Sound runs, unheard.** Every connection to an AudioContext's output goes through a gain of
+  nothing, and whether the context runs is part of what is measured: Chrome keeps it suspended
+  until the page has had a key or a click, which a page loaded by a tool never has, and a
+  suspended context is not what a player has (its clock stands still; before audio-schedule.ts
+  each frame then cost more than the last). In Chrome, press a letter key on the page before
+  the bundle is injected; `await __labAudio()` says what state the contexts are in,
+  `__labAudio("suspend")` and `("resume")` switch them. `env.audio` records it with each run.
+- **The script's time in two halves**: `renderMs` (inside three's `renderer.render`: the
+  world, the weapon, the fullscreen passes) and `updateMs` (the rest: prediction, the other
+  players, the island's selection, the HUD's numbers).
+- `__labClock = "fence"`: frames back to back, not on the screen's refreshes (uncapped rates;
+  the frame pacer only watches).
+- More scenarios, asked for by name in `__labPlan`: `map` (a look, a run and a fast turn at
+  every location), `cosmetics` (crowds of 1, 10, 25, 50 and 98 in the default kit, plain skins,
+  skins with LODs, a mix, and full kit; each set's first three seconds apart), `fpskins`,
+  `routes`, `controls` (the four places both GPUs are compared at, a minute each), `drift`
+  (one place for `__labDriftMin` minutes: does a frame cost more the longer the page is
+  open?) and `session` (`__labSessionMin` minutes round the island's locations, a lap's
+  frame rate, heap, textures, buffers and programs noted each time).
+- `labGame.table(prefix, columns)`: the results as CSV.
+
 ## What these numbers are not
 
 - Not SwiftShader: a run is only a benchmark on a real GPU (check `env.gpu`).

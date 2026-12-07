@@ -35,6 +35,12 @@ type Frame = {
   up: number;
   tex: number;
   links: number;
+  /**
+   * Of `cb`, the time inside three's `renderer.render` (every pass: the world, the weapon, the
+   * fullscreen passes): what is left is the client's own update (prediction, the other
+   * players, the island's selection, the HUD's numbers). `timeRenders` wraps the renderer.
+   */
+  render: number;
 };
 type G = typeof globalThis & {
   __labSize?: [number, number];
@@ -50,6 +56,74 @@ L.__brAssumeLock = true;
 if ((L as { __labFixed?: boolean }).__labFixed) BrRenderBudget.prototype.update = () => false;
 // Every file of the load in the resource timeline (the browser keeps 250 by default).
 performance.setResourceTimingBufferSize(20000);
+
+/**
+ * Sound. The page's audio is heard by nobody (the benches run at night, on the owner's own
+ * machines): every connection to a context's output goes through a gain of nothing, so each
+ * sound is still made, mixed and placed, as it is for a player.
+ *
+ * And whether the context runs is part of what is measured. Chrome keeps one suspended until
+ * the page has had a key or a click, which a bench page loaded by a tool never has; its clock
+ * then stands still, and a parameter written every frame keeps every write (final audit
+ * 2026-12-07: the frame cost more each frame, 21.7 ms of it after 45 minutes on the owner's
+ * laptop). A player has clicked. `__labAudio()` says what state the contexts are in,
+ * `__labAudio("resume")` starts them once the page has had its key press and
+ * `__labAudio("suspend")` stops them, to measure the page of somebody who has not clicked.
+ */
+const contexts: AudioContext[] = [];
+if (typeof AudioContext !== "undefined") {
+  const Browser = AudioContext;
+  (L as unknown as { AudioContext: typeof AudioContext }).AudioContext = class extends Browser {
+    constructor(options?: AudioContextOptions) {
+      super(options);
+      contexts.push(this);
+    }
+  };
+  const quiet = new WeakMap<BaseAudioContext, GainNode>();
+  const connect = AudioNode.prototype.connect as (
+    this: AudioNode,
+    to: AudioNode | AudioParam,
+    ...rest: number[]
+  ) => AudioNode | void;
+  const disconnect = AudioNode.prototype.disconnect as (
+    this: AudioNode,
+    ...rest: unknown[]
+  ) => void;
+  const silenced = (to: AudioDestinationNode) => {
+    let gain = quiet.get(to.context);
+    if (!gain) {
+      gain = to.context.createGain();
+      gain.gain.value = 0;
+      connect.call(gain, to);
+      quiet.set(to.context, gain);
+    }
+    return gain;
+  };
+  AudioNode.prototype.connect = function (
+    this: AudioNode,
+    to: AudioNode | AudioParam,
+    ...rest: number[]
+  ) {
+    if (!(to instanceof AudioDestinationNode)) return connect.call(this, to, ...rest);
+    connect.call(this, silenced(to), ...rest);
+    return to;
+  } as typeof AudioNode.prototype.connect;
+  AudioNode.prototype.disconnect = function (this: AudioNode, ...rest: unknown[]) {
+    if (rest[0] instanceof AudioDestinationNode) rest[0] = silenced(rest[0]);
+    return disconnect.call(this, ...rest);
+  } as typeof AudioNode.prototype.disconnect;
+}
+(L as unknown as { __labAudio: (ask?: "resume" | "suspend") => Promise<string> }).__labAudio =
+  async (ask) => {
+    for (const context of contexts) {
+      if (ask === "resume") await context.resume();
+      if (ask === "suspend") await context.suspend();
+    }
+    return (
+      contexts.map((c) => `${c.state}@${c.currentTime.toFixed(1)}s`).join(" ") +
+      (navigator.userActivation?.hasBeenActive ? " (page has had input)" : " (no input yet)")
+    );
+  };
 
 // The page: the HUD's styles and a fixed-size host (CSS px) for the arena and the HUD.
 const [cw, ch] = L.__labSize ?? [1536, 864];
@@ -89,13 +163,19 @@ class Recorder {
   /** Every frame ever drawn (frame count and the last stamp), for liveness checks. */
   total = 0;
   last = 0;
+  /** React's commits of the HUD while measuring (ms each; the profiling build only). */
+  react: number[] = [];
   start() {
     this.frames = [];
     this.gpu = [];
     this.gpuAt = [];
     this.long = [];
     this.heap = [];
+    this.react = [];
     this.on = true;
+  }
+  reactCommit(ms: number) {
+    if (this.on) this.react.push(ms);
   }
   frameStart(t: number) {
     if (this.cur && this.cur.t === t) return this.cur;
@@ -113,6 +193,7 @@ class Recorder {
       up: 0,
       tex: 0,
       links: 0,
+      render: 0,
     };
     this.tickAcc = 0;
     this.calls = 0;
@@ -143,6 +224,9 @@ class Recorder {
   }
   linked() {
     if (this.cur) this.cur.links++;
+  }
+  rendered(ms: number) {
+    if (this.cur) this.cur.render += ms;
   }
   gpuResult(ms: number) {
     if (!this.on) return;
@@ -246,6 +330,20 @@ class Recorder {
       scriptMs: pct(cb, 0.5),
       scriptP95: pct(cb, 0.95),
       scriptP99: pct(cb, 0.99),
+      // The script's two halves (final audit, 2026-12-07): submitting the frame to three.js,
+      // and everything before it. (0 and the whole of it until `timeRenders` has been called.)
+      renderMs: pct(
+        f.map((x) => x.render),
+        0.5,
+      ),
+      updateMs: pct(
+        f.map((x) => x.cb - x.render),
+        0.5,
+      ),
+      updateP99: pct(
+        f.map((x) => x.cb - x.render),
+        0.99,
+      ),
       gpuMs: pct(this.gpu, 0.5),
       gpuP95: pct(this.gpu, 0.95),
       gpuMax: pct(this.gpu, 1),
@@ -301,11 +399,44 @@ class Recorder {
       ),
       heapMinMB: this.heap.length ? +Math.min(...this.heap).toFixed(0) : null,
       heapMaxMB: this.heap.length ? +Math.max(...this.heap).toFixed(0) : null,
+      // The HUD's React renders (LAB_REACT=1 builds only): commits a second, their time in ms
+      // a second of play, and the longest.
+      ...(this.react.length || (L as { __labReactOn?: boolean }).__labReactOn
+        ? {
+            reactCommits: span > 0 ? +((this.react.length * 1000) / span).toFixed(1) : null,
+            reactMsPerSec:
+              span > 0 ? +((this.react.reduce((a, b) => a + b, 0) * 1000) / span).toFixed(2) : null,
+            reactMaxMs: this.react.length ? +Math.max(...this.react).toFixed(2) : 0,
+          }
+        : {}),
     };
   }
 }
 const rec = new Recorder();
 L.__labRec = rec;
+/**
+ * Time every `renderer.render` of the arena's renderer into the frame being drawn (three makes
+ * `render` on each renderer, not on a prototype: wrapped where the arena's own is known).
+ */
+(L as unknown as { __labTimeRenders: unknown }).__labTimeRenders = (renderer: {
+  render: (...a: unknown[]) => unknown;
+}) => {
+  const render = renderer.render;
+  renderer.render = function (this: unknown, ...a: unknown[]) {
+    const s = performance.now();
+    try {
+      return render.apply(this, a);
+    } finally {
+      rec.rendered(performance.now() - s);
+    }
+  };
+};
+// (React's <Profiler onRender> in a LAB_REACT=1 build: build.mjs wraps the HUD in one.)
+(L as unknown as { __labReact: unknown }).__labReact = (
+  _id: string,
+  _phase: string,
+  actualDuration: number,
+) => rec.reactCommit(actualDuration);
 
 /**
  * The frame clock. "display" (default): the browser's requestAnimationFrame, paced by the
@@ -484,6 +615,8 @@ const BPP: Record<number, number> = {
 }; // prettier-ignore
 const ledger = {
   tex: new Map<WebGLTexture, number>(),
+  /** Each texture's size as allocated ("2048×2048", an array's "1024×1024×12"), for `sizes`. */
+  shape: new Map<WebGLTexture, string>(),
   rb: new Map<WebGLRenderbuffer, number>(),
   buf: new Map<WebGLBuffer, number>(),
   boundTex: new Map<number, WebGLTexture | null>(),
@@ -503,6 +636,21 @@ const sumMap = (m: Map<unknown, number>) => {
 };
 (L as unknown as { __labGl: unknown }).__labGl = {
   ledger,
+  /** The textures held by size, largest share first: [size, how many, MB]. */
+  sizes: (least = 4) => {
+    const by = new Map<string, [number, number]>();
+    for (const [t, bytes] of ledger.tex) {
+      const key = ledger.shape.get(t) ?? "?";
+      const e = by.get(key) ?? [0, 0];
+      e[0]++;
+      e[1] += bytes;
+      by.set(key, e);
+    }
+    return [...by]
+      .map(([size, [n, bytes]]) => [size, n, +(bytes / 1048576).toFixed(1)] as const)
+      .filter((e) => e[2] >= least)
+      .sort((a, b) => b[2] - a[2]);
+  },
   totals: () => ({
     textures: ledger.tex.size,
     textureMB: +(sumMap(ledger.tex) / 1048576).toFixed(0),
@@ -531,11 +679,13 @@ const sumMap = (m: Map<unknown, number>) => {
   };
   const faces = (target: number) => (target === 0x8513 ? 6 : 1);
   const mips = (levels: number) => (levels > 1 ? 4 / 3 : 1);
-  const setTex = (target: number, bytes: number) => {
+  const setTex = (target: number, bytes: number, shape?: string) => {
     const t = ledger.boundTex.get(
       target === 0x8513 || (target >= 0x8515 && target <= 0x851a) ? 0x8513 : target,
     );
-    if (t) ledger.tex.set(t, bytes);
+    if (!t) return;
+    ledger.tex.set(t, bytes);
+    if (shape) ledger.shape.set(t, shape);
   };
   before(
     "bindTexture",
@@ -551,6 +701,7 @@ const sumMap = (m: Map<unknown, number>) => {
         (BPP[a[2] as number] ?? 4) *
         mips(a[1] as number) *
         faces(a[0] as number),
+      `${a[3]}×${a[4]}${faces(a[0] as number) > 1 ? " cube" : ""}`,
     ),
   );
   before("texStorage3D", (a) =>
@@ -561,6 +712,7 @@ const sumMap = (m: Map<unknown, number>) => {
         (a[5] as number) *
         (BPP[a[2] as number] ?? 4) *
         mips(a[1] as number),
+      `${a[3]}×${a[4]}×${a[5]}`,
     ),
   );
   before("texImage2D", (a) => {
@@ -575,13 +727,14 @@ const sumMap = (m: Map<unknown, number>) => {
     if (target >= 0x8515 && target <= 0x851a) {
       const t = ledger.boundTex.get(0x8513);
       if (t) ledger.tex.set(t, (target === 0x8515 ? 0 : (ledger.tex.get(t) ?? 0)) + bytes);
-    } else setTex(target, bytes);
+    } else setTex(target, bytes, `${w}×${h}`);
   });
   before("texImage3D", (a) => {
     if (a[1] === 0)
       setTex(
         a[0] as number,
         (a[3] as number) * (a[4] as number) * (a[5] as number) * (BPP[a[2] as number] ?? 4),
+        `${a[3]}×${a[4]}×${a[5]}`,
       );
   });
   before("compressedTexImage2D", (a) => {
@@ -590,11 +743,28 @@ const sumMap = (m: Map<unknown, number>) => {
     rec.sent(bytes, true);
     if (t) ledger.tex.set(t, (a[1] === 0 ? 0 : (ledger.tex.get(t) ?? 0)) + bytes);
   });
+  // (Once a texture: its storage may already have been asked for with its mip chain, and a
+  // texture written every frame has its mips made again every frame. Counted each time, the
+  // high tier's textures read 10 GB after a tour of the island: final audit 2026-12-07.)
+  const mipped = new WeakSet<WebGLTexture>();
+  before("texStorage2D", (a) => {
+    const t = ledger.boundTex.get(a[0] as number);
+    if (t && (a[1] as number) > 1) mipped.add(t);
+  });
+  before("texStorage3D", (a) => {
+    const t = ledger.boundTex.get(a[0] as number);
+    if (t && (a[1] as number) > 1) mipped.add(t);
+  });
   before("generateMipmap", (a) => {
     const t = ledger.boundTex.get(a[0] as number);
-    if (t && ledger.tex.has(t)) ledger.tex.set(t, ledger.tex.get(t)! * (4 / 3));
+    if (!t || !ledger.tex.has(t) || mipped.has(t)) return;
+    mipped.add(t);
+    ledger.tex.set(t, ledger.tex.get(t)! * (4 / 3));
   });
-  before("deleteTexture", (a) => void ledger.tex.delete(a[0] as WebGLTexture));
+  before("deleteTexture", (a) => {
+    ledger.tex.delete(a[0] as WebGLTexture);
+    ledger.shape.delete(a[0] as WebGLTexture);
+  });
   before("renderbufferStorage", (a) => {
     if (ledger.boundRb)
       ledger.rb.set(
