@@ -556,8 +556,8 @@ function texCensus(least = 1024) {
 /** The results as rows of text (one line each), for reading out of the page. */
 const COLS = [
   "fps", "low1", "low01", "medianMs", "p99Ms", "maxMs", "sdMs", "uneven", "scriptMs", "scriptP99",
-  "gpuMs", "gpuP95", "drawCalls", "multiDraws", "mtris", "over33", "over50", "longTasks",
-  "longTaskMax", "heapMaxMB", "serverMsPerSec",
+  "updateMs", "renderMs", "gpuMs", "gpuP95", "drawCalls", "multiDraws", "mtris", "over33", "over50",
+  "longTasks", "longTaskMax", "heapMaxMB", "serverMsPerSec",
 ]; // prettier-ignore
 function table(match = "", cols = COLS) {
   const re = new RegExp(match);
@@ -1136,6 +1136,59 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     }
     crowdRows(0, 0);
   },
+  /**
+   * The brief's shared control places, the same on both GPUs, a minute each ("Record at least
+   * 30–60 seconds per major benchmark scenario"): Crossroads, the Central Hospital, a dense
+   * forest (Pine Ridge's densest stand) and a dense interior (the Superstore's floor). Half a
+   * minute looking round, a quarter running, a quarter turning fast.
+   */
+  async controls() {
+    const at: Record<string, At & { roof?: boolean }> = {
+      crossroads: { x: PLACES.crossroads![0], z: PLACES.crossroads![1] },
+      "central-hospital": densest("central-hospital") ?? { x: 2178, z: -1534 },
+      "dense-forest": { x: -873, z: -2975 },
+      "dense-interior": { x: PLACES.superstore![0], z: PLACES.superstore![1], roof: true },
+    };
+    for (const [name, p] of Object.entries(at)) {
+      const s = await goTo(p.x, p.z, p.roof === true);
+      await measure(`control|${name}|look`, 30000, pan(-0.04, 2, s.yaw));
+      key("KeyW", true);
+      key("ShiftLeft", true);
+      await measure(`control|${name}|run`, 15000);
+      key("KeyW", false);
+      key("ShiftLeft", false);
+      await measure(`control|${name}|spin`, 15000, pan(-0.04, 10, s.yaw));
+    }
+  },
+  /**
+   * Does a frame cost more the longer the page has been open? Nothing but standing in one
+   * place (Downtown's middle, one view): `__labDriftMin` minutes (10 unless given), six
+   * seconds measured out of every thirty. `out.drift` rows: [minute, FPS, script ms, of it the
+   * update and three's render, GPU ms, heap MB, frames drawn so far].
+   */
+  async drift() {
+    const minutes = (globalThis as { __labDriftMin?: number }).__labDriftMin ?? 10;
+    const rows: unknown[] = [];
+    out.drift = rows;
+    const s = await goTo(...(PLACES.downtown as [number, number]));
+    const t0 = performance.now();
+    for (let k = 0; performance.now() - t0 < minutes * 60_000; k++) {
+      const r = (await measure(`drift|${k}`, 6000, sweep(s.yaw, 0.6))) as Record<string, number>;
+      delete (out.results as Record<string, unknown>)[`drift|${k}`];
+      const memory = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+      rows.push([
+        +((performance.now() - t0) / 60_000).toFixed(1),
+        r.fps,
+        r.scriptMs,
+        r.updateMs,
+        r.renderMs,
+        r.gpuMs,
+        memory ? Math.round(memory.usedJSHeapSize / 1048576) : null,
+        L.__labRec.total,
+      ]);
+      await wait(24000);
+    }
+  },
   async drive() {
     const { state, me } = inside();
     const b = state.seats[me]!.body;
@@ -1184,8 +1237,14 @@ async function suite() {
     dpr: devicePixelRatio,
     host: (globalThis as { __labSize?: number[] }).__labSize ?? [1536, 864],
     clock: (globalThis as { __labClock?: string }).__labClock ?? "display",
+    // Whether the page's audio ran: a suspended context is another page to measure (patches.ts).
+    audio: await (globalThis as unknown as { __labAudio: () => Promise<string> }).__labAudio(),
     ...snapshot(),
   };
+  // The script's time in two halves: three's render calls, and the client's own update.
+  (globalThis as unknown as { __labTimeRenders: (r: unknown) => void }).__labTimeRenders(
+    (arena().debug() as { renderer: unknown }).renderer,
+  );
   out.results = {};
   out.status = "running";
   invulnerable();
@@ -1196,7 +1255,18 @@ async function suite() {
   const plan =
     L.__labPlan ??
     Object.keys(SCENARIOS).filter(
-      (n) => !["late", "audit", "routes", "map", "cosmetics", "fpskins", "session"].includes(n),
+      (n) =>
+        ![
+          "late",
+          "audit",
+          "routes",
+          "map",
+          "cosmetics",
+          "fpskins",
+          "session",
+          "controls",
+          "drift",
+        ].includes(n),
     );
   for (const name of plan) {
     try {

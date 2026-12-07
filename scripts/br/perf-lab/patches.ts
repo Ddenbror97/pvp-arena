@@ -35,6 +35,12 @@ type Frame = {
   up: number;
   tex: number;
   links: number;
+  /**
+   * Of `cb`, the time inside three's `renderer.render` (every pass: the world, the weapon, the
+   * fullscreen passes): what is left is the client's own update (prediction, the other
+   * players, the island's selection, the HUD's numbers). `timeRenders` wraps the renderer.
+   */
+  render: number;
 };
 type G = typeof globalThis & {
   __labSize?: [number, number];
@@ -50,6 +56,74 @@ L.__brAssumeLock = true;
 if ((L as { __labFixed?: boolean }).__labFixed) BrRenderBudget.prototype.update = () => false;
 // Every file of the load in the resource timeline (the browser keeps 250 by default).
 performance.setResourceTimingBufferSize(20000);
+
+/**
+ * Sound. The page's audio is heard by nobody (the benches run at night, on the owner's own
+ * machines): every connection to a context's output goes through a gain of nothing, so each
+ * sound is still made, mixed and placed, as it is for a player.
+ *
+ * And whether the context runs is part of what is measured. Chrome keeps one suspended until
+ * the page has had a key or a click, which a bench page loaded by a tool never has; its clock
+ * then stands still, and a parameter written every frame keeps every write (final audit
+ * 2026-12-07: the frame cost more each frame, 21.7 ms of it after 45 minutes on the owner's
+ * laptop). A player has clicked. `__labAudio()` says what state the contexts are in,
+ * `__labAudio("resume")` starts them once the page has had its key press and
+ * `__labAudio("suspend")` stops them, to measure the page of somebody who has not clicked.
+ */
+const contexts: AudioContext[] = [];
+if (typeof AudioContext !== "undefined") {
+  const Browser = AudioContext;
+  (L as unknown as { AudioContext: typeof AudioContext }).AudioContext = class extends Browser {
+    constructor(options?: AudioContextOptions) {
+      super(options);
+      contexts.push(this);
+    }
+  };
+  const quiet = new WeakMap<BaseAudioContext, GainNode>();
+  const connect = AudioNode.prototype.connect as (
+    this: AudioNode,
+    to: AudioNode | AudioParam,
+    ...rest: number[]
+  ) => AudioNode | void;
+  const disconnect = AudioNode.prototype.disconnect as (
+    this: AudioNode,
+    ...rest: unknown[]
+  ) => void;
+  const silenced = (to: AudioDestinationNode) => {
+    let gain = quiet.get(to.context);
+    if (!gain) {
+      gain = to.context.createGain();
+      gain.gain.value = 0;
+      connect.call(gain, to);
+      quiet.set(to.context, gain);
+    }
+    return gain;
+  };
+  AudioNode.prototype.connect = function (
+    this: AudioNode,
+    to: AudioNode | AudioParam,
+    ...rest: number[]
+  ) {
+    if (!(to instanceof AudioDestinationNode)) return connect.call(this, to, ...rest);
+    connect.call(this, silenced(to), ...rest);
+    return to;
+  } as typeof AudioNode.prototype.connect;
+  AudioNode.prototype.disconnect = function (this: AudioNode, ...rest: unknown[]) {
+    if (rest[0] instanceof AudioDestinationNode) rest[0] = silenced(rest[0]);
+    return disconnect.call(this, ...rest);
+  } as typeof AudioNode.prototype.disconnect;
+}
+(L as unknown as { __labAudio: (ask?: "resume" | "suspend") => Promise<string> }).__labAudio =
+  async (ask) => {
+    for (const context of contexts) {
+      if (ask === "resume") await context.resume();
+      if (ask === "suspend") await context.suspend();
+    }
+    return (
+      contexts.map((c) => `${c.state}@${c.currentTime.toFixed(1)}s`).join(" ") +
+      (navigator.userActivation?.hasBeenActive ? " (page has had input)" : " (no input yet)")
+    );
+  };
 
 // The page: the HUD's styles and a fixed-size host (CSS px) for the arena and the HUD.
 const [cw, ch] = L.__labSize ?? [1536, 864];
@@ -119,6 +193,7 @@ class Recorder {
       up: 0,
       tex: 0,
       links: 0,
+      render: 0,
     };
     this.tickAcc = 0;
     this.calls = 0;
@@ -149,6 +224,9 @@ class Recorder {
   }
   linked() {
     if (this.cur) this.cur.links++;
+  }
+  rendered(ms: number) {
+    if (this.cur) this.cur.render += ms;
   }
   gpuResult(ms: number) {
     if (!this.on) return;
@@ -252,6 +330,20 @@ class Recorder {
       scriptMs: pct(cb, 0.5),
       scriptP95: pct(cb, 0.95),
       scriptP99: pct(cb, 0.99),
+      // The script's two halves (final audit, 2026-12-07): submitting the frame to three.js,
+      // and everything before it. (0 and the whole of it until `timeRenders` has been called.)
+      renderMs: pct(
+        f.map((x) => x.render),
+        0.5,
+      ),
+      updateMs: pct(
+        f.map((x) => x.cb - x.render),
+        0.5,
+      ),
+      updateP99: pct(
+        f.map((x) => x.cb - x.render),
+        0.99,
+      ),
       gpuMs: pct(this.gpu, 0.5),
       gpuP95: pct(this.gpu, 0.95),
       gpuMax: pct(this.gpu, 1),
@@ -322,6 +414,23 @@ class Recorder {
 }
 const rec = new Recorder();
 L.__labRec = rec;
+/**
+ * Time every `renderer.render` of the arena's renderer into the frame being drawn (three makes
+ * `render` on each renderer, not on a prototype: wrapped where the arena's own is known).
+ */
+(L as unknown as { __labTimeRenders: unknown }).__labTimeRenders = (renderer: {
+  render: (...a: unknown[]) => unknown;
+}) => {
+  const render = renderer.render;
+  renderer.render = function (this: unknown, ...a: unknown[]) {
+    const s = performance.now();
+    try {
+      return render.apply(this, a);
+    } finally {
+      rec.rendered(performance.now() - s);
+    }
+  };
+};
 // (React's <Profiler onRender> in a LAB_REACT=1 build: build.mjs wraps the HUD in one.)
 (L as unknown as { __labReact: unknown }).__labReact = (
   _id: string,
