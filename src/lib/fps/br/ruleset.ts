@@ -98,6 +98,10 @@
  * zipStationBoxes), all of which the client's movement and shot prediction collide with; 46
  * (2026-12-06, the Old Dam's shore): height.v9's lake banks (art/br/lake_banks.py), and a lake
  * swum in only where it is drawn (drop.ts waterSurface: the land cover's outline, the reservoir's
- * wider margin and two coast ponds cut at their mouths), which the client's movement predicts.
+ * wider margin and two coast ponds cut at their mouths), which the client's movement predicts;
+ * 47 (2026-12-07, Blackwater's moat): walled water swum and drawn from a lower weight of the
+ * land cover than a lake's (water-cuts.ts WALLED_WATER), so the moat's water reaches its walls
+ * at the diagonal corners, where a swimmer dropped to the bed through a dry slit; the client's
+ * movement predicts it.
  */
-export const BR_RULESET_VERSION = 46;
+export const BR_RULESET_VERSION = 47;

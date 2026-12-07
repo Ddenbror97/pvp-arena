@@ -8,6 +8,7 @@ import {
   SHORE_FOAM_GONE_M,
   SHORE_SOFT_M,
 } from "@/lib/fps/br/water";
+import { LAKE_MASK_MIN, lakeMaskMin, WALLED_WATER } from "@/lib/fps/br/water-cuts";
 import type { WorldMeta } from "@/lib/fps/br/world";
 
 /**
@@ -82,7 +83,43 @@ describe("battle royale water", () => {
     expect(f).toMatch(/if \(see > 0\.0\)/);
     expect(f).toMatch(/if \(shoreDepth < 1\.1 && shoreNear > 0\.0 && vStill < 0\.5\)/);
     // (With the shore's depth bias for logarithmic depth: depth-bias.ts.)
-    expect(material.customProgramCacheKey()).toBe(`br-water-v11-depth|log-bias-${LOG_BIAS.water}`);
+    expect(material.customProgramCacheKey()).toBe(`br-water-v12-depth|log-bias-${LOG_BIAS.water}`);
+  });
+
+  it("keeps each lake from its own weight of the land cover: walled water from a lower one", () => {
+    // Blackwater's moat reaches its walls at its diagonal corners (water-cuts.ts WALLED_WATER):
+    // the swim test and the drawn water read the same weight, per lake.
+    expect(lakeMaskMin("lake-1")).toBe(LAKE_MASK_MIN);
+    expect(lakeMaskMin("blackwater-moat")).toBe(WALLED_WATER["blackwater-moat"]);
+    expect(lakeMaskMin("blackwater-moat")).toBeLessThan(LAKE_MASK_MIN);
+    const both = {
+      waterBodies: [
+        { id: "lake-1", level: 12, bounds: [0, 0, 100, 100] },
+        { id: "blackwater-moat", level: 82, bounds: [200, 0, 300, 100] },
+      ],
+    } as unknown as WorldMeta;
+    const water = createWater(both, new THREE.Texture(), ground);
+    let mesh: THREE.Mesh | null = null;
+    water.root.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh;
+    });
+    const g = mesh!.geometry;
+    const at = g.getAttribute("position"),
+      min = g.getAttribute("aMaskMin");
+    const seen = new Map<number, Set<number>>();
+    for (let i = 0; i < at.count; i++) {
+      const y = at.getY(i);
+      if (!seen.has(y)) seen.set(y, new Set());
+      seen.get(y)!.add(+min.getX(i).toFixed(3));
+    }
+    // The sea (y 0) and lake-1 (12) from the lakes' weight, the moat (82) from its own.
+    expect([...seen.get(12)!]).toEqual([+LAKE_MASK_MIN.toFixed(3)]);
+    expect([...seen.get(82)!]).toEqual([+WALLED_WATER["blackwater-moat"]!.toFixed(3)]);
+    const { shader } = compiled();
+    expect(shader.fragmentShader).toContain(
+      "textureLod(uCoverB, vMapUv, 0.0).a < vMaskMin) discard;",
+    );
+    expect(shader.vertexShader).toContain("vMaskMin = aMaskMin;");
   });
 
   // Owner, 2026-11-13: "in the parachute ... the edges of the water rivers is too white, looks

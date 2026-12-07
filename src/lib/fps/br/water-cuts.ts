@@ -95,6 +95,22 @@ export function keptBy(cuts: readonly HalfPlane[] | undefined, x: number, z: num
 }
 /** The land cover's water weight a lake is drawn from (water.ts keeps its mask from 0.35). */
 export const LAKE_MASK_MIN = 0.35;
+/**
+ * Walled water, drawn and swum from a lower weight than a lake's (2026-12-07). Blackwater's moat
+ * is a ring 12 to 16 m wide between stone walls, two texels of the land cover (7.8 m) across,
+ * and its blurred weight fell under LAKE_MASK_MIN a metre or two short of the walls at the
+ * ring's diagonal corners: the water stopped there and the bed lay dry 3.6 m below it, a slit
+ * along the wall that a swimmer sprinting into a corner dropped through (25 of 560 swims from
+ * the moat's open water left it there, under its surface). Its walls hold it in, so it is kept
+ * from a lower weight: from 0.3 it reaches the stone (none of the 560 drop through), and what
+ * that adds beyond the walls (about 700 m2) lies under the quay's deck and the ramparts' walks,
+ * out of sight but for a square metre.
+ */
+export const WALLED_WATER: Readonly<Record<string, number>> = { "blackwater-moat": 0.3 };
+/** The weight lake `id` is drawn and swum from (water.ts, drop.ts). */
+export function lakeMaskMin(id: string): number {
+  return WALLED_WATER[id] ?? LAKE_MASK_MIN;
+}
 
 type Cover = { width: number; height: number; data: Uint8Array };
 type LakeMask = { i0: number; j0: number; w: number; h: number; weight: Uint8Array };
@@ -178,5 +194,5 @@ export function inLakeMask(meta: WorldMeta, id: string, x: number, z: number): b
     a < 0 || b < 0 || a >= lake.w || b >= lake.h ? 0 : lake.weight[b * lake.w + a]!;
   const top = at(i, j) * (1 - fu) + at(i + 1, j) * fu,
     bottom = at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu;
-  return (top * (1 - fv) + bottom * fv) / 255 >= LAKE_MASK_MIN;
+  return (top * (1 - fv) + bottom * fv) / 255 >= lakeMaskMin(id);
 }

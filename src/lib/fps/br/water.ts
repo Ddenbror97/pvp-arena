@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { biasLogDepth, LOG_BIAS } from "./depth-bias";
 import { STILL_WATER } from "./drop";
-import { damCuts, lakeMargin, type HalfPlane } from "./water-cuts";
+import { damCuts, LAKE_MASK_MIN, lakeMargin, lakeMaskMin, type HalfPlane } from "./water-cuts";
 
 // (Moved to water-cuts.ts, which the server's water lookups share: drop.ts.)
 export { damCuts };
@@ -164,14 +164,17 @@ export function createWater(
 ): WaterControls {
   const positions: number[] = [];
   const lake: number[] = [];
+  /** The land cover's weight each lake is drawn from (water-cuts.ts lakeMaskMin). */
+  const maskMin: number[] = [];
   const index: number[] = [];
   /** A convex polygon (x, z corners) at y, fanned from its first corner, facing up. */
-  const poly = (pts: Array<[number, number]>, y: number, isLake: number) => {
+  const poly = (pts: Array<[number, number]>, y: number, isLake: number, min = LAKE_MASK_MIN) => {
     if (pts.length < 3) return;
     const o = positions.length / 3;
     for (const [x, z] of pts) {
       positions.push(x, y, z);
       lake.push(isLake);
+      maskMin.push(min);
     }
     // Counter-clockwise seen from above (+y), whichever way the corners came.
     let area = 0;
@@ -193,6 +196,7 @@ export function createWater(
     for (const x of lines) {
       positions.push(x, 0, z);
       lake.push(0);
+      maskMin.push(LAKE_MASK_MIN);
     }
   for (let j = 0; j + 1 < side; j++)
     for (let i = 0; i + 1 < side; i++) {
@@ -218,12 +222,13 @@ export function createWater(
           [xs[i]!, zs[j + 1]!],
         ];
         for (const c of planes) pts = clipHalf(pts, c);
-        poly(pts, w.level, kind);
+        poly(pts, w.level, kind, lakeMaskMin(w.id));
       }
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("aLake", new THREE.Float32BufferAttribute(lake, 1));
+  geometry.setAttribute("aMaskMin", new THREE.Float32BufferAttribute(maskMin, 1));
   geometry.setAttribute(
     "normal",
     new THREE.Float32BufferAttribute(
@@ -260,8 +265,10 @@ export function createWater(
         "#include <common>",
         `#include <common>
         attribute float aLake;
+        attribute float aMaskMin;
         varying float vLake;
         varying float vStill;
+        varying float vMaskMin;
         varying float vWaterY;
         varying vec2 vMapUv;`,
       )
@@ -269,6 +276,7 @@ export function createWater(
         "#include <begin_vertex>",
         `#include <begin_vertex>
         vLake = min(aLake, 1.0);
+        vMaskMin = aMaskMin;
         vStill = step(1.5, aLake);
         vWaterY = position.y;
         vMapUv = (position.xz + ${WORLD_HALF.toFixed(1)}) / ${WORLD_SIZE.toFixed(1)};`,
@@ -282,6 +290,7 @@ export function createWater(
         ${SKY_GLSL}
         varying float vLake;
         varying float vStill;
+        varying float vMaskMin;
         varying float vWaterY;
         varying vec2 vMapUv;
         // The surface's waves this frame (set once in the colour stage, read by the normal).
@@ -606,7 +615,7 @@ export function createWater(
         // on the pixels where neighbours take different branches, the map's edge for one.)
         vec2 wDx = dFdx(vMapUv), wDy = dFdy(vMapUv);
         float wEdge = wInside ? wShore(vMapUv, wDx, wDy) : 40.0;
-        if (vLake > 0.5 && wFar < 1.0 && textureLod(uCoverB, vMapUv, 0.0).a < 0.35) discard;
+        if (vLake > 0.5 && wFar < 1.0 && textureLod(uCoverB, vMapUv, 0.0).a < vMaskMin) discard;
         // Over the sea (ground under 0) the sea is the water, as it is to a swimmer (drop.ts
         // waterSurface): a pond by the coast was drawn on over the beach and the sea beyond,
         // its sheet standing metres over the waves (art/br/lake_banks.py, 2026-12-06).
@@ -627,7 +636,7 @@ export function createWater(
         }`,
       );
   };
-  material.customProgramCacheKey = () => `br-water-v11-${ground ? "depth" : "flat"}`;
+  material.customProgramCacheKey = () => `br-water-v12-${ground ? "depth" : "flat"}`;
   // (The polygon offset above only works under reversed-Z: depth-bias.ts.)
   biasLogDepth(material, LOG_BIAS.water);
   const mesh = new THREE.Mesh(geometry, material);
