@@ -123,12 +123,17 @@ describe("hard-refresh layout reserves", () => {
     expect(lobbyRoute).not.toContain("@/lib/pool/physics");
     expect(lobby).not.toContain("@/lib/pool/physics");
     expect(lobby).toContain("loadRouteChunk");
-    expect(lobby).toContain("matchId: table.id");
+    // A cash table is joined from a review of its terms, not from the row (the simplified cash
+    // lobby, 2026-12-03): the row opens the review, and only its button enters the table.
+    expect(lobby).toContain("onClick={() => setSelected(table)}");
+    expect(lobby).toContain("enter({ matchId: selected.id })");
+    expect(lobby).not.toContain("matchId: table.id");
+    expect(lobby).toContain("Review the cash entry before joining");
+    expect(lobby).toContain("Winner receives");
     expect(lobby).toContain("Open games");
     expect(lobby).toContain("Create game");
     expect(lobby).toContain("Real players. Real skills. Real wins.");
     expect(lobby).not.toContain("Total pot");
-    expect(lobby).not.toContain("Winner receives");
     expect(matchRoute).not.toContain("room.webp");
     expect(lobbyRoute).toContain("room.webp");
   });

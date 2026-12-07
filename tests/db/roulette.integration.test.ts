@@ -219,8 +219,13 @@ d("roulette adversarial audit (isolated schema)", () => {
     if (mid.status === "SPINNING") {
       for (const s of ["CANCELLED", "BETTING", "COMPLETED"])
         expect(await tryStatus(g0, s)).toMatch(/ILLEGAL_TRANSITION/);
+      // (A colour the round did not draw: writing its own colour back changes nothing and is
+      // let through, and one round in fifteen draws green. This failed in CI on 2026-12-07.)
+      const other = mid.winning_color === "GREEN" ? "RED" : "GREEN";
       expect(
-        await err(sql`update pvp_test.roulette_games set winning_color = 'GREEN' where id = ${g0}`),
+        await err(
+          sql`update pvp_test.roulette_games set winning_color = ${other} where id = ${g0}`,
+        ),
       ).toMatch(/IMMUTABLE_FIELD|ILLEGAL/);
     }
     const done = await drive(g0);

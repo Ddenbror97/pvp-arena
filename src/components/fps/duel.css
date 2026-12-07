@@ -707,42 +707,41 @@
     animation: none;
   }
 }
+/*
+ * Hit marker: four thin strokes on the diagonals around an open centre (owner, 2026-12-07:
+ * "thinner, more modern"; the old 7 x 2 px bars read as fat). Each stroke sits at the centre
+ * and is turned, then pushed out past the gap, so one rule draws all four.
+ */
 .duel-hit-marker {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 26px;
-  height: 26px;
-  transform: translate(-50%, -50%);
+  width: 0;
+  height: 0;
   opacity: 0;
   pointer-events: none;
   z-index: 2;
 }
 .duel-hit-marker i {
+  --turn: 45deg;
   position: absolute;
-  width: 7px;
-  height: 2px;
-  background: #debaff;
-  box-shadow: 0 0 2px #100718;
-  transform: rotate(45deg);
-}
-.duel-hit-marker i:nth-child(1) {
-  left: 0;
-  top: 3px;
+  left: -0.5px;
+  top: -4.5px;
+  width: 1px;
+  height: 9px;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow: 0 0 2px rgb(0 0 0 / 0.7);
+  transform: rotate(var(--turn)) translateY(-10.5px);
 }
 .duel-hit-marker i:nth-child(2) {
-  right: 0;
-  bottom: 3px;
+  --turn: 135deg;
 }
 .duel-hit-marker i:nth-child(3) {
-  right: 0;
-  top: 3px;
-  transform: rotate(-45deg);
+  --turn: 225deg;
 }
 .duel-hit-marker i:nth-child(4) {
-  left: 0;
-  bottom: 3px;
-  transform: rotate(-45deg);
+  --turn: 315deg;
 }
 
 .duel-game {
