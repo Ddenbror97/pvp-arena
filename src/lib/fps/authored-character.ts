@@ -50,6 +50,7 @@ import { painkillerHold } from "./br/painkiller-anim";
 import { CHARACTER_SKINS, parseSkinId, type CharacterSkinId } from "./character-skins";
 import {
   bindOutfit,
+  drawnCorners,
   measuredBody,
   outfitLods,
   outfitSource,
@@ -1837,18 +1838,13 @@ export function createCharacter(
       const m = o;
       m.skeleton.update();
       const pos = m.geometry.attributes["position"] as THREE.BufferAttribute;
-      const range = m.geometry.drawRange,
-        index = m.geometry.index;
       // Only the drawn triangles' corners (the battle royale's outfit leaves its vest out).
-      const used = index && range.count !== Infinity ? new Set<number>() : null;
-      if (used && index)
-        for (let k = range.start; k < Math.min(index.count, range.start + range.count); k++)
-          used.add(index.getX(k));
+      const used = drawnCorners(m.geometry);
       const limb = m.skeleton.bones.map((b) => ARM_BONE.test(b.name));
       const si = m.geometry.attributes["skinIndex"],
         sw = m.geometry.attributes["skinWeight"];
       for (let i = 0; i < pos.count; i += 2) {
-        if (used && !used.has(i)) continue;
+        if (used && !used[i]) continue;
         if (si && sw) {
           let arm = 0;
           for (let k = 0; k < 4; k++) if (limb[si.getComponent(i, k)]) arm += sw.getComponent(i, k);

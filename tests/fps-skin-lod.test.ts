@@ -101,7 +101,7 @@ describe("skin outfit levels of detail (character-skin-mesh.ts)", () => {
     const outfit = (name: string, triangles: number, extras: Record<string, unknown>) => {
       const m = skinned(name, extras);
       m.geometry.setIndex(Array.from({ length: triangles * 3 }, (_, i) => i % 3));
-      // (On the one bone: bindOutfit works out the outfit's bounds by skinning it once.)
+      // (Weighted to the one bone, as a skin file's outfit is to its bones.)
       m.geometry.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(new Uint16Array(12), 4));
       m.geometry.setAttribute(
         "skinWeight",
