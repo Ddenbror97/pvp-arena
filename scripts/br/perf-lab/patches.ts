@@ -743,9 +743,23 @@ const sumMap = (m: Map<unknown, number>) => {
     rec.sent(bytes, true);
     if (t) ledger.tex.set(t, (a[1] === 0 ? 0 : (ledger.tex.get(t) ?? 0)) + bytes);
   });
+  // (Once a texture: its storage may already have been asked for with its mip chain, and a
+  // texture written every frame has its mips made again every frame. Counted each time, the
+  // high tier's textures read 10 GB after a tour of the island: final audit 2026-12-07.)
+  const mipped = new WeakSet<WebGLTexture>();
+  before("texStorage2D", (a) => {
+    const t = ledger.boundTex.get(a[0] as number);
+    if (t && (a[1] as number) > 1) mipped.add(t);
+  });
+  before("texStorage3D", (a) => {
+    const t = ledger.boundTex.get(a[0] as number);
+    if (t && (a[1] as number) > 1) mipped.add(t);
+  });
   before("generateMipmap", (a) => {
     const t = ledger.boundTex.get(a[0] as number);
-    if (t && ledger.tex.has(t)) ledger.tex.set(t, ledger.tex.get(t)! * (4 / 3));
+    if (!t || !ledger.tex.has(t) || mipped.has(t)) return;
+    mipped.add(t);
+    ledger.tex.set(t, ledger.tex.get(t)! * (4 / 3));
   });
   before("deleteTexture", (a) => {
     ledger.tex.delete(a[0] as WebGLTexture);
