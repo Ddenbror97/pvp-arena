@@ -767,6 +767,21 @@ function detailOf(item: {
 }
 
 /** A 256 px top-down map of the island from the heightfield (land shaded by height, water). */
+/** Why this graphics mode was chosen, for the F3 window (quality-tier.ts reasons). */
+function tierWhy(reason: string) {
+  return reason === "gpu name"
+    ? "picked from the graphics card"
+    : reason === "override"
+      ? "set by you"
+      : reason === "probe"
+        ? "picked by a speed test"
+        : reason === "slow last session"
+          ? "lowered: the last match ran slowly"
+          : reason === "default"
+            ? "default"
+            : reason;
+}
+
 function drawMap(island: IslandScene) {
   const N = 256;
   const c = document.createElement("canvas");
@@ -842,7 +857,13 @@ export function createBrArena(
   // (quality-tier.ts). Nothing that hides or reveals a player depends on it.
   const tier = detectBrTier();
   // F3: which graphics mode and GPU this is (the first question when the picture looks coarse).
-  const tierNote = `graphics ${tier.tier === "low" ? "performance" : tier.tier === "balanced" ? "balanced" : "high"} (${tier.reason})\n${gpuLabel(tier.gpu) || "gpu unknown"}`;
+  const tierRows = [
+    [
+      "Quality",
+      `${tier.tier === "low" ? "Performance" : tier.tier === "balanced" ? "Balanced" : "High"} (${tierWhy(tier.reason)})`,
+    ],
+    ["Card", gpuLabel(tier.gpu) || "unknown"],
+  ] as const;
   const renderer = new THREE.WebGLRenderer({
     antialias: !reversedDepth && tier.tier !== "low",
     powerPreference: "high-performance",
@@ -6574,7 +6595,21 @@ export function createBrArena(
       triangles: sceneTriangles,
       entities: visible,
       pixelRatio: renderer.getPixelRatio(),
-      note: `${tierNote}\nbudget ${budget.scale.toFixed(1)}${budget.reason ? ` (${budget.reason})` : ""}, ground ${groundLite ? "lite" : "full"}\nmouse ${looker.rate ? `${Math.round(looker.rate)} Hz, drawn ${looker.lag.toFixed(1)} ms behind` : "not moved yet"}\npace ${pacer.enabled ? pacer.reason || "every refresh" : "off"}`,
+      rows: [
+        ...tierRows,
+        [
+          "Auto quality",
+          `${budget.scale >= 1 ? "full sharpness" : `sharpness lowered to ${Math.round(budget.scale * 100)} %`}${budget.reason ? ` (${budget.reason})` : ""}`,
+        ],
+        ["Ground detail", groundLite ? "reduced" : "full"],
+        [
+          "Mouse",
+          looker.rate
+            ? `${Math.round(looker.rate)} Hz, on screen ${looker.lag.toFixed(0)} ms after you move`
+            : "not moved yet",
+        ],
+        ["Frame pacing", pacer.enabled ? pacer.reason || "every screen refresh" : "off"],
+      ],
     });
     if (now - lastHud > 66 && hudListener) {
       lastHud = now;
