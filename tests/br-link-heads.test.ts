@@ -26,6 +26,24 @@ const collision = readJson<{ worldRevision: string; models: Record<string, numbe
   pub(WORLD_ASSETS.collision),
 );
 const HEAD = 2.15;
+/**
+ * The slots beside a doorway walled up (close_link_slots.mjs, art/br/towns/link-slots.json), as
+ * boxes in the published frame: a wall that ends inside a link's doorway, the narrow side closed.
+ */
+type Slot = { axis: "x" | "z"; a: number[]; c: number[]; y: number[] };
+const slotsOf = (id: string) => {
+  const all = readJson<Record<string, { centre: number[]; slots: Slot[] }>>(
+    "art/br/towns/link-slots.json",
+  );
+  const m = all[id];
+  if (!m) return [];
+  const [cx, cz] = m.centre as [number, number];
+  return m.slots.map((s) =>
+    s.axis === "z"
+      ? [s.c[0]! - cx, s.y[0]!, s.a[0]! - cz, s.c[1]! - cx, s.y[1]!, s.a[1]! - cz]
+      : [s.a[0]! - cx, s.y[0]!, s.c[0]! - cz, s.a[1]! - cx, s.y[1]!, s.c[1]! - cz],
+  );
+};
 
 type Gltf = {
   nodes: {
@@ -178,9 +196,10 @@ async function triangles(file: string): Promise<Tri[]> {
 
 describe("link doorway heads (world heads-v1)", () => {
   it("lists 115 heads in 64 designs, each 2.15 m over its storey's floor, in the live world", () => {
-    expect(WORLD_ASSETS.revision).toBe("heads-v1");
-    expect(manifest.worldRevision).toBe("heads-v1");
-    expect(collision.worldRevision).toBe("heads-v1");
+    // (heads-v1, or a later revision on top of it: hqslots-v1.)
+    expect(WORLD_ASSETS.revision).toMatch(/^(heads-v1|hqslots-v1)$/);
+    expect(manifest.worldRevision).toBe(WORLD_ASSETS.revision);
+    expect(collision.worldRevision).toBe(WORLD_ASSETS.revision);
     expect(Object.keys(listed)).toHaveLength(64);
     expect(Object.values(listed).flat()).toHaveLength(115);
     // The Colonial's (the owner's screenshot): over a 0.98 m doorway, 2.30 m to 2.92 m.
@@ -212,10 +231,13 @@ describe("link doorway heads (world heads-v1)", () => {
           `${id} ${box}`,
         ).toBe(true);
         const [x0, y0, z0, x1, , z1] = box as [number, number, number, number, number, number];
-        // Nothing in the doorway from 5 cm over its floor to the head's underside.
+        // Nothing in the doorway from 5 cm over its floor to the head's underside (but a slot
+        // beside it walled up).
         const floor = y0 - HEAD;
+        const slots = slotsOf(id);
         const inDoorway = boxes.filter(
           (b) =>
+            !slots.some((q) => q.every((v, k) => Math.abs(v - b[k]!) < 0.006)) &&
             b[0]! < x1 - 0.02 &&
             b[3]! > x0 + 0.02 &&
             b[2]! < z1 - 0.02 &&
@@ -271,9 +293,16 @@ describe("link doorway heads (world heads-v1)", () => {
           expect(share(got, len * h), `${id} ${box} ${across}${sign}`).toBeLessThan(0.03);
         }
         // And nothing else inside it.
+        // (A slot beside the doorway walled up moved the jamb's reveal to its far side, the
+        // part over the doorway inside the head.)
+        const slots = slotsOf(id);
         const inside = tris.filter((t) => {
           const m = new THREE.Vector3().add(t.a).add(t.b).add(t.c).divideScalar(3);
-          return within(m, -0.02);
+          const inSlot = slots.some(
+            (q) =>
+              m.x > q[0]! - 0.01 && m.x < q[3]! + 0.01 && m.z > q[2]! - 0.01 && m.z < q[5]! + 0.01,
+          );
+          return within(m, -0.02) && !inSlot;
         });
         expect(inside, `${id} ${box}`).toEqual([]);
       }

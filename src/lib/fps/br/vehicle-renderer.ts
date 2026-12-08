@@ -7,6 +7,7 @@ import { spec, VEHICLES, type Vehicle, type VehicleKind } from "./vehicles";
 import { mergeParts } from "./merge-parts";
 import { buildFarGeometry, drawnFar, farVehicleMaterial } from "./vehicle-lod";
 import { VehicleRows } from "./vehicle-rows";
+import { createHealthBar, type HealthBar } from "./vehicle-health-bar";
 
 /**
  * Vehicles on screen: the drivable models (public/fps/br/models/vehicles.glb: a sedan, a 4x4,
@@ -319,16 +320,13 @@ export function createVehicleRenderer(
    */
   const warm = new THREE.Group();
   warm.name = "br-vehicles-warm";
+  const warmBar = createHealthBar();
   warm.visible = false;
   root.add(warm);
   const ready = Promise.all([stand, drivable]).then(() => {
     buildFar();
     for (const template of new Set(templates.values())) warm.add(template.clone(true));
-    warm.add(
-      new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), wreckMat),
-      new THREE.Sprite(barTrack),
-      new THREE.Sprite(barColors[0]),
-    );
+    warm.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), wreckMat), warmBar.mesh);
   });
   const posed = { x: 0, y: 0, z: 0, kind: "sedan" as VehicleKind, speed: 0 };
   /** The room's time of the newest snapshot applied. */
@@ -358,7 +356,7 @@ export function createVehicleRenderer(
     lights: THREE.MeshStandardMaterial[] | null;
     /** Drawn as its kind's far model this frame (`present`). */
     far: boolean;
-    bar?: THREE.Group;
+    bar?: HealthBar;
   };
   const shown = new Map<number, Shown>();
   const viewProjection = new THREE.Matrix4();
@@ -366,34 +364,16 @@ export function createVehicleRenderer(
   const bounds = new THREE.Sphere();
   const eyeAt = new THREE.Vector3();
   // Health bars over damaged vehicles (owner, 2026-11-11: "a car/bike should have like a life
-  // bar to see when it will explode"): a dark track and a fill that turns amber under half and
-  // red under a quarter, facing the camera, within BAR_RANGE m; hidden at full health.
+  // bar to see when it will explode"), within BAR_RANGE m, hidden at full health; since
+  // 2026-12-08 the pill of vehicle-health-bar.ts ("upgrade vicels health bar to more mordern").
   const BAR_RANGE = 70;
-  const barTrack = new THREE.SpriteMaterial({
-    color: 0x111111,
-    transparent: true,
-    opacity: 0.6,
-    depthWrite: false,
-  });
-  const barColors = [0x7fd17a, 0xf0b443, 0xff5a4e].map(
-    (color) => new THREE.SpriteMaterial({ color, depthWrite: false }),
-  );
-  function healthBar(s: { object: THREE.Object3D; bar?: THREE.Group }) {
+  function healthBar(s: { object: THREE.Object3D; bar?: HealthBar }) {
     if (s.bar) return s.bar;
-    const g = new THREE.Group();
-    const track = new THREE.Sprite(barTrack);
-    track.scale.set(1.3, 0.13, 1);
-    const fill = new THREE.Sprite(barColors[0]);
-    fill.name = "fill";
-    fill.center.set(0, 0.5);
-    fill.position.x = -0.62;
-    fill.scale.set(1.24, 0.08, 1);
-    fill.renderOrder = 1;
-    g.add(track, fill);
-    g.visible = false;
-    root.add(g);
-    s.bar = g;
-    return g;
+    const bar = createHealthBar();
+    bar.mesh.visible = false;
+    root.add(bar.mesh);
+    s.bar = bar;
+    return bar;
   }
   function make(kind: VehicleKind) {
     const t = templates.get(kind);
@@ -552,7 +532,8 @@ export function createVehicleRenderer(
       for (const id of update.gone) {
         const s = shown.get(id);
         if (s) s.object.removeFromParent();
-        s?.bar?.removeFromParent();
+        s?.bar?.mesh.removeFromParent();
+        s?.bar?.dispose();
         shown.delete(id);
       }
       for (const r of update.rows) {
@@ -650,13 +631,11 @@ export function createVehicleRenderer(
           s.object.position.distanceTo(eye) < BAR_RANGE;
         if (showBar || s.bar) {
           const bar = healthBar(s);
-          bar.visible = showBar;
+          bar.mesh.visible = showBar;
           if (showBar) {
-            bar.position.copy(s.object.position);
-            bar.position.y += spec(s.kind).height + 0.45;
-            const fill = bar.getObjectByName("fill") as THREE.Sprite;
-            fill.scale.x = 1.24 * Math.max(0.02, hp);
-            fill.material = barColors[hp < 0.25 ? 2 : hp < 0.5 ? 1 : 0]!;
+            bar.mesh.position.copy(s.object.position);
+            bar.mesh.position.y += spec(s.kind).height + 0.45;
+            bar.set(hp, s.object.position.distanceTo(eye!), BAR_RANGE, now / 1000);
           }
         }
       };
@@ -845,6 +824,8 @@ export function createVehicleRenderer(
       }
       far.clear();
       farMaterial.dispose();
+      for (const s of shown.values()) s.bar?.dispose();
+      warmBar.dispose();
     },
   };
 }
