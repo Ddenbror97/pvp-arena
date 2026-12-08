@@ -22,7 +22,27 @@ const entries = new Map<string, AssetEntry>();
  * material and slot, which shared texture goes there. Fetched once, with the first weapon.
  */
 const SHARED_PACK = "/fps/models/viewmodel-shared.glb";
+/**
+ * The same pictures by the same keys, those over 512 px at half size but for six normal maps
+ * whose halving showed on the gun (art/blender/viewmodel_low_textures.mjs): what a tier that
+ * halves its world textures takes in the pack's place. 9.3 MB to download where the pack is
+ * 12.2, and 151 MB of decoded pictures where the pack's are 445 (final optimisation pass,
+ * 2026-12-08).
+ */
+const SHARED_PACK_LOW = "/fps/models/viewmodel-shared-low.glb";
 const SHARED_MAP = "/fps/models/viewmodel-shared.json";
+const isSharedPack = (url: string) => url === SHARED_PACK || url === SHARED_PACK_LOW;
+let lowPack = false;
+/**
+ * Which pack the viewmodels loaded from now on take their shared pictures from: the half-size
+ * one for the battle royale's Low tier (br-arena.ts, set before its first viewmodel is asked
+ * for and put back when the arena goes), the full one for every other tier and mode. A
+ * viewmodel already loaded keeps what it has: only one of the two is fetched and decoded for
+ * a match.
+ */
+export function setLowViewmodelPack(low: boolean) {
+  lowPack = low;
+}
 type SharedMap = Record<string, Record<string, Record<string, string>>>;
 let sharedMap: Promise<SharedMap> | null = null;
 const sharedTextures = new WeakSet<THREE.Texture>();
@@ -48,7 +68,7 @@ async function attachShared(url: string, gltf: GLTF, entry: AssetEntry) {
     .replace(/\.glb$/, "");
   const wanted = map[file];
   if (!wanted) return;
-  const pack = retainAuthoredAsset(SHARED_PACK);
+  const pack = retainAuthoredAsset(lowPack ? SHARED_PACK_LOW : SHARED_PACK);
   entry.shared = pack;
   const shared = await pack.ready;
   const byKey = new Map<string, THREE.Texture>();
@@ -159,7 +179,7 @@ export function retainAuthoredAsset(
       ready: options.gate ? options.gate().then(load) : load(),
     };
     created.ready = created.ready.then(async (source) => {
-      if (url === SHARED_PACK) {
+      if (isSharedPack(url)) {
         const materials = (await Promise.all(
           (source.parser.json.materials ?? []).map((_: unknown, i: number) =>
             source.parser.getDependency("material", i),
@@ -187,7 +207,7 @@ export function retainAuthoredAsset(
         // its texture properties. Deferring this to a microtask loses those GL
         // handles and leaks allocations when the arena is remounted in an SPA.
         const dispose = (g: GLTF) => {
-          if (url === SHARED_PACK) disposePack(g);
+          if (isSharedPack(url)) disposePack(g);
           else disposeSource(g.scene);
           // attachShared can acquire this after an owner has left during loading.
           // Release it after readiness, not only at the earlier release() call.
