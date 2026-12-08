@@ -36,6 +36,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  USERNAME_HINT,
+  USERNAME_MAX,
+  USERNAME_MIN,
+  USERNAME_PATTERN,
+  USERNAME_RULE,
+} from "@/lib/username";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => parseAuthSearch(search),
@@ -150,8 +157,7 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
-        if (!/^[A-Za-z0-9_]{3,20}$/.test(username))
-          throw new Error("Usernames are 3–20 letters, numbers or underscores.");
+        if (!USERNAME_RULE.test(username)) throw new Error(`Pick a username: ${USERNAME_HINT}.`);
         if (email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase())
           throw new Error("Those email addresses don't match.");
         if (password !== passwordConfirm) throw new Error("Those passwords don't match.");
@@ -288,14 +294,26 @@ function AuthPage() {
           {mode === "signup" && (
             <div className="space-y-1.5">
               <Label htmlFor="username">Username</Label>
+              {/* Required, at least 3 characters (owner, 2026-12-07): the browser says so before
+                  the form is sent, and the server and database refuse anything else. */}
               <Input
                 id="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                maxLength={20}
+                minLength={USERNAME_MIN}
+                maxLength={USERNAME_MAX}
+                pattern={USERNAME_PATTERN}
+                title={USERNAME_HINT}
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-describedby="username-hint"
                 className="min-h-11 text-base"
                 required
               />
+              <p id="username-hint" className="text-xs text-muted-foreground">
+                {USERNAME_HINT}
+              </p>
             </div>
           )}
           {mode === "signup" && <PromoCodeField id="promo" value={promo} onChange={setPromo} />}

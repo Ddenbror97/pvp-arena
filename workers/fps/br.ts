@@ -441,6 +441,11 @@ export class BrRoom {
           // window passed): the lobby stops sending them back to this match.
           released: this.released.splice(0, 100),
           ended: !this.state || this.state.phase === "ending" || this.state.phase === "completed",
+          // While it counts down: when the plane takes off, on the wall clock (the site's
+          // "takes off in 1:12"). Reported at the countdown's start and at every join.
+          ...(this.state?.phase === "starting"
+            ? { takeoffAt: Date.now() + Math.max(0, this.state.phaseAt - this.clock) }
+            : {}),
         }),
       })
       .catch(() => {});
@@ -605,7 +610,8 @@ export class BrRoom {
       );
       return json({ error: "WORLD_UNAVAILABLE" }, 503);
     }
-    const seat = seatHuman(state, claims.sub, sanitizeName(claims.name));
+    // A newcomer during the countdown holds the plane for a warm-up (BR_RULES.lateJoinMs).
+    const seat = seatHuman(state, claims.sub, sanitizeName(claims.name), this.clock);
     if (seat < 0) {
       // Refused (the match took off, or every seat is taken). The lobby had sent this player
       // here and remembers it as their match, so every retry came straight back to the same

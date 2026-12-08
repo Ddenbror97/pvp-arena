@@ -34,6 +34,7 @@ import { GpuGuideLink } from "./GpuGuideLink";
 import { StrikeModePicker, type StrikeMode } from "./StrikeModePicker";
 import { LaunchRewardBanner } from "./LaunchRewardBanner";
 import { useBrAccess } from "@/lib/fps/br/use-access";
+import { takeoffClock, useBrTakeoff } from "@/lib/fps/br/use-takeoff";
 import "./strike-lobby.css";
 import "./strike-mode-lobby.css";
 import { wantedSkin } from "@/lib/fps/skin-request";
@@ -105,6 +106,8 @@ export function DuelLobby() {
   const admitDuel = useServerFn(duelAdmission);
   const admitBomb = useServerFn(bombAdmission);
   const brAccess = useBrAccess();
+  // The open battle royale match's countdown (the Browser Royale row's line while it runs).
+  const takeoff = useBrTakeoff();
   const pollOffset = useRef(Math.floor(Math.random() * 1000));
   const pushed = useLobbyFeed(qc);
   const lobby = useQuery({
@@ -818,7 +821,11 @@ export function DuelLobby() {
                   <Crown className="strike-practice-icon" aria-hidden />
                   <div className="strike-practice-copy">
                     <h3>Browser Royale</h3>
-                    <p>Drop in and survive</p>
+                    <p>
+                      {takeoff
+                        ? `Takes off in ${takeoffClock(takeoff.seconds)}`
+                        : "Drop in and survive"}
+                    </p>
                   </div>
                   {!ready ? (
                     <button type="button" className="strike-secondary" disabled>

@@ -349,6 +349,45 @@ describe("Project Island match (Phase 2 core)", () => {
     expect(seatHuman(state, "user-a", "Jesper")).toBe(-1);
   });
 
+  it("holds the plane for a late joiner: back to a minute, never past four, never after take-off", () => {
+    // Owner, 2026-12-07: a lone player waits exactly two minutes; while people are arriving the
+    // match waits for them, and a late joiner still gets a warm-up.
+    expect(BR_RULES.lateJoinMs).toBe(60_000);
+    expect(BR_RULES.countdownMaxMs).toBe(240_000);
+    const state = createBrMatch(meta, 7, heightAt);
+    seatHuman(state, "first", "First", 0);
+    stepBrMatch(state, world, meta, new Map(), 0, TICK_MS);
+    expect(state.phase).toBe("starting");
+    expect(state.phaseAt).toBe(BR_RULES.countdownMs);
+    // More than a minute left: a newcomer changes nothing.
+    seatHuman(state, "early", "Early", 30_000);
+    expect(state.phaseAt).toBe(120_000);
+    // 20 s left: back to a minute from now, and the newcomer warms up on the runway.
+    const late = seatHuman(state, "late", "Late", 100_000);
+    expect(state.phaseAt).toBe(160_000);
+    expect(state.seats[late]!.body.phase).toBe("ground");
+    // A returning player (their own seat) does not hold it again.
+    expect(seatHuman(state, "late", "Late", 150_000)).toBe(late);
+    expect(state.phaseAt).toBe(160_000);
+    // Later joiners keep it going, never past four minutes from the countdown's start.
+    seatHuman(state, "later", "Later", 150_000);
+    expect(state.phaseAt).toBe(210_000);
+    seatHuman(state, "last", "Last", 200_000);
+    expect(state.phaseAt).toBe(240_000);
+    seatHuman(state, "close", "Close", 230_000);
+    expect(state.phaseAt).toBe(240_000);
+    // Without the room's clock (replays, older callers) nothing moves.
+    seatHuman(state, "replayed", "Replayed");
+    expect(state.phaseAt).toBe(240_000);
+    // It takes off then, and nobody joins after.
+    stepBrMatch(state, world, meta, new Map(), 240_000 - TICK_MS, TICK_MS);
+    expect(state.phase).toBe("starting");
+    stepBrMatch(state, world, meta, new Map(), 240_000, TICK_MS);
+    expect(state.phase).toBe("plane");
+    expect(seatHuman(state, "after", "After", 240_100)).toBe(-1);
+    expect(state.seats.filter((s) => !s.bot)).toHaveLength(7);
+  });
+
   it("counts down, flies the plane, drops all 100 (bots and a human), then goes live", () => {
     const state = createBrMatch(meta, 7, heightAt);
     const me = seatHuman(state, "user-a", "Jesper");

@@ -254,6 +254,20 @@ describe("Battle royale runtime (Phase 2)", TIMING_RETRY, () => {
     expect(
       Math.hypot(view.you.x - BR_RULES.warmupCentre[0], view.you.z - BR_RULES.warmupCentre[1]),
     ).toBeLessThan(260);
+    // The site's "takes off in 1:12" (owner, 2026-12-07): the lobby knows the match the next
+    // player would join and when its plane takes off. Only the time (no head count), secret only.
+    const status = (auth: boolean) =>
+      mf.dispatchFetch("https://runtime.test/internal/br/status", {
+        method: "POST",
+        headers: auth ? { Authorization: `Bearer ${secret}` } : {},
+      });
+    expect((await status(false)).status).toBe(403);
+    const next = await until(
+      async () => ((await (await status(true)).json()) as { next: { takeoffIn: number } }).next,
+    );
+    expect(next.takeoffIn).toBeGreaterThan(BR_RULES.countdownMs - 30_000);
+    expect(next.takeoffIn).toBeLessThanOrEqual(BR_RULES.countdownMs);
+    expect(Object.keys(next)).toEqual(["takeoffIn"]);
   }, 60_000);
 
   it("sends a player who drops out mid-match back to their own seat (reconnect)", async () => {

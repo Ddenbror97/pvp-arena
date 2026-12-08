@@ -2,9 +2,10 @@ import { authorized, json } from "./room-kit";
 import type { Env } from "./index";
 
 /**
- * The battle royale's routes: the lobby join, the room socket and the test-only tick hook.
- * Shared by the combined Worker (index.ts) and the battle royale's own Worker (br-worker.ts),
- * so both serve exactly the same thing. Null when the path is not the battle royale's.
+ * The battle royale's routes: the lobby's join and status, the room socket and the test-only
+ * tick hook. Shared by the combined Worker (index.ts) and the battle royale's own Worker
+ * (br-worker.ts), so both serve exactly the same thing. Null when the path is not the battle
+ * royale's.
  */
 export type BrEnv = Pick<
   Env,
@@ -28,6 +29,17 @@ export async function routeBr(request: Request, env: BrEnv, url: URL): Promise<R
         body: JSON.stringify({
           sub: typeof body?.sub === "string" ? body.sub.slice(0, 64) : null,
         }),
+      }),
+    );
+  }
+  // The match the next player would join, while it counts down (the site's "takes off in").
+  if (url.pathname === "/internal/br/status") {
+    if (!(await authorized(request, env.FPS_RUNTIME_SECRET)))
+      return json({ error: "FORBIDDEN" }, 403);
+    return env.BR_LOBBY.get(env.BR_LOBBY.idFromName("lobby")).fetch(
+      new Request("https://lobby/status", {
+        method: "POST",
+        headers: { authorization: `Bearer ${env.FPS_RUNTIME_SECRET}` },
       }),
     );
   }
