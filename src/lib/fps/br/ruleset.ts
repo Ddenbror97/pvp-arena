@@ -106,6 +106,9 @@
  * broken variant) break as the paddocks' rails do, ten hits a line, and are gone for bodies,
  * shots, sight, grenades and vehicles when they do: their collision is the fence set's
  * (fences.ts withFenceWalls), not the static world's, and the fence ids count them, which the
- * client's movement, shot and grenade prediction follow.
+ * client's movement, shot and grenade prediction follow; 49 (2026-12-08, world heads-v1): the
+ * town kit's link doorways (a doorway in the wall two parts of a house share, 115 in 64 designs)
+ * have a head at 2.15 m as the houses' other doorways do, a box of wall over each, which the
+ * client's movement and shot prediction collide with.
  */
-export const BR_RULESET_VERSION = 48;
+export const BR_RULESET_VERSION = 49;

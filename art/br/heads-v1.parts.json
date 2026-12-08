@@ -1,0 +1,2408 @@
+{
+ "tag": "heads-v1",
+ "models": {
+  "ns-victorian": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.25,
+      2.3,
+      -1.16,
+      3.5,
+      2.9204,
+      0.04
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "ns-victorian: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.25,
+      5.3,
+      -1.16,
+      3.5,
+      5.9202,
+      0.04
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "ns-victorian: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "ns-colonial": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.71,
+      2.3,
+      -1.25,
+      -3.46,
+      2.9195,
+      -0.27
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "ns-colonial: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "ns-garden-apartments": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      4.25,
+      2.3,
+      -3.96,
+      4.5,
+      2.9201,
+      -2.76
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "ns-garden-apartments: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      4.25,
+      5.3,
+      -3.96,
+      4.5,
+      5.9197,
+      -2.76
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "ns-garden-apartments: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "ns-saltbox": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -0.89,
+      2.3,
+      -2.84,
+      0.31,
+      2.9191,
+      -2.59
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "ns-saltbox: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      2.96,
+      2.3,
+      2.26,
+      3.21,
+      2.9191,
+      3.46
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "ns-saltbox: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "ns-cottage-tower": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.23,
+      2.3,
+      -2.9,
+      -2.98,
+      2.9196,
+      -1.7
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "ns-cottage-tower: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.23,
+      5.3,
+      -2.9,
+      -2.98,
+      5.9197,
+      -1.7
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "ns-cottage-tower: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-company-house": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -2.32,
+      2.3,
+      -2.6,
+      -1.12,
+      2.92,
+      -2.35
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "mh-company-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-container-flats": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -0.5,
+      2.3,
+      -3.7,
+      -0.25,
+      2.9202,
+      -2.5
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-container-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -0.5,
+      5.3,
+      -3.7,
+      -0.25,
+      5.9206,
+      -2.5
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-container-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-sawtooth-works": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      0.95,
+      2.3,
+      -3.6,
+      1.2,
+      2.9207,
+      -2.4
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-sawtooth-works: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      0.95,
+      5.3,
+      -3.6,
+      1.2,
+      5.9206,
+      -2.4
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-sawtooth-works: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-gambrel-house": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.06,
+      2.3,
+      -2.2,
+      -2.81,
+      2.92,
+      -1
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-gambrel-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "cr-pueblo-terraces": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -1.77,
+      2.3,
+      1.32,
+      -1.52,
+      2.9192,
+      2.52
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-pueblo-terraces: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -1.77,
+      5.3,
+      1.32,
+      -1.52,
+      5.9208,
+      2.52
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-pueblo-terraces: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      4.23,
+      2.3,
+      1.92,
+      4.48,
+      2.9192,
+      3.12
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-pueblo-terraces: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "cr-feed-store": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.2,
+      2.3,
+      -5.38,
+      -2,
+      2.9197,
+      -5.13
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "cr-feed-store: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "cr-hacienda": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -4.57,
+      2.3,
+      -3.28,
+      -4.32,
+      2.9211,
+      -2.08
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-hacienda: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "cr-adobe-courtyard": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      0.43,
+      2.3,
+      -3.68,
+      0.68,
+      2.9205,
+      -2.48
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-adobe-courtyard: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "cr-barn-lofts": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -2.93,
+      2.3,
+      -2.2,
+      -2.68,
+      2.9196,
+      -1
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-barn-lofts: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-timber-lodge": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -4.78,
+      2.3,
+      -3.9,
+      -4.53,
+      2.9197,
+      -2.7
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-timber-lodge: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-boathouse": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      2.98,
+      2.3,
+      1.67,
+      3.23,
+      2.92,
+      2.87
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-boathouse: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-lookout-house": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      1.07,
+      2.3,
+      -2,
+      1.32,
+      2.9198,
+      -0.8
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-lookout-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-chalet": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.93,
+      2.3,
+      -3.72,
+      -3.68,
+      2.9206,
+      -2.52
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-chalet: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-split-modern": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      0.61,
+      2.3,
+      1,
+      0.86,
+      2.9199,
+      2.2
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-split-modern: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      0.61,
+      5.3,
+      1,
+      0.86,
+      5.92,
+      2.2
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-split-modern: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-mercantile": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3,
+      2.3,
+      -5.37,
+      4.2,
+      2.9203,
+      -5.12
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "rw-mercantile: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "ns-federal-house": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      1,
+      2.3,
+      -3.18,
+      2.2,
+      2.9208,
+      -2.93
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "ns-federal-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-brewery": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -4.96,
+      2.3,
+      -1.6,
+      -4.71,
+      2.9196,
+      -0.4
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-brewery: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-pumphouse-flats": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.93,
+      2.3,
+      -1.8,
+      4.18,
+      2.9203,
+      -0.6
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-pumphouse-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "cr-spanish-revival": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.68,
+      2.3,
+      -1.83,
+      3.93,
+      2.9201,
+      -0.63
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-spanish-revival: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "cr-courtyard-flats": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -5,
+      2.3,
+      -4.2,
+      -4.75,
+      2.9205,
+      -3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-courtyard-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      4.75,
+      2.3,
+      -4.2,
+      5,
+      2.9205,
+      -3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-courtyard-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -5,
+      5.3,
+      -4.2,
+      -4.75,
+      5.9197,
+      -3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-courtyard-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      4.75,
+      5.3,
+      -4.2,
+      5,
+      5.9197,
+      -3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-courtyard-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "cr-casita-mirador": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -1.8,
+      2.3,
+      -1.98,
+      -1.55,
+      2.92,
+      -0.78
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "cr-casita-mirador: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-black-barnhouse": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      4.31,
+      2.3,
+      -1.4,
+      4.56,
+      2.9195,
+      -0.2
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-black-barnhouse: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "nf-split-level": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.57,
+      2.3,
+      -2,
+      -3.32,
+      2.9209,
+      -0.8
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "nf-split-level: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "nf-colonial-revival": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      4.43,
+      2.3,
+      -2.33,
+      4.68,
+      2.9199,
+      -1.35
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "nf-colonial-revival: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-court-tenement": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -6.5,
+      2.3,
+      -2.62,
+      -5.3,
+      2.9192,
+      -2.37
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "mh-court-tenement: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-owners-villa": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -4.6,
+      2.3,
+      -2.21,
+      -4.35,
+      2.9205,
+      -1.01
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-owners-villa: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-print-works": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      6.91,
+      2.3,
+      -0.02,
+      7.16,
+      2.9203,
+      1.18
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-print-works: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "mh-chapel-lofts": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.77,
+      2.3,
+      -2.6,
+      -3.52,
+      3.3194,
+      -1.4
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "mh-chapel-lofts: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-porch-farmhouse": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.95,
+      2.3,
+      -3.17,
+      4.2,
+      2.9203,
+      -1.97
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-porch-farmhouse: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-ranger-station": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -4.37,
+      2.3,
+      -3.2,
+      -4.12,
+      2.9198,
+      -2
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-ranger-station: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-sunroom-cottage": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.43,
+      2.3,
+      -1.6,
+      3.68,
+      2.9202,
+      -0.4
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-sunroom-cottage: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-tannery-loft": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -5.06,
+      2.3,
+      0.4,
+      -4.81,
+      2.9192,
+      1.6
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-tannery-loft: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "rw-boat-builders": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      6.03,
+      2.3,
+      -2.2,
+      6.28,
+      2.9204,
+      -1
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "rw-boat-builders: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "nf-cape-cod": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.68,
+      2.3,
+      -1.8,
+      -3.43,
+      2.9204,
+      -0.6
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "nf-cape-cod: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "nf-prairie-house": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -5.33,
+      2.3,
+      -0.38,
+      -5.08,
+      2.92,
+      0.6
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "nf-prairie-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "school": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7.2,
+      2.3,
+      14.6,
+      8.8,
+      2.9208,
+      14.85
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "school: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7.2,
+      5.3,
+      14.6,
+      8.8,
+      5.919,
+      14.85
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "school: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7.2,
+      2.3,
+      4.55,
+      8.8,
+      2.9208,
+      4.8
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "school: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7.2,
+      5.3,
+      4.55,
+      8.8,
+      5.919,
+      4.8
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "school: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-specialist-centre": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -7.5,
+      2.3,
+      -1.65,
+      -7.25,
+      3.289,
+      -0.45
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-specialist-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -7.5,
+      5.7,
+      -1.65,
+      -7.25,
+      6.6895,
+      -0.45
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-specialist-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-outpatient-clinic": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      5.36,
+      2.3,
+      -4.1,
+      6.56,
+      3.1897,
+      -3.85
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "hq-outpatient-clinic: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-imaging-centre": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -2.25,
+      2.3,
+      -2.66,
+      -2,
+      3.2906,
+      -1.46
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-imaging-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -2.25,
+      2.3,
+      1.94,
+      -2,
+      3.2906,
+      3.14
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-imaging-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-dental-eye-clinic": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      2.9,
+      2.3,
+      -3.2,
+      3.15,
+      2.9893,
+      -2
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-dental-eye-clinic: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-rehab-centre": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -0.45,
+      2.3,
+      -3.45,
+      -0.2,
+      3.1911,
+      -2.25
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-rehab-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -0.45,
+      2.3,
+      0.35,
+      -0.2,
+      3.1911,
+      1.55
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-rehab-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-records-office": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -1.75,
+      2.3,
+      -3.95,
+      -1.5,
+      3.0909,
+      -2.75
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-records-office: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -1.75,
+      5.5,
+      -3.95,
+      -1.5,
+      6.2908,
+      -2.75
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-records-office: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-ambulance-station": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -4.21,
+      2.3,
+      -0.2,
+      -3.96,
+      3.4903,
+      1
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-ambulance-station: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -4.21,
+      5.9,
+      -0.2,
+      -3.96,
+      7.0892,
+      1
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-ambulance-station: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -7.16,
+      2.3,
+      -2.85,
+      -5.96,
+      3.4903,
+      -2.6
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "hq-ambulance-station: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -7.16,
+      5.9,
+      -2.85,
+      -5.96,
+      7.0892,
+      -2.6
+     ],
+     "faces": [
+      "z0",
+      "z1",
+      "y0"
+     ],
+     "why": "hq-ambulance-station: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-training-centre": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -7.65,
+      2.3,
+      -1.65,
+      -7.4,
+      3.2898,
+      -0.45
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-training-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -7.65,
+      5.7,
+      -1.65,
+      -7.4,
+      6.6906,
+      -0.45
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-training-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -7.65,
+      9.1,
+      -1.65,
+      -7.4,
+      10.0901,
+      -0.45
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-training-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-gable-flats": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -6.38,
+      2.3,
+      -2.48,
+      -6.13,
+      2.8894,
+      -1.28
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-gable-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -6.38,
+      5.3,
+      -2.48,
+      -6.13,
+      5.8903,
+      -1.28
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-gable-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -6.38,
+      8.3,
+      -2.48,
+      -6.13,
+      8.8901,
+      -1.28
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-gable-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-loggia-flats": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7,
+      2.3,
+      -1.35,
+      7.25,
+      2.8904,
+      -0.15
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-loggia-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7,
+      5.3,
+      -1.35,
+      7.25,
+      5.8903,
+      -0.15
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-loggia-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7,
+      8.3,
+      -1.35,
+      7.25,
+      8.8895,
+      -0.15
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-loggia-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7,
+      11.3,
+      -1.35,
+      7.25,
+      11.8903,
+      -0.15
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-loggia-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-stepped-terraces": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -2.75,
+      2.3,
+      -1.66,
+      -2.5,
+      2.8899,
+      -0.46
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-stepped-terraces: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -2.75,
+      5.3,
+      -1.66,
+      -2.5,
+      5.8897,
+      -0.46
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-stepped-terraces: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      4.75,
+      2.3,
+      -0.66,
+      5,
+      2.8899,
+      0.54
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-stepped-terraces: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-sawtooth-rowhouses": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.5,
+      2.3,
+      -2.5,
+      -3.25,
+      2.8904,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.25,
+      2.3,
+      -2.5,
+      3.5,
+      2.8904,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.5,
+      5.3,
+      -2.5,
+      -3.25,
+      5.8895,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.25,
+      5.3,
+      -2.5,
+      3.5,
+      5.8895,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.5,
+      8.3,
+      -2.5,
+      -3.25,
+      8.8899,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.25,
+      8.3,
+      -2.5,
+      3.5,
+      8.8899,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-black-gable-house": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -1.92,
+      2.3,
+      -2.4,
+      -1.67,
+      2.8892,
+      -1.2
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-black-gable-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-corner-store": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.75,
+      2.3,
+      -2.45,
+      4,
+      2.8903,
+      -1.25
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-corner-store: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-minimarket": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.75,
+      2.3,
+      -4.06,
+      -3.5,
+      3.2906,
+      -2.86
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-minimarket: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.75,
+      2.3,
+      0.54,
+      -3.5,
+      3.2906,
+      1.74
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-minimarket: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-hill-restaurant": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -1.53,
+      2.3,
+      -3.9,
+      -1.28,
+      3.0909,
+      -2.7
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-hill-restaurant: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -1.53,
+      2.3,
+      0.5,
+      -1.28,
+      3.0909,
+      1.7
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-hill-restaurant: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-works-depot": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.48,
+      2.3,
+      -2.2,
+      -3.23,
+      3.0908,
+      -1
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-works-depot: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.48,
+      5.5,
+      -2.2,
+      -3.23,
+      6.2898,
+      -1
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-works-depot: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-pump-house": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.95,
+      2.3,
+      -1.9,
+      -3.7,
+      3.29,
+      -0.7
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-pump-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.95,
+      5.7,
+      -1.9,
+      -3.7,
+      6.6903,
+      -0.7
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-pump-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-estates-garage": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -2.25,
+      2.3,
+      -2.7,
+      -2,
+      3.2901,
+      -1.5
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-estates-garage: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -2.25,
+      5.7,
+      -2.7,
+      -2,
+      6.69,
+      -1.5
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-estates-garage: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-gable-flats-sage": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -6.38,
+      2.3,
+      -2.48,
+      -6.13,
+      2.8894,
+      -1.28
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-gable-flats-sage: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -6.38,
+      5.3,
+      -2.48,
+      -6.13,
+      5.8903,
+      -1.28
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-gable-flats-sage: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -6.38,
+      8.3,
+      -2.48,
+      -6.13,
+      8.8901,
+      -1.28
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-gable-flats-sage: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-loggia-flats-ochre": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7,
+      2.3,
+      -1.35,
+      7.25,
+      2.8904,
+      -0.15
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-loggia-flats-ochre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7,
+      5.3,
+      -1.35,
+      7.25,
+      5.8903,
+      -0.15
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-loggia-flats-ochre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7,
+      8.3,
+      -1.35,
+      7.25,
+      8.8895,
+      -0.15
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-loggia-flats-ochre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      7,
+      11.3,
+      -1.35,
+      7.25,
+      11.8903,
+      -0.15
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-loggia-flats-ochre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-sawtooth-rowhouses-terra": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.5,
+      2.3,
+      -2.5,
+      -3.25,
+      2.8904,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses-terra: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.25,
+      2.3,
+      -2.5,
+      3.5,
+      2.8904,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses-terra: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.5,
+      5.3,
+      -2.5,
+      -3.25,
+      5.8895,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses-terra: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.25,
+      5.3,
+      -2.5,
+      3.5,
+      5.8895,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses-terra: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -3.5,
+      8.3,
+      -2.5,
+      -3.25,
+      8.8899,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses-terra: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    },
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      3.25,
+      8.3,
+      -2.5,
+      3.5,
+      8.8899,
+      -1.3
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-sawtooth-rowhouses-terra: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  },
+  "hq-white-gable-house": {
+   "lods": [
+    0
+   ],
+   "parts": [
+    {
+     "prim": "Interior walls and ceiling",
+     "box": [
+      -1.92,
+      2.3,
+      -2.4,
+      -1.67,
+      2.8892,
+      -1.2
+     ],
+     "faces": [
+      "x0",
+      "x1",
+      "y0"
+     ],
+     "why": "hq-white-gable-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+    }
+   ]
+  }
+ }
+}
