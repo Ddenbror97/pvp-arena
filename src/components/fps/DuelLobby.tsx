@@ -41,11 +41,9 @@ import { wantedSkin } from "@/lib/fps/skin-request";
 
 type OpenRoom = DuelLobbyData["open"][number];
 const FACTS = [
-  { icon: Crosshair, title: "3 Game modes" },
-  { icon: Zap, title: "Free to play. No download." },
-  { icon: Users, title: "Real players & bots" },
-  { icon: Trophy, title: "Cash matches" },
-  { icon: ShieldCheck, title: "Server-validated hits" },
+  { icon: Zap, title: "Free to play", detail: "No download." },
+  { icon: Users, title: "Real players & bots", detail: "Play anytime." },
+  { icon: ShieldCheck, title: "Server-validated hits", detail: "Fair and secure." },
 ];
 
 function Quote({ stake }: { stake: number }) {
@@ -392,11 +390,14 @@ export function DuelLobby() {
               starts here.
             </p>
             <ul className="strike-facts">
-              {FACTS.map(({ icon: Icon, title }) => (
+              {FACTS.map(({ icon: Icon, title, detail }) => (
                 <li key={title}>
-                  <Icon aria-hidden />
+                  <span className="strike-fact-icon">
+                    <Icon aria-hidden />
+                  </span>
                   <div>
                     <strong>{title}</strong>
+                    <span>{detail}</span>
                   </div>
                 </li>
               ))}
@@ -423,305 +424,316 @@ export function DuelLobby() {
               if (userId && desktop) warmArenaRenderer();
             }}
           >
-            <div className="strike-tabs" role="tablist" aria-label="PvPStrike games">
-              {(["games", "create"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="tab"
-                  disabled={busy}
-                  id={`strike-tab-${value}`}
-                  aria-controls={`strike-panel-${value}`}
-                  aria-selected={panel === value}
-                  onClick={() => {
-                    setPanel(value);
-                    setError(null);
-                  }}
-                >
-                  {value === "games" ? (
-                    <>
-                      Join a game
-                      {rooms.length > 0 && <span className="strike-tab-count">{rooms.length}</span>}
-                    </>
-                  ) : (
-                    "Create game"
-                  )}
-                </button>
-              ))}
-            </div>
-            {waiting && (
-              <div className="strike-notice" role="status">
-                <strong>Your human-only cash room is open.</strong>
-                <p>
-                  Browse the site or play free bot Practice. We’ll show “Join now” when an opponent
-                  joins. Keep this site open: after two minutes offline, the room closes and your
-                  entry is refunded. Ready up within 60 seconds of a join.
-                </p>
-                <Link to="/fps/$matchId" params={{ matchId: waiting.id }}>
-                  Room details
-                </Link>
-                <button
-                  className="strike-join"
-                  disabled={busy}
-                  onClick={() => {
-                    if (actionInFlight.current) return;
-                    actionInFlight.current = true;
-                    setOperation("cancel");
-                    setBusy(true);
-                    setError(null);
-                    void action({ data: { action: "cancel", matchId: waiting.id } })
-                      .then(() => {
-                        void qc.invalidateQueries({ queryKey: ["fps-queue"] });
-                        void qc.invalidateQueries({ queryKey: ["fps-lobby"] });
-                        void qc.invalidateQueries({ queryKey: ["wallet"] });
-                      })
-                      .catch((e) => setError(duelError(e)))
-                      .finally(() => {
-                        actionInFlight.current = false;
-                        setBusy(false);
-                      });
-                  }}
-                >
-                  Cancel & refund
-                </button>
-                {error && operation === "cancel" && (
-                  <p className="strike-error" role="alert">
-                    {error}
-                  </p>
-                )}
-                {alertPermission === "default" && (
+            <section className="strike-cash-panel" aria-label="Cash 1v1 games">
+              <div className="strike-tabs" role="tablist" aria-label="PvPStrike games">
+                {(["games", "create"] as const).map((value) => (
                   <button
-                    className="strike-join"
+                    key={value}
+                    type="button"
+                    role="tab"
+                    disabled={busy}
+                    id={`strike-tab-${value}`}
+                    aria-controls={`strike-panel-${value}`}
+                    aria-selected={panel === value}
                     onClick={() => {
-                      if ("Notification" in window)
-                        void Notification.requestPermission()
-                          .then(setAlertPermission)
-                          .catch(() => setAlertPermission("denied"));
+                      setPanel(value);
+                      setError(null);
                     }}
                   >
-                    Enable desktop alerts
+                    {value === "games" ? (
+                      <>
+                        Join a game
+                        {rooms.length > 0 && (
+                          <span className="strike-tab-count">{rooms.length}</span>
+                        )}
+                      </>
+                    ) : (
+                      "Create game"
+                    )}
                   </button>
-                )}
+                ))}
               </div>
-            )}
-            {data?.mine && !waiting && (
-              <Link className="strike-resume" to="/fps/$matchId" params={{ matchId: data.mine.id }}>
-                Return to your {data.mine.status === "WAITING" ? "room" : "match"}
-                <ArrowRight size={16} />
-              </Link>
-            )}
-            {desktop === false && (
-              <p className="strike-notice" role="status">
-                Play on desktop with a mouse and keyboard. You can browse rooms here.
-              </p>
-            )}
-            {panel === "create" && lobby.isError && (
-              <p className="strike-error" role="status">
-                The lobby is unavailable. Refresh to reconnect.
-              </p>
-            )}
-            {!lobby.isPending && data && !data.enabled && (
-              <p className="strike-notice" role="status">
-                Matchmaking is temporarily paused.
-              </p>
-            )}
-            <div
-              className="strike-panel"
-              id={`strike-panel-${panel}`}
-              role="tabpanel"
-              aria-labelledby={`strike-tab-${panel}`}
-            >
-              {panel === "games" ? (
-                <OpenGames
-                  rooms={rooms}
-                  avatars={avatars}
-                  stakes={data?.stakes ?? []}
-                  userId={userId}
-                  available={wallet.data?.available}
-                  loading={lobby.isPending}
-                  refreshing={lobby.isFetching}
-                  failed={lobby.isError}
-                  fresh={fresh}
-                  enabled={!!data?.enabled && !!data.cash_enabled}
-                  busy={busy}
-                  blockedReason={blockedReason}
-                  onRefresh={() => void lobby.refetch()}
-                  onCreate={() => {
-                    setPanel("create");
-                    change();
-                  }}
-                  onOpen={(room) =>
-                    void navigate({ to: "/fps/$matchId", params: { matchId: room.id } })
-                  }
-                  onReview={review}
-                />
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void run();
-                  }}
-                >
-                  <section
-                    className="strike-create-section"
-                    aria-labelledby="strike-create-mode-title"
+              {waiting && (
+                <div className="strike-notice" role="status">
+                  <strong>Your human-only cash room is open.</strong>
+                  <p>
+                    Browse the site or play free bot Practice. We’ll show “Join now” when an
+                    opponent joins. Keep this site open: after two minutes offline, the room closes
+                    and your entry is refunded. Ready up within 60 seconds of a join.
+                  </p>
+                  <Link to="/fps/$matchId" params={{ matchId: waiting.id }}>
+                    Room details
+                  </Link>
+                  <button
+                    className="strike-join"
+                    disabled={busy}
+                    onClick={() => {
+                      if (actionInFlight.current) return;
+                      actionInFlight.current = true;
+                      setOperation("cancel");
+                      setBusy(true);
+                      setError(null);
+                      void action({ data: { action: "cancel", matchId: waiting.id } })
+                        .then(() => {
+                          void qc.invalidateQueries({ queryKey: ["fps-queue"] });
+                          void qc.invalidateQueries({ queryKey: ["fps-lobby"] });
+                          void qc.invalidateQueries({ queryKey: ["wallet"] });
+                        })
+                        .catch((e) => setError(duelError(e)))
+                        .finally(() => {
+                          actionInFlight.current = false;
+                          setBusy(false);
+                        });
+                    }}
                   >
-                    <h3 className="strike-create-section-title" id="strike-create-mode-title">
-                      <span>1</span> Choose a game mode
-                    </h3>
-                    <div className="strike-create-modes" role="group" aria-label="Cash game mode">
-                      <button
-                        type="button"
-                        className={`strike-create-mode${createMode === "duel" ? " is-selected" : ""}`}
-                        aria-pressed={createMode === "duel"}
-                        onClick={() => {
-                          setCreateMode("duel");
-                          change();
-                        }}
-                      >
-                        <Crosshair aria-hidden />
-                        <span className="strike-create-mode-copy">
-                          <strong>1v1 Duel</strong>
-                          <small>Human opponent · best of 13</small>
-                        </span>
-                        <span
-                          className={`strike-create-mode-status${data?.enabled && data.cash_enabled ? " is-available" : ""}`}
-                        >
-                          {lobby.isPending
-                            ? "Checking"
-                            : data?.enabled && data.cash_enabled
-                              ? "Available"
-                              : "Paused"}
-                        </span>
-                      </button>
-                      <button type="button" className="strike-create-mode" disabled>
-                        <Users aria-hidden />
-                        <span className="strike-create-mode-copy">
-                          <strong>5v5 Bomb Defusal</strong>
-                          <small>Team matches</small>
-                        </span>
-                        <span className="strike-create-mode-status">Coming soon</span>
-                      </button>
-                      <button type="button" className="strike-create-mode" disabled>
-                        <Crown aria-hidden />
-                        <span className="strike-create-mode-copy">
-                          <strong>Browser Royale</strong>
-                          <small>Project Island</small>
-                        </span>
-                        <span className="strike-create-mode-status">Coming soon</span>
-                      </button>
-                    </div>
-                  </section>
-                  <fieldset className="strike-fieldset">
-                    <legend>
-                      2 · Entry per player <span>USD</span>
-                    </legend>
-                    <div className="strike-stake-input-wrap">
-                      <span aria-hidden="true">$</span>
-                      <input
-                        id="fps-entry-amount"
-                        className="strike-stake-input"
-                        type="text"
-                        inputMode="decimal"
-                        autoComplete="off"
-                        value={stakeInput}
-                        onChange={(event) => {
-                          setStakeInput(event.target.value);
-                          change();
-                        }}
-                        aria-label="Entry amount per player in US dollars"
-                        aria-invalid={!validStake}
-                        aria-describedby="fps-entry-hint"
-                        placeholder="1.00"
-                      />
-                    </div>
-                    <p id="fps-entry-hint" className="strike-entry-hint">
-                      Enter $1–$50. Both players pay the same amount.
-                    </p>
-                  </fieldset>
-                  {(lobby.isPending || !data?.cash_enabled) && (
-                    <p className="strike-fineprint strike-entry-status">
-                      {lobby.isPending
-                        ? "Loading available entries…"
-                        : "Cash entries are currently closed. Practice is free and does not affect your balance or rating."}
-                    </p>
-                  )}
-                  {validStake ? (
-                    <QuoteLine stake={stake} />
-                  ) : (
-                    <p className="strike-entry-error" role="status">
-                      Enter an amount from $1.00 to $50.00.
-                    </p>
-                  )}
-                  <p className="strike-create-terms">Best of 13 · First to 7 · 5% platform fee</p>
-                  <label className="strike-check strike-consent">
-                    <input
-                      type="checkbox"
-                      checked={accepted}
-                      onChange={(e) => setAccepted(e.target.checked)}
-                    />
-                    I accept this entry, format and the match rules.
-                  </label>
-                  {mine && (
-                    <p className="strike-room-warning" role="status">
-                      {mine.practice
-                        ? "Finish or leave your practice match before creating a cash game."
-                        : mine.status === "WAITING"
-                          ? "You already have an open room."
-                          : "Finish your current match before creating another."}
-                    </p>
-                  )}
-                  {error && operation === "create" && (
+                    Cancel & refund
+                  </button>
+                  {error && operation === "cancel" && (
                     <p className="strike-error" role="alert">
                       {error}
                     </p>
                   )}
-                  {userId || !ready ? (
+                  {alertPermission === "default" && (
                     <button
-                      type="submit"
-                      onPointerEnter={() => {
-                        if (userId && desktop) warmArenaAssets();
+                      className="strike-join"
+                      onClick={() => {
+                        if ("Notification" in window)
+                          void Notification.requestPermission()
+                            .then(setAlertPermission)
+                            .catch(() => setAlertPermission("denied"));
                       }}
-                      onFocus={() => {
-                        if (userId && desktop) warmArenaAssets();
-                      }}
-                      className="strike-primary"
-                      aria-label="Create game"
-                      disabled={
-                        !userId ||
-                        busy ||
-                        !accepted ||
-                        desktop !== true ||
-                        !validStake ||
-                        !allowed(stake) ||
-                        !!data?.mine
-                      }
                     >
-                      {busy
-                        ? "Creating…"
-                        : validStake
-                          ? `Create 1v1 · ${duelMoney(stake)} per player`
-                          : "Enter a valid entry amount"}
-                      <ArrowRight size={16} />
+                      Enable desktop alerts
                     </button>
-                  ) : (
-                    <Link to="/auth" className="strike-primary">
-                      Sign in to play <ArrowRight size={16} />
-                    </Link>
                   )}
-                  <details className="strike-create-rules">
-                    <summary>How rooms work</summary>
-                    <p>
-                      Human opponents only. Browse or play free Practice while waiting. Keep the
-                      site open: two minutes offline closes the room for a full refund. Rooms expire
-                      after 24 hours. Both players have 60 seconds to ready up after a join.
-                    </p>
-                  </details>
-                </form>
+                </div>
               )}
-            </div>
+              {data?.mine && !waiting && (
+                <Link
+                  className="strike-resume"
+                  to="/fps/$matchId"
+                  params={{ matchId: data.mine.id }}
+                >
+                  Return to your {data.mine.status === "WAITING" ? "room" : "match"}
+                  <ArrowRight size={16} />
+                </Link>
+              )}
+              {desktop === false && (
+                <p className="strike-notice" role="status">
+                  Play on desktop with a mouse and keyboard. You can browse rooms here.
+                </p>
+              )}
+              {panel === "create" && lobby.isError && (
+                <p className="strike-error" role="status">
+                  The lobby is unavailable. Refresh to reconnect.
+                </p>
+              )}
+              {!lobby.isPending && data && !data.enabled && (
+                <p className="strike-notice" role="status">
+                  Matchmaking is temporarily paused.
+                </p>
+              )}
+              <div
+                className="strike-panel"
+                id={`strike-panel-${panel}`}
+                role="tabpanel"
+                aria-labelledby={`strike-tab-${panel}`}
+              >
+                {panel === "games" ? (
+                  <OpenGames
+                    rooms={rooms}
+                    avatars={avatars}
+                    stakes={data?.stakes ?? []}
+                    userId={userId}
+                    available={wallet.data?.available}
+                    loading={lobby.isPending}
+                    refreshing={lobby.isFetching}
+                    failed={lobby.isError}
+                    fresh={fresh}
+                    enabled={!!data?.enabled && !!data.cash_enabled}
+                    busy={busy}
+                    blockedReason={blockedReason}
+                    onRefresh={() => void lobby.refetch()}
+                    onCreate={() => {
+                      setPanel("create");
+                      change();
+                    }}
+                    onOpen={(room) =>
+                      void navigate({ to: "/fps/$matchId", params: { matchId: room.id } })
+                    }
+                    onReview={review}
+                  />
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void run();
+                    }}
+                  >
+                    <section
+                      className="strike-create-section"
+                      aria-labelledby="strike-create-mode-title"
+                    >
+                      <h3 className="strike-create-section-title" id="strike-create-mode-title">
+                        <span>1</span> Choose a game mode
+                      </h3>
+                      <div className="strike-create-modes" role="group" aria-label="Cash game mode">
+                        <button
+                          type="button"
+                          className={`strike-create-mode${createMode === "duel" ? " is-selected" : ""}`}
+                          aria-pressed={createMode === "duel"}
+                          onClick={() => {
+                            setCreateMode("duel");
+                            change();
+                          }}
+                        >
+                          <Crosshair aria-hidden />
+                          <span className="strike-create-mode-copy">
+                            <strong>1v1 Duel</strong>
+                            <small>Human opponent · best of 13</small>
+                          </span>
+                          <span
+                            className={`strike-create-mode-status${data?.enabled && data.cash_enabled ? " is-available" : ""}`}
+                          >
+                            {lobby.isPending
+                              ? "Checking"
+                              : data?.enabled && data.cash_enabled
+                                ? "Available"
+                                : "Paused"}
+                          </span>
+                        </button>
+                        <button type="button" className="strike-create-mode" disabled>
+                          <Users aria-hidden />
+                          <span className="strike-create-mode-copy">
+                            <strong>5v5 Bomb Defusal</strong>
+                            <small>Team matches</small>
+                          </span>
+                          <span className="strike-create-mode-status">Coming soon</span>
+                        </button>
+                        <button type="button" className="strike-create-mode" disabled>
+                          <Crown aria-hidden />
+                          <span className="strike-create-mode-copy">
+                            <strong>Browser Royale</strong>
+                            <small>Project Island</small>
+                          </span>
+                          <span className="strike-create-mode-status">Coming soon</span>
+                        </button>
+                      </div>
+                    </section>
+                    <fieldset className="strike-fieldset">
+                      <legend>
+                        2 · Entry per player <span>USD</span>
+                      </legend>
+                      <div className="strike-stake-input-wrap">
+                        <span aria-hidden="true">$</span>
+                        <input
+                          id="fps-entry-amount"
+                          className="strike-stake-input"
+                          type="text"
+                          inputMode="decimal"
+                          autoComplete="off"
+                          value={stakeInput}
+                          onChange={(event) => {
+                            setStakeInput(event.target.value);
+                            change();
+                          }}
+                          aria-label="Entry amount per player in US dollars"
+                          aria-invalid={!validStake}
+                          aria-describedby="fps-entry-hint"
+                          placeholder="1.00"
+                        />
+                      </div>
+                      <p id="fps-entry-hint" className="strike-entry-hint">
+                        Enter $1–$50. Both players pay the same amount.
+                      </p>
+                    </fieldset>
+                    {(lobby.isPending || !data?.cash_enabled) && (
+                      <p className="strike-fineprint strike-entry-status">
+                        {lobby.isPending
+                          ? "Loading available entries…"
+                          : "Cash entries are currently closed. Practice is free and does not affect your balance or rating."}
+                      </p>
+                    )}
+                    {validStake ? (
+                      <QuoteLine stake={stake} />
+                    ) : (
+                      <p className="strike-entry-error" role="status">
+                        Enter an amount from $1.00 to $50.00.
+                      </p>
+                    )}
+                    <p className="strike-create-terms">Best of 13 · First to 7 · 5% platform fee</p>
+                    <label className="strike-check strike-consent">
+                      <input
+                        type="checkbox"
+                        checked={accepted}
+                        onChange={(e) => setAccepted(e.target.checked)}
+                      />
+                      I accept this entry, format and the match rules.
+                    </label>
+                    {mine && (
+                      <p className="strike-room-warning" role="status">
+                        {mine.practice
+                          ? "Finish or leave your practice match before creating a cash game."
+                          : mine.status === "WAITING"
+                            ? "You already have an open room."
+                            : "Finish your current match before creating another."}
+                      </p>
+                    )}
+                    {error && operation === "create" && (
+                      <p className="strike-error" role="alert">
+                        {error}
+                      </p>
+                    )}
+                    {userId || !ready ? (
+                      <button
+                        type="submit"
+                        onPointerEnter={() => {
+                          if (userId && desktop) warmArenaAssets();
+                        }}
+                        onFocus={() => {
+                          if (userId && desktop) warmArenaAssets();
+                        }}
+                        className="strike-primary"
+                        aria-label="Create game"
+                        disabled={
+                          !userId ||
+                          busy ||
+                          !accepted ||
+                          desktop !== true ||
+                          !validStake ||
+                          !allowed(stake) ||
+                          !!data?.mine
+                        }
+                      >
+                        {busy
+                          ? "Creating…"
+                          : validStake
+                            ? `Create 1v1 · ${duelMoney(stake)} per player`
+                            : "Enter a valid entry amount"}
+                        <ArrowRight size={16} />
+                      </button>
+                    ) : (
+                      <Link to="/auth" className="strike-primary">
+                        Sign in to play <ArrowRight size={16} />
+                      </Link>
+                    )}
+                    <details className="strike-create-rules">
+                      <summary>How rooms work</summary>
+                      <p>
+                        Human opponents only. Browse or play free Practice while waiting. Keep the
+                        site open: two minutes offline closes the room for a full refund. Rooms
+                        expire after 24 hours. Both players have 60 seconds to ready up after a
+                        join.
+                      </p>
+                    </details>
+                  </form>
+                )}
+              </div>
+            </section>
             <div className="strike-practice-strip" aria-label="Free game modes">
-              <h2>Free modes · no entry fee</h2>
+              <h2>
+                Play for free <span>No entry fee</span>
+              </h2>
               <div className="strike-practice-row">
                 <div className="strike-practice">
                   <Crosshair className="strike-practice-icon" aria-hidden />
@@ -843,8 +855,8 @@ export function DuelLobby() {
                   )}
                 </div>
               </div>
-              <GpuGuideLink />
             </div>
+            <GpuGuideLink />
           </aside>
         </div>
       </section>
