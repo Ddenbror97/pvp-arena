@@ -246,6 +246,7 @@ import { createSwimSplash } from "./swim-splash";
 import { createDamageFeedback } from "../damage-feedback";
 import { anchorHit, createImpactEffects } from "../impacts";
 import { createLaserBeams, laserBodyHit, lookDirection, type LaserBody } from "./laser-beam";
+import { TREE_SNAP } from "./vegetation-renderer";
 import { createMoverMask, markPlayers } from "./mover-mask";
 import { characterLaserEmitter } from "./attachment-fit";
 import { brFlierLead } from "./flier-playback";
@@ -2771,9 +2772,16 @@ export function createBrArena(
         laserFx.add(laserFrom, laserTo, 0.5, lit);
       }
     } else laserViewSeen = false;
-    // Others', nearest first.
+    // Others', nearest first. Through a scope, as far as they look (their distance over the
+    // zoom): a beam is seen as far off as the scope brings it.
     laserNear.length = 0;
-    const seen = LASER_SEEN_M * LASER_SEEN_M;
+    const zoom = Math.max(
+      1,
+      Math.tan(THREE.MathUtils.degToRad(BASE_FOV) / 2) /
+        Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2),
+    );
+    const seenM = LASER_SEEN_M * zoom;
+    const seen = seenM * seenM;
     for (const o of others)
       if (o.laser >= 2 && !o.occluded && o.seat !== povSeat && o.phase === "ground" && o.d < seen)
         laserNear.push(o);
@@ -2801,12 +2809,11 @@ export function createBrArena(
       // From the lens towards where they look (the beam bends nowhere: it leaves the lens for
       // that point).
       const dist = Math.sqrt(o.d);
-      const fade =
-        1 - Math.max(0, Math.min(1, (dist - LASER_SEEN_M * 0.75) / (LASER_SEEN_M * 0.25)));
+      const fade = 1 - Math.max(0, Math.min(1, (dist - seenM * 0.75) / (seenM * 0.25)));
       laserFx.add(laserFrom, laserTo, 0.42 * fade, lit);
       drawnOthers++;
     }
-    laserFx.end(camera, drawSize.y);
+    laserFx.end(camera, drawSize.y, zoom);
   }
   const onFoot = () => flight.seat === null && (body.phase === "ground" || body.phase === "swim");
   /** On the climbing rope (a "ladder" whose climb is the rope's: ladders.ts). */
@@ -6023,6 +6030,9 @@ export function createBrArena(
         : null,
     );
     let scopeUp = false;
+    // (Through a scope the trees change form at one distance, with no cross-fade:
+    // vegetation-renderer.ts TREE_SNAP. Set again below while scoped.)
+    TREE_SNAP.value = 0;
     if (viewmodel) {
       viewmodel.grenade(
         dtMs,
@@ -6107,6 +6117,7 @@ export function createBrArena(
       );
       lookX = lookY = 0;
       scopeUp = viewmodel.scopeView(gun);
+      TREE_SNAP.value = scopeUp ? 1 : 0;
       easeZoom(dtMs / 1000);
       // A sniper's zoom clicks on a fitted scope's edges (as the AWP's in 1v1/5v5).
       const awpScope = scopeUp && !!gun && !(ITEMS[gun.item] as WeaponDef).recoil;

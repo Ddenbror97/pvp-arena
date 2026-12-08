@@ -42,14 +42,14 @@ PLUGS = []
 _run = Building.run
 
 
-def run(self, axis, a0, a1, c0, c1, y0, y1, holes, m, tint, faces, lod="near", trim=None, out=None):
+def run(self, axis, a0, a1, c0, c1, y0, y1, holes, m, tint, faces, lod="near", trim=None, out=None, collide=True):
     for h in holes:
         a, b = max(h[0], a0), min(h[1], a1)
         if b - a < 1e-3 or h[4]:
             continue
         ya, yb = max(h[2], y0), min(h[3], y1)
         PLUGS.append([a, ya, c0, b, yb, c1] if axis == "x" else [c0, ya, a, c1, yb, b])
-    return _run(self, axis, a0, a1, c0, c1, y0, y1, holes, m, tint, faces, lod, trim, out)
+    return _run(self, axis, a0, a1, c0, c1, y0, y1, holes, m, tint, faces, lod, trim, out, collide)
 
 
 Building.run = run

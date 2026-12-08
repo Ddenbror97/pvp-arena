@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { stepBody, type BrBody } from "../../../src/lib/fps/br/movement";
 import type { StaticWorld } from "../../../src/lib/fps/br/static-world";
 import { loadIslandScene, type IslandScene } from "../../../src/lib/fps/br/island-scene";
+import { TREE_SNAP } from "../../../src/lib/fps/br/vegetation-renderer";
 import { createDoorRenderer } from "../../../src/lib/fps/br/door-renderer";
 import { createPaneRenderer } from "../../../src/lib/fps/br/pane-renderer";
 import { paneOwners } from "../../../src/lib/fps/br/panes";
@@ -196,6 +197,9 @@ const scene = new THREE.Scene();
 (window as unknown as { brScene: THREE.Scene }).brScene = scene;
 // ?fov=75: the match's field of view (br-arena.ts BASE_FOV); 70 here unless asked.
 const baseFov = Number(new URLSearchParams(location.search).get("fov")) || 70;
+// ?snap=1: the trees as a scope draws them, each form whole up to one distance (the game sets
+// it while scoped: vegetation-renderer.ts TREE_SNAP).
+if (new URLSearchParams(location.search).get("snap") === "1") TREE_SNAP.value = 1;
 const camera = new THREE.PerspectiveCamera(baseFov, 1, 0.5, 14000);
 const hemisphere = new THREE.HemisphereLight(0xc9dcf0, 0x5a5040, 1.15);
 scene.add(hemisphere);
