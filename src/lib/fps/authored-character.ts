@@ -377,6 +377,111 @@ export function backPoints(mesh: THREE.SkinnedMesh): Int32Array {
   backPointsOf.set(g, { key, points: out });
   return out;
 }
+/** The pack's sides as packSides grids them: cells of PACK_CELL over height × depth. */
+const PACK_CELL = 0.02,
+  PACK_Y0 = -0.8,
+  PACK_NY = 70,
+  PACK_Z0 = -0.1,
+  PACK_NZ = 35;
+/**
+ * The worn pack's sides (authored-character.ts readPack): of the worn pieces `held`, the one
+ * reaching furthest back past `backSurface` is the pack (a vest hugs the back, a helmet is
+ * above), and per side a grid over height × depth behind the chest (rest root space: `toRoot`,
+ * less `chestP`, turned by `toRest`) of how far out it reaches.
+ *
+ * Read only where it can matter (full-gear spikes, 2026-12-07). Every worn piece's every vertex
+ * was placed to find the furthest back, and the pack's twice: a level 3 helmet and vest are
+ * 44k of the 50k vertices, and a crowd changing into full gear read them all in one frame (16
+ * players, one frame of 100–130 ms on the Intel UHD). A piece whose box cannot reach past the
+ * furthest back so far is passed over, and the pack's points are kept from finding it to
+ * gridding it. Same points, same arithmetic: the same grid.
+ */
+export function packSides(
+  held: readonly THREE.Object3D[],
+  toRoot: THREE.Matrix4,
+  chestP: THREE.Vector3,
+  toRest: THREE.Quaternion,
+  backSurface: number,
+) {
+  const sides: [Float32Array, Float32Array] = [
+    new Float32Array(PACK_NY * PACK_NZ).fill(-1),
+    new Float32Array(PACK_NY * PACK_NZ).fill(-1),
+  ];
+  const v = new THREE.Vector3(),
+    m = new THREE.Matrix4();
+  let pack: Float64Array | null = null,
+    far = backSurface + 0.08;
+  const corner = new THREE.Vector3();
+  for (const o of held) {
+    // A piece whose box cannot reach past the furthest back so far cannot be the pack: its
+    // points are not read (a helmet and a vest are most of the worn vertices, 25k and 19k at
+    // level 3). The box of the points as placed holds every point, so this only ever skips
+    // pieces the full read would have passed over.
+    let reach = -Infinity;
+    o.traverse((c) => {
+      const mesh = c as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.geometry.attributes["position"]) return;
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      const box = mesh.geometry.boundingBox!;
+      m.multiplyMatrices(toRoot, mesh.matrixWorld);
+      for (let i = 0; i < 8; i++) {
+        corner
+          .set(
+            i & 1 ? box.max.x : box.min.x,
+            i & 2 ? box.max.y : box.min.y,
+            i & 4 ? box.max.z : box.min.z,
+          )
+          .applyMatrix4(m)
+          .sub(chestP)
+          .applyQuaternion(toRest);
+        reach = Math.max(reach, corner.z);
+      }
+    });
+    if (!(reach + 1e-6 > far)) continue;
+    const meshes: {
+      pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+      world: THREE.Matrix4;
+    }[] = [];
+    let count = 0;
+    o.traverse((c) => {
+      const mesh = c as THREE.Mesh;
+      const pos = mesh.isMesh ? mesh.geometry.attributes["position"] : undefined;
+      if (!pos) return;
+      meshes.push({ pos, world: mesh.matrixWorld });
+      count += pos.count;
+    });
+    const points = new Float64Array(count * 3);
+    let z = -Infinity,
+      k = 0;
+    for (const { pos, world } of meshes) {
+      m.multiplyMatrices(toRoot, world);
+      for (let i = 0; i < pos.count; i++, k += 3) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(m).sub(chestP).applyQuaternion(toRest);
+        points[k] = v.x;
+        points[k + 1] = v.y;
+        points[k + 2] = v.z;
+        z = Math.max(z, v.z);
+      }
+    }
+    if (z > far) {
+      far = z;
+      pack = points;
+    }
+  }
+  if (pack)
+    for (let k = 0; k < pack.length; k += 3) {
+      const x = pack[k]!,
+        y = pack[k + 1]!,
+        z = pack[k + 2]!;
+      const iy = Math.floor((y - PACK_Y0) / PACK_CELL),
+        iz = Math.floor((z - PACK_Z0) / PACK_CELL);
+      if (iy < 0 || iy >= PACK_NY || iz < 0 || iz >= PACK_NZ) continue;
+      const side = sides[x >= 0 ? 0 : 1],
+        i = iy * PACK_NZ + iz;
+      side[i] = Math.max(side[i]!, Math.abs(x));
+    }
+  return { sides, found: pack !== null };
+}
 /** Hands to back, and back to hands (ms): the outgoing gun goes first, then the other comes. */
 const HOLSTER_MS = 300,
   DRAW_MS = 300;
@@ -1100,11 +1205,6 @@ export function createCharacter(
    * against the bag with no gap and not into it): per side, a grid over height × depth behind
    * the chest (rest root space, PACK_CELL cells) of how far out the pack reaches.
    */
-  const PACK_CELL = 0.02,
-    PACK_Y0 = -0.8,
-    PACK_NY = 70,
-    PACK_Z0 = -0.1,
-    PACK_NZ = 35;
   let packProfile: { key: string; sides: [Float32Array, Float32Array]; found: boolean } | null =
     null;
   const readPack = () => {
@@ -1117,46 +1217,14 @@ export function createCharacter(
     });
     const key = held.map((o) => o.uuid).join();
     if (packProfile?.key === key) return packProfile;
-    const sides: [Float32Array, Float32Array] = [
-      new Float32Array(PACK_NY * PACK_NZ).fill(-1),
-      new Float32Array(PACK_NY * PACK_NZ).fill(-1),
-    ];
-    const toRest = new THREE.Quaternion().copy(dockDelta).invert(),
-      v = new THREE.Vector3(),
-      m = new THREE.Matrix4(),
-      toRoot = root.matrixWorld.clone().invert();
-    const each = (o: THREE.Object3D, fn: (x: number, y: number, z: number) => void) =>
-      o.traverse((c) => {
-        const mesh = c as THREE.Mesh;
-        const pos = mesh.isMesh ? mesh.geometry.attributes["position"] : undefined;
-        if (!pos) return;
-        m.multiplyMatrices(toRoot, mesh.matrixWorld);
-        for (let i = 0; i < pos.count; i++) {
-          v.fromBufferAttribute(pos, i).applyMatrix4(m).sub(dockChestP).applyQuaternion(toRest);
-          fn(v.x, v.y, v.z);
-        }
-      });
-    // The pack is the piece reaching furthest back (a vest hugs the back, a helmet is above).
-    let pack: THREE.Object3D | null = null,
-      far = backSurface + 0.08;
-    for (const o of held) {
-      let z = -Infinity;
-      each(o, (_x, _y, vz) => (z = Math.max(z, vz)));
-      if (z > far) {
-        far = z;
-        pack = o;
-      }
-    }
-    if (pack)
-      each(pack, (x, y, z) => {
-        const iy = Math.floor((y - PACK_Y0) / PACK_CELL),
-          iz = Math.floor((z - PACK_Z0) / PACK_CELL);
-        if (iy < 0 || iy >= PACK_NY || iz < 0 || iz >= PACK_NZ) return;
-        const side = sides[x >= 0 ? 0 : 1],
-          i = iy * PACK_NZ + iz;
-        side[i] = Math.max(side[i]!, Math.abs(x));
-      });
-    return (packProfile = { key, sides, found: pack !== null });
+    const { sides, found } = packSides(
+      held,
+      root.matrixWorld.clone().invert(),
+      dockChestP,
+      new THREE.Quaternion().copy(dockDelta).invert(),
+      backSurface,
+    );
+    return (packProfile = { key, sides, found });
   };
   /** The operator's own back behind the chest bone at rest (m; measured at load). */
   let backSurface = 0.17;
