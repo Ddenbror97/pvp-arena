@@ -390,6 +390,10 @@ class Recorder {
       low01: low(0.001),
       over33: iv.filter((x) => x > 33.4).length,
       over50: iv.filter((x) => x > 50).length,
+      // Frames that lasted more than one refresh (of the fastest tenth's interval).
+      over1Refresh: iv.length
+        ? +(iv.filter((x) => x > 1.5 * (pct(iv, 0.1) ?? 0)).length / iv.length).toFixed(2)
+        : null,
       scriptMs: pct(cb, 0.5),
       scriptP95: pct(cb, 0.95),
       scriptP99: pct(cb, 0.99),
@@ -931,4 +935,42 @@ try {
   // (No long-task timing in this browser.)
 }
 si(() => rec.sampleHeap(), 500);
+// Long animation frames with what ran in them (`__labLoaf`: [ms since the lab began, the
+// frame's ms, then per script: its ms, how it was called and the function): which task a long
+// gap between frames was. Names are the bundle's own: build with LAB_MINIFY=0 to read them.
+try {
+  const loaf: unknown[] = [];
+  (L as { __labLoaf?: unknown[] }).__labLoaf = loaf;
+  new PerformanceObserver((list) => {
+    for (const e of list.getEntries() as Array<
+      PerformanceEntry & {
+        scripts?: Array<{
+          duration: number;
+          invokerType: string;
+          invoker: string;
+          sourceFunctionName: string;
+          sourceCharPosition: number;
+        }>;
+      }
+    >) {
+      if (e.duration < 100 || loaf.length > 60) continue;
+      loaf.push([
+        Math.round(e.startTime - L.__labT0),
+        Math.round(e.duration),
+        ...(e.scripts ?? [])
+          .filter((x) => x.duration >= 5)
+          .map((x) => [
+            Math.round(x.duration),
+            x.invokerType,
+            x.invoker.slice(0, 40),
+            x.sourceFunctionName,
+            x.sourceCharPosition,
+          ]),
+      ]);
+    }
+  }).observe({ type: "long-animation-frame", buffered: false });
+} catch {
+  // (An engine without the entry type: no list.)
+}
+
 export {};

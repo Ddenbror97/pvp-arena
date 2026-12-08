@@ -162,12 +162,37 @@ const lab = {
         "    loadedFiles++;\n    (globalThis as { __labLod?: (id: string, level: number) => void }).__labLod?.(state.id, level);\n",
         "props-renderer.ts",
       );
+    // Where a streamed near LOD stops (`__labStreamStage`: "load" after its file is parsed and
+    // its meshes made, "compile" after its programs are compiled; neither is ever drawn): what
+    // each stage of the stream costs a frame (final optimisation pass, 2026-12-08).
+    // What a LOD's own making costs the page's thread, from its parsed file to its meshes
+    // (`__labLoadMs(id, level, ms)`: one synchronous stretch).
+    const LOAD_COST = (src) =>
+      swapIfThere(
+        swapIfThere(
+          src,
+          "    gltf.scene.updateMatrixWorld(true);\n",
+          "    const __labT = performance.now();\n    gltf.scene.updateMatrixWorld(true);\n",
+        ),
+        '    const streamed = preload === "far" && level === 0 && state.lods.length > 1;\n',
+        '    (globalThis as { __labLoadMs?: (id: string, level: number, ms: number) => void }).__labLoadMs?.(state.id, level, performance.now() - __labT);\n    const streamed = preload === "far" && level === 0 && state.lods.length > 1;\n',
+      );
+    const STREAM_STAGES = (src) =>
+      swapIfThere(
+        swapIfThere(
+          src,
+          "      lod.compiling = true;\n",
+          '      lod.compiling = true;\n      if ((globalThis as { __labStreamStage?: string }).__labStreamStage === "load") {\n        (globalThis as { __labLod?: (id: string, level: number) => void }).__labLod?.(state.id, level);\n        return;\n      }\n',
+        ),
+        "      await liveTurn();\n",
+        '      if ((globalThis as { __labStreamStage?: string }).__labStreamStage === "compile") {\n        (globalThis as { __labLod?: (id: string, level: number) => void }).__labLod?.(state.id, level);\n        return;\n      }\n      await liveTurn();\n',
+      );
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]props-renderer\.ts$/ }, (args) => ({
       loader: "ts",
       contents: swapIfThere(
         swapIfThere(
           swapIfThere(
-            STREAM_STATE(fs.readFileSync(args.path, "utf8")),
+            LOAD_COST(STREAM_STAGES(STREAM_STATE(fs.readFileSync(args.path, "utf8")))),
             "const material = level > 0 ? materialShare.share(own, mesh.geometry) : own;",
             "const material = level > 0 && !(globalThis as { __labOff?: { share?: boolean } }).__labOff?.share ? materialShare.share(own, mesh.geometry) : own;",
           ),
