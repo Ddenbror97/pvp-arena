@@ -39,10 +39,7 @@ export function StrikeModePicker({
   // While a match counts down: "Takes off in 1:12" on its card.
   const takeoff = useBrTakeoff();
   return (
-    <section className="strike-mode-picker" aria-labelledby="strike-modes-title">
-      <div className="strike-modes-heading">
-        <h2 id="strike-modes-title">Choose your game mode</h2>
-      </div>
+    <section className="strike-mode-picker" aria-label="Choose a game mode">
       <div className="strike-mode-grid" role="group" aria-label="Game mode">
         {MODES.map(({ id, name, artwork, icon: Icon }) => (
           <button
