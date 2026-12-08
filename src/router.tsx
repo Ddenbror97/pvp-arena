@@ -68,7 +68,8 @@ export const getRouter = () => {
         matchMedia("(max-width: 767px), (any-pointer: coarse) and (any-hover: none)").matches
       )
         return;
-      const scope = warmScope(window.location.pathname);
+      const touchOnly = !matchMedia("(any-pointer:fine) and (any-hover:hover)").matches;
+      const scope = warmScope(window.location.pathname, touchOnly);
       if (scope === "none") return;
       const pages = scope === "all" ? [...ONE_CLICK_AWAY, ...BEHIND_A_LOBBY] : ONE_CLICK_AWAY;
       for (const path of pages) {

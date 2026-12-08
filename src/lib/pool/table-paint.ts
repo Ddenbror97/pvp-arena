@@ -4,6 +4,7 @@
  */
 
 import tableUrl from "@/assets/pool/table.webp";
+import { warmsArtEarly } from "@/lib/warm-policy";
 import { TABLE_CLOTH } from "./table-art";
 import { viewOf } from "./view";
 
@@ -28,7 +29,8 @@ export function whenTableArt(): Promise<void> {
   return loading;
 }
 
-if (typeof window !== "undefined") void whenTableArt();
+// On a computer the art starts with the code; a phone fetches it when a table opens (PoolTable).
+if (warmsArtEarly()) void whenTableArt();
 
 /** Draw the table art into a bitmap the match caches. Null until the art loads. */
 export function buildTable(w: number, h: number): HTMLCanvasElement | null {

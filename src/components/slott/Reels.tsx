@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BOMB, REELS, ROWS, WILD, SYMBOLS } from "@/lib/slott/paytable";
 import { warmSlotStage, SLOT_STAGE } from "@/lib/slott/stage";
+import { warmsArtEarly } from "@/lib/warm-policy";
 import { SYMBOL_IMG } from "@/lib/slott/symbols";
 import { cn } from "@/lib/utils";
 import { reelStops, teases, type ReelSpin } from "./timing";
@@ -11,7 +12,9 @@ import { claimReelRun, reelStrip, releaseReelRun } from "./reel-run";
 const FILLER_BASE = 14;
 const FILLER_STEP = 5;
 
-warmSlotStage();
+// On a computer the stage decodes as the code loads; on a phone the slot page's own preload link
+// fetches it when the page opens (routes/slott.tsx).
+if (warmsArtEarly()) warmSlotStage();
 
 /** Deterministic, cosmetic filler: WILDs and high-value symbols flash past often. */
 function filler(seed: number, reel: number, n: number): number[] {
