@@ -1209,22 +1209,32 @@ function roughLine(cx: number, cz: number, len = 420): [Pt, Pt] | null {
     );
   return best;
 }
-/**
- * The street along Millhaven's south side, from its east end (world.json's roads): 1.7 km into
- * and through the town. (Its main street has pickups parked nose-in that stand into the lane:
- * scripts/br/map-audit/vehicle-routes.ts found this one drivable flat out, both kinds.)
- */
-function townStreet(): Pt[] {
+/** The road (world.json's roads) with an end within 40 m of `from`, from that end. */
+function roadFrom(from: Pt): Pt[] {
   const roads = (inside().meta as { roads: Array<{ points: Pt[] }> }).roads;
-  const end: Pt = [-1510, -2176];
   for (const r of roads) {
     const a = r.points[0]!,
       b = r.points[r.points.length - 1]!;
-    if (Math.hypot(a[0] - end[0], a[1] - end[1]) < 40) return r.points;
-    if (Math.hypot(b[0] - end[0], b[1] - end[1]) < 40) return [...r.points].reverse();
+    if (Math.hypot(a[0] - from[0], a[1] - from[1]) < 40) return r.points;
+    if (Math.hypot(b[0] - from[0], b[1] - from[1]) < 40) return [...r.points].reverse();
   }
-  throw new Error("no street");
+  throw new Error(`no road from ${from.join(",")}`);
 }
+/**
+ * Roads across the island driven flat out by both kinds (owner, 2026-12-08: "run the vehicles
+ * on different locations"), each from the end given: a town's street, the densest forest a road
+ * crosses, the hills. scripts/br/map-audit/vehicle-routes.ts drove each at the server's tick,
+ * on the clear line clearLine makes, without meeting anything. (Millhaven's main street has
+ * pickups parked nose-in that stand into the lane: its south street is the one used.)
+ */
+const ROUTES: Array<[string, Pt]> = [
+  ["millhaven", [-1510, -2176]],
+  ["downtown", [1334, 104]],
+  ["crossroads", [17, -1644]],
+  ["riverwood", [3862, 290]],
+  ["forest", [2475, 2475]],
+  ["hills", [2796, -2882]],
+];
 /**
  * A line along `points` that a vehicle `halfWidth` m wide can drive at speed: every metre the
  * offset from the road's middle nearest the last one where nothing stands (the island's parked
@@ -1333,16 +1343,18 @@ async function carRuns(kind: VehicleKind) {
   hold2("KeyS", true);
   await measure(`${tag}-brake`, 4000, undefined, () => Math.abs(myVehicle()?.speed ?? 0) < 0.3);
   releaseAll();
-  // Flat out into Millhaven along its south street (the town streams in as it comes near): a
-  // clear line past the parked cars, and time after the jump there for the place to settle (a
-  // teleport is not a drive: gpu-phase1's first-visit notes).
-  const street = clearLine(townStreet(), spec(kind).width / 2);
-  const [sx, sz] = street[0]!,
-    [nx, nz] = street[3]!;
-  await driveFrom(kind, sx, sz, yawTo(nx - sx, nz - sz));
-  await wait(5000);
-  await measure(`${tag}-highspeed`, 26000, autopilot(street, spec(kind).maxSpeed));
-  releaseAll();
+  // Flat out along each route (the places stream in as they come near): a clear line past the
+  // parked cars, and time after the jump there for the place to settle (a teleport is not a
+  // drive: gpu-phase1's first-visit notes).
+  for (const [place, from] of ROUTES) {
+    const road = clearLine(roadFrom(from), spec(kind).width / 2);
+    const [sx, sz] = road[0]!,
+      [nx, nz] = road[3]!;
+    await driveFrom(kind, sx, sz, yawTo(nx - sx, nz - sz));
+    await wait(5000);
+    await measure(`${tag}-route-${place}`, 20000, autopilot(road, spec(kind).maxSpeed));
+    releaseAll();
+  }
   // Over rough ground (the springs, the wheels leaving it), the bike off road.
   if (tag === "bike") {
     const line = roughLine(-600, -3900);
@@ -1405,6 +1417,47 @@ function steerToward(x: number, z: number) {
   const want = -Math.max(-0.45, Math.min(0.45, headingError(x, z) * 1.2));
   hold2("KeyA", bank() > want + 0.06);
   hold2("KeyD", bank() < want - 0.06);
+}
+/** Places flown over low, and how high (m over the ground). */
+const PASSES: Array<[string, Pt, number]> = [
+  ["northstar", [-3229, -3568], 120],
+  ["forest", [2600, 2050], 110],
+  ["mountains", [-491, -4288], 160],
+  ["coast", [-3703, 3076], 90],
+];
+/** The aircraft (yours, flying) put `ahead` m short of `at`, `height` m up, heading for it. */
+async function flyPass(place: string, at: Pt, height: number, ahead = 500) {
+  const p = myAircraft();
+  if (!p) return log(`no aircraft for ${place}`);
+  const { hf } = inside();
+  // From the side the aircraft is on, so the pass is not across the whole island.
+  const d = Math.hypot(p.x - at[0], p.z - at[1]) || 1;
+  const x = at[0] + ((p.x - at[0]) / d) * ahead,
+    z = at[1] + ((p.z - at[1]) / d) * ahead;
+  const h = yawTo(at[0] - x, at[1] - z);
+  const speed = 56;
+  Object.assign(p, {
+    x, z, y: hf.heightAt(x, z) + height,
+    qx: 0, qy: Math.sin(h / 2), qz: 0, qw: Math.cos(h / 2),
+    vx: -Math.sin(h) * speed, vy: 0, vz: -Math.cos(h) * speed,
+    wx: 0, wy: 0, wz: 0, throttle: 1, rpm: 1, engine: "running", grounded: false,
+    flaps: 0, flap: 0, health: p.maxHealth,
+  }); // prettier-ignore
+  releaseAll();
+  hold2("KeyW", true);
+  const keep = () => {
+    const now = myAircraft();
+    if (!now) return;
+    const g = heightAboveGround(inside().world, now);
+    hold2("ArrowDown", g > height + 20);
+    hold2("ArrowUp", g < height - 20);
+    steerToward(at[0] + (at[0] - x), at[1] + (at[1] - z));
+  };
+  const settle = setInterval(keep, 50);
+  await wait(3000);
+  clearInterval(settle);
+  await measure(`plane-pass-${place}`, 15000, keep);
+  releaseAll();
 }
 async function flightRuns() {
   releaseAll();
@@ -1496,6 +1549,9 @@ async function flightRuns() {
     steerToward(1300, 420);
   });
   releaseAll();
+  // Low passes over other kinds of place (owner, 2026-12-08: "different locations"): the
+  // aircraft put 500 m short of each at full power, level, heading for it, then flown over it.
+  for (const [place, at, height] of PASSES) await flyPass(place, at, height);
   log(`flight done: ${Math.round(agl())} m up, ${Math.round(aero(myAircraft() ?? a).V)} m/s`);
 }
 async function vehicleSetup() {
@@ -2719,9 +2775,12 @@ L.labGame = {
   slalom,
   runway,
   onRunway,
-  townStreet,
+  roadFrom,
+  ROUTES,
   carRuns,
   flightRuns,
+  flyPass,
+  PASSES,
 };
 void suite().catch((e) => {
   out.status = `error: ${String(e)}`;
