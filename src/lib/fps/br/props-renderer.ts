@@ -323,6 +323,26 @@ const WARM_LEAD = 3;
 const STREAM_FRAME_MS = 40;
 const STREAM_WAIT_MS = 400;
 /**
+ * And one that nothing is waiting for goes live no sooner than this after the one before it
+ * (ms): the stream's pace where it is not needed yet. Every LOD that goes live costs the frame
+ * that first draws it its buffers, its textures and its programs' first use. On a machine that
+ * draws every refresh of a 144 Hz screen that is a frame of two refreshes each time, and a LOD
+ * every other frame was half the frames: 87 frames a second on the RTX 2050 where the same
+ * place draws 125 (2026-12-08). At this pace it is one frame in eight or nine there, and the
+ * stream is done in about a minute and not half of one; on integrated graphics, where a frame
+ * is 14 to 28 ms, it is one in two to four, as before.
+ *
+ * A LOD is waited for (STREAM_NEAR) where the camera, or where it will be in WARM_LEAD
+ * seconds, is within the model's near ring times `rings` plus `metres` of one of its
+ * placements, in all three directions: the town a parachute is coming down on, the street a
+ * car is driving into, what the view asks for itself. Those keep the pace above (a LOD every
+ * other frame). From the plane nothing is that near, and the island comes in at the calm pace.
+ */
+const STREAM_CALM_MS = 60;
+const STREAM_NEAR = { rings: 2, metres: 60 } as const;
+/** How long the scene's lights, found by one walk, stand for the stream's compiles (ms). */
+const LIGHTS_MS = 1000;
+/**
  * Far LODs are batched only for models placed at most this many times. A BatchedMesh draws
  * with WebGL multi-draw, which Chrome on Windows (ANGLE/D3D11) runs as one real draw call per
  * visible instance inside its GPU process: a win for the 200 models placed a few times each
@@ -823,23 +843,93 @@ export function createProps(
    * has come within STREAM_FRAME_MS of the frame before it (two frames a turn at the least), or
    * after STREAM_WAIT_MS.
    */
+  /**
+   * A streamed LOD's compile, without three's walk of the scene. `compile` gathers the lights
+   * the programs are made for by walking every visible object of the scene, once a call: the
+   * island's scene is thousands of objects for its handful of lights, and that walk was two
+   * thirds of a compile's script (0.9 of 1.35 ms a call in the sandbox's profile of the
+   * stream, 2026-12-08). The lights are found once and kept for LIGHTS_MS; for the call the
+   * scene's walk visits those that are shown, as three's would (itself and every ancestor
+   * visible). A light added inside that second is seen by the frame that draws with it: three
+   * checks the lights' state per material at draw time and makes the program then, as it
+   * would have for any light switched on in play.
+   */
+  let lit: { of: THREE.Scene; at: number; lights: THREE.Object3D[] } | null = null;
+  const compileLit = (
+    renderer: THREE.WebGLRenderer,
+    what: THREE.Object3D,
+    camera: THREE.Camera,
+    scene: THREE.Scene,
+  ) => {
+    const now = performance.now();
+    if (!lit || lit.of !== scene || now - lit.at > LIGHTS_MS) {
+      const lights: THREE.Object3D[] = [];
+      scene.traverse((o) => {
+        if ((o as THREE.Light).isLight) lights.push(o);
+      });
+      lit = { of: scene, at: now, lights };
+    }
+    const { lights } = lit;
+    const shown = (o: THREE.Object3D) => {
+      for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
+      return true;
+    };
+    const own = Object.getOwnPropertyDescriptor(scene, "traverseVisible");
+    scene.traverseVisible = (visit) => {
+      for (const light of lights) if (shown(light)) visit(light);
+    };
+    try {
+      // (compileAsync calls compile before it returns: the walk is over by then.)
+      return renderer.compileAsync(what, camera, scene);
+    } finally {
+      if (own) Object.defineProperty(scene, "traverseVisible", own);
+      else delete (scene as { traverseVisible?: unknown }).traverseVisible;
+    }
+  };
   let liveQueue: Promise<void> = Promise.resolve();
-  const liveTurn = () =>
+  /** When the last streamed LOD went live (STREAM_CALM_MS). */
+  let liveAt = -Infinity;
+  /** `wanted`: whether the view is near enough to need it now (asked again each frame). */
+  const liveTurn = (wanted: () => boolean = () => true) =>
     (liveQueue = liveQueue.then(
       () =>
-        new Promise<void>((go) => {
+        new Promise<void>((done) => {
+          const go = () => {
+            liveAt = performance.now();
+            done();
+          };
           if (typeof requestAnimationFrame !== "function" || document.hidden) return go();
           const t0 = performance.now();
           let last = -Infinity;
           const frame = (now: number) => {
             if (stopped || document.hidden) return go();
-            if (now - last <= STREAM_FRAME_MS || now - t0 >= STREAM_WAIT_MS) return go();
+            const due = now - liveAt >= STREAM_CALM_MS || wanted();
+            if ((due && now - last <= STREAM_FRAME_MS) || now - t0 >= STREAM_WAIT_MS) return go();
             last = now;
             requestAnimationFrame(frame);
           };
           requestAnimationFrame(frame);
         }),
     ));
+  /**
+   * Whether the camera, or where it is headed, is near enough to one of the model's placements
+   * for its near LOD to be wanted now (STREAM_NEAR).
+   */
+  const wantedNow = (state: ModelState) => {
+    if (!Number.isFinite(last.x)) return true;
+    const reach = (state.ring[0] * STREAM_NEAR.rings + STREAM_NEAR.metres) ** 2;
+    for (const p of byModel.get(state.id)!) {
+      const dx = p.x - last.x,
+        dy = p.y - last.y,
+        dz = p.z - last.z;
+      if (dx * dx + dy * dy + dz * dz <= reach) return true;
+      const ax = p.x - ahead.x,
+        ay = p.y - ahead.y,
+        az = p.z - ahead.z;
+      if (ax * ax + ay * ay + az * az <= reach) return true;
+    }
+    return false;
+  };
   const load = async (state: ModelState, level: number) => {
     if (state.lods[level]) return;
     state.lods[level] = "loading";
@@ -1086,6 +1176,12 @@ export function createProps(
         im.userData["lod"] = level;
         im.renderOrder = nearFirst ? level : 0;
         im.count = 0;
+        // Not in the scene's draw until a selection gives it instances (selectModel). The
+        // sphere below is no cull while it has none: three passes a sphere of radius -1 round
+        // the origin whenever the island's middle is a metre inside the view, and a streamed
+        // LOD waiting for its compile or its turn was then given its buffers and its programs
+        // by the frame that happened to look that way, every one that was waiting, at once.
+        im.visible = false;
         // Culled against the view by one sphere round the instances it draws now (selectModel).
         im.boundingSphere = new THREE.Sphere(new THREE.Vector3(), -1);
         im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1127,7 +1223,8 @@ export function createProps(
       fading: 0,
       main: meshes.map((m) => m.material as THREE.Material),
     };
-    if (preload === "far" && level === 0 && state.lods.length > 1) {
+    const streamed = preload === "far" && level === 0 && state.lods.length > 1;
+    if (streamed) {
       // Streamed in mid-match: its programs (and its fading twins') compiled before it is drawn.
       const lod = state.lods[level] as LodMeshes;
       lod.compiling = true;
@@ -1138,21 +1235,25 @@ export function createProps(
       // 5,000 times in the stream's first 25 s (2.2 s of script on the Intel UHD).
       const all = new THREE.Object3D();
       all.traverse = (visit) => lod.meshes.forEach(visit);
-      const jobs = [renderer.compileAsync(all, camera, scene)];
+      const jobs = [compileLit(renderer, all, camera, scene)];
       if (lod.fade) {
         lod.meshes.forEach((m, k) => (m.material = twins.variant(lod.main[k]!)));
-        jobs.push(renderer.compileAsync(all, camera, scene));
+        jobs.push(compileLit(renderer, all, camera, scene));
         lod.meshes.forEach((m, k) => (m.material = lod.main[k]!));
       }
       await Promise.all(jobs).catch(() => {});
       if (stopped) return;
-      await liveTurn();
+      await liveTurn(() => wantedNow(state));
       if (stopped) return;
       lod.compiling = false;
     }
     loadedFiles++;
-    dirty = true;
-    // (What waited for this file is drawn at it from the next pass.)
+    // What waited for this file is drawn at it from here on. A streamed LOD changes its own
+    // model and no other: that model is selected again now, where a pass has been made, and
+    // the island is not walked for it (`dirty` starts a pass over all 91,000 placements, a
+    // slice a frame, and a LOD went live every other frame for the half minute of the stream).
+    if (streamed && passed) selectModel(state.id);
+    else dirty = true;
     lodChanges++;
   };
 

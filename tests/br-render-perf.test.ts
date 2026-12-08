@@ -244,21 +244,69 @@ describe("BR props are culled against the view (performance audit 2026-11-14)", 
       look(1, 0, 0);
       props.update(camera, true);
       const compiled: THREE.Object3D[] = [];
+      // The scene three compiles against: its lights among many other objects, one switched
+      // off and one inside a hidden group.
+      const scene = new THREE.Scene();
+      const sun = new THREE.DirectionalLight(),
+        off = new THREE.PointLight(),
+        boxed = new THREE.PointLight(),
+        box = new THREE.Group();
+      off.visible = false;
+      box.visible = false;
+      box.add(boxed);
+      scene.add(sun, off, box);
+      for (let i = 0; i < 200; i++) scene.add(new THREE.Mesh());
+      const walks = vi.spyOn(scene, "traverse");
+      /** What three's own walk for the lights (traverseVisible) meets during each compile. */
+      const met: THREE.Object3D[][] = [];
       const renderer = {
-        compileAsync: async (o: THREE.Object3D) => void compiled.push(o),
+        compileAsync: async (o: THREE.Object3D, _c: THREE.Camera, target: THREE.Scene) => {
+          const seen: THREE.Object3D[] = [];
+          target.traverseVisible((x) => void seen.push(x));
+          met.push(seen);
+          compiled.push(o);
+        },
       } as unknown as THREE.WebGLRenderer;
       let done = false;
-      void props.stream(renderer, camera, new THREE.Scene()).then(() => (done = true));
+      void props.stream(renderer, camera, scene).then(() => (done = true));
       for (let i = 0; i < 4; i++) await settle();
       // One compile a near LOD (and one more for its fading twins where it fades), each over
       // all three of that LOD's meshes: not one a mesh.
       expect([3, 6]).toContain(compiled.length);
+      // Each compile met the scene's shown lights and nothing else of it (three walks every
+      // visible object for them otherwise), from one walk of the scene for all of them; and
+      // the scene's own walk is its own again afterwards.
+      for (const seen of met) expect(seen).toEqual([sun]);
+      expect(walks).toHaveBeenCalledTimes(1);
+      expect(Object.hasOwn(scene, "traverseVisible")).toBe(false);
+      const whole: THREE.Object3D[] = [];
+      scene.traverseVisible((x) => void whole.push(x));
+      expect(whole).toHaveLength(202);
       for (const o of compiled) {
         const seen: THREE.Object3D[] = [];
         o.traverse((m) => void seen.push(m));
         expect((o as THREE.Mesh).isMesh).toBeFalsy();
         expect(seen).toHaveLength(3);
         expect(seen.every((m) => (m as THREE.InstancedMesh).isInstancedMesh)).toBe(true);
+        // Waiting for its compile and its turn it is no part of the draw: it has no instance,
+        // and three's own cull would let it through (a sphere of radius -1 round the origin
+        // passes whenever the origin is a metre inside the view), buffers, programs and all.
+        const toOrigin = new THREE.PerspectiveCamera(60, 1, 0.1, 5000);
+        toOrigin.position.set(0, 0, 50);
+        toOrigin.lookAt(0, 0, 0);
+        toOrigin.updateMatrixWorld();
+        toOrigin.updateProjectionMatrix();
+        const view = new THREE.Frustum().setFromProjectionMatrix(
+          new THREE.Matrix4().multiplyMatrices(
+            toOrigin.projectionMatrix,
+            toOrigin.matrixWorldInverse,
+          ),
+        );
+        for (const m of seen as THREE.InstancedMesh[]) {
+          expect(m.count).toBe(0);
+          expect(view.intersectsObject(m)).toBe(true);
+          expect(m.visible).toBe(false);
+        }
       }
       // None is live before a frame is drawn; then one each time a frame comes in time after
       // the one before it (two frames a turn). (Frame times on the page's clock.)
@@ -268,6 +316,19 @@ describe("BR props are culled against the view (performance audit 2026-11-14)", 
       expect(props.stats().loadedFiles).toBe(before);
       await frame(T + 16);
       expect(props.stats().loadedFiles).toBe(before + 1);
+      // It is drawn from that moment, with no pass over the island asked for: its own model
+      // was selected again, and the two still waiting are not in the draw.
+      const lods = new Map<THREE.Object3D, THREE.InstancedMesh[]>();
+      for (const o of compiled) {
+        const meshes: THREE.InstancedMesh[] = [];
+        o.traverse((m) => void meshes.push(m as THREE.InstancedMesh));
+        lods.set(meshes[0]!, meshes);
+      }
+      const drawn = [...lods.values()].filter((ms) => ms.every((m) => m.visible && m.count === 1));
+      const waiting = [...lods.values()].filter((ms) => ms.every((m) => !m.visible && !m.count));
+      expect(lods.size).toBe(3);
+      expect(drawn).toHaveLength(1);
+      expect(waiting).toHaveLength(2);
       // The next turn: a slow frame (90 ms after the one before) does not count.
       await frame(T + 32);
       await frame(T + 122);
@@ -280,6 +341,60 @@ describe("BR props are culled against the view (performance audit 2026-11-14)", 
       for (let i = 0; i < 8; i++) await settle();
       expect(props.stats().loadedFiles).toBe(before + 3);
       expect(done).toBe(true);
+      props.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("streams what is far from the view at a calm pace, and what the view is near at once (final optimisation pass)", async () => {
+    let asked: Array<(t: number) => void> = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => asked.push(cb));
+    vi.stubGlobal("document", { hidden: false });
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    const frame = async (t: number) => {
+      const now = asked;
+      asked = [];
+      for (const cb of now) cb(t);
+      for (let i = 0; i < 4; i++) await settle();
+    };
+    try {
+      // Three models 3 km from the view: nothing there is waited for.
+      const props = createProps(
+        [place("a", 3000, 0, 0), place("b", 3010, 0, 0), place("c", 3020, 0, 0)],
+        manifest(["a", "b", "c"]),
+        boxLoader(1, 0),
+        { preload: "far" },
+      );
+      await props.ready;
+      const before = props.stats().loadedFiles;
+      look(1, 0, 0);
+      props.update(camera, true);
+      const renderer = { compileAsync: async () => {} } as unknown as THREE.WebGLRenderer;
+      void props.stream(renderer, camera, new THREE.Scene());
+      for (let i = 0; i < 4; i++) await settle();
+      // The first goes live as any does: two frames in time.
+      let t = performance.now();
+      await frame(t);
+      await frame((t += 7));
+      expect(props.stats().loadedFiles).toBe(before + 1);
+      // The next not on the frames straight after it, however smooth (a 144 Hz screen's)…
+      const went = performance.now();
+      for (let i = 0; i < 4; i++) await frame((t += 7));
+      expect(t - went).toBeLessThan(50);
+      expect(props.stats().loadedFiles).toBe(before + 1);
+      // … but once 60 ms have gone by since the one before.
+      await frame((t = went + 64));
+      await frame((t += 7));
+      expect(props.stats().loadedFiles).toBe(before + 2);
+      // The view comes to the last one's door: wanted now, live on the next frames in time.
+      camera.position.set(3020, 1.7, 5);
+      camera.updateMatrixWorld(true);
+      props.update(camera, true);
+      await frame((t += 7));
+      await frame((t += 7));
+      expect(performance.now() - went).toBeLessThan(120);
+      expect(props.stats().loadedFiles).toBe(before + 3);
       props.dispose();
     } finally {
       vi.unstubAllGlobals();
