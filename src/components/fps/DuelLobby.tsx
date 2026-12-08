@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Trophy,
   Users,
+  Zap,
 } from "lucide-react";
 import { GamePlayerAvatar } from "@/components/prestige/GamePlayerAvatar";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -39,9 +40,10 @@ import { wantedSkin } from "@/lib/fps/skin-request";
 
 type OpenRoom = DuelLobbyData["open"][number];
 const FACTS = [
-  { icon: Users, title: "1v1 duels" },
-  { icon: Crosshair, title: "Tactical combat" },
-  { icon: Trophy, title: "95% winner payout" },
+  { icon: Crosshair, title: "1v1 · 5v5 · Browser Royale" },
+  { icon: Zap, title: "Free to play. No download." },
+  { icon: Users, title: "Real players & bots" },
+  { icon: Trophy, title: "Cash 1v1 · 95% of the pot" },
   { icon: ShieldCheck, title: "Server-validated hits" },
 ];
 
@@ -96,7 +98,7 @@ function parseStakeCents(value: string): number | null {
 export function DuelLobby() {
   // `ready`: the session is known. Until then the signed-in controls show (disabled), not a
   // "Sign in" link that swaps for them a moment later.
-  const { userId, profile, ready } = useAuth(),
+  const { userId, ready } = useAuth(),
     navigate = useNavigate(),
     qc = useQueryClient();
   const action = useServerFn(duelAction);
@@ -190,7 +192,6 @@ export function DuelLobby() {
       : null;
   const blockedReason =
     mine && !leaving ? "Finish your current match before joining another." : null;
-  const featured = rooms.find((room) => room.creator_id !== userId);
   const creatorIds = [...new Set(rooms.map((room) => room.creator_id))].sort();
   const avatars = useQuery({
     queryKey: ["fps-lobby-avatars", creatorIds],
@@ -206,7 +207,6 @@ export function DuelLobby() {
     setOperation("join");
     if (!fresh) void lobby.refetch();
   };
-  const selectedStake = panel === "games" ? (featured?.stake ?? stake) : stake;
   const change = () => {
     setAccepted(false);
     setError(null);
@@ -392,7 +392,11 @@ export function DuelLobby() {
                 PvP<span>Strike</span>
               </span>
             </h1>
-            <p className="strike-tagline">One arena. One winner.</p>
+            <p className="strike-tagline">
+              Your next clutch
+              <br />
+              starts here.
+            </p>
             <ul className="strike-facts">
               {FACTS.map(({ icon: Icon, title }) => (
                 <li key={title}>
@@ -407,42 +411,6 @@ export function DuelLobby() {
           </div>
 
           <div className="strike-showcase">
-            <div className="strike-matchup" aria-label="Preview matchup">
-              <div>
-                <GamePlayerAvatar
-                  userId={featured?.creator_id ?? userId}
-                  name={featured?.username ?? profile?.username ?? "Your seat"}
-                  src={featured ? avatars?.[featured.creator_id] : profile?.avatar_url}
-                  size={40}
-                  priority
-                />
-                <span>
-                  <strong>{featured?.username ?? profile?.username ?? "Your seat"}</strong>
-                  <small>
-                    {selectedStake === 0 ? "Practice" : duelMoney(selectedStake) + " entry"}
-                  </small>
-                </span>
-              </div>
-              <b>VS</b>
-              <div className="strike-open-seat">
-                <span>
-                  <strong>Open seat</strong>
-                  {featured && (
-                    <button
-                      type="button"
-                      className="strike-seat-join"
-                      disabled={busy || !!blockedReason}
-                      onClick={() => review(featured)}
-                    >
-                      Join for {duelMoney(featured.stake)}
-                    </button>
-                  )}
-                </span>
-                <span className="strike-seat-avatar">
-                  <Users aria-hidden />
-                </span>
-              </div>
-            </div>
             <StrikeModePicker
               mode={mode}
               battleAllowed={brAccess.data === true}

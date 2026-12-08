@@ -54,7 +54,7 @@ export function StrikeModePicker({
           >
             <img src={artwork} alt="" width={768} height={768} decoding="async" />
             {id === "bomb" && <span className="strike-mode-soon">Cash · Coming soon</span>}
-            {id === "battle" && <span className="strike-mode-soon">New · 100 players</span>}
+            {id === "battle" && <span className="strike-mode-soon">Cash · Coming soon</span>}
             {id === "duel" && (
               <span className="strike-mode-versus" aria-hidden>
                 VS
