@@ -8,6 +8,7 @@ export function HomeHeroBackground() {
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [source, setSource] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -21,6 +22,30 @@ export function HomeHeroBackground() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const controller = new AbortController();
+    let objectUrl: string | null = null;
+    // The static host does not serve byte ranges. Fetch this short clip once so media
+    // seeking and looping use a local Blob instead of stalling on a partial request.
+    void fetch("/media/home-gameplay-v1.mp4", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Background video unavailable");
+        const blob = await response.blob();
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob);
+        setSource(objectUrl);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      setSource(null);
+    };
+  }, [enabled]);
 
   useEffect(() => {
     const element = video.current;
@@ -42,7 +67,7 @@ export function HomeHeroBackground() {
       document.removeEventListener("visibilitychange", update);
       element.pause();
     };
-  }, [enabled, failed, paused]);
+  }, [enabled, failed, paused, source]);
 
   return (
     <>
@@ -55,11 +80,11 @@ export function HomeHeroBackground() {
           fetchPriority="high"
           decoding="async"
         />
-        {enabled && !failed && (
+        {enabled && !failed && source && (
           <video
             ref={video}
             className={`strike-stage-video${playing ? " is-playing" : ""}`}
-            src="/media/home-gameplay-v1.mp4"
+            src={source}
             muted
             loop
             playsInline
