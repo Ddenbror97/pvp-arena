@@ -1,0 +1,1376 @@
+{
+ "base": "quarter-v5",
+ "modelsBase": "looks-v4",
+ "version": "heads-v1",
+ "revision": "heads-v1",
+ "models": {
+  "ns-victorian": [
+   {
+    "add": [
+     [
+      3.25,
+      2.3,
+      -1.16,
+      3.5,
+      2.9204,
+      0.04
+     ],
+     [
+      3.25,
+      5.3,
+      -1.16,
+      3.5,
+      5.9202,
+      0.04
+     ]
+    ],
+    "why": "ns-victorian: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "ns-colonial": [
+   {
+    "add": [
+     [
+      -3.71,
+      2.3,
+      -1.25,
+      -3.46,
+      2.9195,
+      -0.27
+     ]
+    ],
+    "why": "ns-colonial: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "ns-garden-apartments": [
+   {
+    "add": [
+     [
+      4.25,
+      2.3,
+      -3.96,
+      4.5,
+      2.9201,
+      -2.76
+     ],
+     [
+      4.25,
+      5.3,
+      -3.96,
+      4.5,
+      5.9197,
+      -2.76
+     ]
+    ],
+    "why": "ns-garden-apartments: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "ns-saltbox": [
+   {
+    "add": [
+     [
+      -0.89,
+      2.3,
+      -2.84,
+      0.31,
+      2.9191,
+      -2.59
+     ],
+     [
+      2.96,
+      2.3,
+      2.26,
+      3.21,
+      2.9191,
+      3.46
+     ]
+    ],
+    "why": "ns-saltbox: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "ns-cottage-tower": [
+   {
+    "add": [
+     [
+      -3.23,
+      2.3,
+      -2.9,
+      -2.98,
+      2.9196,
+      -1.7
+     ],
+     [
+      -3.23,
+      5.3,
+      -2.9,
+      -2.98,
+      5.9197,
+      -1.7
+     ]
+    ],
+    "why": "ns-cottage-tower: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-company-house": [
+   {
+    "add": [
+     [
+      -2.32,
+      2.3,
+      -2.6,
+      -1.12,
+      2.92,
+      -2.35
+     ]
+    ],
+    "why": "mh-company-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-container-flats": [
+   {
+    "add": [
+     [
+      -0.5,
+      2.3,
+      -3.7,
+      -0.25,
+      2.9202,
+      -2.5
+     ],
+     [
+      -0.5,
+      5.3,
+      -3.7,
+      -0.25,
+      5.9206,
+      -2.5
+     ]
+    ],
+    "why": "mh-container-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-sawtooth-works": [
+   {
+    "add": [
+     [
+      0.95,
+      2.3,
+      -3.6,
+      1.2,
+      2.9207,
+      -2.4
+     ],
+     [
+      0.95,
+      5.3,
+      -3.6,
+      1.2,
+      5.9206,
+      -2.4
+     ]
+    ],
+    "why": "mh-sawtooth-works: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-gambrel-house": [
+   {
+    "add": [
+     [
+      -3.06,
+      2.3,
+      -2.2,
+      -2.81,
+      2.92,
+      -1
+     ]
+    ],
+    "why": "mh-gambrel-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "cr-pueblo-terraces": [
+   {
+    "add": [
+     [
+      -1.77,
+      2.3,
+      1.32,
+      -1.52,
+      2.9192,
+      2.52
+     ],
+     [
+      -1.77,
+      5.3,
+      1.32,
+      -1.52,
+      5.9208,
+      2.52
+     ],
+     [
+      4.23,
+      2.3,
+      1.92,
+      4.48,
+      2.9192,
+      3.12
+     ]
+    ],
+    "why": "cr-pueblo-terraces: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "cr-feed-store": [
+   {
+    "add": [
+     [
+      -3.2,
+      2.3,
+      -5.38,
+      -2,
+      2.9197,
+      -5.13
+     ]
+    ],
+    "why": "cr-feed-store: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "cr-hacienda": [
+   {
+    "add": [
+     [
+      -4.57,
+      2.3,
+      -3.28,
+      -4.32,
+      2.9211,
+      -2.08
+     ]
+    ],
+    "why": "cr-hacienda: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "cr-adobe-courtyard": [
+   {
+    "add": [
+     [
+      0.43,
+      2.3,
+      -3.68,
+      0.68,
+      2.9205,
+      -2.48
+     ]
+    ],
+    "why": "cr-adobe-courtyard: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "cr-barn-lofts": [
+   {
+    "add": [
+     [
+      -2.93,
+      2.3,
+      -2.2,
+      -2.68,
+      2.9196,
+      -1
+     ]
+    ],
+    "why": "cr-barn-lofts: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-timber-lodge": [
+   {
+    "add": [
+     [
+      -4.78,
+      2.3,
+      -3.9,
+      -4.53,
+      2.9197,
+      -2.7
+     ]
+    ],
+    "why": "rw-timber-lodge: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-boathouse": [
+   {
+    "add": [
+     [
+      2.98,
+      2.3,
+      1.67,
+      3.23,
+      2.92,
+      2.87
+     ]
+    ],
+    "why": "rw-boathouse: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-lookout-house": [
+   {
+    "add": [
+     [
+      1.07,
+      2.3,
+      -2,
+      1.32,
+      2.9198,
+      -0.8
+     ]
+    ],
+    "why": "rw-lookout-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-chalet": [
+   {
+    "add": [
+     [
+      -3.93,
+      2.3,
+      -3.72,
+      -3.68,
+      2.9206,
+      -2.52
+     ]
+    ],
+    "why": "rw-chalet: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-split-modern": [
+   {
+    "add": [
+     [
+      0.61,
+      2.3,
+      1,
+      0.86,
+      2.9199,
+      2.2
+     ],
+     [
+      0.61,
+      5.3,
+      1,
+      0.86,
+      5.92,
+      2.2
+     ]
+    ],
+    "why": "rw-split-modern: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-mercantile": [
+   {
+    "add": [
+     [
+      3,
+      2.3,
+      -5.37,
+      4.2,
+      2.9203,
+      -5.12
+     ]
+    ],
+    "why": "rw-mercantile: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "ns-federal-house": [
+   {
+    "add": [
+     [
+      1,
+      2.3,
+      -3.18,
+      2.2,
+      2.9208,
+      -2.93
+     ]
+    ],
+    "why": "ns-federal-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-brewery": [
+   {
+    "add": [
+     [
+      -4.96,
+      2.3,
+      -1.6,
+      -4.71,
+      2.9196,
+      -0.4
+     ]
+    ],
+    "why": "mh-brewery: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-pumphouse-flats": [
+   {
+    "add": [
+     [
+      3.93,
+      2.3,
+      -1.8,
+      4.18,
+      2.9203,
+      -0.6
+     ]
+    ],
+    "why": "mh-pumphouse-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "cr-spanish-revival": [
+   {
+    "add": [
+     [
+      3.68,
+      2.3,
+      -1.83,
+      3.93,
+      2.9201,
+      -0.63
+     ]
+    ],
+    "why": "cr-spanish-revival: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "cr-courtyard-flats": [
+   {
+    "add": [
+     [
+      -5,
+      2.3,
+      -4.2,
+      -4.75,
+      2.9205,
+      -3
+     ],
+     [
+      4.75,
+      2.3,
+      -4.2,
+      5,
+      2.9205,
+      -3
+     ],
+     [
+      -5,
+      5.3,
+      -4.2,
+      -4.75,
+      5.9197,
+      -3
+     ],
+     [
+      4.75,
+      5.3,
+      -4.2,
+      5,
+      5.9197,
+      -3
+     ]
+    ],
+    "why": "cr-courtyard-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "cr-casita-mirador": [
+   {
+    "add": [
+     [
+      -1.8,
+      2.3,
+      -1.98,
+      -1.55,
+      2.92,
+      -0.78
+     ]
+    ],
+    "why": "cr-casita-mirador: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-black-barnhouse": [
+   {
+    "add": [
+     [
+      4.31,
+      2.3,
+      -1.4,
+      4.56,
+      2.9195,
+      -0.2
+     ]
+    ],
+    "why": "rw-black-barnhouse: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "nf-split-level": [
+   {
+    "add": [
+     [
+      -3.57,
+      2.3,
+      -2,
+      -3.32,
+      2.9209,
+      -0.8
+     ]
+    ],
+    "why": "nf-split-level: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "nf-colonial-revival": [
+   {
+    "add": [
+     [
+      4.43,
+      2.3,
+      -2.33,
+      4.68,
+      2.9199,
+      -1.35
+     ]
+    ],
+    "why": "nf-colonial-revival: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-court-tenement": [
+   {
+    "add": [
+     [
+      -6.5,
+      2.3,
+      -2.62,
+      -5.3,
+      2.9192,
+      -2.37
+     ]
+    ],
+    "why": "mh-court-tenement: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-owners-villa": [
+   {
+    "add": [
+     [
+      -4.6,
+      2.3,
+      -2.21,
+      -4.35,
+      2.9205,
+      -1.01
+     ]
+    ],
+    "why": "mh-owners-villa: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-print-works": [
+   {
+    "add": [
+     [
+      6.91,
+      2.3,
+      -0.02,
+      7.16,
+      2.9203,
+      1.18
+     ]
+    ],
+    "why": "mh-print-works: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "mh-chapel-lofts": [
+   {
+    "add": [
+     [
+      -3.77,
+      2.3,
+      -2.6,
+      -3.52,
+      3.3194,
+      -1.4
+     ]
+    ],
+    "why": "mh-chapel-lofts: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-porch-farmhouse": [
+   {
+    "add": [
+     [
+      3.95,
+      2.3,
+      -3.17,
+      4.2,
+      2.9203,
+      -1.97
+     ]
+    ],
+    "why": "rw-porch-farmhouse: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-ranger-station": [
+   {
+    "add": [
+     [
+      -4.37,
+      2.3,
+      -3.2,
+      -4.12,
+      2.9198,
+      -2
+     ]
+    ],
+    "why": "rw-ranger-station: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-sunroom-cottage": [
+   {
+    "add": [
+     [
+      3.43,
+      2.3,
+      -1.6,
+      3.68,
+      2.9202,
+      -0.4
+     ]
+    ],
+    "why": "rw-sunroom-cottage: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-tannery-loft": [
+   {
+    "add": [
+     [
+      -5.06,
+      2.3,
+      0.4,
+      -4.81,
+      2.9192,
+      1.6
+     ]
+    ],
+    "why": "rw-tannery-loft: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "rw-boat-builders": [
+   {
+    "add": [
+     [
+      6.03,
+      2.3,
+      -2.2,
+      6.28,
+      2.9204,
+      -1
+     ]
+    ],
+    "why": "rw-boat-builders: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "nf-cape-cod": [
+   {
+    "add": [
+     [
+      -3.68,
+      2.3,
+      -1.8,
+      -3.43,
+      2.9204,
+      -0.6
+     ]
+    ],
+    "why": "nf-cape-cod: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "nf-prairie-house": [
+   {
+    "add": [
+     [
+      -5.33,
+      2.3,
+      -0.38,
+      -5.08,
+      2.92,
+      0.6
+     ]
+    ],
+    "why": "nf-prairie-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "school": [
+   {
+    "add": [
+     [
+      7.2,
+      2.3,
+      14.6,
+      8.8,
+      2.9208,
+      14.85
+     ],
+     [
+      7.2,
+      5.3,
+      14.6,
+      8.8,
+      5.919,
+      14.85
+     ],
+     [
+      7.2,
+      2.3,
+      4.55,
+      8.8,
+      2.9208,
+      4.8
+     ],
+     [
+      7.2,
+      5.3,
+      4.55,
+      8.8,
+      5.919,
+      4.8
+     ]
+    ],
+    "why": "school: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-specialist-centre": [
+   {
+    "add": [
+     [
+      -7.5,
+      2.3,
+      -1.65,
+      -7.25,
+      3.289,
+      -0.45
+     ],
+     [
+      -7.5,
+      5.7,
+      -1.65,
+      -7.25,
+      6.6895,
+      -0.45
+     ]
+    ],
+    "why": "hq-specialist-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-outpatient-clinic": [
+   {
+    "add": [
+     [
+      5.36,
+      2.3,
+      -4.1,
+      6.56,
+      3.1897,
+      -3.85
+     ]
+    ],
+    "why": "hq-outpatient-clinic: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-imaging-centre": [
+   {
+    "add": [
+     [
+      -2.25,
+      2.3,
+      -2.66,
+      -2,
+      3.2906,
+      -1.46
+     ],
+     [
+      -2.25,
+      2.3,
+      1.94,
+      -2,
+      3.2906,
+      3.14
+     ]
+    ],
+    "why": "hq-imaging-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-dental-eye-clinic": [
+   {
+    "add": [
+     [
+      2.9,
+      2.3,
+      -3.2,
+      3.15,
+      2.9893,
+      -2
+     ]
+    ],
+    "why": "hq-dental-eye-clinic: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-rehab-centre": [
+   {
+    "add": [
+     [
+      -0.45,
+      2.3,
+      -3.45,
+      -0.2,
+      3.1911,
+      -2.25
+     ],
+     [
+      -0.45,
+      2.3,
+      0.35,
+      -0.2,
+      3.1911,
+      1.55
+     ]
+    ],
+    "why": "hq-rehab-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-records-office": [
+   {
+    "add": [
+     [
+      -1.75,
+      2.3,
+      -3.95,
+      -1.5,
+      3.0909,
+      -2.75
+     ],
+     [
+      -1.75,
+      5.5,
+      -3.95,
+      -1.5,
+      6.2908,
+      -2.75
+     ]
+    ],
+    "why": "hq-records-office: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-ambulance-station": [
+   {
+    "add": [
+     [
+      -4.21,
+      2.3,
+      -0.2,
+      -3.96,
+      3.4903,
+      1
+     ],
+     [
+      -4.21,
+      5.9,
+      -0.2,
+      -3.96,
+      7.0892,
+      1
+     ],
+     [
+      -7.16,
+      2.3,
+      -2.85,
+      -5.96,
+      3.4903,
+      -2.6
+     ],
+     [
+      -7.16,
+      5.9,
+      -2.85,
+      -5.96,
+      7.0892,
+      -2.6
+     ]
+    ],
+    "why": "hq-ambulance-station: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-training-centre": [
+   {
+    "add": [
+     [
+      -7.65,
+      2.3,
+      -1.65,
+      -7.4,
+      3.2898,
+      -0.45
+     ],
+     [
+      -7.65,
+      5.7,
+      -1.65,
+      -7.4,
+      6.6906,
+      -0.45
+     ],
+     [
+      -7.65,
+      9.1,
+      -1.65,
+      -7.4,
+      10.0901,
+      -0.45
+     ]
+    ],
+    "why": "hq-training-centre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-gable-flats": [
+   {
+    "add": [
+     [
+      -6.38,
+      2.3,
+      -2.48,
+      -6.13,
+      2.8894,
+      -1.28
+     ],
+     [
+      -6.38,
+      5.3,
+      -2.48,
+      -6.13,
+      5.8903,
+      -1.28
+     ],
+     [
+      -6.38,
+      8.3,
+      -2.48,
+      -6.13,
+      8.8901,
+      -1.28
+     ]
+    ],
+    "why": "hq-gable-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-loggia-flats": [
+   {
+    "add": [
+     [
+      7,
+      2.3,
+      -1.35,
+      7.25,
+      2.8904,
+      -0.15
+     ],
+     [
+      7,
+      5.3,
+      -1.35,
+      7.25,
+      5.8903,
+      -0.15
+     ],
+     [
+      7,
+      8.3,
+      -1.35,
+      7.25,
+      8.8895,
+      -0.15
+     ],
+     [
+      7,
+      11.3,
+      -1.35,
+      7.25,
+      11.8903,
+      -0.15
+     ]
+    ],
+    "why": "hq-loggia-flats: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-stepped-terraces": [
+   {
+    "add": [
+     [
+      -2.75,
+      2.3,
+      -1.66,
+      -2.5,
+      2.8899,
+      -0.46
+     ],
+     [
+      -2.75,
+      5.3,
+      -1.66,
+      -2.5,
+      5.8897,
+      -0.46
+     ],
+     [
+      4.75,
+      2.3,
+      -0.66,
+      5,
+      2.8899,
+      0.54
+     ]
+    ],
+    "why": "hq-stepped-terraces: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-sawtooth-rowhouses": [
+   {
+    "add": [
+     [
+      -3.5,
+      2.3,
+      -2.5,
+      -3.25,
+      2.8904,
+      -1.3
+     ],
+     [
+      3.25,
+      2.3,
+      -2.5,
+      3.5,
+      2.8904,
+      -1.3
+     ],
+     [
+      -3.5,
+      5.3,
+      -2.5,
+      -3.25,
+      5.8895,
+      -1.3
+     ],
+     [
+      3.25,
+      5.3,
+      -2.5,
+      3.5,
+      5.8895,
+      -1.3
+     ],
+     [
+      -3.5,
+      8.3,
+      -2.5,
+      -3.25,
+      8.8899,
+      -1.3
+     ],
+     [
+      3.25,
+      8.3,
+      -2.5,
+      3.5,
+      8.8899,
+      -1.3
+     ]
+    ],
+    "why": "hq-sawtooth-rowhouses: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-black-gable-house": [
+   {
+    "add": [
+     [
+      -1.92,
+      2.3,
+      -2.4,
+      -1.67,
+      2.8892,
+      -1.2
+     ]
+    ],
+    "why": "hq-black-gable-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-corner-store": [
+   {
+    "add": [
+     [
+      3.75,
+      2.3,
+      -2.45,
+      4,
+      2.8903,
+      -1.25
+     ]
+    ],
+    "why": "hq-corner-store: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-minimarket": [
+   {
+    "add": [
+     [
+      -3.75,
+      2.3,
+      -4.06,
+      -3.5,
+      3.2906,
+      -2.86
+     ],
+     [
+      -3.75,
+      2.3,
+      0.54,
+      -3.5,
+      3.2906,
+      1.74
+     ]
+    ],
+    "why": "hq-minimarket: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-hill-restaurant": [
+   {
+    "add": [
+     [
+      -1.53,
+      2.3,
+      -3.9,
+      -1.28,
+      3.0909,
+      -2.7
+     ],
+     [
+      -1.53,
+      2.3,
+      0.5,
+      -1.28,
+      3.0909,
+      1.7
+     ]
+    ],
+    "why": "hq-hill-restaurant: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-works-depot": [
+   {
+    "add": [
+     [
+      -3.48,
+      2.3,
+      -2.2,
+      -3.23,
+      3.0908,
+      -1
+     ],
+     [
+      -3.48,
+      5.5,
+      -2.2,
+      -3.23,
+      6.2898,
+      -1
+     ]
+    ],
+    "why": "hq-works-depot: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-pump-house": [
+   {
+    "add": [
+     [
+      -3.95,
+      2.3,
+      -1.9,
+      -3.7,
+      3.29,
+      -0.7
+     ],
+     [
+      -3.95,
+      5.7,
+      -1.9,
+      -3.7,
+      6.6903,
+      -0.7
+     ]
+    ],
+    "why": "hq-pump-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-estates-garage": [
+   {
+    "add": [
+     [
+      -2.25,
+      2.3,
+      -2.7,
+      -2,
+      3.2901,
+      -1.5
+     ],
+     [
+      -2.25,
+      5.7,
+      -2.7,
+      -2,
+      6.69,
+      -1.5
+     ]
+    ],
+    "why": "hq-estates-garage: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-gable-flats-sage": [
+   {
+    "add": [
+     [
+      -6.38,
+      2.3,
+      -2.48,
+      -6.13,
+      2.8894,
+      -1.28
+     ],
+     [
+      -6.38,
+      5.3,
+      -2.48,
+      -6.13,
+      5.8903,
+      -1.28
+     ],
+     [
+      -6.38,
+      8.3,
+      -2.48,
+      -6.13,
+      8.8901,
+      -1.28
+     ]
+    ],
+    "why": "hq-gable-flats-sage: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-loggia-flats-ochre": [
+   {
+    "add": [
+     [
+      7,
+      2.3,
+      -1.35,
+      7.25,
+      2.8904,
+      -0.15
+     ],
+     [
+      7,
+      5.3,
+      -1.35,
+      7.25,
+      5.8903,
+      -0.15
+     ],
+     [
+      7,
+      8.3,
+      -1.35,
+      7.25,
+      8.8895,
+      -0.15
+     ],
+     [
+      7,
+      11.3,
+      -1.35,
+      7.25,
+      11.8903,
+      -0.15
+     ]
+    ],
+    "why": "hq-loggia-flats-ochre: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-sawtooth-rowhouses-terra": [
+   {
+    "add": [
+     [
+      -3.5,
+      2.3,
+      -2.5,
+      -3.25,
+      2.8904,
+      -1.3
+     ],
+     [
+      3.25,
+      2.3,
+      -2.5,
+      3.5,
+      2.8904,
+      -1.3
+     ],
+     [
+      -3.5,
+      5.3,
+      -2.5,
+      -3.25,
+      5.8895,
+      -1.3
+     ],
+     [
+      3.25,
+      5.3,
+      -2.5,
+      3.5,
+      5.8895,
+      -1.3
+     ],
+     [
+      -3.5,
+      8.3,
+      -2.5,
+      -3.25,
+      8.8899,
+      -1.3
+     ],
+     [
+      3.25,
+      8.3,
+      -2.5,
+      3.5,
+      8.8899,
+      -1.3
+     ]
+    ],
+    "why": "hq-sawtooth-rowhouses-terra: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ],
+  "hq-white-gable-house": [
+   {
+    "add": [
+     [
+      -1.92,
+      2.3,
+      -2.4,
+      -1.67,
+      2.8892,
+      -1.2
+     ]
+    ],
+    "why": "hq-white-gable-house: link doorway given its head at 2.15 m, as the house's other doorways (owner, 2026-12-08: \"this house have a gap in the wall inside\")"
+   }
+  ]
+ }
+}

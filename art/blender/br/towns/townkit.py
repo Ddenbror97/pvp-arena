@@ -40,6 +40,12 @@ DARK_DOOR = (0.16, 0.11, 0.08)
 GLASS = (0.3, 0.4, 0.46)
 
 OPP = {"front": "back", "back": "front", "left": "right", "right": "left"}
+# A link's doorway (a doorway in the wall two volumes share) is a partition's: 2.15 m high over
+# its storey's floor, wall over it (owner, 2026-12-08: "this house have a gap in the wall
+# inside", the Colonial's doorway into its kitchen wing, cut to the ceiling). None: to 4 cm
+# under the ceiling, as the published models before world heads-v1 were built
+# (link_heads.py lists their heads from that).
+LINK_HEAD = 2.15
 
 
 def flight_len(h):
@@ -438,11 +444,14 @@ class Building:
                             p0, p1 = max(p0, a0), min(p1, a1)
                             if p1 - p0 < 1e-3:
                                 continue
-                            # (Its head under the rooms' ceilings, Y(L + 1) - SLAB - 0.02: 1 cm over
-                            # them, the step between the ceiling and the head's underside was open, a
-                            # dark line over the opening, owner, 2026-12-05: "gap inside", the
-                            # specialist centre's first floor.)
-                            lk = [[q["at"] - q["w"] / 2, q["at"] + q["w"] / 2, self.Y(L), self.Y(L + 1) - SLAB - 0.04, False]
+                            # (Its head LINK_HEAD over the floor, as a partition's doorway's. It had
+                            # been to the rooms' ceilings, Y(L + 1) - SLAB - 0.04, 1 cm under them,
+                            # after Y(L + 1) - SLAB - 0.02, 1 cm over them, had left the step between
+                            # the ceiling and the head's underside open, a dark line over the
+                            # opening, owner, 2026-12-05: "gap inside", the specialist centre's first
+                            # floor; and a doorway the room's height read as a gap in the wall.)
+                            head = self.Y(L) + LINK_HEAD if LINK_HEAD else self.Y(L + 1) - SLAB - 0.04
+                            lk = [[q["at"] - q["w"] / 2, q["at"] + q["w"] / 2, self.Y(L), head, False]
                                   for q in self.links if q["floor"] == L and {q["a"], q["b"]} == {v.name, w.name}]
                             both = {g["inner"]: ("int", INT), g["outer"]: ("int", INT)}
                             self.run(g["axis"], p0, p1, g["c0"], g["c1"], y0, y1, lk, "int", INT, both)
