@@ -17,6 +17,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import {
+  USERNAME_HINT,
+  USERNAME_MAX,
+  USERNAME_MIN,
+  USERNAME_PATTERN,
+  usernameProblem,
+} from "@/lib/username";
 
 export function ProfileSetupDialog() {
   const { needsProfile, refreshProfile, session } = useAuth();
@@ -24,8 +31,12 @@ export function ProfileSetupDialog() {
   const [promo, setPromo] = useState(() => peekPromoCode());
   const [age, setAge] = useState(false);
   const [busy, setBusy] = useState(false);
+  // No account without a username of at least 3 characters (owner, 2026-12-07): said here as
+  // it is typed; ensure_profile and the profiles table refuse anything else anyway.
+  const problem = usernameProblem(username);
 
   async function save() {
+    if (problem) return;
     setBusy(true);
     rememberPromoCode(
       promo,
@@ -54,12 +65,33 @@ export function ProfileSetupDialog() {
           <DialogTitle className="font-display">Pick your username</DialogTitle>
           <DialogDescription>This is how other players see you.</DialogDescription>
         </DialogHeader>
-        <Input
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="username"
-          maxLength={20}
-        />
+        <div className="space-y-1.5">
+          <Input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="username"
+            aria-label="Username"
+            minLength={USERNAME_MIN}
+            maxLength={USERNAME_MAX}
+            pattern={USERNAME_PATTERN}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={username.length > 0 && problem !== null}
+            aria-describedby="setup-username-hint"
+            required
+          />
+          <p
+            id="setup-username-hint"
+            className={
+              username.length > 0 && problem
+                ? "text-xs text-destructive"
+                : "text-xs text-muted-foreground"
+            }
+          >
+            {username.length > 0 && problem ? problem : USERNAME_HINT}
+          </p>
+        </div>
         <PromoCodeField id="setup-promo" value={promo} onChange={setPromo} />
         <div className="flex items-center gap-2">
           <Checkbox id="age2" checked={age} onCheckedChange={(v) => setAge(v === true)} />
@@ -67,7 +99,7 @@ export function ProfileSetupDialog() {
             I confirm I am 18 or older
           </Label>
         </div>
-        <Button onClick={save} disabled={busy || !age || username.length < 3}>
+        <Button onClick={save} disabled={busy || !age || problem !== null}>
           Continue
         </Button>
       </DialogContent>
