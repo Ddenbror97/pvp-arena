@@ -40,7 +40,7 @@ import { AIRDROP } from "./airdrops";
 import { createAtmosphere } from "./atmosphere";
 import { sunLook } from "./sun";
 import { GRASS_RANGE } from "./grass";
-import { setTextureQuality } from "./texture-quality";
+import { setTextureQuality, worldTextureScale } from "./texture-quality";
 import { setGroundFootprint } from "./terrain";
 import {
   dedicatedGpu,
@@ -67,6 +67,7 @@ import { BrStrides } from "./footsteps";
 import { CRAWL_SOUND, STEP_RANGE_MAX, stepPace } from "./spatial-audio";
 import type { EngineSource } from "./vehicle-audio";
 import { brVisibleRows, brActorPriority, brRowRenderable, HeldRows } from "./remote-visibility";
+import { setLowViewmodelPack } from "../authored-assets";
 import { createBrViewmodel } from "./br-viewmodel";
 import type { ShotEvent } from "./combat";
 import { watchContextLoss } from "./context-loss";
@@ -881,6 +882,9 @@ export function createBrArena(
   // on Windows (provoking-vertex.ts).
   const provoking = provokeByFirstVertex(renderer);
   setTextureQuality(renderer, tier.tier);
+  // The first-person pictures at half size where the world's are (authored-assets.ts): one
+  // pack is fetched and decoded, the one this tier draws.
+  setLowViewmodelPack(worldTextureScale() < 1);
   // The low and balanced tiers' anti-aliasing (lowTierAa): FXAA in the present pass by default.
   const lowAa =
     tier.tier === "low" ? lowTierAa() : tier.tier === "balanced" ? lowTierAa("br-mid-aa") : null;
@@ -7005,6 +7009,8 @@ export function createBrArena(
       downloads.abort();
       clearTimeout(viewTimer);
       disposed = true;
+      // (The other modes' viewmodels, and the next match's tier, choose for themselves.)
+      setLowViewmodelPack(false);
       // (While the scene is whole: three's shared lookup texture, handed back at the end.)
       const lookup = litLookup(renderer, scene);
       mapBuild?.dispose();

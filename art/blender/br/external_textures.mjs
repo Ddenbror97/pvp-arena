@@ -234,6 +234,29 @@ export function embed(buf, glbDir) {
 /** WebP stored without loss (a VP8L stream): its half-size copy is kept lossless too. */
 const losslessWebp = (data) => data.includes(Buffer.from("VP8L"));
 
+/**
+ * A picture at half its size, in its own format: what the Low tier is given (the island's
+ * pictures here; the first-person pack's by art/blender/viewmodel_low_textures.mjs). The size
+ * the browser made before (texture-quality.ts worldTextureSize, scale 0.5). `quality`: for a
+ * lossy WebP (85 unless given). `near`: WebP's near-lossless at that level instead, for a
+ * picture whose channels are numbers and not a colour (a normal map, or occlusion, roughness
+ * and metal in one): a lossy WebP stores two of three channels at half the size again.
+ */
+export async function halfPicture(sharp, data, name, meta, { quality = 85, near = 0 } = {}) {
+  const w = Math.max(1, Math.round(meta.width * 0.5));
+  const h = Math.max(1, Math.round(meta.height * 0.5));
+  let img = sharp(data).resize(w, h, { fit: "fill", kernel: "linear" });
+  if (name.endsWith(".webp"))
+    img = losslessWebp(data)
+      ? img.webp({ lossless: true, effort: 6 })
+      : near
+        ? img.webp({ nearLossless: true, quality: near, effort: 6 })
+        : img.webp({ quality, alphaQuality: 100, effort: 6 });
+  else if (name.endsWith(".jpg")) img = img.jpeg({ quality: 88, mozjpeg: true });
+  else img = img.png({ compressionLevel: 9 });
+  return img.toBuffer();
+}
+
 /** Writes pictures under `dir` (and the half-size copy under dir/low) once each. */
 export function pictureWriter(dir = TEXTURES_DIR, { dry = false } = {}) {
   const done = new Map();
@@ -254,17 +277,7 @@ export function pictureWriter(dir = TEXTURES_DIR, { dry = false } = {}) {
         }
         const lowFile = path.join(dir, "low", name);
         if (low && !fs.existsSync(lowFile)) {
-          // The size the browser made before (texture-quality.ts worldTextureSize, scale 0.5).
-          const w = Math.max(1, Math.round(meta.width * 0.5));
-          const h = Math.max(1, Math.round(meta.height * 0.5));
-          let img = sharp(data).resize(w, h, { fit: "fill", kernel: "linear" });
-          if (name.endsWith(".webp"))
-            img = losslessWebp(data)
-              ? img.webp({ lossless: true, effort: 6 })
-              : img.webp({ quality: 85, alphaQuality: 100, effort: 6 });
-          else if (name.endsWith(".jpg")) img = img.jpeg({ quality: 88, mozjpeg: true });
-          else img = img.png({ compressionLevel: 9 });
-          const small = await img.toBuffer();
+          const small = await halfPicture(sharp, data, name, meta);
           stats.low++;
           stats.lowBytes += small.length;
           if (!dry) fs.writeFileSync(lowFile, small);
