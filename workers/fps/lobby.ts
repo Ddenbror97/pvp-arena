@@ -17,6 +17,8 @@ type RoomInfo = {
   ended?: boolean;
   /** The map a room plays or will play next (5v5), so a joining page loads it at once. */
   map?: string;
+  /** While a battle royale match counts down: when its plane takes off (wall clock, ms). */
+  takeoffAt?: number;
 };
 type Member = { matchId: string; at: number };
 export type LobbyOptions = {
@@ -31,6 +33,8 @@ export type LobbyOptions = {
 /** A room that has not reported for this long is forgotten (rooms heartbeat every minute). */
 const ROOM_SILENT_MS = 5 * 60_000;
 const MEMBER_MS = 60 * 60_000;
+/** A reported take-off further than this from now is not believed (the countdown is ≤ 4 min). */
+const TAKEOFF_RANGE_MS = 10 * 60_000;
 
 export class MatchLobby {
   private rooms = new Map<string, RoomInfo>();
@@ -73,10 +77,7 @@ export class MatchLobby {
       if (mine && own && !own.ended)
         return json(own.map ? { matchId: mine.matchId, map: own.map } : { matchId: mine.matchId });
       const exclude = new Set((url.searchParams.get("exclude") ?? "").split(",").filter(Boolean));
-      // The fullest match that still takes players (fills matches instead of spreading thin).
-      const open = [...this.rooms.entries()]
-        .filter(([id, r]) => r.open && r.humans < this.options.capacity && !exclude.has(id))
-        .sort((a, b) => b[1].humans - a[1].humans);
+      const open = this.openRooms(exclude);
       const matchId = open[0]?.[0] ?? crypto.randomUUID();
       if (!open.length) this.rooms.set(matchId, { humans: 0, open: true, updatedAt: now });
       if (sub) this.members.set(sub, { matchId, at: now });
@@ -92,6 +93,7 @@ export class MatchLobby {
         released?: unknown;
         ended?: unknown;
         map?: unknown;
+        takeoffAt?: unknown;
       } | null;
       if (
         !body ||
@@ -110,6 +112,11 @@ export class MatchLobby {
           updatedAt: now,
           ended: body.ended === true,
           ...(typeof body.map === "string" && body.map.length <= 32 ? { map: body.map } : {}),
+          ...(typeof body.takeoffAt === "number" &&
+          Number.isFinite(body.takeoffAt) &&
+          Math.abs(body.takeoffAt - now) <= TAKEOFF_RANGE_MS
+            ? { takeoffAt: body.takeoffAt }
+            : {}),
         });
       if (Array.isArray(body.released))
         for (const sub of body.released.slice(0, 100))
@@ -118,6 +125,25 @@ export class MatchLobby {
       this.save();
       return json({ ok: true });
     }
+    if (url.pathname.endsWith("/status")) {
+      // The match the next player would join (the same choice as /join) while it counts
+      // down: when it takes off, for the site's "Battle royale takes off in 1:12". Only the
+      // time: not who, nor how many (owner, 2026-12-07).
+      const next = this.openRooms(new Set())[0]?.[1];
+      return json({
+        next:
+          next && next.humans > 0 && next.takeoffAt !== undefined && next.takeoffAt > now
+            ? { takeoffIn: next.takeoffAt - now }
+            : null,
+      });
+    }
     return json({ error: "NOT_FOUND" }, 404);
+  }
+
+  /** The matches that still take players, fullest first (fills matches instead of spreading thin). */
+  private openRooms(exclude: ReadonlySet<string>) {
+    return [...this.rooms.entries()]
+      .filter(([id, r]) => r.open && r.humans < this.options.capacity && !exclude.has(id))
+      .sort((a, b) => b[1].humans - a[1].humans);
   }
 }
