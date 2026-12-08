@@ -264,9 +264,15 @@ synthesised two-tone pickup beep.
 
 ### A rail fence breaking (2026-11-29)
 
-`br-fence-break-v1.wav` (a countryside rail fence section shot, blown up or driven through, in
-3D at the section) is synthesised, original work (`scripts/fps/build-br-fence-audio.mjs`: three
-cracks of splitting wood over the rails' knock, then the planks landing), mono, 24 kHz.
+`br-fence-break-v2.wav` (a countryside rail fence section breaking, in 3D at the section) is
+the owner's supplied recording (2026-12-08, "fence_breaking.mp3", kept as received in
+`art/audio/owner-2026-12-08/`). The recording holds two breaks after 1.3 s of silence: wood
+cracking (from 2.01 s) and a heavier crash (from 4.65 s). Each is cut to start 10 ms before its
+first crack, mixed to mono at 32 kHz, peak-normalised to -1 dBFS (the second arrived 3 dB over
+full scale), 3 ms in and 80 ms out, and the two are stored back to back; the game plays one or
+the other per section (`FENCE_BREAKS` in `br-audio.ts`). Built by
+`node scripts/fps/build-br-fence-audio.mjs` (ffmpeg). It replaces the synthesised
+`br-fence-break-v1.wav`, kept one release for cached clients.
 
 ### Breaking glass (2026-11-13)
 

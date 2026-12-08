@@ -167,8 +167,9 @@ const FILES: Record<
   door: "br-door-v1.wav",
   // A pane shot out (Skyline Residences' windows, panes.ts): the owner's recording.
   glass: "br-glass-v2.wav",
-  // A rail fence section broken (fences.ts): synthesised, scripts/fps/build-br-fence-audio.mjs.
-  fence: "br-fence-break-v1.wav",
+  // A rail fence section broken (fences.ts): the owner's recording (2026-12-08), two breaks in
+  // one file (FENCE_BREAKS; scripts/fps/build-br-fence-audio.mjs).
+  fence: "br-fence-break-v2.wav",
   pickup: "br-pickup-v1.wav",
   // The Painkillers' capsules in their bottle: the owner's recording (2026-11-29, "Pills shake
   // in a bottle sound effect.mp3", ATTRIBUTION.md), cut to the shakes that tip them out and to
@@ -214,6 +215,18 @@ const FILES: Record<
   // body drops), each levelled, in 0.9 s slots after a 0.1 s lead-in (RAPPEL_ZIPS).
   rappelZips: "br-rappel-zips-v1.mp3",
 };
+
+/**
+ * The fence recording's two breaks (br-fence-break-v2.wav: a crack of splitting rails, then a
+ * heavier crash), as build-br-fence-audio.mjs prints them (s).
+ */
+export const FENCE_BREAKS = [
+  { offset: 0, duration: 1.94684375 },
+  { offset: 1.94684375, duration: 1.5799375 },
+] as const;
+/** Which break a section makes: by where it stands, so everyone hears the same one. */
+export const fenceBreak = (at: readonly [number, number, number]) =>
+  FENCE_BREAKS[(Math.floor(at[0]) + Math.floor(at[2])) & 1]!;
 
 /** The rope grabs' slots in their file (s). */
 const ROPE_GRABS = { pad: 0.1, slot: 0.45, count: 7 } as const;
@@ -1098,9 +1111,12 @@ export function createBrAudio(base: string) {
     glass(at: [number, number, number]) {
       play("glass", at, 80, 0.8);
     },
-    /** A rail fence section breaking, in 3D at the section (heard across the field). */
+    /**
+     * A rail fence section breaking, in 3D at the section (heard across the field): one of the
+     * recording's two breaks, the same one for everyone (by where the section stands).
+     */
     fence(at: [number, number, number]) {
-      play("fence", at, 70, 0.75);
+      play("fence", at, 70, 0.75, false, fenceBreak(at));
     },
     denied() {
       beep(220, 120, 0.1, "square");

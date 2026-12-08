@@ -1,79 +1,70 @@
 /**
- * A rail fence section breaking (fences.ts, 2026-11-29): synthesised, original work. Three dry
- * cracks of splitting wood (bursts of noise through a resonant band, each a few milliseconds of
- * attack and a fast decay) over the knock of the rails giving (a low damped tone), then the
- * planks' clatter as they land (small, quieter cracks). Mono, 24 kHz, peak-normalised, about
- * 0.9 s. A seeded noise source, so the file is the same each time it is built.
+ * A rail fence section breaking (fences.ts): the owner's recording (2026-12-08, "change fence
+ * breaking sound to attached one"), kept as received in art/audio/owner-2026-12-08/.
  *
- *   node scripts/fps/build-br-fence-audio.mjs   → public/fps/audio/br-fence-break-v1.wav
+ * The recording is 6.24 s: 1.3 s of silence and a faint creak, a first break (wood cracking,
+ * from 2.01 s), a pause, and a second, heavier one (a crash, from 4.65 s). A section goes the
+ * moment it is hit, so each break is cut to start 10 ms before its first crack, and the game
+ * plays one or the other (br-audio.ts FENCE_BREAKS: both in one file, back to back). Mono,
+ * 32 kHz as the owner's other recordings, each break peak-normalised to -1 dBFS (the second
+ * peaked 3 dB over full scale as received), 3 ms in and 80 ms out.
+ *
+ *   node scripts/fps/build-br-fence-audio.mjs   → public/fps/audio/br-fence-break-v2.wav
+ *
+ * Needs ffmpeg (to decode the MP3). Prints each break's offset and length for FENCE_BREAKS.
  */
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 
-const rate = 24000;
-const seconds = 0.9;
-const out = new Float64Array(Math.round(rate * seconds));
-let seed = 20261129;
-const noise = () => {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-  return seed / 2 ** 31 - 1;
-};
+const rate = 32000;
+const SOURCE = "art/audio/owner-2026-12-08/fence_breaking.mp3";
+/** [from, to] in the recording (s): where to look for each break. */
+const BREAKS = [
+  [1.9, 3.95],
+  [4.55, 6.22],
+];
+/** A break starts at its first sample over this (the creak before the first is under it). */
+const ONSET = 0.06;
 
-/** A crack: noise through a two-pole band-pass at `hz` (resonance `q`), decaying over `tau` s. */
-function crack(at, hz, q, tau, gain) {
-  const w = (2 * Math.PI * hz) / rate,
-    r = Math.exp(-w / (2 * q));
-  const a1 = 2 * r * Math.cos(w),
-    a2 = -r * r;
-  let y1 = 0,
-    y2 = 0;
-  const start = Math.round(at * rate),
-    len = Math.round(tau * 8 * rate);
-  for (let i = 0; i < len && start + i < out.length; i++) {
-    const t = i / rate;
-    const env = Math.min(1, t / 0.0015) * Math.exp(-t / tau);
-    const y = (1 - r) * noise() * env + a1 * y1 + a2 * y2;
-    y2 = y1;
-    y1 = y;
-    out[start + i] += y * gain;
-  }
-}
-
-/** A knock: a damped low tone with a little noise in its attack. */
-function knock(at, hz, tau, gain) {
-  const start = Math.round(at * rate);
-  for (let i = 0; i < tau * 6 * rate && start + i < out.length; i++) {
-    const t = i / rate;
-    const env = Math.min(1, t / 0.002) * Math.exp(-t / tau);
-    out[start + i] +=
-      (Math.sin(2 * Math.PI * hz * t) * 0.8 + noise() * 0.2 * Math.exp(-t / 0.01)) * env * gain;
-  }
-}
-
-// The rails splitting.
-crack(0.0, 2400, 6, 0.018, 1.0);
-crack(0.012, 1500, 5, 0.03, 0.9);
-knock(0.004, 140, 0.06, 0.55);
-crack(0.055, 3100, 7, 0.012, 0.7);
-crack(0.09, 1900, 5, 0.022, 0.55);
-knock(0.08, 190, 0.05, 0.3);
-// The planks landing.
-for (const [at, hz, g] of [
-  [0.34, 1300, 0.28],
-  [0.41, 1700, 0.22],
-  [0.47, 1100, 0.25],
-  [0.58, 1500, 0.16],
-  [0.66, 1250, 0.12],
-])
-  crack(at, hz, 4, 0.01, g);
-knock(0.35, 220, 0.03, 0.15);
-
-// A short fade out at the end.
-for (let i = 0; i < 0.05 * rate; i++) out[out.length - 1 - i] *= i / (0.05 * rate);
-
-const peak = out.reduce((m, v) => Math.max(m, Math.abs(v)), 0),
-  scale = 0.88 / Math.max(0.001, peak);
-const b = Buffer.alloc(44 + out.length * 2);
-b.write("RIFF");
+const raw = execFileSync(
+  "ffmpeg",
+  [
+    "-v",
+    "error",
+    "-i",
+    SOURCE,
+    "-ac",
+    "1",
+    "-ar",
+    String(rate),
+    "-af",
+    "highpass=f=45",
+    "-f",
+    "f32le",
+    "-",
+  ],
+  { maxBuffer: 64 << 20 },
+);
+const all = new Float32Array(raw.buffer, raw.byteOffset, raw.length >> 2);
+const parts = BREAKS.map(([from, to]) => {
+  let first = Math.round(from * rate);
+  const end = Math.min(all.length, Math.round(to * rate));
+  while (first < end && Math.abs(all[first]) < ONSET) first++;
+  if (first >= end) throw Error(`no break found from ${from} s`);
+  const s = Float32Array.from(all.subarray(Math.max(0, first - Math.round(rate * 0.01)), end));
+  const head = Math.round(rate * 0.003),
+    tail = Math.round(rate * 0.08);
+  for (let i = 0; i < head; i++) s[i] *= i / head;
+  for (let i = 0; i < tail; i++) s[s.length - 1 - i] *= i / tail;
+  let peak = 0;
+  for (const v of s) peak = Math.max(peak, Math.abs(v));
+  const gain = 10 ** (-1 / 20) / peak;
+  for (let i = 0; i < s.length; i++) s[i] *= gain;
+  return s;
+});
+const length = parts.reduce((n, p) => n + p.length, 0);
+const b = Buffer.alloc(44 + length * 2);
+b.write("RIFF", 0);
 b.writeUInt32LE(b.length - 8, 4);
 b.write("WAVEfmt ", 8);
 b.writeUInt32LE(16, 16);
@@ -84,8 +75,23 @@ b.writeUInt32LE(rate * 2, 28);
 b.writeUInt16LE(2, 32);
 b.writeUInt16LE(16, 34);
 b.write("data", 36);
-b.writeUInt32LE(out.length * 2, 40);
-for (let i = 0; i < out.length; i++)
-  b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(out[i] * scale * 32767))), 44 + i * 2);
-fs.writeFileSync("public/fps/audio/br-fence-break-v1.wav", b);
-console.log(JSON.stringify({ name: "br-fence-break-v1.wav", seconds, bytes: b.length }));
+b.writeUInt32LE(length * 2, 40);
+let o = 44;
+for (const p of parts)
+  for (const v of p) {
+    b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), o);
+    o += 2;
+  }
+fs.writeFileSync("public/fps/audio/br-fence-break-v2.wav", b);
+let at = 0;
+console.log(
+  JSON.stringify({
+    name: "br-fence-break-v2.wav",
+    bytes: b.length,
+    breaks: parts.map((p) => {
+      const r = { offset: at / rate, duration: p.length / rate };
+      at += p.length;
+      return r;
+    }),
+  }),
+);
