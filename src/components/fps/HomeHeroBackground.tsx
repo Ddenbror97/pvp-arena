@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { STRIKE_SHOWCASE } from "@/lib/fps/showcase";
+import { HOME_HERO_POSTER, HOME_HERO_VIDEO, HOME_HERO_VIDEO_MEDIA } from "@/lib/fps/home-hero";
 
-/** Decorative video; the first render and playback failures keep the existing hero image. */
+/** The video's first frame stays visible until playback, including on a cold page load. */
 export function HomeHeroBackground() {
   const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -10,9 +10,7 @@ export function HomeHeroBackground() {
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const media = matchMedia(
-      "(min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference)",
-    );
+    const media = matchMedia(HOME_HERO_VIDEO_MEDIA);
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
       .connection;
     const update = () => setEnabled(media.matches && !connection?.saveData);
@@ -27,7 +25,7 @@ export function HomeHeroBackground() {
     let objectUrl: string | null = null;
     // The static host does not serve byte ranges. Fetch this short clip once so media
     // seeking and looping use a local Blob instead of stalling on a partial request.
-    void fetch("/media/home-gameplay-v1.mp4", { signal: controller.signal })
+    void fetch(HOME_HERO_VIDEO, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Background video unavailable");
         const blob = await response.blob();
@@ -71,7 +69,7 @@ export function HomeHeroBackground() {
     <>
       <div className="strike-stage-room" aria-hidden="true">
         <img
-          src={STRIKE_SHOWCASE}
+          src={HOME_HERO_POSTER}
           alt=""
           width={1672}
           height={941}
@@ -83,11 +81,12 @@ export function HomeHeroBackground() {
             ref={video}
             className={`strike-stage-video${playing ? " is-playing" : ""}`}
             src={source}
+            poster={HOME_HERO_POSTER}
             muted
             loop
             playsInline
             autoPlay
-            preload="metadata"
+            preload="auto"
             disablePictureInPicture
             tabIndex={-1}
             onPlaying={() => setPlaying(true)}
