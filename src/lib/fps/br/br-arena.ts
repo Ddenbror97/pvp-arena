@@ -188,7 +188,7 @@ import {
 import { createLiftRenderer } from "./lift-renderer";
 import { paneOwners, withPanes } from "./panes";
 import { createFenceRenderer } from "./fence-renderer";
-import { nearestBreaks } from "./fences";
+import { nearestBreaks, withFenceWalls } from "./fences";
 import { createPaneRenderer } from "./pane-renderer";
 import {
   spec,
@@ -2076,7 +2076,12 @@ export function createBrArena(
     // to 3.5 m and out again whenever a late snapshot put that on the one drawn).
     solidView = withAircraft(
       withDoors(
-        withPanes(island.island.solid, island.island.panes, paneFx.broken),
+        // (And the lots' walls of boards while they stand, as the server has them: fences.ts.)
+        withFenceWalls(
+          withPanes(island.island.solid, island.island.panes, paneFx.broken),
+          isl.island.fences,
+          fenceFx.broken,
+        ),
         island.island.doors,
         doorOpen,
       ),

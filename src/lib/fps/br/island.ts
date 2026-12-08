@@ -16,7 +16,7 @@ import { pavedSurface } from "./paved";
 import { registerLadders } from "./ladders";
 import { registerWaterMask } from "./water-cuts";
 import { registerLifts } from "./lifts";
-import { islandFences, type FenceSet } from "./fences";
+import { islandFences, SOLID_FENCES, type FenceSet } from "./fences";
 import { islandPanes, type PaneSet } from "./panes";
 import { ropeClearings } from "./rope";
 import { StaticWorld, turnBox, type CollisionData } from "./static-world";
@@ -136,7 +136,9 @@ export function* buildIslandSteps(
     ? StaticWorld.fromBaked(hf, vegetation, baked.tables)
     : new StaticWorld(
         hf,
-        layout,
+        // (Not the lots' walls of boards: their collision is the fence set's, there till they
+        // break: fences.ts withFenceWalls.)
+        layout.filter((p) => !SOLID_FENCES.has(p.model)),
         collision,
         vegetation,
         [
@@ -177,8 +179,8 @@ export function* buildIslandSteps(
   const doors = islandDoors(layout, collision);
   // The breakable panorama glass (panes.ts: Skyline Residences).
   const panes = islandPanes(layout);
-  // The countryside's rail fences (fences.ts).
-  const fences = islandFences(layout);
+  // The countryside's rail fences and the towns' walls of boards (fences.ts).
+  const fences = islandFences(layout, collision);
   // The shared world carries the (static) door, pane and fence lists, so per-match views find
   // them.
   Object.assign(solid, { doors, panes, fences });
