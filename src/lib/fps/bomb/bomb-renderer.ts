@@ -1,4 +1,5 @@
 import { disposeFirstPersonSkins, setFirstPersonSkin } from "../first-person-skin";
+import { popHitMarker } from "../hit-marker";
 import { readStrikeBinds, strikeKey, type StrikeBinds } from "../key-bindings";
 import { clampPitch, mouseLook, moveAxes, PITCH_LIMIT, wrapYaw } from "@/lib/fps/look";
 import { isMacOS, MouseResampler } from "@/lib/fps/mouse-resample";
@@ -2011,11 +2012,7 @@ export function mountBombArena(
           ev.slot === next.you &&
           ev.victim !== next.you
         ) {
-          hitMarker?.getAnimations().forEach((a) => a.cancel());
-          hitMarker?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], {
-            duration: 180,
-            fill: "forwards",
-          });
+          popHitMarker(hitMarker);
           hooks.onHitConfirmed?.();
         }
         // An enemy's bullet struck close by (impact points are public). Teammates' do not count.

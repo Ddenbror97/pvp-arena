@@ -1,4 +1,5 @@
 import { disposeFirstPersonSkins, setFirstPersonSkin } from "./first-person-skin";
+import { popHitMarker } from "./hit-marker";
 import { readStrikeBinds, strikeKey, type StrikeBinds } from "./key-bindings";
 import { warmPrograms } from "./program-warmup";
 import { clampPitch, mouseLook, moveAxes, PITCH_LIMIT, wrapYaw } from "@/lib/fps/look";
@@ -1884,11 +1885,7 @@ export function mountArena(
             e.hit?.victim !== seat &&
             (e.type === "hit" || e.type === "headshot")
           ) {
-            hitMarker?.getAnimations().forEach((a) => a.cancel());
-            hitMarker?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], {
-              duration: 180,
-              fill: "forwards",
-            });
+            popHitMarker(hitMarker);
             options.onHitConfirmed?.();
           }
           // The opponent's bullet struck close by (impact points are public: no position of
