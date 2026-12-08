@@ -398,7 +398,9 @@ describe("BR aircraft on the client", () => {
       const dev = drawn.slice(1, -1).map((p, i) => {
         const q = drawn[i]!,
           r = drawn[i + 2]!;
-        return Math.hypot(p.x - (q.x + r.x) / 2, p.y - (q.y + r.y) / 2, p.z - (q.z + r.z) / 2) * 100;
+        return (
+          Math.hypot(p.x - (q.x + r.x) / 2, p.y - (q.y + r.y) / 2, p.z - (q.z + r.z) / 2) * 100
+        );
       });
       const worst = Math.max(...dev);
       if (usePreview) expect(worst).toBeLessThan(1);

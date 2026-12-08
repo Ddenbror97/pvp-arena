@@ -396,7 +396,14 @@ export class AircraftClient {
    */
   steerAhead(k: FlightKeys, dt: number): FlightWire {
     const c = this.controls;
-    const levers = { thr: c.thr, elev: c.elev, ail: c.ail, rud: c.rud, flaps: c.flaps, stick: c.stick };
+    const levers = {
+      thr: c.thr,
+      elev: c.elev,
+      ail: c.ail,
+      rud: c.rud,
+      flaps: c.flaps,
+      stick: c.stick,
+    };
     const { bankTarget, bankAim, pitchTarget, pitchHeld, levelOnRelease } = this;
     try {
       return this.steer(k, dt);
