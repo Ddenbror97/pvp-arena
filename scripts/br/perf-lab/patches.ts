@@ -41,6 +41,15 @@ type Frame = {
    * players, the island's selection, the HUD's numbers). `timeRenders` wraps the renderer.
    */
   render: number;
+  /**
+   * The view as drawn at the end of the frame (vehicle audit, 2026-12-08): the camera's place,
+   * its forward, right and up axes and vertical field of view, and the place of the vehicle or
+   * aircraft you are in (NaN on foot) with its heading. Null until `rec.view` has run.
+   */
+  view: number[] | null;
+  /** Vehicle and aircraft physics run inside this frame's callbacks (ms, calls). */
+  physMs: number;
+  physN: number;
 };
 type G = typeof globalThis & {
   __labSize?: [number, number];
@@ -208,6 +217,105 @@ EventTarget.prototype.addEventListener = function (
 } as typeof add;
 
 let canvas: HTMLCanvasElement | null = null;
+
+/**
+ * How smoothly the view moved over drawn frames (vehicle audit, 2026-12-08), on the frames' own
+ * timestamps (what the game steps by), so an uneven beat is not counted as shake:
+ *
+ *  - camDevCm: each frame's camera place against the straight line between the frames either
+ *    side of it at its moment (RMS, cm; p99 and the worst): 0 for any glide, however fast, and
+ *    millimetres for a car accelerating; a 30 Hz stagger or a snap stands out;
+ *  - rotDevDeg: the same for the view's direction (degrees);
+ *  - subjPx: the vehicle you are in, on screen (px of a 1080-line picture), against the line
+ *    between its places the frames either side: a car that shakes in its chase view;
+ *  - camSnaps: frames whose camera was 2 cm or more off that line;
+ *  - physMsFrame / physCallsFrame: vehicle and aircraft physics run in a drawn frame (mean);
+ *    physSnapMsPerSec and physSimMsPerSec: the same when a snapshot arrived (reconciliation)
+ *    and in the in-page match (the server's), ms a second.
+ */
+function viewStats(
+  f: Frame[],
+  snap: { ms: number; n: number },
+  sim: { ms: number; n: number },
+  span: number,
+) {
+  const v = f.filter((x) => x.view);
+  const rms = (a: number[]) =>
+    a.length ? +Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length).toFixed(3) : null;
+  const top = (a: number[], p: number) => {
+    if (!a.length) return null;
+    const s = [...a].sort((x, y) => x - y);
+    return +s[Math.min(s.length - 1, Math.floor(p * s.length))]!.toFixed(3);
+  };
+  const cam: number[] = [],
+    rot: number[] = [],
+    subj: number[] = [],
+    speed: number[] = [];
+  const screen = (w: number[]) => {
+    // The vehicle in the view's own axes: across and up over along, in px of 1080 lines.
+    const dx = w[12]! - w[0]!,
+      dy = w[13]! - w[1]!,
+      dz = w[14]! - w[2]!;
+    const along = dx * w[3]! + dy * w[4]! + dz * w[5]!;
+    if (!(along > 0.5)) return null;
+    const k = 540 / Math.tan(((w[16]! / 2) * Math.PI) / 180);
+    return [
+      ((dx * w[6]! + dy * w[7]! + dz * w[8]!) / along) * k,
+      ((dx * w[9]! + dy * w[10]! + dz * w[11]!) / along) * k,
+    ];
+  };
+  for (let i = 1; i + 1 < v.length; i++) {
+    const a = v[i - 1]!,
+      b = v[i]!,
+      c = v[i + 1]!;
+    const span2 = c.t - a.t;
+    if (!(span2 > 0) || span2 > 100) continue;
+    const k = (b.t - a.t) / span2;
+    const A = a.view!,
+      B = b.view!,
+      C = c.view!;
+    const lin = (j: number) => A[j]! + (C[j]! - A[j]!) * k;
+    cam.push(Math.hypot(B[0]! - lin(0), B[1]! - lin(1), B[2]! - lin(2)) * 100);
+    const fx = lin(3),
+      fy = lin(4),
+      fz = lin(5);
+    const n = Math.hypot(fx, fy, fz) || 1;
+    const dot = (B[3]! * fx + B[4]! * fy + B[5]! * fz) / n;
+    rot.push((Math.acos(Math.max(-1, Math.min(1, dot))) * 180) / Math.PI);
+    if (Number.isFinite(A[12]) && Number.isFinite(B[12]) && Number.isFinite(C[12])) {
+      const sa = screen(A),
+        sb = screen(B),
+        sc = screen(C);
+      if (sa && sb && sc)
+        subj.push(
+          Math.hypot(
+            sb[0]! - (sa[0]! + (sc[0]! - sa[0]!) * k),
+            sb[1]! - (sa[1]! + (sc[1]! - sa[1]!) * k),
+          ),
+        );
+      const dt = (b.t - a.t) / 1000;
+      if (dt > 0) speed.push(Math.hypot(B[12]! - A[12]!, B[14]! - A[14]!) / dt);
+    }
+  }
+  if (!cam.length) return {};
+  const physMs = f.reduce((s, x) => s + x.physMs, 0),
+    physN = f.reduce((s, x) => s + x.physN, 0);
+  return {
+    camDevCm: rms(cam),
+    camDevP99: top(cam, 0.99),
+    camDevMax: top(cam, 1),
+    camSnaps: cam.filter((x) => x >= 2).length,
+    rotDevDeg: rms(rot),
+    rotDevMax: top(rot, 1),
+    ...(subj.length ? { subjPx: rms(subj), subjPxMax: top(subj, 1) } : {}),
+    ...(speed.length ? { vehSpeed: top(speed, 0.5) } : {}),
+    physMsFrame: f.length ? +(physMs / f.length).toFixed(4) : null,
+    physCallsFrame: f.length ? +(physN / f.length).toFixed(2) : null,
+    physSnapMsPerSec: span ? +((snap.ms * 1000) / span).toFixed(3) : null,
+    physSimMsPerSec: span ? +((sim.ms * 1000) / span).toFixed(3) : null,
+  };
+}
+
 class Recorder {
   on = false;
   frames: Frame[] = [];
@@ -228,6 +336,14 @@ class Recorder {
   last = 0;
   /** React's commits of the HUD while measuring (ms each; the profiling build only). */
   react: number[] = [];
+  /** Inside a frame's requestAnimationFrame callbacks (vehicle physics is counted to it). */
+  inFrame = false;
+  /**
+   * Vehicle and aircraft physics outside the frames (vehicle audit, 2026-12-08): the client's
+   * reconciliation when a snapshot arrives, and the in-page match's own step (the server's).
+   */
+  physSnap = { ms: 0, n: 0 };
+  physSim = { ms: 0, n: 0 };
   start() {
     this.frames = [];
     this.gpu = [];
@@ -235,7 +351,57 @@ class Recorder {
     this.long = [];
     this.heap = [];
     this.react = [];
+    this.physSnap = { ms: 0, n: 0 };
+    this.physSim = { ms: 0, n: 0 };
     this.on = true;
+  }
+  /** One call of stepVehicle or stepAircraft (build.mjs wraps them), `ms` long. */
+  phys(ms: number) {
+    if (!this.on) return;
+    if ((L as { __labInSim?: boolean }).__labInSim) {
+      this.physSim.ms += ms;
+      this.physSim.n++;
+    } else if (this.inFrame && this.cur) {
+      this.cur.physMs += ms;
+      this.cur.physN++;
+    } else {
+      this.physSnap.ms += ms;
+      this.physSnap.n++;
+    }
+  }
+  /** The view as the frame left it (see Frame.view): the arena's camera and your vehicle. */
+  view(f: Frame) {
+    if (!this.on) return;
+    const page = L as {
+      __labCamera?: { matrixWorld: { elements: number[] }; fov: number };
+      __labCarPose?: { x: number; y: number; z: number; yaw: number } | null;
+      __labPlanePose?: { x: number; y: number; z: number } | null;
+    };
+    const cam = page.__labCamera;
+    if (!cam) return;
+    const e = cam.matrixWorld.elements;
+    const car = page.__labCarPose ?? null,
+      plane = page.__labPlanePose ?? null;
+    const v = car ?? plane;
+    f.view = [
+      e[12]!,
+      e[13]!,
+      e[14]!,
+      -e[8]!,
+      -e[9]!,
+      -e[10]!,
+      e[0]!,
+      e[1]!,
+      e[2]!,
+      e[4]!,
+      e[5]!,
+      e[6]!,
+      v ? v.x : NaN,
+      v ? v.y : NaN,
+      v ? v.z : NaN,
+      car ? car.yaw : NaN,
+      cam.fov,
+    ];
   }
   reactCommit(ms: number) {
     if (this.on) this.react.push(ms);
@@ -257,6 +423,9 @@ class Recorder {
       tex: 0,
       links: 0,
       render: 0,
+      view: null,
+      physMs: 0,
+      physN: 0,
     };
     this.tickAcc = 0;
     this.calls = 0;
@@ -378,7 +547,9 @@ class Recorder {
       none = f.filter((x) => x.up === 0);
     const sentMB = mb(f.reduce((a, x) => a + x.up, 0)),
       texMB = mb(f.reduce((a, x) => a + x.tex, 0));
+    const views = viewStats(f, this.physSnap, this.physSim, span);
     return {
+      ...views,
       frames: f.length,
       seconds: +(span / 1000).toFixed(1),
       fps: span ? +(((f.length - 1) * 1000) / span).toFixed(1) : null,
@@ -580,12 +751,18 @@ window.requestAnimationFrame = (cb: FrameRequestCallback) =>
   raf((t) => {
     const frame = rec.frameStart(t);
     const s = performance.now();
+    rec.inFrame = true;
     try {
       cb(t);
     } finally {
+      rec.inFrame = false;
       frame.cb += performance.now() - s;
+      rec.view(frame);
     }
   });
+// Vehicle and aircraft physics (build.mjs wraps stepVehicle and stepAircraft): its time, by
+// whether a frame, a snapshot or the in-page match ran it.
+(L as unknown as { __labPhys: (ms: number) => void }).__labPhys = (ms) => rec.phys(ms);
 // The in-page match steps on a 33 ms interval (client-sim entry.ts): time it apart.
 const si = window.setInterval.bind(window);
 window.setInterval = ((fn: TimerHandler, ms?: number, ...args: unknown[]) =>
