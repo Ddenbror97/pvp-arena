@@ -189,6 +189,25 @@ export class AircraftClient {
   private readonly next = {} as Aircraft;
   /** `ticks` when `next` was made (it is the next tick only of the prediction it came from). */
   private nextOf = -1;
+  /** The controls `next` was stepped with, and the object handed to the step (both refilled). */
+  private readonly nextKey: FlightInput = {
+    elev: 0,
+    ail: 0,
+    rud: 0,
+    thr: 0,
+    flaps: 0,
+    engine: false,
+    brake: false,
+  };
+  private readonly nextIn: FlightInput = {
+    elev: 0,
+    ail: 0,
+    rud: 0,
+    thr: 0,
+    flaps: 0,
+    engine: false,
+    brake: false,
+  };
   /** Counts every change of `predicted` (a step, a reconciliation). */
   private ticks = 0;
   /** The view's offset from the prediction's correction (fades out): position, metres. */
@@ -328,6 +347,10 @@ export class AircraftClient {
    * keys are still held at that tick it is the tick itself, so the view passes from one tick to
    * the next without a seam; a key pressed now shows in this frame (the view used to trail the
    * prediction by a tick).
+   *
+   * Stepped again only when the prediction or the controls have changed since: the same tick
+   * with the same controls is the same step (`clock` only times an engine start). A step every
+   * frame cost 0.1–0.25 ms a frame on the RTX 2050 at 144 Hz, where a frame has 6.9.
    */
   preview(
     world: StaticWorld,
@@ -335,9 +358,35 @@ export class AircraftClient {
     input: Partial<FlightWire> & { jump?: boolean },
     clock: number,
   ) {
-    if (this.seat !== 0 || !this.predicted) return;
-    Object.assign(this.next, this.predicted);
-    stepAircraft(world, meta, this.next, flightOf(input, this.predicted), clock, TICK);
+    const p = this.predicted;
+    if (this.seat !== 0 || !p) return;
+    const k = this.nextKey;
+    const elev = input.elev ?? 0,
+      ail = input.ail ?? 0,
+      rud = input.rud ?? 0,
+      thr = input.thr ?? p.throttle,
+      flaps = input.flaps ?? p.flaps,
+      brake = !!input.jump;
+    if (
+      this.nextOf === this.ticks &&
+      k.elev === elev &&
+      k.ail === ail &&
+      k.rud === rud &&
+      k.thr === thr &&
+      k.flaps === flaps &&
+      k.brake === brake
+    )
+      return;
+    k.elev = elev;
+    k.ail = ail;
+    k.rud = rud;
+    k.thr = thr;
+    k.flaps = flaps;
+    k.brake = brake;
+    // (A copy for the step: a wreck's step zeroes the controls it is given.)
+    Object.assign(this.nextIn, k);
+    Object.assign(this.next, p);
+    stepAircraft(world, meta, this.next, this.nextIn, clock, TICK);
     this.nextOf = this.ticks;
   }
 
