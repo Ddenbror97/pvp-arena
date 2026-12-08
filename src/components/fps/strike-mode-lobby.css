@@ -408,22 +408,129 @@
   outline-offset: 2px;
 }
 .strike-mode-lobby .strike-panel-heading {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 .strike-mode-lobby .strike-panel-heading h2 {
-  font-size: 15px;
+  font-size: 12px;
 }
 .strike-mode-lobby .strike-panel-heading h2 span {
   display: inline-block;
-  border-radius: 6px;
-  padding: 2px 7px;
-  color: #fff;
-  background: #7e2cc0;
+  border-radius: 5px;
+  padding: 2px 6px;
+  color: #9dedff;
+  background: #60ddff1a;
 }
 .strike-mode-lobby .strike-room-list-v2 li {
-  padding: 9px 8px;
-  border-color: #c88aff25;
-  background: #0a0814a8;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  min-height: 52px;
+  padding: 6px 2px;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid #b6edff1a;
+  border-radius: 0;
+  background: transparent;
+}
+.strike-mode-lobby .strike-room-list-v2 li:hover {
+  background: #b6edff09;
+}
+.strike-mode-lobby .strike-room-list-v2 {
+  gap: 0;
+}
+.strike-mode-lobby .strike-room-list-v2 .strike-row-details strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.strike-mode-lobby .strike-room-list-v2 .strike-row-details span {
+  font-size: 9px;
+  color: #b1c5d4;
+}
+.strike-mode-lobby .strike-room-price {
+  gap: 2px;
+}
+.strike-mode-lobby .strike-room-price strong {
+  font-size: 12px;
+}
+.strike-mode-lobby .strike-room-price small {
+  font-size: 9px;
+  color: #b1c5d4;
+}
+.strike-mode-lobby .strike-room-list-v2 .strike-join {
+  min-width: 44px;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 1px solid #62e8ff70;
+  border-radius: 6px;
+  background: #32c7ee18;
+  color: #c7f7ff;
+  font-size: 11px;
+}
+.strike-mode-lobby .strike-room-list-v2 .strike-join:not(:disabled):hover {
+  background: #32c7ee38;
+}
+.strike-mode-lobby .strike-cash-panel:has(.strike-open-games) > .strike-panel {
+  display: flex;
+  padding: 10px 16px;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+.strike-mode-lobby .strike-open-games {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+.strike-mode-lobby .strike-open-games > :not(.strike-rooms-body) {
+  flex-shrink: 0;
+}
+.strike-mode-lobby .strike-rooms-body {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #8cddec55 transparent;
+  min-height: 52px;
+  overscroll-behavior: contain;
+}
+.strike-mode-lobby .strike-open-games .strike-panel-heading button {
+  min-width: 28px;
+  min-height: 28px;
+  color: #9bddeb;
+}
+.strike-mode-lobby .strike-room-filters {
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.strike-mode-lobby .strike-room-filters label {
+  gap: 2px;
+  color: #b1c5d4;
+  font-size: 9px;
+}
+.strike-mode-lobby .strike-room-filters select {
+  min-height: 28px;
+  padding: 4px 6px;
+  border-color: #93e5f530;
+  background: #0b26363d;
+  font-size: 10px;
+}
+.strike-mode-lobby .strike-room-pagination {
+  margin-top: 6px;
+  font-size: 10px;
+  color: #c5dce5;
+}
+.strike-mode-lobby .strike-room-pagination button {
+  min-width: 28px;
+  min-height: 28px;
+  border-color: #93e5f530;
+  border-radius: 6px;
+  color: #bcefff;
+}
+.strike-mode-lobby .strike-open-games .strike-panel-footnote {
+  margin-top: 6px;
+  font-size: 9px;
+  line-height: 1.4;
+  color: #b1c5d4;
 }
 .strike-mode-picker {
   margin-top: auto;
