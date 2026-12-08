@@ -7,6 +7,8 @@
  * detects it), `__labSize` ([w, h] CSS px of the game's area), `__labPlan` (scenario names;
  * default: all). Open the page with `?loot=1&vehicles=1&immortal=1`. Results: `window.__lab`.
  */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import "./patches";
 import "../client-sim/ui";
 import { BACKPACK_SKIN_IDS } from "@/lib/fps/backpack-skins";
@@ -17,7 +19,7 @@ import { ITEMS } from "@/lib/fps/br/items";
 import { pickUp } from "@/lib/fps/br/inventory";
 import { MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "@/lib/fps/br/mine-layout";
 import { CELL_SIZE, CELLS, cellTrees, TREE_STRIDE } from "@/lib/fps/br/vegetation";
-import { WORLD_HALF } from "@/lib/fps/br/world";
+import { WORLD_ASSETS, WORLD_HALF } from "@/lib/fps/br/world";
 
 type RecFrame = { t: number; cb: number; calls: number; tris: number };
 type Rec = {
@@ -115,19 +117,31 @@ function snapshot() {
   };
 }
 
-/** Records `ms` of play while `during(progress)` steers (look, keys). */
-async function measure(name: string, ms: number, during?: (p: number) => void) {
+/**
+ * Records `ms` of play while `during(progress)` steers (look, keys); `until`: stops sooner once
+ * it holds (a landing).
+ */
+async function measure(
+  name: string,
+  ms: number,
+  during?: (p: number) => void,
+  until?: () => boolean,
+) {
   log(`measure ${name} (${phase()})`);
   const rec = L.__labRec;
   const before = rec.total;
+  // (The leg before's own sums ran in this task: a few frames first, so that neither they
+  // nor the long task they made are counted as this leg's.)
+  await wait(200);
   const gl0 = glTotals();
   rec.start();
   const t0 = performance.now();
-  while (performance.now() - t0 < ms) {
+  while (performance.now() - t0 < ms && !until?.()) {
     during?.((performance.now() - t0) / ms);
     await wait(16);
   }
   const r = rec.stop();
+  ms = performance.now() - t0;
   const gl1 = glTotals();
   const result = {
     ...r,
@@ -267,6 +281,148 @@ async function waitFor(test: () => boolean, ms: number) {
   while (!test() && performance.now() - t0 < ms) await wait(100);
   return test();
 }
+
+/**
+ * The staged loading as it happens (staged-loading audit, 2026-12-08; build.mjs hands over the
+ * props' state). Since #540 Ready waits for the far and middle LODs only; each model's near LOD
+ * comes after, nearest the camera first. `nearAt`: when each model's near LOD was ready to draw
+ * (compiled), and where the camera was then: inside the model's near ring, the change from its
+ * middle LOD happened in view of a player who could tell (an upgrade seen).
+ */
+type PropState = { id: string; lods: unknown[]; ring: [number, number, number] };
+type LabProps = {
+  states: Map<string, PropState>;
+  byModel: Map<string, Array<{ x: number; z: number }>>;
+};
+const labProps = () => (globalThis as { __labProps?: LabProps }).__labProps ?? null;
+const nearAt = new Map<string, number>();
+const upgradesSeen: number[] = [];
+const nearestPlacement = (id: string, x: number, z: number) => {
+  let d = Infinity;
+  for (const q of labProps()?.byModel.get(id) ?? []) d = Math.min(d, Math.hypot(q.x - x, q.z - z));
+  return d;
+};
+(globalThis as { __labLod?: (id: string, level: number) => void }).__labLod = (id, level) => {
+  if (level !== 0) return;
+  const s = labProps()?.states.get(id);
+  if (!s || s.lods.length < 2) return;
+  nearAt.set(id, performance.now());
+  try {
+    const [x, , z] = (arena().debug() as { camera: number[] }).camera as [number, number, number];
+    const d = nearestPlacement(id, x, z);
+    if (d <= s.ring[0]) upgradesSeen.push(Math.round(d));
+  } catch {
+    // (Before the arena exists: no view to see it in.)
+  }
+};
+/** What each LOD's making cost (build.mjs LOAD_COST): the near LODs' total and the dearest. */
+const loadCost = { n: 0, ms: 0, top: [] as Array<[string, number, number]> };
+(globalThis as { __labLoadMs?: (id: string, level: number, ms: number) => void }).__labLoadMs = (
+  id,
+  level,
+  ms,
+) => {
+  if (level !== 0) return;
+  loadCost.n++;
+  loadCost.ms += ms;
+  if (loadCost.top.length < 10 || ms > loadCost.top.at(-1)![1]) {
+    loadCost.top.push([id, +ms.toFixed(1), Math.round(performance.now() - L.__labT0)]);
+    loadCost.top.sort((a, b) => b[1] - a[1]).splice(10);
+  }
+};
+const multiLod = () => [...(labProps()?.states.values() ?? [])].filter((s) => s.lods.length > 1);
+/**
+ * Placements within `r` m of (x, z) drawn at their middle LOD because their near LOD has not
+ * come (only those inside their own near ring, where the near LOD would be drawn): models,
+ * placements, the nearest, and a few names.
+ */
+function missingNear(x: number, z: number, r = Infinity) {
+  let models = 0,
+    placements = 0,
+    nearest = Infinity;
+  const names: string[] = [];
+  for (const s of multiLod()) {
+    if (nearAt.has(s.id)) continue;
+    let n = 0;
+    for (const q of labProps()!.byModel.get(s.id) ?? []) {
+      const d = Math.hypot(q.x - x, q.z - z);
+      if (d <= Math.min(r, s.ring[0])) {
+        n++;
+        nearest = Math.min(nearest, d);
+      }
+    }
+    if (!n) continue;
+    models++;
+    placements += n;
+    if (names.length < 10) names.push(s.id);
+  }
+  return {
+    models,
+    placements,
+    nearestM: Number.isFinite(nearest) ? Math.round(nearest) : null,
+    names,
+  };
+}
+/** The near LODs' files (the manifest's first LOD of each model that has more than one). */
+let nearFiles: Set<string> | null = null;
+const LAB_FETCH: RequestInit = {};
+// (The lab's own read: round the simulated link and the cold store, as the in-page match's.)
+(globalThis as { __labSimInits?: WeakSet<object> }).__labSimInits?.add(LAB_FETCH);
+void fetch(WORLD_ASSETS.models, LAB_FETCH)
+  .then((r) => r.json() as Promise<{ models: Record<string, { lods: Array<{ file: string }> }> }>)
+  .then((m) => {
+    nearFiles = new Set(
+      Object.values(m.models).flatMap((x) => (x.lods.length > 1 ? [x.lods[0]!.file] : [])),
+    );
+  })
+  .catch(() => {});
+/** What a download of the page's own was, by where it is kept (and the near LODs apart). */
+function kindOf(path: string) {
+  if (path.startsWith("/fps/br/models/") && path.endsWith(".glb"))
+    return nearFiles?.has(path) ? "nearLods" : "islandModels";
+  if (path.startsWith("/fps/br/textures/")) return "islandPictures";
+  if (path.startsWith("/fps/br/ground/")) return "ground";
+  if (path.startsWith("/fps/br/")) return "islandOther";
+  if (path.startsWith("/fps/models/")) return "gameModels";
+  if (path.startsWith("/fps/audio/")) return "audio";
+  return "other";
+}
+/**
+ * The page's own downloads that ended in [t0, t1): requests, MB on the wire and decoded, and
+ * MB on the wire by kind (what a cold load moved, compressed as the site sends it).
+ */
+function downloads(t0: number, t1: number) {
+  const res = (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).filter(
+    (r) => r.responseEnd >= t0 && r.responseEnd < t1 && r.name.startsWith(location.origin),
+  );
+  const mb = (n: number) => +(n / 1048576).toFixed(1);
+  const kinds: Record<string, number> = {};
+  for (const r of res) {
+    const k = kindOf(new URL(r.name).pathname);
+    kinds[k] = (kinds[k] ?? 0) + (r.transferSize || 0);
+  }
+  return {
+    requests: res.length,
+    transferMB: mb(res.reduce((a, r) => a + (r.transferSize || 0), 0)),
+    decodedMB: mb(res.reduce((a, r) => a + (r.decodedBodySize || 0), 0)),
+    byKindMB: Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, mb(v)])),
+  };
+}
+/** The camera's ground position, read at most every 250 ms (debug() builds a large object). */
+let camAt = -Infinity,
+  camXZ: [number, number] = [0, 0];
+const camera2d = () => {
+  if (performance.now() - camAt > 250) {
+    const c = (arena().debug() as { camera: number[] }).camera;
+    camXZ = [c[0]!, c[2]!];
+    camAt = performance.now();
+  }
+  return camXZ;
+};
+const heapMB = () => {
+  const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+  return m ? Math.round(m.usedJSHeapSize / 1048576) : null;
+};
 
 const PLACES: Record<string, [number, number, boolean?]> = {
   downtown: [1300, 420],
@@ -712,7 +868,310 @@ function dress(wear: Wear) {
   return k;
 }
 
+/**
+ * What the scene holds in typed arrays (MB): its geometries' attributes and indices, each
+ * buffer once, and the instances' matrices. The heap's other part is the page's own objects
+ * and whatever is waiting to be collected.
+ */
+function heldBytes() {
+  const scene = sceneRoot() as unknown as { traverse(f: (o: unknown) => void): void } | undefined;
+  if (!scene) return null;
+  const seen = new Set<ArrayBufferLike>();
+  let geometry = 0,
+    instances = 0,
+    meshes = 0;
+  const add = (a: { buffer: ArrayBufferLike } | undefined | null) => {
+    if (!a?.buffer || seen.has(a.buffer)) return 0;
+    seen.add(a.buffer);
+    return a.buffer.byteLength;
+  };
+  scene.traverse((o) => {
+    const m = o as {
+      geometry?: {
+        index: { array: { buffer: ArrayBufferLike } } | null;
+        attributes: Record<
+          string,
+          { array?: { buffer: ArrayBufferLike }; data?: { array: { buffer: ArrayBufferLike } } }
+        >;
+      };
+      instanceMatrix?: { array: { buffer: ArrayBufferLike } };
+    };
+    if (!m.geometry) return;
+    meshes++;
+    geometry += add(m.geometry.index?.array);
+    for (const a of Object.values(m.geometry.attributes)) geometry += add(a.array ?? a.data?.array);
+    instances += add(m.instanceMatrix?.array);
+  });
+  return {
+    meshes,
+    geometryMB: +(geometry / 1048576).toFixed(0),
+    instancesMB: +(instances / 1048576).toFixed(0),
+  };
+}
+
+/**
+ * The textures the scene's materials show: distinct pictures (sources), distinct GPU textures
+ * (a picture once per sampling it is shown with), their size with mipmaps, and the pictures
+ * shown with more than one sampling.
+ */
+function textureCensus() {
+  const scene = sceneRoot() as unknown as { traverse(f: (o: unknown) => void): void } | undefined;
+  if (!scene) return null;
+  type Tex = {
+    isTexture?: boolean;
+    source: { uuid: string; data?: { width?: number; height?: number } | null };
+    wrapS: number; wrapT: number; magFilter: number; minFilter: number; anisotropy: number;
+    format: number; type: number; colorSpace: string; flipY: boolean; generateMipmaps: boolean;
+    premultiplyAlpha: boolean; unpackAlignment: number; internalFormat: string | null;
+  }; // prettier-ignore
+  const textures = new Set<Tex>();
+  scene.traverse((o) => {
+    const mat = (o as { material?: unknown }).material;
+    for (const m of Array.isArray(mat) ? mat : mat ? [mat] : [])
+      for (const v of Object.values(m as object)) if ((v as Tex)?.isTexture) textures.add(v as Tex);
+  });
+  const gpu = new Map<string, number>(),
+    perSource = new Map<string, Set<string>>();
+  for (const t of textures) {
+    const d = t.source.data;
+    const px = (d?.width ?? 0) * (d?.height ?? 0);
+    const key = [t.wrapS, t.wrapT, t.magFilter, t.minFilter, t.anisotropy, t.internalFormat, t.format,
+      t.type, t.generateMipmaps, t.premultiplyAlpha, t.flipY, t.unpackAlignment, t.colorSpace].join(); // prettier-ignore
+    gpu.set(t.source.uuid + "|" + key, (px * 4 * 4) / 3);
+    if (!perSource.has(t.source.uuid)) perSource.set(t.source.uuid, new Set());
+    perSource.get(t.source.uuid)!.add(key);
+  }
+  let extra = 0;
+  for (const keys of perSource.values()) extra += keys.size - 1;
+  return {
+    textures: textures.size,
+    pictures: perSource.size,
+    gpuTextures: gpu.size,
+    gpuMB: +([...gpu.values()].reduce((a, b) => a + b, 0) / 1048576).toFixed(0),
+    picturesShownTwoWays: [...perSource.values()].filter((k) => k.size > 1).length,
+    extraGpuTextures: extra,
+  };
+}
+
 const SCENARIOS: Record<string, () => Promise<void>> = {
+  /**
+   * The staged loading, from Ready to the last near LOD (staged-loading audit, 2026-12-08). Run
+   * alone on a fresh page (`__labPlan = ["stream"]`), with `__labStream = false` for the A/B
+   * (Ready with every LOD, as before #540), and patches.ts's `__labCold` / `__labNet` for a
+   * first visit over a given link. `__labWarmS`: seconds on the ground before take-off (20
+   * unless given; 0 is a late joiner, the plane at once). The jump is at the first moment and
+   * the descent the fastest (canopy dive), so the landing is as early as a player's can be;
+   * then a town is entered on foot (`__labTown`, Downtown unless given) while the rest streams.
+   */
+  async stream() {
+    if (!labProps()) return log("no props state (build.mjs swap)");
+    const st: Record<string, unknown> = {};
+    out.stream = st;
+    const all = multiLod().length;
+    const t0 = L.__labT0;
+    const readyAt = t0 + (out.hudMs as number);
+    const inBy = (t: number) => [...nearAt.values()].filter((at) => at <= t).length;
+    const heapLine: Array<[number, number | null, number]> = [];
+    const heapTimer = setInterval(() => {
+      if (heapLine.length < 400)
+        heapLine.push([+((performance.now() - readyAt) / 1000).toFixed(0), heapMB(), nearAt.size]);
+    }, 2000);
+    st.multiLodModels = all;
+    st.nearAtReady = inBy(readyAt);
+    st.atReady = {
+      ...downloads(0, readyAt),
+      heapMB: heapMB(),
+      gl: glTotals(),
+    };
+    // Every change of your phase, when (s after Ready): plane, parachute, ground, swim.
+    const phases: Array<[number, string]> = [];
+    st.phases = phases;
+    const notePhase = () => {
+      const now = phase();
+      if (phases.at(-1)?.[1] !== now)
+        phases.push([+((performance.now() - readyAt) / 1000).toFixed(1), now]);
+    };
+    const leg = async (
+      name: string,
+      ms: number,
+      during0?: (p: number) => void,
+      until?: () => boolean,
+    ) => {
+      const during = (p: number) => {
+        notePhase();
+        during0?.(p);
+      };
+      const a = performance.now(),
+        n0 = nearAt.size,
+        seen0 = upgradesSeen.length;
+      const r = (await measure(name, ms, during, until)) as Record<string, unknown>;
+      const b = performance.now();
+      (st[name] as unknown) = {
+        seconds: +((b - a) / 1000).toFixed(1),
+        nearLoaded: nearAt.size - n0,
+        upgradesSeen: upgradesSeen.length - seen0,
+        downloads: downloads(a, b),
+        heapMB: heapMB(),
+        frames: {
+          fps: r.fps,
+          medianMs: r.medianMs,
+          p95Ms: r.p95Ms,
+          p99Ms: r.p99Ms,
+          maxMs: r.maxMs,
+          low1: r.low1,
+          over33: r.over33,
+          over50: r.over50,
+          scriptMs: r.scriptMs,
+          scriptP95: r.scriptP95,
+          scriptP99: r.scriptP99,
+          gpuMs: r.gpuMs,
+          gpuP95: r.gpuP95,
+          // Frames that lasted more than one refresh, and the pacer's beat when the leg ended.
+          uneven: r.uneven,
+          over1Refresh: r.over1Refresh,
+          beat: (globalThis as { __labPacer?: { n: number; reason: string } }).__labPacer?.n,
+          longTasks: r.longTasks,
+          longTaskMs: r.longTaskMs,
+          longTaskMax: r.longTaskMax,
+          spikes: r.spikes,
+          sent: r.sent,
+          links: r.links,
+          uploads: r.uploads,
+        },
+      };
+    };
+    const finish = async () => {
+      // The heap once the stream is done, a quiet minute later, and after the page has had to
+      // make room (`__labPressure`: 2 GB of buffers made and dropped, which is when a browser
+      // collects): what of it was garbage (final optimisation pass, 2026-12-08).
+      clearInterval(heapTimer);
+      st.heapTimeline = heapLine;
+      st.heapAtDone = heapMB();
+      st.held = heldBytes();
+      if ((globalThis as { __labPressure?: boolean }).__labPressure) {
+        await wait(((globalThis as { __labQuietS?: number }).__labQuietS ?? 20) * 1000);
+        st.heapAfterQuiet = heapMB();
+        for (let i = 0; i < 64; i++) {
+          new ArrayBuffer(32 << 20);
+          await wait(30);
+        }
+        await wait(1500);
+        st.heapAfterPressure = heapMB();
+        st.heldAfterPressure = heldBytes();
+      }
+      st.textures = textureCensus();
+      st.loadCost = { n: loadCost.n, ms: Math.round(loadCost.ms), top: loadCost.top };
+      const last = Math.max(...nearAt.values());
+      st.streamDoneS = nearAt.size >= all ? +((last - readyAt) / 1000).toFixed(1) : null;
+      st.nearIn = nearAt.size;
+      st.upgradesSeen = {
+        count: upgradesSeen.length,
+        within25: upgradesSeen.filter((d) => d <= 25).length,
+        within60: upgradesSeen.filter((d) => d <= 60).length,
+        medianM: [...upgradesSeen].sort((a, b) => a - b)[upgradesSeen.length >> 1] ?? null,
+      };
+      st.end = { heapMB: heapMB(), gl: glTotals(), all: downloads(0, performance.now()) };
+    };
+    // `__labGun`: a gun in hand for the run, so its first-person pictures are drawn (the Low
+    // tier's first-person pack through the game's own loading, 2026-12-08).
+    const inHand = (globalThis as { __labGun?: string }).__labGun;
+    if (inHand) {
+      // (In place of the warm-up's own gun: a gun picked up goes to a free slot, not to hand.)
+      const { state, me } = inside();
+      state.seats[me]!.kit.guns = [null, null, null];
+      state.seats[me]!.kitVersion++;
+      await wait(200);
+      sim().giveGun!(inHand, null, null);
+      await wait(800);
+    }
+    const warmS = (globalThis as { __labWarmS?: number }).__labWarmS ?? 20;
+    if (warmS > 0) await leg("s-ground", warmS * 1000, pan(-0.05, 0.5));
+    // `__labGroundOnly`: no flight; the rest of the stream from the airfield, then the heap.
+    if ((globalThis as { __labGroundOnly?: boolean }).__labGroundOnly) {
+      await leg("s-rest", 120000, pan(-0.05, 0.5), () => nearAt.size >= all);
+      await finish();
+      return;
+    }
+    sim().takeOff!();
+    if (!(await waitFor(() => phase() === "plane", 20000))) return log("no plane");
+    const flying = performance.now();
+    // Out over a town: the town the route passes nearest (`__labJumpAt` to choose one), where
+    // the plane comes closest to it (or after 150 s). The descent is the fastest a player's can be.
+    const route = (inside().state as { route: { a: number[]; dir: number[]; length: number } })
+      .route;
+    const along = (x: number, z: number) =>
+      Math.max(
+        0,
+        Math.min(
+          route.length,
+          (x - route.a[0]!) * route.dir[0]! + (z - route.a[1]!) * route.dir[1]!,
+        ),
+      );
+    const off = (x: number, z: number) => {
+      const t = along(x, z);
+      return Math.hypot(route.a[0]! + route.dir[0]! * t - x, route.a[1]! + route.dir[1]! * t - z);
+    };
+    const towns = ["downtown", "northstar", "millhaven", "crossroads", "riverwood", "blackwater",
+      "bayview", "fishers-cove", "east-works", "military-base"]; // prettier-ignore
+    const given = (globalThis as { __labJumpAt?: [number, number] }).__labJumpAt;
+    const town = given
+      ? "given"
+      : towns.reduce((a, b) => (off(...PLACES[b]!.slice(0, 2) as [number, number]) <
+          off(...PLACES[a]!.slice(0, 2) as [number, number]) ? b : a)); // prettier-ignore
+    const [jx, jz] = given ?? (PLACES[town]!.slice(0, 2) as [number, number]);
+    let closest = Infinity;
+    await leg("s-plane", 150000, pan(-0.25, 0.25), () => {
+      const [x, z] = camera2d();
+      const d = Math.hypot(x - jx, z - jz);
+      if (d < closest) closest = d;
+      return d > closest + 40 && closest < off(jx, jz) + 400;
+    });
+    st.jump = {
+      town,
+      routeOffM: Math.round(off(jx, jz)),
+      closestM: Math.round(closest),
+      at: camera2d().map(Math.round),
+    };
+    for (let i = 0; i < 40 && phase() === "plane"; i++) {
+      await hold("Space", 400);
+      await waitFor(() => phase() !== "plane", 1500);
+    }
+    if (!(await waitFor(() => phase() === "parachute", 8000))) return log(`no canopy (${phase()})`);
+    key("KeyQ", true);
+    await leg(
+      "s-descent",
+      120000,
+      pan(-0.55, 0.5),
+      () => !["plane", "freefall", "parachute"].includes(phase()),
+    );
+    st.landedAs = phase();
+    key("KeyQ", false);
+    const [lx, , lz] = (arena().debug() as { camera: number[] }).camera as [number, number, number];
+    st.landing = {
+      at: [Math.round(lx), Math.round(lz)],
+      sinceReadyS: +((performance.now() - readyAt) / 1000).toFixed(1),
+      sinceTakeOffS: +((performance.now() - flying) / 1000).toFixed(1),
+      nearIn: nearAt.size,
+      // What is drawn at its middle LOD where you stand: within 25 m (the building you run into),
+      // 100 m, and everything within its own near ring.
+      missing25: missingNear(lx, lz, 25),
+      missing100: missingNear(lx, lz, 100),
+      missingRing: missingNear(lx, lz),
+    };
+    await leg("s-landed", 15000, pan(-0.05, 1));
+    st.landedAfter15s = { missing25: missingNear(lx, lz, 25), missingRing: missingNear(lx, lz) };
+    // On foot into a town while the rest streams (a player arriving by road or zip line).
+    const [tx, tz] = PLACES[(globalThis as { __labTown?: string }).__labTown ?? "downtown"]!;
+    const s = spot(tx, tz);
+    sim().place!(s.x, s.z, s.y + 0.05, s.y + 1);
+    arena().look(openYaw(s.x, s.z, s.y), -0.04);
+    st.townArrival = { missing25: missingNear(s.x, s.z, 25), missingRing: missingNear(s.x, s.z) };
+    await leg("s-town", 15000, pan(-0.04, 1));
+    st.townAfter15s = { missing25: missingNear(s.x, s.z, 25), missingRing: missingNear(s.x, s.z) };
+    // The rest of the stream (or two minutes of it).
+    await leg("s-rest", 120000, pan(-0.04, 0.5), () => nearAt.size >= all);
+    await finish();
+  },
   async warmup() {
     await measure("warmup-airfield", 8000, pan(-0.05, 0.5));
   },
@@ -1093,6 +1552,370 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     }
   },
   /**
+   * The first-person textures at half size against full size, the same frame drawn both ways
+   * (final optimisation pass, 2026-12-08: the Low tier's first-person pack). For each gun and
+   * pose the view (guns, hands, sleeves) is drawn into a target of the frame's own size with
+   * the pictures as loaded, then with some of them at half size (made in the page from the
+   * same pictures), and the two are compared where the view covers the frame: PSNR, the
+   * largest difference, the share of pixels that differ by more than 3 and 10 of 255, and
+   * SSIM (8 px blocks of brightness). Which are halved: the shared pack's pictures over 512 px
+   * (`packAll`), only those of 1536 px and over (`packBig`), one kind of them at a time
+   * (`packBase`, `packNormal`, `packOrm`), and the gun files' own (`ownAll`).
+   * `__labVmPack`: a pack file to compare instead (its pictures by key), as `pack`.
+   * Also lists the pictures each gun's view shows: whose (the shared pack's, by key, or the
+   * gun file's own), where, and their size. `__labVmShot(gun, pose, variant)` puts a matched
+   * pair on the page, full size left and the variant right, for a screenshot.
+   */
+  async vmtex() {
+    const d = arena().debug() as unknown as {
+      renderer: THREE.WebGLRenderer;
+      viewScene: THREE.Scene;
+    };
+    const { renderer, viewScene } = d;
+    let cam: THREE.PerspectiveCamera | null = null;
+    viewScene.traverse((o) => {
+      if ((o as THREE.PerspectiveCamera).isPerspectiveCamera) cam = o as THREE.PerspectiveCamera;
+    });
+    if (!cam) return log("no view camera");
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    const W = size.x,
+      H = size.y;
+    const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType, depthBuffer: true });
+    type Tex = THREE.Texture;
+    type Mat = THREE.Material & Record<string, unknown>;
+    const SLOTS = ["map", "normalMap", "metalnessMap", "roughnessMap", "aoMap", "emissiveMap"];
+    const KIND: Record<string, string> = {
+      map: "base", emissiveMap: "base", normalMap: "normal",
+      metalnessMap: "orm", roughnessMap: "orm", aoMap: "orm",
+    }; // prettier-ignore
+    /** The pictures the view's shown meshes draw with, and where each is used. */
+    const inUse = () => {
+      const used = new Map<Tex, { slots: Set<string>; at: Array<[Mat, string]> }>();
+      viewScene.traverseVisible((o) => {
+        const mat = (o as { material?: Mat | Mat[] }).material;
+        for (const m of Array.isArray(mat) ? mat : mat ? [mat] : [])
+          for (const slot of SLOTS) {
+            const t = m[slot] as Tex | null | undefined;
+            if (!t?.isTexture) continue;
+            let u = used.get(t);
+            if (!u) used.set(t, (u = { slots: new Set(), at: [] }));
+            u.slots.add(slot);
+            u.at.push([m, slot]);
+          }
+      });
+      return used;
+    };
+    const long = (t: Tex) => {
+      const im = t.image as { width?: number; height?: number } | null;
+      return Math.max(im?.width ?? 0, im?.height ?? 0);
+    };
+    const halves = new Map<Tex, Tex>();
+    const halfOf = async (t: Tex) => {
+      let h = halves.get(t);
+      if (!h) {
+        const im = t.image as ImageBitmap;
+        const bm = await createImageBitmap(im, {
+          resizeWidth: Math.max(1, im.width >> 1),
+          resizeHeight: Math.max(1, im.height >> 1),
+          resizeQuality: "medium",
+          premultiplyAlpha: "none",
+          colorSpaceConversion: "none",
+        });
+        h = t.clone();
+        h.source = new THREE.Source(bm);
+        h.needsUpdate = true;
+        halves.set(t, h);
+      }
+      return h;
+    };
+    // Pack files' pictures by key (a Low pack as built, to check it: `__labVmPack`, one URL
+    // or several, compared as `pack`, `pack1`, …).
+    const packUrls = ([] as string[]).concat(
+      (globalThis as { __labVmPack?: string | string[] }).__labVmPack ?? [],
+    );
+    const packs: Array<Map<string, Tex>> = [];
+    for (const url of packUrls) {
+      const g = await new GLTFLoader().loadAsync(url);
+      const mats = (await g.parser.getDependencies("material")) as THREE.MeshStandardMaterial[];
+      const packed = new Map<string, Tex>();
+      for (const m of mats) if (m.map) packed.set(m.name, m.map);
+      packs.push(packed);
+    }
+    const packName = (i: number) => (i ? `pack${i}` : "pack");
+    const shared = (t: Tex) => !!(t.userData as { sharedKey?: string }).sharedKey;
+    const kinds = (s: Set<string>, kind: string) => [...s].every((x) => KIND[x] === kind);
+    // The pack's pictures (what a Low pack file can change), and the gun files' own.
+    const VARIANTS: Record<string, (t: Tex, slots: Set<string>) => boolean> = {
+      packAll: (t) => shared(t) && long(t) > 512,
+      packBig: (t) => shared(t) && long(t) >= 1536,
+      packBase: (t, s) => shared(t) && long(t) > 512 && kinds(s, "base"),
+      packNormal: (t, s) => shared(t) && long(t) > 512 && kinds(s, "normal"),
+      packOrm: (t, s) => shared(t) && long(t) > 512 && kinds(s, "orm"),
+      ownAll: (t) => !shared(t) && long(t) > 512,
+    };
+    const draw = () => {
+      const was = renderer.getRenderTarget(),
+        colour = renderer.getClearColor(new THREE.Color()),
+        alpha = renderer.getClearAlpha();
+      renderer.setRenderTarget(rt);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(viewScene, cam!);
+      const px = new Float32Array(W * H * 4);
+      renderer.readRenderTargetPixels(rt, 0, 0, W, H, px);
+      renderer.setRenderTarget(was);
+      renderer.setClearColor(colour, alpha);
+      return px;
+    };
+    /** Light as the screen shows it: 0-255 after the display's curve. */
+    const shown = (v: number) => Math.round(255 * Math.min(1, Math.max(0, v)) ** (1 / 2.2));
+    const compare = (a: Float32Array, b: Float32Array) => {
+      let n = 0, se = 0, max = 0, over3 = 0, over10 = 0; // prettier-ignore
+      let x0 = W, y0 = H, x1 = -1, y1 = -1; // prettier-ignore
+      const la = new Float32Array(W * H),
+        lb = new Float32Array(W * H),
+        on = new Uint8Array(W * H);
+      for (let i = 0, k = 0; i < W * H; i++, k += 4) {
+        if (a[k + 3]! <= 0 && b[k + 3]! <= 0) continue;
+        on[i] = 1;
+        n++;
+        let worst = 0;
+        for (let c = 0; c < 3; c++) {
+          const e = Math.abs(shown(a[k + c]!) - shown(b[k + c]!));
+          se += e * e;
+          if (e > worst) worst = e;
+        }
+        if (worst > max) max = worst;
+        if (worst > 3) over3++;
+        if (worst > 10) over10++;
+        la[i] = 0.2126 * shown(a[k]!) + 0.7152 * shown(a[k + 1]!) + 0.0722 * shown(a[k + 2]!);
+        lb[i] = 0.2126 * shown(b[k]!) + 0.7152 * shown(b[k + 1]!) + 0.0722 * shown(b[k + 2]!);
+        const x = i % W,
+          y = (i / W) | 0;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+      // SSIM over 8 px blocks that the view fills.
+      let ssim = 0, blocks = 0, low = 1; // prettier-ignore
+      const C1 = (0.01 * 255) ** 2,
+        C2 = (0.03 * 255) ** 2;
+      for (let by = y0; by + 8 <= y1 + 1; by += 8)
+        for (let bx = x0; bx + 8 <= x1 + 1; bx += 8) {
+          let m = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0; // prettier-ignore
+          for (let y = by; y < by + 8; y++)
+            for (let x = bx; x < bx + 8; x++) {
+              const i = y * W + x;
+              if (!on[i]) continue;
+              m++;
+              sa += la[i]!;
+              sb += lb[i]!;
+              saa += la[i]! ** 2;
+              sbb += lb[i]! ** 2;
+              sab += la[i]! * lb[i]!; // prettier-ignore
+            }
+          if (m < 48) continue;
+          const ma = sa / m, mb = sb / m; // prettier-ignore
+          const va = saa / m - ma * ma, vb = sbb / m - mb * mb, cov = sab / m - ma * mb; // prettier-ignore
+          const v =
+            ((2 * ma * mb + C1) * (2 * cov + C2)) / ((ma * ma + mb * mb + C1) * (va + vb + C2));
+          ssim += v;
+          blocks++;
+          if (v < low) low = v;
+        }
+      return {
+        covered: n,
+        psnr: se ? +(10 * Math.log10((255 * 255) / (se / (n * 3)))).toFixed(1) : 99,
+        max,
+        over3: +((100 * over3) / Math.max(1, n)).toFixed(2),
+        over10: +((100 * over10) / Math.max(1, n)).toFixed(2),
+        ssim: blocks ? +(ssim / blocks).toFixed(4) : 1,
+        ssimLow: +low.toFixed(3),
+        box: [x0, y0, x1, y1],
+      };
+    };
+    const shots = new Map<string, { a: Float32Array; b: Float32Array; box: number[] }>();
+    const wanted = (globalThis as { __labVmKeep?: string[] }).__labVmKeep ?? ["packAll", "pack"];
+    const sample = async (gun: string, pose: string, into: Record<string, unknown>) => {
+      const used = inUse();
+      for (const t of used.keys()) if (long(t) > 512) await halfOf(t);
+      const full = draw();
+      const row: Record<string, unknown> = {};
+      const names = [...Object.keys(VARIANTS), ...packs.map((_, i) => packName(i))];
+      for (const name of names) {
+        const swapped: Array<[Mat, string, Tex]> = [];
+        for (const [t, u] of used) {
+          const key = (t.userData as { sharedKey?: string }).sharedKey;
+          let to: Tex | undefined;
+          const packed = packs[packs.findIndex((_, i) => packName(i) === name)];
+          if (packed) {
+            const p = key ? packed.get(key) : undefined;
+            if (p && p !== t) {
+              // (The pack's picture with this one's own sampling.)
+              let twin = halves.get(p);
+              if (!twin) {
+                twin = t.clone();
+                twin.source = p.source;
+                twin.needsUpdate = true;
+                halves.set(p, twin);
+              }
+              to = twin;
+            }
+          } else if (VARIANTS[name]!(t, u.slots)) to = halves.get(t);
+          if (!to) continue;
+          for (const [m, slot] of u.at) {
+            swapped.push([m, slot, t]);
+            m[slot] = to;
+          }
+        }
+        const px = draw();
+        for (const [m, slot, t] of swapped) m[slot] = t;
+        const c = compare(full, px);
+        row[name] = [c.psnr, c.max, c.over3, c.over10, c.ssim, c.ssimLow];
+        row.covered = c.covered;
+        if (wanted.includes(name))
+          shots.set(`${gun}|${pose}|${name}`, { a: full, b: px, box: c.box });
+      }
+      into[pose] = row;
+      // One picture of the pack at a time (`__labVmKeys`): the worst each does, over every
+      // gun and pose it is seen in, alone at half size.
+      if ((globalThis as { __labVmKeys?: boolean }).__labVmKeys)
+        for (const [t, u] of used) {
+          const key = (t.userData as { sharedKey?: string }).sharedKey;
+          const to = halves.get(t);
+          if (!key || !to || long(t) <= 512) continue;
+          for (const [m, slot] of u.at) m[slot] = to;
+          const c = compare(full, draw());
+          for (const [m, slot] of u.at) m[slot] = t;
+          const w = (keyWorst[key] ??= {
+            size: long(t),
+            kind: [...u.slots].map((x) => KIND[x]).filter((x, i, a) => a.indexOf(x) === i).join("+"), // prettier-ignore
+            psnr: 99,
+            over3: 0,
+            max: 0,
+            at: "",
+          });
+          if (c.psnr < w.psnr) {
+            w.psnr = c.psnr;
+            w.at = `${gun}/${pose}`;
+          }
+          w.over3 = Math.max(w.over3, c.over3);
+          w.max = Math.max(w.max, c.max);
+        }
+    };
+    const keyWorst: Record<
+      string,
+      { size: number; kind: string; psnr: number; over3: number; max: number; at: string }
+    > = {};
+    (globalThis as { __labVmShot?: unknown }).__labVmShot = (
+      gun: string,
+      pose: string,
+      name: string,
+    ) => {
+      const s = shots.get(`${gun}|${pose}|${name}`);
+      if (!s) return [...shots.keys()];
+      const [x0, y0, x1, y1] = s.box as [number, number, number, number];
+      const w = x1 - x0 + 1,
+        h = y1 - y0 + 1;
+      let c = document.getElementById("lab-vm") as HTMLCanvasElement | null;
+      if (!c) {
+        c = document.createElement("canvas");
+        c.id = "lab-vm";
+        c.style.cssText =
+          "position:fixed;left:0;top:0;z-index:99999;background:#3a4148;max-width:100vw;max-height:100vh";
+        document.body.appendChild(c);
+      }
+      c.width = w * 2 + 8;
+      c.height = h;
+      const g = c.getContext("2d")!;
+      for (const [k, px] of [s.a, s.b].entries()) {
+        const im = g.createImageData(w, h);
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++) {
+            // (The target's rows run bottom up.)
+            const i = ((y0 + y) * W + x0 + x) * 4,
+              o = ((h - 1 - y) * w + x) * 4;
+            const al = Math.min(1, Math.max(0, px[i + 3]!));
+            for (let ch = 0; ch < 3; ch++)
+              im.data[o + ch] = shown(px[i + ch]!) * al + 0x40 * (1 - al);
+            im.data[o + 3] = 255;
+          }
+        g.putImageData(im, k * (w + 8), 0);
+      }
+      return [w, h];
+    };
+    const result: Record<string, unknown> = {
+      size: [W, H],
+      tier: (arena().debug() as { tier?: unknown }).tier,
+    };
+    out.vmtex = result;
+    result.keys = keyWorst;
+    const { state, me } = inside();
+    const guns = (globalThis as { __labVmGuns?: string[] }).__labVmGuns ?? ["ak47", "m4", "awp", "hunting", "mp5", "deagle", "spas12"]; // prettier-ignore
+    for (const gun of guns) {
+      const kit = state.seats[me]!.kit;
+      kit.guns = [null, null, null];
+      state.seats[me]!.kitVersion++;
+      await wait(200);
+      sim().giveGun!(gun, null, null);
+      await wait(400);
+      await hold(gun === "deagle" ? "Digit3" : "Digit1", 300);
+      await wait(1800);
+      const g: Record<string, unknown> = {};
+      result[gun] = g;
+      g.pictures = [...inUse()]
+        .map(([t, u]) => {
+          const im = t.image as { width?: number; height?: number } | null;
+          return [
+            (t.userData as { sharedKey?: string }).sharedKey ?? "own",
+            [...u.slots]
+              .map((x) => KIND[x])
+              .filter((x, i, a) => a.indexOf(x) === i)
+              .join("+"),
+            `${im?.width ?? 0}x${im?.height ?? 0}`,
+          ].join(" ");
+        })
+        .sort();
+      const poses: Record<string, unknown> = {};
+      g.poses = poses;
+      await sample(gun, "idle", poses);
+      mouse(2, true);
+      await wait(700);
+      await sample(gun, "aim", poses);
+      mouse(2, false);
+      await wait(500);
+      sim().setMag?.(3);
+      await wait(200);
+      await hold("KeyR", 120);
+      await wait(500);
+      await sample(gun, "reload-a", poses);
+      await wait(700);
+      await sample(gun, "reload-b", poses);
+      await wait(2600);
+      mouse(0, true);
+      await wait(160);
+      await sample(gun, "fire", poses);
+      mouse(0, false);
+      await wait(500);
+      key("ShiftLeft", true);
+      key("KeyW", true);
+      await wait(900);
+      await sample(gun, "sprint", poses);
+      key("KeyW", false);
+      key("ShiftLeft", false);
+      await wait(500);
+      if (gun === "spas12") {
+        await hold("KeyF", 120);
+        await wait(900);
+        await sample(gun, "inspect", poses);
+        await wait(2500);
+      }
+      log(`vmtex ${gun}`);
+    }
+    rt.dispose();
+  },
+  /**
    * A long session (`__labSessionMin` minutes, 15 unless given): round the island's locations
    * again and again, a look and a sprint at each, with what the page holds noted every lap
    * (frame rate, script heap, textures, buffers and programs on the GPU). Does the game get
@@ -1266,6 +2089,8 @@ async function suite() {
           "session",
           "controls",
           "drift",
+          "stream",
+          "vmtex",
         ].includes(n),
     );
   for (const name of plan) {

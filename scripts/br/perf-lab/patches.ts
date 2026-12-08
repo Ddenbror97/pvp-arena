@@ -58,6 +58,69 @@ if ((L as { __labFixed?: boolean }).__labFixed) BrRenderBudget.prototype.update 
 performance.setResourceTimingBufferSize(20000);
 
 /**
+ * The connection, for loading runs (staged-loading audit, 2026-12-08). Set before the import:
+ *
+ *  - `__labCold = true`: every request of the page's own files goes out with `cache: "no-store"`,
+ *    as for a player's first match (nothing is read from the browser's store, nothing is put
+ *    in it: the owner's own cache is left as it was).
+ *  - `__labNet = { mbps, rttMs }`: one link of `mbps` megabits a second that every response of
+ *    the page's own files shares, each answered `rttMs` after it is asked. What is metered is
+ *    what such a link would carry: the site sends models, sounds and tables compressed (the
+ *    zone's compression rule, zstd), so a decoded byte of those counts as the share it was on
+ *    the wire (`WIRE`, measured on the live site and the deploy's files 2026-12-08); pictures,
+ *    MP3 and Opus are sent as they are. Only for cold runs: a file from the store crosses no
+ *    link.
+ */
+{
+  const page = L as { __labCold?: boolean; __labNet?: { mbps: number; rttMs?: number } };
+  const cold = page.__labCold === true,
+    net = page.__labNet;
+  const WIRE: Array<[RegExp, number]> = [
+    [/\.glb$/, 0.62],
+    [/\.json$/, 0.3],
+    [/\.wav$/, 0.86],
+    [/\.bin$/, 0.5],
+  ];
+  /** The in-page match's own requests (build.mjs): the room's side, not the player's. */
+  const simInits = new WeakSet<object>();
+  (L as { __labSimInits?: WeakSet<object> }).__labSimInits = simInits;
+  if (cold || net) {
+    const own = window.fetch.bind(window);
+    /** When the link has sent everything asked of it so far (ms, performance clock). */
+    let linkFree = 0;
+    const bytesPerMs = net ? (net.mbps * 1e6) / 8 / 1000 : Infinity;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const href =
+        typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      const url = new URL(href, location.href);
+      if (url.origin !== location.origin || (init && simInits.has(init))) return own(input, init);
+      if (cold) init = { ...init, cache: "no-store" };
+      if (!net) return own(input, init);
+      if (net.rttMs) await sleep(net.rttMs);
+      const response = await own(input, init);
+      if (!response.body) return response;
+      const share = WIRE.find(([re]) => re.test(url.pathname))?.[1] ?? 1;
+      const metered = response.body.pipeThrough(
+        new TransformStream<Uint8Array, Uint8Array>({
+          async transform(chunk, out) {
+            const now = performance.now();
+            linkFree = Math.max(now, linkFree) + (chunk.byteLength * share) / bytesPerMs;
+            if (linkFree - now > 1) await sleep(linkFree - now);
+            out.enqueue(chunk);
+          },
+        }),
+      );
+      return new Response(metered, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+      });
+    };
+  }
+}
+
+/**
  * Sound. The page's audio is heard by nobody (the benches run at night, on the owner's own
  * machines): every connection to a context's output goes through a gain of nothing, so each
  * sound is still made, mixed and placed, as it is for a player.
@@ -327,6 +390,10 @@ class Recorder {
       low01: low(0.001),
       over33: iv.filter((x) => x > 33.4).length,
       over50: iv.filter((x) => x > 50).length,
+      // Frames that lasted more than one refresh (of the fastest tenth's interval).
+      over1Refresh: iv.length
+        ? +(iv.filter((x) => x > 1.5 * (pct(iv, 0.1) ?? 0)).length / iv.length).toFixed(2)
+        : null,
       scriptMs: pct(cb, 0.5),
       scriptP95: pct(cb, 0.95),
       scriptP99: pct(cb, 0.99),
@@ -868,4 +935,42 @@ try {
   // (No long-task timing in this browser.)
 }
 si(() => rec.sampleHeap(), 500);
+// Long animation frames with what ran in them (`__labLoaf`: [ms since the lab began, the
+// frame's ms, then per script: its ms, how it was called and the function): which task a long
+// gap between frames was. Names are the bundle's own: build with LAB_MINIFY=0 to read them.
+try {
+  const loaf: unknown[] = [];
+  (L as { __labLoaf?: unknown[] }).__labLoaf = loaf;
+  new PerformanceObserver((list) => {
+    for (const e of list.getEntries() as Array<
+      PerformanceEntry & {
+        scripts?: Array<{
+          duration: number;
+          invokerType: string;
+          invoker: string;
+          sourceFunctionName: string;
+          sourceCharPosition: number;
+        }>;
+      }
+    >) {
+      if (e.duration < 100 || loaf.length > 60) continue;
+      loaf.push([
+        Math.round(e.startTime - L.__labT0),
+        Math.round(e.duration),
+        ...(e.scripts ?? [])
+          .filter((x) => x.duration >= 5)
+          .map((x) => [
+            Math.round(x.duration),
+            x.invokerType,
+            x.invoker.slice(0, 40),
+            x.sourceFunctionName,
+            x.sourceCharPosition,
+          ]),
+      ]);
+    }
+  }).observe({ type: "long-animation-frame", buffered: false });
+} catch {
+  // (An engine without the entry type: no list.)
+}
+
 export {};
