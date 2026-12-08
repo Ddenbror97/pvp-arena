@@ -273,8 +273,9 @@ export class BrFrameView {
 }
 
 /**
- * The driven vehicle this frame: its predicted state plus the elapsed part of the next step,
- * so the chase camera and the car's own mesh move every frame instead of 30 times a second.
+ * The driven vehicle this frame: between its predicted state and its next whole step (the
+ * elapsed part of the way), so the chase camera and the car's own mesh move every frame instead
+ * of 30 times a second.
  *
  * And over a correction (owner, 2026-11-14: "while driving … trees is shifting and the ground
  * also. its a laggy feeling"). The room applies one input a tick; a tick whose input is late
@@ -302,6 +303,8 @@ type CarPlace = Pick<Vehicle, "x" | "y" | "z" | "yaw">;
 
 export class BrVehicleView {
   private pose: Vehicle | null = null;
+  /** The vehicle after its next whole step with the keys held now (see `sample`). */
+  private next: Vehicle | null = null;
   private readonly offset = { x: 0, y: 0, z: 0, yaw: 0 };
 
   /** Forget the offset (another vehicle, getting in). */
@@ -335,8 +338,34 @@ export class BrVehicleView {
   ): Vehicle {
     const pose = (this.pose ??= { ...car });
     Object.assign(pose, car);
-    if (input)
-      stepVehicle(world, meta, pose, input, Math.max(0, Math.min(TICK_MS, pendingMs)), others);
+    if (input) {
+      // The vehicle's next whole step with the keys held now, and the part of the way to it
+      // that has passed (vehicle audit, 2026-12-08), as on foot (BrFrameView): between two
+      // steps the vehicle is on the line between them, and meets a wall, a tree or another
+      // vehicle once, by the whole step, where the prediction itself meets it. It used to be
+      // stepped by the part of a step that had passed: a shorter move that went on past where
+      // the whole step was stopped, so a crash drew the vehicle up to a step into the obstacle
+      // and then snapped it back (the dirt bike into a pickup on the owner's Intel UHD: 13 cm
+      // of camera and 9 px of bike on screen in one frame). With the same keys held the next
+      // fixed step is this one, so nothing pops at the tick.
+      const next = (this.next ??= { ...car });
+      Object.assign(next, car);
+      stepVehicle(world, meta, next, input, TICK_MS, others);
+      const k = Math.max(0, Math.min(1, pendingMs / TICK_MS));
+      const lerp = (a: number, b: number) => a + (b - a) * k;
+      pose.x = lerp(car.x, next.x);
+      pose.y = lerp(car.y, next.y);
+      pose.z = lerp(car.z, next.z);
+      pose.yaw =
+        car.yaw + Math.atan2(Math.sin(next.yaw - car.yaw), Math.cos(next.yaw - car.yaw)) * k;
+      pose.pitch = lerp(car.pitch, next.pitch);
+      pose.roll = lerp(car.roll, next.roll);
+      pose.speed = lerp(car.speed, next.speed);
+      pose.steer = lerp(car.steer ?? 0, next.steer ?? 0);
+      pose.slip = lerp(car.slip ?? 0, next.slip ?? 0);
+      pose.sus = lerp(car.sus ?? 0, next.sus ?? 0);
+      pose.vy = lerp(car.vy ?? 0, next.vy ?? 0);
+    }
     const o = this.offset;
     const error = Math.hypot(o.x, o.y, o.z);
     if (error > 0 || o.yaw !== 0) {

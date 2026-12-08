@@ -96,6 +96,10 @@ export const PACE = {
    * more or less than the one before (1, 6, 1, 6: the shaking of 2026-11-28). Frames that
    * alternate 3 and 4 are left alone: measured on the owner's Intel UHD on 2026-12-01, they
    * are what that machine makes unpaced now (a spread of 2–4 ms), and every beat costs frames.
+   * (Tried and not kept, vehicle audit 2026-12-08: driving or flying, frames one refresh apart
+   * (2, 3, 2, 3) counted as uneven too. On the same Intel UHD the pacer then held every 3rd to
+   * 5th refresh in a car: 30–46 frames a second where it made 39–60 unpaced, 30 in Crossroads
+   * against 42.)
    */
   jumpy: 0.3,
   /**

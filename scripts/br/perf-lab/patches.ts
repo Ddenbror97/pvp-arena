@@ -41,6 +41,19 @@ type Frame = {
    * players, the island's selection, the HUD's numbers). `timeRenders` wraps the renderer.
    */
   render: number;
+  /**
+   * The view as drawn at the end of the frame (vehicle audit, 2026-12-08): the camera's place,
+   * its forward, right and up axes and vertical field of view, and the place of the vehicle or
+   * aircraft you are in (NaN on foot) with its heading. Null until `rec.view` has run.
+   */
+  view: number[] | null;
+  /** Vehicle and aircraft physics run inside this frame's callbacks (ms, calls). */
+  physMs: number;
+  physN: number;
+  /** The island's per-frame parts (build.mjs `__labPart`: terrain, grass, props…), ms. */
+  parts: Record<string, number> | null;
+  /** GL calls timed (`__labGlt`): per call name [ms, calls] in this frame (null: not asked). */
+  glt: Record<string, [number, number]> | null;
 };
 type G = typeof globalThis & {
   __labSize?: [number, number];
@@ -208,6 +221,105 @@ EventTarget.prototype.addEventListener = function (
 } as typeof add;
 
 let canvas: HTMLCanvasElement | null = null;
+
+/**
+ * How smoothly the view moved over drawn frames (vehicle audit, 2026-12-08), on the frames' own
+ * timestamps (what the game steps by), so an uneven beat is not counted as shake:
+ *
+ *  - camDevCm: each frame's camera place against the straight line between the frames either
+ *    side of it at its moment (RMS, cm; p99 and the worst): 0 for any glide, however fast, and
+ *    millimetres for a car accelerating; a 30 Hz stagger or a snap stands out;
+ *  - rotDevDeg: the same for the view's direction (degrees);
+ *  - subjPx: the vehicle you are in, on screen (px of a 1080-line picture), against the line
+ *    between its places the frames either side: a car that shakes in its chase view;
+ *  - camSnaps: frames whose camera was 2 cm or more off that line;
+ *  - physMsFrame / physCallsFrame: vehicle and aircraft physics run in a drawn frame (mean);
+ *    physSnapMsPerSec and physSimMsPerSec: the same when a snapshot arrived (reconciliation)
+ *    and in the in-page match (the server's), ms a second.
+ */
+function viewStats(
+  f: Frame[],
+  snap: { ms: number; n: number },
+  sim: { ms: number; n: number },
+  span: number,
+) {
+  const v = f.filter((x) => x.view);
+  const rms = (a: number[]) =>
+    a.length ? +Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length).toFixed(3) : null;
+  const top = (a: number[], p: number) => {
+    if (!a.length) return null;
+    const s = [...a].sort((x, y) => x - y);
+    return +s[Math.min(s.length - 1, Math.floor(p * s.length))]!.toFixed(3);
+  };
+  const cam: number[] = [],
+    rot: number[] = [],
+    subj: number[] = [],
+    speed: number[] = [];
+  const screen = (w: number[]) => {
+    // The vehicle in the view's own axes: across and up over along, in px of 1080 lines.
+    const dx = w[12]! - w[0]!,
+      dy = w[13]! - w[1]!,
+      dz = w[14]! - w[2]!;
+    const along = dx * w[3]! + dy * w[4]! + dz * w[5]!;
+    if (!(along > 0.5)) return null;
+    const k = 540 / Math.tan(((w[16]! / 2) * Math.PI) / 180);
+    return [
+      ((dx * w[6]! + dy * w[7]! + dz * w[8]!) / along) * k,
+      ((dx * w[9]! + dy * w[10]! + dz * w[11]!) / along) * k,
+    ];
+  };
+  for (let i = 1; i + 1 < v.length; i++) {
+    const a = v[i - 1]!,
+      b = v[i]!,
+      c = v[i + 1]!;
+    const span2 = c.t - a.t;
+    if (!(span2 > 0) || span2 > 100) continue;
+    const k = (b.t - a.t) / span2;
+    const A = a.view!,
+      B = b.view!,
+      C = c.view!;
+    const lin = (j: number) => A[j]! + (C[j]! - A[j]!) * k;
+    cam.push(Math.hypot(B[0]! - lin(0), B[1]! - lin(1), B[2]! - lin(2)) * 100);
+    const fx = lin(3),
+      fy = lin(4),
+      fz = lin(5);
+    const n = Math.hypot(fx, fy, fz) || 1;
+    const dot = (B[3]! * fx + B[4]! * fy + B[5]! * fz) / n;
+    rot.push((Math.acos(Math.max(-1, Math.min(1, dot))) * 180) / Math.PI);
+    if (Number.isFinite(A[12]) && Number.isFinite(B[12]) && Number.isFinite(C[12])) {
+      const sa = screen(A),
+        sb = screen(B),
+        sc = screen(C);
+      if (sa && sb && sc)
+        subj.push(
+          Math.hypot(
+            sb[0]! - (sa[0]! + (sc[0]! - sa[0]!) * k),
+            sb[1]! - (sa[1]! + (sc[1]! - sa[1]!) * k),
+          ),
+        );
+      const dt = (b.t - a.t) / 1000;
+      if (dt > 0) speed.push(Math.hypot(B[12]! - A[12]!, B[14]! - A[14]!) / dt);
+    }
+  }
+  if (!cam.length) return {};
+  const physMs = f.reduce((s, x) => s + x.physMs, 0),
+    physN = f.reduce((s, x) => s + x.physN, 0);
+  return {
+    camDevCm: rms(cam),
+    camDevP99: top(cam, 0.99),
+    camDevMax: top(cam, 1),
+    camSnaps: cam.filter((x) => x >= 2).length,
+    rotDevDeg: rms(rot),
+    rotDevMax: top(rot, 1),
+    ...(subj.length ? { subjPx: rms(subj), subjPxMax: top(subj, 1) } : {}),
+    ...(speed.length ? { vehSpeed: top(speed, 0.5) } : {}),
+    physMsFrame: f.length ? +(physMs / f.length).toFixed(4) : null,
+    physCallsFrame: f.length ? +(physN / f.length).toFixed(2) : null,
+    physSnapMsPerSec: span ? +((snap.ms * 1000) / span).toFixed(3) : null,
+    physSimMsPerSec: span ? +((sim.ms * 1000) / span).toFixed(3) : null,
+  };
+}
+
 class Recorder {
   on = false;
   frames: Frame[] = [];
@@ -228,6 +340,14 @@ class Recorder {
   last = 0;
   /** React's commits of the HUD while measuring (ms each; the profiling build only). */
   react: number[] = [];
+  /** Inside a frame's requestAnimationFrame callbacks (vehicle physics is counted to it). */
+  inFrame = false;
+  /**
+   * Vehicle and aircraft physics outside the frames (vehicle audit, 2026-12-08): the client's
+   * reconciliation when a snapshot arrives, and the in-page match's own step (the server's).
+   */
+  physSnap = { ms: 0, n: 0 };
+  physSim = { ms: 0, n: 0 };
   start() {
     this.frames = [];
     this.gpu = [];
@@ -235,7 +355,71 @@ class Recorder {
     this.long = [];
     this.heap = [];
     this.react = [];
+    this.physSnap = { ms: 0, n: 0 };
+    this.physSim = { ms: 0, n: 0 };
     this.on = true;
+  }
+  /** One GL call (`__labGlt`), `ms` long. */
+  glCall(name: string, ms: number) {
+    const g = this.cur?.glt;
+    if (!g) return;
+    const e = (g[name] ??= [0, 0]);
+    e[0] += ms;
+    e[1]++;
+  }
+  /** One timed part of the frame (build.mjs `__labPart`), `ms` long. */
+  part(name: string, ms: number) {
+    if (!this.cur) return;
+    const p = (this.cur.parts ??= {});
+    p[name] = (p[name] ?? 0) + ms;
+  }
+  /** One call of stepVehicle or stepAircraft (build.mjs wraps them), `ms` long. */
+  phys(ms: number) {
+    if (!this.on) return;
+    if ((L as { __labInSim?: boolean }).__labInSim) {
+      this.physSim.ms += ms;
+      this.physSim.n++;
+    } else if (this.inFrame && this.cur) {
+      this.cur.physMs += ms;
+      this.cur.physN++;
+    } else {
+      this.physSnap.ms += ms;
+      this.physSnap.n++;
+    }
+  }
+  /** The view as the frame left it (see Frame.view): the arena's camera and your vehicle. */
+  view(f: Frame) {
+    if (!this.on) return;
+    const page = L as {
+      __labCamera?: { matrixWorld: { elements: number[] }; fov: number };
+      __labCarPose?: { x: number; y: number; z: number; yaw: number } | null;
+      __labPlanePose?: { x: number; y: number; z: number } | null;
+    };
+    const cam = page.__labCamera;
+    if (!cam) return;
+    const e = cam.matrixWorld.elements;
+    const car = page.__labCarPose ?? null,
+      plane = page.__labPlanePose ?? null;
+    const v = car ?? plane;
+    f.view = [
+      e[12]!,
+      e[13]!,
+      e[14]!,
+      -e[8]!,
+      -e[9]!,
+      -e[10]!,
+      e[0]!,
+      e[1]!,
+      e[2]!,
+      e[4]!,
+      e[5]!,
+      e[6]!,
+      v ? v.x : NaN,
+      v ? v.y : NaN,
+      v ? v.z : NaN,
+      car ? car.yaw : NaN,
+      cam.fov,
+    ];
   }
   reactCommit(ms: number) {
     if (this.on) this.react.push(ms);
@@ -257,6 +441,11 @@ class Recorder {
       tex: 0,
       links: 0,
       render: 0,
+      view: null,
+      physMs: 0,
+      physN: 0,
+      parts: null,
+      glt: glt ? {} : null,
     };
     this.tickAcc = 0;
     this.calls = 0;
@@ -378,7 +567,52 @@ class Recorder {
       none = f.filter((x) => x.up === 0);
     const sentMB = mb(f.reduce((a, x) => a + x.up, 0)),
       texMB = mb(f.reduce((a, x) => a + x.tex, 0));
+    const views = viewStats(f, this.physSnap, this.physSim, span);
+    // The slowest frames' script by part (vehicle audit, 2026-12-08): [script, render, the
+    // rest, the gap after it, then the island's parts over 2 ms as name:ms].
+    const spikeFrames = f
+      .map((x, i) => ({ x, gap: i + 1 < f.length ? f[i + 1]!.t - x.t : 0 }))
+      .sort((a, b) => b.x.cb - a.x.cb)
+      .slice(0, 5)
+      .map(({ x, gap }) => [
+        +x.cb.toFixed(1),
+        +x.render.toFixed(1),
+        +(x.cb - x.render).toFixed(1),
+        +gap.toFixed(0),
+        ...Object.entries(x.parts ?? {})
+          .filter(([, ms]) => ms >= 2)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, ms]) => `${k}:${ms.toFixed(1)}`),
+        // (`__labGlt`: the GL calls' own time in the frame, then the calls over 1 ms, and how
+        // many vertex arrays, buffers and textures it made.)
+        ...(x.glt
+          ? [
+              `gl:${Object.values(x.glt)
+                .reduce((a, e) => a + e[0], 0)
+                .toFixed(1)}`,
+              ...Object.entries(x.glt)
+                .filter(([, e]) => e[0] >= 1)
+                .sort((a, b) => b[1][0] - a[1][0])
+                .slice(0, 5)
+                .map(([k, e]) => `${k}:${e[0].toFixed(1)}/${e[1]}`),
+              ...["createVertexArray", "createBuffer", "createTexture"]
+                .filter((k) => x.glt![k])
+                .map((k) => `${k}#${x.glt![k]![1]}`),
+            ]
+          : []),
+      ]);
+    const partNames = new Set<string>();
+    for (const x of f) for (const k in x.parts ?? {}) partNames.add(k);
+    const partsMs = Object.fromEntries(
+      [...partNames].map((k) => [
+        k,
+        +(f.reduce((a, x) => a + (x.parts?.[k] ?? 0), 0) / Math.max(1, f.length)).toFixed(3),
+      ]),
+    );
     return {
+      ...views,
+      spikeFrames,
+      ...(partNames.size ? { partsMs } : {}),
       frames: f.length,
       seconds: +(span / 1000).toFixed(1),
       fps: span ? +(((f.length - 1) * 1000) / span).toFixed(1) : null,
@@ -527,6 +761,11 @@ else {
     return due.call(this, now, adapt);
   };
 }
+// `__labMotion = false`: the pacer is never told that you drive or fly (`setMotion`, tried in
+// the vehicle audit 2026-12-08 and not kept: see frame-pacer.ts `jumpy`), for measuring the
+// same bundle with and without it. (Without the mode in the client it changes nothing.)
+if ((globalThis as { __labMotion?: boolean }).__labMotion === false)
+  (FramePacer.prototype as unknown as { setMotion(on: boolean): void }).setMotion = () => {};
 const browserRaf = window.requestAnimationFrame.bind(window);
 let queued = new Map<number, FrameRequestCallback>();
 let nextId = 1;
@@ -580,12 +819,20 @@ window.requestAnimationFrame = (cb: FrameRequestCallback) =>
   raf((t) => {
     const frame = rec.frameStart(t);
     const s = performance.now();
+    rec.inFrame = true;
     try {
       cb(t);
     } finally {
+      rec.inFrame = false;
       frame.cb += performance.now() - s;
+      rec.view(frame);
     }
   });
+// Vehicle and aircraft physics (build.mjs wraps stepVehicle and stepAircraft): its time, by
+// whether a frame, a snapshot or the in-page match ran it.
+(L as unknown as { __labPhys: (ms: number) => void }).__labPhys = (ms) => rec.phys(ms);
+(L as unknown as { __labPart: (name: string, ms: number) => void }).__labPart = (name, ms) =>
+  rec.part(name, ms);
 // The in-page match steps on a 33 ms interval (client-sim entry.ts): time it apart.
 const si = window.setInterval.bind(window);
 window.setInterval = ((fn: TimerHandler, ms?: number, ...args: unknown[]) =>
@@ -605,6 +852,8 @@ window.setInterval = ((fn: TimerHandler, ms?: number, ...args: unknown[]) =>
 
 const proto = WebGL2RenderingContext.prototype;
 const census = (globalThis as { __labCensus?: boolean }).__labCensus === true;
+/** Every GL call timed (off by default: it wraps every call, a little over a millisecond a frame). */
+const glt = (globalThis as { __labGlt?: boolean }).__labGlt === true;
 /** Triangles of a draw of `count` vertices in `mode` (points and lines: none). */
 const trisOf = (mode: number, count: number) =>
   mode === 4 ? count / 3 : mode === 5 || mode === 6 ? Math.max(0, count - 2) : 0;
@@ -920,6 +1169,23 @@ const sumMap = (m: Map<unknown, number>) => {
       "getSyncParameter", "getBufferSubData", "checkFramebufferStatus"]); // prettier-ignore
     count("query", ["beginQuery", "endQuery", "getQueryParameter"]);
   }
+  // Every call timed (`__labGlt`, vehicle audit 2026-12-08): what a frame that hitches inside
+  // three's render waits on (a call that waits for the GPU process: a program's first use, a
+  // buffer or texture the driver has to convert).
+  if (glt)
+    for (const name of Object.getOwnPropertyNames(proto)) {
+      const d = Object.getOwnPropertyDescriptor(proto, name);
+      if (name === "constructor" || !d || typeof d.value !== "function") continue;
+      const orig = P[name]!;
+      P[name] = function (this: unknown, ...a: unknown[]) {
+        const t = performance.now();
+        try {
+          return orig.apply(this, a);
+        } finally {
+          rec.glCall(name, performance.now() - t);
+        }
+      };
+    }
 }
 const gqp = proto.getQueryParameter;
 proto.getQueryParameter = function (this: WebGL2RenderingContext, q: WebGLQuery, pname: GLenum) {

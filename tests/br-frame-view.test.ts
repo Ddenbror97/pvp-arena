@@ -524,6 +524,76 @@ describe("the driven vehicle's view over server corrections (owner, 2026-11-14)"
   });
 });
 
+describe("the driven vehicle into another (vehicle audit, 2026-12-08)", () => {
+  /**
+   * A police car at speed into a pickup parked across its way, at 144 Hz: the arena's fixed
+   * steps and, each frame, the view of the car. Returns each frame's move along its way (m,
+   * + forward). `partial`: the view as it was, the car stepped by the part of a step that had
+   * passed (a shorter move goes on past where the whole step is stopped).
+   */
+  function crash(partial: boolean) {
+    const car: Vehicle = {
+      id: 1,
+      kind: "sedan",
+      condition: "good",
+      x: 0,
+      y: 0,
+      z: 0,
+      yaw: 0,
+      speed: 24,
+      pitch: 0,
+      roll: 0,
+      health: spec("sedan").health,
+      maxHealth: spec("sedan").health,
+      driver: 0,
+      destroyed: false,
+    };
+    const pickup: Vehicle = {
+      ...car,
+      id: 2,
+      kind: "pickup",
+      z: -40.3,
+      yaw: Math.PI / 2,
+      speed: 0,
+      driver: -1,
+      health: spec("pickup").health,
+      maxHealth: spec("pickup").health,
+    };
+    const input = { forward: 1, strafe: 0 };
+    const view = new BrVehicleView();
+    const frameMs = 1000 / 144;
+    let accumulator = 0,
+      last = NaN;
+    const moves: number[] = [];
+    for (let f = 0; f < 144 * 3; f++) {
+      accumulator += frameMs;
+      while (accumulator >= TICK_MS) {
+        accumulator -= TICK_MS;
+        stepVehicle(world, meta, car, input, TICK_MS, [pickup]);
+      }
+      let z: number;
+      if (partial) {
+        const pose = { ...car };
+        stepVehicle(world, meta, pose, input, accumulator, [pickup]);
+        z = pose.z;
+      } else z = view.sample(world, meta, car, input, accumulator, [pickup], frameMs).z;
+      if (Number.isFinite(last)) moves.push(last - z);
+      last = z;
+    }
+    return moves;
+  }
+  it("draws it up to where it is stopped, never a step past it and back", () => {
+    // (Heading 0 drives along −z; a frame at 24 m/s is 17 cm.)
+    const was = crash(true),
+      now = crash(false);
+    // As it was: drawn on into the pickup by most of a step, then pulled back in one frame.
+    expect(Math.min(...was)).toBeLessThan(-0.3);
+    // Now: no frame moves back more than the rebound allows (15 % of the speed: 2.5 cm a frame).
+    expect(Math.min(...now)).toBeGreaterThan(-0.04);
+    expect(Math.max(...now)).toBeLessThan(0.2);
+  });
+});
+
 describe("the vehicle camera", () => {
   it("leaves the free look where the mouse put it, then eases back behind the vehicle", () => {
     // Owner, 2026-11-15: "the free camera angel looking around … audit and fix". The pull back

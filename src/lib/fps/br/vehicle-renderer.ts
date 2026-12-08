@@ -359,6 +359,37 @@ export function createVehicleRenderer(
     bar?: HealthBar;
   };
   const shown = new Map<number, Shown>();
+  /**
+   * The rows as vehicles, and the rows themselves, made again only when a snapshot changes them
+   * (vehicle audit, 2026-12-08). `asVehicles` was called for every predicted step, every frame's
+   * preview and every snapshot while driving, and made an object of 21 fields for every vehicle
+   * within 1.1 km each time: thousands a second for the collector to clear while you drive.
+   */
+  let asVehiclesCache: Vehicle[] | null = null;
+  let rowsCache: number[][] | null = null;
+  const rowVehicle = (b: number[]): Vehicle => ({
+    id: b[0]!,
+    kind: KINDS[b[1]!] ?? "sedan",
+    condition: CONDITIONS[b[13]!] ?? "good",
+    x: b[2]!,
+    y: b[3]!,
+    z: b[4]!,
+    yaw: b[5]!,
+    pitch: b[6]!,
+    roll: b[7]!,
+    speed: b[8]!,
+    health: b[9]!,
+    maxHealth: b[10]!,
+    driver: b[11]!,
+    destroyed: b[12] === 1,
+    steer: b[14] ?? 0,
+    slip: b[15] ?? 0,
+    flat: b[16] ?? 0,
+    vy: b[17] ?? 0,
+    air: b[18] === 1,
+    drowned: b[19] === 1,
+    sus: b[20] ?? 0,
+  });
   const viewProjection = new THREE.Matrix4();
   const frustum = new THREE.Frustum();
   const bounds = new THREE.Sphere();
@@ -529,6 +560,7 @@ export function createVehicleRenderer(
         lastAt = at;
       }
       if (!update) return;
+      asVehiclesCache = rowsCache = null;
       for (const id of update.gone) {
         const s = shown.get(id);
         if (s) s.object.removeFromParent();
@@ -611,8 +643,9 @@ export function createVehicleRenderer(
     row(id: number) {
       return shown.get(id)?.b;
     },
+    /** The newest row of every vehicle shown (one array until a snapshot changes them). */
     rows() {
-      return [...shown.values()].map((s) => s.b);
+      return (rowsCache ??= [...shown.values()].map((s) => s.b));
     },
     /**
      * Others at the room's time `t` (the players' playback clock), between their rows;
@@ -734,31 +767,17 @@ export function createVehicleRenderer(
       }
       return n;
     },
-    /** Rows as vehicles (for prediction collisions with others). */
-    asVehicles(): Vehicle[] {
-      return [...shown.values()].map(({ b }) => ({
-        id: b[0]!,
-        kind: KINDS[b[1]!] ?? "sedan",
-        condition: CONDITIONS[b[13]!] ?? "good",
-        x: b[2]!,
-        y: b[3]!,
-        z: b[4]!,
-        yaw: b[5]!,
-        pitch: b[6]!,
-        roll: b[7]!,
-        speed: b[8]!,
-        health: b[9]!,
-        maxHealth: b[10]!,
-        driver: b[11]!,
-        destroyed: b[12] === 1,
-        steer: b[14] ?? 0,
-        slip: b[15] ?? 0,
-        flat: b[16] ?? 0,
-        vy: b[17] ?? 0,
-        air: b[18] === 1,
-        drowned: b[19] === 1,
-        sus: b[20] ?? 0,
-      }));
+    /**
+     * Rows as vehicles (for prediction collisions with others): one array of objects until a
+     * snapshot changes the rows. Read only: a vehicle to step comes from `vehicle`.
+     */
+    asVehicles(): readonly Vehicle[] {
+      return (asVehiclesCache ??= [...shown.values()].map(({ b }) => rowVehicle(b)));
+    },
+    /** Vehicle `id` as its newest row has it, a fresh object of its own (to predict), or null. */
+    vehicle(id: number): Vehicle | null {
+      const s = shown.get(id);
+      return s ? rowVehicle(s.b) : null;
     },
     /**
      * Which model each vehicle is drawn with this frame, for the camera as it is now (call

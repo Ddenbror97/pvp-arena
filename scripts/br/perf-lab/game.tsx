@@ -20,6 +20,9 @@ import { pickUp } from "@/lib/fps/br/inventory";
 import { MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "@/lib/fps/br/mine-layout";
 import { CELL_SIZE, CELLS, cellTrees, TREE_STRIDE } from "@/lib/fps/br/vegetation";
 import { WORLD_ASSETS, WORLD_HALF } from "@/lib/fps/br/world";
+import { aero, attitude, heightAboveGround, type Aircraft } from "@/lib/fps/br/aircraft";
+import { nearDoor } from "@/lib/fps/br/aircraft-world";
+import { spec, type Vehicle, type VehicleKind } from "@/lib/fps/br/vehicles";
 
 type RecFrame = { t: number; cb: number; calls: number; tris: number };
 type Rec = {
@@ -150,6 +153,8 @@ async function measure(
     // Shader programs linked while measuring (a stall in play), and what went up to the GPU:
     // [uploads, MB] a second.
     links: gl1.programs - gl0.programs,
+    // The frame pacer's beat when the leg ended (refreshes a frame; 1: unpaced).
+    beat: (globalThis as { __labPacer?: { n: number } }).__labPacer?.n ?? null,
     uploads: [
       Math.round(((gl1.uploads - gl0.uploads) * 1000) / ms),
       +(((gl1.uploadMB - gl0.uploadMB) * 1000) / ms).toFixed(1),
@@ -951,6 +956,624 @@ function textureCensus() {
     picturesShownTwoWays: [...perSource.values()].filter((k) => k.size > 1).length,
     extraGpuTextures: extra,
   };
+}
+
+// ── Vehicle audit (2026-12-08): the cars, the dirt bike and the aircraft, driven and flown by
+// the lab with the keys a player uses, on the same lines every run. ─────────────────────────
+
+/** The match under way (vehicles can be entered): the drop over at once, as the spectator lab. */
+async function matchActive() {
+  if (inside().state.phase === "active") return true;
+  sim().takeOff!();
+  await waitFor(() => ["plane", "active"].includes(inside().state.phase), 20000);
+  if (inside().state.phase === "plane") {
+    const { state, world, hf } = inside();
+    const clockNow = (sim() as unknown as { clock: () => { clock: number } }).clock().clock;
+    (state as unknown as { planeAt: number }).planeAt = clockNow - 3600000;
+    await wait(300);
+    for (const s of state.seats) {
+      const b = s.body;
+      Object.assign(b, { phase: "ground", grounded: true, vx: 0, vz: 0, velocityY: 0 });
+      b.y = world.supportAt(b.x, b.z, 0.35, hf.heightAt(b.x, b.z) + 1);
+    }
+  }
+  await waitFor(() => inside().state.phase === "active", 20000);
+  log(`match ${inside().state.phase}`);
+  return inside().state.phase === "active";
+}
+/**
+ * The bots out of the way: stood still in a far corner (a bot that wanders on to the runway or
+ * shoots a vehicle to pieces would make every run different). Players other than you as well.
+ */
+function clearBots() {
+  const { state, hf, me } = inside();
+  let k = 0;
+  for (const s of state.seats) {
+    if (s.seat === me) continue;
+    s.bot = false;
+    s.dead = false;
+    Object.assign(s.body, { phase: "ground", grounded: true, vx: 0, vz: 0, velocityY: 0 });
+    s.body.x = -4700 + (k % 10) * 4;
+    s.body.z = 4600 + Math.floor(k / 10) * 4;
+    s.body.y = hf.heightAt(s.body.x, s.body.z);
+    k++;
+  }
+}
+type Pt = [number, number];
+/** The long runway (2.1 km, 60 m wide, by the military base): flat, straight and clear. */
+function runway(): { a: Pt; dir: Pt; yaw: number; len: number } {
+  const r = (inside().meta as { runways: Array<{ a: Pt; b: Pt; width: number }> }).runways
+    .slice()
+    .sort(
+      (p, q) =>
+        Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) - Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]),
+    )[0]!;
+  const len = Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]);
+  const dir: Pt = [(r.b[0] - r.a[0]) / len, (r.b[1] - r.a[1]) / len];
+  return { a: r.a, dir, yaw: yawTo(dir[0], dir[1]), len };
+}
+const onRunway = (d: number, side = 0): Pt => {
+  const r = runway();
+  return [r.a[0] + r.dir[0] * d - r.dir[1] * side, r.a[1] + r.dir[1] * d + r.dir[0] * side];
+};
+/** Your vehicle as the match has it (the server's: the lab steers by it). */
+const myVehicle = (): Vehicle | null => {
+  const { state, me } = inside();
+  const id = (state.seats[me] as { vehicle?: number }).vehicle;
+  return id === undefined ? null : (state.vehicles.find((v) => v.id === id) ?? null);
+};
+/** A vehicle stood at (x, z) heading `yaw`: at rest, whole, on the ground. */
+function poseVehicle(v: Vehicle, x: number, z: number, yaw: number) {
+  const { world, hf } = inside();
+  const y = world.supportAt(x, z, 0.3, hf.heightAt(x, z) + 1.5);
+  Object.assign(v, {
+    x, y, z, yaw, speed: 0, pitch: 0, roll: 0, steer: 0, slip: 0, vy: 0, air: false, sus: 0,
+    flat: 0, drowned: false, destroyed: false, health: v.maxHealth,
+  }); // prettier-ignore
+}
+/** The keys the lab holds now (each sent once when it changes). */
+const held = new Set<string>();
+function hold2(code: string, down: boolean) {
+  if (down === held.has(code)) return;
+  if (down) held.add(code);
+  else held.delete(code);
+  key(code, down);
+}
+function releaseAll() {
+  for (const c of [...held]) hold2(c, false);
+}
+/** Into a vehicle of `kind` stood at (x, z) heading `yaw` (out of any you are in first). */
+async function driveFrom(kind: VehicleKind, x: number, z: number, yaw: number) {
+  releaseAll();
+  const { state, me } = inside();
+  let v = myVehicle();
+  if (v && v.kind !== kind) {
+    inside().act({ act: "exit" });
+    await waitFor(() => !myVehicle(), 3000);
+    v = null;
+  }
+  if (!v) {
+    v =
+      state.vehicles.find((c) => c.kind === kind && !c.destroyed && c.driver < 0 && !c.drowned) ??
+      null;
+    if (!v) throw new Error(`no free ${kind}`);
+    poseVehicle(v, x, z, yaw);
+    const s = spec(kind);
+    const side = s.width / 2 + 0.8;
+    sim().place!(x + Math.cos(yaw) * side, z - Math.sin(yaw) * side, undefined, v.y + 3);
+    await wait(700);
+    inside().act({ act: "enter", id: v.id });
+    if (!(await waitFor(() => myVehicle()?.id === v!.id, 4000)))
+      throw new Error(`could not enter the ${kind} (${phase()})`);
+  } else poseVehicle(v, x, z, yaw);
+  // (The view settles behind it; the client's prediction takes the new place.)
+  arena().look(yaw, -0.04);
+  freshPacer();
+  await wait(1800);
+  void state;
+  void me;
+  return v;
+}
+/**
+ * The frame pacer back to watching (frame-pacer.ts `set`), as at a fresh start: each run of the
+ * vehicle audit begins from the same pacer, not from whatever beat the place before left it on
+ * (the first Intel baseline held every 3rd and 4th refresh for minutes after one town's hitch,
+ * so a runway run read 40 fps in one run and 60 in the other).
+ */
+function freshPacer() {
+  const p = (globalThis as { __labPacer?: { set(on: boolean): void; enabled: boolean } })
+    .__labPacer;
+  if (p) p.set(p.enabled);
+}
+/** Up to `speed` m/s along the vehicle's heading with W, unmeasured. */
+async function runUp(speed: number, ms = 15000) {
+  hold2("KeyW", true);
+  await waitFor(() => Math.abs(myVehicle()?.speed ?? 0) >= speed, ms);
+  hold2("KeyW", false);
+}
+/**
+ * A driver for a line (`path`, at least two points) at `cruise` m/s: steers for a point ahead on
+ * it with A and D as a player does (held while the way is off, let go when it is on) and holds
+ * the speed with W and S, slower ahead of a bend. A `during` for `measure`.
+ */
+function autopilot(path: Pt[], cruise: number) {
+  return () => {
+    const v = myVehicle();
+    if (!v) return;
+    const fx = -Math.sin(v.yaw),
+      fz = -Math.cos(v.yaw);
+    // The nearest point of the path, then a point `ahead` m further along it.
+    let best = 0,
+      bestD = Infinity,
+      bestT = 0;
+    for (let i = 0; i + 1 < path.length; i++) {
+      const [ax, az] = path[i]!,
+        [bx, bz] = path[i + 1]!;
+      const dx = bx - ax,
+        dz = bz - az,
+        L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((v.x - ax) * dx + (v.z - az) * dz) / L2));
+      const d = Math.hypot(ax + dx * t - v.x, az + dz * t - v.z);
+      if (d < bestD) [bestD, best, bestT] = [d, i, t];
+    }
+    let ahead = 7 + Math.abs(v.speed) * 0.55,
+      i = best,
+      t = bestT;
+    let tx = path[i]![0],
+      tz = path[i]![1];
+    // The heading change over the next 60 m (a bend to slow for).
+    let bend = 0,
+      lastDir = Math.atan2(path[i + 1]![1] - path[i]![1], path[i + 1]![0] - path[i]![0]),
+      looked = 0;
+    while (i + 1 < path.length) {
+      const [ax, az] = path[i]!,
+        [bx, bz] = path[i + 1]!;
+      const seg = Math.hypot(bx - ax, bz - az) * (1 - t);
+      const dir = Math.atan2(bz - az, bx - ax);
+      bend = Math.max(bend, Math.abs(Math.atan2(Math.sin(dir - lastDir), Math.cos(dir - lastDir))));
+      lastDir = dir;
+      if (ahead > 0) {
+        if (seg >= ahead) {
+          const f = t + ahead / Math.max(1e-6, Math.hypot(bx - ax, bz - az));
+          tx = ax + (bx - ax) * f;
+          tz = az + (bz - az) * f;
+        } else [tx, tz] = [bx, bz];
+        ahead -= seg;
+      }
+      looked += seg;
+      if (looked > 60 && ahead <= 0) break;
+      i++;
+      t = 0;
+    }
+    const ox = tx - v.x,
+      oz = tz - v.z;
+    const err = Math.atan2(ox * Math.cos(v.yaw) - oz * Math.sin(v.yaw), ox * fx + oz * fz);
+    hold2("KeyD", err > 0.025);
+    hold2("KeyA", err < -0.025);
+    const want = bend > 0.35 ? Math.min(cruise, 14) : cruise;
+    hold2("KeyW", v.speed < want - 0.5);
+    hold2("KeyS", v.speed > want + 2.5);
+  };
+}
+/**
+ * Steering back and forth at speed (`period` ms a side, full lock), turning back early if the
+ * heading strays more than `stray` rad from the runway's; the speed held at `speed`.
+ */
+function slalom(speed: number, period: number, stray = 0.8, steerShare = 1) {
+  const r = runway();
+  let side = 1,
+    since = performance.now();
+  return () => {
+    const v = myVehicle();
+    if (!v) return;
+    const now = performance.now();
+    const off = Math.atan2(Math.sin(v.yaw - r.yaw), Math.cos(v.yaw - r.yaw));
+    // (+off: turned left of the runway's line, so steer right next.)
+    if (now - since > period || off * side < -stray) {
+      side = off > 0 ? 1 : -1;
+      since = now;
+    }
+    const pulse = (now - since) / period < steerShare;
+    hold2("KeyD", pulse && side > 0);
+    hold2("KeyA", pulse && side < 0);
+    hold2("KeyW", v.speed < speed - 0.5);
+    hold2("KeyS", v.speed > speed + 3);
+  };
+}
+/** Straight lines over rough open ground for the bike (its springs): no water, trees or walls. */
+function roughLine(cx: number, cz: number, len = 420): [Pt, Pt] | null {
+  const { world, hf } = inside();
+  let best: [Pt, Pt] | null = null,
+    bestRough = -1;
+  for (let k = 0; k < 48; k++) {
+    const yaw = (k / 48) * Math.PI * 2;
+    const ux = -Math.sin(yaw),
+      uz = -Math.cos(yaw);
+    const ox = cx + Math.cos(k * 2.4) * 120,
+      oz = cz + Math.sin(k * 2.4) * 120;
+    let ok = true,
+      rough = 0,
+      prev = NaN,
+      prev2 = NaN;
+    for (let d = 0; d <= len && ok; d += 3) {
+      const x = ox + ux * d,
+        z = oz + uz * d;
+      const g = hf.heightAt(x, z);
+      if (g < 2) ok = false;
+      else if (world.blocked(x, g + 0.4, z, 1.6, 1.2)) ok = false;
+      else if (Number.isFinite(prev) && Math.abs(g - prev) / 3 > 0.9) ok = false;
+      if (Number.isFinite(prev2)) rough += Math.abs(g - 2 * prev + prev2);
+      prev2 = prev;
+      prev = g;
+    }
+    if (ok && rough > bestRough)
+      [bestRough, best] = [
+        rough,
+        [
+          [ox, oz],
+          [ox + ux * len, oz + uz * len],
+        ],
+      ];
+  }
+  if (best)
+    log(
+      `rough line ${best[0].map(Math.round)} → ${best[1].map(Math.round)} (${bestRough.toFixed(1)})`,
+    );
+  return best;
+}
+/** The road (world.json's roads) with an end within 40 m of `from`, from that end. */
+function roadFrom(from: Pt): Pt[] {
+  const roads = (inside().meta as { roads: Array<{ points: Pt[] }> }).roads;
+  for (const r of roads) {
+    const a = r.points[0]!,
+      b = r.points[r.points.length - 1]!;
+    if (Math.hypot(a[0] - from[0], a[1] - from[1]) < 40) return r.points;
+    if (Math.hypot(b[0] - from[0], b[1] - from[1]) < 40) return [...r.points].reverse();
+  }
+  throw new Error(`no road from ${from.join(",")}`);
+}
+/**
+ * Roads across the island driven flat out by both kinds (owner, 2026-12-08: "run the vehicles
+ * on different locations"), each from the end given: a town's street, the densest forest a road
+ * crosses, the hills. scripts/br/map-audit/vehicle-routes.ts drove each at the server's tick,
+ * on the clear line clearLine makes, without meeting anything. (Millhaven's main street has
+ * pickups parked nose-in that stand into the lane: its south street is the one used.)
+ */
+const ROUTES: Array<[string, Pt]> = [
+  ["millhaven", [-1510, -2176]],
+  ["downtown", [1334, 104]],
+  ["crossroads", [17, -1644]],
+  ["riverwood", [3862, 290]],
+  ["forest", [2475, 2475]],
+  ["hills", [2796, -2882]],
+];
+/**
+ * A line along `points` that a vehicle `halfWidth` m wide can drive at speed: every metre the
+ * offset from the road's middle nearest the last one where nothing stands (the island's parked
+ * cars stand part-way into the lane in places, and the match's vehicles too), eased over 20 m.
+ */
+function clearLine(points: Pt[], halfWidth: number, from = 0, to = Infinity): Pt[] {
+  const { world, hf, state } = inside();
+  const mine = myVehicle();
+  const samples: Array<[number, number, number, number]> = [];
+  let walked = 0;
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [ax, az] = points[i]!,
+      [bx, bz] = points[i + 1]!;
+    const L = Math.hypot(bx - ax, bz - az);
+    for (let d = 0; d < L; d += 1) {
+      const at = walked + d;
+      if (at >= from && at <= to)
+        samples.push([
+          ax + ((bx - ax) * d) / L,
+          az + ((bz - az) * d) / L,
+          -(bz - az) / L,
+          (bx - ax) / L,
+        ]);
+    }
+    walked += L;
+  }
+  const free = (x: number, z: number) => {
+    const g = hf.heightAt(x, z);
+    if (world.blocked(x, g + 0.45, z, 1.3, halfWidth + 0.8)) return false;
+    for (const v of state.vehicles)
+      if (v !== mine && !v.destroyed && Math.hypot(v.x - x, v.z - z) < halfWidth + 2.6)
+        return false;
+    return true;
+  };
+  const OFFS = [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8];
+  let last = 0;
+  const offs = samples.map(([x, z, nx, nz]) => {
+    const ok = OFFS.filter((o) => free(x + nx * o, z + nz * o));
+    if (!ok.length) return last;
+    last = ok.reduce((a, b) => (Math.abs(b - last) < Math.abs(a - last) ? b : a));
+    return last;
+  });
+  // Each offset held 16 m either side (the widest of them), then eased over 13 m: the line
+  // moves over before an obstacle and back after it, as a driver does.
+  const wide = offs.map((_, i) =>
+    offs
+      .slice(Math.max(0, i - 16), i + 17)
+      .reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0),
+  );
+  return samples.map(([x, z, nx, nz], i) => {
+    const near = wide.slice(Math.max(0, i - 6), i + 7);
+    const o = near.reduce((a, b) => a + b, 0) / near.length;
+    return [x + nx * o, z + nz * o] as Pt;
+  });
+}
+/** A parked vehicle (not yours) `d` m ahead on the runway, across the line: to drive into. */
+function obstacleAt(d: number) {
+  const { state } = inside();
+  const mine = myVehicle();
+  const o = state.vehicles.find(
+    (c) => c !== mine && c.kind === "pickup" && !c.destroyed && c.driver < 0 && !c.drowned,
+  );
+  if (!o) return null;
+  const [x, z] = onRunway(d);
+  poseVehicle(o, x, z, runway().yaw + Math.PI / 2);
+  return o;
+}
+
+async function carRuns(kind: VehicleKind) {
+  const tag = kind === "bike" ? "bike" : "car";
+  const r = runway();
+  // Standing, engine running (in a vehicle with a driver, the engine runs).
+  let [x, z] = onRunway(250);
+  await driveFrom(kind, x, z, r.yaw);
+  if (tag === "car") await measure(`${tag}-idle`, 5000);
+  // Away from a standstill, W held.
+  await measure(`${tag}-accel`, 6000, () => hold2("KeyW", true));
+  releaseAll();
+  // Steering back and forth at speed (a bike: gentler first, then sharp).
+  [x, z] = onRunway(250);
+  await driveFrom(kind, x, z, r.yaw);
+  await runUp(20);
+  if (tag === "bike") {
+    await measure("bike-steer", 8000, slalom(20, 900, 0.5, 0.45));
+    releaseAll();
+    [x, z] = onRunway(250);
+    await driveFrom(kind, x, z, r.yaw);
+    await runUp(18);
+    // Leaning: a held turn.
+    await measure("bike-lean", 5000, () => {
+      const v = myVehicle();
+      hold2("KeyD", true);
+      hold2("KeyW", !!v && v.speed < 17.5);
+    });
+    releaseAll();
+    [x, z] = onRunway(250);
+    await driveFrom(kind, x, z, r.yaw);
+    await runUp(20);
+  }
+  await measure(`${tag}-${tag === "bike" ? "sharp" : "turns"}`, 8000, slalom(20, 800));
+  releaseAll();
+  // Hard braking from top speed.
+  [x, z] = onRunway(150);
+  await driveFrom(kind, x, z, r.yaw);
+  await runUp(spec(kind).maxSpeed - 2.5, 16000);
+  hold2("KeyS", true);
+  await measure(`${tag}-brake`, 4000, undefined, () => Math.abs(myVehicle()?.speed ?? 0) < 0.3);
+  releaseAll();
+  // Flat out along each route (the places stream in as they come near): a clear line past the
+  // parked cars, and time after the jump there for the place to settle (a teleport is not a
+  // drive: gpu-phase1's first-visit notes).
+  for (const [place, from] of ROUTES) {
+    const road = clearLine(roadFrom(from), spec(kind).width / 2);
+    const [sx, sz] = road[0]!,
+      [nx, nz] = road[3]!;
+    await driveFrom(kind, sx, sz, yawTo(nx - sx, nz - sz));
+    await wait(5000);
+    await measure(`${tag}-route-${place}`, 20000, autopilot(road, spec(kind).maxSpeed));
+    releaseAll();
+  }
+  // Over rough ground (the springs, the wheels leaving it), the bike off road.
+  if (tag === "bike") {
+    const line = roughLine(-600, -3900);
+    if (line) {
+      await driveFrom(
+        kind,
+        line[0][0],
+        line[0][1],
+        yawTo(line[1][0] - line[0][0], line[1][1] - line[0][1]),
+      );
+      await measure("bike-rough", 12000, autopilot(line, 18));
+      releaseAll();
+    } else log("no rough line");
+  }
+  // Into a parked pickup across the runway at speed (W let go once it is met).
+  [x, z] = onRunway(400);
+  await driveFrom(kind, x, z, r.yaw);
+  const target = onRunway(560);
+  if (obstacleAt(560)) {
+    let met = false;
+    await measure(`${tag}-crash`, 9000, () => {
+      const v = myVehicle();
+      if (!v) return;
+      if (Math.hypot(v.x - target[0], v.z - target[1]) < 5) met = true;
+      hold2("KeyW", !met);
+    });
+    releaseAll();
+  } else log("no pickup to crash into");
+}
+
+/** Your aircraft as the match has it, and whether you fly it. */
+const myAircraft = (): Aircraft | null => {
+  const { state, me } = inside();
+  const a = (state as unknown as { aircraft?: Aircraft | null }).aircraft ?? null;
+  return a && (state.seats[me] as { cockpit?: number }).cockpit === 0 ? a : null;
+};
+const bank = () => {
+  const p = myAircraft();
+  return p ? attitude(p).bank : 0;
+};
+/** Wings level again (A or D in short taps until the bank is under 3°). */
+async function level() {
+  for (let i = 0; i < 80 && Math.abs(bank()) > 0.05; i++) {
+    hold2(bank() > 0 ? "KeyA" : "KeyD", true);
+    await wait(50);
+    releaseAll();
+  }
+  releaseAll();
+}
+/** How far left (+) the way to (x, z) is from the aircraft's heading (rad). */
+function headingError(x: number, z: number) {
+  const p = myAircraft();
+  if (!p) return 0;
+  const want = yawTo(x - p.x, z - p.z),
+    h = attitude(p).heading;
+  return Math.atan2(Math.sin(want - h), Math.cos(want - h));
+}
+/** A gentle banked turn toward (x, z): the bank asked for grows with the heading's error. */
+function steerToward(x: number, z: number) {
+  const want = -Math.max(-0.45, Math.min(0.45, headingError(x, z) * 1.2));
+  hold2("KeyA", bank() > want + 0.06);
+  hold2("KeyD", bank() < want - 0.06);
+}
+/** Places flown over low, and how high (m over the ground). */
+const PASSES: Array<[string, Pt, number]> = [
+  ["northstar", [-3229, -3568], 120],
+  ["forest", [2600, 2050], 110],
+  ["mountains", [-491, -4288], 160],
+  ["coast", [-3703, 3076], 90],
+];
+/** The aircraft (yours, flying) put `ahead` m short of `at`, `height` m up, heading for it. */
+async function flyPass(place: string, at: Pt, height: number, ahead = 500) {
+  const p = myAircraft();
+  if (!p) return log(`no aircraft for ${place}`);
+  const { hf } = inside();
+  // From the side the aircraft is on, so the pass is not across the whole island.
+  const d = Math.hypot(p.x - at[0], p.z - at[1]) || 1;
+  const x = at[0] + ((p.x - at[0]) / d) * ahead,
+    z = at[1] + ((p.z - at[1]) / d) * ahead;
+  const h = yawTo(at[0] - x, at[1] - z);
+  const speed = 56;
+  Object.assign(p, {
+    x, z, y: hf.heightAt(x, z) + height,
+    qx: 0, qy: Math.sin(h / 2), qz: 0, qw: Math.cos(h / 2),
+    vx: -Math.sin(h) * speed, vy: 0, vz: -Math.cos(h) * speed,
+    wx: 0, wy: 0, wz: 0, throttle: 1, rpm: 1, engine: "running", grounded: false,
+    flaps: 0, flap: 0, health: p.maxHealth,
+  }); // prettier-ignore
+  releaseAll();
+  hold2("KeyW", true);
+  const keep = () => {
+    const now = myAircraft();
+    if (!now) return;
+    const g = heightAboveGround(inside().world, now);
+    hold2("ArrowDown", g > height + 20);
+    hold2("ArrowUp", g < height - 20);
+    steerToward(at[0] + (at[0] - x), at[1] + (at[1] - z));
+  };
+  const settle = setInterval(keep, 50);
+  freshPacer();
+  await wait(3000);
+  clearInterval(settle);
+  await measure(`plane-pass-${place}`, 15000, keep);
+  releaseAll();
+}
+async function flightRuns() {
+  releaseAll();
+  if (myVehicle()) {
+    inside().act({ act: "exit" });
+    await waitFor(() => !myVehicle(), 3000);
+  }
+  const { state, world, hf } = inside();
+  const a = (state as unknown as { aircraft?: Aircraft | null }).aircraft;
+  if (!a) return log("no aircraft");
+  // Beside the door, and in (the engine starts by itself).
+  let at: Pt | null = null;
+  for (let k = 0; k < 32 && !at; k++)
+    for (const r of [2.2, 2.6, 3]) {
+      const x = a.x + Math.cos((k / 32) * Math.PI * 2) * r,
+        z = a.z + Math.sin((k / 32) * Math.PI * 2) * r;
+      const y = hf.heightAt(x, z);
+      if (nearDoor(a, x, y + 0.9, z) && !world.blocked(x, y + 0.1, z, 1.8, 0.4)) {
+        at = [x, z];
+        break;
+      }
+    }
+  if (!at) return log("no door spot");
+  sim().place!(at[0], at[1], undefined, hf.heightAt(at[0], at[1]) + 2);
+  // (The airfield streams in after the jump there: a pilot walks up to the aircraft.)
+  await wait(8000);
+  inside().act({ act: "board" });
+  if (!(await waitFor(() => !!myAircraft(), 4000))) return log("could not board");
+  await waitFor(() => myAircraft()?.engine === "running", 15000);
+  freshPacer();
+  await wait(2000);
+  await measure("plane-idle", 4000);
+  // The take-off: full power, the nose up at 30 m/s, measured to 60 m over the ground.
+  const agl = () => {
+    const p = myAircraft();
+    return p ? heightAboveGround(inside().world, p) : 0;
+  };
+  await measure(
+    "plane-takeoff",
+    45000,
+    () => {
+      const p = myAircraft();
+      if (!p) return;
+      hold2("KeyW", p.throttle < 0.99);
+      hold2("ArrowUp", aero(p).V > 30);
+    },
+    () => agl() > 60,
+  );
+  releaseAll();
+  // Climb on to 220 m and turn back over the island (the runway points out to sea), unmeasured.
+  const climbing = setInterval(() => {
+    hold2("ArrowUp", agl() < 220);
+    steerToward(0, 0);
+  }, 50);
+  await waitFor(() => agl() > 220 && Math.abs(headingError(0, 0)) < 0.2, 60000);
+  clearInterval(climbing);
+  releaseAll();
+  await level();
+  freshPacer();
+  await wait(2500);
+  await measure("plane-cruise", 10000);
+  // Pitch and roll: the stick up and down, the wings rocked.
+  await measure("plane-pitchroll", 10000, (p) => {
+    const ph = (p * 10000) % 2400;
+    hold2("ArrowUp", ph < 600);
+    hold2("ArrowDown", ph >= 1200 && ph < 1800);
+    const rh = (p * 10000) % 1600;
+    hold2("KeyA", rh < 400);
+    hold2("KeyD", rh >= 800 && rh < 1200);
+  });
+  releaseAll();
+  await level();
+  await wait(1500);
+  // A held bank (the mouse's 30° is the limit the stick keeps).
+  await measure("plane-bank", 10000, () => hold2("KeyD", bank() < 0.45));
+  releaseAll();
+  await level();
+  await wait(1500);
+  // A hard turn: banked and pulled.
+  await measure("plane-sharp", 8000, () => {
+    hold2("KeyA", bank() > -0.5);
+    hold2("ArrowUp", true);
+  });
+  releaseAll();
+  await level();
+  // Fast and low toward Downtown: full power, held between 110 and 150 m over the ground.
+  hold2("KeyW", true);
+  await measure("plane-fast", 15000, () => {
+    const h = agl();
+    hold2("ArrowDown", h > 150);
+    hold2("ArrowUp", h < 110);
+    steerToward(1300, 420);
+  });
+  releaseAll();
+  // Low passes over other kinds of place (owner, 2026-12-08: "different locations"): the
+  // aircraft put 500 m short of each at full power, level, heading for it, then flown over it.
+  for (const [place, at, height] of PASSES) await flyPass(place, at, height);
+  log(`flight done: ${Math.round(agl())} m up, ${Math.round(aero(myAircraft() ?? a).V)} m/s`);
+}
+async function vehicleSetup() {
+  if (!(await matchActive())) throw new Error("match not active");
+  clearBots();
+  await wait(1500);
 }
 
 const SCENARIOS: Record<string, () => Promise<void>> = {
@@ -2012,6 +2635,42 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
       await wait(24000);
     }
   },
+  /** The vehicle audit's runs (2026-12-08): cars, the dirt bike and the aircraft. Asked by name. */
+  async cars() {
+    await vehicleSetup();
+    await carRuns("sedan");
+  },
+  async bikes() {
+    await vehicleSetup();
+    await carRuns("bike");
+  },
+  async flying() {
+    await vehicleSetup();
+    await flightRuns();
+  },
+  /** The town routes alone, by car (what a frame that hitches there is spent on). */
+  async towns() {
+    await vehicleSetup();
+    const r = runway();
+    await driveFrom("sedan", ...onRunway(250), r.yaw);
+    for (const [place, from] of ROUTES.filter(([p]) =>
+      ["millhaven", "downtown", "crossroads"].includes(p),
+    )) {
+      const road = clearLine(roadFrom(from), spec("sedan").width / 2);
+      const [sx, sz] = road[0]!,
+        [nx, nz] = road[3]!;
+      await driveFrom("sedan", sx, sz, yawTo(nx - sx, nz - sz));
+      await wait(5000);
+      await measure(`car-route-${place}`, 20000, autopilot(road, spec("sedan").maxSpeed));
+      releaseAll();
+    }
+  },
+  async vehicles() {
+    await vehicleSetup();
+    await carRuns("sedan");
+    await carRuns("bike");
+    await flightRuns();
+  },
   async drive() {
     const { state, me } = inside();
     const b = state.seats[me]!.body;
@@ -2060,6 +2719,9 @@ async function suite() {
     dpr: devicePixelRatio,
     host: (globalThis as { __labSize?: number[] }).__labSize ?? [1536, 864],
     clock: (globalThis as { __labClock?: string }).__labClock ?? "display",
+    // The vehicle audit's switches (patches.ts): every GL call timed, the pacer's motion mode.
+    glt: (globalThis as { __labGlt?: boolean }).__labGlt === true,
+    motion: (globalThis as { __labMotion?: boolean }).__labMotion !== false,
     // Whether the page's audio ran: a suspended context is another page to measure (patches.ts).
     audio: await (globalThis as unknown as { __labAudio: () => Promise<string> }).__labAudio(),
     ...snapshot(),
@@ -2091,6 +2753,11 @@ async function suite() {
           "drift",
           "stream",
           "vmtex",
+          "cars",
+          "bikes",
+          "towns",
+          "flying",
+          "vehicles",
         ].includes(n),
     );
   for (const name of plan) {
@@ -2133,6 +2800,24 @@ L.labGame = {
   key,
   hold,
   mouse,
+  // The vehicle audit's (2026-12-08).
+  matchActive,
+  clearBots,
+  driveFrom,
+  myVehicle,
+  myAircraft,
+  hold2,
+  releaseAll,
+  autopilot,
+  slalom,
+  runway,
+  onRunway,
+  roadFrom,
+  ROUTES,
+  carRuns,
+  flightRuns,
+  flyPass,
+  PASSES,
 };
 void suite().catch((e) => {
   out.status = `error: ${String(e)}`;

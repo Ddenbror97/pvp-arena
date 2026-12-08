@@ -48,6 +48,16 @@ const swapIn = (src, a, b, what) => {
   if (!src.includes(a)) throw new Error(`${what} changed: ${a}`);
   return src.replace(a, b);
 };
+/** [anchor, replacement] for String.replace, failing the build if the anchor has gone. */
+const need = (a, b) => [
+  {
+    [Symbol.replace](src, rep) {
+      if (!src.includes(a)) throw new Error(`perf lab anchor gone: ${a.trim().slice(0, 60)}`);
+      return src.replace(a, rep);
+    },
+  },
+  b,
+];
 /** A swap for code that only newer trees have (a bundle of an older tree is built without). */
 const swapIfThere = (src, a, b) => (src.includes(a) ? src.replace(a, b) : src);
 /**
@@ -265,8 +275,75 @@ const lab = {
     off: () => renderer.setOpaqueSort(null as never),
   };
   if ((globalThis as { __labOff?: { order?: boolean } }).__labOff?.order) renderer.setOpaqueSort(null as never);`,
-      ),
+      )
+        // The view as drawn (vehicle audit, 2026-12-08: patches.ts Recorder.view): the camera,
+        // and the vehicle or aircraft you are in as this frame draws it.
+        .replace(
+          ...need(
+            "  const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.1, 14000);\n",
+            "  const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.1, 14000);\n  (globalThis as { __labCamera?: unknown }).__labCamera = camera;\n",
+          ),
+        )
+        .replace(
+          ...need(
+            "    // Others, interpolated on the server's clock, behind it by this connection's delay (a\n",
+            "    (globalThis as { __labCarPose?: unknown }).__labCarPose = carPose;\n    // Others, interpolated on the server's clock, behind it by this connection's delay (a\n",
+          ),
+        )
+        .replace(
+          ...need(
+            "    const plane3d = flight.sample(t, accumulator, dtMs);\n",
+            "    const plane3d = flight.sample(t, accumulator, dtMs);\n    (globalThis as { __labPlanePose?: unknown }).__labPlanePose = flight.seat !== null ? plane3d : null;\n",
+          ),
+        ),
     }));
+    // The island's per-frame parts timed (vehicle audit, 2026-12-08: what a frame that hitches
+    // while driving into a town spends its script on): patches.ts's spikeFrames and partsMs.
+    b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]island-scene\.ts$/ }, (args) => {
+      const T = "(globalThis as { __labPart?: (k: string, ms: number) => void }).__labPart";
+      let src = fs.readFileSync(args.path, "utf8");
+      for (const [call, name] of [
+        ["        terrain.update(camera);\n", "terrain"],
+        ["        floorPatches.update(camera);\n", "floors"],
+        ["        vegetation.update(camera);\n", "trees"],
+        ["        grass?.update(camera, terrain.surfaceTexture(), full);\n", "grass"],
+        ["        props.update(camera, full);\n", "props"],
+      ])
+        src = src.replace(
+          ...need(
+            call,
+            `        { const __t = performance.now();\n${call}        ${T}?.("${name}", performance.now() - __t); }\n`,
+          ),
+        );
+      return { loader: "ts", contents: src };
+    });
+    // Vehicle and aircraft physics timed per call (vehicle audit, 2026-12-08): patches.ts
+    // counts it to the frame, the snapshot or the in-page match that ran it.
+    for (const [file, fn] of [
+      ["vehicles", "stepVehicle"],
+      ["aircraft", "stepAircraft"],
+    ])
+      b.onLoad(
+        { filter: new RegExp(`src[\\\\/]lib[\\\\/]fps[\\\\/]br[\\\\/]${file}\\.ts$`) },
+        (args) => ({
+          loader: "ts",
+          contents:
+            swapIn(
+              fs.readFileSync(args.path, "utf8"),
+              `export function ${fn}(`,
+              `function ${fn}Timed(`,
+              `${file}.ts`,
+            ) +
+            `\nexport function ${fn}(...a: Parameters<typeof ${fn}Timed>): ReturnType<typeof ${fn}Timed> {
+  const t0 = performance.now();
+  try {
+    return ${fn}Timed(...a);
+  } finally {
+    (globalThis as { __labPhys?: (ms: number) => void }).__labPhys?.(performance.now() - t0);
+  }
+}\n`,
+        }),
+      );
     // LAB_REACT=1: React's profiling build with the HUD inside a <Profiler>, so each
     // measurement also says how often the HUD rendered and for how long (`reactCommits`,
     // `reactMsPerSec`). A build apart: the profiling build is a little slower than the one
@@ -315,6 +392,12 @@ const lab = {
 (globalThis as { __labSimInits?: WeakSet<object> }).__labSimInits?.add(SIM_FETCH);
 const get = (p: string) => fetch(new URL(p.replace(/^\//, ""), base), SIM_FETCH);`,
         "client-sim/entry.ts",
+      ).replace(
+        // (The match's own step, for the physics timing: the server's share, not the client's.)
+        ...need(
+          "    stepBrMatch(state, world, meta, inputs, clock, TICK_MS, acts);\n",
+          "    (globalThis as { __labInSim?: boolean }).__labInSim = true;\n    try {\n      stepBrMatch(state, world, meta, inputs, clock, TICK_MS, acts);\n    } finally {\n      (globalThis as { __labInSim?: boolean }).__labInSim = false;\n    }\n",
+        ),
       ),
     }));
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]tactical-map\.ts$/ }, (args) => ({

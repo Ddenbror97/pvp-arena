@@ -200,7 +200,14 @@ import {
   type VehicleKind,
 } from "./vehicles";
 import type { NadeEvent } from "./match";
-import { AircraftClient, boardable, flightHud, type FlightHud } from "./aircraft-client";
+import {
+  AircraftClient,
+  boardable,
+  flightHud,
+  type FlightHud,
+  type FlightKeys,
+  type FlightWire,
+} from "./aircraft-client";
 import { createAircraftRenderer } from "./aircraft-renderer";
 import { withAircraft } from "./aircraft-world";
 import { aero } from "./aircraft";
@@ -716,6 +723,8 @@ const FP_LIFT = 1;
 const CHARACTERS = 16;
 const MAX_PLAYERS = 100;
 const BASE_FOV = 75;
+/** The time constant (ms) of the driving view's widening with the speed (see `driveFov`). */
+const DRIVE_FOV_MS = 250;
 /**
  * Spectating: a change of view of the same player (into a vehicle, out of it, off the ground)
  * is eased over this long, and their view's heading and pitch follow the snapshots' with this
@@ -846,6 +855,16 @@ function lowTierAa(key = "br-low-aa"): "fxaa" | "msaa2" | "msaa4" | "off" {
   return "fxaa";
 }
 
+/** Whether three reads each program's link and compile logs at its first draw (see its use). */
+function shaderLogWanted(): boolean {
+  if (import.meta.env?.DEV === true) return true;
+  try {
+    return localStorage.getItem("br-shader-log") === "on";
+  } catch {
+    return false;
+  }
+}
+
 export function createBrArena(
   host: HTMLElement,
   base: string,
@@ -878,6 +897,16 @@ export function createBrArena(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  // A program's first draw without reading its link and compile logs (vehicle audit,
+  // 2026-12-08). three reads them (`checkShaderErrors`) with synchronous GL calls, and each
+  // waits for the GPU process to finish everything queued before it: on the owner's Intel UHD
+  // in play that is 7–35 ms a call (measured in Chrome 158 there, against nothing for a
+  // compiled program's uniform and attribute tables, which the browser has cached). Driving
+  // into Downtown, the eight new programs of a streamed near LOD made a frame of 124 ms, 109 of
+  // them in those reads; into Crossroads 67 ms, 54. The logs only print an error, and a program
+  // that does not link draws nothing either way. Read in development, or with localStorage
+  // "br-shader-log" = "on".
+  renderer.debug.checkShaderErrors = shaderLogWanted();
   // Opaque draws by program, then material (draw-order.ts).
   const drawOrder = orderOpaqueByProgram(renderer);
   // Flat varyings from a triangle's first vertex: no geometry shader behind the trees' programs
@@ -1275,7 +1304,7 @@ export function createBrArena(
    */
   let vehicleGen = 0,
     footVehiclesGen = -1,
-    footVehicles: Vehicle[] = [];
+    footVehicles: readonly Vehicle[] = [];
   let walkView: StaticWorld | null = null;
   const walkSolid = () => walkView ?? solid();
   /** One step of your own prediction on foot or in the air (live, and replayed in reconcile). */
@@ -1291,6 +1320,8 @@ export function createBrArena(
   /** Where you and your vehicle are drawn this frame, between the 30 Hz steps (frame-view.ts). */
   const frameView = new BrFrameView();
   const vehicleView = new BrVehicleView();
+  /** The driving view's widening with the speed (degrees), eased (DRIVE_FOV_MS). */
+  let driveFov = 0;
   /** The movement keys held now, for the frame view: no key edges are consumed. */
   const heldInput: DropInput = { forward: 0, strafe: 0, yaw: 0 };
   /** Eye height, eased (a crouch does not snap the camera 65 cm in one frame). */
@@ -2937,6 +2968,34 @@ export function createBrArena(
   }
 
   /** The input for this 30 Hz step, from the keys and the camera direction. */
+  /** The aircraft's controls as the keys hold them now (none while an overlay is open). */
+  const heldFlightKeys: FlightKeys = {
+    throttleUp: false,
+    throttleDown: false,
+    rollLeft: false,
+    rollRight: false,
+    rudderLeft: false,
+    rudderRight: false,
+    brake: false,
+    pitchUp: false,
+    pitchDown: false,
+  };
+  function flightKeys(): FlightKeys {
+    const k = heldFlightKeys,
+      on = !inventoryOpen;
+    k.throttleUp = on && keys.has(binds.forward);
+    k.throttleDown = on && keys.has(binds.back);
+    k.rollLeft = on && keys.has(binds.left);
+    k.rollRight = on && keys.has(binds.right);
+    k.rudderLeft = on && keys.has(binds.dive);
+    k.rudderRight = on && keys.has(binds.reload);
+    k.brake = on && keys.has(binds.jump);
+    k.pitchUp = on && keys.has("ArrowUp");
+    k.pitchDown = on && keys.has("ArrowDown");
+    return k;
+  }
+  /** The flight preview's input this frame (one object, refilled). */
+  const aheadWire: Partial<FlightWire> & { jump?: boolean } = {};
   function sample(): DropInput & {
     pitch: number;
     fire: boolean;
@@ -3021,35 +3080,7 @@ export function createBrArena(
       edges.delete(binds.reload);
       edges.delete(binds.jump);
       flight.look.held = flight.seat === 1 || (keys.has(binds.walk) && !inventoryOpen);
-      const wire =
-        flight.seat === 0
-          ? flight.steer(
-              inventoryOpen
-                ? {
-                    throttleUp: false,
-                    throttleDown: false,
-                    rollLeft: false,
-                    rollRight: false,
-                    rudderLeft: false,
-                    rudderRight: false,
-                    brake: false,
-                    pitchUp: false,
-                    pitchDown: false,
-                  }
-                : {
-                    throttleUp: keys.has(binds.forward),
-                    throttleDown: keys.has(binds.back),
-                    rollLeft: keys.has(binds.left),
-                    rollRight: keys.has(binds.right),
-                    rudderLeft: keys.has(binds.dive),
-                    rudderRight: keys.has(binds.reload),
-                    brake: keys.has(binds.jump),
-                    pitchUp: keys.has("ArrowUp"),
-                    pitchDown: keys.has("ArrowDown"),
-                  },
-              TICK_MS / 1000,
-            )
-          : null;
+      const wire = flight.seat === 0 ? flight.steer(flightKeys(), TICK_MS / 1000) : null;
       return {
         forward: 0,
         strafe: 0,
@@ -3572,7 +3603,7 @@ export function createBrArena(
     else {
       const was = car;
       const row = vehiclesFx?.row(view.driving);
-      if (row) car = vehiclesFx!.asVehicles().find((v) => v.id === view.driving) ?? null;
+      if (row) car = vehiclesFx!.vehicle(view.driving);
       // A trigger held while getting in must not fire on the way out.
       if (car) fireHeld = fireTapped = predictTap = aimHeld = false;
       // Just got in: look the way it points (the chase camera starts behind it).
@@ -4209,6 +4240,13 @@ export function createBrArena(
     fenceFx?.update(dtMs);
     trackFx?.update(now);
     // The aircraft: the pilot's prediction, or everyone else's interpolation on the same clock.
+    // Your aircraft's next tick with the keys held now: the view is drawn up to it (aircraft-
+    // client.ts preview), so it moves on every frame and a key shows at once.
+    if (flight.seat === 0 && flight.predicted) {
+      Object.assign(aheadWire, flight.steerAhead(flightKeys(), TICK_MS / 1000));
+      aheadWire.jump = keys.has(binds.jump) && !inventoryOpen;
+      flight.preview(solid(), island.meta, aheadWire, serverClock());
+    }
     const plane3d = flight.sample(t, accumulator, dtMs);
     aircraftFx?.update(plane3d, dtMs, camera.position, now);
     debugPlane = plane3d;
@@ -6126,9 +6164,18 @@ export function createBrArena(
         awpScopeUp = awpScope;
       }
       const z = 1 + (currentZoom() - 1) * viewmodel.aim;
+      // Driving, the view widens with the speed, eased (vehicle audit, 2026-12-08): it was read
+      // from the prediction's last fixed step, so it moved in 30 Hz steps, and a crash (the
+      // speed gone in one step) narrowed it by 4° in a frame: the whole picture jumped in at
+      // the impact (the police car into a pickup: the car itself 26 px on screen). Now from
+      // the speed as drawn this frame, eased over DRIVE_FOV_MS.
+      if (car && carPose) {
+        const want = 8 * Math.min(1, Math.abs(carPose.speed) / spec(car.kind).maxSpeed);
+        driveFov += (want - driveFov) * (1 - Math.exp(-dtMs / DRIVE_FOV_MS));
+      } else driveFov = 0;
       // Diving under the canopy: the view widens a little with the speed.
       const diveFov = car
-        ? 8 * Math.min(1, Math.abs(car.speed) / spec(car.kind).maxSpeed)
+        ? driveFov
         : body.phase === "parachute"
           ? // Diving, and a little with the canopy's own airspeed (owner, 2026-11-14: a glide
             // felt like standing still): up to 4° at a full glide.

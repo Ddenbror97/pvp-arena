@@ -121,6 +121,9 @@ function spin(a: Aircraft, s: number) {
   a.qw /= n;
 }
 
+/** blendAircraft's own scratch (it runs every frame: nothing made per call). */
+const FROM = {} as Aircraft;
+
 /**
  * Between two ticks of one motion, `t` (0 … 1) of the way, with the rates continuous: each end
  * carried toward the other by its own velocity and angular velocity, blended by smoothstep. At
@@ -139,7 +142,7 @@ function blendAircraft(a: Aircraft, b: Aircraft, t: number, into: Aircraft, tmp:
   tmp.y -= b.vy * T * (1 - t);
   tmp.z -= b.vz * T * (1 - t);
   spin(tmp, -T * (1 - t));
-  const from = { ...into };
+  const from = Object.assign(FROM, into);
   lerpAircraft(from, tmp, t * t * (3 - 2 * t), into);
   // The rest (levers, rpm, rates) plainly between the two ticks.
   const l = (x: number, y: number) => x + (y - x) * t;
@@ -171,9 +174,42 @@ export class AircraftClient {
   private samples: Sample[] = [];
   /** The pilot's levers and stick as the keys and mouse leave them. */
   readonly controls = { thr: 0, elev: 0, ail: 0, rud: 0, flaps: 0 as 0 | 1 | 2, stick: 0 };
-  /** The prediction one tick earlier: the view is drawn between it and `predicted`. */
+  /** The prediction one tick earlier (the view's fallback when there is no `next`). */
   private prev: Aircraft | null = null;
   private readonly tmp = {} as Aircraft;
+  /**
+   * The prediction's next tick as it will be taken if the keys stay as they are (`preview`,
+   * every frame): the pilot's view is drawn between `predicted` and it (vehicle audit,
+   * 2026-12-08). It used to be drawn between `prev` and `predicted`, a tick behind, and after a
+   * snapshot that left no input to replay `prev` was `predicted` itself: the aircraft stood
+   * still until the next tick and then jumped a whole one, 1.7 m at cruise. Measured on the
+   * owner's Intel UHD in the lab (inputs acknowledged within a tick, as for a player near the
+   * server): the camera off its own line by up to 1.3 m in a frame, a frame in eight over 2 cm.
+   */
+  private readonly next = {} as Aircraft;
+  /** `ticks` when `next` was made (it is the next tick only of the prediction it came from). */
+  private nextOf = -1;
+  /** The controls `next` was stepped with, and the object handed to the step (both refilled). */
+  private readonly nextKey: FlightInput = {
+    elev: 0,
+    ail: 0,
+    rud: 0,
+    thr: 0,
+    flaps: 0,
+    engine: false,
+    brake: false,
+  };
+  private readonly nextIn: FlightInput = {
+    elev: 0,
+    ail: 0,
+    rud: 0,
+    thr: 0,
+    flaps: 0,
+    engine: false,
+    brake: false,
+  };
+  /** Counts every change of `predicted` (a step, a reconciliation). */
+  private ticks = 0;
   /** The view's offset from the prediction's correction (fades out): position, metres. */
   private fix = { x: 0, y: 0, z: 0 };
   /** The same for the orientation: a rotation (quaternion) applied over the drawn one. */
@@ -288,6 +324,7 @@ export class AircraftClient {
     }
     this.prev = pending.length ? prev : { ...a };
     this.predicted = a;
+    this.ticks++;
   }
 
   /** One predicted step with this tick's input (as the server will apply it). */
@@ -301,6 +338,83 @@ export class AircraftClient {
     if (this.prev) Object.assign(this.prev, this.predicted);
     else this.prev = { ...this.predicted };
     stepAircraft(world, meta, this.predicted, flightOf(input, this.predicted), clock, TICK);
+    this.ticks++;
+  }
+
+  /**
+   * The prediction's next tick with `input` (the controls the next tick will send for the keys
+   * held now: `steerAhead`), for this frame's view: call before `sample`, every frame. If the
+   * keys are still held at that tick it is the tick itself, so the view passes from one tick to
+   * the next without a seam; a key pressed now shows in this frame (the view used to trail the
+   * prediction by a tick).
+   *
+   * Stepped again only when the prediction or the controls have changed since: the same tick
+   * with the same controls is the same step (`clock` only times an engine start). A step every
+   * frame cost 0.1–0.25 ms a frame on the RTX 2050 at 144 Hz, where a frame has 6.9.
+   */
+  preview(
+    world: StaticWorld,
+    meta: WorldMeta,
+    input: Partial<FlightWire> & { jump?: boolean },
+    clock: number,
+  ) {
+    const p = this.predicted;
+    if (this.seat !== 0 || !p) return;
+    const k = this.nextKey;
+    const elev = input.elev ?? 0,
+      ail = input.ail ?? 0,
+      rud = input.rud ?? 0,
+      thr = input.thr ?? p.throttle,
+      flaps = input.flaps ?? p.flaps,
+      brake = !!input.jump;
+    if (
+      this.nextOf === this.ticks &&
+      k.elev === elev &&
+      k.ail === ail &&
+      k.rud === rud &&
+      k.thr === thr &&
+      k.flaps === flaps &&
+      k.brake === brake
+    )
+      return;
+    k.elev = elev;
+    k.ail = ail;
+    k.rud = rud;
+    k.thr = thr;
+    k.flaps = flaps;
+    k.brake = brake;
+    // (A copy for the step: a wreck's step zeroes the controls it is given.)
+    Object.assign(this.nextIn, k);
+    Object.assign(this.next, p);
+    stepAircraft(world, meta, this.next, this.nextIn, clock, TICK);
+    this.nextOf = this.ticks;
+  }
+
+  /**
+   * What `steer` will send at the next tick for these keys, the levers, stick and targets left
+   * as they are (they move at the tick, as before).
+   */
+  steerAhead(k: FlightKeys, dt: number): FlightWire {
+    const c = this.controls;
+    const levers = {
+      thr: c.thr,
+      elev: c.elev,
+      ail: c.ail,
+      rud: c.rud,
+      flaps: c.flaps,
+      stick: c.stick,
+    };
+    const { bankTarget, bankAim, pitchTarget, pitchHeld, levelOnRelease } = this;
+    try {
+      return this.steer(k, dt);
+    } finally {
+      Object.assign(c, levers);
+      this.bankTarget = bankTarget;
+      this.bankAim = bankAim;
+      this.pitchTarget = pitchTarget;
+      this.pitchHeld = pitchHeld;
+      this.levelOnRelease = levelOnRelease;
+    }
   }
 
   /**
@@ -407,10 +521,14 @@ export class AircraftClient {
   sample(t: number, aheadMs: number, dtMs: number): Aircraft | null {
     const out = this.shown;
     if (this.predicted) {
-      // Between the last two predicted ticks (one tick behind, but every frame on the same
-      // smooth path: extrapolating by the angular velocity met each new tick with a small
-      // step, a 30 Hz shimmer in the bank while steering).
-      if (this.prev)
+      // Between the last predicted tick and the next (`preview`): every frame on the path the
+      // ticks themselves take, as the step after this one will be taken. (Extrapolating by the
+      // angular velocity met each new tick with a small step, a 30 Hz shimmer in the bank
+      // while steering; the next tick, stepped as the tick will step it, has no seam.) Without
+      // a preview this frame: between the last two ticks, as before.
+      if (this.nextOf === this.ticks)
+        blendAircraft(this.predicted, this.next, clamp(aheadMs / TICK, 0, 1), out, this.tmp);
+      else if (this.prev)
         blendAircraft(this.prev, this.predicted, clamp(aheadMs / TICK, 0, 1), out, this.tmp);
       else Object.assign(out, this.predicted);
       const k = Math.exp(-dtMs / 140);
