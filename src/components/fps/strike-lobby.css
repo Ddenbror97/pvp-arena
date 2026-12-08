@@ -33,23 +33,6 @@
   transition: opacity 180ms ease;
 }
 .strike-stage-video.is-playing { opacity: 1; }
-.strike-video-toggle {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #ffffff38;
-  border-radius: 50%;
-  background: #09071399;
-  color: #fff;
-  cursor: pointer;
-}
-.strike-video-toggle:hover { background: #090713df; }
-.strike-video-toggle:focus-visible { outline: 2px solid #c58bff; outline-offset: 3px; }
 .strike-stage-shade {
   position: absolute;
   inset: 0;

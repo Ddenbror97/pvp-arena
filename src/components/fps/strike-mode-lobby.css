@@ -9,10 +9,56 @@
   padding: 20px 0 0;
 }
 @media (min-width: 1024px) {
+  .strike-mode-lobby .strike-stage {
+    height: calc(100svh - 4rem);
+    min-height: 0;
+  }
+  .strike-mode-lobby .strike-stage-body {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
   .strike-mode-lobby .strike-showcase {
-    /* Keep the cards in the first viewport even when the intro makes the hero taller. */
     align-self: start;
     height: calc(100svh - 120px);
+  }
+  .strike-mode-lobby .strike-facts {
+    margin-bottom: 18px;
+  }
+  .strike-mode-lobby .strike-reward {
+    display: grid;
+    grid-template-columns: minmax(72px, 35%) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 10px;
+    max-width: 100%;
+    margin-top: 0;
+    padding: 0;
+  }
+  .strike-mode-lobby .strike-reward-art {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    width: 100%;
+    height: clamp(130px, 19svh, 190px);
+    object-fit: contain;
+    object-position: center bottom;
+    margin: 0;
+  }
+  .strike-mode-lobby .strike-reward-tag {
+    grid-column: 2;
+    font-size: 9px;
+    margin: 8px 0 6px;
+  }
+  .strike-mode-lobby .strike-reward h2 {
+    grid-column: 2;
+    font-size: 13px;
+    line-height: 1.35;
+    margin: 0 0 6px;
+  }
+  .strike-mode-lobby .strike-reward p {
+    grid-column: 2;
+    font-size: 10px;
+    line-height: 1.4;
+    margin: 0;
   }
 }
 .strike-mode-lobby .strike-intro h1 {

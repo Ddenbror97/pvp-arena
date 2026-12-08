@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import { STRIKE_SHOWCASE } from "@/lib/fps/showcase";
 
 /** Decorative video; the first render and playback failures keep the existing hero image. */
 export function HomeHeroBackground() {
   const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
   const [source, setSource] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -52,7 +50,7 @@ export function HomeHeroBackground() {
     if (!enabled || failed || !element) return;
     let visible = true;
     const update = () => {
-      if (paused || document.hidden || !visible) element.pause();
+      if (document.hidden || !visible) element.pause();
       else void element.play().catch(() => setPlaying(false));
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -67,7 +65,7 @@ export function HomeHeroBackground() {
       document.removeEventListener("visibilitychange", update);
       element.pause();
     };
-  }, [enabled, failed, paused, source]);
+  }, [enabled, failed, source]);
 
   return (
     <>
@@ -100,17 +98,6 @@ export function HomeHeroBackground() {
           />
         )}
       </div>
-      {enabled && !failed && playing && (
-        <button
-          type="button"
-          className="strike-video-toggle"
-          onClick={() => setPaused(!paused)}
-          aria-label={paused ? "Play background video" : "Pause background video"}
-          title={paused ? "Play background video" : "Pause background video"}
-        >
-          {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
-        </button>
-      )}
     </>
   );
 }
