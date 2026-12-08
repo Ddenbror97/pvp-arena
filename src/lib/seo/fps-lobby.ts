@@ -1,4 +1,5 @@
 import { STRIKE_SHOWCASE } from "@/lib/fps/showcase";
+import { HOME_HERO_POSTER, HOME_HERO_VIDEO, HOME_HERO_VIDEO_MEDIA } from "@/lib/fps/home-hero";
 import { indexableHead } from "./indexable-head";
 
 export const FPS_LOBBY_TITLE = "Free Browser FPS Game – 1v1, 5v5 & Battle Royale | PvPStrike";
@@ -17,7 +18,25 @@ export function fpsLobbyHead() {
         rel: "preload",
         as: "image",
         href: STRIKE_SHOWCASE,
+        media: "(max-width: 767px), (hover: none)",
         type: "image/webp",
+        fetchPriority: "high",
+      },
+      {
+        rel: "preload",
+        as: "image",
+        href: HOME_HERO_POSTER,
+        type: "image/webp",
+        media: "(min-width: 768px) and (hover: hover)",
+        fetchPriority: "high",
+      },
+      {
+        rel: "preload",
+        as: "fetch",
+        href: HOME_HERO_VIDEO,
+        type: "video/mp4",
+        media: HOME_HERO_VIDEO_MEDIA,
+        crossOrigin: "anonymous",
         fetchPriority: "high",
       },
       {
