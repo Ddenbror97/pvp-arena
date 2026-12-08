@@ -5,14 +5,20 @@ import { createFenceRenderer } from "@/lib/fps/br/fence-renderer";
 import {
   fenceMiddle,
   fencesUnder,
+  fenceWallsOf,
   FENCE_BLAST_HITS,
   FENCE_BOXES,
   FENCE_HITS,
   islandFences,
+  isWall,
   nearestBreaks,
+  SOLID_BREAK_SPEED,
+  SOLID_FENCES,
+  withFenceWalls,
   withFences,
   type FenceSet,
 } from "@/lib/fps/br/fences";
+import { brNadeAdvance, brNadeStart, nadeSteps } from "@/lib/fps/br/grenades";
 import { decodeHeightfield, type Heightfield } from "@/lib/fps/br/heightfield";
 import { buildIsland, type Island } from "@/lib/fps/br/island";
 import { pickUp } from "@/lib/fps/br/inventory";
@@ -28,7 +34,7 @@ import {
   type BrMatchState,
 } from "@/lib/fps/br/match";
 import { shatterAlong, shatterAround } from "@/lib/fps/br/panes";
-import type { CollisionData } from "@/lib/fps/br/static-world";
+import { StaticWorld, type CollisionData } from "@/lib/fps/br/static-world";
 import { spec, type Vehicle } from "@/lib/fps/br/vehicles";
 import { WORLD_ASSETS, type WorldMeta } from "@/lib/fps/br/world";
 import { TICK_MS } from "@/lib/fps/simulation";
@@ -55,9 +61,10 @@ beforeAll(async () => {
   set = island.fences;
 }, 120_000);
 
-/** A section along x, away from any other (the paddocks' long sides). */
+/** A rail section along x, away from any other (the paddocks' long sides). */
 function lone() {
   for (let id = 0; id < set.count; id++) {
+    if (isWall(set, id)) continue;
     const b = set.boxes.subarray(id * 6, id * 6 + 6);
     if (b[3]! - b[0]! < 2) continue;
     const [x, , z] = fenceMiddle(set, id);
@@ -69,12 +76,14 @@ function lone() {
 describe("the countryside's breakable rail fences", () => {
   it("lists every paddock section, the same ids from the same layout", () => {
     expect(set.count).toBeGreaterThan(800);
-    const again = islandFences(island.layout);
+    const again = islandFences(island.layout, collision);
     expect(again.count).toBe(set.count);
     expect([...again.boxes]).toEqual([...set.boxes]);
     for (let id = 0; id < set.count; id++) {
       const p = island.layout[set.placement[id]!]!;
       expect(FENCE_BOXES[p.model], p.model).toBeTruthy();
+      // (The towns' walls of boards: below.)
+      if (isWall(set, id)) continue;
       const b = set.boxes.subarray(id * 6, id * 6 + 6);
       expect(Math.max(b[3]! - b[0]!, b[5]! - b[2]!)).toBeCloseTo(2.17, 1);
       expect(b[4]! - b[1]!).toBeCloseTo(1.2, 2);
@@ -229,16 +238,21 @@ describe("a fence line's health", () => {
     expect(set.line.length).toBe(set.count);
     const seen = new Set<number>();
     for (const [k, ids] of set.lines.entries()) {
-      expect(ids.length).toBeGreaterThanOrEqual(4);
-      expect(ids.length).toBeLessThanOrEqual(20);
+      // (A lot's side of boards: from one section, its sections 2.4 m long. The rails' runs: 4
+      // to 20 of 2.13 to 2.2 m.)
+      const wall = isWall(set, ids[0]!);
+      expect(ids.every((id) => isWall(set, id) === wall)).toBe(true);
+      expect(ids.length).toBeGreaterThanOrEqual(wall ? 1 : 4);
+      expect(ids.length).toBeLessThanOrEqual(wall ? 40 : 20);
       const mids = ids.map((id) => fenceMiddle(set, id));
       // One axis, and end to end: a section's length (2.13 to 2.2 m) from the next.
       const alongX = Math.abs(mids[0]![0] - mids.at(-1)![0]) > 1;
       const along = mids.map((m) => (alongX ? m[0] : m[2])).sort((a, b) => a - b);
       for (const m of mids) expect(Math.abs((alongX ? m[2] : m[0]) - (alongX ? mids[0]![2] : mids[0]![0]))).toBeLessThan(0.3); // prettier-ignore
+      // (Two lots back to back can each have their side on the same line: boards over boards.)
       for (let i = 1; i < along.length; i++) {
-        expect(along[i]! - along[i - 1]!).toBeGreaterThan(2);
-        expect(along[i]! - along[i - 1]!).toBeLessThan(2.3);
+        expect(along[i]! - along[i - 1]!).toBeGreaterThan(wall ? -1e-6 : 2);
+        expect(along[i]! - along[i - 1]!).toBeLessThan(wall ? 3 : 2.3);
       }
       for (const id of ids) {
         expect(set.line[id]).toBe(k);
@@ -248,7 +262,7 @@ describe("a fence line's health", () => {
     }
     expect(seen.size).toBe(set.count);
     // (The same lines from the same layout: server, client and tests agree.)
-    expect(islandFences(island.layout).lines).toEqual(set.lines);
+    expect(islandFences(island.layout, collision).lines).toEqual(set.lines);
   });
 
   it("falls at the tenth hit on one spot: the first breaks its section, the rest go through the gap", () => {
@@ -424,5 +438,161 @@ describe("a fence line's health", () => {
     // Up to three break as they always did.
     expect(nearestBreaks(at.slice(0, 3), 0, 0, 0)).toEqual(at.slice(0, 3));
     expect(nearestBreaks([], 0, 0, 0)).toEqual([]);
+  });
+});
+
+/**
+ * The towns' walls of boards (owner, 2026-12-08: "this kind of fence should be breakable. its
+ * not"): `lot-planks` and `lot-planks-broken` are in the fence set, solid while they stand and
+ * gone for everything when they fall. Their collision left the static world for the set's walls
+ * (withFenceWalls): the same boxes, the same answers, as long as they stand.
+ */
+describe("the towns' walls of boards", () => {
+  /** A standing wall section along x whose line has others (a lot's side). */
+  function board() {
+    for (let id = 0; id < set.count; id++) {
+      if (!isWall(set, id) || island.layout[set.placement[id]!]!.model !== "lot-planks") continue;
+      const b = set.boxes.subarray(id * 6, id * 6 + 6);
+      if (b[3]! - b[0]! < 2 || set.lines[set.line[id]!]!.length < 3) continue;
+      // (Not one with the neighbouring lot's boards on it too.)
+      const [x, , z] = fenceMiddle(set, id);
+      const others = fencesUnder(set, new Uint8Array(set.count), x, b[1]!, z, 0, 3, 3);
+      if (others.some((o) => o !== id && Math.abs(fenceMiddle(set, o)[0] - x) < 1.5)) continue;
+      return id;
+    }
+    throw new Error("no board section along x");
+  }
+
+  it("lists every board section of the layout, its walls its model's collision", () => {
+    const placed = island.layout.filter((p) => SOLID_FENCES.has(p.model));
+    expect(placed.length).toBeGreaterThan(8000);
+    expect(set.solid).toBe(placed.length);
+    for (let id = 0; id < set.count; id++) {
+      const p = island.layout[set.placement[id]!]!;
+      expect(isWall(set, id)).toBe(SOLID_FENCES.has(p.model));
+      if (!isWall(set, id)) continue;
+      expect(set.wallStart[id + 1]! - set.wallStart[id]!).toBe(collision.models[p.model]!.length);
+    }
+    expect(set.wallTop).toBeLessThan(Math.max(...island.layout.map((p) => p.y)) + 1.1);
+  });
+
+  it("the static world has none of them; with the walls up the world answers as it did with them in it", () => {
+    // A town block round one board section: its placements in a static world as before (the
+    // boards in it), and without them plus their walls standing.
+    const id = board();
+    const [x, y, z] = fenceMiddle(set, id);
+    const near = island.layout.filter((p) => Math.abs(p.x - x) < 30 && Math.abs(p.z - z) < 30);
+    expect(near.some((p) => SOLID_FENCES.has(p.model))).toBe(true);
+    const before = new StaticWorld(hf, near, collision, null);
+    const local = islandFences(near, collision);
+    const after = withFenceWalls(
+      new StaticWorld(
+        hf,
+        near.filter((p) => !SOLID_FENCES.has(p.model)),
+        collision,
+        null,
+      ),
+      local,
+      new Uint8Array(local.count),
+    );
+    // And the island's: its static world has no board in it.
+    const ray = (w: StaticWorld) => w.raycast(x, y, z - 3, 0, 0, 1, 6)?.distance ?? null;
+    expect(ray(island.solid)).toBeNull();
+    expect(ray(withFenceWalls(island.solid, set, new Uint8Array(set.count)))).toBeCloseTo(
+      ray(before)!,
+      5,
+    );
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    let blockedSame = 0,
+      blockedTrue = 0;
+    for (let i = 0; i < 4000; i++) {
+      const qx = x - 25 + 50 * rnd(),
+        qz = z - 25 + 50 * rnd(),
+        qy = hf.heightAt(qx, qz) - 0.2 + 2.2 * rnd(),
+        r = 0.2 + 0.3 * rnd();
+      const b = before.blocked(qx, qy, qz, 1.7, r);
+      expect(after.blocked(qx, qy, qz, 1.7, r)).toBe(b);
+      blockedSame++;
+      if (b) blockedTrue++;
+      expect(after.supportAt(qx, qz, r, qy + 1.16)).toBe(before.supportAt(qx, qz, r, qy + 1.16));
+      const a = rnd() * Math.PI * 2,
+        e = (rnd() - 0.5) * 0.6;
+      const d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)] as const;
+      const h0 = before.raycast(qx, qy + 1, qz, d[0], d[1], d[2], 40);
+      const h1 = after.raycast(qx, qy + 1, qz, d[0], d[1], d[2], 40);
+      expect(h1 === null).toBe(h0 === null);
+      if (h0 && h1) expect(h1.distance).toBeCloseTo(h0.distance, 5);
+    }
+    expect(blockedSame).toBe(4000);
+    expect(blockedTrue).toBeGreaterThan(100);
+  });
+
+  it("stops a body, a look and a grenade while it stands, and nothing once it has fallen", () => {
+    const id = board();
+    const [x, y, z] = fenceMiddle(set, id);
+    const foot = set.boxes[id * 6 + 1]!;
+    const broken = new Uint8Array(set.count);
+    const w = withFenceWalls(island.solid, set, broken);
+    expect(fenceWallsOf(w)?.set).toBe(set);
+    expect(w.blocked(x, foot, z, 1.7, 0.35)).toBe(true);
+    expect(w.raycast(x, y, z - 3, 0, 0, 1, 6)?.distance).toBeCloseTo(3 - 0.034, 2);
+    // Its top is a floor, as before (a jump lands on it on the way over).
+    expect(w.supportAt(x, z, 0.35, foot + 1.16)).toBeCloseTo(foot + 1.049, 3);
+    // A grenade rolled at it, knee high, comes back off it.
+    // (Thrown from 1.5 m off, over the knee, rising: at the boards it is still in the air.)
+    const nade = (world: StaticWorld) => {
+      const s = brNadeStart({ x, y: foot + 0.6, z: z - 1.5 }, { x: 0, y: 2, z: 6 });
+      brNadeAdvance(s, world, nadeSteps(0.6));
+      return s.z;
+    };
+    expect(nade(w)).toBeLessThan(z);
+    broken[id] = 1;
+    expect(w.blocked(x, foot, z, 1.7, 0.35)).toBe(island.solid.blocked(x, foot, z, 1.7, 0.35));
+    expect(w.raycast(x, y, z - 3, 0, 0, 1, 6)).toBeNull();
+    expect(w.supportAt(x, z, 0.35, foot + 1.16)).toBe(
+      island.solid.supportAt(x, z, 0.35, foot + 1.16),
+    );
+    expect(nade(w)).toBeGreaterThan(z);
+  });
+
+  it("falls at its line's tenth hit, the shots stopped on its face; a bullet alone breaks none", () => {
+    const broken = new Uint8Array(set.count),
+      hits = new Uint8Array(set.lines.length);
+    const id = board();
+    const line = set.line[id]!;
+    const [x, y, z] = fenceMiddle(set, id);
+    for (let shot = 1; shot <= FENCE_HITS; shot++) {
+      const w = withFences(island.solid, set, broken, () => {}, hits);
+      // The shot as combat.ts makes it: the world's ray, up to what it hits (the boards).
+      const hit = w.raycast(x, y, z - 5, 0, 0, 1, 50);
+      expect(hit?.distance).toBeLessThan(5);
+      shatterAlong(w, x, y, z - 5, 0, 0, 1, hit!.distance);
+      expect(hits[line]).toBe(shot);
+      expect(set.lines[line]!.every((i) => broken[i] === (shot < FENCE_HITS ? 0 : 1))).toBe(true);
+    }
+    // Down: the next shot goes through where it stood.
+    const w = withFences(island.solid, set, broken, () => {}, hits);
+    expect(w.raycast(x, y, z - 5, 0, 0, 1, 50)?.distance ?? 50).toBeGreaterThan(5.1);
+  });
+
+  it("is broken by a blast it is in, and by a car that drives into it, even slowly", () => {
+    const broken = new Uint8Array(set.count),
+      hits = new Uint8Array(set.lines.length);
+    const id = board();
+    const [x, y, z] = fenceMiddle(set, id);
+    shatterAround(
+      withFences(island.solid, set, broken, () => {}, hits),
+      x,
+      y,
+      z + 1,
+      1.5,
+    );
+    expect(broken[id]).toBe(1);
+    expect(hits[set.line[id]!]).toBe(FENCE_BLAST_HITS);
+    // A car across it is a car over it (fencesUnder), and walls go at any speed over
+    // SOLID_BREAK_SPEED (match.ts), where the rails want FENCE_BREAK_SPEED.
+    expect(fencesUnder(set, new Uint8Array(set.count), x, set.boxes[id * 6 + 1]!, z, 0, 1.8, 4.75)).toContain(id); // prettier-ignore
+    expect(SOLID_BREAK_SPEED).toBeLessThan(1);
   });
 });

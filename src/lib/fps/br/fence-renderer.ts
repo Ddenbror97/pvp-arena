@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { FenceSet } from "./fences";
+import { isWall, type FenceSet } from "./fences";
 
 /**
  * The rail fences breaking (fences.ts): a broken section's placement is hidden in the props
@@ -15,8 +15,13 @@ export function createFenceRenderer(
   const n = set.count;
   const broken = new Uint8Array(n);
   const POOL = 320;
-  const material = new THREE.MeshStandardMaterial({ color: 0x8a7a66, roughness: 0.9 });
+  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
   const pieces = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, POOL);
+  // Each piece its fence's colour: the rails' weathered grey, the lots' boards' dark brown
+  // (the colours made now, so the draw compiled up front is the one used).
+  const RAIL = new THREE.Color(0x8a7a66),
+    BOARD = new THREE.Color(0x5e432f);
+  for (let i = 0; i < POOL; i++) pieces.setColorAt(i, RAIL);
   pieces.name = "br-fence-pieces";
   pieces.frustumCulled = false;
   pieces.count = 0;
@@ -33,6 +38,7 @@ export function createFenceRenderer(
     floor: number;
     t: number;
     rest: boolean;
+    board: boolean;
   };
   const live: Piece[] = [];
   const m = new THREE.Matrix4(),
@@ -51,9 +57,11 @@ export function createFenceRenderer(
       z1 = b[o + 5]!;
     const alongX = x1 - x0 > z1 - z0;
     const len = alongX ? x1 - x0 : z1 - z0;
-    // Its three rails in two or three planks each, then splinters.
+    // A rail fence's three rails in two or three planks each, then splinters; a wall of boards
+    // its boards (a dozen of them), then splinters.
+    const board = isWall(set, id);
     for (let k = 0; k < 22 && live.length < POOL; k++) {
-      const plank = k < 7;
+      const plank = k < (board ? 12 : 7);
       const a = Math.random();
       const h = plank ? [0.25, 0.65, 1.05][k % 3]! : Math.random() * 1.1;
       const p = new THREE.Vector3(
@@ -62,7 +70,11 @@ export function createFenceRenderer(
         alongX ? (z0 + z1) / 2 : z0 + len * a,
       );
       const out = (Math.random() < 0.5 ? -1 : 1) * (0.8 + Math.random() * 2.2);
-      const l = plank ? 0.45 + Math.random() * 0.5 : 0.08 + Math.random() * 0.22;
+      const l = plank
+        ? board
+          ? 0.6 + Math.random() * 0.4
+          : 0.45 + Math.random() * 0.5
+        : 0.08 + Math.random() * 0.22;
       live.push({
         p,
         v: new THREE.Vector3(
@@ -76,10 +88,15 @@ export function createFenceRenderer(
           (Math.random() - 0.5) * 6,
           (Math.random() - 0.5) * 10,
         ),
-        size: new THREE.Vector3(l, plank ? 0.09 : 0.03, plank ? 0.035 : 0.025),
+        size: new THREE.Vector3(
+          l,
+          plank ? (board ? 0.025 : 0.09) : 0.03,
+          plank ? (board ? 0.12 : 0.035) : 0.025,
+        ),
         floor: y0 + 0.02,
         t: 0,
         rest: false,
+        board,
       });
     }
   }
@@ -139,11 +156,16 @@ export function createFenceRenderer(
         const p = live[i]!;
         q.setFromEuler(e.copy(p.r));
         pieces.setMatrixAt(i, m.compose(p.p, q, s.copy(p.size)));
+        pieces.setColorAt(i, p.board ? BOARD : RAIL);
       }
       pieces.count = live.length;
       pieces.instanceMatrix.clearUpdateRanges();
       pieces.instanceMatrix.addUpdateRange(0, live.length * 16);
       pieces.instanceMatrix.needsUpdate = true;
+      const colours = pieces.instanceColor!;
+      colours.clearUpdateRanges();
+      colours.addUpdateRange(0, live.length * 3);
+      colours.needsUpdate = true;
     },
     dispose() {
       scene.remove(pieces);

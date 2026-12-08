@@ -1062,7 +1062,7 @@ export function blockerDistance(
   return Infinity;
 }
 
-function slab(
+export function slab(
   ox: number,
   oy: number,
   oz: number,
