@@ -23,10 +23,11 @@ const entries = new Map<string, AssetEntry>();
  */
 const SHARED_PACK = "/fps/models/viewmodel-shared.glb";
 /**
- * The same pictures by the same keys, each over 512 px at half size
- * (art/blender/viewmodel_low_textures.mjs): what a tier that halves its world textures takes
- * in the pack's place. 3.2 MB to download where the pack is 12.2, and 115 MB of decoded
- * pictures where the pack's are 445 (final optimisation pass, 2026-12-08).
+ * The same pictures by the same keys, those over 512 px at half size but for six normal maps
+ * whose halving showed on the gun (art/blender/viewmodel_low_textures.mjs): what a tier that
+ * halves its world textures takes in the pack's place. 9.3 MB to download where the pack is
+ * 12.2, and 151 MB of decoded pictures where the pack's are 445 (final optimisation pass,
+ * 2026-12-08).
  */
 const SHARED_PACK_LOW = "/fps/models/viewmodel-shared-low.glb";
 const SHARED_MAP = "/fps/models/viewmodel-shared.json";
