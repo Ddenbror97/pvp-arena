@@ -88,8 +88,8 @@
   width: 40px;
   height: 40px;
   flex: none;
-  color: #72e9f7;
-  filter: drop-shadow(0 0 10px #39d8f64d);
+  color: #c77cf7;
+  filter: drop-shadow(0 0 10px #c77cf74d);
 }
 .strike-mode-lobby .strike-intro h1 > span {
   background: linear-gradient(110deg, #fff 18%, #ece2ff 46%, #c078f5 80%);
