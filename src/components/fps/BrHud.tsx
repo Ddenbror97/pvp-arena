@@ -5,6 +5,7 @@ import type { BrAct } from "@/lib/fps/br/actions";
 import type { BrFeed, BrHud, BrKillWeapon, BrNearby, BrPrompt } from "@/lib/fps/br/br-arena";
 import { GunGlyph, KarambitGlyph, WeaponIcon } from "./WeaponIcon";
 import { StrikeCrosshair } from "./GameSettings";
+import { popHitMarker } from "@/lib/fps/hit-marker";
 import type { StrikeSettings } from "@/lib/fps/settings";
 import type { EquipSlot } from "@/lib/fps/br/inventory";
 import {
@@ -401,8 +402,11 @@ export function BrCentre({
   /** The player's crosshair (Settings → Crosshair: style and colour), as in 1v1 and 5v5. */
   crosshair: StrikeSettings;
 }) {
-  const now = performance.now();
-  const showHit = hit && now - hit.at < 220;
+  // The hit marker stays mounted and pops on each hit (hit-marker.ts), a kill a size up.
+  const marker = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (hit) popHitMarker(marker.current, hit.kill ? 1.25 : 1);
+  }, [hit]);
   const action = hud.heal;
   const aimed = hud.aim > 0.6;
   // What E does, unless the name already says it ("Open door", "Close door").
@@ -417,17 +421,16 @@ export function BrCentre({
           <StrikeCrosshair settings={crosshair} />
         </div>
       )}
-      {showHit && (
-        <div
-          className={`br-hitmark ${hit!.head ? "head" : ""} ${hit!.kill ? "kill" : ""}`}
-          aria-hidden
-        >
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-      )}
+      <div
+        ref={marker}
+        className={`br-hitmark ${hit?.head ? "head" : ""} ${hit?.kill ? "kill" : ""}`}
+        aria-hidden
+      >
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
       {action && (
         <div className={`br-progress ${action.icon ? "with-icon" : ""}`} role="status">
           {action.icon && <ItemIcon id={action.icon} />}

@@ -63,6 +63,7 @@
   top: 50%;
   width: 0;
   height: 0;
+  opacity: 0;
   pointer-events: none;
 }
 .br-hitmark i {
