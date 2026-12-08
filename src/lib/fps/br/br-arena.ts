@@ -855,6 +855,16 @@ function lowTierAa(key = "br-low-aa"): "fxaa" | "msaa2" | "msaa4" | "off" {
   return "fxaa";
 }
 
+/** Whether three reads each program's link and compile logs at its first draw (see its use). */
+function shaderLogWanted(): boolean {
+  if (import.meta.env?.DEV === true) return true;
+  try {
+    return localStorage.getItem("br-shader-log") === "on";
+  } catch {
+    return false;
+  }
+}
+
 export function createBrArena(
   host: HTMLElement,
   base: string,
@@ -887,6 +897,16 @@ export function createBrArena(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  // A program's first draw without reading its link and compile logs (vehicle audit,
+  // 2026-12-08). three reads them (`checkShaderErrors`) with synchronous GL calls, and each
+  // waits for the GPU process to finish everything queued before it: on the owner's Intel UHD
+  // in play that is 7–35 ms a call (measured in Chrome 158 there, against nothing for a
+  // compiled program's uniform and attribute tables, which the browser has cached). Driving
+  // into Downtown, the eight new programs of a streamed near LOD made a frame of 124 ms, 109 of
+  // them in those reads; into Crossroads 67 ms, 54. The logs only print an error, and a program
+  // that does not link draws nothing either way. Read in development, or with localStorage
+  // "br-shader-log" = "on".
+  renderer.debug.checkShaderErrors = shaderLogWanted();
   // Opaque draws by program, then material (draw-order.ts).
   const drawOrder = orderOpaqueByProgram(renderer);
   // Flat varyings from a triangle's first vertex: no geometry shader behind the trees' programs
