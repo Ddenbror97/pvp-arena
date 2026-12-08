@@ -43,7 +43,10 @@ export function createPerfOverlay(renderer: THREE.WebGLRenderer, host: HTMLEleme
         calls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
         pixelRatio: renderer.getPixelRatio(),
-        note: `cpu ${cpuMs.toFixed(2)} ms${gpuName ? `\n${gpuName}` : ""}`,
+        rows: [
+          ["Game logic", `${cpuMs.toFixed(1)} ms per frame`],
+          ...(gpuName ? [["Card", gpuName] as const] : []),
+        ],
       });
     },
     dispose() {

@@ -88,8 +88,18 @@ export type DevSample = {
   loss?: number;
   /** Render scale from the adaptive budget (cosmetic: never changes what is drawn). */
   pixelRatio?: number;
-  note?: string;
+  /** A mode's own lines, label and value (graphics mode and card, mouse, pacing). */
+  rows?: ReadonlyArray<readonly [string, string]>;
 };
+
+/** Width of the label column (characters). */
+const LABEL = 14;
+const row = (label: string, value: string) => `${label.padEnd(LABEL)}${value}`;
+
+/** One word for how the game feels, from the frame rate of the slowest 1 % of frames. */
+export function smoothness(low1Fps: number) {
+  return low1Fps >= 50 ? "smooth" : low1Fps >= 30 ? "some stutter" : "choppy";
+}
 
 const WINDOW = 600;
 
@@ -152,24 +162,45 @@ export class DevOverlay {
     };
   }
 
+  /**
+   * Plain words (owner, 2026-12-07: "user friendly, hard to understand all items"): what the
+   * frame rate is and how smooth it feels, then where the time goes, then the settings in use.
+   */
   text() {
     const s = this.latest;
     if (!s) return "";
     const f = this.frameStats();
+    // The graphics card is the limit when its own work fills most of the frame.
+    const gpuBound = s.gpuMs != null && s.gpuMs > 0.75 * f.mean;
     const lines = [
-      `${f.fps.toFixed(0)} fps   frame ${f.mean.toFixed(1)} ms  p95 ${f.p95.toFixed(1)} ms`,
-      `1% low ${f.low1.toFixed(0)} fps   p99 ${f.p99.toFixed(1)} ms  worst ${f.worst.toFixed(0)} ms  >33 ms: ${f.long}`,
-      `gpu ${s.gpuMs == null ? "n/a" : `${s.gpuMs.toFixed(2)} ms`}   sim ${s.simMs == null ? "-" : `${s.simMs.toFixed(2)} ms`}`,
-      `draws ${s.calls}   tris ${(s.triangles / 1e6).toFixed(2)} M`,
-      `instances ${s.instances ?? "-"}   entities ${s.entities ?? "-"}`,
+      "PERFORMANCE       F3 to close",
+      row("Frame rate", `${f.fps.toFixed(0)} FPS (${smoothness(f.low1)})`),
+      row("Slowest 1%", `${f.low1.toFixed(0)} FPS`),
+      row("Frame time", `${f.mean.toFixed(1)} ms average, ${f.worst.toFixed(0)} ms worst`),
+      row("Hitches", f.long ? `${f.long} frame${f.long === 1 ? "" : "s"} over 33 ms` : "none"),
+      row(
+        "Graphics card",
+        s.gpuMs == null
+          ? "time not reported by this browser"
+          : `${s.gpuMs.toFixed(1)} ms per frame${gpuBound ? " (the limit)" : ""}`,
+      ),
     ];
+    if (s.simMs != null) lines.push(row("Game logic", `${s.simMs.toFixed(1)} ms per frame`));
+    lines.push(
+      row("Scene", `${s.calls} draw calls, ${(s.triangles / 1e6).toFixed(1)} M triangles`),
+    );
+    if (s.entities !== undefined) lines.push(row("Players drawn", String(s.entities)));
+    if (s.instances !== undefined) lines.push(row("Objects", String(s.instances)));
     if (s.rttMs !== undefined || s.loss !== undefined)
       lines.push(
-        `rtt ${s.rttMs?.toFixed(0) ?? "-"} ms   loss ${((s.loss ?? 0) * 100).toFixed(1)} %`,
+        row(
+          "Connection",
+          `${s.rttMs?.toFixed(0) ?? "-"} ms ping, ${((s.loss ?? 0) * 100).toFixed(1)} % lost`,
+        ),
       );
     if (s.pixelRatio !== undefined)
-      lines.push(`render scale ${s.pixelRatio.toFixed(2)} (cosmetic)`);
-    if (s.note) lines.push(s.note);
+      lines.push(row("Resolution", `${Math.round(s.pixelRatio * 100)} % of the window`));
+    for (const [label, value] of s.rows ?? []) lines.push(row(label, value));
     return lines.join("\n");
   }
 
