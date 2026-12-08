@@ -6,6 +6,15 @@
  * or a thrown grenade passes through it, a blast reaches it, a knife swing crosses it or a
  * vehicle drives into it, for everyone (a byte per section per match, like the panes).
  *
+ * A fence line has health (owner, 2026-12-08: "make it easier to break the fence ... keep it
+ * simple. like 10 round of bullets break it"). A hit took out the one 2.2 m section it crossed
+ * and nothing else, so fire held on one spot went through the gap it had made and the fence
+ * stood. Now every bullet, knife swing or thrown grenade that crosses a line counts as a hit
+ * on it, through a standing section or a gap, and a blast as FENCE_BLAST_HITS: at FENCE_HITS
+ * what is left of the line falls. A line is one straight run of joined sections (a paddock's
+ * side between two gates: 4 to 20 sections, 80 on the island of 2026-12-08). A vehicle still
+ * breaks only what it drives into.
+ *
  * The section list is a deterministic function of the layout (server, client and tests agree);
  * which sections are broken is per match. Shared gameplay module: no three.js.
  */
@@ -27,7 +36,18 @@ export type FenceSet = {
   placement: Int32Array;
   /** The CELL cells holding sections: cell key → section ids, ascending. */
   cells: Map<number, number[]>;
+  /** Per section: the line it is part of (FENCE_HITS). */
+  line: Int32Array;
+  /** Per line: its sections, ascending. */
+  lines: number[][];
 };
+
+/** The hits that bring a whole fence line down (a hit: a bullet, a knife swing, a thrown grenade). */
+export const FENCE_HITS = 10;
+/** What an HE grenade's blast counts for on each line it reaches. */
+export const FENCE_BLAST_HITS = 5;
+/** Paths this short from one point in one tick are one hit (a knife swing is several rays). */
+const SWING_REACH = 3;
 
 /** (16 m: a paddock's side is 44 m, its sections 2.2 m apart.) */
 const CELL = 16;
@@ -62,7 +82,33 @@ export function islandFences(layout: readonly Placement[]): FenceSet {
         else cells.set(k, [id]);
       }
   });
-  return { count: at.length, boxes, placement, cells };
+  // The lines: sections end to end along one axis (2.13 to 2.2 m apart, on one line across).
+  const line = new Int32Array(at.length).fill(-1);
+  const lines: number[][] = [];
+  const rows = new Map<string, number[]>();
+  const alongX = (id: number) =>
+    boxes[id * 6 + 3]! - boxes[id * 6]! > boxes[id * 6 + 5]! - boxes[id * 6 + 2]!;
+  const mid = (id: number, k: 0 | 2) => (boxes[id * 6 + k]! + boxes[id * 6 + k + 3]!) / 2;
+  for (let id = 0; id < at.length; id++) {
+    const x = alongX(id);
+    const key = `${x ? "x" : "z"}:${Math.round(mid(id, x ? 2 : 0) * 2)}`;
+    const row = rows.get(key);
+    if (row) row.push(id);
+    else rows.set(key, [id]);
+  }
+  for (const row of rows.values()) {
+    const k = alongX(row[0]!) ? 0 : 2;
+    row.sort((a, b) => mid(a, k) - mid(b, k));
+    let last = -Infinity;
+    for (const id of row) {
+      if (mid(id, k) - last > 3) lines.push([]);
+      last = mid(id, k);
+      line[id] = lines.length - 1;
+      lines.at(-1)!.push(id);
+    }
+  }
+  for (const l of lines) l.sort((a, b) => a - b);
+  return { count: at.length, boxes, placement, cells, line, lines };
 }
 
 /** Calls `fn` once for each section in a cell the rectangle touches (a section may repeat). */
@@ -229,6 +275,14 @@ export function fenceMiddle(set: FenceSet, id: number): [number, number, number]
   return [(b[o]! + b[o + 3]!) / 2, (b[o + 1]! + b[o + 4]!) / 2, (b[o + 2]! + b[o + 5]!) / 2];
 }
 
+/** A set's sections all standing: for the paths that count whether a section is there or not. */
+const standing = new WeakMap<FenceSet, Uint8Array>();
+function noneBroken(set: FenceSet) {
+  let none = standing.get(set);
+  if (!none) standing.set(set, (none = new Uint8Array(set.count)));
+  return none;
+}
+
 type ShatterWorld = {
   shatter?: (
     ox: number,
@@ -253,6 +307,11 @@ export function withFences(
   set: FenceSet,
   broken: Uint8Array,
   onBreak: (id: number) => void = () => {},
+  /**
+   * The hits each line has taken this match (a byte per line: `set.lines.length`). Without it
+   * a hit breaks the sections it crosses and no more, as before the lines had health.
+   */
+  hits?: Uint8Array,
 ): StaticWorld {
   if (!set.count) return world;
   const w = Object.create(world) as StaticWorld & ShatterWorld;
@@ -263,15 +322,59 @@ export function withFences(
     broken[id] = 1;
     onBreak(id);
   };
+  /** Every section, standing or gone (a shot through a gap is a hit on its line all the same). */
+  const none = hits ? noneBroken(set) : broken;
+  /** The swings counted while this world lasts (a tick: match.ts makes one each step). */
+  const swings = new Set<string>();
+  const hit = (line: number, by: number) => {
+    const ids = set.lines[line]!;
+    // (A line that is down takes no more.)
+    if (!hits || ids.every((id) => broken[id])) return;
+    hits[line] = Math.min(255, hits[line]! + by);
+    if (hits[line]! >= FENCE_HITS) for (const id of ids) brk(id);
+  };
   w.shatter = (ox, oy, oz, dx, dy, dz, length) => {
     base.shatter?.(ox, oy, oz, dx, dy, dz, length);
-    for (const id of fencesOnRay(set, broken, ox, oy, oz, dx, dy, dz, length, scratch)) brk(id);
+    const crossed = fencesOnRay(set, none, ox, oy, oz, dx, dy, dz, length, scratch);
+    if (!crossed.length) return;
+    const lines = new Set<number>();
+    for (const id of crossed) lines.add(set.line[id]!);
+    // (What it crosses goes first: the crack is where the bullet went.)
+    for (const id of crossed) brk(id);
+    for (const line of lines) {
+      if (length <= SWING_REACH) {
+        const swing = `${line}:${ox},${oy},${oz}`;
+        if (swings.has(swing)) continue;
+        swings.add(swing);
+      }
+      hit(line, 1);
+    }
   };
   w.blast = function (x, y, z, radius) {
     base.blast?.call(this, x, y, z, radius);
-    for (const id of fencesInReach(set, broken, x, y, z, radius)) brk(id);
+    const reached = fencesInReach(set, none, x, y, z, radius);
+    const lines = new Set<number>();
+    for (const id of reached) lines.add(set.line[id]!);
+    for (const id of reached) brk(id);
+    for (const line of lines) hit(line, FENCE_BLAST_HITS);
   };
   return w;
+}
+
+/**
+ * What is heard of the sections that broke together: the `most` nearest to (x, y, z). A line
+ * falling is up to twenty at once, and twenty cracks in one frame are one loud noise.
+ */
+export function nearestBreaks<T extends readonly [number, number, number]>(
+  at: readonly T[],
+  x: number,
+  y: number,
+  z: number,
+  most = 3,
+): T[] {
+  if (at.length <= most) return [...at];
+  const d = (p: T) => (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2;
+  return [...at].sort((a, b) => d(a) - d(b)).slice(0, most);
 }
 
 /** Whether a StaticWorld carries the island's fences (set by buildIsland). */

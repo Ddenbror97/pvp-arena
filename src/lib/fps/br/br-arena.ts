@@ -187,6 +187,7 @@ import {
 import { createLiftRenderer } from "./lift-renderer";
 import { paneOwners, withPanes } from "./panes";
 import { createFenceRenderer } from "./fence-renderer";
+import { nearestBreaks } from "./fences";
 import { createPaneRenderer } from "./pane-renderer";
 import {
   spec,
@@ -3536,8 +3537,13 @@ export function createBrArena(
     // Panes shot out (all broken ones on the first view; new breaks with shards and the sound).
     if (view.tracks) trackFx?.apply(view.tracks, now);
     if (view.panes) paneFx?.apply(view.panes.broken, !!view.panes.fresh, (at) => audio.glass(at));
-    if (view.fences)
-      fenceFx?.apply(view.fences.broken, !!view.fences.fresh, (at) => audio.fence(at));
+    if (view.fences) {
+      // (A whole line falling, fences.ts FENCE_HITS, is heard as its nearest three sections.)
+      const cracks: Array<[number, number, number]> = [];
+      fenceFx?.apply(view.fences.broken, !!view.fences.fresh, (at) => cracks.push(at));
+      const ear = camera.position;
+      for (const at of nearestBreaks(cracks, ear.x, ear.y, ear.z)) audio.fence(at);
+    }
     // Each door that opens or closes (anyone's, the first view excepted) sounds at the door.
     if (island)
       for (const c of view.doors?.changes ?? []) {

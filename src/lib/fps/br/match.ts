@@ -350,6 +350,8 @@ export type BrMatchState = {
   /** Rail fence sections broken this match (fences.ts: a byte each), and the order they went. */
   fenceBroken?: Uint8Array | null;
   fenceLog?: number[];
+  /** The hits each fence line has taken (fences.ts FENCE_HITS: a byte per line). */
+  fenceHits?: Uint8Array | null;
   /** From a checkpoint: the open door ids to apply on the first tick. */
   restoredDoors?: number[];
   /** When the last rider took the zip-line's handle (server ms): the next waits (zipFree). */
@@ -526,6 +528,7 @@ export function createBrMatch(
     paneLog: [],
     fenceBroken: null,
     fenceLog: [],
+    fenceHits: null,
   };
 }
 
@@ -893,7 +896,13 @@ export function stepBrMatch(
   const fenceLog = (state.fenceLog ??= []);
   const glazed =
     fences && state.fenceBroken
-      ? withFences(paned, fences, state.fenceBroken, (id) => fenceLog.push(id))
+      ? withFences(
+          paned,
+          fences,
+          state.fenceBroken,
+          (id) => fenceLog.push(id),
+          (state.fenceHits ??= new Uint8Array(fences.lines.length)),
+        )
       : paned;
   if (state.aircraft === undefined) state.aircraft = aircraftSpawn(meta, glazed);
   world = state.solid ??= withAircraft(
