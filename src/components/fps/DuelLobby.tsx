@@ -18,7 +18,7 @@ import { useAuth } from "@/lib/auth";
 import { fetchDuelAvatars, fetchDuelLobby, duelError } from "@/lib/fps/api";
 import { duelAction, duelAdmission } from "@/lib/fps/duel.functions";
 import { duelMoney, duelQuote, type DuelLobbyData } from "@/lib/fps/quote";
-import { STRIKE_SHOWCASE } from "@/lib/fps/showcase";
+import { HomeHeroBackground } from "./HomeHeroBackground";
 import { warmArenaAssets, warmArenaRenderer } from "@/lib/fps/renderer-loader";
 import { useFpsQueue } from "@/lib/fps/queue";
 import { reserveArenaPointer, releaseArenaPointer } from "@/lib/fps/entry-capture";
@@ -376,16 +376,7 @@ export function DuelLobby() {
   return (
     <div className="strike-lobby strike-mode-lobby">
       <section className="strike-stage" aria-labelledby="strike-title">
-        <div className="strike-stage-room" aria-hidden>
-          <img
-            src={STRIKE_SHOWCASE}
-            alt=""
-            width={1672}
-            height={941}
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
+        <HomeHeroBackground />
         <div className="strike-stage-shade" aria-hidden />
         <div className="strike-stage-body">
           <div className="strike-intro">
