@@ -26,44 +26,57 @@ import {
 } from "@/lib/username";
 
 export function ProfileSetupDialog() {
-  const { needsProfile, refreshProfile, session } = useAuth();
+  const { needsProfile, refreshProfile, session, signOut } = useAuth();
   const [username, setUsername] = useState("");
   const [promo, setPromo] = useState(() => peekPromoCode());
   const [age, setAge] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [errorText, setErrorText] = useState<string | null>(null);
   // No account without a username of at least 3 characters (owner, 2026-12-07): said here as
   // it is typed; ensure_profile and the profiles table refuse anything else anyway.
   const problem = usernameProblem(username);
 
   async function save() {
-    if (problem) return;
+    if (problem || !age || busy) return;
     setBusy(true);
-    rememberPromoCode(
-      promo,
-      session?.user.id ? { kind: "account", accountId: session.user.id } : undefined,
-    );
-    const { data, error } = await supabase.rpc("ensure_profile", {
-      p_username: username,
-      p_age_confirmed: age,
-    });
-    if (error) {
+    setErrorText(null);
+    try {
+      rememberPromoCode(
+        promo,
+        session?.user.id ? { kind: "account", accountId: session.user.id } : undefined,
+      );
+      const { data, error } = await supabase.rpc("ensure_profile", {
+        p_username: username,
+        p_age_confirmed: age,
+      });
+      if (error) {
+        setErrorText(friendlyError(error));
+        return;
+      }
+      const created =
+        !!data && typeof data === "object" && (data as { created?: boolean }).created === true;
+      if (created) await adoptDiscordAvatar(session?.user).catch(() => {});
+      await refreshProfile();
+    } catch (error) {
+      setErrorText(friendlyError(error));
+    } finally {
       setBusy(false);
-      toast.error(friendlyError(error));
-      return;
     }
-    const created =
-      !!data && typeof data === "object" && (data as { created?: boolean }).created === true;
-    if (created) await adoptDiscordAvatar(session?.user);
-    setBusy(false);
-    await refreshProfile();
   }
 
   return (
     <Dialog open={needsProfile}>
-      <DialogContent className="[&>button]:hidden">
+      <DialogContent
+        showCloseButton={false}
+        onEscapeKeyDown={(event) => event.preventDefault()}
+        onInteractOutside={(event) => event.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle className="font-display">Pick your username</DialogTitle>
-          <DialogDescription>This is how other players see you.</DialogDescription>
+          <DialogDescription>
+            One last step: choose how other players see you. Your account is ready to play after you
+            finish this step.
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
           <Input
@@ -99,9 +112,22 @@ export function ProfileSetupDialog() {
             I confirm I am 18 or older
           </Label>
         </div>
+        {errorText && (
+          <p role="alert" className="text-sm text-destructive">
+            {errorText}
+          </p>
+        )}
         <Button onClick={save} disabled={busy || !age || problem !== null}>
-          Continue
+          {busy ? "Creating your profile…" : "Finish sign-up"}
         </Button>
+        <button
+          type="button"
+          className="text-sm text-muted-foreground underline"
+          disabled={busy}
+          onClick={() => void signOut().catch((error) => toast.error(friendlyError(error)))}
+        >
+          Sign out
+        </button>
       </DialogContent>
     </Dialog>
   );

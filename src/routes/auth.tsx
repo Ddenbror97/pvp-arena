@@ -96,7 +96,7 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
-  const { userId, ready: authReady } = useAuth();
+  const { userId, profile, ready: authReady } = useAuth();
   const navigate = useNavigate();
   const oauthLock = useRef(false);
   const left = useRef(false);
@@ -108,13 +108,13 @@ function AuthPage() {
   }, [search.next]);
 
   useEffect(() => {
-    if (!userId || left.current) return;
+    if (!userId || !profile || left.current) return;
     left.current = true;
     const store = browserStore();
     const next = readAuthNext(store, search.next);
     clearAuthNext(store);
     goAfterAuth(navigate, next);
-  }, [userId, navigate, search.next]);
+  }, [userId, profile, navigate, search.next]);
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);

@@ -1534,9 +1534,13 @@ function Signups() {
             {(page?.rows ?? []).map((row) => (
               <tr key={row.id} className="border-t border-border">
                 <td className="px-3 py-2 whitespace-nowrap">{when(row.created_at)}</td>
-                <td className="px-3 py-2">{row.username ?? "—"}</td>
+                <td className="px-3 py-2">{row.username || "Username not chosen"}</td>
                 <td className="px-3 py-2">{row.email ?? "—"}</td>
-                <td className="px-3 py-2">{badge(row.confirmed_at ? "CONFIRMED" : "PENDING")}</td>
+                <td className="px-3 py-2">
+                  {badge(
+                    !row.username ? "SETUP INCOMPLETE" : row.confirmed_at ? "CONFIRMED" : "PENDING",
+                  )}
+                </td>
                 <td className="px-3 py-2 whitespace-nowrap">{when(row.last_sign_in_at)}</td>
                 <td className="px-3 py-2 tabular">{formatUsd(BigInt(row.balance_cents))}</td>
               </tr>
