@@ -97,8 +97,25 @@ export function hasTrim(material: THREE.Material): boolean {
  *
  * Not `lot-planks` (a plank fence is a wall of boards: closed, it would be a gap in a garden's
  * edge 72 m off), nor anything a player can hide behind.
+ *
+ * And the steel ones (2026-12-08, owner: "all metal fences flimmer while running"): `lot-bars`,
+ * the suburbs' and the coast's lot fence, eleven round steel bars 1.6–1.8 by 2.9 cm between two
+ * posts of 8 by 9.6 cm (407 placed), and `crowd-barrier`, a frame of seventeen 1.8 by 3.2 cm
+ * uprights (12 placed). Their bars are under `THIN_BARS.thin`, the trim's least bar, so nothing
+ * of them was held: a bar 1.8 cm across is under a pixel from 10 m at 720p, and a fence of
+ * eleven of them was a comb of lines coming and going at every step from there to the far LOD.
+ * Here the least is the model's own (the value: m across, both ways), so its wires are bars
+ * too: a line 1.2 pixels wide from where they would be thinner, gone from where they would be
+ * under 0.6 (about 13 m at 661 rows seen square, further along the fence); the posts as the
+ * rail fence's. Neither stops a shot or a look (static-world.ts seeThrough): what goes is a
+ * glint of wire, not cover. (Their far LODs' wires are flat strips with no thickness: no bar,
+ * drawn as before, edge on from the ground.)
  */
-export const BAR_MODELS: ReadonlySet<string> = new Set(["lot-rail"]);
+export const BAR_MODELS: ReadonlyMap<string, number> = new Map([
+  ["lot-rail", THIN_BARS.thin],
+  ["lot-bars", 0.012],
+  ["crowd-barrier", 0.012],
+]);
 
 type Bars = {
   /** `BAR_A`, `BAR_B`: per vertex (h1, α) and (h2, β); all zero for a vertex of no bar. */
@@ -135,6 +152,8 @@ export function findBars(
   toMetres: THREE.Matrix4,
   /** A frame's sides, per vertex (splitFrames; −1: none): each side a part of its own. */
   sides: Int32Array | null = null,
+  /** The least a bar is across, both ways (m): the trim's, or a BAR_MODELS model's own. */
+  thin: number = THIN_BARS.thin,
 ) {
   const position = geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
   if (!position || position.itemSize !== 3) return [];
@@ -177,7 +196,7 @@ export function findBars(
   }
   const bars: Array<{ part: number[]; frame: NonNullable<ReturnType<typeof barFrame>> }> = [];
   for (const part of parts.values()) {
-    const frame = barFrame(at, part);
+    const frame = barFrame(at, part, thin);
     if (frame) {
       bars.push({ part, frame });
       continue;
@@ -191,7 +210,7 @@ export function findBars(
       else bySide.set(sides[i]!, [i]);
     }
     for (const [side, list] of bySide) {
-      const f = side >= 0 ? barFrame(at, list) : null;
+      const f = side >= 0 ? barFrame(at, list, thin) : null;
       if (f) bars.push({ part: list, frame: f });
     }
   }
@@ -449,8 +468,9 @@ export function barAttributes(
   geometry: THREE.BufferGeometry,
   toMetres: THREE.Matrix4,
   sides: Int32Array | null = null,
+  thin: number = THIN_BARS.thin,
 ): Bars | null {
-  const found = findBars(geometry, toMetres, sides);
+  const found = findBars(geometry, toMetres, sides, thin);
   if (!found.length) return null;
   const position = geometry.getAttribute("position") as THREE.BufferAttribute;
   const n = position.count;
@@ -528,6 +548,7 @@ const unitOf = (p: Vec): Vec => {
 export function barFrame(
   at: ArrayLike<number>,
   part: readonly number[],
+  thin: number = THIN_BARS.thin,
 ): { centre: Vec; axis: Vec; e1: Vec; e2: Vec; a: number; b: number; length: number } | null {
   if (part.length < 3) return null;
   const lo = [Infinity, Infinity, Infinity],
@@ -618,11 +639,7 @@ export function barFrame(
     const a = (range[1]![1] - range[1]![0]) / 2,
       b = (range[2]![1] - range[2]![0]) / 2;
     const across = 2 * Math.max(a, b);
-    if (
-      across > THIN_BARS.across ||
-      2 * Math.min(a, b) < THIN_BARS.thin ||
-      length < THIN_BARS.long * across
-    )
+    if (across > THIN_BARS.across || 2 * Math.min(a, b) < thin || length < THIN_BARS.long * across)
       continue;
     const along = (range[0]![0] + range[0]![1]) / 2,
       c1 = (range[1]![0] + range[1]![1]) / 2,

@@ -529,7 +529,7 @@ describe("where it runs", () => {
     // …and the bars are looked for where the building is geometry, not a picture of itself,
     // a welded frame cut into its sides first.
     expect(props).toContain(
-      "const near = allBars || level === 0 || level < state.lods.length - 1; const split = near ? splitFrames(mesh.geometry, mesh.matrixWorld) : null; if (split?.sides) mesh.geometry = split.geometry; const found = near ? barAttributes(mesh.geometry, mesh.matrixWorld, split?.sides ?? null) : null;",
+      "const near = allBars || level === 0 || level < state.lods.length - 1; const split = near ? splitFrames(mesh.geometry, mesh.matrixWorld) : null; if (split?.sides) mesh.geometry = split.geometry; const found = near ? barAttributes(mesh.geometry, mesh.matrixWorld, split?.sides ?? null, thin) : null;",
     );
     // The middle LOD's white rims are left out, there only and without MSAA only.
     expect(props).toContain(
@@ -619,9 +619,62 @@ describe("the models that are bars and nothing else", () => {
     return { geometry, toMetres };
   }
 
-  it("the rail fence is one; the plank fence, a wall of boards, is not", () => {
-    expect([...BAR_MODELS]).toEqual(["lot-rail"]);
+  it("the rail fence is one, and the steel fences; the plank fence, a wall of boards, is not", () => {
+    expect([...BAR_MODELS.keys()]).toEqual(["lot-rail", "lot-bars", "crowd-barrier"]);
+    // The rail fence's least bar is the trim's; the steel fences' wires are bars too.
+    expect(BAR_MODELS.get("lot-rail")).toBe(THIN_BARS.thin);
+    expect(BAR_MODELS.get("lot-bars")).toBeLessThan(0.016);
+    expect(BAR_MODELS.get("crowd-barrier")).toBeLessThan(0.016);
     expect(BAR_MODELS.has("lot-planks")).toBe(false);
+  });
+
+  it('the steel lot fence (owner, 2026-12-08: "all metal fences flimmer"): its eleven bars and two posts at the near and middle LODs', async () => {
+    const least = BAR_MODELS.get("lot-bars")!;
+    for (const file of ["lot-bars.lod0.glb", "lot-bars.lod1.glb"]) {
+      const { geometry, toMetres } = await shipped(file);
+      // Held to the trim's least, only the posts were bars: the wires, 1.6-1.8 cm, were not.
+      expect(findBars(geometry, toMetres), file).toHaveLength(2);
+      const bars = findBars(geometry, toMetres, null, least);
+      expect(bars, file).toHaveLength(13);
+      expect(
+        bars.reduce((n, b) => n + b.part.length, 0),
+        file,
+      ).toBe(geometry.getAttribute("position").count);
+      const sides = bars.map((b) => [2 * Math.min(b.frame.a, b.frame.b), b.frame.length]);
+      // Eleven 2.3 m wires, 1.6-1.8 cm the thin way; two posts a metre high.
+      expect(
+        sides.filter((s) => s[1]! > 2.2 && s[0]! < 0.02),
+        file,
+      ).toHaveLength(11);
+      expect(
+        sides.filter((s) => s[1]! < 1.1 && s[0]! > 0.07),
+        file,
+      ).toHaveLength(2);
+      expect(barAttributes(geometry, toMetres, null, least)?.bars, file).toBe(13);
+    }
+    // The far LOD's wires are flat strips (nothing to widen across): its posts only.
+    const far = await shipped("lot-bars.props-v1.lod2.glb");
+    expect(findBars(far.geometry, far.toMetres, null, least)).toHaveLength(2);
+  });
+
+  it("the crowd barrier's seventeen uprights are bars to its own least", async () => {
+    const { geometry, toMetres } = await shipped("crowd-barrier.lod0.glb");
+    const bars = findBars(geometry, toMetres, null, BAR_MODELS.get("crowd-barrier")!);
+    const uprights = bars.filter(
+      (b) => b.frame.length > 0.7 && b.frame.length < 0.85 && Math.min(b.frame.a, b.frame.b) < 0.01,
+    );
+    expect(uprights).toHaveLength(17);
+    expect(findBars(geometry, toMetres).length).toBeLessThan(bars.length - 16);
+  });
+
+  it("a wire, 1.8 cm seen from the side, is a line from 7 m and gone past 13 m at 661 rows", () => {
+    const half = 661 / 2,
+      lens = 1 / Math.tan((75 * Math.PI) / 360);
+    const pixels = (far: number) => (0.018 * lens * half) / far;
+    expect(barScale(pixels(6))).toBe(1);
+    expect(barScale(pixels(8))).toBeGreaterThan(1);
+    expect(barScale(pixels(12.5))).toBeGreaterThan(1);
+    expect(barScale(pixels(13.5))).toBe(0);
   });
 
   it("its two rails and its post are bars at every LOD, the far one too", async () => {
