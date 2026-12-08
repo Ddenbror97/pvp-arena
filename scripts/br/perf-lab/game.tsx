@@ -153,6 +153,8 @@ async function measure(
     // Shader programs linked while measuring (a stall in play), and what went up to the GPU:
     // [uploads, MB] a second.
     links: gl1.programs - gl0.programs,
+    // The frame pacer's beat when the leg ended (refreshes a frame; 1: unpaced).
+    beat: (globalThis as { __labPacer?: { n: number } }).__labPacer?.n ?? null,
     uploads: [
       Math.round(((gl1.uploads - gl0.uploads) * 1000) / ms),
       +(((gl1.uploadMB - gl0.uploadMB) * 1000) / ms).toFixed(1),
@@ -1207,23 +1209,76 @@ function roughLine(cx: number, cz: number, len = 420): [Pt, Pt] | null {
     );
   return best;
 }
-/** One of the road's own straight runs through a town (world.json's roads): Millhaven's. */
+/**
+ * The street along Millhaven's south side, from its east end (world.json's roads): 1.7 km into
+ * and through the town. (Its main street has pickups parked nose-in that stand into the lane:
+ * scripts/br/map-audit/vehicle-routes.ts found this one drivable flat out, both kinds.)
+ */
 function townStreet(): Pt[] {
   const roads = (inside().meta as { roads: Array<{ points: Pt[] }> }).roads;
-  const town: Pt = [-2415, -1856];
-  const len = (r: { points: Pt[] }) =>
-    r.points
-      .slice(1)
-      .reduce((a, p, i) => a + Math.hypot(p[0] - r.points[i]![0], p[1] - r.points[i]![1]), 0);
-  const r = roads
-    .filter(
-      (r) =>
-        len(r) > 1200 &&
-        Math.min(...r.points.map((p) => Math.hypot(p[0] - town[0], p[1] - town[1]))) < 250,
-    )
-    .sort((p, q) => len(q) - len(p))[0];
-  if (!r) throw new Error("no street");
-  return r.points;
+  const end: Pt = [-1510, -2176];
+  for (const r of roads) {
+    const a = r.points[0]!,
+      b = r.points[r.points.length - 1]!;
+    if (Math.hypot(a[0] - end[0], a[1] - end[1]) < 40) return r.points;
+    if (Math.hypot(b[0] - end[0], b[1] - end[1]) < 40) return [...r.points].reverse();
+  }
+  throw new Error("no street");
+}
+/**
+ * A line along `points` that a vehicle `halfWidth` m wide can drive at speed: every metre the
+ * offset from the road's middle nearest the last one where nothing stands (the island's parked
+ * cars stand part-way into the lane in places, and the match's vehicles too), eased over 20 m.
+ */
+function clearLine(points: Pt[], halfWidth: number, from = 0, to = Infinity): Pt[] {
+  const { world, hf, state } = inside();
+  const mine = myVehicle();
+  const samples: Array<[number, number, number, number]> = [];
+  let walked = 0;
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [ax, az] = points[i]!,
+      [bx, bz] = points[i + 1]!;
+    const L = Math.hypot(bx - ax, bz - az);
+    for (let d = 0; d < L; d += 1) {
+      const at = walked + d;
+      if (at >= from && at <= to)
+        samples.push([
+          ax + ((bx - ax) * d) / L,
+          az + ((bz - az) * d) / L,
+          -(bz - az) / L,
+          (bx - ax) / L,
+        ]);
+    }
+    walked += L;
+  }
+  const free = (x: number, z: number) => {
+    const g = hf.heightAt(x, z);
+    if (world.blocked(x, g + 0.45, z, 1.3, halfWidth + 0.8)) return false;
+    for (const v of state.vehicles)
+      if (v !== mine && !v.destroyed && Math.hypot(v.x - x, v.z - z) < halfWidth + 2.6)
+        return false;
+    return true;
+  };
+  const OFFS = [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8];
+  let last = 0;
+  const offs = samples.map(([x, z, nx, nz]) => {
+    const ok = OFFS.filter((o) => free(x + nx * o, z + nz * o));
+    if (!ok.length) return last;
+    last = ok.reduce((a, b) => (Math.abs(b - last) < Math.abs(a - last) ? b : a));
+    return last;
+  });
+  // Each offset held 16 m either side (the widest of them), then eased over 13 m: the line
+  // moves over before an obstacle and back after it, as a driver does.
+  const wide = offs.map((_, i) =>
+    offs
+      .slice(Math.max(0, i - 16), i + 17)
+      .reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0),
+  );
+  return samples.map(([x, z, nx, nz], i) => {
+    const near = wide.slice(Math.max(0, i - 6), i + 7);
+    const o = near.reduce((a, b) => a + b, 0) / near.length;
+    return [x + nx * o, z + nz * o] as Pt;
+  });
 }
 /** A parked vehicle (not yours) `d` m ahead on the runway, across the line: to drive into. */
 function obstacleAt(d: number) {
@@ -1278,12 +1333,15 @@ async function carRuns(kind: VehicleKind) {
   hold2("KeyS", true);
   await measure(`${tag}-brake`, 4000, undefined, () => Math.abs(myVehicle()?.speed ?? 0) < 0.3);
   releaseAll();
-  // Flat out through Millhaven's main street (the town streams in as it goes by).
-  const street = townStreet();
+  // Flat out into Millhaven along its south street (the town streams in as it comes near): a
+  // clear line past the parked cars, and time after the jump there for the place to settle (a
+  // teleport is not a drive: gpu-phase1's first-visit notes).
+  const street = clearLine(townStreet(), spec(kind).width / 2);
   const [sx, sz] = street[0]!,
-    [nx, nz] = street[1]!;
+    [nx, nz] = street[3]!;
   await driveFrom(kind, sx, sz, yawTo(nx - sx, nz - sz));
-  await measure(`${tag}-highspeed`, 22000, autopilot(street, spec(kind).maxSpeed));
+  await wait(5000);
+  await measure(`${tag}-highspeed`, 26000, autopilot(street, spec(kind).maxSpeed));
   releaseAll();
   // Over rough ground (the springs, the wheels leaving it), the bike off road.
   if (tag === "bike") {
@@ -1371,7 +1429,8 @@ async function flightRuns() {
     }
   if (!at) return log("no door spot");
   sim().place!(at[0], at[1], undefined, hf.heightAt(at[0], at[1]) + 2);
-  await wait(800);
+  // (The airfield streams in after the jump there: a pilot walks up to the aircraft.)
+  await wait(8000);
   inside().act({ act: "board" });
   if (!(await waitFor(() => !!myAircraft(), 4000))) return log("could not board");
   await waitFor(() => myAircraft()?.engine === "running", 15000);
