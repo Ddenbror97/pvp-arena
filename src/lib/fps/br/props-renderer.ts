@@ -1072,6 +1072,7 @@ export function createProps(
       // (And the models that are bars and nothing else, at every LOD: BAR_MODELS.)
       let barred = false;
       const allBars = BAR_MODELS.has(state.id);
+      const thin = BAR_MODELS.get(state.id);
       // (And the middle LOD's white window rims, a tenth of a pixel where it is drawn.)
       if (
         thinBars &&
@@ -1087,7 +1088,7 @@ export function createProps(
         const split = near ? splitFrames(mesh.geometry, mesh.matrixWorld) : null;
         if (split?.sides) mesh.geometry = split.geometry;
         const found = near
-          ? barAttributes(mesh.geometry, mesh.matrixWorld, split?.sides ?? null)
+          ? barAttributes(mesh.geometry, mesh.matrixWorld, split?.sides ?? null, thin)
           : null;
         const [a, b] = found ? [found.a, found.b] : noBars();
         mesh.geometry.setAttribute(BAR_A, a);
