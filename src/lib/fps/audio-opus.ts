@@ -24,6 +24,7 @@ export const OPUS_COPIES: ReadonlySet<string> = new Set([
   "br-deagle-v2.wav",
   "br-door-v1.wav",
   "br-fence-break-v1.wav",
+  "br-fence-break-v2.wav",
   "br-glass-v2.wav",
   "br-hunting-shot-v1.wav",
   "br-mp5-reload-empty-v2.wav",
