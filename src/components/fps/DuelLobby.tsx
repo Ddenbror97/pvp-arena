@@ -41,10 +41,10 @@ import { wantedSkin } from "@/lib/fps/skin-request";
 
 type OpenRoom = DuelLobbyData["open"][number];
 const FACTS = [
-  { icon: Crosshair, title: "1v1 · 5v5 · Browser Royale" },
+  { icon: Crosshair, title: "3 Game modes" },
   { icon: Zap, title: "Free to play. No download." },
   { icon: Users, title: "Real players & bots" },
-  { icon: Trophy, title: "Cash 1v1 · 95% of the pot" },
+  { icon: Trophy, title: "Cash matches" },
   { icon: ShieldCheck, title: "Server-validated hits" },
 ];
 
