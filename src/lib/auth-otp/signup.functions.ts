@@ -3,6 +3,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { resendSignupCode, startSignup, verifySignupCode } from "./signup.server";
 import { TURNSTILE_RETRY } from "./turnstile";
+import { USERNAME_RULE } from "@/lib/username";
 import { verifyTurnstile } from "./turnstile.server";
 
 function clientMeta() {
@@ -20,7 +21,8 @@ export const startSignupFn = createServerFn({ method: "POST" })
       .object({
         email: z.string().trim().email().max(320),
         password: z.string().min(8).max(72),
-        username: z.string().regex(/^[A-Za-z0-9_]{3,20}$/),
+        // Required: no account without a username (the database holds the same rule).
+        username: z.string().regex(USERNAME_RULE),
         ageConfirmed: z.literal(true),
         captchaToken: z.string().max(2048).optional(),
       })
