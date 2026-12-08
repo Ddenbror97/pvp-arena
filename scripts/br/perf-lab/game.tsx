@@ -1068,10 +1068,22 @@ async function driveFrom(kind: VehicleKind, x: number, z: number, yaw: number) {
   } else poseVehicle(v, x, z, yaw);
   // (The view settles behind it; the client's prediction takes the new place.)
   arena().look(yaw, -0.04);
+  freshPacer();
   await wait(1800);
   void state;
   void me;
   return v;
+}
+/**
+ * The frame pacer back to watching (frame-pacer.ts `set`), as at a fresh start: each run of the
+ * vehicle audit begins from the same pacer, not from whatever beat the place before left it on
+ * (the first Intel baseline held every 3rd and 4th refresh for minutes after one town's hitch,
+ * so a runway run read 40 fps in one run and 60 in the other).
+ */
+function freshPacer() {
+  const p = (globalThis as { __labPacer?: { set(on: boolean): void; enabled: boolean } })
+    .__labPacer;
+  if (p) p.set(p.enabled);
 }
 /** Up to `speed` m/s along the vehicle's heading with W, unmeasured. */
 async function runUp(speed: number, ms = 15000) {
@@ -1454,6 +1466,7 @@ async function flyPass(place: string, at: Pt, height: number, ahead = 500) {
     steerToward(at[0] + (at[0] - x), at[1] + (at[1] - z));
   };
   const settle = setInterval(keep, 50);
+  freshPacer();
   await wait(3000);
   clearInterval(settle);
   await measure(`plane-pass-${place}`, 15000, keep);
@@ -1487,6 +1500,8 @@ async function flightRuns() {
   inside().act({ act: "board" });
   if (!(await waitFor(() => !!myAircraft(), 4000))) return log("could not board");
   await waitFor(() => myAircraft()?.engine === "running", 15000);
+  freshPacer();
+  await wait(2000);
   await measure("plane-idle", 4000);
   // The take-off: full power, the nose up at 30 m/s, measured to 60 m over the ground.
   const agl = () => {
@@ -1514,7 +1529,8 @@ async function flightRuns() {
   clearInterval(climbing);
   releaseAll();
   await level();
-  await wait(2000);
+  freshPacer();
+  await wait(2500);
   await measure("plane-cruise", 10000);
   // Pitch and roll: the stick up and down, the wings rocked.
   await measure("plane-pitchroll", 10000, (p) => {
@@ -2632,6 +2648,23 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
     await vehicleSetup();
     await flightRuns();
   },
+  /** The town routes alone, by car (what a frame that hitches there is spent on). */
+  async towns() {
+    await vehicleSetup();
+    const r = runway();
+    await driveFrom("sedan", ...onRunway(250), r.yaw);
+    for (const [place, from] of ROUTES.filter(([p]) =>
+      ["millhaven", "downtown", "crossroads"].includes(p),
+    )) {
+      const road = clearLine(roadFrom(from), spec("sedan").width / 2);
+      const [sx, sz] = road[0]!,
+        [nx, nz] = road[3]!;
+      await driveFrom("sedan", sx, sz, yawTo(nx - sx, nz - sz));
+      await wait(5000);
+      await measure(`car-route-${place}`, 20000, autopilot(road, spec("sedan").maxSpeed));
+      releaseAll();
+    }
+  },
   async vehicles() {
     await vehicleSetup();
     await carRuns("sedan");
@@ -2686,6 +2719,9 @@ async function suite() {
     dpr: devicePixelRatio,
     host: (globalThis as { __labSize?: number[] }).__labSize ?? [1536, 864],
     clock: (globalThis as { __labClock?: string }).__labClock ?? "display",
+    // The vehicle audit's switches (patches.ts): every GL call timed, the pacer's motion mode.
+    glt: (globalThis as { __labGlt?: boolean }).__labGlt === true,
+    motion: (globalThis as { __labMotion?: boolean }).__labMotion !== false,
     // Whether the page's audio ran: a suspended context is another page to measure (patches.ts).
     audio: await (globalThis as unknown as { __labAudio: () => Promise<string> }).__labAudio(),
     ...snapshot(),
@@ -2719,6 +2755,7 @@ async function suite() {
           "vmtex",
           "cars",
           "bikes",
+          "towns",
           "flying",
           "vehicles",
         ].includes(n),

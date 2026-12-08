@@ -50,6 +50,10 @@ type Frame = {
   /** Vehicle and aircraft physics run inside this frame's callbacks (ms, calls). */
   physMs: number;
   physN: number;
+  /** The island's per-frame parts (build.mjs `__labPart`: terrain, grass, props…), ms. */
+  parts: Record<string, number> | null;
+  /** GL calls timed (`__labGlt`): per call name [ms, calls] in this frame (null: not asked). */
+  glt: Record<string, [number, number]> | null;
 };
 type G = typeof globalThis & {
   __labSize?: [number, number];
@@ -355,6 +359,20 @@ class Recorder {
     this.physSim = { ms: 0, n: 0 };
     this.on = true;
   }
+  /** One GL call (`__labGlt`), `ms` long. */
+  glCall(name: string, ms: number) {
+    const g = this.cur?.glt;
+    if (!g) return;
+    const e = (g[name] ??= [0, 0]);
+    e[0] += ms;
+    e[1]++;
+  }
+  /** One timed part of the frame (build.mjs `__labPart`), `ms` long. */
+  part(name: string, ms: number) {
+    if (!this.cur) return;
+    const p = (this.cur.parts ??= {});
+    p[name] = (p[name] ?? 0) + ms;
+  }
   /** One call of stepVehicle or stepAircraft (build.mjs wraps them), `ms` long. */
   phys(ms: number) {
     if (!this.on) return;
@@ -426,6 +444,8 @@ class Recorder {
       view: null,
       physMs: 0,
       physN: 0,
+      parts: null,
+      glt: glt ? {} : null,
     };
     this.tickAcc = 0;
     this.calls = 0;
@@ -548,8 +568,51 @@ class Recorder {
     const sentMB = mb(f.reduce((a, x) => a + x.up, 0)),
       texMB = mb(f.reduce((a, x) => a + x.tex, 0));
     const views = viewStats(f, this.physSnap, this.physSim, span);
+    // The slowest frames' script by part (vehicle audit, 2026-12-08): [script, render, the
+    // rest, the gap after it, then the island's parts over 2 ms as name:ms].
+    const spikeFrames = f
+      .map((x, i) => ({ x, gap: i + 1 < f.length ? f[i + 1]!.t - x.t : 0 }))
+      .sort((a, b) => b.x.cb - a.x.cb)
+      .slice(0, 5)
+      .map(({ x, gap }) => [
+        +x.cb.toFixed(1),
+        +x.render.toFixed(1),
+        +(x.cb - x.render).toFixed(1),
+        +gap.toFixed(0),
+        ...Object.entries(x.parts ?? {})
+          .filter(([, ms]) => ms >= 2)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, ms]) => `${k}:${ms.toFixed(1)}`),
+        // (`__labGlt`: the GL calls' own time in the frame, then the calls over 1 ms, and how
+        // many vertex arrays, buffers and textures it made.)
+        ...(x.glt
+          ? [
+              `gl:${Object.values(x.glt)
+                .reduce((a, e) => a + e[0], 0)
+                .toFixed(1)}`,
+              ...Object.entries(x.glt)
+                .filter(([, e]) => e[0] >= 1)
+                .sort((a, b) => b[1][0] - a[1][0])
+                .slice(0, 5)
+                .map(([k, e]) => `${k}:${e[0].toFixed(1)}/${e[1]}`),
+              ...["createVertexArray", "createBuffer", "createTexture"]
+                .filter((k) => x.glt![k])
+                .map((k) => `${k}#${x.glt![k]![1]}`),
+            ]
+          : []),
+      ]);
+    const partNames = new Set<string>();
+    for (const x of f) for (const k in x.parts ?? {}) partNames.add(k);
+    const partsMs = Object.fromEntries(
+      [...partNames].map((k) => [
+        k,
+        +(f.reduce((a, x) => a + (x.parts?.[k] ?? 0), 0) / Math.max(1, f.length)).toFixed(3),
+      ]),
+    );
     return {
       ...views,
+      spikeFrames,
+      ...(partNames.size ? { partsMs } : {}),
       frames: f.length,
       seconds: +(span / 1000).toFixed(1),
       fps: span ? +(((f.length - 1) * 1000) / span).toFixed(1) : null,
@@ -698,6 +761,10 @@ else {
     return due.call(this, now, adapt);
   };
 }
+// `__labMotion = false`: the pacer is never told that you drive or fly (frame-pacer.ts
+// `setMotion`, vehicle audit 2026-12-08), for measuring the same bundle with and without it.
+if ((globalThis as { __labMotion?: boolean }).__labMotion === false)
+  (FramePacer.prototype as unknown as { setMotion(on: boolean): void }).setMotion = () => {};
 const browserRaf = window.requestAnimationFrame.bind(window);
 let queued = new Map<number, FrameRequestCallback>();
 let nextId = 1;
@@ -763,6 +830,8 @@ window.requestAnimationFrame = (cb: FrameRequestCallback) =>
 // Vehicle and aircraft physics (build.mjs wraps stepVehicle and stepAircraft): its time, by
 // whether a frame, a snapshot or the in-page match ran it.
 (L as unknown as { __labPhys: (ms: number) => void }).__labPhys = (ms) => rec.phys(ms);
+(L as unknown as { __labPart: (name: string, ms: number) => void }).__labPart = (name, ms) =>
+  rec.part(name, ms);
 // The in-page match steps on a 33 ms interval (client-sim entry.ts): time it apart.
 const si = window.setInterval.bind(window);
 window.setInterval = ((fn: TimerHandler, ms?: number, ...args: unknown[]) =>
@@ -782,6 +851,8 @@ window.setInterval = ((fn: TimerHandler, ms?: number, ...args: unknown[]) =>
 
 const proto = WebGL2RenderingContext.prototype;
 const census = (globalThis as { __labCensus?: boolean }).__labCensus === true;
+/** Every GL call timed (off by default: it wraps every call, a little over a millisecond a frame). */
+const glt = (globalThis as { __labGlt?: boolean }).__labGlt === true;
 /** Triangles of a draw of `count` vertices in `mode` (points and lines: none). */
 const trisOf = (mode: number, count: number) =>
   mode === 4 ? count / 3 : mode === 5 || mode === 6 ? Math.max(0, count - 2) : 0;
@@ -1097,6 +1168,23 @@ const sumMap = (m: Map<unknown, number>) => {
       "getSyncParameter", "getBufferSubData", "checkFramebufferStatus"]); // prettier-ignore
     count("query", ["beginQuery", "endQuery", "getQueryParameter"]);
   }
+  // Every call timed (`__labGlt`, vehicle audit 2026-12-08): what a frame that hitches inside
+  // three's render waits on (a call that waits for the GPU process: a program's first use, a
+  // buffer or texture the driver has to convert).
+  if (glt)
+    for (const name of Object.getOwnPropertyNames(proto)) {
+      const d = Object.getOwnPropertyDescriptor(proto, name);
+      if (name === "constructor" || !d || typeof d.value !== "function") continue;
+      const orig = P[name]!;
+      P[name] = function (this: unknown, ...a: unknown[]) {
+        const t = performance.now();
+        try {
+          return orig.apply(this, a);
+        } finally {
+          rec.glCall(name, performance.now() - t);
+        }
+      };
+    }
 }
 const gqp = proto.getQueryParameter;
 proto.getQueryParameter = function (this: WebGL2RenderingContext, q: WebGLQuery, pname: GLenum) {

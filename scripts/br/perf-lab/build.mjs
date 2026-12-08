@@ -297,6 +297,26 @@ const lab = {
           ),
         ),
     }));
+    // The island's per-frame parts timed (vehicle audit, 2026-12-08: what a frame that hitches
+    // while driving into a town spends its script on): patches.ts's spikeFrames and partsMs.
+    b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]island-scene\.ts$/ }, (args) => {
+      const T = "(globalThis as { __labPart?: (k: string, ms: number) => void }).__labPart";
+      let src = fs.readFileSync(args.path, "utf8");
+      for (const [call, name] of [
+        ["        terrain.update(camera);\n", "terrain"],
+        ["        floorPatches.update(camera);\n", "floors"],
+        ["        vegetation.update(camera);\n", "trees"],
+        ["        grass?.update(camera, terrain.surfaceTexture(), full);\n", "grass"],
+        ["        props.update(camera, full);\n", "props"],
+      ])
+        src = src.replace(
+          ...need(
+            call,
+            `        { const __t = performance.now();\n${call}        ${T}?.("${name}", performance.now() - __t); }\n`,
+          ),
+        );
+      return { loader: "ts", contents: src };
+    });
     // Vehicle and aircraft physics timed per call (vehicle audit, 2026-12-08): patches.ts
     // counts it to the frame, the snapshot or the in-page match that ran it.
     for (const [file, fn] of [
