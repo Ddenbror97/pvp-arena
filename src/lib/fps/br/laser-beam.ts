@@ -22,6 +22,12 @@ import * as THREE from "three";
  * its glow narrows to two and a half times the core, and a beam too thin for a pixel may fade to
  * 0.3 (was 0.5); the dot loses up to 45 % and keeps to three and a half pixels (was five). Up
  * close nothing changes.
+ *
+ * Through a scope those distances are how far off a beam looks: its distance over the zoom
+ * (owner, 2026-12-08: "the laser sight looks cut off while scoping with 4x or any other sniper
+ * scopes"). Faded by its distance alone, a beam aimed at a target 100–150 m off through a 4× or
+ * 6× scope ended in mid-air short of it (gone by 80 m on Low, 120 m otherwise), and its dot with
+ * it, where the scope draws that target as near as 25–40 m.
  */
 export const LASER_COLOR = new THREE.Color(0.24, 1, 0.22);
 /** Half-widths: the beam's core (metres) and the dot (metres on the surface). */
@@ -36,6 +42,7 @@ const beamVertex = /* glsl */ `
   attribute float aAlpha;
   uniform float uPixel;
   uniform float uFar;
+  uniform float uZoom;
   varying float vV;
   varying float vA;
   varying float vS;
@@ -53,7 +60,9 @@ const beamVertex = /* glsl */ `
     // Its core at least about a pixel and a half across, the glow four times as wide; a beam
     // thinner than that draws fainter instead (down to half: still a clear line).
     float px = uPixel * d;
-    float far = smoothstep(${FAR_FROM.toFixed(1)}, uFar * 0.66, d);
+    // How far off it looks: through a scope, its distance over the zoom.
+    float seen = d / uZoom;
+    float far = smoothstep(${FAR_FROM.toFixed(1)}, uFar * 0.66, seen);
     float core = max(${BEAM_HALF.toFixed(4)}, px * 0.75);
     vR = mix(4.0, 2.5, far);
     float hw = core * vR;
@@ -62,7 +71,7 @@ const beamVertex = /* glsl */ `
     vV = position.y;
     // Gone by uFar from the viewer; its distance from the lens for the fragment (vS).
     vS = position.x * length(dir);
-    vA = aAlpha * thin * (1.0 - smoothstep(uFar * 0.6, uFar, d));
+    vA = aAlpha * thin * (1.0 - smoothstep(uFar * 0.6, uFar, seen));
     gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
     #include <logdepthbuf_vertex>
   }
@@ -91,6 +100,7 @@ const dotVertex = /* glsl */ `
   attribute float aAlpha;
   uniform float uPixel;
   uniform float uFar;
+  uniform float uZoom;
   varying vec2 vUv;
   varying float vA;
   #include <common>
@@ -103,14 +113,15 @@ const dotVertex = /* glsl */ `
     // At least about three and a half pixels across with its halo; a smaller one fainter (down
     // to 0.5), and up to 45 % weaker far off.
     float px = uPixel * d;
+    float seen = d / uZoom;
     float hw = max(${DOT_HALF.toFixed(4)} * 2.5, px * 3.5);
-    float far = smoothstep(${FAR_FROM.toFixed(1)}, uFar * 0.66, d);
+    float far = smoothstep(${FAR_FROM.toFixed(1)}, uFar * 0.66, seen);
     float thin = clamp(${DOT_HALF.toFixed(4)} * 2.5 / (px * 3.5), 0.5, 1.0) * (1.0 - 0.45 * far);
     vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
     vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
     p += (right * position.x + up * position.y) * hw;
     vUv = position.xy;
-    vA = aAlpha * thin * (1.0 - smoothstep(uFar * 0.6, uFar, d));
+    vA = aAlpha * thin * (1.0 - smoothstep(uFar * 0.6, uFar, seen));
     gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
     #include <logdepthbuf_vertex>
   }
@@ -147,6 +158,7 @@ export function createLaserBeams(scene: THREE.Scene, max = 8) {
     uColor: { value: LASER_COLOR },
     uPixel: { value: 0.001 },
     uFar: { value: 150 },
+    uZoom: { value: 1 },
   };
   const material = (vertexShader: string, fragmentShader: string) =>
     new THREE.ShaderMaterial({
@@ -208,10 +220,15 @@ export function createLaserBeams(scene: THREE.Scene, max = 8) {
         nDots++;
       }
     },
-    /** Finish the frame: the camera's pixel size at one metre (`height`: the canvas's). */
-    end(camera: THREE.PerspectiveCamera, height: number) {
+    /**
+     * Finish the frame: the camera's pixel size at one metre (`height`: the canvas's), and how
+     * many times the view is magnified (a scope's zoom: a beam and its dot fade by how far off
+     * they look, their distance over it).
+     */
+    end(camera: THREE.PerspectiveCamera, height: number, zoom = 1) {
       uniforms.uPixel.value =
         (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / Math.max(1, height);
+      uniforms.uZoom.value = Math.max(1, zoom);
       beamGeo.instanceCount = nBeams;
       dotGeo.instanceCount = nDots;
       beams.visible = nBeams > 0;

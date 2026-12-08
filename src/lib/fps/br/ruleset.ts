@@ -109,6 +109,9 @@
  * client's movement, shot and grenade prediction follow; 49 (2026-12-08, world heads-v1): the
  * town kit's link doorways (a doorway in the wall two parts of a house share, 115 in 64 designs)
  * have a head at 2.15 m as the houses' other doorways do, a box of wall over each, which the
- * client's movement and shot prediction collide with.
+ * client's movement and shot prediction collide with; 50 (2026-12-08, world hqslots-v1): the
+ * narrow slots beside a doorway where a wall ends inside it walled up in three hospital-quarter
+ * designs (the specialist centre's two floors, the minimarket, the hill restaurant), a box in
+ * each, which the client's movement and shot prediction collide with.
  */
-export const BR_RULESET_VERSION = 49;
+export const BR_RULESET_VERSION = 50;

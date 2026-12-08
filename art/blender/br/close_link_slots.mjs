@@ -15,7 +15,11 @@
  * the floor and the head are not copied (the floor and the lintel's underside are there already).
  * Collision: a box in each slot (too narrow to pass, but shots went through).
  *
- *   node art/blender/br/close_link_slots.mjs <manifest-in> <collision-in> <revision>
+ *   node art/blender/br/close_link_slots.mjs <manifest-in> <collision-in> <revision> [--only=id,…]
+ *
+ * (hqslots-v1, 2026-12-08, owner: "gap inside this building. fix buttom floor", the specialist
+ * centre's ground floor: the hospital quarter's designs had not been through the audit. Run with
+ * --only for them; the three earlier ones are walled up already.)
  *
  * Writes <id>.<revision>.lod0.glb for each model changed, models.<revision>.json and
  * collision.<revision>.json.
@@ -30,12 +34,25 @@ import { modelFile } from "./model-files.mjs";
 
 const REPO = process.cwd();
 const MODELS = path.join(REPO, "public/fps/br/models");
-const [manifestIn, collisionIn, revision] = process.argv.slice(2);
+const [manifestIn, collisionIn, revision] = process.argv
+  .slice(2)
+  .filter((a) => !a.startsWith("--"));
 if (!revision) {
-  console.error("usage: close_link_slots.mjs <manifest-in> <collision-in> <revision>");
+  console.error(
+    "usage: close_link_slots.mjs <manifest-in> <collision-in> <revision> [--only=id,…]",
+  );
   process.exit(1);
 }
-const SLOTS = JSON.parse(fs.readFileSync(path.join(REPO, "art/br/towns/link-slots.json"), "utf8"));
+// --only: these models' slots alone (the others' were walled up by an earlier revision).
+const ONLY = process.argv
+  .find((a) => a.startsWith("--only="))
+  ?.slice(7)
+  .split(",");
+const SLOTS = Object.fromEntries(
+  Object.entries(
+    JSON.parse(fs.readFileSync(path.join(REPO, "art/br/towns/link-slots.json"), "utf8")),
+  ).filter(([id]) => !ONLY || ONLY.includes(id)),
+);
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]);
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
@@ -168,8 +185,13 @@ function fillSlot(p, s, centre) {
     const flat = Math.abs(n[1]) > 0.9;
     if (flat && P.every((v) => Math.abs(v[1] - y0) < 0.02 || Math.abs(v[1] - y1) < 0.02)) continue;
     if (Math.abs(n[ax]) > 0.9) continue; // ends and reveals in the strip: none belongs in a wall
-    const piece = clip(t, srcBox);
-    if (!piece) continue;
+    const clipped = clip(t, srcBox);
+    if (!clipped) continue;
+    // (Copies: a corner inside the strip is the face's own vertex, and moving it moved the face.
+    // Under a link's head, heads-v1, that was the head's corner over the slot, a sliver open.)
+    const piece = clipped.map((v) =>
+      Object.fromEntries(Object.entries(v).map(([sem, a]) => [sem, [...a]])),
+    );
     for (const v of piece) v.POSITION = v.POSITION.map((x, k) => (k === ax ? x + shift : x));
     for (let k = 1; k < piece.length - 1; k++) added.push([piece[0], piece[k], piece[k + 1]]);
     copied++;

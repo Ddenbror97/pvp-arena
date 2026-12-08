@@ -74,13 +74,32 @@ const fadeMiddle = (distance: number) => distance * (1 + VEGETATION_VIEW.fade / 
 export type TreeFade = { in: [number, number] | null; out: [number, number] | null };
 
 /**
- * The share of a form's pixels drawn at a distance: [from, to) of the dither's 0..1. Of a
- * tree's forms one always has all of it (tests/br-vegetation-rings).
+ * Through a scope the forms change at one distance, with no cross-fade (owner, 2026-12-08:
+ * "scoping in on this tree model looks weird, like a fishing net"). In the band where two forms
+ * share a tree pixel by pixel, the impostor's crown and trunk do not lie where the model's do,
+ * and the farther form's dither showed beside the nearer one as a net of dots; at 1× it is a
+ * few pixels 110–130 m off, through a 4× scope a quarter of the view. There the player is
+ * still and the view has just changed: a tree crossing the switch while scoped is rare, and its
+ * change is one frame. `TREE_SNAP.value` (0 or 1) is set by the arena each frame; the switch is
+ * where the band's farther form is whole and its nearer one starts to go (fadeMiddle).
  */
-export function fadeShare(fade: TreeFade, distance: number): [number, number] {
-  const ramp = (band: [number, number]) =>
-    Math.min(1, Math.max(0, (distance - band[0]) / (band[1] - band[0])));
-  return [fade.out ? ramp(fade.out) : 0, fade.in ? ramp(fade.in) : 1];
+export const TREE_SNAP = { value: 0 };
+/** The width (m) a band shrinks to with TREE_SNAP on: a switch, not a fade. */
+const SNAP_WIDTH = 0.01;
+
+/**
+ * The share of a form's pixels drawn at a distance: [from, to) of the dither's 0..1. Of a
+ * tree's forms one always has all of it (tests/br-vegetation-rings). `snap`: TREE_SNAP's.
+ */
+export function fadeShare(fade: TreeFade, distance: number, snap = 0): [number, number] {
+  // A form coming in is whole at its band's end, one going starts at its band's start: snapped,
+  // each band shrinks to that end.
+  const ramp = (band: [number, number], coming: boolean) => {
+    const from = band[0] + (coming ? band[1] - SNAP_WIDTH - band[0] : 0) * snap;
+    const width = band[1] - band[0] + (SNAP_WIDTH - (band[1] - band[0])) * snap;
+    return Math.min(1, Math.max(0, (distance - from) / width));
+  };
+  return [fade.out ? ramp(fade.out, false) : 0, fade.in ? ramp(fade.in, true) : 1];
 }
 
 /** How far a crown can reach sideways from its trunk (m): the widest impostor at full scale. */
@@ -177,10 +196,18 @@ function instanceShader(
   markFoliage(material);
   // The form's fade, readable by tests (the shader does the same sums: fadeShare).
   material.userData["treeFade"] = { centre: camera, fade };
-  const band = (b: [number, number] | null, none: string) =>
-    b ? `clamp((treeDistance - ${b[0].toFixed(2)}) / ${(b[1] - b[0]).toFixed(2)}, 0.0, 1.0)` : none;
+  // (fadeShare's sums; uTreeSnap: TREE_SNAP.)
+  const band = (b: [number, number] | null, none: string, coming: boolean) => {
+    if (!b) return none;
+    const w = b[1] - b[0];
+    const from = coming
+      ? `${b[0].toFixed(2)} + ${(w - SNAP_WIDTH).toFixed(3)} * uTreeSnap`
+      : b[0].toFixed(2);
+    return `clamp((treeDistance - (${from})) / (${w.toFixed(2)} + ${(SNAP_WIDTH - w).toFixed(3)} * uTreeSnap), 0.0, 1.0)`;
+  };
   material.onBeforeCompile = (shader, renderer) => {
     shader.uniforms["uTreeCamera"] = camera;
+    shader.uniforms["uTreeSnap"] = TREE_SNAP;
     if (farOut) shader.uniforms["uTreeFarOut"] = farOut;
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -188,7 +215,8 @@ function instanceShader(
         `#include <common>
         attribute vec4 aTreeA; // x, ground y, z, scale
         attribute vec2 aTreeB; // yaw (0..1), tint
-        uniform vec3 uTreeCamera;${farOut ? "\n        uniform vec2 uTreeFarOut;" : ""}
+        uniform vec3 uTreeCamera;
+        uniform float uTreeSnap;${farOut ? "\n        uniform vec2 uTreeFarOut;" : ""}
         // The share of the dither this form draws: [x, y) (fadeShare).
         flat varying vec2 vTreeFade;
         // The tree's foot and this vertex in clip space: the dither is laid from the foot.
@@ -223,7 +251,7 @@ function instanceShader(
         }
         // From the camera to the tree's foot: from the air a forest is impostors, as it should be.
         float treeDistance = distance(aTreeA.xyz, uTreeCamera);
-        vTreeFade = vec2(${farOut ? "clamp((treeDistance - uTreeFarOut.x) / (uTreeFarOut.y - uTreeFarOut.x), 0.0, 1.0)" : band(fade.out, "0.0")}, ${band(fade.in, "1.0")});
+        vTreeFade = vec2(${farOut ? "clamp((treeDistance - uTreeFarOut.x) / (uTreeFarOut.y - uTreeFarOut.x), 0.0, 1.0)" : band(fade.out, "0.0", false)}, ${band(fade.in, "1.0", true)});
         // Nothing of it to draw at this distance: no triangles either.
         if (vTreeFade.x >= vTreeFade.y) transformed = vec3(0.0);`,
       )

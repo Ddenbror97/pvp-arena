@@ -257,8 +257,10 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         else if (/\.fsroom-v2\.lod[01]\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThan(was.tris);
         // (heads-v1, 2026-12-08, owner: "this house have a gap in the wall inside": the town
-        // kit's link doorways given a head at 2.15 m, patch_parts.mjs, its faces more.)
-        else if (/\.heads-v1\.lod0\.glb$/.test(l.file))
+        // kit's link doorways given a head at 2.15 m, patch_parts.mjs, its faces more. hqslots-v1,
+        // owner: "gap inside this building. fix buttom floor": three hospital-quarter designs'
+        // slots beside a doorway walled up, close_link_slots.mjs, more.)
+        else if (/\.(heads-v1|hqslots-v1)\.lod0\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThan(was.tris);
         else expect(l, id).toEqual(was);
       }
