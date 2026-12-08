@@ -148,12 +148,26 @@ const lab = {
     // Switches for measuring one change apart from the others (`window.__labOff = { share:
     // true, order: true, cut: true }` before the import; `window.__labBatchMax`;
     // `__labCut`, `__labDrawOrder` while it runs): final audit 2026-12-01.
+    // The staged loading (staged-loading audit 2026-12-08): the props' state and each LOD as it
+    // is ready (`__labProps`, `__labLod(id, level)`), read by game.tsx's `stream` scenario.
+    const STREAM_STATE = (src) =>
+      swapIn(
+        swapIn(
+          src,
+          "  const ready = Promise.all(\n",
+          "  (globalThis as { __labProps?: unknown }).__labProps = { states, byModel };\n  const ready = Promise.all(\n",
+          "props-renderer.ts",
+        ),
+        "    loadedFiles++;\n",
+        "    loadedFiles++;\n    (globalThis as { __labLod?: (id: string, level: number) => void }).__labLod?.(state.id, level);\n",
+        "props-renderer.ts",
+      );
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]props-renderer\.ts$/ }, (args) => ({
       loader: "ts",
       contents: swapIfThere(
         swapIfThere(
           swapIfThere(
-            fs.readFileSync(args.path, "utf8"),
+            STREAM_STATE(fs.readFileSync(args.path, "utf8")),
             "const material = level > 0 ? materialShare.share(own, mesh.geometry) : own;",
             "const material = level > 0 && !(globalThis as { __labOff?: { share?: boolean } }).__labOff?.share ? materialShare.share(own, mesh.geometry) : own;",
           ),
@@ -188,12 +202,19 @@ const lab = {
   const setViewCut = (on: boolean) => {`,
       ),
     }));
+    // `__labStream = false`: Ready waits for every LOD, as before #540 (the A/B of the staged
+    // loading); unset, the game's own staged loading.
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]br-arena\.ts$/ }, (args) => ({
       loader: "ts",
       contents: swapIfThere(
         // (The first-person view's own scene beside the world's, for the texture census.)
         swapIfThere(
-          fs.readFileSync(args.path, "utf8"),
+          swapIn(
+            fs.readFileSync(args.path, "utf8"),
+            "      streamNear: true,\n",
+            "      streamNear: (globalThis as { __labStream?: boolean }).__labStream !== false,\n",
+            "br-arena.ts",
+          ),
           "        scene: scene as unknown,",
           "        scene: scene as unknown,\n        viewScene: (viewmodel?.viewScene ?? null) as unknown,",
         ),
@@ -243,6 +264,19 @@ const lab = {
       );
       return { loader: "ts", contents: src };
     });
+    // The in-page match's own world files (client-sim/entry.ts): the stand-in for the room's,
+    // which the server has. They go round patches.ts's link and cold store (`__labSimInits`).
+    b.onLoad({ filter: /scripts[\\/]br[\\/]client-sim[\\/]entry\.ts$/ }, (args) => ({
+      loader: "ts",
+      contents: swapIn(
+        fs.readFileSync(args.path, "utf8"),
+        String.raw`const get = (p: string) => fetch(new URL(p.replace(/^\//, ""), base));`,
+        String.raw`const SIM_FETCH: RequestInit = {};
+(globalThis as { __labSimInits?: WeakSet<object> }).__labSimInits?.add(SIM_FETCH);
+const get = (p: string) => fetch(new URL(p.replace(/^\//, ""), base), SIM_FETCH);`,
+        "client-sim/entry.ts",
+      ),
+    }));
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]tactical-map\.ts$/ }, (args) => ({
       loader: "ts",
       contents: swapIn(
@@ -266,6 +300,8 @@ const common = {
     "process.env.NODE_ENV": '"production"',
     "import.meta.env.DEV": "false",
     __BR_ASSET_HASHES__: "globalThis.__labHashes",
+    // (And the game's other files' list, asset-cache.ts: a warm run reads its store as a player's.)
+    __FPS_ASSET_HASHES__: "globalThis.__labHashes",
   },
   alias: {
     "@": path.join(ROOT, "src"),

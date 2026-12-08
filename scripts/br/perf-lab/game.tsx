@@ -17,7 +17,7 @@ import { ITEMS } from "@/lib/fps/br/items";
 import { pickUp } from "@/lib/fps/br/inventory";
 import { MINE_PORTALS, MINE_TUNNELS, tunnelLine } from "@/lib/fps/br/mine-layout";
 import { CELL_SIZE, CELLS, cellTrees, TREE_STRIDE } from "@/lib/fps/br/vegetation";
-import { WORLD_HALF } from "@/lib/fps/br/world";
+import { WORLD_ASSETS, WORLD_HALF } from "@/lib/fps/br/world";
 
 type RecFrame = { t: number; cb: number; calls: number; tris: number };
 type Rec = {
@@ -115,19 +115,28 @@ function snapshot() {
   };
 }
 
-/** Records `ms` of play while `during(progress)` steers (look, keys). */
-async function measure(name: string, ms: number, during?: (p: number) => void) {
+/**
+ * Records `ms` of play while `during(progress)` steers (look, keys); `until`: stops sooner once
+ * it holds (a landing).
+ */
+async function measure(
+  name: string,
+  ms: number,
+  during?: (p: number) => void,
+  until?: () => boolean,
+) {
   log(`measure ${name} (${phase()})`);
   const rec = L.__labRec;
   const before = rec.total;
   const gl0 = glTotals();
   rec.start();
   const t0 = performance.now();
-  while (performance.now() - t0 < ms) {
+  while (performance.now() - t0 < ms && !until?.()) {
     during?.((performance.now() - t0) / ms);
     await wait(16);
   }
   const r = rec.stop();
+  ms = performance.now() - t0;
   const gl1 = glTotals();
   const result = {
     ...r,
@@ -267,6 +276,133 @@ async function waitFor(test: () => boolean, ms: number) {
   while (!test() && performance.now() - t0 < ms) await wait(100);
   return test();
 }
+
+/**
+ * The staged loading as it happens (staged-loading audit, 2026-12-08; build.mjs hands over the
+ * props' state). Since #540 Ready waits for the far and middle LODs only; each model's near LOD
+ * comes after, nearest the camera first. `nearAt`: when each model's near LOD was ready to draw
+ * (compiled), and where the camera was then: inside the model's near ring, the change from its
+ * middle LOD happened in view of a player who could tell (an upgrade seen).
+ */
+type PropState = { id: string; lods: unknown[]; ring: [number, number, number] };
+type LabProps = {
+  states: Map<string, PropState>;
+  byModel: Map<string, Array<{ x: number; z: number }>>;
+};
+const labProps = () => (globalThis as { __labProps?: LabProps }).__labProps ?? null;
+const nearAt = new Map<string, number>();
+const upgradesSeen: number[] = [];
+const nearestPlacement = (id: string, x: number, z: number) => {
+  let d = Infinity;
+  for (const q of labProps()?.byModel.get(id) ?? []) d = Math.min(d, Math.hypot(q.x - x, q.z - z));
+  return d;
+};
+(globalThis as { __labLod?: (id: string, level: number) => void }).__labLod = (id, level) => {
+  if (level !== 0) return;
+  const s = labProps()?.states.get(id);
+  if (!s || s.lods.length < 2) return;
+  nearAt.set(id, performance.now());
+  try {
+    const [x, , z] = (arena().debug() as { camera: number[] }).camera as [number, number, number];
+    const d = nearestPlacement(id, x, z);
+    if (d <= s.ring[0]) upgradesSeen.push(Math.round(d));
+  } catch {
+    // (Before the arena exists: no view to see it in.)
+  }
+};
+const multiLod = () => [...(labProps()?.states.values() ?? [])].filter((s) => s.lods.length > 1);
+/**
+ * Placements within `r` m of (x, z) drawn at their middle LOD because their near LOD has not
+ * come (only those inside their own near ring, where the near LOD would be drawn): models,
+ * placements, the nearest, and a few names.
+ */
+function missingNear(x: number, z: number, r = Infinity) {
+  let models = 0,
+    placements = 0,
+    nearest = Infinity;
+  const names: string[] = [];
+  for (const s of multiLod()) {
+    if (nearAt.has(s.id)) continue;
+    let n = 0;
+    for (const q of labProps()!.byModel.get(s.id) ?? []) {
+      const d = Math.hypot(q.x - x, q.z - z);
+      if (d <= Math.min(r, s.ring[0])) {
+        n++;
+        nearest = Math.min(nearest, d);
+      }
+    }
+    if (!n) continue;
+    models++;
+    placements += n;
+    if (names.length < 10) names.push(s.id);
+  }
+  return {
+    models,
+    placements,
+    nearestM: Number.isFinite(nearest) ? Math.round(nearest) : null,
+    names,
+  };
+}
+/** The near LODs' files (the manifest's first LOD of each model that has more than one). */
+let nearFiles: Set<string> | null = null;
+const LAB_FETCH: RequestInit = {};
+// (The lab's own read: round the simulated link and the cold store, as the in-page match's.)
+(globalThis as { __labSimInits?: WeakSet<object> }).__labSimInits?.add(LAB_FETCH);
+void fetch(WORLD_ASSETS.models, LAB_FETCH)
+  .then((r) => r.json() as Promise<{ models: Record<string, { lods: Array<{ file: string }> }> }>)
+  .then((m) => {
+    nearFiles = new Set(
+      Object.values(m.models).flatMap((x) => (x.lods.length > 1 ? [x.lods[0]!.file] : [])),
+    );
+  })
+  .catch(() => {});
+/** What a download of the page's own was, by where it is kept (and the near LODs apart). */
+function kindOf(path: string) {
+  if (path.startsWith("/fps/br/models/") && path.endsWith(".glb"))
+    return nearFiles?.has(path) ? "nearLods" : "islandModels";
+  if (path.startsWith("/fps/br/textures/")) return "islandPictures";
+  if (path.startsWith("/fps/br/ground/")) return "ground";
+  if (path.startsWith("/fps/br/")) return "islandOther";
+  if (path.startsWith("/fps/models/")) return "gameModels";
+  if (path.startsWith("/fps/audio/")) return "audio";
+  return "other";
+}
+/**
+ * The page's own downloads that ended in [t0, t1): requests, MB on the wire and decoded, and
+ * MB on the wire by kind (what a cold load moved, compressed as the site sends it).
+ */
+function downloads(t0: number, t1: number) {
+  const res = (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).filter(
+    (r) => r.responseEnd >= t0 && r.responseEnd < t1 && r.name.startsWith(location.origin),
+  );
+  const mb = (n: number) => +(n / 1048576).toFixed(1);
+  const kinds: Record<string, number> = {};
+  for (const r of res) {
+    const k = kindOf(new URL(r.name).pathname);
+    kinds[k] = (kinds[k] ?? 0) + (r.transferSize || 0);
+  }
+  return {
+    requests: res.length,
+    transferMB: mb(res.reduce((a, r) => a + (r.transferSize || 0), 0)),
+    decodedMB: mb(res.reduce((a, r) => a + (r.decodedBodySize || 0), 0)),
+    byKindMB: Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, mb(v)])),
+  };
+}
+/** The camera's ground position, read at most every 250 ms (debug() builds a large object). */
+let camAt = -Infinity,
+  camXZ: [number, number] = [0, 0];
+const camera2d = () => {
+  if (performance.now() - camAt > 250) {
+    const c = (arena().debug() as { camera: number[] }).camera;
+    camXZ = [c[0]!, c[2]!];
+    camAt = performance.now();
+  }
+  return camXZ;
+};
+const heapMB = () => {
+  const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+  return m ? Math.round(m.usedJSHeapSize / 1048576) : null;
+};
 
 const PLACES: Record<string, [number, number, boolean?]> = {
   downtown: [1300, 420],
@@ -713,6 +849,172 @@ function dress(wear: Wear) {
 }
 
 const SCENARIOS: Record<string, () => Promise<void>> = {
+  /**
+   * The staged loading, from Ready to the last near LOD (staged-loading audit, 2026-12-08). Run
+   * alone on a fresh page (`__labPlan = ["stream"]`), with `__labStream = false` for the A/B
+   * (Ready with every LOD, as before #540), and patches.ts's `__labCold` / `__labNet` for a
+   * first visit over a given link. `__labWarmS`: seconds on the ground before take-off (20
+   * unless given; 0 is a late joiner, the plane at once). The jump is at the first moment and
+   * the descent the fastest (canopy dive), so the landing is as early as a player's can be;
+   * then a town is entered on foot (`__labTown`, Downtown unless given) while the rest streams.
+   */
+  async stream() {
+    if (!labProps()) return log("no props state (build.mjs swap)");
+    const st: Record<string, unknown> = {};
+    out.stream = st;
+    const all = multiLod().length;
+    const t0 = L.__labT0;
+    const readyAt = t0 + (out.hudMs as number);
+    const inBy = (t: number) => [...nearAt.values()].filter((at) => at <= t).length;
+    st.multiLodModels = all;
+    st.nearAtReady = inBy(readyAt);
+    st.atReady = {
+      ...downloads(0, readyAt),
+      heapMB: heapMB(),
+      gl: glTotals(),
+    };
+    // Every change of your phase, when (s after Ready): plane, parachute, ground, swim.
+    const phases: Array<[number, string]> = [];
+    st.phases = phases;
+    const notePhase = () => {
+      const now = phase();
+      if (phases.at(-1)?.[1] !== now)
+        phases.push([+((performance.now() - readyAt) / 1000).toFixed(1), now]);
+    };
+    const leg = async (
+      name: string,
+      ms: number,
+      during0?: (p: number) => void,
+      until?: () => boolean,
+    ) => {
+      const during = (p: number) => {
+        notePhase();
+        during0?.(p);
+      };
+      const a = performance.now(),
+        n0 = nearAt.size,
+        seen0 = upgradesSeen.length;
+      const r = (await measure(name, ms, during, until)) as Record<string, unknown>;
+      const b = performance.now();
+      (st[name] as unknown) = {
+        seconds: +((b - a) / 1000).toFixed(1),
+        nearLoaded: nearAt.size - n0,
+        upgradesSeen: upgradesSeen.length - seen0,
+        downloads: downloads(a, b),
+        heapMB: heapMB(),
+        frames: {
+          fps: r.fps,
+          medianMs: r.medianMs,
+          p95Ms: r.p95Ms,
+          p99Ms: r.p99Ms,
+          maxMs: r.maxMs,
+          low1: r.low1,
+          over33: r.over33,
+          over50: r.over50,
+          scriptP95: r.scriptP95,
+          scriptP99: r.scriptP99,
+          gpuP95: r.gpuP95,
+          longTasks: r.longTasks,
+          longTaskMs: r.longTaskMs,
+          longTaskMax: r.longTaskMax,
+          spikes: r.spikes,
+          sent: r.sent,
+          links: r.links,
+          uploads: r.uploads,
+        },
+      };
+    };
+    const warmS = (globalThis as { __labWarmS?: number }).__labWarmS ?? 20;
+    if (warmS > 0) await leg("s-ground", warmS * 1000, pan(-0.05, 0.5));
+    sim().takeOff!();
+    if (!(await waitFor(() => phase() === "plane", 20000))) return log("no plane");
+    const flying = performance.now();
+    // Out over a town: the town the route passes nearest (`__labJumpAt` to choose one), where
+    // the plane comes closest to it (or after 150 s). The descent is the fastest a player's can be.
+    const route = (inside().state as { route: { a: number[]; dir: number[]; length: number } })
+      .route;
+    const along = (x: number, z: number) =>
+      Math.max(
+        0,
+        Math.min(
+          route.length,
+          (x - route.a[0]!) * route.dir[0]! + (z - route.a[1]!) * route.dir[1]!,
+        ),
+      );
+    const off = (x: number, z: number) => {
+      const t = along(x, z);
+      return Math.hypot(route.a[0]! + route.dir[0]! * t - x, route.a[1]! + route.dir[1]! * t - z);
+    };
+    const towns = ["downtown", "northstar", "millhaven", "crossroads", "riverwood", "blackwater",
+      "bayview", "fishers-cove", "east-works", "military-base"]; // prettier-ignore
+    const given = (globalThis as { __labJumpAt?: [number, number] }).__labJumpAt;
+    const town = given
+      ? "given"
+      : towns.reduce((a, b) => (off(...PLACES[b]!.slice(0, 2) as [number, number]) <
+          off(...PLACES[a]!.slice(0, 2) as [number, number]) ? b : a)); // prettier-ignore
+    const [jx, jz] = given ?? (PLACES[town]!.slice(0, 2) as [number, number]);
+    let closest = Infinity;
+    await leg("s-plane", 150000, pan(-0.25, 0.25), () => {
+      const [x, z] = camera2d();
+      const d = Math.hypot(x - jx, z - jz);
+      if (d < closest) closest = d;
+      return d > closest + 40 && closest < off(jx, jz) + 400;
+    });
+    st.jump = {
+      town,
+      routeOffM: Math.round(off(jx, jz)),
+      closestM: Math.round(closest),
+      at: camera2d().map(Math.round),
+    };
+    for (let i = 0; i < 40 && phase() === "plane"; i++) {
+      await hold("Space", 400);
+      await waitFor(() => phase() !== "plane", 1500);
+    }
+    if (!(await waitFor(() => phase() === "parachute", 8000))) return log(`no canopy (${phase()})`);
+    key("KeyQ", true);
+    await leg(
+      "s-descent",
+      120000,
+      pan(-0.55, 0.5),
+      () => !["plane", "freefall", "parachute"].includes(phase()),
+    );
+    st.landedAs = phase();
+    key("KeyQ", false);
+    const [lx, , lz] = (arena().debug() as { camera: number[] }).camera as [number, number, number];
+    st.landing = {
+      at: [Math.round(lx), Math.round(lz)],
+      sinceReadyS: +((performance.now() - readyAt) / 1000).toFixed(1),
+      sinceTakeOffS: +((performance.now() - flying) / 1000).toFixed(1),
+      nearIn: nearAt.size,
+      // What is drawn at its middle LOD where you stand: within 25 m (the building you run into),
+      // 100 m, and everything within its own near ring.
+      missing25: missingNear(lx, lz, 25),
+      missing100: missingNear(lx, lz, 100),
+      missingRing: missingNear(lx, lz),
+    };
+    await leg("s-landed", 15000, pan(-0.05, 1));
+    st.landedAfter15s = { missing25: missingNear(lx, lz, 25), missingRing: missingNear(lx, lz) };
+    // On foot into a town while the rest streams (a player arriving by road or zip line).
+    const [tx, tz] = PLACES[(globalThis as { __labTown?: string }).__labTown ?? "downtown"]!;
+    const s = spot(tx, tz);
+    sim().place!(s.x, s.z, s.y + 0.05, s.y + 1);
+    arena().look(openYaw(s.x, s.z, s.y), -0.04);
+    st.townArrival = { missing25: missingNear(s.x, s.z, 25), missingRing: missingNear(s.x, s.z) };
+    await leg("s-town", 15000, pan(-0.04, 1));
+    st.townAfter15s = { missing25: missingNear(s.x, s.z, 25), missingRing: missingNear(s.x, s.z) };
+    // The rest of the stream (or two minutes of it).
+    await leg("s-rest", 120000, pan(-0.04, 0.5), () => nearAt.size >= all);
+    const last = Math.max(...nearAt.values());
+    st.streamDoneS = nearAt.size >= all ? +((last - readyAt) / 1000).toFixed(1) : null;
+    st.nearIn = nearAt.size;
+    st.upgradesSeen = {
+      count: upgradesSeen.length,
+      within25: upgradesSeen.filter((d) => d <= 25).length,
+      within60: upgradesSeen.filter((d) => d <= 60).length,
+      medianM: [...upgradesSeen].sort((a, b) => a - b)[upgradesSeen.length >> 1] ?? null,
+    };
+    st.end = { heapMB: heapMB(), gl: glTotals(), all: downloads(0, performance.now()) };
+  },
   async warmup() {
     await measure("warmup-airfield", 8000, pan(-0.05, 0.5));
   },
@@ -1266,6 +1568,7 @@ async function suite() {
           "session",
           "controls",
           "drift",
+          "stream",
         ].includes(n),
     );
   for (const name of plan) {
