@@ -761,8 +761,9 @@ else {
     return due.call(this, now, adapt);
   };
 }
-// `__labMotion = false`: the pacer is never told that you drive or fly (frame-pacer.ts
-// `setMotion`, vehicle audit 2026-12-08), for measuring the same bundle with and without it.
+// `__labMotion = false`: the pacer is never told that you drive or fly (`setMotion`, tried in
+// the vehicle audit 2026-12-08 and not kept: see frame-pacer.ts `jumpy`), for measuring the
+// same bundle with and without it. (Without the mode in the client it changes nothing.)
 if ((globalThis as { __labMotion?: boolean }).__labMotion === false)
   (FramePacer.prototype as unknown as { setMotion(on: boolean): void }).setMotion = () => {};
 const browserRaf = window.requestAnimationFrame.bind(window);

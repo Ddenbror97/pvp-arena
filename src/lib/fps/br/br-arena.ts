@@ -3977,8 +3977,6 @@ export function createBrArena(
     requestAnimationFrame(frame);
     // Not every refresh where the machine cannot keep that up: every `n`th, evenly
     // (frame-pacer.ts). The beat is learnt only in play, as the adaptive resolution is.
-    // (Driving or flying: frames a refresh apart by turns count as uneven: frame-pacer.ts.)
-    pacer.setMotion(!!car || flight.seat !== null);
     if (!pacer.due(now, playingSince !== null && now - playingSince > 2500)) return;
     const frameBegan = performance.now();
     const dtMs = Math.min(100, now - last);

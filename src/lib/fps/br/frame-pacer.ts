@@ -96,8 +96,10 @@ export const PACE = {
    * more or less than the one before (1, 6, 1, 6: the shaking of 2026-11-28). Frames that
    * alternate 3 and 4 are left alone: measured on the owner's Intel UHD on 2026-12-01, they
    * are what that machine makes unpaced now (a spread of 2–4 ms), and every beat costs frames.
-   * Driving and flying (`setMotion`) a frame that lasts one refresh more or less than the one
-   * before counts too (see `setMotion`).
+   * (Tried and not kept, vehicle audit 2026-12-08: driving or flying, frames one refresh apart
+   * (2, 3, 2, 3) counted as uneven too. On the same Intel UHD the pacer then held every 3rd to
+   * 5th refresh in a car: 30–46 frames a second where it made 39–60 unpaced, 30 in Crossroads
+   * against 42.)
    */
   jumpy: 0.3,
   /**
@@ -207,9 +209,6 @@ export class FramePacer {
   private retryAt: number[] = [];
   private retryMs: number[] = [];
   private failCost: number[] = [];
-  /** Driving or flying (`setMotion`), and whether the beat held was taken so. */
-  private moving = false;
-  private motionBeat = false;
   /** The cost when the beat now held was tried (the failure's cost, if it fails). */
   private triedCost = 0;
   /** A beat just taken up is judged from here on. */
@@ -233,24 +232,6 @@ export class FramePacer {
     this.cost = null;
     this.heldCost = 0;
     this.reason = "";
-    this.motionBeat = false;
-  }
-
-  /**
-   * Whether the view is carried fast and steadily (a vehicle you drive, the aircraft you fly):
-   * the arena says so every frame (vehicle audit, 2026-12-08). Then frames that alternate one
-   * refresh apart (2, 3, 2, 3 on a 144 Hz panel) count as uneven as well. On foot they are
-   * left alone (`jumpy`), but in a car at 30 m/s the world moves 42 cm in one frame and 62 in
-   * the next, and the ground and the roadside shake with it: measured on the owner's Intel UHD
-   * on the runway, three frames in four lasted a different time from the one before (58 a
-   * second, a spread of 4 ms). On a beat every frame moves the world by the same step (48 a
-   * second there). A beat taken so is let go when you get out: on foot the pacer starts again
-   * from watching, as before.
-   */
-  setMotion(on: boolean) {
-    if (on === this.moving) return;
-    this.moving = on;
-    if (!on && this.motionBeat) this.set(this.enabled);
   }
 
   /**
@@ -367,7 +348,7 @@ export class FramePacer {
   /** A frame that took `k` refreshes. */
   private note(k: number, now: number) {
     const took = this.took;
-    if (this.prevK && Math.abs(k - this.prevK) >= (this.moving ? 1 : 2)) this.jumps++;
+    if (this.prevK && Math.abs(k - this.prevK) >= 2) this.jumps++;
     this.prevK = k;
     took.push(k);
     if (took.length < PACE.window) return;
@@ -448,8 +429,6 @@ export class FramePacer {
       this.retryAt[b] = now + this.retryMs[b]!;
       this.failCost[b] = this.triedCost;
     }
-    // (Taken unpaced while driving or flying: for the motion's sake, let go on foot.)
-    if (this.n === 1) this.motionBeat = this.moving;
     this.n = want;
     this.slipping = this.lateFit = 0;
     this.slowedAt = now;
