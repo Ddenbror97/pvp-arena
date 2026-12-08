@@ -1,5 +1,6 @@
 import { CalendarDays, Crosshair, Crown } from "lucide-react";
 import { warmBrLoadingImage } from "@/lib/fps/br/loading";
+import { takeoffClock, useBrTakeoff } from "@/lib/fps/br/use-takeoff";
 import battleArtwork from "@/assets/fps/mode-battle-royale-v1.webp";
 import duelArtwork from "@/assets/fps/mode-duel-v1.webp";
 import bombArtwork from "@/assets/fps/mode-bomb-defusal-v1.webp";
@@ -35,6 +36,8 @@ export function StrikeModePicker({
   onSelect: (mode: StrikeMode) => void;
   battleAllowed?: boolean;
 }) {
+  // While a match counts down: "Takes off in 1:12" on its card.
+  const takeoff = useBrTakeoff();
   return (
     <section className="strike-mode-picker" aria-labelledby="strike-modes-title">
       <div className="strike-modes-heading">
@@ -55,6 +58,13 @@ export function StrikeModePicker({
             <img src={artwork} alt="" width={768} height={768} decoding="async" />
             {id === "bomb" && <span className="strike-mode-soon">Cash · Coming soon</span>}
             {id === "battle" && <span className="strike-mode-soon">Cash · Coming soon</span>}
+            {id === "battle" && takeoff && (
+              <span className="strike-mode-live">
+                <span className="strike-mode-live-dot" aria-hidden />
+                <span className="strike-mode-live-lead">Takes off in</span>
+                <b>{takeoffClock(takeoff.seconds)}</b>
+              </span>
+            )}
             {id === "duel" && (
               <span className="strike-mode-versus" aria-hidden>
                 VS

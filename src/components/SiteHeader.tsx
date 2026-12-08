@@ -23,6 +23,7 @@ import {
 import { arenaLogo } from "@/assets/media";
 import { TokenMark } from "@/components/wallet/TokenMark";
 import { SoundToggle } from "@/components/SoundToggle";
+import { BrTakeoffBadge } from "@/components/fps/BrTakeoffBadge";
 import { warmStrikeShowcase } from "@/lib/fps/showcase";
 import { fetchDuelLobby } from "@/lib/fps/api";
 import { cn } from "@/lib/utils";
@@ -189,6 +190,7 @@ export function SiteHeader({ className }: { className?: string }) {
           </Link>
         </nav>
         <div className="flex h-11 min-w-0 items-center justify-end gap-1.5 sm:ml-auto sm:min-w-[17.5rem] sm:shrink-0 sm:gap-3">
+          <BrTakeoffBadge />
           {!showWallet ? (
             <Button asChild size="sm" className="shrink-0 font-display">
               <Link to="/auth">Sign in</Link>

@@ -3,23 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireLiveSession } from "@/integrations/supabase/live-session";
 import { battleRoyaleAccess } from "./access";
-
-async function runtime() {
-  const { workerEnv } = await import("@/lib/worker-env");
-  // The battle royale's own Worker when one is deployed; otherwise the combined one.
-  const origin = workerEnv("FPS_BR_RUNTIME_ORIGIN") || workerEnv("FPS_RUNTIME_ORIGIN"),
-    secret = workerEnv("FPS_RUNTIME_SECRET");
-  if (!origin || !secret || secret.length < 32) throw new Error("FPS_RUNTIME_UNAVAILABLE");
-  const url = new URL(origin);
-  if (
-    url.protocol !== "https:" &&
-    !(process.env["NODE_ENV"] !== "production" && ["localhost", "127.0.0.1"].includes(url.hostname))
-  )
-    throw new Error("INVALID_FPS_RUNTIME");
-  if (url.username || url.password || url.search || url.hash || url.pathname !== "/")
-    throw new Error("INVALID_FPS_RUNTIME");
-  return { origin: url.origin, secret };
-}
+import { brRuntime } from "./runtime";
 
 /**
  * Battle royale practice admission (as Bomb Defusal's): the lobby picks the fullest match still
@@ -42,7 +26,7 @@ export const brAdmission = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     if (battleRoyaleAccess(context.userId) === "denied") throw new Error("BR_SIGN_IN_REQUIRED");
-    const r = await runtime();
+    const r = await brRuntime();
     const sessionId = context.claims.session_id;
     const authExpiresAt = Number(context.claims.exp) * 1000;
     if (

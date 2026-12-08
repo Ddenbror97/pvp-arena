@@ -160,6 +160,14 @@ export const BR_RULES = {
    */
   countdownMs: 120_000,
   /**
+   * A human who joins during the countdown with less than this left puts the clock back to it
+   * (owner, 2026-12-07): while people are arriving the match waits for them, and a late joiner
+   * still gets a warm-up. The plane never waits past `countdownMaxMs` from the countdown's
+   * start, a lone player waits exactly `countdownMs`, and nobody joins after take-off.
+   */
+  lateJoinMs: 60_000,
+  countdownMaxMs: 240_000,
+  /**
    * Warm-up before take-off (owner, 2026-11-04): real players and this many bots on the airfield
    * runway with a rifle and endless ammunition; hits show, nobody is hurt; everyone is reset
    * and boards the plane at take-off.
@@ -284,6 +292,11 @@ export type BrMatchState = {
   route: Route;
   /** When the current phase ends (starting) or began (plane), server ms. */
   phaseAt: number;
+  /**
+   * When the countdown began, server ms (the cap on late joiners holding the plane). Set at
+   * "starting"; not part of a checkpoint, which only starts at take-off.
+   */
+  countdownFrom?: number;
   tick: number;
   seats: BrSeat[];
   bots: DropBot[];
@@ -519,8 +532,11 @@ export function createBrMatch(
 /**
  * Seat a human: their own seat back if they reconnect, otherwise a bot's seat. Only allowed
  * before the plane takes off (a seat taken mid-air would teleport someone into a bot's body).
+ * Given the room's clock, a newcomer seated during the countdown holds the plane for a warm-up
+ * (`BR_RULES.lateJoinMs`). The room seats a player as their page opens, while the island is
+ * still loading, so a click in the last seconds still makes the plane.
  */
-export function seatHuman(state: BrMatchState, id: string, name: string): number {
+export function seatHuman(state: BrMatchState, id: string, name: string, now?: number): number {
   const own = state.seats.findIndex((s) => !s.bot && s.id === id);
   if (own >= 0) return own;
   if (state.phase !== "waiting" && state.phase !== "starting") return -1;
@@ -528,7 +544,18 @@ export function seatHuman(state: BrMatchState, id: string, name: string): number
   if (seat < 0) return -1;
   Object.assign(state.seats[seat]!, { id, name, bot: false, seq: -1 });
   if (state.warmup) toWarmup(state, state.seats[seat]!, state.warmup);
+  if (now !== undefined) holdTakeoff(state, now);
   return seat;
+}
+
+/**
+ * A newcomer during the countdown: the take-off moves to `lateJoinMs` from now if it was
+ * sooner, but never past `countdownMaxMs` from the countdown's start.
+ */
+function holdTakeoff(state: BrMatchState, now: number) {
+  if (state.phase !== "starting" || state.countdownFrom === undefined) return;
+  const at = Math.min(now + BR_RULES.lateJoinMs, state.countdownFrom + BR_RULES.countdownMaxMs);
+  if (at > state.phaseAt) state.phaseAt = at;
 }
 
 // ------------------------------------------------------------------ warm-up (before take-off)
@@ -824,6 +851,7 @@ export function stepBrMatch(
   if (state.phase === "waiting") {
     if (!humans) return;
     state.phase = "starting";
+    state.countdownFrom = now;
     state.phaseAt = now + BR_RULES.countdownMs;
     startWarmup(state, (x, z) => world.hf.heightAt(x, z));
     return;
