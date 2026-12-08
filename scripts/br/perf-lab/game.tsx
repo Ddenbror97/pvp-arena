@@ -1072,6 +1072,18 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
       };
       st.end = { heapMB: heapMB(), gl: glTotals(), all: downloads(0, performance.now()) };
     };
+    // `__labGun`: a gun in hand for the run, so its first-person pictures are drawn (the Low
+    // tier's first-person pack through the game's own loading, 2026-12-08).
+    const inHand = (globalThis as { __labGun?: string }).__labGun;
+    if (inHand) {
+      // (In place of the warm-up's own gun: a gun picked up goes to a free slot, not to hand.)
+      const { state, me } = inside();
+      state.seats[me]!.kit.guns = [null, null, null];
+      state.seats[me]!.kitVersion++;
+      await wait(200);
+      sim().giveGun!(inHand, null, null);
+      await wait(800);
+    }
     const warmS = (globalThis as { __labWarmS?: number }).__labWarmS ?? 20;
     if (warmS > 0) await leg("s-ground", warmS * 1000, pan(-0.05, 0.5));
     // `__labGroundOnly`: no flight; the rest of the stream from the airfield, then the heap.
@@ -1546,8 +1558,9 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
    * the pictures as loaded, then with some of them at half size (made in the page from the
    * same pictures), and the two are compared where the view covers the frame: PSNR, the
    * largest difference, the share of pixels that differ by more than 3 and 10 of 255, and
-   * SSIM (8 px blocks of brightness). Which are halved: `all` (every picture over 512 px),
-   * `big` (only those of 1536 px and over), and one kind at a time (`base`, `normal`, `orm`).
+   * SSIM (8 px blocks of brightness). Which are halved: the shared pack's pictures over 512 px
+   * (`packAll`), only those of 1536 px and over (`packBig`), one kind of them at a time
+   * (`packBase`, `packNormal`, `packOrm`), and the gun files' own (`ownAll`).
    * `__labVmPack`: a pack file to compare instead (its pictures by key), as `pack`.
    * Also lists the pictures each gun's view shows: whose (the shared pack's, by key, or the
    * gun file's own), where, and their size. `__labVmShot(gun, pose, variant)` puts a matched
@@ -1615,22 +1628,30 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
       }
       return h;
     };
-    // A pack file's pictures by key (the shipped Low pack, to check what was built).
-    const packUrl = (globalThis as { __labVmPack?: string }).__labVmPack;
-    const packed = new Map<string, Tex>();
-    if (packUrl) {
-      const g = await new GLTFLoader().loadAsync(packUrl);
-      const mats = (await g.parser.getDependencies(
-        "material",
-      )) as Array<THREE.MeshStandardMaterial>;
+    // Pack files' pictures by key (a Low pack as built, to check it: `__labVmPack`, one URL
+    // or several, compared as `pack`, `pack1`, …).
+    const packUrls = ([] as string[]).concat(
+      (globalThis as { __labVmPack?: string | string[] }).__labVmPack ?? [],
+    );
+    const packs: Array<Map<string, Tex>> = [];
+    for (const url of packUrls) {
+      const g = await new GLTFLoader().loadAsync(url);
+      const mats = (await g.parser.getDependencies("material")) as THREE.MeshStandardMaterial[];
+      const packed = new Map<string, Tex>();
       for (const m of mats) if (m.map) packed.set(m.name, m.map);
+      packs.push(packed);
     }
+    const packName = (i: number) => (i ? `pack${i}` : "pack");
+    const shared = (t: Tex) => !!(t.userData as { sharedKey?: string }).sharedKey;
+    const kinds = (s: Set<string>, kind: string) => [...s].every((x) => KIND[x] === kind);
+    // The pack's pictures (what a Low pack file can change), and the gun files' own.
     const VARIANTS: Record<string, (t: Tex, slots: Set<string>) => boolean> = {
-      all: (t) => long(t) > 512,
-      big: (t) => long(t) >= 1536,
-      base: (t, s) => long(t) > 512 && [...s].every((x) => KIND[x] === "base"),
-      normal: (t, s) => long(t) > 512 && [...s].every((x) => KIND[x] === "normal"),
-      orm: (t, s) => long(t) > 512 && [...s].every((x) => KIND[x] === "orm"),
+      packAll: (t) => shared(t) && long(t) > 512,
+      packBig: (t) => shared(t) && long(t) >= 1536,
+      packBase: (t, s) => shared(t) && long(t) > 512 && kinds(s, "base"),
+      packNormal: (t, s) => shared(t) && long(t) > 512 && kinds(s, "normal"),
+      packOrm: (t, s) => shared(t) && long(t) > 512 && kinds(s, "orm"),
+      ownAll: (t) => !shared(t) && long(t) > 512,
     };
     const draw = () => {
       const was = renderer.getRenderTarget(),
@@ -1715,19 +1736,20 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
       };
     };
     const shots = new Map<string, { a: Float32Array; b: Float32Array; box: number[] }>();
-    const wanted = (globalThis as { __labVmKeep?: string[] }).__labVmKeep ?? ["all", "pack"];
+    const wanted = (globalThis as { __labVmKeep?: string[] }).__labVmKeep ?? ["packAll", "pack"];
     const sample = async (gun: string, pose: string, into: Record<string, unknown>) => {
       const used = inUse();
       for (const t of used.keys()) if (long(t) > 512) await halfOf(t);
       const full = draw();
       const row: Record<string, unknown> = {};
-      const names = [...Object.keys(VARIANTS), ...(packed.size ? ["pack"] : [])];
+      const names = [...Object.keys(VARIANTS), ...packs.map((_, i) => packName(i))];
       for (const name of names) {
         const swapped: Array<[Mat, string, Tex]> = [];
         for (const [t, u] of used) {
           const key = (t.userData as { sharedKey?: string }).sharedKey;
           let to: Tex | undefined;
-          if (name === "pack") {
+          const packed = packs[packs.findIndex((_, i) => packName(i) === name)];
+          if (packed) {
             const p = key ? packed.get(key) : undefined;
             if (p && p !== t) {
               // (The pack's picture with this one's own sampling.)
@@ -1756,7 +1778,36 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
           shots.set(`${gun}|${pose}|${name}`, { a: full, b: px, box: c.box });
       }
       into[pose] = row;
+      // One picture of the pack at a time (`__labVmKeys`): the worst each does, over every
+      // gun and pose it is seen in, alone at half size.
+      if ((globalThis as { __labVmKeys?: boolean }).__labVmKeys)
+        for (const [t, u] of used) {
+          const key = (t.userData as { sharedKey?: string }).sharedKey;
+          const to = halves.get(t);
+          if (!key || !to || long(t) <= 512) continue;
+          for (const [m, slot] of u.at) m[slot] = to;
+          const c = compare(full, draw());
+          for (const [m, slot] of u.at) m[slot] = t;
+          const w = (keyWorst[key] ??= {
+            size: long(t),
+            kind: [...u.slots].map((x) => KIND[x]).filter((x, i, a) => a.indexOf(x) === i).join("+"), // prettier-ignore
+            psnr: 99,
+            over3: 0,
+            max: 0,
+            at: "",
+          });
+          if (c.psnr < w.psnr) {
+            w.psnr = c.psnr;
+            w.at = `${gun}/${pose}`;
+          }
+          w.over3 = Math.max(w.over3, c.over3);
+          w.max = Math.max(w.max, c.max);
+        }
     };
+    const keyWorst: Record<
+      string,
+      { size: number; kind: string; psnr: number; over3: number; max: number; at: string }
+    > = {};
     (globalThis as { __labVmShot?: unknown }).__labVmShot = (
       gun: string,
       pose: string,
@@ -1783,7 +1834,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
         for (let y = 0; y < h; y++)
           for (let x = 0; x < w; x++) {
             // (The target's rows run bottom up.)
-            const i = ((H - 1 - (y0 + (h - 1 - y)) + 0) * W + x0 + x) * 4,
+            const i = ((y0 + y) * W + x0 + x) * 4,
               o = ((h - 1 - y) * w + x) * 4;
             const al = Math.min(1, Math.max(0, px[i + 3]!));
             for (let ch = 0; ch < 3; ch++)
@@ -1799,6 +1850,7 @@ const SCENARIOS: Record<string, () => Promise<void>> = {
       tier: (arena().debug() as { tier?: unknown }).tier,
     };
     out.vmtex = result;
+    result.keys = keyWorst;
     const { state, me } = inside();
     const guns = (globalThis as { __labVmGuns?: string[] }).__labVmGuns ?? ["ak47", "m4", "awp", "hunting", "mp5", "deagle", "spas12"]; // prettier-ignore
     for (const gun of guns) {

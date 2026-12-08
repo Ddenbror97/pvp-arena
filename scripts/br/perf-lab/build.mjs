@@ -227,6 +227,21 @@ const lab = {
   const setViewCut = (on: boolean) => {`,
       ),
     }));
+    // The Low tier's first-person pack (authored-assets.ts, where the tree has it):
+    // `__labVmLow` a file to take as that pack (one not deployed yet), `__labVmFull` the full
+    // pack on Low as before (the A/B).
+    b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]authored-assets\.ts$/ }, (args) => ({
+      loader: "ts",
+      contents: swapIfThere(
+        swapIfThere(
+          fs.readFileSync(args.path, "utf8"),
+          'const SHARED_PACK_LOW = "/fps/models/viewmodel-shared-low.glb";',
+          'const SHARED_PACK_LOW: string = (globalThis as { __labVmLow?: string }).__labVmLow ?? "/fps/models/viewmodel-shared-low.glb";',
+        ),
+        "retainAuthoredAsset(lowPack ? SHARED_PACK_LOW : SHARED_PACK)",
+        "retainAuthoredAsset(lowPack && !(globalThis as { __labVmFull?: boolean }).__labVmFull ? SHARED_PACK_LOW : SHARED_PACK)",
+      ),
+    }));
     // `__labStream = false`: Ready waits for every LOD, as before #540 (the A/B of the staged
     // loading); unset, the game's own staged loading.
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]br-arena\.ts$/ }, (args) => ({
