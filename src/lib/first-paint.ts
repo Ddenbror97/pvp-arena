@@ -22,7 +22,7 @@ import {
 import { warmSlotStage } from "@/lib/slott/stage";
 import { fetchLobby, type Lobby } from "@/lib/poker/api";
 import { fetchPoolLobby, type PoolLobby } from "@/lib/pool/api";
-import { warmDealer, warmPokerRoom } from "@/lib/poker/assets";
+import { warmPokerRoom } from "@/lib/poker/assets";
 import {
   fetchCurrentRound,
   fetchHistory,
@@ -457,8 +457,9 @@ export function prefetchGamePage(
     return;
   }
   if (path === "/poker") {
+    // The room, not the dealer's dozen animation frames (about 0.6 MB): those are for a table,
+    // two clicks away, and the poker lobby starts them when it opens (PokerLobby).
     warmPokerRoom();
-    warmDealer();
     void qc.prefetchQuery({ queryKey: ["poker-lobby"], queryFn: fetchLobby });
     return;
   }

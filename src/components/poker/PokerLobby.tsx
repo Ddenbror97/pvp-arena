@@ -25,7 +25,7 @@ import {
   type LobbyType,
 } from "@/lib/poker/api";
 import { newChainHead } from "@/lib/poker/chain";
-import { DEALER_IMAGE, DEALER_SIZE, warmPokerRoom } from "@/lib/poker/assets";
+import { DEALER_IMAGE, DEALER_SIZE, warmDealer } from "@/lib/poker/assets";
 import {
   CATEGORIES,
   DEFAULT_FILTERS,
@@ -66,7 +66,9 @@ export function PokerLobby() {
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     setSettled(true);
-    warmPokerRoom();
+    // The room and the dealer's frames for the table one click away (warmDealer warms both).
+    // Other pages warm only the room (first-paint.ts prefetchGamePage).
+    warmDealer();
   }, []);
   const signedIn = settled ? paintSignedIn(auth.ready, auth.userId, hint) : hint;
   const userId = auth.userId;

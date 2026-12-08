@@ -1,5 +1,7 @@
 import { FpsModeLinks } from "@/components/guides/FpsModeLinks";
-import projectIslandLoading from "@/assets/fps/project-island-loading-v5.webp";
+// The island's current loading map (Iron Peak Mines marked), the same file the battle royale's
+// loading screen shows, so a reader who then plays has it cached.
+import projectIslandLoading from "@/assets/fps/project-island-loading-v6.webp";
 import { guideFpsMode } from "@/lib/guides/promotions";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
