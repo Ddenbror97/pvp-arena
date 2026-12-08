@@ -328,4 +328,112 @@ describe("BR aircraft on the client", () => {
       (0.05 * Math.PI) / 180,
     );
   });
+
+  /**
+   * Vehicle audit (2026-12-08): the pilot's view as the arena now draws it, between the last
+   * predicted tick and the next one (`preview` with the keys held), at 144 Hz, with a snapshot
+   * every other tick that acknowledges every input (a player near the server: nothing left to
+   * replay). The view was drawn a tick behind, and after such a snapshot it stood still until
+   * the next tick and jumped a whole one: 1.7 m at cruise.
+   */
+  function cruise() {
+    const a = newAircraft(0, 0, 10, 0, 0);
+    a.pilot = 0;
+    fly(env, a, 45, takeoffPilot());
+    return a;
+  }
+  const NO_KEYS = {
+    throttleUp: false,
+    throttleDown: false,
+    rollLeft: false,
+    rollRight: false,
+    rudderLeft: false,
+    rudderRight: false,
+    brake: false,
+  };
+  function flyView(
+    c: AircraftClient,
+    server: Aircraft,
+    frames: number,
+    keysAt: (f: number) => typeof NO_KEYS,
+    usePreview = true,
+  ) {
+    const FR = 1000 / 144;
+    let acc = 0,
+      clock = 200_000,
+      tick = 0;
+    const drawn: Array<{ x: number; y: number; z: number; bank: number }> = [];
+    const pending: Array<{ input: ReturnType<typeof wire>; clock: number }> = [];
+    for (let f = 0; f < frames; f++) {
+      acc += FR;
+      while (acc >= TICK) {
+        acc -= TICK;
+        clock += TICK;
+        const w = c.steer(keysAt(f), TICK / 1000);
+        c.predict(env.world, env.meta, w, clock);
+        pending.push({ input: { ...wire(), ...w }, clock });
+        // The server applies it at once; every other tick its row arrives with nothing left
+        // unacknowledged.
+        stepAircraft(env.world, env.meta, server, flightOf(w, server), clock, TICK);
+        if (++tick % 2 === 0) {
+          c.apply(aircraftRow(server), 0, clock);
+          pending.length = 0;
+          c.reconcile(env.world, env.meta, pending);
+        }
+      }
+      if (usePreview) c.preview(env.world, env.meta, c.steerAhead(keysAt(f), TICK / 1000), clock);
+      const v = c.sample(0, acc, FR)!;
+      drawn.push({ x: v.x, y: v.y, z: v.z, bank: (attitude(v).bank * 180) / Math.PI });
+    }
+    return drawn;
+  }
+  it("the pilot's view moves on every frame, without a stall or a jump, after a snapshot", () => {
+    for (const usePreview of [false, true]) {
+      const a = cruise();
+      const c = new AircraftClient();
+      c.apply(aircraftRow(a), 0, 1000);
+      c.reconcile(env.world, env.meta, []);
+      const drawn = flyView(c, { ...a }, 144 * 4, () => NO_KEYS, usePreview).slice(144);
+      // Each frame's step against the frames either side (cm): 0 for an even glide.
+      const dev = drawn.slice(1, -1).map((p, i) => {
+        const q = drawn[i]!,
+          r = drawn[i + 2]!;
+        return Math.hypot(p.x - (q.x + r.x) / 2, p.y - (q.y + r.y) / 2, p.z - (q.z + r.z) / 2) * 100;
+      });
+      const worst = Math.max(...dev);
+      if (usePreview) expect(worst).toBeLessThan(1);
+      // (As it was: the stall and the jump, tens of centimetres, every other tick.)
+      else expect(worst).toBeGreaterThan(20);
+    }
+  });
+  it("shows a roll key a tick sooner than it did (it waited for the next tick)", () => {
+    const frames = (usePreview: boolean, press: number) => {
+      const a = cruise();
+      const c = new AircraftClient();
+      c.apply(aircraftRow(a), 0, 1000);
+      c.reconcile(env.world, env.meta, []);
+      const drawn = flyView(
+        c,
+        { ...a },
+        press + 40,
+        (f) => (f >= press ? { ...NO_KEYS, rollRight: true } : NO_KEYS),
+        usePreview,
+      );
+      const base = drawn[press - 1]!.bank;
+      // The first frame whose bank has moved 0.05° to the right of where it was.
+      return drawn.slice(press).findIndex((d) => d.bank - base > 0.05);
+    };
+    // Pressed at each moment between two ticks (a tick is 4.8 frames at 144 Hz).
+    const was: number[] = [],
+      now: number[] = [];
+    for (let press = 100; press < 105; press++) {
+      was.push(frames(false, press));
+      now.push(frames(true, press));
+    }
+    // (Measured: 5–11 frames before, 2–6 now: 35–76 ms to 14–42 ms.)
+    for (let i = 0; i < was.length; i++) {
+      expect(now[i]).toBeGreaterThanOrEqual(0);
+      expect(now[i]).toBeLessThanOrEqual(was[i]! - 3);
+    }
+  });
 });

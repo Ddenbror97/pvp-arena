@@ -402,6 +402,42 @@ describe("frame pacing", () => {
     expect(uneven.n).toBe(4);
   });
 
+  it("driving or flying, holds a beat where frames alternate a refresh apart; on foot, not", () => {
+    // The Intel UHD on the runway in a car (vehicle audit, 2026-12-08): each frame waits for
+    // the one before and lasts 2 or 3 refreshes by turns (frames of 12.5 and 16 ms): 58 a
+    // second, three in four a different length from the one before.
+    const machine = (k = { i: 0 }) => ({
+      refresh: HZ144,
+      cost: (at: number) => (at < 5_000 ? 3 : k.i++ % 2 ? 12.5 : 16),
+      adapt: (at: number) => at > 5_000,
+      inFlight: 1,
+    });
+    const onFoot = new FramePacer();
+    const free = run(onFoot, machine(), 13);
+    expect(onFoot.n).toBe(1);
+    const unpaced = free.lasted(5);
+    expect(new Set(unpaced).size).toBe(2);
+    const driving = new FramePacer();
+    driving.setMotion(true);
+    const r = run(driving, machine(), 13);
+    expect(driving.n).toBe(3);
+    const even = r.lasted(5);
+    expect(r.share(even, 3)).toBe(1);
+    // Every 3rd refresh keeps over four fifths of the frames it made unpaced.
+    expect(even.length / unpaced.length).toBeGreaterThan(PACE.keep);
+    // Out of the car: watching again, unpaced, as on foot.
+    driving.setMotion(false);
+    expect(driving.n).toBe(1);
+    // A beat the frames' own unevenness took (1, 6, 1, 6) is not let go on leaving a car.
+    const shaking = new FramePacer();
+    shaking.setMotion(false);
+    run(shaking, { refresh: HZ144, cost: () => 24 }, 20);
+    expect(shaking.n).toBe(4);
+    shaking.setMotion(true);
+    shaking.setMotion(false);
+    expect(shaking.n).toBe(4);
+  });
+
   it("lets go of a beat whose frames come later than their cost", () => {
     // Twenty minutes into a session on the Intel UHD: Downtown at 13 ms of GPU time and 6 of
     // script made 52 even frames a second unpaced, and 40 uneven ones held on every 3rd
