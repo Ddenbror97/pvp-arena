@@ -102,6 +102,10 @@
  * 47 (2026-12-07, Blackwater's moat): walled water swum and drawn from a lower weight of the
  * land cover than a lake's (water-cuts.ts WALLED_WATER), so the moat's water reaches its walls
  * at the diagonal corners, where a swimmer dropped to the bed through a dry slit; the client's
- * movement predicts it.
+ * movement predicts it; 48 (2026-12-08): the house lots' walls of boards (lot-planks and its
+ * broken variant) break as the paddocks' rails do, ten hits a line, and are gone for bodies,
+ * shots, sight, grenades and vehicles when they do: their collision is the fence set's
+ * (fences.ts withFenceWalls), not the static world's, and the fence ids count them, which the
+ * client's movement, shot and grenade prediction follow.
  */
-export const BR_RULESET_VERSION = 47;
+export const BR_RULESET_VERSION = 48;

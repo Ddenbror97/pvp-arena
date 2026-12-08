@@ -3,6 +3,7 @@ import { eyeHeight } from "../map";
 import { GRENADES, type ThrowKind } from "../grenades/rules";
 import { S_NORMALS, S_PLANES, S_Y0, S_Y1 } from "./slants";
 import { crossesPane, wholeGlassAlong } from "./panes";
+import { fenceWallBoxes, fenceWallsOf, forEachStandingWall } from "./fences";
 import type { StaticWorld } from "./static-world";
 
 /**
@@ -344,6 +345,18 @@ export function brNadeAdvance(
         axis = face;
       }
     });
+    // A lot's wall of boards while it stands (fences.ts withFenceWalls): as the world's boxes.
+    const walls = fenceWallsOf(world);
+    if (walls) {
+      const wb = fenceWallBoxes(walls.set) as StaticWorld["boxes"];
+      forEachStandingWall(walls, x0b, z0b, x1b, z1b, (o) => {
+        const t = sweepBox(s.x, s.y, s.z, dx, dy, dz, wb, o);
+        if (t >= 0 && t < best) {
+          best = t;
+          axis = face;
+        }
+      });
+    }
     let wall = 0;
     world.forEachSlant(x0b, z0b, x1b, z1b, (o) => {
       const t = sweepSlant(s.x, s.y, s.z, dx, dy, dz, world.slants, o);

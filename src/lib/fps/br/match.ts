@@ -35,7 +35,7 @@ import {
   startRappel,
 } from "./rappel";
 import { liftCall, lifts, startRide } from "./lifts";
-import { fencesOf, fencesUnder, withFences } from "./fences";
+import { fencesOf, fencesUnder, isWall, SOLID_BREAK_SPEED, withFences } from "./fences";
 import { panesOf, shatterAlong, shatterAround, withPanes } from "./panes";
 import {
   COMBAT,
@@ -1916,11 +1916,12 @@ function stepVehicles(
         driver.pitch = input.pitch ?? 0;
       }
     }
-    // Driving into a rail fence (fences.ts): the sections in the way go, the car drives on
-    // (they never stopped it).
+    // Driving into a fence (fences.ts): the sections in the way go, the car drives on (a rail
+    // never stopped it; a lot's wall of boards is not in the world a vehicle drives in, and
+    // goes as it is touched, at any speed over SOLID_BREAK_SPEED).
     const speed = Math.abs(v.speed);
     const fences = state.fenceBroken ? fencesOf(island) : undefined;
-    if (fences && speed > FENCE_BREAK_SPEED) {
+    if (fences && speed > Math.min(FENCE_BREAK_SPEED, SOLID_BREAK_SPEED)) {
       const s = spec(v.kind);
       for (const id of fencesUnder(
         fences,
@@ -1932,6 +1933,7 @@ function stepVehicles(
         s.width,
         s.length,
       )) {
+        if (speed <= (isWall(fences, id) ? SOLID_BREAK_SPEED : FENCE_BREAK_SPEED)) continue;
         state.fenceBroken![id] = 1;
         (state.fenceLog ??= []).push(id);
       }
