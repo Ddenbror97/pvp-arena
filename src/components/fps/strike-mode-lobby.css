@@ -8,6 +8,13 @@
   position: relative;
   padding: 20px 0 0;
 }
+@media (min-width: 1024px) {
+  .strike-mode-lobby .strike-showcase {
+    /* Keep the cards in the first viewport even when the intro makes the hero taller. */
+    align-self: start;
+    height: min(760px, calc(100svh - 156px));
+  }
+}
 .strike-mode-lobby .strike-intro h1 {
   margin-top: 12px;
   margin-bottom: 10px;
