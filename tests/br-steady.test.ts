@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import { createSceneTarget, STEADY, STEADY_LITE, steadyWanted } from "@/lib/fps/br/scene-target";
@@ -164,6 +165,38 @@ describe("the steadying pass", () => {
     expect(drawn[0]!.material.uniforms["uStrength"]!.value).toBe(0);
     expect([drawn[0]!.target!.width, drawn[0]!.target!.height]).toEqual([640, 360]);
     expect(drawn[0]!.material.uniforms["uTexel"]!.value.x).toBeCloseTo(1 / 640);
+    target.dispose();
+  });
+
+  it("the low tier's 2× MSAA under FXAA: two samples, the depth resolved for the hold, FXAA shown", () => {
+    // 2026-12-07, owner on Intel UHD: the white window frames still flickered. A frame 2–3
+    // pixels wide crawls at its outline; FXAA and the edge hold do not take that out, two
+    // samples do (br-arena.ts lowTierAa).
+    const { renderer, drawn, bound } = fakeRenderer();
+    const target = createSceneTarget(renderer, 2, { fxaa: true });
+    const scene = bound()!;
+    expect(scene.samples).toBe(2);
+    const foot = { camera: eye(0, 1.7, 0), strength: STEADY.strength, ...STEADY.foot, lite: true };
+    // As on foot: the first frame turns the resolve on, the third is held.
+    for (let f = 0; f < 3; f++) {
+      target.steady(foot);
+      target.present(0, null, true);
+    }
+    expect(scene.resolveDepthBuffer).toBe(true);
+    expect(target.steadied()).toBe(true);
+    expect(
+      drawn.filter((d) => d.material.name === "br-steady").at(-1)!.material.defines,
+    ).toHaveProperty("STEADY_EDGE");
+    // The present pass reads between pixels, as FXAA does.
+    const present = drawn.at(-1)!.material;
+    expect(present.name).toBe("br-present");
+    expect(present.defines).toHaveProperty("FXAA");
+    expect(scene.texture.minFilter).toBe(THREE.LinearFilter);
+    // And the game's low tier picks it unless told otherwise (localStorage "br-low-aa").
+    const arena = readFileSync("src/lib/fps/br/br-arena.ts", "utf8");
+    expect(arena).toContain('lowTierAa("br-low-aa", "msaa2fxaa")');
+    expect(arena).toContain('lowAa === "msaa2" || lowAa === "msaa2fxaa" ? 2');
+    expect(arena).toContain('fxaa: lowAa === "fxaa" || lowAa === "msaa2fxaa"');
     target.dispose();
   });
 

@@ -158,19 +158,23 @@ if (new URLSearchParams(location.search).get("order") !== "material")
 // Flat varyings from a triangle's first vertex, as the game asks (provoking-vertex.ts);
 // ?provoke=last: WebGL's own rule, to measure the two against each other.
 if (new URLSearchParams(location.search).get("provoke") !== "last") provokeByFirstVertex(renderer);
-// The low tier's anti-aliasing as the game picks it (br-arena.ts lowTierAa): FXAA in the
-// present pass, or ?aa=msaa2 / msaa4 / off for comparisons.
+// The low tier's anti-aliasing as the game picks it (br-arena.ts lowTierAa): 2× MSAA with FXAA
+// in the present pass over it, or ?aa=fxaa / msaa2 / msaa4 / off for comparisons.
 const aaParam = new URLSearchParams(location.search).get("aa");
 const lowAa =
-  aaParam === "msaa2" || aaParam === "msaa4" || aaParam === "off" ? aaParam : ("fxaa" as const);
+  aaParam === "fxaa" || aaParam === "msaa2" || aaParam === "msaa4" || aaParam === "off"
+    ? aaParam
+    : ("msaa2fxaa" as const);
 // (Other tiers: 4× MSAA, or ?aa=msaa2 / fxaa / off for comparisons.)
 const otherAa =
   aaParam === "msaa2" || aaParam === "fxaa" || aaParam === "off" ? aaParam : ("msaa4" as const);
 const sceneTarget = renderer.capabilities.reversedDepthBuffer
   ? tier === "low"
-    ? createSceneTarget(renderer, lowAa === "msaa2" ? 2 : lowAa === "msaa4" ? 4 : 0, {
-        fxaa: lowAa === "fxaa",
-      })
+    ? createSceneTarget(
+        renderer,
+        lowAa === "msaa2" || lowAa === "msaa2fxaa" ? 2 : lowAa === "msaa4" ? 4 : 0,
+        { fxaa: lowAa === "fxaa" || lowAa === "msaa2fxaa" },
+      )
     : createSceneTarget(renderer, otherAa === "msaa2" ? 2 : otherAa === "msaa4" ? 4 : 0, {
         fxaa: otherAa === "fxaa",
       })
