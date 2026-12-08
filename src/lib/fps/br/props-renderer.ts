@@ -311,6 +311,18 @@ const WARM_AHEAD = 1.7;
  */
 const WARM_LEAD = 3;
 /**
+ * Streamed near LODs (`preload: "far"`, `stream`) go live one at a time, at most one every other
+ * frame, each once a frame has come within STREAM_FRAME_MS of the one before it, and none waits
+ * longer than STREAM_WAIT_MS
+ * (staged-loading audit, 2026-12-08). On the Intel UHD at Low, with the island's files cached,
+ * the stream put about 1,000 near LODs in the first 20 s after Ready, several in one frame: 21
+ * frames over 50 ms, up to 236 ms, all inside three's render (a new LOD's materials are set up
+ * there at first use), against none with every LOD loaded before Ready. In a hidden tab no frame
+ * is drawn, so nothing waits.
+ */
+const STREAM_FRAME_MS = 40;
+const STREAM_WAIT_MS = 400;
+/**
  * Far LODs are batched only for models placed at most this many times. A BatchedMesh draws
  * with WebGL multi-draw, which Chrome on Windows (ANGLE/D3D11) runs as one real draw call per
  * visible instance inside its GPU process: a win for the 200 models placed a few times each
@@ -806,6 +818,28 @@ export function createProps(
   type Compiler = { renderer: THREE.WebGLRenderer; camera: THREE.Camera; scene: THREE.Scene };
   let startStream: (c: Compiler) => void = () => {};
   const compiler = new Promise<Compiler>((go) => (startStream = go));
+  /**
+   * A streamed near LOD's turn to go live (STREAM_FRAME_MS): one at a time, each once a frame
+   * has come within STREAM_FRAME_MS of the frame before it (two frames a turn at the least), or
+   * after STREAM_WAIT_MS.
+   */
+  let liveQueue: Promise<void> = Promise.resolve();
+  const liveTurn = () =>
+    (liveQueue = liveQueue.then(
+      () =>
+        new Promise<void>((go) => {
+          if (typeof requestAnimationFrame !== "function" || document.hidden) return go();
+          const t0 = performance.now();
+          let last = -Infinity;
+          const frame = (now: number) => {
+            if (stopped || document.hidden) return go();
+            if (now - last <= STREAM_FRAME_MS || now - t0 >= STREAM_WAIT_MS) return go();
+            last = now;
+            requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        }),
+    ));
   const load = async (state: ModelState, level: number) => {
     if (state.lods[level]) return;
     state.lods[level] = "loading";
@@ -1099,15 +1133,21 @@ export function createProps(
       lod.compiling = true;
       const { renderer, camera, scene } = await compiler;
       if (stopped) return;
-      const jobs = lod.meshes.map((m) => renderer.compileAsync(m, camera, scene));
-      if (lod.fade)
-        lod.meshes.forEach((m, k) => {
-          const own = m.material;
-          m.material = twins.variant(lod.main[k]!);
-          jobs.push(renderer.compileAsync(m, camera, scene));
-          m.material = own;
-        });
+      // Its meshes in one compile (and their fading twins in a second): three gathers the
+      // scene's lights by walking the whole scene once a call, which a call a mesh did up to
+      // 5,000 times in the stream's first 25 s (2.2 s of script on the Intel UHD).
+      const all = new THREE.Object3D();
+      all.traverse = (visit) => lod.meshes.forEach(visit);
+      const jobs = [renderer.compileAsync(all, camera, scene)];
+      if (lod.fade) {
+        lod.meshes.forEach((m, k) => (m.material = twins.variant(lod.main[k]!)));
+        jobs.push(renderer.compileAsync(all, camera, scene));
+        lod.meshes.forEach((m, k) => (m.material = lod.main[k]!));
+      }
       await Promise.all(jobs).catch(() => {});
+      if (stopped) return;
+      await liveTurn();
+      if (stopped) return;
       lod.compiling = false;
     }
     loadedFiles++;

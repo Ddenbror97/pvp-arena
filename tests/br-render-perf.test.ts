@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import { batchable, buildBatches } from "../src/lib/fps/br/props-batch";
 import { brResolutionScale } from "../src/lib/fps/br/br-settings";
@@ -208,6 +208,82 @@ describe("BR props are culled against the view (performance audit 2026-11-14)", 
     expect(props.stats().loadedFiles).toBe(6);
     expect(compiled.length).toBeGreaterThanOrEqual(2);
     props.dispose();
+  });
+  it("streams each near LOD in one compile and lets them go live one at a time, after frames in time (staged-loading audit)", async () => {
+    // The page's frames, run by hand: each callback asked for is called at the time given.
+    let asked: Array<(t: number) => void> = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => asked.push(cb));
+    vi.stubGlobal("document", { hidden: false });
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    const frame = async (t: number) => {
+      const now = asked;
+      asked = [];
+      for (const cb of now) cb(t);
+      for (let i = 0; i < 4; i++) await settle();
+    };
+    try {
+      // Three meshes a file, so a compile a mesh and one a LOD differ.
+      const threeBoxes = {
+        loadAsync: async () => {
+          const scene = new THREE.Group();
+          for (let k = 0; k < 3; k++)
+            scene.add(
+              new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial()),
+            );
+          return { scene };
+        },
+      } as unknown as GLTFLoader;
+      const props = createProps(
+        [place("a", 10, 0, 0), place("b", 20, 0, 0), place("c", 30, 0, 0)],
+        manifest(["a", "b", "c"]),
+        threeBoxes,
+        { preload: "far" },
+      );
+      await props.ready;
+      const before = props.stats().loadedFiles;
+      look(1, 0, 0);
+      props.update(camera, true);
+      const compiled: THREE.Object3D[] = [];
+      const renderer = {
+        compileAsync: async (o: THREE.Object3D) => void compiled.push(o),
+      } as unknown as THREE.WebGLRenderer;
+      let done = false;
+      void props.stream(renderer, camera, new THREE.Scene()).then(() => (done = true));
+      for (let i = 0; i < 4; i++) await settle();
+      // One compile a near LOD (and one more for its fading twins where it fades), each over
+      // all three of that LOD's meshes: not one a mesh.
+      expect([3, 6]).toContain(compiled.length);
+      for (const o of compiled) {
+        const seen: THREE.Object3D[] = [];
+        o.traverse((m) => void seen.push(m));
+        expect((o as THREE.Mesh).isMesh).toBeFalsy();
+        expect(seen).toHaveLength(3);
+        expect(seen.every((m) => (m as THREE.InstancedMesh).isInstancedMesh)).toBe(true);
+      }
+      // None is live before a frame is drawn; then one each time a frame comes in time after
+      // the one before it (two frames a turn). (Frame times on the page's clock.)
+      const T = performance.now();
+      expect(props.stats().loadedFiles).toBe(before);
+      await frame(T);
+      expect(props.stats().loadedFiles).toBe(before);
+      await frame(T + 16);
+      expect(props.stats().loadedFiles).toBe(before + 1);
+      // The next turn: a slow frame (90 ms after the one before) does not count.
+      await frame(T + 32);
+      await frame(T + 122);
+      expect(props.stats().loadedFiles).toBe(before + 1);
+      await frame(T + 138);
+      expect(props.stats().loadedFiles).toBe(before + 2);
+      // A hidden page draws nothing: the rest go live at once.
+      vi.stubGlobal("document", { hidden: true });
+      await frame(T + 154);
+      for (let i = 0; i < 8; i++) await settle();
+      expect(props.stats().loadedFiles).toBe(before + 3);
+      expect(done).toBe(true);
+      props.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
   it("keeps every drawn instance inside its mesh's cull sphere, geometry and turn included", async () => {
     let seed = 7;
