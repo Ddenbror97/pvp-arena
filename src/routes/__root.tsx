@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import manropeFace from "../fonts/manrope-latin.woff2?url";
 import unboundedFace from "../fonts/unbounded-latin.woff2?url";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { ProfileCompletionGate } from "@/components/ProfileCompletionGate";
 import { PrestigeProvider } from "@/components/prestige/PrestigeProvider";
 import { MobileTabBar, SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { arenaLogo } from "@/assets/media";
@@ -205,23 +206,32 @@ function GameSounds() {
 }
 
 const RootOverlays = memo(function RootOverlays() {
-  const { ready, userId, needsProfile } = useAuth();
+  const { ready, userId, needsProfile, profile } = useAuth();
   return (
     <>
       {ready && !userId ? <GameSignupPromo /> : null}
       {needsProfile ? (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div
+              className="fixed inset-0 z-[100] grid place-items-center bg-background/95"
+              role="status"
+            >
+              Loading account setup…
+            </div>
+          }
+        >
           <ProfileSetupDialog />
         </Suspense>
       ) : null}
-      {userId ? (
+      {userId && profile ? (
         <Suspense fallback={null}>
           <DepositNotice />
         </Suspense>
       ) : null}
-      {userId ? <SlotJoinNotice /> : null}
-      {userId ? <PoolJoinNotice /> : null}
-      {userId ? <FpsQueueNotice /> : null}
+      {userId && profile ? <SlotJoinNotice /> : null}
+      {userId && profile ? <PoolJoinNotice /> : null}
+      {userId && profile ? <FpsQueueNotice /> : null}
       <Suspense fallback={null}>
         <Toaster position="top-center" />
       </Suspense>
@@ -312,7 +322,9 @@ function RootComponent() {
                                 : `canvas mx-auto w-full max-w-7xl overflow-x-clip ${slott ? `px-3 pt-3 pb-8 sm:px-4 sm:pt-3 lg:max-w-none ${slottLobby ? "lg:h-[calc(100dvh-4rem)] lg:overflow-hidden lg:px-6 lg:pr-0 lg:pt-2 lg:pb-0" : "lg:px-0 lg:pt-0 lg:pb-0"}` : walletHome ? "px-4 py-4" : "px-4 py-8"} sm:min-h-[calc(100dvh-4rem)] min-h-[calc(100dvh-3.5rem)]`
             }
           >
-            <Outlet />
+            <ProfileCompletionGate>
+              <Outlet />
+            </ProfileCompletionGate>
           </main>
           <SiteFooter
             className={

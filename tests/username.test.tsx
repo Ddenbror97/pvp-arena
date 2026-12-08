@@ -100,5 +100,9 @@ describe("usernames: required for every account, at least 3 characters", () => {
     expect(html).toMatch(/<input[^>]*required/);
     expect(html).toMatch(/minLength="3"|minlength="3"/);
     expect(html).toMatch(/<button[^>]*disabled/);
+    expect(html).toContain("Finish sign-up");
+    const source = readFileSync("src/components/ProfileSetupDialog.tsx", "utf8");
+    expect(source).not.toContain("[&>button]:hidden");
+    expect(source).toContain("showCloseButton={false}");
   });
 });
