@@ -29,7 +29,6 @@ export function OpenGames(props: OpenGamesProps) {
   const {
     rooms,
     avatars,
-    stakes,
     userId,
     available,
     loading,
@@ -54,6 +53,7 @@ export function OpenGames(props: OpenGamesProps) {
   const currentPage = Math.min(page, pages - 1);
   const start = currentPage * OPEN_GAME_PAGE_SIZE;
   const shown = filtered.slice(start, start + OPEN_GAME_PAGE_SIZE);
+  const entries = [...new Set(rooms.map((room) => room.stake))].sort((a, b) => a - b);
   const changeEntry = (value: string) => {
     setEntry(value);
     setPage(0);
@@ -71,7 +71,6 @@ export function OpenGames(props: OpenGamesProps) {
           <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} />
         </button>
       </div>
-      <p className="strike-open-summary">Human opponents · you confirm the entry before paying</p>
       {rooms.length > 3 && (
         <div className="strike-room-filters">
           <label>
@@ -83,13 +82,11 @@ export function OpenGames(props: OpenGamesProps) {
               disabled={loading || busy}
             >
               <option value="all">All entries</option>
-              {stakes
-                .filter((s) => s > 0)
-                .map((s) => (
-                  <option key={s} value={s}>
-                    {duelMoney(s)}
-                  </option>
-                ))}
+              {entries.map((s) => (
+                <option key={s} value={s}>
+                  {duelMoney(s)}
+                </option>
+              ))}
             </select>
           </label>
           <label>
@@ -174,7 +171,7 @@ export function OpenGames(props: OpenGamesProps) {
                     userId={room.creator_id}
                     name={room.username}
                     src={avatars?.[room.creator_id]}
-                    size={36}
+                    size={28}
                   />
                   <div className="strike-row-details">
                     <strong title={room.username}>{room.username}</strong>
@@ -215,7 +212,8 @@ export function OpenGames(props: OpenGamesProps) {
             <ChevronLeft size={16} />
           </button>
           <span>
-            Page {currentPage + 1} of {pages}
+            {start + 1}–{Math.min(start + OPEN_GAME_PAGE_SIZE, filtered.length)} of{" "}
+            {filtered.length}
           </span>
           <button
             type="button"
@@ -228,8 +226,8 @@ export function OpenGames(props: OpenGamesProps) {
         </nav>
       )}
       <p className="strike-panel-footnote">
-        {rooms.length >= OPEN_GAME_LIMIT ? "Latest 20 rooms" : "Updated automatically"} · Entry is
-        reserved only when you confirm.
+        {rooms.length >= OPEN_GAME_LIMIT ? `Latest ${OPEN_GAME_LIMIT} rooms` : "Live rooms"} ·
+        Review before paying.
       </p>
     </div>
   );
