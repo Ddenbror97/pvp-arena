@@ -5,7 +5,11 @@
  * frame or a close code means stays with each mode, except one: an anti-cheat restriction
  * (RESTRICTED_CLOSE) is final in every mode and is announced for the fair-play notice.
  */
+import { ConnectionWatch, NET_CHECK_MS } from "./network";
 import { RESTRICTED_CLOSE, RESTRICTED_EVENT } from "./restriction-close";
+
+const clock = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+const pageVisible = () => typeof document === "undefined" || document.visibilityState !== "hidden";
 
 export type MatchSocketRef = { current: WebSocket | null };
 
@@ -61,6 +65,11 @@ export type MatchSocketOptions<Ticket> = {
    * this hook the close goes to `closed` like any other.
    */
   replaced?(again: () => void): void;
+  /**
+   * The connection turned unstable or steady again (network.ts ConnectionWatch: game data
+   * arriving in late bursts while this page ran on time). Only while a socket is open.
+   */
+  unstable?(on: boolean): void;
 };
 
 /**
@@ -95,6 +104,20 @@ export function openMatchSocket<Ticket>(o: MatchSocketOptions<Ticket>) {
     refused = 0,
     /** Bumped by a pause: a connection still waiting for its ticket then gives up. */
     generation = 0;
+  // "Unstable connection" (network.ts ConnectionWatch): checked only while a socket is open.
+  const watch = new ConnectionWatch();
+  let watching: ReturnType<typeof setInterval> | undefined,
+    shaky = false;
+  const shown = (on: boolean) => {
+    if (on === shaky) return;
+    shaky = on;
+    o.unstable?.(on);
+  };
+  const unwatch = () => {
+    clearInterval(watching);
+    watching = undefined;
+    shown(false);
+  };
   const again = () => {
     if (left) return;
     stopped = false;
@@ -129,14 +152,21 @@ export function openMatchSocket<Ticket>(o: MatchSocketOptions<Ticket>) {
       stop: () => void (stopped = true),
     };
     let open = false;
+    watch.restart();
     ws.onopen = () => {
       open = true;
       refused = 0;
-      if (current()) o.opened?.(link);
-      else ws.close();
+      if (!current()) {
+        ws.close();
+        return;
+      }
+      if (o.unstable && watching === undefined)
+        watching = setInterval(() => shown(watch.check(clock(), pageVisible())), NET_CHECK_MS);
+      o.opened?.(link);
     };
     ws.onmessage = (event) => {
       if (!current() || typeof event.data !== "string") return;
+      watch.frame(clock());
       if (event.data.length > o.maxFrame) {
         o.oversize?.(link);
         return;
@@ -165,6 +195,9 @@ export function openMatchSocket<Ticket>(o: MatchSocketOptions<Ticket>) {
     ws.onclose = (event) => {
       if (!current()) return;
       o.ref.current = null;
+      // The mode says "Reconnecting" itself; the warning comes back with the next socket if
+      // the hiccups before the drop were recent.
+      unwatch();
       if (event.code === RESTRICTED_CLOSE) {
         stopped = true;
         o.closed(event, attempt, ticket);
@@ -193,6 +226,7 @@ export function openMatchSocket<Ticket>(o: MatchSocketOptions<Ticket>) {
     stopped = true;
     generation++;
     clearTimeout(retry);
+    unwatch();
     const ws = o.ref.current;
     o.ref.current = null;
     if (!ws) return;

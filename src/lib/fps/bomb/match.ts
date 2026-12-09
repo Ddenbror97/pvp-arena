@@ -256,6 +256,20 @@ export function startBombMatch(state: BombMatchState, now: number): BombMatchSta
   return state;
 }
 
+/**
+ * A frozen match goes on (workers/fps/lifecycle.ts: its last player left, and someone joined
+ * within the window). Nothing stepped while it was frozen, but its clocks are wall-clock times:
+ * the round in play is replayed from the spawns with the score standing (as a restarted 1v1
+ * replays its round), and a break between rounds or halves simply ends at the next step.
+ */
+export function resumeBombMatch(state: BombMatchState, now: number): BombMatchState {
+  if (!Number.isFinite(now) || state.phase === "warmup" || state.phase === "completed")
+    return state;
+  state.server!.lastStepAt = now;
+  if (state.phase === "freeze" || state.phase === "live") startRound(state, now);
+  return state;
+}
+
 /** Swap a slot controller; during freeze, let a human take the bomb from a bot. */
 export function assignSlot(
   state: BombMatchState,
