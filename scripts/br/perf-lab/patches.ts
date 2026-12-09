@@ -763,6 +763,7 @@ class Recorder {
       low01: low(0.001),
       over33: iv.filter((x) => x > 33.4).length,
       over50: iv.filter((x) => x > 50).length,
+      over100: iv.filter((x) => x > 100).length,
       // Frames that lasted more than one refresh (of the fastest tenth's interval).
       over1Refresh: iv.length
         ? +(iv.filter((x) => x > 1.5 * (pct(iv, 0.1) ?? 0)).length / iv.length).toFixed(2)
@@ -839,6 +840,31 @@ class Recorder {
       ),
       heapMinMB: this.heap.length ? +Math.min(...this.heap).toFixed(0) : null,
       heapMaxMB: this.heap.length ? +Math.max(...this.heap).toFixed(0) : null,
+      // The collections as the heap shows them from frame to frame (memory and garbage
+      // collection audit, 2026-12-09): every drop of 16 MB or more between one frame's start
+      // and the next ([s into the leg, MB collected, the frame's ms]; a major collection, or a
+      // large minor one), and how fast the heap grew between them (MB a second: what survived
+      // the minor collections, the old generation's growth).
+      ...(() => {
+        const all = this.frames.filter((x) => Number.isFinite(x.heap));
+        const drops: number[][] = [];
+        let grew = 0;
+        for (let i = 1; i < all.length; i++) {
+          const d = all[i]!.heap - all[i - 1]!.heap;
+          if (d > 0) grew += d;
+          else if (d <= -16)
+            drops.push([
+              +((all[i - 1]!.t - (all[0]?.t ?? 0)) / 1000).toFixed(1),
+              +-d.toFixed(0),
+              +(all[i]!.t - all[i - 1]!.t).toFixed(1),
+            ]);
+        }
+        const s = all.length > 1 ? (all[all.length - 1]!.t - all[0]!.t) / 1000 : 0;
+        return {
+          heapDrops: drops,
+          heapGrowthMBs: s > 0 ? +(grew / s).toFixed(1) : null,
+        };
+      })(),
       // The HUD's React renders (LAB_REACT=1 builds only): commits a second, their time in ms
       // a second of play, and the longest.
       ...(this.react.length || (L as { __labReactOn?: boolean }).__labReactOn
