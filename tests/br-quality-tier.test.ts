@@ -224,3 +224,145 @@ describe("BR hardware tier (2026-11-09: a 2015 laptop should play)", () => {
     expect(gpuFellBackFrom("")).toBeNull();
   });
 });
+
+describe("graphics presets (owner, 2026-12-09: Auto + Low/Medium/High)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+  const memoryStore = () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    });
+    return store;
+  };
+  const rtx = "ANGLE (NVIDIA, NVIDIA GeForce RTX 2050 (0x25A9) Direct3D11 vs_5_0 ps_5_0, D3D11)";
+  const unknown = "ANGLE (Vendor, Mystery GPU 9000 Direct3D11)";
+  const uhd = "ANGLE (Intel, Intel(R) UHD Graphics (0x46A3) Direct3D11 vs_5_0 ps_5_0, D3D11)";
+  const vega = "ANGLE (AMD, AMD Radeon(TM) Vega 8 Graphics Direct3D11 vs_5_0 ps_5_0)";
+
+  it("names the tiers Low, Medium and High", async () => {
+    const { tierLabel } = await import("../src/lib/fps/br/quality-tier");
+    expect(["low", "balanced", "standard"].map((t) => tierLabel(t as "low"))).toEqual([
+      "Low",
+      "Medium",
+      "High",
+    ]);
+  });
+
+  it("keeps the player's choice until Auto is picked again, from the next match", async () => {
+    const store = memoryStore();
+    vi.stubGlobal("navigator", { hardwareConcurrency: 8 });
+    // No WebGL here: the name is empty and Auto is High by default.
+    vi.stubGlobal("document", { createElement: () => ({ getContext: () => null }) });
+    const q = await import("../src/lib/fps/br/quality-tier");
+    expect(q.readBrGraphicsChoice()).toBe("auto");
+    expect(q.detectBrTier()).toMatchObject({ tier: "standard", choice: "auto" });
+    q.setBrGraphicsChoice("low");
+    expect(store.get("br-graphics")).toBe("low");
+    // The match being played keeps what it started with…
+    expect(q.detectBrTier().tier).toBe("standard");
+    // …the next one takes the choice, and still knows what Auto would pick.
+    q.refreshBrTier();
+    const info = q.detectBrTier();
+    expect(info).toMatchObject({ tier: "low", reason: "override", choice: "low" });
+    expect(info.auto).toEqual({ tier: "standard", reason: "default" });
+    // Picking Low never thins the grass below what Auto would draw.
+    expect(q.fairGrassTier(info)).toBe("standard");
+    q.setBrGraphicsChoice("auto");
+    expect(store.has("br-graphics")).toBe(false);
+    q.refreshBrTier();
+    expect(q.detectBrTier()).toMatchObject({ tier: "standard", choice: "auto" });
+    store.set("br-graphics", "ultra");
+    expect(q.readBrGraphicsChoice()).toBe("auto");
+  });
+
+  it("weighs the speed test by the screen: a small laptop screen needs half the GPU", () => {
+    const probeMs = PROBE_BALANCED_MS + 2; // Medium at 1080p
+    expect(chooseBrTier({ ...base, gpu: unknown, probeMs, screenPixels: 1920 * 1080 }).tier).toBe(
+      "balanced",
+    );
+    expect(chooseBrTier({ ...base, gpu: unknown, probeMs, screenPixels: 1366 * 768 }).tier).toBe(
+      "standard",
+    );
+    // A 1440p screen draws at most the High pixel budget: the same as 1080p.
+    expect(chooseBrTier({ ...base, gpu: unknown, probeMs, screenPixels: 2560 * 1440 }).tier).toBe(
+      "balanced",
+    );
+  });
+
+  it("limits Auto by the computer's memory and processor, never a GPU named fast", () => {
+    expect(chooseBrTier({ ...base, memoryGb: 2 })).toEqual({ tier: "low", reason: "memory" });
+    expect(chooseBrTier({ ...base, memoryGb: 4 })).toEqual({ tier: "balanced", reason: "memory" });
+    expect(chooseBrTier({ ...base, threads: 2 })).toEqual({
+      tier: "balanced",
+      reason: "processor",
+    });
+    expect(chooseBrTier({ ...base, memoryGb: 8, threads: 8 }).tier).toBe("standard");
+    expect(chooseBrTier({ ...base, gpu: rtx, memoryGb: 2, threads: 2 }).tier).toBe("standard");
+    // Already low by name: stays low, for its own reason.
+    expect(chooseBrTier({ ...base, gpu: uhd, memoryGb: 2 })).toEqual({
+      tier: "low",
+      reason: "gpu name",
+    });
+  });
+
+  it("raises a probed tier, or a GPU named Medium, after matches with room to spare", () => {
+    const at = now - 86_400_000;
+    const promoted = (gpu: string, tier: "balanced" | "standard") => ({
+      tier,
+      gpu: gpuLabel(gpu),
+      at,
+    });
+    const slow = { ...base, gpu: unknown, probeMs: PROBE_LOW_MS + 1 };
+    expect(chooseBrTier(slow).tier).toBe("low");
+    expect(chooseBrTier({ ...slow, promoted: promoted(unknown, "balanced") })).toEqual({
+      tier: "balanced",
+      reason: "fast last sessions",
+    });
+    // Another GPU's record (the browser fell back to the built-in chip) does not count.
+    expect(chooseBrTier({ ...slow, promoted: promoted(rtx, "balanced") }).tier).toBe("low");
+    // A demotion within its 14 days wins: no going back and forth.
+    expect(
+      chooseBrTier({
+        ...slow,
+        promoted: promoted(unknown, "balanced"),
+        learnt: { tier: "low", at: now - 3 * 86_400_000 },
+      }).tier,
+    ).toBe("low");
+    // A GPU named low (Intel UHD: measured, it needs Low) is never raised.
+    expect(chooseBrTier({ ...base, gpu: uhd, promoted: promoted(uhd, "balanced") }).tier).toBe(
+      "low",
+    );
+    // Vega 8, Medium by name, can earn High.
+    expect(chooseBrTier({ ...base, gpu: vega, promoted: promoted(vega, "standard") }).tier).toBe(
+      "standard",
+    );
+  });
+
+  it("records a raise only for long, smooth sessions, and drops it on a slow one", () => {
+    const store = memoryStore();
+    const gpu = unknown;
+    recordBrSession("low", 0, 300, 200, gpu); // 67 % roomy: not enough
+    recordBrSession("low", 0, 90, 90, gpu); // too short
+    recordBrSession("low", 2, 300, 290, gpu); // touched the floor
+    recordBrSession("low", 0, 300, 290, ""); // no GPU timer, no name
+    recordBrSession("standard", 0, 600, 600, gpu); // nothing above High
+    expect(store.size).toBe(0);
+    recordBrSession("low", 0, 300, 290, gpu);
+    expect(JSON.parse(store.get("br-tier-promoted")!)).toMatchObject({
+      tier: "balanced",
+      gpu: gpuLabel(gpu),
+    });
+    // A slow session afterwards: lowered, and the raise is gone.
+    recordBrSession("balanced", 200, 600, 0, gpu);
+    expect(store.has("br-tier-promoted")).toBe(false);
+    expect(JSON.parse(store.get("br-tier-learnt-v2")!).tier).toBe("low");
+    // And within the 14 days nothing raises it again.
+    recordBrSession("low", 0, 300, 290, gpu);
+    expect(store.has("br-tier-promoted")).toBe(false);
+  });
+});

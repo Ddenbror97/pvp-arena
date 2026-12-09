@@ -52,6 +52,7 @@ import {
 } from "./mine-audio";
 import type { PainkillerCue } from "./painkiller-anim";
 import { placeParam } from "./audio-schedule";
+import { DEFAULT_SOUND_MIX, SOUND_GROUPS, type SoundGroup, type SoundMix } from "../settings";
 
 export { SPAS12_CUE_LEAD_MS };
 type ShotKey =
@@ -285,12 +286,59 @@ const KNIFE_CUES: Record<string, [keyof typeof KNIFE_FILES, number]> = {
   stab: ["knifeStab", 0.46],
 };
 
+/** Players' own sounds besides the steps (settings.ts "Footsteps and players"). */
+const PLAYER_SOUNDS = new Set([
+  "ladderSteps",
+  "crawl",
+  "ropeGrabs",
+  "rappelZips",
+  "zipEnter",
+  "zipGlide",
+  "swim",
+  "door",
+  "glass",
+  "fence",
+  "parachuteLand",
+  "pk-rattle",
+  "pk-shake",
+]);
+const FEEDBACK_SOUNDS = new Set(["hitMarker", "shotAt", "pickup", "tabletLoot"]);
+const FLIGHT_SOUNDS = new Set([
+  "airplane",
+  "captain",
+  "parachute",
+  "wind",
+  ...Object.keys(VEHICLE_SAMPLES),
+  ...Object.keys(AIRCRAFT_SAMPLES),
+]);
+const AMBIENT_SOUNDS = new Set(["forest", "jungle", "waves", "snow", "seagulls", "mine"]);
+/**
+ * Which level a sound plays on (settings.ts SOUND_SLIDERS.br). Everything not named here is a
+ * weapon's: shots, reloads, bolts, casings, the knife, grenades and explosions.
+ */
+export function brSoundGroup(key: string): SoundGroup {
+  if (key.startsWith("step") || PLAYER_SOUNDS.has(key)) return "footsteps";
+  if (FEEDBACK_SOUNDS.has(key)) return "feedback";
+  if (FLIGHT_SOUNDS.has(key)) return "vehicles";
+  if (AMBIENT_SOUNDS.has(key) || key.startsWith("mine-")) return "ambience";
+  return "weapons";
+}
+
 export function createBrAudio(base: string) {
   let ctx: AudioContext | null = null;
   let disposed = false;
   let master: GainNode | null = null;
   /** The player's volume setting (0..1) on top of the mix level. */
   let volume = 1;
+  /** The site's sound switch (lib/sound.ts), as in the 1v1 and Defuse the Bomb. */
+  let muted = false;
+  /** Each kind of sound's level (settings.ts SoundMix), and its gains: into the master, and
+   * into the mine's reverberation (so a quieter kind is quieter underground too). */
+  const mix: SoundMix = { ...DEFAULT_SOUND_MIX };
+  let buses: Record<SoundGroup, GainNode> | null = null;
+  let wet: Record<SoundGroup, GainNode> | null = null;
+  const into = (group: SoundGroup): AudioNode => buses?.[group] ?? master!;
+  const masterLevel = () => (muted ? 0 : 0.6 * volume);
   let stepVariant = 0;
   let ladderVariant = 0;
   let crawlVariant = 0;
@@ -308,7 +356,17 @@ export function createBrAudio(base: string) {
     } catch {
       return null;
     }
-    master = masterChain(ctx, { gain: 0.6 * volume, threshold: -14, ratio: 4 }).master;
+    master = masterChain(ctx, { gain: masterLevel(), threshold: -14, ratio: 4 }).master;
+    const levels = (to: AudioNode) =>
+      Object.fromEntries(
+        SOUND_GROUPS.map((group) => {
+          const g = ctx!.createGain();
+          g.gain.value = mix[group];
+          g.connect(to);
+          return [group, g];
+        }),
+      ) as Record<SoundGroup, GainNode>;
+    buses = levels(master);
     // Iron Peak Mines (mine-audio.ts): the rock's reverberation (one convolver, its return
     // silent above ground) and the mine's synthesised loops and one-shots. (Without a
     // convolver, an old engine, the mine is just quieter: nothing else depends on it.)
@@ -333,6 +391,7 @@ export function createBrAudio(base: string) {
       reverbIn.connect(convolver);
       convolver.connect(reverbOut);
       reverbOut.connect(master);
+      wet = levels(reverbIn);
       mono("mine-air", mineAir(rate));
       mono("mine-hum", mineHum(rate));
       for (let k = 0; k < 4; k++) mono("mine-drip" + k, mineDrip(rate, k));
@@ -447,6 +506,7 @@ export function createBrAudio(base: string) {
     const c = context();
     const buf = buffers.get(key);
     if (!c || !master || !buf) return;
+    const group = brSoundGroup(key);
     let level = 1,
       cutoff = 20000,
       d = 0;
@@ -519,12 +579,12 @@ export function createBrAudio(base: string) {
       p.positionY.value = at[1];
       p.positionZ.value = at[2];
       out.connect(p);
-      p.connect(master);
+      p.connect(into(group));
       // Underground: into the rock's reverberation too (dry, unplaced: the tail is diffuse).
-      if (reverbIn && under > 0.01) out.connect(reverbIn);
+      if (wet && under > 0.01) out.connect(wet[group]);
     } else {
-      g.connect(master);
-      if (reverbIn && under > 0.01 && !loop) g.connect(reverbIn);
+      g.connect(into(group));
+      if (wet && under > 0.01 && !loop) g.connect(wet[group]);
     }
     // Let every node go when the sound ends (nothing piles up over a match).
     src.onended = () => {
@@ -548,7 +608,7 @@ export function createBrAudio(base: string) {
     g.gain.setValueAtTime(gain, c.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + ms / 1000);
     o.connect(g);
-    g.connect(master);
+    g.connect(into("feedback"));
     o.start();
     o.stop(c.currentTime + ms / 1000 + 0.02);
   }
@@ -559,7 +619,21 @@ export function createBrAudio(base: string) {
     },
     setVolume(value: number) {
       volume = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1;
-      if (master) master.gain.value = 0.6 * volume;
+      if (master) master.gain.value = masterLevel();
+    },
+    /** The site's sound switch (lib/sound.ts soundMuted), as in the 1v1 and Defuse the Bomb. */
+    setMuted(value: boolean) {
+      muted = value;
+      if (master) master.gain.value = masterLevel();
+    },
+    /** Each kind of sound's level (settings.ts SoundMix), on top of the volume. */
+    setMix(value: Partial<SoundMix>) {
+      for (const group of SOUND_GROUPS) {
+        const v = value[group];
+        mix[group] = typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+        if (buses) buses[group].gain.value = mix[group];
+        if (wet) wet[group].gain.value = mix[group];
+      }
     },
     /** Call on a user gesture (click to play) so the browser allows audio. */
     unlock() {
@@ -977,7 +1051,7 @@ export function createBrAudio(base: string) {
         const gain = c.createGain();
         gain.gain.value = 0;
         src.connect(gain);
-        gain.connect(master);
+        gain.connect(into("ambience"));
         src.start(0, AMBIENCE_LOOPS.waves.pad + (waterClock() % WAVES_LOOP_S));
         shore = { src, gain };
       }
@@ -1028,7 +1102,7 @@ export function createBrAudio(base: string) {
     engine(vehicle: VehicleSound | null, throttle = 0) {
       const c = context();
       if (!c || !master) return;
-      vehicleAudio ??= createVehicleAudio(c, master, (key) => buffers.get(key));
+      vehicleAudio ??= createVehicleAudio(c, into("vehicles"), (key) => buffers.get(key));
       vehicleAudio.update(vehicle, throttle);
     },
     /**
@@ -1038,7 +1112,7 @@ export function createBrAudio(base: string) {
     engines(sources: readonly EngineSource[], count: number, dtMs: number) {
       const c = ctx;
       if (!c || !master) return;
-      remoteEngines ??= createRemoteEngines(c, master, (key) => buffers.get(key));
+      remoteEngines ??= createRemoteEngines(c, into("vehicles"), (key) => buffers.get(key));
       remoteEngines.update(sources, count, listener, dtMs);
     },
     /**
@@ -1048,7 +1122,7 @@ export function createBrAudio(base: string) {
     aircraft(a: AircraftSound | null, inside: boolean, serverNow: number) {
       const c = context();
       if (!c || !master) return;
-      aircraftAudio ??= createAircraftAudio(c, master, (key) => buffers.get(key));
+      aircraftAudio ??= createAircraftAudio(c, into("vehicles"), (key) => buffers.get(key));
       aircraftAudio.update(a, inside, listener, serverNow);
     },
     grenade(kind: GrenadeCue, at: [number, number, number] | null = null) {

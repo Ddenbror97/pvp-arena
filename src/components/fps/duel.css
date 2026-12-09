@@ -1966,6 +1966,36 @@
   }
 }
 
+/* Esc → Audio (GameSettings): the site's mute notice and the card's foot. */
+.strike-settings .strike-audio-muted {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #f0a33c66;
+  border-radius: 8px;
+  background: #2a1a0a66;
+  color: #f6dcbc;
+  font-size: 12px;
+}
+.strike-settings .strike-audio-muted span {
+  flex: 1;
+}
+.strike-settings .strike-audio-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--set-line);
+}
+.strike-settings .strike-audio-foot small {
+  color: #858590;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 /* "Unstable connection" (NetworkWarning.tsx), top left in all three modes: the 1v1 and the
  * battle royale keep that corner free; Defuse the Bomb's minimap starts below it. */
 .net-warning {

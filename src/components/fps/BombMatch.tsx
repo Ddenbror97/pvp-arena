@@ -159,6 +159,7 @@ export function BombMatch() {
   useEffect(() => {
     arena.current?.setSensitivity(settings.sensitivity);
     sound.current?.setVolume(settings.volume);
+    sound.current?.setMix(settings.mix);
     saveStrikeSettings(settings);
   }, [settings]);
   useEffect(() => {
@@ -364,6 +365,7 @@ export function BombMatch() {
                 });
                 sound.current.setMuted(soundMuted());
                 sound.current.setVolume(settingsRef.current.volume);
+                sound.current.setMix(settingsRef.current.mix);
                 void sound.current.ready();
               } catch {
                 /* Audio never blocks play. */
@@ -1021,6 +1023,7 @@ export function BombMatch() {
       {showBoard && view && <BombScoreboard view={view} />}
       <GameSettings
         mode="5v5 · Bomb Defusal"
+        sound="bomb"
         extra={<StrikeKeyBindings value={keyBindings} onChange={setKeyBindings} bomb={true} />}
         open={settingsOpen && arenaReady}
         onOpenChange={setSettingsOpen}

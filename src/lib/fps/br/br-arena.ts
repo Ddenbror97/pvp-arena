@@ -48,6 +48,9 @@ import {
   gpuFellBackFrom,
   gpuLabel,
   recordBrSession,
+  fairGrassTier,
+  ROOMY_GPU_MS,
+  tierLabel,
   tierPixelRatio,
 } from "./quality-tier";
 import { BrChaseLook, BrFollowHeight, BrFrameView, BrVehicleView } from "./frame-view";
@@ -106,6 +109,7 @@ import {
   type BrBinds,
   brResolutionScale,
 } from "./br-settings";
+import type { SoundMix } from "../settings";
 import {
   COLLAPSE_S,
   createCanopy,
@@ -617,6 +621,10 @@ export type BrArenaControls = {
   /** View distance in metres: fog, far scenery, building detail, ground textures (br-settings.ts). */
   setViewDistance(metres: number): void;
   setVolume(value: number): void;
+  /** Each kind of sound's level (settings.ts SoundMix: Esc → Audio). */
+  setSoundMix(mix: SoundMix): void;
+  /** The site's sound switch (lib/sound.ts), as in the 1v1 and Defuse the Bomb. */
+  setMuted(muted: boolean): void;
   setScenePresented(presented: boolean): void;
   /** Your own character skin, as the server admitted you (br.functions brAdmission `skin`). */
   setOwnSkin(skin: unknown): void;
@@ -790,9 +798,15 @@ function tierWhy(reason: string) {
         ? "picked by a speed test"
         : reason === "slow last session"
           ? "lowered: the last match ran slowly"
-          : reason === "default"
-            ? "default"
-            : reason;
+          : reason === "fast last sessions"
+            ? "raised: recent matches had room to spare"
+            : reason === "memory"
+              ? "limited by this computer's memory"
+              : reason === "processor"
+                ? "limited by this computer's processor"
+                : reason === "default"
+                  ? "default"
+                  : reason;
 }
 
 function drawMap(island: IslandScene) {
@@ -880,13 +894,15 @@ export function createBrArena(
   // (quality-tier.ts). Nothing that hides or reveals a player depends on it.
   const tier = detectBrTier();
   // F3: which graphics mode and GPU this is (the first question when the picture looks coarse).
-  const tierRows = [
-    [
-      "Quality",
-      `${tier.tier === "low" ? "Performance" : tier.tier === "balanced" ? "Balanced" : "High"} (${tierWhy(tier.reason)})`,
-    ],
+  const tierRows: ReadonlyArray<readonly [string, string]> = [
+    ["Quality", `${tierLabel(tier.tier)} (${tierWhy(tier.reason)})`],
+    ...(tier.choice === "auto"
+      ? []
+      : [
+          ["Auto would be", `${tierLabel(tier.auto.tier)} (${tierWhy(tier.auto.reason)})`] as const,
+        ]),
     ["Card", gpuLabel(tier.gpu) || "unknown"],
-  ] as const;
+  ];
   const renderer = new THREE.WebGLRenderer({
     antialias: !reversedDepth && tier.tier !== "low",
     powerPreference: "high-performance",
@@ -1001,7 +1017,9 @@ export function createBrArena(
   let playingSince: number | null = null;
   /** For the next session's tier: time played, and time at the budget's floor (ms). */
   let playedMs = 0,
-    floorMs = 0;
+    floorMs = 0,
+    /** Time with room to spare (quality-tier.ts recordBrSession): may raise Auto a step. */
+    roomyMs = 0;
   const gpu = new GpuTimer(renderer.getContext() as WebGL2RenderingContext);
   const overlay = new DevOverlay(host, false);
   const scene = new THREE.Scene();
@@ -1430,7 +1448,9 @@ export function createBrArena(
     island?.setGroundSoft(tier.tier === "low");
     // Ground grass (grass.ts): by the graphics tier only. It is part of the map: never cut
     // back when the frame budget steps down (owner, 2026-11-13).
-    island?.setGrassRange(GRASS_RANGE[tier.tier]);
+    // A lower setting than this machine's Auto never draws less grass (grass can hide a lying
+    // player): the higher of the two (quality-tier.ts fairGrassTier).
+    island?.setGrassRange(GRASS_RANGE[fairGrassTier(tier)]);
   }
   let view = viewParams(VIEW_RANGE.default);
   /** 0 on the ground, 1 in the air: how far the fog has opened up (see the frame loop). */
@@ -4009,6 +4029,14 @@ export function createBrArena(
     if (playingSince !== null && now - playingSince > 2500) {
       playedMs += dtMs;
       if (budget.scale <= 0.6001) floorMs += dtMs;
+      else if (
+        budget.scale >= 1 &&
+        gpu.supported &&
+        gpu.last !== null &&
+        gpu.last <= ROOMY_GPU_MS &&
+        dtMs <= 1000 / 55
+      )
+        roomyMs += dtMs;
     }
     // Lower resolution only buys time when the GPU is what is slow (owner, 2026-11-09: no
     // frame-rate problem, but a soft, low-resolution island). The budget weighs each frame
@@ -6956,6 +6984,12 @@ export function createBrArena(
     setVolume(value) {
       audio.setVolume(value);
     },
+    setSoundMix(mix) {
+      audio.setMix(mix);
+    },
+    setMuted(muted) {
+      audio.setMuted(muted);
+    },
     setScenePresented(presented) {
       scenePresented = presented;
     },
@@ -7190,7 +7224,8 @@ export function createBrArena(
       releaseSightLook();
       lookup?.dispose();
       resetCharacterGearFits();
-      if (!graphicsLost) recordBrSession(tier.tier, floorMs / 1000, playedMs / 1000);
+      if (!graphicsLost)
+        recordBrSession(tier.tier, floorMs / 1000, playedMs / 1000, roomyMs / 1000, tier.gpu);
       scene.clear();
       // What the renderer still tracks after every owner has let go: 0 geometries and 0
       // textures when nothing leaked (scripts/br/leak-check reads this across remounts).
