@@ -273,18 +273,32 @@ function cutsOf(meta: WorldMeta) {
  */
 export function waterSurface(meta: WorldMeta, ground: number, x: number, z: number): number | null {
   if (ground < 0) return 0; // the sea
-  for (const w of meta.waterBodies) {
-    const [x0, z0, x1, z1] = w.bounds;
+  const w = lakeAt(meta, ground, x, z);
+  return w ? w.level : null;
+}
+
+/**
+ * The lake whose surface is over `ground` at x/z (waterSurface, waterBodyAt). Asked every frame
+ * for you and every tick for each player in the air, so it makes nothing: an indexed loop and
+ * the bounds read in place (memory and garbage collection audit, 2026-12-09: the `for…of` and
+ * the destructured bounds made an iterator and its results each time, 65 kB a frame).
+ */
+function lakeAt(meta: WorldMeta, ground: number, x: number, z: number) {
+  const bodies = meta.waterBodies;
+  for (let k = 0; k < bodies.length; k++) {
+    const w = bodies[k]!;
+    const b = w.bounds;
+    const m = lakeMargin(w.id);
     if (
-      x >= x0 - lakeMargin(w.id) &&
-      x <= x1 + lakeMargin(w.id) &&
-      z >= z0 - lakeMargin(w.id) &&
-      z <= z1 + lakeMargin(w.id) &&
+      x >= b[0] - m &&
+      x <= b[2] + m &&
+      z >= b[1] - m &&
+      z <= b[3] + m &&
       ground < w.level &&
       keptBy(cutsOf(meta).get(w.id), x, z) &&
       inLakeMask(meta, w.id, x, z)
     )
-      return w.level;
+      return w;
   }
   return null;
 }
@@ -299,20 +313,7 @@ export const STILL_WATER = new Set(["blackwater-moat", "ruins-cenote"]);
 /** The water body (id) at x/z whose surface is above `ground`, "sea" for the sea, or null. */
 export function waterBodyAt(meta: WorldMeta, ground: number, x: number, z: number): string | null {
   if (ground < 0) return "sea";
-  for (const w of meta.waterBodies) {
-    const [x0, z0, x1, z1] = w.bounds;
-    if (
-      x >= x0 - lakeMargin(w.id) &&
-      x <= x1 + lakeMargin(w.id) &&
-      z >= z0 - lakeMargin(w.id) &&
-      z <= z1 + lakeMargin(w.id) &&
-      ground < w.level &&
-      keptBy(cutsOf(meta).get(w.id), x, z) &&
-      inLakeMask(meta, w.id, x, z)
-    )
-      return w.id;
-  }
-  return null;
+  return lakeAt(meta, ground, x, z)?.id ?? null;
 }
 
 export function newDropBody(): DropBody {
