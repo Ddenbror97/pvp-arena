@@ -52,6 +52,50 @@ export function isPlain(gun: Pick<WorldItem, "item" | "optic" | "muzzle" | "lase
 }
 type Kind = GroundLootKind;
 
+/**
+ * Meshes of one material joined into one geometry in their common frame (each mesh's world
+ * matrix put into its vertices; the attributes as plain floats, so a quantized model's are too),
+ * or null where they cannot be: a skinned or morphing mesh, several materials on one, a
+ * see-through material (its parts are sorted one by one), or parts with different attributes.
+ */
+export function joinParts(meshes: readonly THREE.Mesh[]): THREE.BufferGeometry | null {
+  const first = meshes[0]!;
+  const names = Object.keys(first.geometry.attributes).sort().join();
+  const indexed = !!first.geometry.index;
+  for (const m of meshes) {
+    const material = m.material as THREE.Material | THREE.Material[];
+    if (Array.isArray(material) || material.transparent) return null;
+    if ((m as THREE.SkinnedMesh).isSkinnedMesh || Object.keys(m.geometry.morphAttributes).length)
+      return null;
+    const range = m.geometry.drawRange;
+    if (range.start !== 0 || range.count !== Infinity) return null;
+    if (Object.keys(m.geometry.attributes).sort().join() !== names) return null;
+    if (!!m.geometry.index !== indexed) return null;
+  }
+  const geometries = meshes.map((m) => {
+    const g = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries(m.geometry.attributes)) {
+      const n = a.itemSize,
+        out = new Float32Array(a.count * n);
+      for (let i = 0; i < a.count; i++) {
+        out[i * n] = a.getX(i);
+        if (n > 1) out[i * n + 1] = a.getY(i);
+        if (n > 2) out[i * n + 2] = a.getZ(i);
+        if (n > 3) out[i * n + 3] = a.getW(i);
+      }
+      g.setAttribute(name, new THREE.BufferAttribute(out, n));
+    }
+    if (m.geometry.index) g.setIndex(Array.from(m.geometry.index.array as ArrayLike<number>));
+    g.applyMatrix4(m.matrixWorld);
+    return g;
+  });
+  const joined = mergeGeometries(geometries, false);
+  for (const g of geometries) g.dispose();
+  if (!joined) return null;
+  joined.computeBoundingSphere();
+  return joined;
+}
+
 function crossTexture() {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
@@ -569,6 +613,8 @@ export function createLootRenderer(
    * the kind shows them (fitted with nothing, by `fit`), each with its place in the gun.
    */
   const plain = new Map<WeaponId, Array<{ mesh: THREE.InstancedMesh; local: THREE.Matrix4 }>>();
+  /** The plain guns' joined parts (plainParts): theirs to free, unlike the models' own. */
+  const joinedGeometry: THREE.BufferGeometry[] = [];
   function plainParts(id: WeaponId) {
     const known = plain.get(id);
     if (known) return known;
@@ -589,18 +635,36 @@ export function createLootRenderer(
     fit(slot, id, null, null, null, null, PLAIN_KEY);
     object.updateMatrixWorld(true);
     const parts: Array<{ mesh: THREE.InstancedMesh; local: THREE.Matrix4 }> = [];
-    object.traverseVisible((o) => {
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, GUN_MODELS);
+    const instanced = (geometry: THREE.BufferGeometry, from: THREE.Mesh, local: THREE.Matrix4) => {
+      const im = new THREE.InstancedMesh(geometry, from.material, GUN_MODELS);
       im.name = `ground-gun-${id}`;
-      im.renderOrder = mesh.renderOrder;
+      im.renderOrder = from.renderOrder;
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       im.count = 0;
       skipWhileEmpty(im);
       root.add(im);
-      parts.push({ mesh: im, local: mesh.matrixWorld.clone() });
+      parts.push({ mesh: im, local });
+    };
+    // The parts that share a material (and a draw order) as one geometry, each one's place in
+    // the gun put into it (final rendering audit, 2026-12-08): the AK-47's 12 parts are 7 draws,
+    // the MP5's 10 are 5, the AWP's 7 are 3. The same triangles where they were; a part that
+    // cannot be joined (its own material, or not plain geometry) is drawn as before.
+    const byMaterial = new Map<string, THREE.Mesh[]>();
+    object.traverseVisible((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const key = `${(mesh.material as THREE.Material).uuid}|${mesh.renderOrder}`;
+      const list = byMaterial.get(key);
+      if (list) list.push(mesh);
+      else byMaterial.set(key, [mesh]);
     });
+    for (const list of byMaterial.values()) {
+      const joined = list.length > 1 ? joinParts(list) : null;
+      if (joined) {
+        joinedGeometry.push(joined);
+        instanced(joined, list[0]!, new THREE.Matrix4());
+      } else for (const mesh of list) instanced(mesh.geometry, mesh, mesh.matrixWorld.clone());
+    }
     // (Nothing is fitted to a plain gun: the clone's fitted parts, if any, go with it.)
     removeAttachments(slot.added);
     plain.set(id, parts);
@@ -864,6 +928,7 @@ export function createLootRenderer(
       for (const g of gunPool) removeAttachments(g.added);
       // (The plain guns' parts share the models' geometry and materials, freed below.)
       for (const parts of plain.values()) for (const p of parts) p.mesh.dispose();
+      for (const g of joinedGeometry) g.dispose();
       gunBar.dispose();
       gunBar.geometry.dispose();
       (gunBar.material as THREE.Material).dispose();
