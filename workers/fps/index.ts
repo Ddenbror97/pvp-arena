@@ -113,6 +113,11 @@ export interface Env {
   BR_TEST_HOOKS?: string;
   /** Test only (with BR_TEST_HOOKS): zone time scale, e.g. 0.02 for a 40-second zone. */
   BR_TEST_ZONE_SCALE?: string;
+  /**
+   * Test only (with BR_TEST_HOOKS): how long a room with nobody connected keeps its match
+   * (ms; production keeps it two minutes), so the memory test sees a room let go of its match.
+   */
+  BR_TEST_EMPTY_ROOM_MS?: string;
   FPS_RUNTIME_SECRET: string;
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
