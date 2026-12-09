@@ -61,6 +61,7 @@ import {
   type SessionIdentity,
 } from "./session-auth";
 import { continentOf, LatencyTelemetry } from "./latency";
+import { abandonMs, Liveness, SILENT_CLOSE, silentMs } from "./lifecycle";
 
 /** Strict session reads overlap: at most this many in flight, started this far apart. */
 const MAX_SESSION_READS = SESSION_READ_CONCURRENCY;
@@ -114,10 +115,17 @@ export interface Env {
   /** Test only (with BR_TEST_HOOKS): zone time scale, e.g. 0.02 for a 40-second zone. */
   BR_TEST_ZONE_SCALE?: string;
   /**
-   * Test only (with BR_TEST_HOOKS): how long a room with nobody connected keeps its match
-   * (ms; production keeps it two minutes), so the memory test sees a room let go of its match.
+   * Test only (with BR_TEST_HOOKS): how long a battle royale match nobody plays is kept for its
+   * last player (ms; production: lifecycle.ts ABANDON_MS, 90 s), so the memory test sees a room
+   * let go of its match.
    */
   BR_TEST_EMPTY_ROOM_MS?: string;
+  /** "1" only in the runtime tests: enables the test-only durations below. Never in production. */
+  FPS_TEST_HOOKS?: string;
+  /** Test only: ABANDON_MS for every mode (lifecycle.ts). */
+  FPS_TEST_ABANDON_MS?: string;
+  /** Test only: SILENT_MS, after which a socket that answers nothing is closed (lifecycle.ts). */
+  FPS_TEST_SILENT_MS?: string;
   FPS_RUNTIME_SECRET: string;
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
@@ -174,6 +182,8 @@ type Saved = {
 };
 /** How long a restored match waits for both players before it is cancelled and refunded. */
 const RESUME_WAIT_MS = 45_000;
+/** Practice: a player back after a gap at least this long replays the round from the spawns. */
+const RESUME_REPLAY_MS = 5_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const json = (data: unknown, status = 200) =>
   Response.json(data, {
@@ -219,10 +229,18 @@ export default {
     if (url.pathname === "/internal/bomb/join") {
       if (!(await authorized(request, env.FPS_RUNTIME_SECRET)))
         return json({ error: "FORBIDDEN" }, 403);
+      // The player's id (optional): a returning player goes back to their own match (lobby.ts).
+      const body = (await request.json().catch(() => null)) as { sub?: unknown } | null;
       return env.BOMB_LOBBY.get(env.BOMB_LOBBY.idFromName("lobby")).fetch(
         new Request(`https://lobby/join${url.search}`, {
           method: "POST",
-          headers: { authorization: `Bearer ${env.FPS_RUNTIME_SECRET}` },
+          headers: {
+            authorization: `Bearer ${env.FPS_RUNTIME_SECRET}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            sub: typeof body?.sub === "string" ? body.sub.slice(0, 64) : null,
+          }),
         }),
       );
     }
@@ -316,6 +334,13 @@ export class DuelRoom {
   /** The phase and round at the last save: a change is saved at once (a restart keeps the score). */
   private savedStage = "";
   private busy = false;
+  /**
+   * Practice: when its player went away (lifecycle.ts). Nothing steps while they are gone: the
+   * bot does not play on against an empty seat, and the room's timer slows to once a second.
+   */
+  private awaySince: number | null = null;
+  /** Dead sockets (lifecycle.ts): when each player connection last spoke and was last pinged. */
+  private liveness = new Liveness();
   private reason = "ROUNDS";
   private settledAt = 0;
   private eventId = 0;
@@ -655,8 +680,15 @@ export class DuelRoom {
       matchId: saved.config.id,
       delayMs: claims.role === "spectator" ? 5000 : 0,
     });
-    if (claims.role === "player" && actualSeat)
+    if (claims.role === "player" && actualSeat) {
       this.send(server, snapshotForPlayer(this.snapshot()!, actualSeat));
+      this.liveness.heard(claims.nonce, Date.now());
+    }
+    // A practice room waiting for its player runs its timer once a second: back at full rate now.
+    if (this.timer && this.awaySince !== null && claims.role === "player") {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
     if (!saved.settled) this.run();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -684,6 +716,7 @@ export class DuelRoom {
       return;
     }
     socket.serializeAttachment(info);
+    if (info.role === "player") this.liveness.heard(info.connectionId, now);
     let raw: unknown;
     try {
       raw = JSON.parse(message);
@@ -763,6 +796,7 @@ export class DuelRoom {
       socket.close(reply, "Connection closed");
     }
     const info = socket.deserializeAttachment() as SocketInfo;
+    this.liveness.forget(info.connectionId);
     if (
       info.seat &&
       !this.ctx
@@ -900,7 +934,8 @@ export class DuelRoom {
           // Keep the deadline rather than adding another full tick after a late
           // platform timer or an awaited authorization read. Do not burst timers
           // after a long stall; the physics loop already bounds its own catch-up.
-          this.timerDue = Math.max(this.timerDue + period, now);
+          // A practice room whose player is away only waits for them: once a second.
+          this.timerDue = Math.max(this.timerDue + (this.awaySince === null ? period : 1000), now);
           this.timer = setTimeout(() => void fire(), Math.ceil(this.timerDue - now));
         }
       }
@@ -993,8 +1028,11 @@ export class DuelRoom {
           if (connected) this.absent[seat] = null;
           if (!connected && this.absent[seat] === null) this.absent[seat] = now;
         }
+        // A cash duel's rule stands (30 s, then a forfeit or a refund); a practice match waits
+        // ABANDON_MS for its player (lifecycle.ts), frozen meanwhile (below).
+        const absentMs = saved.config.practice ? abandonMs(this.env) : 30_000;
         const gone = (seat: Seat) =>
-          this.absent[seat] !== null && now - this.absent[seat]! >= 30_000;
+          this.absent[seat] !== null && now - this.absent[seat]! >= absentMs;
         if (saved.resumeAt !== undefined) {
           // Restored after a restart: the countdown is held until both players are back.
           if (this.absent.A === null && this.absent.B === null) {
@@ -1018,6 +1056,26 @@ export class DuelRoom {
           }
         }
       }
+      // Practice with its player away (lifecycle.ts): nothing steps, so the bot does not play on
+      // against an empty seat. Back within the window, the match goes on: after a short gap its
+      // clocks are moved on by the gap, after a longer one the round is replayed from the spawns.
+      const away =
+        !!saved.config.practice &&
+        this.absent.A !== null &&
+        ["countdown", "live", "round-end"].includes(saved.state.phase);
+      if (away) this.awaySince ??= now;
+      else if (this.awaySince !== null) {
+        const idle = now - this.awaySince;
+        this.awaySince = null;
+        if (["countdown", "live", "round-end"].includes(saved.state.phase)) {
+          if (idle >= RESUME_REPLAY_MS)
+            resumeMatch(saved.state, now, "Welcome back · the round is replayed");
+          else {
+            saved.state.phaseEndsAt += idle;
+            if (saved.state.server) saved.state.server.lastStepAt = now - TICK_MS;
+          }
+        }
+      }
       // Spawn purchases from authorized seats; the rules (window, spawn radius) are the
       // simulation's, so a client cannot buy outside them.
       for (const seat of ["A", "B"] as const) {
@@ -1030,7 +1088,7 @@ export class DuelRoom {
       // and command queues; packet bursts cannot add simulation time or movement.
       for (
         let step = 0;
-        step < 3 && ["countdown", "live", "round-end"].includes(saved.state.phase);
+        step < 3 && !away && ["countdown", "live", "round-end"].includes(saved.state.phase);
         step++
       ) {
         const last = saved.state.server!.lastStepAt;
@@ -1245,7 +1303,10 @@ export class DuelRoom {
             this.timings.set(info.connectionId, timing);
           }
           const challenge = timing.challenge(now);
-          if (challenge) this.send(socket, { v: 1, type: "ping", id: challenge.id });
+          if (challenge) {
+            this.send(socket, { v: 1, type: "ping", id: challenge.id });
+            this.liveness.pinged(info.connectionId, now);
+          }
           const report = timing.report();
           if (report)
             this.send(socket, {
@@ -1258,6 +1319,16 @@ export class DuelRoom {
                 processingMs: this.processingMs,
               },
             });
+        }
+        // Dead sockets (lifecycle.ts): a player connection pinged every second that has said
+        // nothing for SILENT_MS is closed and handled as a disconnect (the absence rules apply).
+        const silence = silentMs(this.env);
+        for (const socket of this.ctx.getWebSockets()) {
+          const info = socket.deserializeAttachment() as SocketInfo;
+          if (socket.readyState !== WebSocket.OPEN || info.role !== "player") continue;
+          if (!this.liveness.silent(info.connectionId, now, silence)) continue;
+          socket.close(SILENT_CLOSE, "Connection timed out");
+          this.webSocketClose(socket);
         }
         if (now - this.telemetryAt >= 30_000) {
           // Per-continent p50/p95/p99 (US/EU/LatAm split), no user identifiers.
@@ -1297,7 +1368,8 @@ export class DuelRoom {
         }
       }
       const stage = `${saved.state.phase}:${saved.state.round}`;
-      if (now - this.checkpoint >= 2000 || stage !== this.savedStage) {
+      // (Nothing changes while a practice player is away: no periodic save then.)
+      if ((now - this.checkpoint >= 2000 && !away) || stage !== this.savedStage) {
         this.checkpoint = now;
         this.savedStage = stage;
         await this.persist();

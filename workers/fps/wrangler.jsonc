@@ -19,7 +19,7 @@
     { "tag": "v3", "new_sqlite_classes": ["BrRoom", "BrLobby"] }
   ],
   "vars": { "ALLOWED_ORIGIN": "http://localhost:5173", "SUPABASE_URL": "" },
-  "observability": { "enabled": true },
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "triggers": { "crons": ["* * * * *"] },
   "limits": { "cpu_ms": 30000 }
 }

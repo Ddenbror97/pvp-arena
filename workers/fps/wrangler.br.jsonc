@@ -14,7 +14,10 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BrRoom", "BrLobby"] }],
   "vars": { "ALLOWED_ORIGIN": "http://localhost:5173", "SUPABASE_URL": "" },
-  "observability": { "enabled": true },
+  // Our own console logs (match closed/resumed, errors, anti-cheat, startup) and uncaught
+  // exceptions stay. Cloudflare's automatic per-invocation line is off (2026-12-09 cost audit):
+  // every WebSocket message to a match is an invocation, about 57,000 lines an hour per player.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   // 5 minutes of CPU per request (the Durable Object maximum): a cold room builds the island
   // (tens of seconds of CPU on a slow machine since the island grew) inside the first player's
   // socket request, and a build cut off at 30 s left every player stuck at "Waiting for players"

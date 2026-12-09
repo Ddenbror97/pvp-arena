@@ -63,6 +63,7 @@ import {
   withinRate,
 } from "./room-kit";
 import { sessionReader, type SessionIdentity } from "./session-auth";
+import { abandonMs, Liveness, logLifecycle, SILENT_CLOSE, silentMs } from "./lifecycle";
 import { BrCanaries } from "../../src/lib/fps/br/canary";
 import { waterSurface } from "../../src/lib/fps/br/drop";
 import { evidenceRow, submitEvidence, TamperCounts, type TamperReason } from "./anticheat";
@@ -78,8 +79,6 @@ import type { Env } from "./index";
  * shared collision world, and runs the shared match at 30 Hz.
  */
 
-/** Rooms with no human for this long shut down (PLAN §6.1). */
-const EMPTY_ROOM_MS = 120_000;
 /** A checkpoint nobody has written to or resumed from for this long is deleted (alarm). */
 const STALE_CHECKPOINT_MS = 15 * 60_000;
 /** A disconnected human keeps their seat this long (reconnect), then a bot takes it (PLAN §6.1). */
@@ -370,12 +369,17 @@ export class BrRoom {
   private snapshots: Cadence;
   private lastSessionCheck = 0;
   private checkingSessions = false;
-  private emptySince: number | null = null;
-  /** EMPTY_ROOM_MS, shorter only in the runtime test (BR_TEST_EMPTY_ROOM_MS with the hooks). */
-  private get emptyRoomMs() {
-    const test = Number(this.env.BR_TEST_EMPTY_ROOM_MS);
-    return this.env.BR_TEST_HOOKS === "1" && test > 0 ? test : EMPTY_ROOM_MS;
-  }
+  /**
+   * When the last player left (lifecycle.ts): the match is frozen (no timer, no steps) and kept
+   * for them until `teardown` fires. Null while the match runs.
+   */
+  private frozenAt: number | null = null;
+  private teardown: ReturnType<typeof setTimeout> | null = null;
+  /** The match being destroyed (close): a join waits for it, then starts a new match. */
+  private closing: Promise<void> | null = null;
+  /** Dead sockets (lifecycle.ts): when each connection last spoke and was last pinged. */
+  private liveness = new Liveness();
+  private livenessAt = 0;
   private readSessions: ReturnType<typeof sessionReader>;
   private busy = false;
   /** Simulation clock: advances one TICK_MS per step (deterministic, independent of timers). */
@@ -530,7 +534,12 @@ export class BrRoom {
   async alarm() {
     // A running match here, or players still connected to a room that was restarted under
     // them (their sockets outlive it): the checkpoint is how that match resumes, never stale.
-    if ((this.timer && this.state) || this.ctx.getWebSockets().length) {
+    if (
+      (this.timer && this.state) ||
+      this.frozenAt !== null ||
+      this.closing ||
+      this.ctx.getWebSockets().length
+    ) {
       await this.ctx.storage.setAlarm(Date.now() + STALE_CHECKPOINT_MS);
       return;
     }
@@ -553,6 +562,14 @@ export class BrRoom {
         !(await authorized(request, this.env.FPS_RUNTIME_SECRET))
       )
         return json({ error: "FORBIDDEN" }, 403);
+      // n=0: only what the room holds now, without a step and without making a match.
+      if (url.searchParams.get("n") === "0")
+        return json({
+          phase: this.state?.phase ?? null,
+          tick: this.state?.tick ?? null,
+          frozen: this.frozenAt !== null,
+          running: this.timer !== null,
+        });
       const state = await this.ensureMatch(hook[1]!);
       // trees=all: every cell of the island's trees generated, as in an isolate that has run
       // matches all over the island (the cache is the isolate's, shared by its rooms).
@@ -633,6 +650,14 @@ export class BrRoom {
         );
       return claims;
     }
+    // A match being destroyed (lifecycle.ts) is gone first: this join then starts a new one.
+    if (this.closing) await this.closing;
+    // A frozen match's teardown waits while someone joins it; it is armed again (same deadline)
+    // when the join ends without a socket.
+    if (this.teardown) {
+      clearTimeout(this.teardown);
+      this.teardown = null;
+    }
     let state: BrMatchState;
     try {
       state = await this.ensureMatch(m[1]!);
@@ -643,6 +668,7 @@ export class BrRoom {
           reason: error instanceof Error ? error.message.slice(0, 200) : "Unknown startup failure",
         }),
       );
+      this.armTeardown();
       return json({ error: "WORLD_UNAVAILABLE" }, 503);
     }
     // A newcomer during the countdown holds the plane for a warm-up (BR_RULES.lateJoinMs).
@@ -654,6 +680,7 @@ export class BrRoom {
       // (owner, 2026-11-18: "sometimes … stuck in loading screen"). Released before answering,
       // so the next join finds an open match.
       this.released.push(claims.sub);
+      this.armTeardown();
       await this.report();
       return json({ error: "MATCH_IN_PROGRESS" }, 409);
     }
@@ -693,6 +720,7 @@ export class BrRoom {
       url.searchParams.get("takeover") === "1",
     );
     if (claim === "refuse") {
+      this.armTeardown();
       const pair = new WebSocketPair();
       pair[1].accept();
       pair[1].close(OCCUPIED_CLOSE, "Open on this account elsewhere");
@@ -724,7 +752,17 @@ export class BrRoom {
     const sync = new BrSeatSync();
     sync.farHalf = this.env.BR_FAR_HALF_RATE === "1";
     this.syncs.set(claims.nonce, sync);
-    this.emptySince = null;
+    this.liveness.heard(claims.nonce, now);
+    // Back within the window: the frozen match goes on from where it stopped (its clock did not
+    // move; the timer below starts it again).
+    if (this.frozenAt !== null) {
+      logLifecycle("fps_match_resumed", {
+        mode: "br",
+        matchId: this.matchId,
+        idleMs: now - this.frozenAt,
+      });
+      this.frozenAt = null;
+    }
     this.send(server, {
       v: 1,
       type: "welcome",
@@ -778,6 +816,7 @@ export class BrRoom {
       this.reject(socket, 1008, "Input rate exceeded");
       return;
     }
+    this.liveness.heard(a.connectionId, now);
     let raw: unknown;
     try {
       raw = JSON.parse(message);
@@ -857,11 +896,13 @@ export class BrRoom {
     const a = socket.deserializeAttachment() as Attachment;
     this.timing.delete(a.connectionId);
     this.syncs.delete(a.connectionId);
+    this.liveness.forget(a.connectionId);
     if (!this.state) return;
     const still = this.sockets().some(
       (s) => s !== socket && (s.deserializeAttachment() as Attachment).sub === a.sub,
     );
     if (still) return;
+    if (this.frozenAt !== null || this.closing) return;
     this.checkpointAim("leave");
     this.queues.delete(a.seat);
     // Boarding: the seat goes straight back to a bot. In the air or on the ground: kept for the
@@ -874,7 +915,85 @@ export class BrRoom {
       releaseSeat(this.state, a.seat);
       this.released.push(a.sub);
     } else this.away.set(a.seat, Date.now());
+    // The last player gone: the match stops now (lifecycle.ts), not after minutes of bots.
+    if (!this.sockets().some((s) => s !== socket)) this.abandon(Date.now());
+    else void this.report();
+  }
+
+  /**
+   * The last player left (lifecycle.ts). A match they can come back to is frozen: the timer is
+   * cleared, so nothing steps (no bots, no physics, no snapshots, no checkpoints) and the match
+   * clock stands still, and it is kept ABANDON_MS for them. One nobody can come back to (over, or
+   * every human seat dead or handed to a bot after take-off) is destroyed at once.
+   */
+  private abandon(now: number) {
+    const state = this.state;
+    if (!state || this.closing || this.frozenAt !== null) return;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    const boarding = state.phase === "waiting" || state.phase === "starting";
+    const playable =
+      state.phase !== "completed" && (boarding || state.seats.some((s) => !s.bot && !s.dead));
+    if (!playable) {
+      void this.close(state.phase === "completed" ? "completed" : "no living player");
+      return;
+    }
+    this.frozenAt = now;
+    this.armTeardown(now);
     void this.report();
+  }
+
+  /** The frozen match's teardown, at its deadline (ABANDON_MS after the last player left). */
+  private armTeardown(now = Date.now()) {
+    if (this.frozenAt === null || this.closing) return;
+    if (this.teardown) clearTimeout(this.teardown);
+    this.teardown = setTimeout(
+      () => {
+        this.teardown = null;
+        // Nobody came back (a join in progress holds the teardown: see fetch).
+        if (this.frozenAt !== null && !this.sockets().length) void this.close("abandoned");
+      },
+      Math.max(0, this.frozenAt + abandonMs(this.env) - now),
+    );
+  }
+
+  /**
+   * Destroy the match and everything the room holds for it: timers, state, the per-player maps,
+   * the stored checkpoint and replay guards, and its place in the lobby (reported gone). Safe to
+   * call more than once: a second call returns the first one's promise.
+   */
+  private close(reason: string): Promise<void> {
+    if (this.closing) return this.closing;
+    const matchId = this.matchId;
+    const idleMs = this.frozenAt === null ? undefined : Date.now() - this.frozenAt;
+    const had = this.state !== null;
+    this.closing = (async () => {
+      if (this.timer) clearInterval(this.timer);
+      if (this.teardown) clearTimeout(this.teardown);
+      this.timer = this.teardown = null;
+      this.frozenAt = null;
+      this.state = null;
+      this.queues.clear();
+      this.acts.clear();
+      this.syncs.clear();
+      this.away.clear();
+      this.timing.clear();
+      this.continents.clear();
+      this.pendingCombat = [];
+      this.pendingEvents = [];
+      this.fastFrom = 0;
+      this.aim.forget();
+      this.canaries.forget();
+      this.tamper.clear();
+      // The checkpoint (about 1 MB with its loot) and the replay guards go with the match.
+      await this.ctx.storage.deleteAll();
+      this.savedLoot = { revision: -1, at: 0, chunks: 0 };
+      if (had) logLifecycle("fps_match_closed", { mode: "br", matchId, reason, idleMs });
+      await this.report();
+    })().finally(() => {
+      this.closing = null;
+    });
+    return this.closing;
   }
 
   webSocketError(socket: WebSocket) {
@@ -1235,7 +1354,10 @@ export class BrRoom {
       this.canaries.inject(a.seat, view.players, (seat) => brFrameRow(this.state!, frame, seat));
       this.send(s, view);
       const challenge = this.timing.get(a.connectionId)?.challenge(now);
-      if (challenge) this.send(s, { v: 1, type: "ping", id: challenge.id });
+      if (challenge) {
+        this.send(s, { v: 1, type: "ping", id: challenge.id });
+        this.liveness.pinged(a.connectionId, now);
+      }
     }
     this.state.loot.flush();
   }
@@ -1284,19 +1406,22 @@ export class BrRoom {
           this.away.delete(seat);
           void this.report();
         }
+      // Never a step without a player (lifecycle.ts): normally the last close froze the match.
       if (!sockets.length) {
-        this.emptySince ??= now;
-        if (now - this.emptySince > this.emptyRoomMs) {
-          clearInterval(this.timer!);
-          this.timer = null;
-          this.state = null;
-          // Nobody is coming back: the checkpoint (about 1 MB with its loot) goes with the
-          // match. It used to stay in this room's storage for good.
-          await this.ctx.storage.deleteAll();
-          this.savedLoot = { revision: -1, at: 0, chunks: 0 };
-          await this.report();
-          return;
+        this.abandon(now);
+        return;
+      }
+      // Dead sockets (lifecycle.ts), checked once a second: closed and handled as a disconnect.
+      if (now - this.livenessAt >= 1000) {
+        this.livenessAt = now;
+        const silence = silentMs(this.env);
+        for (const s of sockets) {
+          const a = s.deserializeAttachment() as Attachment;
+          if (!this.liveness.silent(a.connectionId, now, silence)) continue;
+          s.close(SILENT_CLOSE, "Connection timed out");
+          this.webSocketClose(s);
         }
+        if (!this.state || this.frozenAt !== null || this.closing) return;
       }
       if (now - this.lastReport > LOBBY_HEARTBEAT_MS) void this.report();
       // As many steps as real time has earned since the last firing (usually one).

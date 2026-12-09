@@ -43,6 +43,7 @@ import { DeathFeedback } from "./DeathFeedback";
 import { isDefeatedView } from "@/lib/fps/death-presentation";
 import { characterSide, halftimeRound, isHalftime } from "@/lib/fps/sides";
 import { useMatchLeaveGuard } from "@/lib/fps/match-guard";
+import { NetworkWarning } from "./NetworkWarning";
 import "./duel.css";
 import "./sniper-scope.css";
 import { GameSettings, StrikeCrosshair } from "./GameSettings";
@@ -135,6 +136,8 @@ export function DuelMatch({
     [accepted, setAccepted] = useState(false),
     [copied, setCopied] = useState(false);
   const [network, setNetwork] = useState<NetworkReport | null>(null);
+  /** Game data arriving late in bursts (match-socket.ts `unstable`; NetworkWarning). */
+  const [unstable, setUnstable] = useState(false);
   /** The kill feed: this round's kills and the last round's until the next one starts. */
   const [kills, setKills] = useState<Array<DuelKill & { id: string; round: number }>>([]);
   const [visualProgress, setVisualProgress] = useState<ArenaLoadProgress>({
@@ -391,6 +394,7 @@ export function DuelMatch({
         observations.current.reset();
         setError(null);
       },
+      unstable: setUnstable,
       admit: async () => {
         // A page from before a deploy: reload into the deployed build (build-freshness.ts).
         if (await reloadIfStale()) return new Promise<never>(() => {});
@@ -877,6 +881,7 @@ export function DuelMatch({
           </span>
         </div>
       </header>
+      {!terminal && unstable && phase !== "waiting" && <NetworkWarning />}
       {!terminal && frame && isDefeatedView(frame.state, seat, spectate) && (
         <DeathFeedback key={`${matchId}-${frame.state.round}`} round={frame.state.round} />
       )}

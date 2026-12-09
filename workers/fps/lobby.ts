@@ -72,11 +72,12 @@ export class MatchLobby {
         this.options.members && typeof body?.sub === "string" && body.sub.length <= 64
           ? body.sub
           : null;
+      const exclude = new Set((url.searchParams.get("exclude") ?? "").split(",").filter(Boolean));
       const mine = sub ? this.members.get(sub) : undefined;
       const own = mine ? this.rooms.get(mine.matchId) : undefined;
-      if (mine && own && !own.ended)
+      // (Not a match that has just refused them: a full 5v5 room says so through `exclude`.)
+      if (mine && own && !own.ended && !exclude.has(mine.matchId))
         return json(own.map ? { matchId: mine.matchId, map: own.map } : { matchId: mine.matchId });
-      const exclude = new Set((url.searchParams.get("exclude") ?? "").split(",").filter(Boolean));
       const open = this.openRooms(exclude);
       const matchId = open[0]?.[0] ?? crypto.randomUUID();
       if (!open.length) this.rooms.set(matchId, { humans: 0, open: true, updatedAt: now });
