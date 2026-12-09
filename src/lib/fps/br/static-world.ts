@@ -1,4 +1,4 @@
-import { CollisionCoordinates } from "./collision-coordinates";
+import { CollisionCoordinates, type BakedCollisionCoordinates } from "./collision-coordinates";
 import type { Heightfield } from "./heightfield";
 import type { Placement } from "./layout";
 import {
@@ -176,8 +176,11 @@ export class StaticWorld {
    */
   mine: MineVoids | null = null;
   readonly vegetation: VegetationWorld | null;
-  /** World boxes, 6 floats each: x0, y0, z0, x1, y1, z1. */
-  readonly boxes: CollisionCoordinates;
+  /**
+   * World boxes, 6 floats each: x0, y0, z0, x1, y1, z1. Built: the pages the constructor made;
+   * restored from a bake, the bake's pages read where they lie (BakedCollisionCoordinates).
+   */
+  readonly boxes: CollisionCoordinates | BakedCollisionCoordinates;
   /** Each occupied cell has one dense slot in geographical order. The prefix per word
    * plus the count of occupied lower bits gives its slot without a per-cell Map entry. */
   private readonly occupied = new Uint32Array(Math.ceil((COLS * COLS) / 32));

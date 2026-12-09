@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { decodeHeightfield, type Heightfield } from "@/lib/fps/br/heightfield";
+import { BakedCollisionCoordinates } from "@/lib/fps/br/collision-coordinates";
 import type { Island } from "@/lib/fps/br/island";
 import { ladders } from "@/lib/fps/br/ladders";
 import { decodeLandCover } from "@/lib/fps/br/landcover";
@@ -117,6 +118,18 @@ describe("the match server's baked island", () => {
     expect(JSON.stringify(ladders(a))).toBe(JSON.stringify(ladders(hf)));
     expect(lifts(a).length).toBeGreaterThan(0);
     expect(JSON.stringify(lifts(a))).toBe(JSON.stringify(lifts(hf)));
+  });
+
+  it("reads every box coordinate of the bake in place, bit for bit", () => {
+    const a = restored.island.solid.boxes,
+      b = built.solid.boxes;
+    // The bake's pages read where they lie (no object and views a page: 2026-12-09).
+    expect(a).toBeInstanceOf(BakedCollisionCoordinates);
+    expect(a.length).toBe(b.length);
+    expect(a.byteLength).toBe(b.byteLength);
+    let differ = 0;
+    for (let i = 0; i < b.length; i++) if (!Object.is(a.get(i), b.get(i))) differ++;
+    expect(differ).toBe(0);
   });
 
   it("answers collision, support, sight and road-surface queries as the built world does", () => {

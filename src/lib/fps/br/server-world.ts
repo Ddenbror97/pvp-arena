@@ -1,4 +1,8 @@
-import { CollisionCoordinates } from "./collision-coordinates";
+import {
+  BakedCollisionCoordinates,
+  CollisionCoordinates,
+  type BakedArray,
+} from "./collision-coordinates";
 
 const TYPES = { Uint8Array, Uint16Array, Uint32Array, Int32Array, Float32Array, Float64Array };
 type Packed = null | boolean | number | string | Packed[] | { [key: string]: Packed };
@@ -65,6 +69,9 @@ export function encodeServerWorld(
       return { type: "Map", entries: [...value].map(([k, v]) => [encode(k), encode(v)]) };
     if (value instanceof CollisionCoordinates)
       return { type: "CollisionCoordinates", fields: encode({ ...value }) };
+    // A restored world's coordinates are views of a bake: bakes are made from built worlds.
+    if (value instanceof BakedCollisionCoordinates)
+      throw new Error("Baked collision coordinates cannot be baked again");
     if (Array.isArray(value)) return value.map(encode);
     if (typeof value === "object")
       return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, encode(v)]));
@@ -151,8 +158,18 @@ function unpack(packed: Packed, chunks: ArrayBuffer[]): unknown {
     }
     if (value["type"] === "Map")
       return new Map((value["entries"] as Packed[][]).map(([k, v]) => [decode(k!), decode(v!)]));
-    if (value["type"] === "CollisionCoordinates")
-      return Object.assign(new CollisionCoordinates(0), decode(value["fields"]!) as object);
+    if (value["type"] === "CollisionCoordinates") {
+      // Read in place: no object or views a page (BakedCollisionCoordinates). A layout that
+      // cannot be read so gets each page's own views, as before.
+      const fields = value["fields"] as { length: number; pages: Packed[] };
+      return (
+        BakedCollisionCoordinates.read(
+          fields.length,
+          fields.pages as unknown as { values: BakedArray; codes?: BakedArray }[],
+          chunks,
+        ) ?? Object.assign(new CollisionCoordinates(0), decode(value["fields"]!) as object)
+      );
+    }
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, decode(v)]));
   }
   return decode(packed);
