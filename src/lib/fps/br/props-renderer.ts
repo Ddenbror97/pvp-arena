@@ -51,6 +51,8 @@ import {
   type FarBuildings,
   type ProxyShape,
 } from "./far-buildings";
+import { uploadFirst } from "./update-range";
+import { matrixFromFloats, setInstanceMatrix } from "../matrix-floats";
 
 /**
  * Instanced buildings and props for Project Island. Placement comes from layout.ts (shared with
@@ -1305,7 +1307,13 @@ export function createProps(
         data[at * 8 + 7] !== pin[from + 3]);
     if (old === code && !moved) return;
     data[at * 8] = code;
-    if (moved) data.set(pin!.subarray(from, from + 4), at * 8 + 4);
+    if (moved) {
+      // (Copied in place: no view of the pin made for it.)
+      data[at * 8 + 4] = pin![from]!;
+      data[at * 8 + 5] = pin![from + 1]!;
+      data[at * 8 + 6] = pin![from + 2]!;
+      data[at * 8 + 7] = pin![from + 3]!;
+    }
     f.ids.value.needsUpdate = true;
     f.fading += (code !== 0 ? 1 : 0) - (old !== 0 ? 1 : 0);
   };
@@ -1524,28 +1532,116 @@ export function createProps(
    * Select model `id`'s LODs from the pass's origin. `instant`: every change at once, no fade
    * (a jump, a still capture, the first pass).
    */
+  /**
+   * The model `selectModel` is selecting, for its helpers below (set as it starts; it is never
+   * re-entered: a LOD it asks for loads after an await). The helpers are made once, not on every
+   * call (memory and garbage collection audit, 2026-12-09: three closures with their context a
+   * call, an array of two holds and a view of the pin for each fading instance made this pass
+   * the largest source of the client's garbage in flight, 360 kB a frame in the headless
+   * profile).
+   */
+  let selState!: ModelState;
+  let selIds: Int32Array[] | undefined;
+  let selMats!: Float32Array;
+  /** Hide placement i in every batch except `keep` and `also`. */
+  const hideBatched = (i: number, keep = -1, also = -1) => {
+    const ids = selIds;
+    if (!ids) return;
+    for (let k = 0; k < ids.length; k++) {
+      const slot = ids[k];
+      if (k !== keep && k !== also && slot && slot[i]! >= 0) {
+        showBatched(k, slot[i]!, false);
+        setBatchCode(k, slot[i]!, 0);
+      }
+    }
+  };
+  /** The LOD loaded for `level` (the next coarser one meanwhile), or null. */
+  const drawable = (level: number) => {
+    const state = selState;
+    if (level < 0) return null;
+    if (!state.lods[level]) void load(state, level);
+    while (
+      level < state.lods.length &&
+      (!state.lods[level] ||
+        state.lods[level] === "loading" ||
+        (state.lods[level] as LodMeshes).compiling)
+    )
+      level++;
+    const lod = state.lods[level];
+    return lod && lod !== "loading" ? lod : null;
+  };
+  /** Draw placement i in `lod`, its instance carrying fade `code` (0: whole). */
+  const put = (lod: LodMeshes, i: number, p: Placement, code: number) => {
+    // Drawn if the view guard holds it (view-guard.ts), which `cut` keeps true as the view
+    // turns. (Its proxy stays folded and its textures are warmed either way: a placement
+    // behind the player is as selected as one ahead.)
+    const seen = guard.has(p.x, p.y, p.z, lod.reach);
+    lod.inside[lod.count] = seen ? 1 : 0;
+    lod.codes[lod.count] = code;
+    lod.members[lod.count++] = i;
+    passInstances++;
+    if (seen) lod.seen++;
+    const mats = selMats;
+    if (lod.batched) {
+      const { batch: k, geometry } = lod.batched;
+      const batch = batches[k]!,
+        slot = selIds![k]!;
+      if (slot[i]! < 0) {
+        slot[i] = batch.addInstance(geometry);
+        batch.setMatrixAt(slot[i]!, matrixFromFloats(matrix, mats, i * 16));
+        // (A new instance is shown.)
+        batch.visible = ++batchShown[k]! > 0;
+        if (!seen) showBatched(k, slot[i]!, false);
+      } else {
+        if (batch.getGeometryIdAt(slot[i]!) !== geometry) batch.setGeometryIdAt(slot[i]!, geometry);
+        showBatched(k, slot[i]!, seen);
+      }
+      setBatchCode(k, slot[i]!, code, selState.pin, i * 4);
+      return;
+    }
+    if (!seen) return;
+    const b = lod.bounds;
+    if (p.x < b[0]!) b[0] = p.x;
+    if (p.y < b[1]!) b[1] = p.y;
+    if (p.z < b[2]!) b[2] = p.z;
+    if (p.x > b[3]!) b[3] = p.x;
+    if (p.y > b[4]!) b[4] = p.y;
+    if (p.z > b[5]!) b[5] = p.z;
+    if (lod.fade && lod.meshes.length) {
+      const at = lod.meshes[0]!.count;
+      lod.fade.array[at] = code;
+      if (code) {
+        lod.fading++;
+        // (Its pin's four numbers copied in place: no view made for them.)
+        const pin = selState.pin,
+          to = lod.fadeAt!.array;
+        to[at * 4] = pin[i * 4]!;
+        to[at * 4 + 1] = pin[i * 4 + 1]!;
+        to[at * 4 + 2] = pin[i * 4 + 2]!;
+        to[at * 4 + 3] = pin[i * 4 + 3]!;
+      }
+    }
+    // (Typed copies, matrix-floats.ts: three's fromArray and setMatrixAt box every number.)
+    matrixFromFloats(matrix, mats, i * 16);
+    for (let k = 0; k < lod.meshes.length; k++) {
+      const m = lod.meshes[k]!;
+      setInstanceMatrix(m, m.count++, placed.multiplyMatrices(matrix, lod.local[k]!));
+    }
+  };
   const selectModel = (id: string, instant = false) => {
     const state = states.get(id)!;
-    for (const lod of state.lods)
+    for (let l = 0; l < state.lods.length; l++) {
+      const lod = state.lods[l];
       if (lod && lod !== "loading") {
         lod.count = lod.seen = lod.fading = 0;
         lod.bounds.fill(Infinity, 0, 3).fill(-Infinity, 3);
-        for (const m of lod.meshes) m.count = 0;
+        for (let k = 0; k < lod.meshes.length; k++) lod.meshes[k]!.count = 0;
       }
-    const ids = batchIds.get(id);
-    /** Hide placement i in every batch except `keep` and `also`. */
-    const hideBatched = (i: number, keep = -1, also = -1) => {
-      if (!ids) return;
-      for (let k = 0; k < ids.length; k++) {
-        const slot = ids[k];
-        if (k !== keep && k !== also && slot && slot[i]! >= 0) {
-          showBatched(k, slot[i]!, false);
-          setBatchCode(k, slot[i]!, 0);
-        }
-      }
-    };
+    }
+    selState = state;
+    selIds = batchIds.get(id);
     const list = byModel.get(id)!;
-    const mats = placedMatrices.get(id)!;
+    selMats = placedMatrices.get(id)!;
     const anchor = anchors.get(id);
     // The placements' numbers, for their proxies (far-buildings.ts): shown exactly while this
     // pass draws no LOD of them.
@@ -1570,10 +1666,8 @@ export function createProps(
       airborne && AIR_CLASSES.has(state.cls)
         ? Math.min(state.ring[2], state.ring[1] * AIR_VIEW.reach) ** 2
         : r1;
-    const hold = [
-      Math.min(r2, r0 * LOD_HYSTERESIS ** 2),
-      Math.min(r2, Math.max(r1, airHold) * LOD_HYSTERESIS ** 2),
-    ];
+    const hold0 = Math.min(r2, r0 * LOD_HYSTERESIS ** 2),
+      hold1 = Math.min(r2, Math.max(r1, airHold) * LOD_HYSTERESIS ** 2);
     const farHold = FAR_CLASSES.has(state.cls) ? r2 * FAR_HYSTERESIS ** 2 : r2;
     const chosen = state.level;
     const { from, since } = state;
@@ -1583,71 +1677,6 @@ export function createProps(
     const w0 = (state.ring[0] * WARM_AHEAD) ** 2,
       w1 = (mid * WARM_AHEAD) ** 2;
     const numbers = anyGone ? indexOf.get(id)! : null;
-    /** The LOD loaded for `level` (the next coarser one meanwhile), or null. */
-    const drawable = (level: number) => {
-      if (level < 0) return null;
-      if (!state.lods[level]) void load(state, level);
-      while (
-        level < state.lods.length &&
-        (!state.lods[level] ||
-          state.lods[level] === "loading" ||
-          (state.lods[level] as LodMeshes).compiling)
-      )
-        level++;
-      const lod = state.lods[level];
-      return lod && lod !== "loading" ? lod : null;
-    };
-    /** Draw placement i in `lod`, its instance carrying fade `code` (0: whole). */
-    const put = (lod: LodMeshes, i: number, p: Placement, code: number) => {
-      // Drawn if the view guard holds it (view-guard.ts), which `cut` keeps true as the view
-      // turns. (Its proxy stays folded and its textures are warmed either way: a placement
-      // behind the player is as selected as one ahead.)
-      const seen = guard.has(p.x, p.y, p.z, lod.reach);
-      lod.inside[lod.count] = seen ? 1 : 0;
-      lod.codes[lod.count] = code;
-      lod.members[lod.count++] = i;
-      passInstances++;
-      if (seen) lod.seen++;
-      if (lod.batched) {
-        const { batch: k, geometry } = lod.batched;
-        const batch = batches[k]!,
-          slot = ids![k]!;
-        if (slot[i]! < 0) {
-          slot[i] = batch.addInstance(geometry);
-          batch.setMatrixAt(slot[i]!, matrix.fromArray(mats, i * 16));
-          // (A new instance is shown.)
-          batch.visible = ++batchShown[k]! > 0;
-          if (!seen) showBatched(k, slot[i]!, false);
-        } else {
-          if (batch.getGeometryIdAt(slot[i]!) !== geometry)
-            batch.setGeometryIdAt(slot[i]!, geometry);
-          showBatched(k, slot[i]!, seen);
-        }
-        setBatchCode(k, slot[i]!, code, state.pin, i * 4);
-        return;
-      }
-      if (!seen) return;
-      const b = lod.bounds;
-      if (p.x < b[0]!) b[0] = p.x;
-      if (p.y < b[1]!) b[1] = p.y;
-      if (p.z < b[2]!) b[2] = p.z;
-      if (p.x > b[3]!) b[3] = p.x;
-      if (p.y > b[4]!) b[4] = p.y;
-      if (p.z > b[5]!) b[5] = p.z;
-      if (lod.fade && lod.meshes.length) {
-        const at = lod.meshes[0]!.count;
-        lod.fade.array[at] = code;
-        if (code) {
-          lod.fading++;
-          lod.fadeAt!.array.set(state.pin.subarray(i * 4, i * 4 + 4), at * 4);
-        }
-      }
-      matrix.fromArray(mats, i * 16);
-      for (let k = 0; k < lod.meshes.length; k++) {
-        const m = lod.meshes[k]!;
-        m.setMatrixAt(m.count++, placed.multiplyMatrices(matrix, lod.local[k]!));
-      }
-    };
     for (let i = 0; i < list.length; i++) {
       const p = list[i]!;
       if (numbers && gone[numbers[i]!]) {
@@ -1688,7 +1717,8 @@ export function createProps(
         if ((i * 0.6180339887) % 1 > 1 - (1 - THIN.keep) * Math.min(1, f)) level = -1;
       }
       const was = chosen[i]!;
-      if (was >= 0 && was < 2 && level > was && (was === 0 ? n2 : a2) <= hold[was]!) level = was;
+      if (was >= 0 && was < 2 && level > was && (was === 0 ? n2 <= hold0 : a2 <= hold1))
+        level = was;
       else if (was === 2 && level < 0 && a2 <= farHold) level = 2;
       if (level !== was) {
         lodChanges++;
@@ -1753,31 +1783,25 @@ export function createProps(
     state.fadeEnd = fadeEnd;
     if (fadeEnd) fadingModels.add(state);
     else fadingModels.delete(state);
-    for (const lod of state.lods)
+    for (let l = 0; l < state.lods.length; l++) {
+      const lod = state.lods[l];
       if (lod && lod !== "loading") {
         fitSphere(lod);
         for (let k = 0; k < lod.meshes.length; k++) {
           const m = lod.meshes[k]!;
           m.visible = m.count > 0;
-          m.instanceMatrix.clearUpdateRanges();
-          m.instanceMatrix.addUpdateRange(0, m.count * 16);
-          m.instanceMatrix.needsUpdate = true;
+          uploadFirst(m.instanceMatrix, m.count * 16);
           // (Its fading twin while any instance it draws fades: lod-fade.ts.)
           m.material = lod.fading ? twins.variant(lod.main[k]!) : lod.main[k]!;
         }
         if (lod.fade && lod.meshes.length) {
-          lod.fade.clearUpdateRanges();
-          lod.fade.addUpdateRange(0, lod.meshes[0]!.count);
-          lod.fade.needsUpdate = true;
+          uploadFirst(lod.fade, lod.meshes[0]!.count);
           // (The pins only while something fades: read for a fading instance alone.)
-          if (lod.fading && lod.fadeAt) {
-            lod.fadeAt.clearUpdateRanges();
-            lod.fadeAt.addUpdateRange(0, lod.meshes[0]!.count * 4);
-            lod.fadeAt.needsUpdate = true;
-          }
+          if (lod.fading && lod.fadeAt) uploadFirst(lod.fadeAt, lod.meshes[0]!.count * 4);
         }
       }
-    if (ids) syncBatches();
+    }
+    if (selIds) syncBatches();
   };
   /**
    * One sphere round what a LOD draws now. A model's instances stand in a ring round the
@@ -1840,12 +1864,19 @@ export function createProps(
         let n = kept;
         for (let s = first; s < lod.count; s++) {
           if (!inside[s]) continue;
-          matrix.fromArray(mats, members[s]! * 16);
+          matrixFromFloats(matrix, mats, members[s]! * 16);
           for (let k = 0; k < lod.meshes.length; k++)
-            lod.meshes[k]!.setMatrixAt(n, placed.multiplyMatrices(matrix, lod.local[k]!));
+            setInstanceMatrix(lod.meshes[k]!, n, placed.multiplyMatrices(matrix, lod.local[k]!));
           if (fade) fade.array[n] = codes[s]!;
-          if (fadeAt && codes[s])
-            fadeAt.array.set(pin.subarray(members[s]! * 4, members[s]! * 4 + 4), n * 4);
+          if (fadeAt && codes[s]) {
+            // (The pin's four numbers copied in place: no view made for them.)
+            const from = members[s]! * 4,
+              to = fadeAt.array;
+            to[n * 4] = pin[from]!;
+            to[n * 4 + 1] = pin[from + 1]!;
+            to[n * 4 + 2] = pin[from + 2]!;
+            to[n * 4 + 3] = pin[from + 3]!;
+          }
           n++;
         }
         lod.seen = n;
