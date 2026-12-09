@@ -54,6 +54,23 @@ type Frame = {
   parts: Record<string, number> | null;
   /** GL calls timed (`__labGlt`): per call name [ms, calls] in this frame (null: not asked). */
   glt: Record<string, [number, number]> | null;
+  /**
+   * Inside three's `render` (final rendering audit, 2026-12-08; build.mjs patches three): ms in
+   * the scene's matrix update, the scene walk (culling, render lists), sorting, shadow maps,
+   * the transmission pass, the background, the draws, and the render-list items (count).
+   */
+  rp: number[];
+  /** Shader program switches (`useProgram`) in the frame. */
+  prog: number;
+  /** Events of the frame (`__labEv`: a LOD going live, a file parsed…), for the stall log. */
+  ev: string[] | null;
+  /**
+   * The arena's frame by stretch (`__labMark`, build.mjs): ms from one mark to the next, by the
+   * statement the stretch ends at ("<": the frame function's start). Null until a mark.
+   */
+  secs: Record<string, number> | null;
+  /** The JS heap when the frame began (MB, `performance.memory`; NaN where it is not given). */
+  heap: number;
 };
 type G = typeof globalThis & {
   __labSize?: [number, number];
@@ -320,6 +337,50 @@ function viewStats(
   };
 }
 
+/** One frame as a stall-log row (see `Recorder.stalls`). */
+function stallRow(f: Frame, gap: number): unknown[] {
+  const parts = Object.entries(f.parts ?? {})
+    .filter(([, ms]) => ms >= 1)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, ms]) => `${k}:${ms.toFixed(1)}`)
+    .join(" ");
+  return [
+    +((f.t - L.__labT0) / 1000).toFixed(2),
+    +gap.toFixed(1),
+    +f.cb.toFixed(1),
+    +f.render.toFixed(1),
+    f.calls,
+    +(f.up / 1048576).toFixed(2),
+    +(f.tex / 1048576).toFixed(2),
+    f.links,
+    f.prog,
+    +f.rp[0]!.toFixed(1),
+    +f.rp[1]!.toFixed(1),
+    +f.rp[6]!.toFixed(1),
+    +f.tick.toFixed(1),
+    parts,
+    f.ev ? f.ev.slice(0, 8).join(" ") : "",
+    // The heap as the frame began (MB): a drop from one frame to the next is a collection.
+    Math.round(f.heap),
+    // The arena's stretches of 1 ms or more (`__labMark`), longest first.
+    Object.entries(f.secs ?? {})
+      .filter(([, ms]) => ms >= 1)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([k, ms]) => `${k}:${ms.toFixed(1)}`)
+      .join(" "),
+    // (With `__labGlt`: the GL calls the frame spent longest in, ms and calls.)
+    f.glt
+      ? Object.entries(f.glt)
+          .filter(([, v]) => v[0] >= 1)
+          .sort((a, b) => b[1][0] - a[1][0])
+          .slice(0, 4)
+          .map(([k, v]) => `${k}:${v[0].toFixed(1)}/${v[1]}`)
+          .join(" ")
+      : "",
+  ];
+}
+
 class Recorder {
   on = false;
   frames: Frame[] = [];
@@ -358,6 +419,33 @@ class Recorder {
     this.physSnap = { ms: 0, n: 0 };
     this.physSim = { ms: 0, n: 0 };
     this.on = true;
+  }
+  /** One part of three's `render` (build.mjs: 0 matrices … 6 draws; 7 render-list items). */
+  rpart(k: number, v: number) {
+    const c = this.cur;
+    if (c) c.rp[k]! += v;
+  }
+  progSwitch() {
+    if (this.cur) this.cur.prog++;
+  }
+  /** The last `__labMark` of this frame (ms), and where the arena's frame began. */
+  markAt: number | null = null;
+  /** `__labMark`: the stretch of the arena's frame since the mark before ends here. */
+  mark(k: string) {
+    const c = this.cur;
+    if (!c) return;
+    const now = performance.now();
+    if (this.markAt !== null && k !== "<") {
+      const secs = (c.secs ??= {});
+      secs[k] = (secs[k] ?? 0) + now - this.markAt;
+    }
+    this.markAt = now;
+  }
+  /** Something that happened in this frame (`__labEv`), for the stall log. */
+  event(name: string) {
+    const c = this.cur;
+    if (!c) return;
+    (c.ev ??= []).push(name);
   }
   /** One GL call (`__labGlt`), `ms` long. */
   glCall(name: string, ms: number) {
@@ -424,8 +512,41 @@ class Recorder {
   reactCommit(ms: number) {
     if (this.on) this.react.push(ms);
   }
+  /** The last 20 frames as stall-log rows (kept always, measured or not). */
+  private ring: unknown[][] = [];
+  /**
+   * Frames followed by a gap over 50 ms (final rendering audit, 2026-12-08), each with the 20
+   * frames before it and the 5 after: [s since the lab began, gap to the next frame, script,
+   * of it three's render, draws, MB sent, of it texture MB, programs linked, program switches,
+   * render: matrices ms, scene walk ms, draws ms, the in-page match's step ms, the island's
+   * parts over 1 ms, the frame's events].
+   */
+  stalls: Array<{ at: number; gap: number; measuring: boolean; rows: unknown[][] }> = [];
+  private openStalls: Array<{ rows: unknown[][]; more: number }> = [];
   frameStart(t: number) {
     if (this.cur && this.cur.t === t) return this.cur;
+    const prev = this.cur;
+    if (prev) {
+      const gap = t - prev.t;
+      const row = stallRow(prev, gap);
+      for (const o of this.openStalls) {
+        o.rows.push(row);
+        o.more--;
+      }
+      this.openStalls = this.openStalls.filter((o) => o.more > 0);
+      this.ring.push(row);
+      if (this.ring.length > 20) this.ring.shift();
+      if (gap > 50 && gap < 3000 && this.stalls.length < 100) {
+        const e = {
+          at: +((prev.t - L.__labT0) / 1000).toFixed(1),
+          gap: Math.round(gap),
+          measuring: this.on,
+          rows: [...this.ring],
+        };
+        this.stalls.push(e);
+        this.openStalls.push({ rows: e.rows, more: 5 });
+      }
+    }
     if (this.cur && this.on) this.frames.push(this.cur);
     canvas ??= document.querySelector("#arena canvas");
     this.cur = {
@@ -446,7 +567,15 @@ class Recorder {
       physN: 0,
       parts: null,
       glt: glt ? {} : null,
+      rp: [0, 0, 0, 0, 0, 0, 0, 0],
+      prog: 0,
+      ev: null,
+      secs: null,
+      heap:
+        ((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory
+          ?.usedJSHeapSize ?? NaN) / 1048576,
     };
+    this.markAt = null;
     this.tickAcc = 0;
     this.calls = 0;
     this.tris = 0;
@@ -609,9 +738,19 @@ class Recorder {
         +(f.reduce((a, x) => a + (x.parts?.[k] ?? 0), 0) / Math.max(1, f.length)).toFixed(3),
       ]),
     );
+    // Three's render by part, ms a frame (build.mjs): what the draws' submission is made of.
+    const RP = ["matrices", "walk", "sort", "shadows", "transmission", "background", "draws"];
+    const nf = Math.max(1, f.length);
+    const renderParts = Object.fromEntries([
+      ...RP.map((k, i) => [k, +(f.reduce((a, x) => a + x.rp[i]!, 0) / nf).toFixed(3)]),
+      ["items", Math.round(f.reduce((a, x) => a + x.rp[7]!, 0) / nf)],
+    ]);
+    const programSwitches = Math.round(f.reduce((a, x) => a + x.prog, 0) / nf);
     return {
       ...views,
       spikeFrames,
+      renderParts,
+      programSwitches,
       ...(partNames.size ? { partsMs } : {}),
       frames: f.length,
       seconds: +(span / 1000).toFixed(1),
@@ -624,6 +763,7 @@ class Recorder {
       low01: low(0.001),
       over33: iv.filter((x) => x > 33.4).length,
       over50: iv.filter((x) => x > 50).length,
+      over100: iv.filter((x) => x > 100).length,
       // Frames that lasted more than one refresh (of the fastest tenth's interval).
       over1Refresh: iv.length
         ? +(iv.filter((x) => x > 1.5 * (pct(iv, 0.1) ?? 0)).length / iv.length).toFixed(2)
@@ -700,6 +840,31 @@ class Recorder {
       ),
       heapMinMB: this.heap.length ? +Math.min(...this.heap).toFixed(0) : null,
       heapMaxMB: this.heap.length ? +Math.max(...this.heap).toFixed(0) : null,
+      // The collections as the heap shows them from frame to frame (memory and garbage
+      // collection audit, 2026-12-09): every drop of 16 MB or more between one frame's start
+      // and the next ([s into the leg, MB collected, the frame's ms]; a major collection, or a
+      // large minor one), and how fast the heap grew between them (MB a second: what survived
+      // the minor collections, the old generation's growth).
+      ...(() => {
+        const all = this.frames.filter((x) => Number.isFinite(x.heap));
+        const drops: number[][] = [];
+        let grew = 0;
+        for (let i = 1; i < all.length; i++) {
+          const d = all[i]!.heap - all[i - 1]!.heap;
+          if (d > 0) grew += d;
+          else if (d <= -16)
+            drops.push([
+              +((all[i - 1]!.t - (all[0]?.t ?? 0)) / 1000).toFixed(1),
+              +-d.toFixed(0),
+              +(all[i]!.t - all[i - 1]!.t).toFixed(1),
+            ]);
+        }
+        const s = all.length > 1 ? (all[all.length - 1]!.t - all[0]!.t) / 1000 : 0;
+        return {
+          heapDrops: drops,
+          heapGrowthMBs: s > 0 ? +(grew / s).toFixed(1) : null,
+        };
+      })(),
       // The HUD's React renders (LAB_REACT=1 builds only): commits a second, their time in ms
       // a second of play, and the longest.
       ...(this.react.length || (L as { __labReactOn?: boolean }).__labReactOn
@@ -825,9 +990,12 @@ window.requestAnimationFrame = (cb: FrameRequestCallback) =>
     } finally {
       rec.inFrame = false;
       frame.cb += performance.now() - s;
+      // (What ran after the arena's last mark: the rest of its frame, and other callbacks.)
+      if (rec.markAt !== null) rec.mark("tail");
       rec.view(frame);
     }
   });
+(L as unknown as { __labMark: (k: string) => void }).__labMark = (k) => rec.mark(k);
 // Vehicle and aircraft physics (build.mjs wraps stepVehicle and stepAircraft): its time, by
 // whether a frame, a snapshot or the in-page match ran it.
 (L as unknown as { __labPhys: (ms: number) => void }).__labPhys = (ms) => rec.phys(ms);
@@ -1187,6 +1355,17 @@ const sumMap = (m: Map<unknown, number>) => {
       };
     }
 }
+// Program switches per frame (always counted: one increment a call), and the hooks that
+// build.mjs puts into three's `render` and the props' stream (final rendering audit).
+{
+  const up = proto.useProgram;
+  proto.useProgram = function (this: WebGL2RenderingContext, p: WebGLProgram | null) {
+    rec.progSwitch();
+    return up.call(this, p);
+  };
+}
+(L as unknown as { __labRP: (k: number, v: number) => void }).__labRP = (k, v) => rec.rpart(k, v);
+(L as unknown as { __labEv: (name: string) => void }).__labEv = (name) => rec.event(name);
 const gqp = proto.getQueryParameter;
 proto.getQueryParameter = function (this: WebGL2RenderingContext, q: WebGLQuery, pname: GLenum) {
   const v = gqp.call(this, q, pname);

@@ -1,6 +1,7 @@
 import { skipWhileEmpty } from "../empty-pool";
 import * as THREE from "three";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { setInstanceMatrix } from "../matrix-floats";
 
 /**
  * The players' ram-air parachute (owner's parachute spec, 2026-11-05; model built by
@@ -241,7 +242,7 @@ export function createFarCanopies(template: CanopyTemplate, max: number) {
       p.set(feet.x, feet.y + HARNESS_Y, feet.z);
       q.setFromEuler(e.set(0, heading, bank, "YXZ"));
       s.setScalar(scale);
-      mesh.setMatrixAt(mesh.count++, m.compose(p, q, s));
+      setInstanceMatrix(mesh, mesh.count++, m.compose(p, q, s));
     },
     end() {
       mesh.instanceMatrix.needsUpdate = true;

@@ -462,6 +462,11 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
       const skinForearms: THREE.Mesh[] = [];
       const bareStandIn = skin ? null : new THREE.MeshStandardMaterial();
       if (bareStandIn) owned.materials.push(bareStandIn);
+      // Both hands with as many morph targets, the one with fewer padded with its own pose
+      // (never weighted: its finger weights stop short of it). The two gloves share a material,
+      // and drawn with four targets and then three, three looked its program up again at both
+      // gloves' draws, every frame (final rendering audit, 2026-12-08).
+      const targets = Math.max(rightMorphs.length, leftMorphs.length);
       for (const [side, morphs] of [
         ["R", rightMorphs],
         ["L", leftMorphs],
@@ -469,13 +474,20 @@ export function createKarambitViewmodel(parent: THREE.Object3D, variant: Viewmod
         const hand = hands[side];
         const built = base[side];
         const geometry = built.gloves;
-        geometry.morphAttributes.position = morphs.map((m) => m.getAttribute("position"));
-        geometry.morphAttributes.normal = morphs.map((m) => m.getAttribute("normal"));
+        const position = morphs.map((m) => m.getAttribute("position"));
+        const normal = morphs.map((m) => m.getAttribute("normal"));
+        while (position.length < targets) {
+          position.push(geometry.getAttribute("position"));
+          normal.push(geometry.getAttribute("normal"));
+        }
+        geometry.morphAttributes.position = position;
+        geometry.morphAttributes.normal = normal;
         geometry.morphTargetsRelative = false;
         owned.geometry.push(geometry, ...morphs);
         hand.gloves = new THREE.Mesh(geometry, gloveMaterial);
         hand.gloves.name = `karambit-gloves-${side}`;
-        hand.gloves.morphTargetInfluences = morphs.map(() => 0);
+        // (One weight a target, the padding's always 0: three sums them for the pose's own.)
+        hand.gloves.morphTargetInfluences = position.map(() => 0);
         hand.content.add(hand.gloves);
         const armParts: THREE.Mesh[] = [];
         // (Under a full-length sleeve the bare forearm is kept hidden, for a character skin with

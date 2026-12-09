@@ -118,7 +118,10 @@ export function createAircraftRenderer(scene: THREE.Scene, loader: GLTFLoader, b
   // The far model at once (71 kB): the aircraft is seen from anywhere on the island.
   const ready = load(2);
 
-  // The propeller's disc at speed (the blades blur into it).
+  // The propeller's disc at speed (the blades blur into it). One pass for both its faces: a
+  // flat disc's back never lies behind its front, and three draws a see-through two-sided
+  // material in two passes otherwise, flipping its side and looking its program up again for
+  // each (twice a frame wherever the aircraft is in view; final rendering audit, 2026-12-08).
   const disc = new THREE.Mesh(
     new THREE.CircleGeometry(0.95, 40),
     new THREE.MeshBasicMaterial({
@@ -127,6 +130,7 @@ export function createAircraftRenderer(scene: THREE.Scene, loader: GLTFLoader, b
       opacity: 0,
       depthWrite: false,
       side: THREE.DoubleSide,
+      forceSinglePass: true,
     }),
   );
   disc.position.set(PIVOTS.prop[0], PIVOTS.prop[1], PIVOTS.prop[2] - 0.12);

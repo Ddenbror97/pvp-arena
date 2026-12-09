@@ -6,6 +6,7 @@ import { drawGlassOnce } from "./blended-once";
 import { fetchFpsAsset, fpsAssetHashesBuilt } from "./asset-cache";
 import { sizedPictures } from "./sized-pictures";
 import { installSkinWeightNormalizer } from "./skin-weights";
+import { typedSkeleton } from "./matrix-floats";
 
 type AssetEntry = {
   refs: number;
@@ -239,7 +240,12 @@ export function cloneAuthoredModel(source: THREE.Object3D) {
   };
   root.traverse((object) => {
     if (object instanceof THREE.Mesh) {
-      if (object instanceof THREE.SkinnedMesh) skeletons.add(object.skeleton);
+      if (object instanceof THREE.SkinnedMesh) {
+        skeletons.add(object.skeleton);
+        // Its bones copied to the GPU's array without garbage, every frame it is drawn
+        // (matrix-floats.ts).
+        typedSkeleton(object.skeleton);
+      }
       object.frustumCulled = false;
       object.castShadow = object.receiveShadow = true;
       object.material = Array.isArray(object.material)
