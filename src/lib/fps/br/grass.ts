@@ -185,6 +185,16 @@ const GROW = 2;
 const PREPARE_MARGIN = 16;
 /** Far cells scattered late join the buffers at most this often (ms). */
 const LATE_MS = 250;
+/**
+ * Within this far (m) above the grass's reach (a canopy coming down, an aircraft flying low), the
+ * ground under the camera is scattered ahead, SCATTER_MS a frame (`approach`). The frame that
+ * came within reach used to scatter all of it at once, as a teleport does (`must` in update):
+ * on Intel UHD a canopy's landing, one frame of 55 ms (54 of them here); on the RTX 2050 an
+ * aircraft at full speed dipping under the standard tier's 150 m, one of 97 ms, 96 here (final
+ * rendering audit, 2026-12-08). What is scattered is what that frame would have scattered, only
+ * sooner: the same cells, the same clumps, drawn from the same moment.
+ */
+const APPROACH_M = 60;
 /** The refinement steps (share of clumps a cell holds). */
 const LEVELS = [FLOOR + 0.015, 0.1, 0.25, 0.55, 1] as const;
 /**
@@ -514,6 +524,9 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
     lastX = NaN,
     lastZ = NaN,
     lastAt = 0;
+  /** Above the reach (`approach`): the camera's cell when all round it was last scattered. */
+  let aheadCx = NaN,
+    aheadCz = NaN;
   let lastCx = NaN,
     lastCz = NaN,
     lastRange = -1,
@@ -653,6 +666,58 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
     builtYaw = NaN;
     dirty = true;
   };
+  /**
+   * Every clump of the ground within reach of (x, z) that the arriving frame scatters whatever it
+   * costs (`must` in update) and a margin, nearest first in square rings, until `ms` has gone
+   * (at least one cell): true once it is all there.
+   */
+  const scatterAround = (x: number, z: number, ms: number) => {
+    const reach = uniforms.uNear.value + REBUILD_MAX + PREPARE_MARGIN;
+    const cx = Math.floor(x / GRASS.cell),
+      cz = Math.floor(z / GRASS.cell);
+    const n = Math.ceil(reach / GRASS.cell) + 1;
+    const until = performance.now() + ms;
+    let made = 0;
+    for (let ring = 0; ring <= n; ring++)
+      for (let j = -ring; j <= ring; j++) {
+        const edge = j === -ring || j === ring;
+        for (let i = -ring; i <= ring; i += edge ? 1 : 2 * ring || 1) {
+          const d = flat((cx + i + 0.5) * GRASS.cell - x, (cz + j + 0.5) * GRASS.cell - z);
+          if (d - GRASS.cell * 0.71 > reach) continue;
+          const k = key(cx + i, cz + j);
+          let cell = cells.get(k);
+          const had = cell?.upTo ?? 0;
+          // (Every clump: this ground is within the full-density distance once there.)
+          if (had >= 1) continue;
+          if (made > 0 && performance.now() > until) return false;
+          if (!cell) cells.set(k, (cell = newCell(cx + i, cz + j)));
+          addToCell(cell, scatter.cell(cx + i, cz + j, 1, had));
+          cell.upTo = 1;
+          made++;
+        }
+      }
+    return true;
+  };
+  /**
+   * Above the reach, within APPROACH_M of it: the ground under the camera scattered ahead. Cells
+   * left behind as it moves on are forgotten as update forgets them in range, so a long flight
+   * keeps no more than it is about to need.
+   */
+  const approach = (x: number, z: number) => {
+    const cx = Math.floor(x / GRASS.cell),
+      cz = Math.floor(z / GRASS.cell);
+    // (All of it there round this cell already: nothing to look at until the camera moves on.)
+    if (cx === aheadCx && cz === aheadCz) return;
+    if (!scatterAround(x, z, SCATTER_MS)) return;
+    aheadCx = cx;
+    aheadCz = cz;
+    const reach = uniforms.uNear.value + REBUILD_MAX + PREPARE_MARGIN;
+    const n = Math.ceil(reach / GRASS.cell) + 1;
+    if (cells.size > 2 * (2 * n + 1) ** 2)
+      for (const [k, c] of cells)
+        if (flat((c.cx + 0.5) * GRASS.cell - x, (c.cz + 0.5) * GRASS.cell - z) > reach + 48)
+          cells.delete(k);
+  };
   const viewDir = new THREE.Vector3(),
     look = new THREE.Vector3();
   return {
@@ -666,12 +731,15 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
       uniforms.uGroundOn.value = ground ? 1 : 0;
       viewDir.copy(sun.direction).transformDirection(camera.matrixWorldInverse);
       uniforms.uSunView.value.copy(viewDir);
-      // Off, or from the air (nothing within reach).
-      if (r <= 0 || cam.y - world.hf.heightAt(cam.x, cam.z) > r) {
+      // Off, or from the air (nothing within reach): close above it, the ground below ahead.
+      const h = r > 0 ? cam.y - world.hf.heightAt(cam.x, cam.z) : 0;
+      if (r <= 0 || h > r) {
         if (instances) off();
         lastCx = NaN;
+        if (r > 0 && h <= r + APPROACH_M) approach(cam.x, cam.z);
         return;
       }
+      aheadCx = NaN;
       // The camera's speed, for how far ahead to scatter.
       const at = performance.now();
       if (!Number.isNaN(lastX) && at > lastAt) {
@@ -800,36 +868,12 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
       // Off, or a view from the air (update draws none there).
       if (r <= 0 || y - world.hf.heightAt(x, z) > r) return true;
       // What the arriving frame scatters whatever it costs (`must` in update), and a margin.
-      const reach = uniforms.uNear.value + REBUILD_MAX + PREPARE_MARGIN;
-      const cx = Math.floor(x / GRASS.cell),
-        cz = Math.floor(z / GRASS.cell);
-      const n = Math.ceil(reach / GRASS.cell) + 1;
-      const until = performance.now() + ms;
-      let made = 0;
-      // Square rings outward: the nearest ground first, as update has it.
-      for (let ring = 0; ring <= n; ring++)
-        for (let j = -ring; j <= ring; j++) {
-          const edge = j === -ring || j === ring;
-          for (let i = -ring; i <= ring; i += edge ? 1 : 2 * ring || 1) {
-            const d = flat((cx + i + 0.5) * GRASS.cell - x, (cz + j + 0.5) * GRASS.cell - z);
-            if (d - GRASS.cell * 0.71 > reach) continue;
-            const k = key(cx + i, cz + j);
-            let cell = cells.get(k);
-            const had = cell?.upTo ?? 0;
-            // (Every clump: this ground is within the full-density distance once there.)
-            if (had >= 1) continue;
-            if (made > 0 && performance.now() > until) return false;
-            if (!cell) cells.set(k, (cell = newCell(cx + i, cz + j)));
-            addToCell(cell, scatter.cell(cx + i, cz + j, 1, had));
-            cell.upTo = 1;
-            made++;
-          }
-        }
-      return true;
+      return scatterAround(x, z, ms);
     },
     setRange(m) {
       uniforms.uRange.value = Math.max(0, m);
       uniforms.uNear.value = grassNear(uniforms.uRange.value);
+      aheadCx = NaN;
     },
     setViewCut,
     stats() {
