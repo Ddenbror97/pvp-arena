@@ -151,9 +151,9 @@ export function BrKeyBindings({
 
 /** The presets as the player sees them (quality-tier.ts: low, balanced, standard). */
 const PRESETS: ReadonlyArray<{ value: BrTier; detail: string }> = [
-  { value: "low", detail: "Steadiest frame rate: 720p, no anti-aliasing, smaller textures" },
-  { value: "balanced", detail: "900p, anti-aliasing, lighter ground detail" },
-  { value: "standard", detail: "Full resolution and textures, the most detail" },
+  { value: "low", detail: "Steadiest frame rate: 720p, light edge smoothing, smaller textures" },
+  { value: "balanced", detail: "900p, light edge smoothing, lighter ground detail" },
+  { value: "standard", detail: "Full resolution and textures, 4× anti-aliasing" },
 ];
 const RANK: Record<BrTier, number> = { low: 0, balanced: 1, standard: 2 };
 
