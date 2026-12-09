@@ -361,6 +361,7 @@ export function GameSettings({
           <button
             type="button"
             className="duel-primary"
+            data-fullscreen-restore
             onClick={onResume}
             disabled={leavingPractice}
           >

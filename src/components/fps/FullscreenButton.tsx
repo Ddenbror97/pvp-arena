@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Maximize, Minimize } from "lucide-react";
+import { fullscreenChosen } from "@/lib/fps/fullscreen";
 
 /** Fullscreen the document so portalled Esc menus remain available in every FPS mode. */
 export function FullscreenButton({
@@ -33,8 +34,14 @@ export function FullscreenButton({
         if (pending) return;
         setPending(true);
         try {
-          if (document.fullscreenElement) await document.exitFullscreen();
-          else await document.documentElement.requestFullscreen();
+          // The player's choice: kept (fullscreen.ts does not put it back).
+          if (document.fullscreenElement) {
+            fullscreenChosen(false);
+            await document.exitFullscreen();
+          } else {
+            fullscreenChosen(true);
+            await document.documentElement.requestFullscreen();
+          }
           setFullscreen(!!document.fullscreenElement);
         } catch {
           onError?.("Fullscreen is unavailable in this browser.");

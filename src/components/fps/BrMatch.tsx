@@ -50,6 +50,7 @@ import {
 } from "./BrHud";
 import { reloadIfStale } from "@/lib/build-freshness";
 import { NetworkWarning } from "./NetworkWarning";
+import { useFullscreenKeeper } from "@/lib/fps/fullscreen";
 import "./duel.css";
 import "./br.css";
 import { wantedChute, wantedPack, wantedSkin } from "@/lib/fps/skin-request";
@@ -442,6 +443,9 @@ export function BrMatch() {
     return () => clearTimeout(t);
   }, [tabletCoach]);
   const onFoot = !!hud?.onFoot;
+  /** Eliminated (spectating), and the match over (the result shown). */
+  const out = feed.out,
+    finished = !!hud?.result;
   useEffect(() => {
     const set = (next: typeof overlay) => {
       setInventory(next === "inventory");
@@ -467,6 +471,10 @@ export function BrMatch() {
         if (overlay) {
           e.preventDefault();
           set(null);
+        } else if (out && !finished && !document.pointerLockElement) {
+          // Spectating with the mouse free: Esc offers to leave.
+          e.preventDefault();
+          setConfirmLeave(true);
         }
         return;
       }
@@ -480,17 +488,33 @@ export function BrMatch() {
     };
     addEventListener("keydown", f);
     return () => removeEventListener("keydown", f);
-  }, [overlay, onFoot, hasTablet, brSettings.binds, settingsOpen, confirmLeave]);
+  }, [overlay, onFoot, hasTablet, brSettings.binds, settingsOpen, confirmLeave, out, finished]);
   // Escape releases the mouse (the browser's rule); with no screen open, the settings open.
   const overlayRef = useRef(overlay);
   overlayRef.current = overlay;
   const wasLocked = useRef(false);
+  /** The mouse was let go because you were eliminated (not by Esc): no menu for that. */
+  const outUnlock = useRef(false);
   useEffect(() => {
-    if (wasLocked.current && !locked && !overlayRef.current && ready && !feed.out)
-      setSettingsOpen(true);
+    if (wasLocked.current && !locked && !overlayRef.current && ready) {
+      // Eliminated (spectating): Esc offers to leave (owner, 2026-12-09: "when spectating in
+      // battle royale, Esc should open leave game window").
+      if (outUnlock.current) outUnlock.current = false;
+      else if (!feed.out) setSettingsOpen(true);
+      else if (!finished) setConfirmLeave(true);
+    }
     if (locked) setSettingsOpen(false);
     wasLocked.current = locked;
-  }, [locked, ready, feed.out]);
+  }, [locked, ready, feed.out, finished]);
+  // Eliminated: the mouse is let go at once, so Spectate and Leave match can be clicked (owner,
+  // 2026-12-09: "when player die the mouse unlocks so he can click spectate etc").
+  useEffect(() => {
+    if (!feed.out || !document.pointerLockElement) return;
+    outUnlock.current = true;
+    document.exitPointerLock();
+  }, [feed.out]);
+  // Full screen stays through a window switch, Esc opens the menu (fullscreen.ts).
+  useFullscreenKeeper(ready);
   // An eliminated player's inventory closes (the map stays: spectators may look).
   useEffect(() => {
     if (hud?.kit?.dead && inventory) setInventory(false);
