@@ -12,7 +12,9 @@ export async function homeVideoResponse(request: Request, env: unknown): Promise
   if (new URL(request.url).pathname !== PATH) return null;
   if (request.method !== "GET" && request.method !== "HEAD")
     return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-  const bucket = (env as { HOME_MEDIA?: Bucket } | undefined)?.HOME_MEDIA;
+  const bucket =
+    (env as { HOME_MEDIA?: Bucket } | undefined)?.HOME_MEDIA ??
+    (globalThis as { __env__?: { HOME_MEDIA?: Bucket } }).__env__?.HOME_MEDIA;
   if (!bucket) return new Response(null, { status: 503 });
   const key = "home-gameplay-original-v1.mp4";
   const meta = await bucket.head(key);
