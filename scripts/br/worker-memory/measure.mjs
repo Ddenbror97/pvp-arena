@@ -23,6 +23,9 @@
  *   --heap    the JS heap V8 may grow to before it must collect (MB, default 48; 0: no cap)
  *   --seed    the match ids' first hex digits (the seeds of their bots and loot; default: fixed,
  *             so a run is reproducible; "random" for new ones each run)
+ *   --single=N  then N more ticks of each match one request each, timed one by one (p95, p99)
+ *   --cycles=K  the rooms' whole life K times over in the one isolate (new matches each time:
+ *             with --cleanup, what each cycle leaves behind shows a leak)
  *   --trees=all  generate every cell of the island's trees first: the tree cache (the
  *             isolate's, shared by its rooms, never emptied) as in an isolate that has run
  *             matches all over the island, about 3 MB more than a fresh isolate's two matches
@@ -61,6 +64,10 @@ const ROOMS = Math.max(1, Number(arg("rooms", 2))),
   CLEANUP = process.argv.includes("--cleanup"),
   SEED = arg("seed", "fixed"),
   TREES = arg("trees", ""),
+  // --single=N: N more ticks of each match, one a request, timed one by one (p95, p99).
+  SINGLE = Number(arg("single", 0)),
+  // --cycles=K: the rooms' whole life K times over in the one isolate, each with new matches.
+  CYCLES = Math.max(1, Number(arg("cycles", 1))),
   /** How long a room nobody is connected to keeps its match in the cleanup stage (ms). */
   EMPTY_ROOM_MS = 3000,
   LIMIT = Number(arg("limit", 128)),
@@ -234,7 +241,8 @@ const begin = (name) => {
  * Each tick request's time per tick it ran (ms, measured here: the Worker's own clock does
  * not advance while it computes), by stage.
  */
-const calls = new Map();
+const calls = new Map(),
+  singles = new Map();
 const quantile = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))];
 const timing = (list) => {
   if (!list?.length) return undefined;
@@ -242,6 +250,8 @@ const timing = (list) => {
   return {
     n: sorted.length,
     meanMs: +(sorted.reduce((a, b) => a + b, 0) / sorted.length).toFixed(3),
+    p50Ms: +quantile(sorted, 0.5).toFixed(3),
+    p95Ms: +quantile(sorted, 0.95).toFixed(3),
     p99Ms: +quantile(sorted, 0.99).toFixed(3),
     p999Ms: +quantile(sorted, 0.999).toFixed(3),
     maxMs: +sorted.at(-1).toFixed(3),
@@ -261,9 +271,20 @@ const end = async (name, startedAt) => {
     name === "cold-start"
       ? during.at(-1)
       : late.reduce((m, s) => (s.used < m.used ? s : m), late[0]);
+  // What the matches allocate (the heap's rises between samples, a lower bound: a collection
+  // between two samples hides what was made before it) and the collections seen (drops > 1 MB).
+  let allocated = 0,
+    collections = 0;
+  for (let k = 1; k < during.length; k++) {
+    const d = during[k].heap - during[k - 1].heap;
+    if (d > 0) allocated += d;
+    else if (d < -1) collections++;
+  }
   report.stages.push({
     stage: name,
     seconds,
+    allocatedMBps: +(allocated / Math.max(seconds, 1e-3)).toFixed(2),
+    collections,
     peakMB: top.used,
     peakHeapMB: top.heap,
     peakBuffersMB: top.buffers,
@@ -273,6 +294,7 @@ const end = async (name, startedAt) => {
     lowBuffersMB: low.buffers,
     samples: during.length,
     ...(calls.has(name) && { request: timing(calls.get(name)) }),
+    ...(singles.has(name) && { tick: timing(singles.get(name)) }),
   });
 };
 /** A full collection (the inspector's), then the heap in use: what the isolate truly holds. */
@@ -347,8 +369,9 @@ const tick = async (matchId, n) => {
   );
   if (r.status !== 200) throw new Error(`tick ${r.status}: ${await r.text()}`);
   const result = await r.json();
-  if (!calls.has(at)) calls.set(at, []);
-  calls.get(at).push((performance.now() - started) / n);
+  const into = n === 1 && SINGLE > 0 ? singles : calls;
+  if (!into.has(at)) into.set(at, []);
+  into.get(at).push((performance.now() - started) / n);
   return result;
 };
 /** What each match has seen: its first answer (the loot as rolled) and its latest. */
@@ -367,61 +390,83 @@ try {
   await new Promise((r) => setTimeout(r, 200));
   await sample();
   report.baselineMB = samples.at(-1)?.used ?? null;
-  // Fixed ids by default: the seeds (route, bots, loot) and so the matches are the same each run.
-  const ids = Array.from({ length: ROOMS }, (_, i) =>
-    SEED === "random"
-      ? crypto.randomUUID()
-      : `${(parseInt(SEED === "fixed" ? "5eed0000" : SEED, 16) + i * 0x1111).toString(16).padStart(8, "0").slice(-8)}-0000-4000-8000-00000000000${i}`,
-  );
-  // As after a deploy: the first player's room, and a second asking while the island loads.
-  let at = begin("cold-start");
-  await Promise.all(
-    ids.slice(0, 2).map((id, i) => join(id, `00000000-0000-4000-8000-00000000000${i}`)),
-  );
-  const matchAt = Date.now();
-  await end("cold-start", at);
-  await end("first-match", matchAt);
-  for (let i = 2; i < ROOMS; i++) {
-    at = begin(`room-${i + 1}`);
-    await join(ids[i], `00000000-0000-4000-8000-00000000000${i}`);
-    await end(`room-${i + 1}`, at);
-  }
-  if (ACTIVE > 0) {
-    // The warm-up and the flight, until every player of every match is on the ground.
-    at = begin("flight");
-    const grounded = () => ids.every((id) => seen.get(id)?.last.phase === "active");
-    for (let done = 0; done < FLIGHT_MAX && !grounded(); done += 150) await tickAll(ids, 150);
-    await end("flight", at);
-    if (!grounded()) throw new Error(`matches still in the air after ${FLIGHT_MAX} ticks`);
-    // The ground game: bots loot, open doors, break glass and fight.
-    at = begin("active");
-    for (let done = 0; done < ACTIVE; done += 150) await tickAll(ids, Math.min(150, ACTIVE - done));
-    await end("active", at);
-    report.retainedMB = await collected();
-    report.matches = ids.map((id) => {
-      const { first, last } = seen.get(id);
-      return { ...last, lootTaken: first.lootLeft - last.lootLeft };
-    });
-    report.match = report.matches.at(-1);
-  } else if (TICKS > 0) {
-    at = begin("matches");
-    let last = null;
-    for (let done = 0; done < TICKS; done += 150)
-      for (const id of ids) last = await tick(id, Math.min(150, TICKS - done));
-    report.match = last;
-    await end("matches", at);
-    report.retainedMB = await collected();
-  }
-  if (CLEANUP) {
-    // Everybody leaves: each room lets its match go once it has been empty EMPTY_ROOM_MS.
-    at = begin("cleanup");
-    for (const socket of sockets.splice(0))
-      try {
-        socket.close(1000, "done");
-      } catch {}
-    await new Promise((r) => setTimeout(r, EMPTY_ROOM_MS + 4000));
-    await end("cleanup", at);
-    report.cleanupRetainedMB = await collected();
+  for (let cycle = 1; cycle <= CYCLES; cycle++) {
+    // Each cycle's stages are named apart (the first keeps the plain names).
+    const named = (stage) => (cycle === 1 ? stage : `${stage}#${cycle}`);
+    // Fixed ids by default: the seeds (route, bots, loot) and so the matches are the same each
+    // run; each cycle its own.
+    const ids = Array.from({ length: ROOMS }, (_, i) =>
+      SEED === "random"
+        ? crypto.randomUUID()
+        : `${(parseInt(SEED === "fixed" ? "5eed0000" : SEED, 16) + i * 0x1111 + (cycle - 1) * 0x100000).toString(16).padStart(8, "0").slice(-8)}-0000-4000-8000-00000000000${i}`,
+    );
+    let at;
+    if (cycle === 1) {
+      // As after a deploy: the first player's room, and a second asking while the island loads.
+      at = begin("cold-start");
+      await Promise.all(
+        ids.slice(0, 2).map((id, i) => join(id, `00000000-0000-4000-8000-00000000000${i}`)),
+      );
+      const matchAt = Date.now();
+      await end("cold-start", at);
+      await end("first-match", matchAt);
+      for (let i = 2; i < ROOMS; i++) {
+        at = begin(`room-${i + 1}`);
+        await join(ids[i], `00000000-0000-4000-8000-00000000000${i}`);
+        await end(`room-${i + 1}`, at);
+      }
+    } else {
+      at = begin(named("rooms"));
+      for (let i = 0; i < ROOMS; i++) await join(ids[i], `00000000-0000-4000-8000-00000000000${i}`);
+      await end(named("rooms"), at);
+    }
+    const result = {};
+    if (ACTIVE > 0) {
+      // The warm-up and the flight, until every player of every match is on the ground.
+      at = begin(named("flight"));
+      const grounded = () => ids.every((id) => seen.get(id)?.last.phase === "active");
+      for (let done = 0; done < FLIGHT_MAX && !grounded(); done += 150) await tickAll(ids, 150);
+      await end(named("flight"), at);
+      if (!grounded()) throw new Error(`matches still in the air after ${FLIGHT_MAX} ticks`);
+      // The ground game: bots loot, open doors, break glass and fight.
+      at = begin(named("active"));
+      for (let done = 0; done < ACTIVE; done += 150)
+        await tickAll(ids, Math.min(150, ACTIVE - done));
+      // Then single ticks, each its own request: the tick's own spread (p95, p99).
+      for (let k = 0; k < SINGLE; k++) await tickAll(ids, 1);
+      await end(named("active"), at);
+      result.retainedMB = await collected();
+      result.matches = ids.map((id) => {
+        const { first, last } = seen.get(id);
+        return { ...last, lootTaken: first.lootLeft - last.lootLeft };
+      });
+    } else if (TICKS > 0) {
+      at = begin(named("matches"));
+      let last = null;
+      for (let done = 0; done < TICKS; done += 150)
+        for (const id of ids) last = await tick(id, Math.min(150, TICKS - done));
+      result.matches = [last];
+      await end(named("matches"), at);
+      result.retainedMB = await collected();
+    }
+    if (CLEANUP) {
+      // Everybody leaves: each room lets its match go once it has been empty EMPTY_ROOM_MS.
+      at = begin(named("cleanup"));
+      for (const socket of sockets.splice(0))
+        try {
+          socket.close(1000, "done");
+        } catch {}
+      await new Promise((r) => setTimeout(r, EMPTY_ROOM_MS + 4000));
+      await end(named("cleanup"), at);
+      result.cleanupRetainedMB = await collected();
+    }
+    (report.cycles ??= []).push(result);
+    if (cycle === 1) {
+      report.retainedMB = result.retainedMB;
+      report.cleanupRetainedMB = result.cleanupRetainedMB;
+      if (ACTIVE > 0) report.matches = result.matches;
+      report.match = result.matches?.at(-1);
+    }
   }
 } catch (error) {
   failure = error;
@@ -434,7 +479,7 @@ report.peakMB = Math.max(0, ...report.stages.map((s) => s.peakMB));
 report.committedMB = Math.max(0, ...report.stages.map((s) => s.committedMB));
 // The budget's number: the matches' stage ("active" in the ground game), not the cleanup after.
 report.lowMB =
-  report.stages.findLast((s) => s.stage === "active" || s.stage === "matches")?.lowMB ??
+  report.stages.find((s) => s.stage === "active" || s.stage === "matches")?.lowMB ??
   report.stages.at(-1)?.lowMB ??
   null;
 for (const socket of sockets)
@@ -464,11 +509,20 @@ else {
     console.log(
       `${s.stage.padEnd(12)} ${f(s.seconds)}  ${f(s.peakMB)} ${f(s.peakHeapMB)} ${f(s.peakBuffersMB)}     ${f(s.committedMB)}  ${f(s.lowMB)} ${f(s.lowHeapMB)} ${f(s.lowBuffersMB)}   n=${s.samples}`,
     );
-  for (const s of report.stages)
+  for (const s of report.stages) {
     if (s.request)
       console.log(
-        `${s.stage.padEnd(12)} ms a tick (a request of 150): mean ${s.request.meanMs}, p99 ${s.request.p99Ms}, max ${s.request.maxMs} (n=${s.request.n})`,
+        `${s.stage.padEnd(12)} ms a tick (a request of 150): mean ${s.request.meanMs}, p99 ${s.request.p99Ms}, max ${s.request.maxMs} (n=${s.request.n}); allocated ≥${s.allocatedMBps} MB/s, ${s.collections} collections`,
       );
+    if (s.tick)
+      console.log(
+        `${s.stage.padEnd(12)} ms a single tick (with its request): p50 ${s.tick.p50Ms}, p95 ${s.tick.p95Ms}, p99 ${s.tick.p99Ms}, max ${s.tick.maxMs} (n=${s.tick.n})`,
+      );
+  }
+  if ((report.cycles?.length ?? 0) > 1)
+    console.log(
+      `cycles (retained with the matches → once let go): ${report.cycles.map((c) => `${c.retainedMB} → ${c.cleanupRetainedMB}`).join(", ")}`,
+    );
   for (const m of report.matches ?? [])
     console.log(
       `match: ${m.phase} tick ${m.tick}, landed ${m.landed}, alive ${m.alive}, loot taken ${m.lootTaken}, doors opened ${m.doorsOpened}, panes broken ${m.panesBroken}, fences ${m.fencesBroken}, damage ${m.damage}, kills ${m.kills}`,
