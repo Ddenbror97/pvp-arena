@@ -11,7 +11,7 @@ const env = {
   },
 };
 const request = (range?: string, method = "GET") =>
-  new Request("https://example.com/media/home-gameplay-original-v1.mp4", {
+  new Request("https://example.com/media/home-gameplay-faststart-v1.mp4", {
     method,
     headers: range ? { range } : {},
   });

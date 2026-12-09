@@ -30,7 +30,6 @@
   inset: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
 }
 .strike-stage-video.is-playing { opacity: 1; }
 .strike-stage-shade {
