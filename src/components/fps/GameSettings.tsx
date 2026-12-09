@@ -1,5 +1,5 @@
 import { FullscreenButton } from "./FullscreenButton";
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -10,12 +10,19 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { soundMuted, subscribeSound, toggleSoundMuted } from "@/lib/sound";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import type { StrikeSettings } from "@/lib/fps/settings";
+import {
+  DEFAULT_SOUND_MIX,
+  SOUND_SLIDERS,
+  type SoundMode,
+  type StrikeSettings,
+} from "@/lib/fps/settings";
 export const CROSSHAIRS = ["Dynamic cross", "Dot", "Circle", "Cross and dot", "Static cross"];
 const COLORS = ["#ffffff", "#4ade80", "#67e8f9", "#c084fc", "#facc15", "#ef4444"];
 const TABS = [
   { id: "game", label: "Game", icon: SlidersHorizontal },
+  { id: "audio", label: "Audio", icon: Volume2 },
   { id: "crosshair", label: "Crosshair", icon: Crosshair },
   { id: "keys", label: "Key bindings", icon: Keyboard },
 ] as const;
@@ -55,6 +62,7 @@ export function GameSettings({
   general,
   extra,
   mode = "1v1 Duel",
+  sound = "duel",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -70,10 +78,20 @@ export function GameSettings({
   general?: ReactNode;
   extra?: ReactNode;
   mode?: string;
+  /** Which mode's sounds the Audio tab lists (settings.ts SOUND_SLIDERS). */
+  sound?: SoundMode;
 }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("game");
   const id = useId();
-  const lastVolume = useRef(settings.volume || 1);
+  // The site's sound switch (lib/sound.ts): the same in all three modes and the site's header.
+  const muted = useSyncExternalStore(
+    (listener) => {
+      const unsubscribe = subscribeSound(listener);
+      return () => void unsubscribe();
+    },
+    soundMuted,
+    () => false,
+  );
   const tabs = TABS.filter((t) => t.id !== "keys" || extra);
   return (
     <Dialog
@@ -144,7 +162,7 @@ export function GameSettings({
                   <div className="strike-section-heading">
                     <div>
                       <h3>Stay in control</h3>
-                      <p>Your aim, audio and display.</p>
+                      <p>Your aim and display. Sound levels are under Audio.</p>
                     </div>
                   </div>
                   {matchNotice}
@@ -153,17 +171,11 @@ export function GameSettings({
                       <div>
                         <button
                           type="button"
-                          aria-pressed={settings.volume === 0}
-                          onClick={() => {
-                            if (settings.volume > 0) lastVolume.current = settings.volume;
-                            onChange({
-                              ...settings,
-                              volume: settings.volume > 0 ? 0 : lastVolume.current,
-                            });
-                          }}
+                          aria-pressed={muted}
+                          onClick={() => toggleSoundMuted()}
                         >
-                          {settings.volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                          {settings.volume === 0 ? "Enable audio" : "Mute audio"}
+                          {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                          {muted ? "Enable audio" : "Mute audio"}
                         </button>
                         <FullscreenButton />
                       </div>
@@ -188,11 +200,37 @@ export function GameSettings({
                         Slower, precise aim <span>Faster turns</span>
                       </small>
                     </label>
+                    {general}
+                  </section>
+                </>
+              )}
+              {tab === "audio" && (
+                <>
+                  <div className="strike-section-heading">
+                    <div>
+                      <h3>Hear what matters</h3>
+                      <p>Each kind of sound in this mode on its own level.</p>
+                    </div>
+                  </div>
+                  {muted && (
+                    <div className="strike-audio-muted" role="status">
+                      <VolumeX size={16} />
+                      <span>Game audio is muted.</span>
+                      <button
+                        type="button"
+                        className="strike-text-button"
+                        onClick={() => toggleSoundMuted()}
+                      >
+                        Enable audio
+                      </button>
+                    </div>
+                  )}
+                  <section className="strike-settings-card" aria-label="Audio">
                     <label className="strike-slider">
-                      <span>Sound volume</span>
+                      <span>Master volume</span>
                       <output>{Math.round(settings.volume * 100)}%</output>
                       <input
-                        aria-label="Sound volume"
+                        aria-label="Master volume"
                         type="range"
                         min="0"
                         max="1"
@@ -200,8 +238,43 @@ export function GameSettings({
                         value={settings.volume}
                         onChange={(e) => onChange({ ...settings, volume: Number(e.target.value) })}
                       />
+                      <small>Everything in the match</small>
                     </label>
-                    {general}
+                    {SOUND_SLIDERS[sound].map(({ group, label, detail }) => (
+                      <label className="strike-slider" key={group}>
+                        <span>{label}</span>
+                        <output>{Math.round(settings.mix[group] * 100)}%</output>
+                        <input
+                          aria-label={label}
+                          type="range"
+                          min="0"
+                          max="1"
+                          step="0.01"
+                          value={settings.mix[group]}
+                          onChange={(e) =>
+                            onChange({
+                              ...settings,
+                              mix: { ...settings.mix, [group]: Number(e.target.value) },
+                            })
+                          }
+                        />
+                        <small>{detail}</small>
+                      </label>
+                    ))}
+                    <div className="strike-audio-foot">
+                      <small>
+                        Saved on this device. A level is shared by every mode with that sound.
+                      </small>
+                      <button
+                        type="button"
+                        className="strike-text-button"
+                        onClick={() =>
+                          onChange({ ...settings, volume: 1, mix: { ...DEFAULT_SOUND_MIX } })
+                        }
+                      >
+                        Reset audio
+                      </button>
+                    </div>
                   </section>
                 </>
               )}

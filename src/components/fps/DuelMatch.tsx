@@ -175,6 +175,7 @@ export function DuelMatch({
   useEffect(() => {
     arena.current?.setSensitivity(settings.sensitivity);
     sound.current?.setVolume(settings.volume);
+    sound.current?.setMix(settings.mix);
     saveStrikeSettings(settings);
   }, [settings]);
   const match = view.data;
@@ -348,6 +349,7 @@ export function DuelMatch({
                   sound.current ??= createCombatAudio(() => arena.current?.audioPresentation());
                   sound.current.setMuted(soundMuted());
                   sound.current.setVolume(settingsRef.current.volume);
+                  sound.current.setMix(settingsRef.current.mix);
                   void sound.current.ready();
                 } catch {
                   /* Audio availability must never block mouse capture. */
@@ -582,6 +584,7 @@ export function DuelMatch({
           sound.current = createCombatAudio(() => arena.current?.audioPresentation());
         sound.current.setMuted(muted);
         sound.current.setVolume(settingsRef.current.volume);
+        sound.current.setMix(settingsRef.current.mix);
         void sound.current.unlock().catch(() => {});
       } catch {
         /* Audio availability must not prevent entering an authenticated match. */
@@ -900,6 +903,7 @@ export function DuelMatch({
       />
       <GameSettings
         mode="1v1 Duel"
+        sound="duel"
         displayActions={
           <div>
             {" "}

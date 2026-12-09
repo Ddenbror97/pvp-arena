@@ -26,6 +26,7 @@ const KNIFE_CUES: Record<string, { sample: Sample; gain: number }> = {
 };
 import { footstepPan, STEP_RECORDINGS } from "./footsteps";
 import { fetchSample, footstepVariants, masterChain } from "./audio-core";
+import { SOUND_GROUPS, type SoundGroup, type SoundMix } from "./settings";
 import { distanceFilter } from "./spatial-audio";
 import { characterSide } from "./sides";
 import { consumeShotPrediction } from "./trigger-feedback";
@@ -112,6 +113,34 @@ type Sample =
   | GrenadeSample
   | GrenadeRecording;
 export type { GrenadeCue } from "./grenades/grenade-audio";
+
+/**
+ * Which level a sample plays on (settings.ts SOUND_SLIDERS: the 1v1 shows weapons, footsteps
+ * and hits; Defuse the Bomb the bomb and the announcer too). Everything not named here is a
+ * weapon's: shots, reloads, the knife, the AWP's handling, casings and grenades.
+ */
+export function combatSoundGroup(name: string): SoundGroup {
+  if (name.startsWith("step")) return "footsteps";
+  if (
+    name === "hitMarker" ||
+    name === "shotAt" ||
+    name === "elimination" ||
+    name.startsWith("hurt-")
+  )
+    return "feedback";
+  if (name.startsWith("voice")) return "voice";
+  if (
+    name === "beep" ||
+    name === "explosion" ||
+    name === "c4Explosion" ||
+    name.startsWith("c4Key") ||
+    name === "c4Confirm" ||
+    name === "c4Handle" ||
+    name === "c4Place"
+  )
+    return "objective";
+  return "weapons";
+}
 type Sides = Pick<MatchState, "round" | "bestOf" | "sideVersion">;
 export type CombatAudio = ReturnType<typeof createCombatAudio>;
 /** Recorded, normalized samples; one shared decode per sample and a bounded voice budget. */
@@ -139,6 +168,14 @@ export function createCombatAudio(
   echo.connect(echoFilter);
   echoFilter.connect(echoGain);
   echoGain.connect(master);
+  // One level per kind of sound (settings.ts SoundMix), each into the master.
+  const buses = Object.fromEntries(
+    SOUND_GROUPS.map((group) => {
+      const bus = context.createGain();
+      bus.connect(master);
+      return [group, bus];
+    }),
+  ) as Record<SoundGroup, GainNode>;
   const buffers = new Map<Sample, AudioBuffer>(),
     voices = new Set<AudioBufferSourceNode>(),
     played = { shots: 0, steps: 0, hits: 0, reloads: 0 };
@@ -518,7 +555,7 @@ export function createCombatAudio(
     source.connect(filter);
     filter.connect(level);
     level.connect(panner);
-    panner.connect(master);
+    panner.connect(buses[combatSoundGroup(name)]);
     voices.add(source);
     source.onended = () => {
       voices.delete(source);
@@ -539,6 +576,18 @@ export function createCombatAudio(
     setVolume(value: number) {
       volume = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1;
       master.gain.setTargetAtTime(muted ? 0 : 0.55 * volume, context.currentTime, 0.015);
+    },
+    /** Each kind of sound's level (settings.ts SoundMix), on top of the volume. */
+    setMix(mix: Partial<SoundMix>) {
+      for (const group of SOUND_GROUPS) {
+        const value = mix[group];
+        const level = typeof value === "number" && Number.isFinite(value) ? value : 1;
+        buses[group].gain.setTargetAtTime(
+          Math.max(0, Math.min(1, level)),
+          context.currentTime,
+          0.015,
+        );
+      }
     },
     /** A first-person Karambit animation cue (equip, flip, spin, catch, slash, stab, …). */
     knifeCue(name: string) {
@@ -1058,6 +1107,7 @@ export function createCombatAudio(
       for (const source of voices) source.stop();
       voices.clear();
       buffers.clear();
+      for (const bus of Object.values(buses)) bus.disconnect();
       master.disconnect();
       echo.disconnect();
       echoGain.disconnect();

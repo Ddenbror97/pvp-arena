@@ -335,15 +335,17 @@ describe("placed sounds (br-audio.ts)", () => {
     );
     expect(reverbIn).toBeDefined();
     audio.shot("m4a1s", false, [0, 1.6, -20], 180);
-    const sent = (sound: ReturnType<typeof lastSound>) =>
-      [sound.gain, sound.filter].some((n) => n?.out.includes(reverbIn!));
+    // Into the reverberation through the sound's kind's own send (Esc → Audio levels).
+    const feeds = (n: Node | undefined) =>
+      !!n && n.out.some((o) => o === reverbIn || (o.kind === "gain" && o.out.includes(reverbIn!)));
+    const sent = (sound: ReturnType<typeof lastSound>) => [sound.gain, sound.filter].some(feeds);
     expect(sent(lastSound(made))).toBe(false);
     audio.setUnderground(1, true);
     audio.shot("m4a1s", false, [0, 1.6, -20], 180);
     expect(sent(lastSound(made))).toBe(true);
     // Your own (centred) shot too.
     audio.shot("m4a1s", false, null, 180);
-    expect(lastSound(made).gain.out.includes(reverbIn!)).toBe(true);
+    expect(feeds(lastSound(made).gain)).toBe(true);
     // The return's level follows how far in: none at the mouth.
     const ret = made.find(
       (n) => n.kind === "gain" && made.some((c) => c.kind === "convolver" && c.out.includes(n)),

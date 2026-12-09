@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import {
   readStrikeSettings,
   saveStrikeSettings,
+  DEFAULT_SOUND_MIX,
   DEFAULT_STRIKE_SETTINGS,
 } from "../src/lib/fps/settings";
 afterEach(() => vi.unstubAllGlobals());
@@ -34,6 +35,7 @@ it("saves and restores all five crosshairs and custom colors", () => {
     const value = {
       sensitivity: 1.45,
       volume: 0.35,
+      mix: { ...DEFAULT_SOUND_MIX, footsteps: 0.6, ambience: 0 },
       crosshair,
       color: "#12abcd",
     };

@@ -15,6 +15,11 @@ import {
   gpuFellBackFrom,
   gpuLabel,
   integratedGpu,
+  readBrGraphicsChoice,
+  setBrGraphicsChoice,
+  tierLabel,
+  type BrGraphicsChoice,
+  type BrTier,
   type BrTierInfo,
 } from "@/lib/fps/br/quality-tier";
 
@@ -144,26 +149,80 @@ export function BrKeyBindings({
   );
 }
 
+/** The presets as the player sees them (quality-tier.ts: low, balanced, standard). */
+const PRESETS: ReadonlyArray<{ value: BrTier; detail: string }> = [
+  { value: "low", detail: "Steadiest frame rate: 720p, no anti-aliasing, smaller textures" },
+  { value: "balanced", detail: "900p, anti-aliasing, lighter ground detail" },
+  { value: "standard", detail: "Full resolution and textures, the most detail" },
+];
+const RANK: Record<BrTier, number> = { low: 0, balanced: 1, standard: 2 };
+
 /**
- * Graphics (owner, 2026-11-10: the island looked coarse on a laptop whose browser ran on the
- * processor's graphics). Always automatic, by the graphics card; the player is told when the
- * browser is on integrated graphics and how to move it to the card.
+ * Graphics (owner, 2026-12-09: "Auto + manual"). Auto by default, from the graphics card, a
+ * speed test, the computer and how the last matches ran (quality-tier.ts); Low, Medium or High
+ * stays until Auto is picked again, from the next match. The player is told when the browser
+ * is on integrated graphics and how to move it to the card.
  */
 function BrGraphicsChoice() {
   const [info, setInfo] = useState<BrTierInfo | null>(null);
-  useEffect(() => setInfo(detectBrTier()), []);
-  const running = info?.tier ?? "standard";
+  const [choice, setChoice] = useState<BrGraphicsChoice>("auto");
+  useEffect(() => {
+    setInfo(detectBrTier());
+    setChoice(readBrGraphicsChoice());
+  }, []);
+  const pick = (value: BrGraphicsChoice) => {
+    setBrGraphicsChoice(value);
+    setChoice(value);
+  };
+  const auto = info?.auto.tier ?? null;
+  const running = info?.tier ?? null;
+  // What the player picked and what Auto would pick for this computer.
+  const advice =
+    !auto || choice === "auto" || choice === auto
+      ? null
+      : RANK[choice] > RANK[auto]
+        ? `This computer may not hold a steady frame rate on ${tierLabel(choice)}: Auto picks ${tierLabel(auto)}.`
+        : `This computer can run ${tierLabel(auto)} (what Auto picks).`;
   return (
     <>
-      {/* Always automatic, no choice to make (owner, 2026-11-17): only what it picked. */}
-      <p className="br-graphics-auto">
-        <span>Graphics</span>
-        <b>
-          Automatic ·{" "}
-          {running === "low" ? "Performance" : running === "balanced" ? "Balanced" : "High"}
-        </b>
-        {info?.gpu ? <small>{gpuLabel(info.gpu)}</small> : null}
-      </p>
+      <fieldset className="br-graphics-field">
+        <legend>Graphics</legend>
+        <div className="br-graphics-options" role="group" aria-label="Graphics quality">
+          <button type="button" aria-pressed={choice === "auto"} onClick={() => pick("auto")}>
+            <b>Auto</b>
+            <small>
+              {auto ? `${tierLabel(auto)} on this computer` : "Picked for this computer"}
+            </small>
+          </button>
+          {PRESETS.map(({ value, detail }) => (
+            <button
+              type="button"
+              key={value}
+              aria-pressed={choice === value}
+              onClick={() => pick(value)}
+            >
+              <b>{tierLabel(value)}</b>
+              <small>{detail}</small>
+            </button>
+          ))}
+        </div>
+        <p className="br-graphics-auto">
+          <span>Now</span>
+          <b>
+            {running ? tierLabel(running) : "…"}
+            {info ? (info.choice === "auto" ? " · automatic" : " · your choice") : ""}
+          </b>
+          {info?.gpu ? <small>{gpuLabel(info.gpu)}</small> : null}
+        </p>
+        {info && choice !== info.choice && (
+          <small className="br-graphics-hint">Your choice applies from your next match.</small>
+        )}
+        {advice && <small className="br-graphics-hint">{advice}</small>}
+        <small className="br-graphics-hint">
+          Players, trees, bushes, rocks and buildings are the same on every setting, and a lower
+          setting never thins the grass: it never shows you more.
+        </small>
+      </fieldset>
       {info && <GpuFellBack gpu={info.gpu} />}
       {info && integratedGpu(info.gpu) && (
         <details className="strike-graphics-help">

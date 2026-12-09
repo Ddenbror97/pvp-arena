@@ -26,7 +26,8 @@ import {
   type BrAction,
   type BrBinds,
 } from "@/lib/fps/br/br-settings";
-import { detectBrTier } from "@/lib/fps/br/quality-tier";
+import { detectBrTier, refreshBrTier } from "@/lib/fps/br/quality-tier";
+import { soundMuted, subscribeSound } from "@/lib/sound";
 import { BR_LOADING_IMAGE, loadBrArena, warmBrLoadingImage } from "@/lib/fps/br/loading";
 import { TacticalMap } from "./TacticalMap";
 import {
@@ -90,7 +91,9 @@ export function BrMatch() {
     [confirmLeave, setConfirmLeave] = useState(false),
     [settings, setSettings] = useState(DEFAULT_STRIKE_SETTINGS),
     [brSettings, setBrSettings] = useState(DEFAULT_BR_SETTINGS),
-    [lowNotice, setLowNotice] = useState(false);
+    [lowNotice, setLowNotice] = useState(false),
+    /** The site's sound switch (lib/sound.ts), as in the 1v1 and Defuse the Bomb. */
+    [muted, setMuted] = useState(false);
   const feed = useBrFeed();
   const scenePresented = ready && hud !== null;
   useEffect(() => {
@@ -99,11 +102,13 @@ export function BrMatch() {
   useEffect(() => {
     warmBrLoadingImage();
     setSettings(readStrikeSettings());
+    // The graphics choice or what the last match taught applies from this match (quality-tier.ts).
+    refreshBrTier();
     // An old machine (quality-tier.ts) starts at the shortest view distance unless one is saved.
     const tier = detectBrTier();
     setBrSettings(readBrSettings(tier.tier !== "standard" ? VIEW_RANGE.min : undefined));
     // Chosen automatically: say so once, or the coarse picture looks like a fault.
-    if (tier.tier === "low") {
+    if (tier.tier === "low" && tier.choice === "auto") {
       setLowNotice(true);
       const t = setTimeout(() => setLowNotice(false), 20_000);
       return () => clearTimeout(t);
@@ -116,9 +121,17 @@ export function BrMatch() {
     // The 1v1/5v5 sensitivity multiplier on the battle royale's base turn rate.
     a.setSensitivity(0.0022 * settings.sensitivity);
     a.setVolume(settings.volume);
+    a.setSoundMix(settings.mix);
     a.setBinds(brSettings.binds);
     a.setViewDistance(brSettings.view);
   }, [settings, brSettings, ready]);
+  useEffect(() => {
+    const sync = () => setMuted(soundMuted());
+    sync();
+    const unsubscribe = subscribeSound(sync);
+    return () => void unsubscribe();
+  }, []);
+  useEffect(() => arena.current?.setMuted(muted), [muted, ready]);
   useEffect(() => saveStrikeSettings(settings), [settings]);
   useEffect(() => saveBrSettings(brSettings), [brSettings]);
   const onFeed = useRef(feed.onFeed);
@@ -593,6 +606,7 @@ export function BrMatch() {
       )}
       <GameSettings
         mode="Battle Royale"
+        sound="br"
         open={settingsOpen && ready}
         onOpenChange={setSettingsOpen}
         settings={settings}
@@ -692,8 +706,8 @@ export function BrMatch() {
       {hud && <div className="br-hint">{hint(hud, brSettings.binds)}</div>}
       {hud && lowNotice && (
         <div className="br-low-notice" role="status">
-          Performance graphics are on for this computer (chosen automatically). Esc → Settings shows
-          which graphics the browser is using.
+          Low graphics are on for this computer (chosen automatically). Esc → Settings → Graphics
+          shows why and lets you choose.
         </div>
       )}
     </div>
