@@ -6,6 +6,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { canonicalHostRedirect, httpsRedirect, withSecurityHeaders } from "./lib/security-headers";
 import { fpsLobbyRedirect } from "./lib/seo/fps-lobby-redirect";
 import { retiredGuideResponse } from "./lib/guides/retired";
+import { homeVideoResponse } from "./lib/home-video.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -59,6 +60,8 @@ async function handle(request: Request, env: unknown, ctx: unknown): Promise<Res
     fpsLobbyRedirect(request) ??
     movedRedirect(request);
   if (redirect) return redirect;
+  const video = await homeVideoResponse(request, env);
+  if (video) return video;
   applyWorkerEnv(env);
   applyWorkerEnv(typeof process !== "undefined" ? process.env : undefined);
   try {

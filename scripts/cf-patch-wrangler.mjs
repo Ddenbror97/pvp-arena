@@ -53,6 +53,7 @@ const path = resolve(".output/server/wrangler.json");
 const cfg = JSON.parse(readFileSync(path, "utf8"));
 cfg.name = "pvpspinarena";
 cfg.workers_dev = false;
+cfg.r2_buckets = [{ binding: "HOME_MEDIA", bucket_name: "pvpspinarena-public-media" }];
 cfg.triggers = { crons: ["* * * * *"] };
 // Workers Paid: explicit CPU ceiling (free plans reject `limits`) and Workers Logs.
 cfg.limits = { cpu_ms: 30000 };
