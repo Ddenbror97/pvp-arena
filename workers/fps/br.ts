@@ -16,7 +16,7 @@ import { validateBrAct, type BrAct } from "../../src/lib/fps/br/actions";
 import { decodeHeightfield } from "../../src/lib/fps/br/heightfield";
 import { hasLoot, rollLoot, warmedLootCollision, warmLootSteps } from "../../src/lib/fps/br/loot";
 import { DWELLINGS, spawnVehicles } from "../../src/lib/fps/br/vehicles";
-import { CELLS as VEGETATION_CELLS } from "../../src/lib/fps/br/vegetation";
+import { CELLS as VEGETATION_CELLS, cellTrees } from "../../src/lib/fps/br/vegetation";
 import { buildIslandSteps, type Island } from "../../src/lib/fps/br/island";
 import { decodeLandCover } from "../../src/lib/fps/br/landcover";
 import {
@@ -554,6 +554,13 @@ export class BrRoom {
       )
         return json({ error: "FORBIDDEN" }, 403);
       const state = await this.ensureMatch(hook[1]!);
+      // trees=all: every cell of the island's trees generated, as in an isolate that has run
+      // matches all over the island (the cache is the isolate's, shared by its rooms).
+      if (url.searchParams.get("trees") === "all") {
+        const vegetation = this.loaded!.island.vegetation;
+        for (let j = 0; j < VEGETATION_CELLS; j++)
+          for (let i = 0; i < VEGETATION_CELLS; i++) cellTrees(vegetation, i, j);
+      }
       const n = Math.min(300, Math.max(1, Number(url.searchParams.get("n") ?? 1) | 0));
       for (let i = 0; i < n; i++) this.step();
       if (url.searchParams.get("snapshot") === "1") this.publishSnapshot(Date.now());

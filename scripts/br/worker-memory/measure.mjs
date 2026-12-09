@@ -23,6 +23,9 @@
  *   --heap    the JS heap V8 may grow to before it must collect (MB, default 48; 0: no cap)
  *   --seed    the match ids' first hex digits (the seeds of their bots and loot; default: fixed,
  *             so a run is reproducible; "random" for new ones each run)
+ *   --trees=all  generate every cell of the island's trees first: the tree cache (the
+ *             isolate's, shared by its rooms, never emptied) as in an isolate that has run
+ *             matches all over the island, about 3 MB more than a fresh isolate's two matches
  *
  * Three numbers per stage, each JS heap in use + ArrayBuffers. "peak" is the highest sample,
  * with whatever garbage the collector had not yet taken. "low" is the lowest sample of the
@@ -57,6 +60,7 @@ const ROOMS = Math.max(1, Number(arg("rooms", 2))),
   FLIGHT_MAX = Number(arg("flight-max", 15000)),
   CLEANUP = process.argv.includes("--cleanup"),
   SEED = arg("seed", "fixed"),
+  TREES = arg("trees", ""),
   /** How long a room nobody is connected to keeps its match in the cleanup stage (ms). */
   EMPTY_ROOM_MS = 3000,
   LIMIT = Number(arg("limit", 128)),
@@ -328,11 +332,14 @@ const join = async (matchId, sub) => {
   socket.accept();
   sockets.push(socket);
 };
+let treesAsked = false;
 const tick = async (matchId, n) => {
   const at = stage,
     started = performance.now();
+  const trees = TREES && !treesAsked ? `&trees=${TREES}` : "";
+  treesAsked = true;
   const r = await mf.dispatchFetch(
-    `https://runtime.test/internal/br/${matchId}/tick?n=${n}&activity=1`,
+    `https://runtime.test/internal/br/${matchId}/tick?n=${n}&activity=1${trees}`,
     {
       method: "POST",
       headers: { Authorization: `Bearer ${secret}` },
