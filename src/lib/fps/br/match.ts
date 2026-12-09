@@ -3669,10 +3669,7 @@ export function checkpointBrMatch(state: BrMatchState, includeLoot = true) {
      */
     // The room stores loot in separate chunks. When those chunks are unchanged,
     // avoid copying the whole island merely to discard it in splitCheckpoint.
-    lootRows: (includeLoot ? [...state.loot.items.values()] : []).map(
-      ({ id, x, y, z, ...rest }) =>
-        [id, x, Math.round(y * 1000) / 1000, z, rest] as [number, number, number, number, Loose],
-    ),
+    lootRows: includeLoot ? state.loot.checkpointRows() : [],
     vehicles: state.vehicles,
     /** The aircraft (null: none on this map; absent: not placed yet). */
     ...(state.aircraft !== undefined ? { aircraft: state.aircraft } : {}),

@@ -17,6 +17,11 @@ import { TICK_MS } from "@/lib/fps/simulation";
  * the ground game, its loot, doors, glass and fights, holds about 2.5 MB more than that
  * measured. Two matches held 110.5 MB there, over the budget, until the collision stamps a
  * byte each and the bake's pages read in place took 3.6 MB off: 106.8.)
+ *
+ * The isolate's tree cache is full first (--trees=all), as in an isolate that has run matches
+ * all over the island: 5.45 MB of trees, about 3 MB more than a fresh isolate's two matches
+ * make. With it two matches held 110.2 MB; each match's ground loot held compact (2026-12-09,
+ * about 2 MB a match) brings them to 105.6.
  */
 type Match = {
   phase: string;
@@ -49,7 +54,8 @@ type Report = {
  * 2026-12-05, the map then holding 103.2; the hospital quarter and Skyline's three towers, 3,730
  * placements, 516 doors and 5,000 panes more, hold 106.4; owner, 2026-12-05: 108 for the ring's
  * 18 recoloured infill buildings, which hold 106.8 to 107.2. Owner, 2026-12-09: kept at 108
- * when the test moved into the ground game; two matches there hold 106.8 to 106.9.)
+ * when the test moved into the ground game and the full tree cache; two matches there hold
+ * 105.6 with the loot held compact.)
  */
 const HELD_BUDGET_MB = 108;
 
@@ -61,6 +67,7 @@ it("loads the baked island and holds two matches inside the budget through the g
       "--rooms=2",
       "--active=1800",
       "--cleanup",
+      "--trees=all",
       "--limit=0",
       "--json",
     ],
@@ -98,12 +105,42 @@ it("loads the baked island and holds two matches inside the budget through the g
   expect(report.lowMB).toBeLessThan(HELD_BUDGET_MB);
   expect(report.retainedMB).toBeLessThan(HELD_BUDGET_MB);
   // Once everybody left, each room let its match go: the isolate holds the island (and the
-  // caches it shares), not the matches (each about 4 MB in the ground game).
-  expect(report.cleanupRetainedMB).toBeLessThan(report.retainedMB! - 2 * 2.5);
+  // caches it shares), not the matches (each about 2 MB in the ground game with its loot held
+  // compact; 4 MB before).
+  expect(report.cleanupRetainedMB).toBeLessThan(report.retainedMB! - 2 * 1.2);
   // A coarse guard on the rooms' work: a tick of one room well inside half a tick's time.
   const active = report.stages.find((s) => s.stage === "active")!;
   expect(active.request!.meanMs).toBeLessThan(TICK_MS / 2);
 }, 420_000);
+
+it("creates, ends and lets go of match after match, keeping nothing of them", async () => {
+  // A room isolate lives for many matches: each one's memory must go with it (the matches
+  // have new ids, so new seeds, loot and bots, each time).
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    [
+      "scripts/br/worker-memory/measure.mjs",
+      "--rooms=1",
+      "--ticks=900",
+      "--cleanup",
+      "--cycles=3",
+      "--trees=all",
+      "--limit=0",
+      "--json",
+    ],
+    { maxBuffer: 16 * 1024 * 1024 },
+  );
+  const report = JSON.parse(stdout.slice(stdout.indexOf("{\n"))) as Report & {
+    cycles: Array<{ retainedMB: number; cleanupRetainedMB: number }>;
+  };
+  expect(report.cycles).toHaveLength(3);
+  const [first, ...rest] = report.cycles;
+  for (const c of report.cycles) expect(c.retainedMB - c.cleanupRetainedMB).toBeGreaterThan(0.5);
+  for (const c of rest) {
+    expect(Math.abs(c.cleanupRetainedMB - first!.cleanupRetainedMB)).toBeLessThan(0.75);
+    expect(Math.abs(c.retainedMB - first!.retainedMB)).toBeLessThan(1);
+  }
+}, 300_000);
 
 it("keeps the bake when a file of it fails for a while, asking for that file again", async () => {
   // Production, 2026-12-02: the 16 MB first chunk answered 500 now and then, and the room
