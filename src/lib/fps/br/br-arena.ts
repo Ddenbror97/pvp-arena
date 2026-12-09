@@ -1348,6 +1348,8 @@ export function createBrArena(
     swimSplash.add(x, y, z, strength);
   let parachuteLandingArmed = false;
   let parachuteLandedAt = -Infinity;
+  /** The first frame on foot's pictures are all on the GPU (viewmodel.warmTextures). */
+  let footPicturesSent = false;
   let eyeHeight = 1.6;
   // The swim/ground flip the eyes last saw, and the body height then (see the camera).
   let eyeSwam = false,
@@ -4081,6 +4083,18 @@ export function createBrArena(
       parachuteLandingArmed = false;
     }
     audio.setParachuteOpen(body.phase === "parachute" && !kit?.dead);
+    // In the air, the pictures of the hands and of the guns carried go up to the GPU one a
+    // frame, so the frame you land in has none left to send (viewmodel.warmTextures).
+    if (
+      viewmodel &&
+      !footPicturesSent &&
+      !kit?.dead &&
+      (body.phase === "plane" || body.phase === "freefall" || body.phase === "parachute")
+    )
+      footPicturesSent = viewmodel.warmTextures(
+        (kit?.guns ?? []).flatMap((g) => (g ? [g.item] : [])),
+        1,
+      );
     // Swimming: the water loop, louder with the stroke (horizontal speed this frame).
     {
       const swimming = body.phase === "swim" && !kit?.dead;
