@@ -60,7 +60,15 @@ type Kind = GroundLootKind;
  */
 export function joinParts(meshes: readonly THREE.Mesh[]): THREE.BufferGeometry | null {
   const first = meshes[0]!;
-  const names = Object.keys(first.geometry.attributes).sort().join();
+  // Each attribute's name and width: parts that differ (a colour of three numbers on one and
+  // four on another) are not joined. (mergeGeometries refused them, with an error printed on the
+  // page for each such gun: seen in the leak check, memory audit 2026-12-09.)
+  const layout = (g: THREE.BufferGeometry) =>
+    Object.keys(g.attributes)
+      .sort()
+      .map((k) => `${k}:${g.attributes[k]!.itemSize}`)
+      .join();
+  const names = layout(first.geometry);
   const indexed = !!first.geometry.index;
   for (const m of meshes) {
     const material = m.material as THREE.Material | THREE.Material[];
@@ -69,7 +77,7 @@ export function joinParts(meshes: readonly THREE.Mesh[]): THREE.BufferGeometry |
       return null;
     const range = m.geometry.drawRange;
     if (range.start !== 0 || range.count !== Infinity) return null;
-    if (Object.keys(m.geometry.attributes).sort().join() !== names) return null;
+    if (layout(m.geometry) !== names) return null;
     if (!!m.geometry.index !== indexed) return null;
   }
   const geometries = meshes.map((m) => {

@@ -83,4 +83,29 @@ describe("ground guns' parts joined by material", () => {
     morphing.morphAttributes.position = [morphing.getAttribute("position").clone()];
     expect(joinParts([a, place(new THREE.Mesh(morphing, material), 0.2, 0, 1)])).toBeNull();
   });
+
+  it("leaves alone parts whose attributes differ in width, without an error on the page", () => {
+    // (A colour of three numbers on one part and four on the other: mergeGeometries refused
+    // these and printed an error for each, leak check 2026-12-09.)
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true });
+    const rgb = box(false),
+      rgba = box(false);
+    const n = rgb.getAttribute("position").count;
+    rgb.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+    rgba.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4));
+    const errors: unknown[] = [];
+    const real = console.error;
+    console.error = (...args: unknown[]) => void errors.push(args);
+    try {
+      expect(
+        joinParts([
+          place(new THREE.Mesh(rgb, material), 0, 0, 1),
+          place(new THREE.Mesh(rgba, material), 0.2, 0, 1),
+        ]),
+      ).toBeNull();
+    } finally {
+      console.error = real;
+    }
+    expect(errors).toEqual([]);
+  });
 });
