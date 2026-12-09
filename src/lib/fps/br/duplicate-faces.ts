@@ -71,26 +71,65 @@ export function dropDuplicateFaces(geometry: THREE.BufferGeometry, material: THR
   }
   const index = geometry.index;
   const src = index.array;
-  const packed = positions < 1 << 17;
-  const seen = new Set<number | string>();
-  const keep: number[] = [];
+  // The triangles seen, each by its three position ids sorted (winding does not matter: both
+  // windings are the same surface), in an open-addressed table of id triples, and the corners
+  // of those kept, in order, in a typed array. (Until 2026-12-09 a Set of numbers, a boxed
+  // number each, a growing list and a two-element array for each swap: most of a streamed
+  // LOD's garbage after its window bars, memory and garbage collection audit.)
+  const triangles = Math.floor(index.count / 3);
+  let tableSize = 2;
+  while (tableSize < triangles * 2) tableSize *= 2;
+  const table = new Int32Array(tableSize * 3).fill(-1);
+  const Ctor = src instanceof Uint32Array ? Uint32Array : Uint16Array;
+  const keep = new Ctor(triangles * 3);
+  let kept = 0;
   for (let t = 0; t + 2 < index.count; t += 3) {
     let a = ids[src[t]!]!,
       b = ids[src[t + 1]!]!,
       c = ids[src[t + 2]!]!;
-    // Sort the three ids (winding does not matter: both windings are the same surface).
-    if (a > b) [a, b] = [b, a];
-    if (b > c) [b, c] = [c, b];
-    if (a > b) [a, b] = [b, a];
-    const key = packed ? a * 2 ** 34 + b * 2 ** 17 + c : `${a},${b},${c}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    keep.push(src[t]!, src[t + 1]!, src[t + 2]!);
+    if (a > b) {
+      const swap = a;
+      a = b;
+      b = swap;
+    }
+    if (b > c) {
+      const swap = b;
+      b = c;
+      c = swap;
+    }
+    if (a > b) {
+      const swap = a;
+      a = b;
+      b = swap;
+    }
+    let h = Math.imul(a, 0x9e3779b1) ^ Math.imul(b, 0x85ebca6b) ^ Math.imul(c, 0xc2b2ae35);
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13;
+    h = (h ^ (h >>> 16)) & (tableSize - 1);
+    let seen = false;
+    for (;;) {
+      const o = h * 3;
+      if (table[o] === -1) {
+        table[o] = a;
+        table[o + 1] = b;
+        table[o + 2] = c;
+        break;
+      }
+      if (table[o] === a && table[o + 1] === b && table[o + 2] === c) {
+        seen = true;
+        break;
+      }
+      h = (h + 1) & (tableSize - 1);
+    }
+    if (seen) continue;
+    keep[kept++] = src[t]!;
+    keep[kept++] = src[t + 1]!;
+    keep[kept++] = src[t + 2]!;
   }
-  const removed = (index.count - keep.length) / 3;
+  const removed = (index.count - kept) / 3;
   if (removed === 0) return 0;
-  const Ctor = src instanceof Uint32Array ? Uint32Array : Uint16Array;
-  geometry.setIndex(new THREE.BufferAttribute(new Ctor(keep), 1));
+  geometry.setIndex(new THREE.BufferAttribute(keep.slice(0, kept), 1));
   geometry.setDrawRange(0, Infinity);
   return removed;
 }

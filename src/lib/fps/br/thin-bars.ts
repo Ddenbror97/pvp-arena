@@ -620,30 +620,39 @@ export function barFrame(
     // Level across the bar, and the other way; an upright bar: the model's x and z.
     const e1 = Math.abs(axis[1]) < 0.99 ? unitOf(cross(axis, [0, 1, 0])) : ([1, 0, 0] as Vec);
     const e2 = unitOf(cross(axis, e1));
-    const range = [
-      [Infinity, -Infinity],
-      [Infinity, -Infinity],
-      [Infinity, -Infinity],
-    ] as [number, number][];
-    for (const i of part) {
+    // Its extent along each of the three directions. (In locals, every vertex the same three
+    // sums: an array of the three directions and a closure over them per vertex were most of
+    // a streamed LOD's garbage, memory and garbage collection audit 2026-12-09.)
+    let lo0 = Infinity,
+      hi0 = -Infinity,
+      lo1 = Infinity,
+      hi1 = -Infinity,
+      lo2 = Infinity,
+      hi2 = -Infinity;
+    for (let v = 0; v < part.length; v++) {
+      const i = part[v]!;
       const x = at[i * 3]!,
         y = at[i * 3 + 1]!,
         z = at[i * 3 + 2]!;
-      [axis, e1, e2].forEach((d, k) => {
-        const t = x * d[0] + y * d[1] + z * d[2];
-        range[k]![0] = Math.min(range[k]![0], t);
-        range[k]![1] = Math.max(range[k]![1], t);
-      });
+      const t0 = x * axis[0] + y * axis[1] + z * axis[2],
+        t1 = x * e1[0] + y * e1[1] + z * e1[2],
+        t2 = x * e2[0] + y * e2[1] + z * e2[2];
+      lo0 = Math.min(lo0, t0);
+      hi0 = Math.max(hi0, t0);
+      lo1 = Math.min(lo1, t1);
+      hi1 = Math.max(hi1, t1);
+      lo2 = Math.min(lo2, t2);
+      hi2 = Math.max(hi2, t2);
     }
-    const length = range[0]![1] - range[0]![0];
-    const a = (range[1]![1] - range[1]![0]) / 2,
-      b = (range[2]![1] - range[2]![0]) / 2;
+    const length = hi0 - lo0;
+    const a = (hi1 - lo1) / 2,
+      b = (hi2 - lo2) / 2;
     const across = 2 * Math.max(a, b);
     if (across > THIN_BARS.across || 2 * Math.min(a, b) < thin || length < THIN_BARS.long * across)
       continue;
-    const along = (range[0]![0] + range[0]![1]) / 2,
-      c1 = (range[1]![0] + range[1]![1]) / 2,
-      c2 = (range[2]![0] + range[2]![1]) / 2;
+    const along = (lo0 + hi0) / 2,
+      c1 = (lo1 + hi1) / 2,
+      c2 = (lo2 + hi2) / 2;
     return {
       centre: [
         axis[0] * along + e1[0] * c1 + e2[0] * c2,
