@@ -9,21 +9,36 @@
  * hook and reads the isolate's heap over the inspector the whole time.
  *
  *   node scripts/br/worker-memory/measure.mjs [--rooms=2] [--ticks=5400] [--limit=128] [--json]
+ *   node scripts/br/worker-memory/measure.mjs [--rooms=2] --active=1800 [--cleanup] [--json]
  *
  *   --rooms   rooms opened in the one isolate (the second asks while the island is loading)
  *   --ticks   ticks each match then runs (30 a second; 3,600 are the warm-up)
+ *   --active  instead of --ticks: run every match through the warm-up and the flight until all
+ *             its players are on the ground ("flight", at most --flight-max ticks), then this
+ *             many ticks of the ground game ("active": looting, doors, glass, fights)
+ *   --cleanup then close every player's socket and wait until the rooms let go of their
+ *             matches ("cleanup"; the rooms wait 3 s instead of production's two minutes)
  *   --limit   exit code 1 when the highest sample is over this many MB (0: report only)
  *
  *   --heap    the JS heap V8 may grow to before it must collect (MB, default 48; 0: no cap)
+ *   --seed    the match ids' first hex digits (the seeds of their bots and loot; default: fixed,
+ *             so a run is reproducible; "random" for new ones each run)
+ *   --trees=all  generate every cell of the island's trees first: the tree cache (the
+ *             isolate's, shared by its rooms, never emptied) as in an isolate that has run
+ *             matches all over the island, about 3 MB more than a fresh isolate's two matches
  *
  * Three numbers per stage, each JS heap in use + ArrayBuffers. "peak" is the highest sample,
  * with whatever garbage the collector had not yet taken. "low" is the lowest sample of the
  * stage's second half: taken just after a collection, it is close to what the isolate really
- * holds (the runtime exposes no forced collection; the heap cap makes V8 collect often, and
- * without it tens of MB of garbage stand for seconds). "committed" adds the heap V8 had
- * reserved but not in use. Samples are taken between the Worker's tasks: a peak inside one
- * long task shows only in "committed". If the live heap itself outgrows the cap, workerd dies
- * with an out-of-memory error: that is a failure of the budget, not of the script.
+ * holds (the heap cap makes V8 collect often, and without it tens of MB of garbage stand for
+ * seconds). "committed" adds the heap V8 had reserved but not in use. Samples are taken
+ * between the Worker's tasks: a peak inside one long task shows only in "committed". If the
+ * live heap itself outgrows the cap, workerd dies with an out-of-memory error: that is a
+ * failure of the budget, not of the script.
+ *
+ * With --active (and --cleanup) two more: "retained", after full collections (the inspector's
+ * HeapProfiler.collectGarbage, which the runtime serves only while the isolate has work), at
+ * the end of the ground game; and the same once the rooms have let their matches go.
  *
  * The island's files must be baked first: node scripts/br/bake-server-world.mjs
  */
@@ -41,6 +56,13 @@ const arg = (name, fallback) => {
 };
 const ROOMS = Math.max(1, Number(arg("rooms", 2))),
   TICKS = Number(arg("ticks", 5400)),
+  ACTIVE = Number(arg("active", 0)),
+  FLIGHT_MAX = Number(arg("flight-max", 15000)),
+  CLEANUP = process.argv.includes("--cleanup"),
+  SEED = arg("seed", "fixed"),
+  TREES = arg("trees", ""),
+  /** How long a room nobody is connected to keeps its match in the cleanup stage (ms). */
+  EMPTY_ROOM_MS = 3000,
   LIMIT = Number(arg("limit", 128)),
   HEAP = Number(arg("heap", 48)),
   // --fail=N: the bake's first chunk answers 500 the first N times (2026-12-02: the site did).
@@ -110,6 +132,7 @@ const mf = new Miniflare(
       SUPABASE_SERVICE_ROLE_KEY: "test-only",
       ALLOWED_ORIGIN: origin,
       BR_TEST_HOOKS: "1",
+      BR_TEST_EMPTY_ROOM_MS: String(EMPTY_ROOM_MS),
     },
     outboundService: async (request) => {
       const url = new URL(request.url);
@@ -148,7 +171,8 @@ await new Promise((ok, bad) => ((ws.onopen = ok), (ws.onerror = bad)));
 const report = {
   entry: ENTRY,
   rooms: ROOMS,
-  ticks: TICKS,
+  ticks: ACTIVE > 0 ? undefined : TICKS,
+  active: ACTIVE > 0 ? ACTIVE : undefined,
   limitMB: LIMIT,
   heapCapMB: HEAP,
   stages: [],
@@ -206,6 +230,23 @@ const begin = (name) => {
   stage = name;
   return Date.now();
 };
+/**
+ * Each tick request's time per tick it ran (ms, measured here: the Worker's own clock does
+ * not advance while it computes), by stage.
+ */
+const calls = new Map();
+const quantile = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))];
+const timing = (list) => {
+  if (!list?.length) return undefined;
+  const sorted = [...list].sort((a, b) => a - b);
+  return {
+    n: sorted.length,
+    meanMs: +(sorted.reduce((a, b) => a + b, 0) / sorted.length).toFixed(3),
+    p99Ms: +quantile(sorted, 0.99).toFixed(3),
+    p999Ms: +quantile(sorted, 0.999).toFixed(3),
+    maxMs: +sorted.at(-1).toFixed(3),
+  };
+};
 const end = async (name, startedAt) => {
   const seconds = (Date.now() - startedAt) / 1000;
   await new Promise((r) => setTimeout(r, 250));
@@ -231,7 +272,30 @@ const end = async (name, startedAt) => {
     lowHeapMB: low.heap,
     lowBuffersMB: low.buffers,
     samples: during.length,
+    ...(calls.has(name) && { request: timing(calls.get(name)) }),
   });
+};
+/** A full collection (the inspector's), then the heap in use: what the isolate truly holds. */
+const collected = async () => {
+  // The runtime serves the inspector's collection only while the isolate has work: an idle one
+  // (every room let go, no timer left) is kept busy with requests meanwhile.
+  let busy = true;
+  const keepBusy = (async () => {
+    while (busy) {
+      await mf.dispatchFetch("https://runtime.test/health").catch(() => {});
+      await new Promise((r) => setTimeout(r, 20));
+    }
+  })();
+  const before = await cdp("Runtime.getHeapUsage");
+  const enabled = await cdp("HeapProfiler.enable");
+  const gc1 = await cdp("HeapProfiler.collectGarbage");
+  const gc2 = await cdp("HeapProfiler.collectGarbage");
+  const u = await cdp("Runtime.getHeapUsage");
+  busy = false;
+  await keepBusy;
+  if (process.env.DEBUG_GC) console.error(JSON.stringify({ before, enabled, gc1, gc2, after: u }));
+  if (!u || u.usedSize === undefined) return null;
+  return +((u.usedSize + (u.backingStorageSize ?? 0)) / MB).toFixed(2);
 };
 
 // ---- rooms, as players open them
@@ -268,13 +332,34 @@ const join = async (matchId, sub) => {
   socket.accept();
   sockets.push(socket);
 };
+let treesAsked = false;
 const tick = async (matchId, n) => {
-  const r = await mf.dispatchFetch(`https://runtime.test/internal/br/${matchId}/tick?n=${n}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${secret}` },
-  });
+  const at = stage,
+    started = performance.now();
+  const trees = TREES && !treesAsked ? `&trees=${TREES}` : "";
+  treesAsked = true;
+  const r = await mf.dispatchFetch(
+    `https://runtime.test/internal/br/${matchId}/tick?n=${n}&activity=1${trees}`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${secret}` },
+    },
+  );
   if (r.status !== 200) throw new Error(`tick ${r.status}: ${await r.text()}`);
-  return r.json();
+  const result = await r.json();
+  if (!calls.has(at)) calls.set(at, []);
+  calls.get(at).push((performance.now() - started) / n);
+  return result;
+};
+/** What each match has seen: its first answer (the loot as rolled) and its latest. */
+const seen = new Map();
+const tickAll = async (ids, n) => {
+  for (const id of ids) {
+    const result = await tick(id, n);
+    const s = seen.get(id) ?? { first: result };
+    s.last = result;
+    seen.set(id, s);
+  }
 };
 
 let failure = null;
@@ -282,7 +367,12 @@ try {
   await new Promise((r) => setTimeout(r, 200));
   await sample();
   report.baselineMB = samples.at(-1)?.used ?? null;
-  const ids = Array.from({ length: ROOMS }, () => crypto.randomUUID());
+  // Fixed ids by default: the seeds (route, bots, loot) and so the matches are the same each run.
+  const ids = Array.from({ length: ROOMS }, (_, i) =>
+    SEED === "random"
+      ? crypto.randomUUID()
+      : `${(parseInt(SEED === "fixed" ? "5eed0000" : SEED, 16) + i * 0x1111).toString(16).padStart(8, "0").slice(-8)}-0000-4000-8000-00000000000${i}`,
+  );
   // As after a deploy: the first player's room, and a second asking while the island loads.
   let at = begin("cold-start");
   await Promise.all(
@@ -296,13 +386,42 @@ try {
     await join(ids[i], `00000000-0000-4000-8000-00000000000${i}`);
     await end(`room-${i + 1}`, at);
   }
-  if (TICKS > 0) {
+  if (ACTIVE > 0) {
+    // The warm-up and the flight, until every player of every match is on the ground.
+    at = begin("flight");
+    const grounded = () => ids.every((id) => seen.get(id)?.last.phase === "active");
+    for (let done = 0; done < FLIGHT_MAX && !grounded(); done += 150) await tickAll(ids, 150);
+    await end("flight", at);
+    if (!grounded()) throw new Error(`matches still in the air after ${FLIGHT_MAX} ticks`);
+    // The ground game: bots loot, open doors, break glass and fight.
+    at = begin("active");
+    for (let done = 0; done < ACTIVE; done += 150) await tickAll(ids, Math.min(150, ACTIVE - done));
+    await end("active", at);
+    report.retainedMB = await collected();
+    report.matches = ids.map((id) => {
+      const { first, last } = seen.get(id);
+      return { ...last, lootTaken: first.lootLeft - last.lootLeft };
+    });
+    report.match = report.matches.at(-1);
+  } else if (TICKS > 0) {
     at = begin("matches");
     let last = null;
     for (let done = 0; done < TICKS; done += 150)
       for (const id of ids) last = await tick(id, Math.min(150, TICKS - done));
     report.match = last;
     await end("matches", at);
+    report.retainedMB = await collected();
+  }
+  if (CLEANUP) {
+    // Everybody leaves: each room lets its match go once it has been empty EMPTY_ROOM_MS.
+    at = begin("cleanup");
+    for (const socket of sockets.splice(0))
+      try {
+        socket.close(1000, "done");
+      } catch {}
+    await new Promise((r) => setTimeout(r, EMPTY_ROOM_MS + 4000));
+    await end("cleanup", at);
+    report.cleanupRetainedMB = await collected();
   }
 } catch (error) {
   failure = error;
@@ -313,7 +432,11 @@ report.filesMB = fetched.reduce((n, f) => n + f.MB, 0);
 report.files = fetched.map((f) => f.path);
 report.peakMB = Math.max(0, ...report.stages.map((s) => s.peakMB));
 report.committedMB = Math.max(0, ...report.stages.map((s) => s.committedMB));
-report.lowMB = report.stages.at(-1)?.lowMB ?? null;
+// The budget's number: the matches' stage ("active" in the ground game), not the cleanup after.
+report.lowMB =
+  report.stages.findLast((s) => s.stage === "active" || s.stage === "matches")?.lowMB ??
+  report.stages.at(-1)?.lowMB ??
+  null;
 for (const socket of sockets)
   try {
     socket.close();
@@ -329,7 +452,7 @@ if (JSON_OUT) console.log(JSON.stringify(report, null, 1));
 else {
   const f = (n) => (n === null || n === undefined ? "     –" : n.toFixed(1).padStart(6));
   console.log(
-    `BR Worker in workerd (${ENTRY}): ${ROOMS} rooms, ${TICKS} ticks each, JS heap cap ${HEAP || "none"}. MB.`,
+    `BR Worker in workerd (${ENTRY}): ${ROOMS} rooms, ${ACTIVE > 0 ? `through the landing and ${ACTIVE} ticks of the ground game` : `${TICKS} ticks`} each, JS heap cap ${HEAP || "none"}. MB.`,
   );
   console.log(
     `island: ${report.island ? `${report.island.source} in ${report.island.ms} ms` : "not loaded"}` +
@@ -341,8 +464,24 @@ else {
     console.log(
       `${s.stage.padEnd(12)} ${f(s.seconds)}  ${f(s.peakMB)} ${f(s.peakHeapMB)} ${f(s.peakBuffersMB)}     ${f(s.committedMB)}  ${f(s.lowMB)} ${f(s.lowHeapMB)} ${f(s.lowBuffersMB)}   n=${s.samples}`,
     );
-  if (report.match)
+  for (const s of report.stages)
+    if (s.request)
+      console.log(
+        `${s.stage.padEnd(12)} ms a tick (a request of 150): mean ${s.request.meanMs}, p99 ${s.request.p99Ms}, max ${s.request.maxMs} (n=${s.request.n})`,
+      );
+  for (const m of report.matches ?? [])
+    console.log(
+      `match: ${m.phase} tick ${m.tick}, landed ${m.landed}, alive ${m.alive}, loot taken ${m.lootTaken}, doors opened ${m.doorsOpened}, panes broken ${m.panesBroken}, fences ${m.fencesBroken}, damage ${m.damage}, kills ${m.kills}`,
+    );
+  if (report.match && !report.matches)
     console.log(`matches ended in phase ${report.match.phase}, tick ${report.match.tick}`);
+  if (report.retainedMB !== undefined)
+    console.log(
+      `after a full collection: ${report.retainedMB} MB with the matches` +
+        (report.cleanupRetainedMB !== undefined
+          ? `, ${report.cleanupRetainedMB} MB once the rooms let them go`
+          : ""),
+    );
   console.log(
     `highest sample ${f(report.peakMB).trim()} MB, held at the end about ${f(report.lowMB).trim()} MB` +
       (LIMIT ? `, limit ${LIMIT}` : ""),

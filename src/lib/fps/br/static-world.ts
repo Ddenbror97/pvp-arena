@@ -1,4 +1,4 @@
-import { CollisionCoordinates } from "./collision-coordinates";
+import { CollisionCoordinates, type BakedCollisionCoordinates } from "./collision-coordinates";
 import type { Heightfield } from "./heightfield";
 import type { Placement } from "./layout";
 import {
@@ -84,6 +84,8 @@ export type CollisionData = {
 
 const CELL = 4;
 const COLS = Math.ceil((2 * WORLD_HALF) / CELL);
+/** The last query stamp a byte holds (StaticWorld.scratch): the next clears them all. */
+const STAMP_MAX = 0xff;
 
 /** Population count for one unsigned 32-bit occupancy word. */
 function bitCount(word: number) {
@@ -174,8 +176,11 @@ export class StaticWorld {
    */
   mine: MineVoids | null = null;
   readonly vegetation: VegetationWorld | null;
-  /** World boxes, 6 floats each: x0, y0, z0, x1, y1, z1. */
-  readonly boxes: CollisionCoordinates;
+  /**
+   * World boxes, 6 floats each: x0, y0, z0, x1, y1, z1. Built: the pages the constructor made;
+   * restored from a bake, the bake's pages read where they lie (BakedCollisionCoordinates).
+   */
+  readonly boxes: CollisionCoordinates | BakedCollisionCoordinates;
   /** Each occupied cell has one dense slot in geographical order. The prefix per word
    * plus the count of occupied lower bits gives its slot without a per-cell Map entry. */
   private readonly occupied = new Uint32Array(Math.ceil((COLS * COLS) / 32));
@@ -193,13 +198,20 @@ export class StaticWorld {
   private readonly shotStart: Uint32Array;
   private readonly shotItems: Uint32Array;
   /**
-   * The query that last visited each box (a stamp; 16 bits: a box per entry is 1.7 million
+   * The query that last visited each box (a stamp; a byte: a box per entry is 1.9 million
    * entries, and the match room's memory is tight; `nextStamp` clears them when it wraps).
    * One for the world and every per-match view of it (withDoors, withVehicles, … inherit it):
    * the views each kept a 6.8 MB copy, two per match (2026-11-23). Queries never interleave
    * (each runs to its end), so one counter and one array serve them all.
+   *
+   * A byte, not 16 bits (2026-12-09: 1.9 MB of the room isolate's 128 MB): the stamps wrap
+   * every 255 stamped queries instead of every 65,535, and each wrap clears the array. Most
+   * queries take no stamp (one cell, or a cell decoded for bodies): a room of a hundred
+   * players in the ground game stamps about 70 a tick (2,400 in its busiest), a wrap every
+   * four ticks or so. Clearing the 1.9 MB of bytes takes about 30 µs (230 at worst); the
+   * 3.7 MB of 16-bit stamps took 170 µs (1.8 ms at worst), a few times a match.
    */
-  private readonly scratch: { seen: Uint16Array; stamp: number; slants: Uint16Array };
+  private readonly scratch: { seen: Uint8Array; stamp: number; slants: Uint8Array };
   /**
    * The slanted walls (slants.ts: SLANT floats each, in the world), how many, and which boxes
    * are their staircases (1: read the prism instead). A ray's or a sight's hit on one is a
@@ -280,9 +292,9 @@ export class StaticWorld {
     });
     Object.assign(world, {
       scratch: {
-        seen: new Uint16Array(world.boxCount),
+        seen: new Uint8Array(world.boxCount),
         stamp: 0,
-        slants: new Uint16Array(world.slantCount),
+        slants: new Uint8Array(world.slantCount),
       },
     });
     world.setCellCacheBudget(512 * 1024);
@@ -354,7 +366,7 @@ export class StaticWorld {
   /** A stamp for a new query (the stamps cleared and restarted when they run out). */
   private nextStamp() {
     const s = this.scratch;
-    if (s.stamp === 0xffff) {
+    if (s.stamp === STAMP_MAX) {
       s.seen.fill(0);
       s.slants.fill(0);
       s.stamp = 0;
@@ -461,7 +473,7 @@ export class StaticWorld {
     for (const p of placements) placeFlat(p, bodyModels[p.model]);
     for (const b of extraBoxes) for (let k = 0; k < 6; k++) boxes.append(b[k]!);
     for (const p of placements) placeFlat(p, shotModels[p.model]);
-    this.scratch = { seen: new Uint16Array(count), stamp: 0, slants: new Uint16Array(walls) };
+    this.scratch = { seen: new Uint8Array(count), stamp: 0, slants: new Uint8Array(walls) };
     {
       const lists = new Map<number, number[]>();
       for (let w = 0; w < walls; w++) {

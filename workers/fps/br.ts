@@ -16,7 +16,7 @@ import { validateBrAct, type BrAct } from "../../src/lib/fps/br/actions";
 import { decodeHeightfield } from "../../src/lib/fps/br/heightfield";
 import { hasLoot, rollLoot, warmedLootCollision, warmLootSteps } from "../../src/lib/fps/br/loot";
 import { DWELLINGS, spawnVehicles } from "../../src/lib/fps/br/vehicles";
-import { CELLS as VEGETATION_CELLS } from "../../src/lib/fps/br/vegetation";
+import { CELLS as VEGETATION_CELLS, cellTrees } from "../../src/lib/fps/br/vegetation";
 import { buildIslandSteps, type Island } from "../../src/lib/fps/br/island";
 import { decodeLandCover } from "../../src/lib/fps/br/landcover";
 import {
@@ -371,6 +371,11 @@ export class BrRoom {
   private lastSessionCheck = 0;
   private checkingSessions = false;
   private emptySince: number | null = null;
+  /** EMPTY_ROOM_MS, shorter only in the runtime test (BR_TEST_EMPTY_ROOM_MS with the hooks). */
+  private get emptyRoomMs() {
+    const test = Number(this.env.BR_TEST_EMPTY_ROOM_MS);
+    return this.env.BR_TEST_HOOKS === "1" && test > 0 ? test : EMPTY_ROOM_MS;
+  }
   private readSessions: ReturnType<typeof sessionReader>;
   private busy = false;
   /** Simulation clock: advances one TICK_MS per step (deterministic, independent of timers). */
@@ -549,9 +554,39 @@ export class BrRoom {
       )
         return json({ error: "FORBIDDEN" }, 403);
       const state = await this.ensureMatch(hook[1]!);
+      // trees=all: every cell of the island's trees generated, as in an isolate that has run
+      // matches all over the island (the cache is the isolate's, shared by its rooms).
+      if (url.searchParams.get("trees") === "all") {
+        const vegetation = this.loaded!.island.vegetation;
+        for (let j = 0; j < VEGETATION_CELLS; j++)
+          for (let i = 0; i < VEGETATION_CELLS; i++) cellTrees(vegetation, i, j);
+      }
       const n = Math.min(300, Math.max(1, Number(url.searchParams.get("n") ?? 1) | 0));
       for (let i = 0; i < n; i++) this.step();
       if (url.searchParams.get("snapshot") === "1") this.publishSnapshot(Date.now());
+      // With activity=1, what the match has seen happen so far, all from its state (the room's
+      // own timer steps it too): the memory test checks the bots landed, looted, opened doors,
+      // broke glass and fought before it trusts its numbers. (Asked for only: counting the
+      // loot is no cost a tick's timing should carry.)
+      let activity = {};
+      if (url.searchParams.get("activity") === "1") {
+        let damage = 0,
+          kills = 0,
+          lootLeft = 0;
+        for (const s of state.seats) {
+          damage += s.damage;
+          kills += s.kills;
+        }
+        for (const item of state.loot.items.values()) if (!item.dropped) lootLeft++;
+        activity = {
+          lootLeft,
+          doorsOpened: state.doorLog.filter((d) => d % 2 === 1).length,
+          panesBroken: state.paneLog.length,
+          fencesBroken: state.fenceLog?.length ?? 0,
+          damage,
+          kills,
+        };
+      }
       return json({
         phase: state.phase,
         tick: state.tick,
@@ -564,6 +599,7 @@ export class BrRoom {
         airborne: state.seats.filter(
           (s) => !s.dead && s.body.phase !== "ground" && s.body.phase !== "swim",
         ).length,
+        ...activity,
       });
     }
     const m = /^\/br\/([0-9a-f-]{36})\/socket$/.exec(url.pathname);
@@ -1251,7 +1287,7 @@ export class BrRoom {
         }
       if (!sockets.length) {
         this.emptySince ??= now;
-        if (now - this.emptySince > EMPTY_ROOM_MS) {
+        if (now - this.emptySince > this.emptyRoomMs) {
           clearInterval(this.timer!);
           this.timer = null;
           this.state = null;
