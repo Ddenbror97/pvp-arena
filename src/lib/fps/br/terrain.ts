@@ -677,7 +677,9 @@ export function createTerrain(
         vec2 g = aPatch.xy + cell * aPatch.z;
         int lvl = int(aPatch.w + 0.5);
         vec3 worldGuess = vec3(g.x * uSpacing - ${WORLD_HALF.toFixed(1)}, 0.0, g.y * uSpacing - ${WORLD_HALF.toFixed(1)});
-        worldGuess.y = heightAtGrid(g);
+        // (g is on the grid: patch origins, steps and cells are whole intervals, so its height
+        // is the one texel there, read once; heightAtGrid read four for the same value.)
+        worldGuess.y = texH(ivec2(g + 0.5));
         float dist = distance(worldGuess, uCamera);
         vec2 range = uMorph[lvl];
         float morph = clamp((dist - range.x) / max(1.0, range.y - range.x), 0.0, 1.0);
