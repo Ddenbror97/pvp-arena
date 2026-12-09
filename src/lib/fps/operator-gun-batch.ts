@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { setInstanceMatrix } from "./matrix-floats";
 
 /**
  * The guns in the operators' hands, drawn once per part instead of once per part per operator
@@ -98,7 +99,7 @@ export function createOperatorGunBatch(scene: THREE.Scene, capacity: number) {
           }
           if (part.layers.mask === 1) part.layers.set(UNDRAWN);
           if (rootShown[gun] && shownBelow(part, roots[gun]!))
-            instances.setMatrixAt(count++, part.matrixWorld);
+            setInstanceMatrix(instances, count++, part.matrixWorld);
         }
         instances.count = count;
         instances.visible = count > 0;

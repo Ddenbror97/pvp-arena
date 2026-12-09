@@ -283,6 +283,7 @@ import {
 } from "./backpack-skin-material";
 import { litLookup } from "../shared-release";
 import { releaseSightLook } from "./sight-reticle";
+import { setInstanceMatrix } from "../matrix-floats";
 
 /**
  * The battle royale client (PLAN §7 Phase 2, LOOT-SPEC): Project Island, the plane, the local
@@ -4929,7 +4930,7 @@ export function createBrArena(
           q.setFromAxisAngle(horizontalAxis, lying ? -Math.PI / 2 : 0);
           m4.compose(o.pos, q, one);
         }
-        stand.setMatrixAt(ground++, m4);
+        setInstanceMatrix(stand, ground++, m4);
       }
     }
     for (const slot of actors)

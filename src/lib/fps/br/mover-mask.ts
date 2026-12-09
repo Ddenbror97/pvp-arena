@@ -1,5 +1,6 @@
 import { skipWhileEmpty } from "../empty-pool";
 import * as THREE from "three";
+import { setInstanceMatrix } from "../matrix-floats";
 
 /**
  * What moves on its own, marked for the steadying pass's edge hold (scene-target.ts
@@ -180,7 +181,7 @@ export function createMoverMask(scene: THREE.Scene, room = MOVER_ROOM): MoverMas
       if (reach > 0 && Math.hypot(x - ex, y - ey, z - ez) + 0.5 * Math.hypot(w, h, d) < reach)
         return;
       matrix.compose(at.set(x, y, z), turn.setFromAxisAngle(up, yaw), size.set(w, h, d));
-      mesh.setMatrixAt(n++, matrix);
+      setInstanceMatrix(mesh, n++, matrix);
     },
     end() {
       mesh.count = n;
