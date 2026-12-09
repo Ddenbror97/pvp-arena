@@ -185,7 +185,14 @@ const lab = {
           "    const __labT = performance.now();\n    gltf.scene.updateMatrixWorld(true);\n",
         ),
         '    const streamed = preload === "far" && level === 0 && state.lods.length > 1;\n',
-        '    (globalThis as { __labLoadMs?: (id: string, level: number, ms: number) => void }).__labLoadMs?.(state.id, level, performance.now() - __labT);\n    const streamed = preload === "far" && level === 0 && state.lods.length > 1;\n',
+        '    (globalThis as { __labLoadMs?: (id: string, level: number, ms: number) => void }).__labLoadMs?.(state.id, level, performance.now() - __labT);\n    (globalThis as { __labEv?: (name: string) => void }).__labEv?.(`make:${state.id}.${level}:${(performance.now() - __labT).toFixed(0)}`);\n    const streamed = preload === "far" && level === 0 && state.lods.length > 1;\n',
+      );
+    // A streamed LOD going live, as a frame event for the stall log (final rendering audit).
+    const LIVE_EVENT = (src) =>
+      swapIfThere(
+        src,
+        "          const go = () => {\n            liveAt = performance.now();\n",
+        '          const go = () => {\n            (globalThis as { __labEv?: (name: string) => void }).__labEv?.("live");\n            liveAt = performance.now();\n',
       );
     const STREAM_STAGES = (src) =>
       swapIfThere(
@@ -202,7 +209,7 @@ const lab = {
       contents: swapIfThere(
         swapIfThere(
           swapIfThere(
-            LOAD_COST(STREAM_STAGES(STREAM_STATE(fs.readFileSync(args.path, "utf8")))),
+            LIVE_EVENT(LOAD_COST(STREAM_STAGES(STREAM_STATE(fs.readFileSync(args.path, "utf8"))))),
             "const material = level > 0 ? materialShare.share(own, mesh.geometry) : own;",
             "const material = level > 0 && !(globalThis as { __labOff?: { share?: boolean } }).__labOff?.share ? materialShare.share(own, mesh.geometry) : own;",
           ),
@@ -295,8 +302,54 @@ const lab = {
             "    const plane3d = flight.sample(t, accumulator, dtMs);\n",
             "    const plane3d = flight.sample(t, accumulator, dtMs);\n    (globalThis as { __labPlanePose?: unknown }).__labPlanePose = flight.seat !== null ? plane3d : null;\n",
           ),
+        )
+        // The frame's own sections (final rendering audit, 2026-12-08): a mark before each of
+        // these statements; patches.ts's `__labMark` adds the time since the mark before to the
+        // section the mark ends, so a frame that hitches says which stretch of it did.
+        .replace(
+          ...need(
+            "  function frame(now: number) {\n",
+            '  function frame(now: number) {\n    (globalThis as { __labMark?: (k: string) => void }).__labMark?.("<");\n',
+          ),
+        )
+        .replace(
+          /\n(    )(drawOrder\.frame\(\);|vehiclesFx\?\.update\(now, carPose, dtMs, camera\.position, t\);|aircraftFx\?\.update\(plane3d, dtMs, camera\.position, now\);|others\.sort\(\(x, y\) => |rappelRopes\?\.begin\(\);|swimSplash\.update\(dtMs\);|bareSnipers\(me\);|rappelRopes\?\.end\(\);|liftFx\?\.update\(|nadeFx\.update\(solid\(\), server, now, camera\);|dropSmoke\.update\(smoking, server, camera\.position\);|nadePreview\.update\(|camera\.getWorldDirection\(listenAt\);|rappelSound\(-1, myRopeHeard\(\), null, body\.y\);|const \{ selectMs \} = island\.update\(camera\);|gpu\.begin\(\);|overlay\.frame\(\{)/g,
+          (all, indent, stmt) =>
+            `\n${indent}(globalThis as { __labMark?: (k: string) => void }).__labMark?.(${JSON.stringify(stmt.slice(0, 18))});\n${indent}${stmt}`,
         ),
     }));
+    // Three's render by part (final rendering audit, 2026-12-08): the scene's matrices, the
+    // scene walk (culling and render lists), sorting, shadow maps, the transmission pass, the
+    // background and the draws, each timed, and the render list's items counted: patches.ts
+    // `__labRP`. A few clock reads a render call.
+    b.onLoad({ filter: /node_modules[\\/]three[\\/]build[\\/]three\.module\.js$/ }, (args) => {
+      let src = fs.readFileSync(args.path, "utf8");
+      const RP = "globalThis.__labRP";
+      const timed = (k, stmt) =>
+        `{ const __rpT = performance.now(); ${stmt} ${RP}?.(${k}, performance.now() - __rpT); }`;
+      for (const [k, stmt] of [
+        [0, "if ( scene.matrixWorldAutoUpdate === true ) scene.updateMatrixWorld();"],
+        [1, "projectObject( scene, camera, 0, _this.sortObjects );"],
+        [2, "currentRenderList.sort( _opaqueSort, _transparentSort );"],
+        [3, "shadowMap.render( shadowsArray, scene, camera );"],
+      ])
+        src = src.replace(...need(stmt, timed(k, stmt)));
+      src = src.replace(
+        ...need(
+          "currentRenderList.finish();",
+          `currentRenderList.finish(); ${RP}?.(7, currentRenderList.opaque.length + currentRenderList.transmissive.length + currentRenderList.transparent.length);`,
+        ),
+      );
+      const tail =
+        "\t\t\t\t\tif ( transmissiveObjects.length > 0 ) renderTransmissionPass( opaqueObjects, transmissiveObjects, scene, camera );\n\n\t\t\t\t\tif ( _renderBackground ) background.render( scene );\n\n\t\t\t\t\trenderScene( currentRenderList, scene, camera );\n";
+      src = src.replace(
+        ...need(
+          tail,
+          `\t\t\t\t\t${timed(4, "if ( transmissiveObjects.length > 0 ) renderTransmissionPass( opaqueObjects, transmissiveObjects, scene, camera );")}\n\t\t\t\t\t${timed(5, "if ( _renderBackground ) background.render( scene );")}\n\t\t\t\t\t${timed(6, "renderScene( currentRenderList, scene, camera );")}\n`,
+        ),
+      );
+      return { loader: "js", contents: src };
+    });
     // The island's per-frame parts timed (vehicle audit, 2026-12-08: what a frame that hitches
     // while driving into a town spends its script on): patches.ts's spikeFrames and partsMs.
     b.onLoad({ filter: /src[\\/]lib[\\/]fps[\\/]br[\\/]island-scene\.ts$/ }, (args) => {
