@@ -1,4 +1,4 @@
-const PATH = "/media/home-gameplay-original-v1.mp4";
+const PATH = "/media/home-gameplay-faststart-v1.mp4";
 type Bucket = {
   head(key: string): Promise<{ size: number; httpEtag: string } | null>;
   get(
@@ -16,7 +16,7 @@ export async function homeVideoResponse(request: Request, env: unknown): Promise
     (env as { HOME_MEDIA?: Bucket } | undefined)?.HOME_MEDIA ??
     (globalThis as { __env__?: { HOME_MEDIA?: Bucket } }).__env__?.HOME_MEDIA;
   if (!bucket) return new Response(null, { status: 503 });
-  const key = "home-gameplay-original-v1.mp4";
+  const key = "home-gameplay-faststart-v1.mp4";
   const meta = await bucket.head(key);
   if (!meta) return new Response(null, { status: 404 });
   const headers = new Headers({
