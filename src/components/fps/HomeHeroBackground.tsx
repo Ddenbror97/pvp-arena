@@ -24,7 +24,11 @@ export function HomeHeroBackground() {
     let visible = true;
     const update = () => {
       if (document.hidden || !visible) element.pause();
-      else void element.play().catch(() => setPlaying(false));
+      else
+        void element
+          .play()
+          .then(() => setPlaying(true))
+          .catch(() => setPlaying(false));
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
@@ -55,11 +59,10 @@ export function HomeHeroBackground() {
           fetchPriority="high"
           decoding="async"
         />
-        {enabled && !failed && (
+        {!failed && (
           <video
             ref={video}
             className={`strike-stage-video${playing ? " is-playing" : ""}`}
-            src={HOME_HERO_VIDEO}
             poster={HOME_HERO_POSTER}
             muted
             loop
@@ -73,7 +76,9 @@ export function HomeHeroBackground() {
               setFailed(true);
               setPlaying(false);
             }}
-          />
+          >
+            <source src={HOME_HERO_VIDEO} type="video/mp4" media={HOME_HERO_VIDEO_MEDIA} />
+          </video>
         )}
       </div>
     </>
