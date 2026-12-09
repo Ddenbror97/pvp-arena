@@ -45,6 +45,7 @@ import {
   readAdmission,
   RESTRICTED_CLOSE,
   restrictedSocket,
+  SESSION_CHECK_MS,
 } from "./room-kit";
 import {
   RevealGate,
@@ -79,6 +80,11 @@ const SESSION_READ_SPACING_MS = 25;
  *    could not be renewed in time (LEASE_GRACE_MS) authorizes nothing.
  * `FPS_SESSION_LEASE_MS` sets the lease (default 1000, at most 5000); 0 restores the strict
  * per-command reads.
+ *
+ * A practice duel (no money, the player against the bot) renews every SESSION_CHECK_MS, as the
+ * 5v5 and battle royale practice rooms do (2026-12-09 cost audit: one read a second was 16 of
+ * the 1v1 practice's database calls in 15 s of play). Revocation still pauses input within one
+ * lease, and a failed read still pauses it at once.
  */
 const DEFAULT_SESSION_LEASE_MS = 1000;
 const MAX_SESSION_LEASE_MS = 5000;
@@ -390,12 +396,19 @@ export class DuelRoom {
    * back to back: a command no longer waits for an in-flight read to finish before its own
    * read can start. Newer completed reads supersede older ones; any failure pauses input.
    */
+  /** The lease in force: a practice duel's is SESSION_CHECK_MS (see sessionLeaseMs above). */
+  private get lease() {
+    return this.leaseMs > 0 && this.saved?.config.practice
+      ? Math.max(this.leaseMs, SESSION_CHECK_MS)
+      : this.leaseMs;
+  }
+
   private startAuthorizationRead(now = Date.now(), force = false) {
     // Leased: one renewal per lease (and one at a time), unless nothing is authorized yet or
     // the room's connections changed (`force`). Strict: overlapping reads 25 ms apart.
     const spacing =
       this.leaseMs > 0 && !force && this.authorizedWatermarks
-        ? this.leaseMs
+        ? this.lease
         : SESSION_READ_SPACING_MS;
     if (
       this.readsInFlight >= (this.leaseMs > 0 && !force ? 1 : MAX_SESSION_READS) ||
@@ -467,7 +480,7 @@ export class DuelRoom {
       if (
         !current ||
         info.authExpiresAt <= now ||
-        now - info.checkedAt > this.leaseMs + LEASE_GRACE_MS
+        now - info.checkedAt > this.lease + LEASE_GRACE_MS
       )
         return [];
       return [{ ...current, checkedAt: info.checkedAt }];
