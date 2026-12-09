@@ -42,7 +42,11 @@ import { wantedSkin } from "@/lib/fps/skin-request";
 type OpenRoom = DuelLobbyData["open"][number];
 const FACTS = [
   { icon: Zap, title: "Free to play", detail: "No download." },
-  { icon: Users, title: "Real players & bots", detail: "Play anytime." },
+  {
+    icon: Users,
+    title: "Real players, faster games",
+    detail: "During launch, bots fill open spots so you can play sooner.",
+  },
   { icon: ShieldCheck, title: "Server-validated hits", detail: "Fair and secure." },
 ];
 
