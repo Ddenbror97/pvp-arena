@@ -13,6 +13,7 @@ import { markFoliage } from "./sharpen";
 import { sunLook } from "./sun";
 import { createViewGuard, VIEW_GUARD } from "./view-guard";
 import { WORLD_HALF, WORLD_SIZE } from "./world";
+import { uploadFirst } from "./update-range";
 
 /**
  * Project Island's ground grass drawn (grass-scatter.ts says where it grows): clumps from four
@@ -650,9 +651,7 @@ export function createGrass(world: GrassWorld, kit: GrassKit, range: number): Gr
         o += end;
       }
       const m = o / INSTANCE_FLOATS;
-      kind.data.clearUpdateRanges();
-      kind.data.addUpdateRange(0, o);
-      kind.data.needsUpdate = true;
+      uploadFirst(kind.data, o);
       kind.mesh.geometry.instanceCount = m;
       kind.mesh.visible = m > 0;
       instances += m;

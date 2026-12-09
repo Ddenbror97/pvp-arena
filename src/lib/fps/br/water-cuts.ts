@@ -90,7 +90,11 @@ export const COAST_CUTS: Record<string, HalfPlane[]> = {
 /** Whether (x, z) is on every kept side (no cuts: everywhere). */
 export function keptBy(cuts: readonly HalfPlane[] | undefined, x: number, z: number): boolean {
   if (!cuts) return true;
-  for (const h of cuts) if ((x - h.px) * h.nx + (z - h.pz) * h.nz < 0) return false;
+  // (Indexed: asked every frame and tick over a lake, drop.ts.)
+  for (let k = 0; k < cuts.length; k++) {
+    const h = cuts[k]!;
+    if ((x - h.px) * h.nx + (z - h.pz) * h.nz < 0) return false;
+  }
   return true;
 }
 /** The land cover's water weight a lake is drawn from (water.ts keeps its mask from 0.35). */
@@ -190,9 +194,11 @@ export function inLakeMask(meta: WorldMeta, id: string, x: number, z: number): b
     j = Math.floor(v),
     fu = u - i,
     fv = v - j;
-  const at = (a: number, b: number) =>
-    a < 0 || b < 0 || a >= lake.w || b >= lake.h ? 0 : lake.weight[b * lake.w + a]!;
-  const top = at(i, j) * (1 - fu) + at(i + 1, j) * fu,
-    bottom = at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu;
+  const top = maskAt(lake, i, j) * (1 - fu) + maskAt(lake, i + 1, j) * fu,
+    bottom = maskAt(lake, i, j + 1) * (1 - fu) + maskAt(lake, i + 1, j + 1) * fu;
   return (top * (1 - fv) + bottom * fv) / 255 >= lakeMaskMin(id);
+}
+/** A lake mask's texel (0 outside it). (A function of its own, not a closure made per call.) */
+function maskAt(lake: LakeMask, a: number, b: number) {
+  return a < 0 || b < 0 || a >= lake.w || b >= lake.h ? 0 : lake.weight[b * lake.w + a]!;
 }
