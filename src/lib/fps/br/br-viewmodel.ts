@@ -158,6 +158,20 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         if (!isKarambitInspect(clip)) knifeCue?.(cue);
       };
   });
+  /**
+   * The pictures sent to the GPU ahead of their first draw (warmTextures): what is left of them,
+   * and for which guns in the kit the list was made.
+   */
+  const warmQueue: THREE.Texture[] = [];
+  let warmKey: string | null = null;
+  const texturesOf = (root: THREE.Object3D, out: Set<THREE.Texture>) =>
+    root.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      if (!m) return;
+      for (const mat of Array.isArray(m) ? m : [m])
+        for (const v of Object.values(mat))
+          if ((v as THREE.Texture | null)?.isTexture) out.add(v as THREE.Texture);
+    });
   const ready = Promise.all([
     pills.ready,
     ...Object.values(views).map((v) => v.ready),
@@ -288,6 +302,39 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
     },
     viewScene,
     viewCamera,
+    /**
+     * The pictures the first frame on foot draws, sent to the GPU now, `n` a call
+     * (renderer.initTexture): the Karambit's hands and sleeves (in the hand with no gun drawn)
+     * and the views of `guns`. Three sends a picture the first time it is drawn, and a landing's
+     * first frame sent them all at once: 36 MB of the hands' pictures on Intel UHD at the low
+     * tier's half size, a frame of 55 ms (final rendering audit, 2026-12-08). Called during the
+     * flight, nothing is left for the landing. True once every one of them is there (one not
+     * loaded yet is waited for).
+     */
+    warmTextures(guns: readonly string[], n = 1) {
+      const key = guns.join();
+      if (key !== warmKey) {
+        warmKey = key;
+        const all = new Set<THREE.Texture>();
+        texturesOf(knifeGroup, all);
+        for (const g of guns) if (g in views) texturesOf(views[g as Variant].root, all);
+        warmQueue.length = 0;
+        warmQueue.push(...all);
+      }
+      let sent = 0;
+      for (let i = warmQueue.length - 1; i >= 0 && sent < n; i--) {
+        const t = warmQueue[i]!;
+        // (Its picture not loaded yet: asked for again next time.)
+        if (t.version === 0) continue;
+        warmQueue.splice(i, 1);
+        // (Already there: drawn, or sent before.)
+        if ((renderer.properties.get(t) as { __version?: number }).__version === t.version)
+          continue;
+        renderer.initTexture(t);
+        sent++;
+      }
+      return warmQueue.length === 0;
+    },
     /** The gun group (tests and the attachment check). */
     group,
     /** The gun in hand (null: unarmed) and its attachments. */

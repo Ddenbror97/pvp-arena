@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createGrass, GRASS_RANGE, grassKeep, grassNear, parseGrassKit } from "@/lib/fps/br/grass";
 import {
   createGrassScatter,
@@ -591,6 +591,105 @@ describe("ground grass cut to the view (final GPU audit, 2026-12-01)", () => {
     expect(cutGrass.stats().rebuilds).toBe(rebuilt + 1);
     cutGrass.dispose();
     coneGrass.dispose();
+  }, 600_000);
+});
+
+describe("ground grass coming down to it (final rendering audit, 2026-12-08)", () => {
+  it("is scattered on the way down, so the frame that comes within its reach scatters nothing", () => {
+    // A canopy's landing: the first frame within the grass's reach scattered all of the
+    // full-density ground at once (Intel UHD: one frame of 55 ms, 54 of them here).
+    vi.useFakeTimers({ toFake: ["performance"] });
+    try {
+      const range = GRASS_RANGE.standard;
+      const make = () =>
+        createGrass(
+          { hf, cover, meta, supportAt: (x, z, r, y) => island.solid.supportAt(x, z, r, y) },
+          kit,
+          range,
+        );
+      const [x0, z0] = meadow();
+      const ground = hf.heightAt(x0, z0);
+      const camera = new THREE.PerspectiveCamera(75, 16 / 9, 0.1, 5000);
+      const at = (h: number, dx = 0) => {
+        camera.position.set(x0 + dx, ground + h, z0);
+        camera.lookAt(x0 + dx + 40, ground + h - 25, z0);
+        camera.updateMatrixWorld();
+      };
+      const drawnNear = (grass: ReturnType<typeof make>) => {
+        const out: string[] = [];
+        for (const m of grass.root.children as THREE.Mesh[]) {
+          const g = m.geometry as THREE.InstancedBufferGeometry;
+          const pose = g.getAttribute("iPose") as THREE.InstancedBufferAttribute;
+          for (let i = 0; i < g.instanceCount; i++)
+            if (Math.hypot(pose.getX(i) - x0, pose.getZ(i) - z0) < grassNear(range) - 6)
+              out.push(`${m.name}:${pose.getX(i).toFixed(2)},${pose.getZ(i).toFixed(2)}`);
+        }
+        return out.sort();
+      };
+      const frame = (grass: ReturnType<typeof make>) => {
+        grass.update(camera, null);
+        vi.advanceTimersByTime(16);
+      };
+
+      // As it was (and as it still is coming from high above in one frame): within reach, that
+      // frame scatters the whole of the ground there.
+      const cold = make();
+      at(range + 200);
+      frame(cold);
+      expect(cold.stats().cells).toBe(0);
+      at(range - 1);
+      frame(cold);
+      expect(cold.stats().cells).toBeGreaterThan(300);
+      const want = drawnNear(cold);
+      expect(want.length).toBeGreaterThan(1000);
+      cold.dispose();
+
+      // Coming down at 6 m/s from above: scattered before the reach, none of it drawn.
+      const grass = make();
+      for (let h = range + 120; h > range; h -= 6 * 0.016) {
+        at(h);
+        frame(grass);
+      }
+      const ready = grass.stats().cells;
+      expect(ready).toBeGreaterThan(300);
+      expect(grass.stats().instances).toBe(0);
+      // Within reach: nothing left to scatter in that frame, and the same grass drawn.
+      at(range - 1);
+      frame(grass);
+      expect(grass.stats().cells).toBe(ready);
+      expect(drawnNear(grass)).toEqual(want);
+      grass.dispose();
+
+      // An aircraft at full speed (58 m/s) a little above the reach, then dipping under it: the
+      // ground under it is kept scattered as it flies, and the dip scatters nothing.
+      const low = make();
+      let dx = 0;
+      for (let i = 0; i < 300; i++, dx += 58 * 0.016) {
+        at(range + 20, dx);
+        frame(low);
+      }
+      const flown = low.stats().cells;
+      expect(flown).toBeGreaterThan(300);
+      // (What it flew away from is let go: no more than about twice the ground round it.)
+      expect(flown).toBeLessThan(
+        2 * (2 * Math.ceil((grassNear(range) + 26) / GRASS.cell) + 3) ** 2 + 200,
+      );
+      at(range - 1, dx);
+      frame(low);
+      expect(low.stats().cells).toBe(flown);
+      low.dispose();
+
+      // Well above it (the transport plane, a canopy opened high): nothing.
+      const high = make();
+      for (let i = 0; i < 100; i++) {
+        at(range + 200, i);
+        frame(high);
+      }
+      expect(high.stats().cells).toBe(0);
+      high.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
   }, 600_000);
 });
 

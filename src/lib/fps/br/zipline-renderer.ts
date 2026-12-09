@@ -376,8 +376,12 @@ export function createZiplineRenderer(
   hairline.name = "zipline-hairline";
   hairline.matrixAutoUpdate = false;
   root.add(hairline);
-  const carriage = new THREE.InstancedMesh(carriageGeometry(), material, MAX_TROLLEYS);
-  const handle = new THREE.InstancedMesh(handleGeometry(), material, MAX_TROLLEYS);
+  // The trolleys' own copy of the material (the same look): one material drawn both instanced
+  // (the trolleys) and not (the towers and cables) had three look its program up again at each
+  // switch between the two, every frame (final rendering audit, 2026-12-08).
+  const trolleyMaterial = material.clone();
+  const carriage = new THREE.InstancedMesh(carriageGeometry(), trolleyMaterial, MAX_TROLLEYS);
+  const handle = new THREE.InstancedMesh(handleGeometry(), trolleyMaterial, MAX_TROLLEYS);
   for (const m of [carriage, handle]) {
     m.frustumCulled = false;
     m.count = 0;
@@ -439,6 +443,7 @@ export function createZiplineRenderer(
       carriage.dispose();
       handle.dispose();
       material.dispose();
+      trolleyMaterial.dispose();
       hairline.geometry.dispose();
       (hairline.material as THREE.Material).dispose();
     },

@@ -130,17 +130,18 @@ test("a pooled AK takes its seated rail from the model it is cloned from", async
  * instance of its kind's parts: one draw a part for every such gun of the kind, where a model
  * each drew every part (2026-12-07). Fitted or skinned guns keep their own models (the pool).
  */
-test("plain guns are drawn instanced, a draw a part for the kind; fitted ones keep the pool", async () => {
+test("plain guns are drawn instanced, a draw a material for the kind; fitted ones keep the pool", async () => {
   const loot = lootWithRifles();
   await loot.ready;
   const kinds = () =>
     loot.root.children.filter((c) => c.name.startsWith("ground-gun-")) as THREE.InstancedMesh[];
   const ak = kinds().filter((m) => m.name === "ground-gun-ak47");
   const m4 = kinds().filter((m) => m.name === "ground-gun-m4");
-  // One instanced mesh for each part a plain gun shows (made at loading: compiled with the
-  // rest), sharing the model's geometry and materials.
-  expect(ak.length).toBeGreaterThanOrEqual(3);
-  expect(m4.length).toBeGreaterThanOrEqual(2);
+  // One instanced mesh for each material a plain gun shows (made at loading: compiled with the
+  // rest), its parts of that material joined (final rendering audit, 2026-12-08): these rifles
+  // are one material each.
+  expect(ak).toHaveLength(1);
+  expect(m4).toHaveLength(1);
   for (const m of kinds()) {
     expect(m.count).toBe(0);
     expect(m.visible).toBe(true);
@@ -212,24 +213,30 @@ test("a plain gun's instanced parts stand as the parts of a pooled model of it w
   pooled.traverseVisible((o) => {
     if ((o as THREE.Mesh).isMesh) own.push(o as THREE.Mesh);
   });
-  expect(parts).toHaveLength(own.length);
+  expect(own.length).toBeGreaterThanOrEqual(2);
+  // One material: its parts joined into one, with the model's material.
+  expect(parts).toHaveLength(1);
+  const joined = parts[0]!;
+  expect(joined.material).toBe(own[0]!.material);
   const gunInverse = pooled.matrixWorld.clone().invert();
-  // The instanced gun's own pose: where its first part stands, taken back by that part's place
-  // in a gun (the same in both, if the two agree).
-  const at = new THREE.Matrix4();
-  parts[0]!.getMatrixAt(0, at);
-  const firstOwn = gunInverse.clone().multiply(own[0]!.matrixWorld);
-  const pose = at.clone().multiply(firstOwn.clone().invert());
-  const poseInverse = pose.clone().invert();
-  for (let k = 0; k < parts.length; k++) {
-    parts[k]!.getMatrixAt(0, at);
-    const mine = poseInverse.clone().multiply(at);
-    const theirs = gunInverse.clone().multiply(own[k]!.matrixWorld);
-    for (let e = 0; e < 16; e++) expect(mine.elements[e]!).toBeCloseTo(theirs.elements[e]!, 5);
-    // The same geometry and material as the model's part.
-    expect(parts[k]!.geometry).toBe(own[k]!.geometry);
-    expect(parts[k]!.material).toBe(own[k]!.material);
+  // Its vertices are each of the model's parts in turn, where that part stands in the gun.
+  const pos = joined.geometry.getAttribute("position");
+  const v = new THREE.Vector3();
+  let k = 0;
+  for (const m of own) {
+    const inGun = gunInverse.clone().multiply(m.matrixWorld);
+    const p = m.geometry.getAttribute("position");
+    for (let i = 0; i < p.count; i++, k++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(inGun);
+      expect(pos.getX(k)).toBeCloseTo(v.x, 5);
+      expect(pos.getY(k)).toBeCloseTo(v.y, 5);
+      expect(pos.getZ(k)).toBeCloseTo(v.z, 5);
+    }
   }
+  expect(pos.count).toBe(k);
+  // The instance's matrix is then the gun's own pose.
+  const pose = new THREE.Matrix4();
+  joined.getMatrixAt(0, pose);
   // And the pose is a placement: no scale, upright on flat ground, at the gun's x and z.
   const position = new THREE.Vector3(),
     scale = new THREE.Vector3(),
