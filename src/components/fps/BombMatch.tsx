@@ -67,6 +67,7 @@ import { drawnGun } from "@/lib/fps/simulation";
 import { distanceGain, hearingRange } from "@/lib/fps/spatial-audio";
 import { claimArenaPointer, releaseArenaPointer } from "@/lib/fps/entry-capture";
 import { useMatchLeaveGuard } from "@/lib/fps/match-guard";
+import { NetworkWarning } from "./NetworkWarning";
 import "./duel.css";
 import "./bomb.css";
 import "./sniper-scope.css";
@@ -111,6 +112,8 @@ export function BombMatch() {
   const [mapId, setMapId] = useState<BombMapId | null>(() => preparedBombMap(userId));
   const [view, setView] = useState<BombView | null>(null),
     [connection, setConnection] = useState("Connecting"),
+    /** Game data arriving late in bursts (match-socket.ts `unstable`; NetworkWarning). */
+    [unstable, setUnstable] = useState(false),
     [error, setError] = useState<string | null>(null),
     /** Set when the server refused every connection: the loading screen's "Try again". */
     [retry, setRetry] = useState<(() => void) | null>(null),
@@ -397,6 +400,7 @@ export function BombMatch() {
     const link = openMatchSocket({
       ref: socket,
       connecting: (attempt) => setConnection(attempt ? "Reconnecting" : "Finding a match"),
+      unstable: setUnstable,
       admit: async () =>
         takeBombEntry(userId) ??
         admission({ data: { exclude: exclude.slice(-8), ...wantedSkin() } }),
@@ -846,6 +850,7 @@ export function BombMatch() {
           />
         )}
       </header>
+      {view && unstable && view.phase !== "completed" && <NetworkWarning />}
       {view && hudSelf && hudSelf.hp > 0 && view.phase !== "completed" && (
         <StrikeCrosshair settings={settings} />
       )}

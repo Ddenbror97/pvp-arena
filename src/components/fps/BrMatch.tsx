@@ -49,6 +49,7 @@ import {
   useBrFeed,
 } from "./BrHud";
 import { reloadIfStale } from "@/lib/build-freshness";
+import { NetworkWarning } from "./NetworkWarning";
 import "./duel.css";
 import "./br.css";
 import { wantedChute, wantedPack, wantedSkin } from "@/lib/fps/skin-request";
@@ -93,7 +94,9 @@ export function BrMatch() {
     [brSettings, setBrSettings] = useState(DEFAULT_BR_SETTINGS),
     [lowNotice, setLowNotice] = useState(false),
     /** The site's sound switch (lib/sound.ts), as in the 1v1 and Defuse the Bomb. */
-    [muted, setMuted] = useState(false);
+    [muted, setMuted] = useState(false),
+    /** Game data arriving late in bursts (match-socket.ts `unstable`; NetworkWarning). */
+    [unstable, setUnstable] = useState(false);
   const feed = useBrFeed();
   const scenePresented = ready && hud !== null;
   useEffect(() => {
@@ -272,6 +275,7 @@ export function BrMatch() {
     const link = openMatchSocket({
       ref: socket,
       connecting: (attempt) => setConnection(attempt ? "Reconnecting" : "Finding a match"),
+      unstable: setUnstable,
       async admit() {
         // A page from before a deploy cannot join the new match servers (its admission call
         // no longer exists there): reload into the deployed build instead of retrying forever.
@@ -704,6 +708,9 @@ export function BrMatch() {
           </div>
         )}
       {hud && <div className="br-hint">{hint(hud, brSettings.binds)}</div>}
+      {hud && unstable && hud.phase !== "completed" && (
+        <NetworkWarning className="br-net-warning" />
+      )}
       {hud && lowNotice && (
         <div className="br-low-notice" role="status">
           Low graphics are on for this computer (chosen automatically). Esc → Settings → Graphics

@@ -183,6 +183,59 @@ export class ConnectionTiming {
   }
 }
 
+/**
+ * "Unstable connection" (owner, 2026-12-09: a battle royale with teleporting and drag-back was
+ * his internet, not the server; players should be able to tell). A room sends the page
+ * something several times a second (snapshots, pings), so a stretch of NET_HICCUP_MS or more
+ * with nothing, ended by the late frames arriving at once, is the network. It counts only when
+ * this page's own check ran on time through the stretch: a busy page (a long frame, loading, a
+ * background tab) holds back its own frames, and that is not the network.
+ *
+ * The warning shows after two hiccups within NET_WINDOW_MS or one of a second or more, stays
+ * NET_SHOW_MS after the last one, and also shows while nothing has arrived for NET_SILENT_MS.
+ */
+export const NET_HICCUP_MS = 400;
+/** How often the page checks (ConnectionWatch.check). */
+export const NET_CHECK_MS = 200;
+/** A check later than this after the previous one: the page itself was busy or hidden. */
+const NET_LATE_MS = 350;
+const NET_WINDOW_MS = 20_000;
+const NET_SHOW_MS = 10_000;
+const NET_SILENT_MS = 1500;
+export class ConnectionWatch {
+  private last = NaN;
+  private checked = NaN;
+  private onTimeSince = NaN;
+  private hiccups: number[] = [];
+  private showUntil = -Infinity;
+  /** A new socket: its first frame is not a gap (the recent hiccups still count). */
+  restart() {
+    this.last = NaN;
+  }
+  /** Something arrived from the room. */
+  frame(now: number) {
+    const gap = now - this.last;
+    if (
+      gap >= NET_HICCUP_MS &&
+      now - this.checked <= NET_LATE_MS &&
+      this.onTimeSince <= this.last
+    ) {
+      this.hiccups = this.hiccups.filter((at) => now - at < NET_WINDOW_MS);
+      this.hiccups.push(now);
+      if (this.hiccups.length >= 2 || gap >= 1000) this.showUntil = now + NET_SHOW_MS;
+    }
+    this.last = now;
+  }
+  /** Every NET_CHECK_MS: whether to show the warning now. */
+  check(now: number, visible: boolean) {
+    if (!visible || !(now - this.checked <= NET_LATE_MS)) this.onTimeSince = now;
+    this.checked = now;
+    if (!visible) return false;
+    const silent = this.onTimeSince <= this.last ? now - this.last : 0;
+    return silent >= NET_SILENT_MS || now < this.showUntil;
+  }
+}
+
 /** Client observations use only the local monotonic clock. WebSocket delivery
  * gaps are measurable; TCP packet loss is not exposed and is never invented. */
 export class NetworkObservations {

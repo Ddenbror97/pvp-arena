@@ -5,11 +5,13 @@ type InternalRoom = {
   state: unknown;
   timer: ReturnType<typeof setInterval> | null;
   loaded: unknown;
-  emptySince: number;
+  frozenAt: number | null;
+  closing: Promise<void> | null;
   savedLoot: { revision: number; at: number; chunks: number };
   tick(): Promise<void>;
   step(): void;
   record(): Promise<void>;
+  close(reason: string): Promise<void>;
 };
 
 function fixture(o: { sockets?: unknown[]; savedAt?: number } = {}) {
@@ -93,18 +95,60 @@ describe("BR room storage lifecycle", () => {
     }
   });
 
-  it("an empty room stops and clears all stored state after the reconnect grace", async () => {
+  it("a match its last player left is frozen at once and destroyed 90 s later (lifecycle.ts)", async () => {
+    vi.useFakeTimers();
+    try {
+      const f = fixture();
+      f.internal.state = { phase: "active", seats: [{ bot: false, dead: false }, { bot: true }] };
+      f.internal.loaded = {};
+      f.internal.timer = setInterval(() => {}, 33);
+      // The room's timer finds nobody connected (normally the last close froze it already).
+      await f.internal.tick();
+      expect(f.internal.timer).toBeNull();
+      expect(f.internal.frozenAt).not.toBeNull();
+      expect(f.internal.state).not.toBeNull();
+      expect(f.storage.deleteAll).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(89_000);
+      expect(f.storage.deleteAll).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1_500);
+      expect(f.storage.deleteAll).toHaveBeenCalledOnce();
+      expect(f.internal.state).toBeNull();
+      expect(f.internal.frozenAt).toBeNull();
+      expect(f.internal.savedLoot).toEqual({ revision: -1, at: 0, chunks: 0 });
+      expect(f.keys.size).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    ["is over", { phase: "completed", seats: [{ bot: false, dead: false }] }],
+    [
+      "has no living player after take-off",
+      { phase: "active", seats: [{ bot: false, dead: true }, { bot: true }] },
+    ],
+  ])("a match that %s is destroyed at once when its last player leaves", async (_, state) => {
     const f = fixture();
-    f.internal.state = { seats: [] };
+    f.internal.state = state;
     f.internal.loaded = {};
-    f.internal.emptySince = Date.now() - 120_001;
-    f.internal.timer = setInterval(() => {}, 60_000);
+    f.internal.timer = setInterval(() => {}, 33);
     await f.internal.tick();
+    await f.internal.closing;
     expect(f.storage.deleteAll).toHaveBeenCalledOnce();
-    expect(f.internal.timer).toBeNull();
     expect(f.internal.state).toBeNull();
-    expect(f.internal.savedLoot).toEqual({ revision: -1, at: 0, chunks: 0 });
-    expect(f.keys.size).toBe(0);
+    expect(f.internal.timer).toBeNull();
+  });
+
+  it("destroying a match twice (a teardown and a second close at once) cleans up once", async () => {
+    const f = fixture();
+    f.internal.state = { phase: "active", seats: [] };
+    f.internal.loaded = {};
+    const first = f.internal.close("abandoned");
+    const second = f.internal.close("abandoned");
+    expect(second).toBe(first);
+    await first;
+    expect(f.storage.deleteAll).toHaveBeenCalledOnce();
+    expect(f.internal.closing).toBeNull();
   });
 
   it("completion removes the checkpoint and loot but retains the replay guard until room cleanup", async () => {

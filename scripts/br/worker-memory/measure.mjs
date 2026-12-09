@@ -344,9 +344,11 @@ const join = async (matchId, sub) => {
   );
   if (r.status !== 101) throw new Error(`socket ${r.status}: ${await r.text()}`);
   const socket = r.webSocket;
-  // Read and dropped: the room sends what it sends to a player; a ping is answered.
+  // Read and dropped: the room sends what it sends to a player; a ping is answered, as a
+  // player's page does (`{"v":1,"type":"ping",…}`: a socket that never answers is closed as
+  // dead after 20 s since 2026-12-09, workers/fps/lifecycle.ts).
   socket.addEventListener("message", (e) => {
-    if (typeof e.data !== "string" || !e.data.startsWith('{"type":"ping"')) return;
+    if (typeof e.data !== "string" || !e.data.slice(0, 24).includes('"type":"ping"')) return;
     try {
       socket.send(JSON.stringify({ v: 1, type: "pong", id: JSON.parse(e.data).id }));
     } catch {}

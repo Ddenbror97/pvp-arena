@@ -1995,3 +1995,41 @@
   font-size: 10px;
   line-height: 1.5;
 }
+
+/* "Unstable connection" (NetworkWarning.tsx), top left in all three modes: the 1v1 and the
+ * battle royale keep that corner free; Defuse the Bomb's minimap starts below it. */
+.net-warning {
+  position: absolute;
+  left: 24px;
+  top: 20px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: min(300px, 60vw);
+  padding: 7px 12px;
+  border: 1px solid #f0a33c80;
+  border-radius: 6px;
+  background: rgba(28, 17, 6, 0.84);
+  color: #f6dcbc;
+  pointer-events: none;
+}
+.net-warning b {
+  color: #ffb44d;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.net-warning small {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.net-warning.br-net-warning {
+  left: var(--hud-edge, 24px);
+}
+@media (max-width: 760px) {
+  .net-warning {
+    left: 10px;
+    top: 10px;
+  }
+}

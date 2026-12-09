@@ -9,10 +9,12 @@ import {
   equipDefuseKit,
   createBombMatch,
   joinGroup,
+  resumeBombMatch,
   startBombMatch,
   stepBombMatch,
   validateBombInput,
 } from "../../src/lib/fps/bomb/match";
+import { abandonMs, Liveness, logLifecycle, SILENT_CLOSE, silentMs } from "./lifecycle";
 import {
   BOMB_RULES,
   SLOT_COUNT,
@@ -72,13 +74,15 @@ const botSlot = (slot: number) => ({
   name: `BOT ${BOT_NAMES[slot]!}`,
   bot: true,
 });
-/** Rooms with no human for this long shut down. */
-const EMPTY_ROOM_MS = 60_000;
 // ------------------------------------------------------------------------------ lobby
-/** The 5v5 lobby: the shared match lobby (lobby.ts) with ten seats a match. */
+/**
+ * The 5v5 lobby: the shared match lobby (lobby.ts) with ten seats a match. It remembers who plays
+ * where (2026-12-09), so a player who drops out goes back to their own match: the last player of
+ * a match finds it frozen and waiting for them (lifecycle.ts), with their own slot.
+ */
 export class BombLobby extends MatchLobby {
   constructor(ctx: DurableObjectState, env: Env) {
-    super(ctx, env.FPS_RUNTIME_SECRET, { capacity: SLOT_COUNT, members: false });
+    super(ctx, env.FPS_RUNTIME_SECRET, { capacity: SLOT_COUNT, members: true });
   }
 }
 
@@ -125,7 +129,19 @@ export class BombRoom {
   private lastSnapshot = 0;
   private lastSessionCheck = 0;
   private checkingSessions = false;
-  private emptySince: number | null = null;
+  /**
+   * When the last player left (lifecycle.ts): the match is frozen (no timer: no bots, no steps,
+   * no snapshots) and kept for them until `teardown` fires; their slot stays theirs (`reserved`)
+   * instead of going to a bot. Null while the match runs.
+   */
+  private frozenAt: number | null = null;
+  private reserved: { sub: string; slot: number } | null = null;
+  private teardown: ReturnType<typeof setTimeout> | null = null;
+  /** The match being destroyed (close): a join waits for it, then starts a new match. */
+  private closing: Promise<void> | null = null;
+  /** Dead sockets (lifecycle.ts): when each connection last spoke and was last pinged. */
+  private liveness = new Liveness();
+  private livenessAt = 0;
   private readSessions: ReturnType<typeof sessionReader>;
   private busy = false;
 
@@ -300,8 +316,30 @@ export class BombRoom {
       this.ctx.storage,
     );
     if (claims instanceof Response) return claims;
+    // A match being destroyed (lifecycle.ts) is gone first: this join then starts a new one.
+    if (this.closing) await this.closing;
+    if (this.teardown) {
+      clearTimeout(this.teardown);
+      this.teardown = null;
+    }
     this.matchId = m[1]!;
     const now = Date.now();
+    if (this.state && this.frozenAt !== null) {
+      // Someone joined the frozen match within the window: it goes on. The slot kept for its last
+      // player is theirs again only if it is them; anyone else's arrival gives it to a bot.
+      const kept = this.reserved;
+      if (kept && kept.sub !== claims.sub) this.toBot(kept.slot, kept.sub);
+      this.reserved = null;
+      resumeBombMatch(this.state, now);
+      this.bots = createBombBots();
+      this.reveal = new BombReveal();
+      logLifecycle("fps_match_resumed", {
+        mode: "bomb",
+        matchId: this.matchId,
+        idleMs: now - this.frozenAt,
+      });
+      this.frozenAt = null;
+    }
     if (!this.state || this.state.phase === "completed") {
       this.state = createBombMatch(
         Array.from({ length: SLOT_COUNT }, (_, slot) => botSlot(slot)),
@@ -327,7 +365,10 @@ export class BombRoom {
       const group = joinGroup(state);
       slot = state.players.findIndex((p) => p.bot && p.group === group);
       if (slot < 0) slot = state.players.findIndex((p) => p.bot);
-      if (slot < 0) return json({ error: "ROOM_FULL" }, 409);
+      if (slot < 0) {
+        this.armTeardown();
+        return json({ error: "ROOM_FULL" }, 409);
+      }
       assignSlot(state, slot, { id: claims.sub, name: sanitizeName(claims.name), bot: false });
       this.bots.release(slot);
     }
@@ -363,7 +404,7 @@ export class BombRoom {
     } satisfies Attachment);
     this.queues.delete(slot);
     this.timing.set(claims.nonce, new ConnectionTiming());
-    this.emptySince = null;
+    this.liveness.heard(claims.nonce, now);
     this.send(server, {
       v: 1,
       type: "welcome",
@@ -396,6 +437,7 @@ export class BombRoom {
       socket.close(1008, "Input rate exceeded");
       return;
     }
+    this.liveness.heard(a.connectionId, now);
     let raw: unknown;
     try {
       raw = JSON.parse(message);
@@ -447,22 +489,105 @@ export class BombRoom {
       socket.close(1000, "Connection closed");
     const a = socket.deserializeAttachment() as Attachment;
     this.timing.delete(a.connectionId);
-    if (!this.state) return;
+    this.liveness.forget(a.connectionId);
+    if (!this.state || this.frozenAt !== null || this.closing) return;
     // The slot goes back to a bot unless the same user is still connected elsewhere. The slot keeps
     // its life, team, bomb and score for the round (assignSlot never touches round state).
     const still = this.sockets().some(
       (s) => s !== socket && (s.deserializeAttachment() as Attachment).sub === a.sub,
     );
+    const others = this.sockets().some((s) => s !== socket);
     if (!still && !this.state.players[a.slot]!.bot) {
       this.checkpointAim("leave");
-      this.aim.forget(a.sub);
-      this.tamper.forget(a.sub);
-      this.calibration.forget(a.sub);
-      assignSlot(this.state, a.slot, botSlot(a.slot));
-      this.queues.delete(a.slot);
-      this.reveal.forget(a.slot);
+      // The last player's slot is kept for them while the match waits (lifecycle.ts).
+      if (others || this.state.phase === "completed") this.toBot(a.slot, a.sub);
+      else this.reserved = { sub: a.sub, slot: a.slot };
     }
+    // The last player gone: the match stops now (lifecycle.ts), not after a minute of bots.
+    if (!others) this.abandon(Date.now());
+    else void this.report();
+  }
+
+  /** A human's slot goes to a bot (they left, or someone else came back to their frozen match). */
+  private toBot(slot: number, sub: string) {
+    if (!this.state || this.state.players[slot]?.bot) return;
+    this.aim.forget(sub);
+    this.tamper.forget(sub);
+    this.calibration.forget(sub);
+    assignSlot(this.state, slot, botSlot(slot));
+    this.queues.delete(slot);
+    this.reveal.forget(slot);
+  }
+
+  /**
+   * The last player left (lifecycle.ts): the match is frozen (the timer is cleared, so nothing
+   * steps: no bots, no physics, no snapshots) and kept ABANDON_MS for them. A finished match (the
+   * break before the next) is destroyed at once.
+   */
+  private abandon(now: number) {
+    const state = this.state;
+    if (!state || this.closing || this.frozenAt !== null) return;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    if (state.phase === "completed") {
+      void this.close("completed");
+      return;
+    }
+    this.frozenAt = now;
+    this.queues.clear();
+    this.buys.clear();
+    this.unsent = [];
+    this.armTeardown(now);
     void this.report();
+  }
+
+  /** The frozen match's teardown, at its deadline (ABANDON_MS after the last player left). */
+  private armTeardown(now = Date.now()) {
+    if (this.frozenAt === null || this.closing) return;
+    if (this.teardown) clearTimeout(this.teardown);
+    this.teardown = setTimeout(
+      () => {
+        this.teardown = null;
+        if (this.frozenAt !== null && !this.sockets().length) void this.close("abandoned");
+      },
+      Math.max(0, this.frozenAt + abandonMs(this.env) - now),
+    );
+  }
+
+  /**
+   * Destroy the match and everything the room holds for it: timers, state, bots, per-player maps,
+   * the stored replay guards, and its place in the lobby (reported gone). A second call returns
+   * the first one's promise.
+   */
+  private close(reason: string): Promise<void> {
+    if (this.closing) return this.closing;
+    const matchId = this.matchId;
+    const idleMs = this.frozenAt === null ? undefined : Date.now() - this.frozenAt;
+    const had = this.state !== null;
+    this.closing = (async () => {
+      if (this.timer) clearInterval(this.timer);
+      if (this.teardown) clearTimeout(this.teardown);
+      this.timer = this.teardown = null;
+      this.frozenAt = null;
+      this.reserved = null;
+      this.state = null;
+      this.queues.clear();
+      this.buys.clear();
+      this.timing.clear();
+      this.unsent = [];
+      this.bots = createBombBots();
+      this.reveal = new BombReveal();
+      this.history = new PlayerPoseHistory<number>();
+      this.aim.forget();
+      this.tamper.clear();
+      // The replay guards of every ticket this room admitted: they piled up for good before.
+      await this.ctx.storage.deleteAll();
+      if (had) logLifecycle("fps_match_closed", { mode: "bomb", matchId, reason, idleMs });
+      await this.report();
+    })().finally(() => {
+      this.closing = null;
+    });
+    return this.closing;
   }
   webSocketError(socket: WebSocket) {
     socket.close(1011, "Connection failed");
@@ -512,15 +637,22 @@ export class BombRoom {
             }),
         );
       }
-      if (!this.sockets().length) {
-        this.emptySince ??= now;
-        if (now - this.emptySince > EMPTY_ROOM_MS) {
-          clearInterval(this.timer!);
-          this.timer = null;
-          this.state = null;
-          await this.report();
-          return;
+      // Never a step without a player (lifecycle.ts): normally the last close froze the match.
+      if (!sockets.length) {
+        this.abandon(now);
+        return;
+      }
+      // Dead sockets (lifecycle.ts), checked once a second: closed and handled as a disconnect.
+      if (now - this.livenessAt >= 1000) {
+        this.livenessAt = now;
+        const silence = silentMs(this.env);
+        for (const s of sockets) {
+          const a = s.deserializeAttachment() as Attachment;
+          if (!this.liveness.silent(a.connectionId, now, silence)) continue;
+          s.close(SILENT_CLOSE, "Connection timed out");
+          this.webSocketClose(s);
         }
+        if (!this.state || this.frozenAt !== null || this.closing) return;
       }
       if (now - this.lastReport > LOBBY_HEARTBEAT_MS) void this.report();
       // Spawn purchases (B menu); the window and spawn radius are the simulation's rules.
@@ -582,7 +714,10 @@ export class BombRoom {
           const ahead = Math.max(REMOTE_DELAY_MS, timing?.lookbackFor(REMOTE_DELAY_MS) ?? 0);
           this.send(s, bombViewFor(state, a.slot, a.spectate, this.reveal, now, ahead));
           const challenge = this.timing.get(a.connectionId)?.challenge(now);
-          if (challenge) this.send(s, { v: 1, type: "ping", id: challenge.id });
+          if (challenge) {
+            this.send(s, { v: 1, type: "ping", id: challenge.id });
+            this.liveness.pinged(a.connectionId, now);
+          }
         }
         state.events = tickEvents;
         this.unsent = [];

@@ -49,7 +49,9 @@ export const bombAdmission = createServerFn({ method: "POST" })
       throw new Error("SESSION_REVOKED");
     const joined = await fetch(`${r.origin}/internal/bomb/join?exclude=${data.exclude.join(",")}`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${r.secret}` },
+      headers: { Authorization: `Bearer ${r.secret}`, "content-type": "application/json" },
+      // A returning player goes back to their own match (a frozen one waits 90 s for them).
+      body: JSON.stringify({ sub: context.userId }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!joined.ok) throw new Error("FPS_RUNTIME_UNAVAILABLE");
