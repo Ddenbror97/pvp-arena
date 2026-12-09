@@ -571,13 +571,12 @@ export class BrRoom {
       let activity = {};
       if (url.searchParams.get("activity") === "1") {
         let damage = 0,
-          kills = 0,
-          lootLeft = 0;
+          kills = 0;
         for (const s of state.seats) {
           damage += s.damage;
           kills += s.kills;
         }
-        for (const item of state.loot.items.values()) if (!item.dropped) lootLeft++;
+        const lootLeft = state.loot.count((item) => !item.dropped);
         activity = {
           lootLeft,
           doorsOpened: state.doorLog.filter((d) => d % 2 === 1).length,

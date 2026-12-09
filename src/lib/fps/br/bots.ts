@@ -620,7 +620,8 @@ export function botThink(
       !want(kit, item.item) ||
       (goal.r > 0 && Math.hypot(item.x - goal.x, item.z - goal.z) > goal.r)
     ) {
-      const pick: { item?: WorldItem; score: number } = { score: 0 };
+      // (The best item's id: `near` lends a compact item's object only for its visit.)
+      const pick: { id?: number; score: number } = { score: 0 };
       // Unarmed: the whole circle (within reason) is worth searching for a gun; in the late
       // game, the nearest gun anywhere it can still reach.
       const reach = armed
@@ -636,10 +637,10 @@ export function botThink(
         const sc = w / (1 + Math.hypot(i.x - b.x, i.z - b.z));
         if (sc > pick.score) {
           pick.score = sc;
-          pick.item = i;
+          pick.id = i.id;
         }
       });
-      item = pick.item;
+      item = pick.id === undefined ? undefined : loot.items.get(pick.id);
       mind.goalItem = item?.id ?? null;
     }
     if (item) {
