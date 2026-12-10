@@ -19,6 +19,8 @@ describe("Durable Object peer close replies", () => {
         inputs: { A: [1] },
         // The room saves its anti-cheat calibration when a seat's last socket leaves.
         checkpointAim: vi.fn(),
+        // Dead-socket detection (lifecycle.ts) forgets the connection.
+        liveness: { forget: vi.fn() },
       };
       DuelRoom.prototype.webSocketClose.call(room as never, socket as never, received);
       expect(socket.close).toHaveBeenCalledWith(expected, "Connection closed");
@@ -29,7 +31,10 @@ describe("Durable Object peer close replies", () => {
   });
   it("does not replace a server-initiated policy close", () => {
     const socket = { readyState: 2, close: vi.fn(), deserializeAttachment: () => ({ seat: null }) };
-    DuelRoom.prototype.webSocketClose.call({} as never, socket as never);
+    DuelRoom.prototype.webSocketClose.call(
+      { liveness: { forget: vi.fn() } } as never,
+      socket as never,
+    );
     expect(socket.close).not.toHaveBeenCalled();
   });
 });

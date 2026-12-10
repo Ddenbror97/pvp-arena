@@ -409,7 +409,9 @@ describe("Project Island match (Phase 2 core)", () => {
     expect(ticks.length * TICK_MS).toBeGreaterThan(BR_RULES.countdownMs + routeMs(state.route));
     const sorted = [...ticks].sort((x, y) => x - y);
     expect(sorted[Math.floor(sorted.length * 0.99)]!).toBeLessThan(12);
-  });
+    // (The tick p99 above is the guard. The whole run takes ~18 s since the bots find their
+    // ways after landing (2026-12-10), past the 15 s default, like the other full runs here.)
+  }, 60_000);
 
   it("sends nearby and airborne players, never hidden far players", () => {
     const state = createBrMatch(meta, 9, heightAt);

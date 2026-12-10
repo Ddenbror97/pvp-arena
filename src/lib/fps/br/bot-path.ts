@@ -42,8 +42,8 @@ export const NAV = {
   work: 1500,
   /** …and for one bot's. */
   workPerBot: 700,
-  /** Searches going on at once (each holds its cells). */
-  searches: 8,
+  /** Searches going on at once in a match (each holds its cells, 0.7 MB at most). */
+  searches: 3,
 } as const;
 
 export type NavPoint = { x: number; y: number; z: number };
@@ -160,14 +160,16 @@ export function walkLine(w: StaticWorld, a: NavPoint, bx: number, bz: number, ma
 /**
  * Steps between grid cells, remembered per island (the heightfield stands for it: the same for
  * every match on it): bots looting one town walk the same cells. An open-addressed table keyed
- * by the cell and its floor (1/8 m: a stair's treads apart); each entry holds the floor each of the four steps out of it
+ * by the cell and its floor (1/8 m: a stair's treads apart). One per match (bots.ts), one per
+ * island for plans outside a match; each entry holds the floor each of the four steps out of it
  * reaches (NaN: none; UNKNOWN: not worked out yet) and whether the hull has room on that floor.
- * Started again once 70 % full (2^19 entries, 13 MB). (Doors are left out of the world searched,
+ * Started again once 70 % full (2^16 entries, 1.6 MB: the isolate's 128 MB holds the island and
+ * its rooms, and at 2^19 this held 13 MB; worker-memory test, 2026-12-10). (Doors are left out of the world searched,
  * and broken glass only opens ways: a remembered step is never wrongly open.)
  */
 const UNKNOWN = -1e9;
-class StepTable {
-  readonly size = 1 << 19;
+export class StepTable {
+  readonly size = 1 << 16;
   readonly mask = this.size - 1;
   readonly a = new Int32Array(this.size);
   readonly b = new Int32Array(this.size);
@@ -261,6 +263,7 @@ export const navStats = {
  */
 export class NavSearch {
   private cap = 0;
+  // (Float64: a waypoint stands 5 cm over its floor, and a float's rounding put it in it.)
   private PX = new Float64Array(0);
   private PY = new Float64Array(0);
   private PZ = new Float64Array(0);
@@ -309,6 +312,12 @@ export class NavSearch {
     open?: (x: number, y: number, z: number) => boolean,
     budget: number = NAV.maxNodes,
     drop: number = NAV.drop,
+    /**
+     * The steps remembered: the match's own (bots.ts), so what one match worked out never
+     * changes how another's bots search (a match plays out the same from the same inputs);
+     * without one, the island's (tools, tests).
+     */
+    steps?: StepTable,
   ) {
     navStats.plans++;
     this.drop = drop;
@@ -321,10 +330,12 @@ export class NavSearch {
     this.open = open;
     this.budget = budget;
     this.done = false;
-    let cache = memory.get(w.hf);
+    let cache = steps ?? memory.get(w.hf);
     if (!cache) memory.set(w.hf, (cache = new StepTable()));
     this.cache = cache;
-    const max = budget * 4 + 16;
+    // Cells found: each once (the hash), about twice the cells expanded at most on this grid;
+    // the heap can hold a cell again when a shorter way to it turns up, so it gets more room.
+    const max = budget * 2 + 16;
     if (max > this.cap) {
       this.cap = max;
       this.PX = new Float64Array(max);
@@ -335,9 +346,10 @@ export class NavSearch {
       this.IX = new Int32Array(max);
       this.IZ = new Int32Array(max);
       this.PARENT = new Int32Array(max);
-      this.HEAP = new Int32Array(max);
+      this.HEAP = new Int32Array(budget * 4 + 16);
       this.CLOSED = new Uint8Array(max);
-      const hs = 1 << Math.ceil(Math.log2(max * 2));
+      // (Open addressing: at most 3/4 full when a search uses all its cells, which few do.)
+      const hs = 1 << Math.ceil(Math.log2(max * 1.34));
       this.hk = new Int32Array(hs);
       this.hv = new Int32Array(hs);
       this.hg = new Uint32Array(hs);
@@ -391,6 +403,7 @@ export class NavSearch {
   private push(i: number) {
     const H = this.HEAP,
       F = this.F;
+    if (this.heap >= H.length) return; // (never seen: the heap has twice the cells' room)
     let c = this.heap++;
     H[c] = i;
     while (c > 0) {

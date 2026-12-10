@@ -51,7 +51,7 @@ import {
 } from "./combat";
 import { GRENADES } from "../grenades/rules";
 import { AIRDROP, airdropContents, planAirdrops, type Airdrop } from "./airdrops";
-import { botDriveHeading, botThink, newBotMind, type BotMind } from "./bots";
+import { botDriveHeading, botNavFor, botThink, newBotMind, type BotMind } from "./bots";
 import {
   GAS_EXPOSURE,
   LEGACY_ZONE_PHASES,
@@ -855,6 +855,9 @@ export function stepBrMatch(
   state.tick++;
   state.events = [];
   state.combat = [];
+  // This match's searches and work for its bots' ways (bots.ts): its own, whatever else the
+  // isolate runs.
+  botNavFor(state);
   // Acknowledge humans' inputs in every phase (the client drops what the server has seen, so
   // nothing piles up during the countdown); they move nobody before the plane takes off.
   for (const [seat, input] of inputs) {

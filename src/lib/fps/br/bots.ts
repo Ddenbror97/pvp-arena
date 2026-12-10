@@ -11,7 +11,7 @@ import type { WorldMeta } from "./world";
 import type { StaticWorld } from "./static-world";
 import { vehicleGap, VEHICLES, WADE, type Vehicle } from "./vehicles";
 import type { Circle } from "./zone";
-import { inReach, NAV, NavSearch, navStats, walkLine } from "./bot-path";
+import { inReach, NAV, NavSearch, navStats, StepTable, walkLine } from "./bot-path";
 
 /**
  * Bots on the ground (PLAN §6.6; owner 2026-11-04: "trained to play battle royale", mixed
@@ -52,6 +52,8 @@ export const BOT = {
   sweepM: 120,
   /** Far from the next circle (m beyond its edge): head in first, loot on the way only. */
   farM: 250,
+  /** A free vehicle this close is taken for a rotation longer than `farM`. */
+  rideM: 55,
   /** Where in the next circle a bot settles (share of its radius, from the centre). */
   spotIn: [0.15, 0.55] as const,
   /** Share of easy, medium and strong bots. */
@@ -711,6 +713,12 @@ export function botThink(
       }
     }
   }
+  // A long way to the next circle with a free vehicle at hand: take it now and loot inside
+  // the circle after (as a person would), not only once the gas makes the run urgent (since
+  // the zone-time slack of 2026-12-10 bots walked past every car while time was in hand).
+  let rideAt: Vehicle | null = null;
+  if (longRotation && dNext > goal.r && b.phase === "ground" && now >= (mind.skipRideUntil ?? 0))
+    rideAt = freeVehicleNear(vehicles, b.x, b.y, b.z, BOT.rideM);
   mind.mode = "hold";
   if (prey) {
     mind.mode = "hunt";
@@ -719,6 +727,7 @@ export function botThink(
     mind.goalItem = null;
   } else if (
     rotate ||
+    rideAt ||
     (armed && outNext && mind.goalItem === null && slack < BOT.lootSlackMs * 2)
   ) {
     // Keep advancing, even unarmed. Pick up useful gear within reach along the way.
@@ -730,18 +739,12 @@ export function botThink(
     gx = mind.spotX;
     gz = mind.spotZ;
     if (longRotation && b.phase === "ground" && now >= (mind.skipRideUntil ?? 0)) {
-      let closest = 55;
-      for (const v of vehicles) {
-        if (v.driver >= 0 || v.destroyed || v.drowned || Math.abs(v.y - b.y) > 2) continue;
-        const distance = Math.hypot(v.x - b.x, v.z - b.z);
-        if (distance >= closest) continue;
-        closest = distance;
+      const v = rideAt ?? freeVehicleNear(vehicles, b.x, b.y, b.z, BOT.rideM);
+      if (v) {
         gx = v.x;
         gz = v.z;
-        if (vehicleGap(v, b.x, b.z) <= VEHICLES.enterReach) {
+        if (vehicleGap(v, b.x, b.z) <= VEHICLES.enterReach)
           acts.unshift({ act: "enter", id: v.id });
-          break;
-        }
       }
     }
     mind.goalItem = null;
@@ -1028,16 +1031,26 @@ function findCover(
 /**
  * Searches lent to bots (bot-path.ts NavSearch: a few, each holds its cells), and the work all
  * bots together still have this tick (NAV.work: a long search goes on over the next ticks).
+ * One set per match (botNavFor), with the steps it remembers, not per isolate: rooms sharing
+ * an isolate left each other's bots without a search or the tick's work, and a step one had
+ * worked out cost the other's bots less, so a match did not play out the same from the same
+ * inputs (br-loot-world's replay through a checkpoint, 2026-12-10).
  */
-const POOL: NavSearch[] = [];
-let workTick = -1,
-  workLeft = 0;
+type NavPool = { searches: NavSearch[]; steps?: StepTable; workTick: number; workLeft: number };
+const pools = new WeakMap<object, NavPool>();
+let pool: NavPool = { searches: [], workTick: -1, workLeft: 0 };
+/** The match whose bots think next (match.ts, before its bots' turn). */
+export function botNavFor(match: object) {
+  let p = pools.get(match);
+  if (!p) pools.set(match, (p = { searches: [], workTick: -1, workLeft: 0 }));
+  pool = p;
+}
 function workNow(now: number) {
-  if (workTick !== now) {
-    workTick = now;
-    workLeft = NAV.work;
+  if (pool.workTick !== now) {
+    pool.workTick = now;
+    pool.workLeft = NAV.work;
   }
-  return Math.min(workLeft, NAV.workPerBot);
+  return Math.min(pool.workLeft, NAV.workPerBot);
 }
 
 /** The way to the next waypoint of its planned way (passing those it has reached), or null at its end. */
@@ -1057,7 +1070,7 @@ function followPath(mind: BotMind, b: DropBody): number | null {
 
 /** Its search in the pool, if it still has one going. */
 const searchOf = (mind: BotMind) => {
-  const s = mind.searchI !== undefined ? POOL[mind.searchI] : undefined;
+  const s = mind.searchI !== undefined ? pool.searches[mind.searchI] : undefined;
   return s && s.owner === mind && !s.done ? s : undefined;
 };
 
@@ -1076,7 +1089,7 @@ function pump(mind: BotMind, b: DropBody, now: number): "unreachable" | "planned
     c0 = navStats.cells,
     l0 = navStats.lines;
   const plan = s.run(work);
-  workLeft -= navStats.misses - m0 + (navStats.cells - c0) / 4 + (navStats.lines - l0) * 2;
+  pool.workLeft -= navStats.misses - m0 + (navStats.cells - c0) / 4 + (navStats.lines - l0) * 2;
   navStats.ms += performance.now() - t0;
   if (!plan) return null;
   delete mind.searchI;
@@ -1145,7 +1158,7 @@ function wayTo(
   workNow(now);
   const l0 = navStats.lines;
   const fy = now < (mind.planUntil ?? 0) ? NaN : walkLine(nav, b, gx, gz, NAV.line);
-  workLeft -= (navStats.lines - l0) * 2;
+  pool.workLeft -= (navStats.lines - l0) * 2;
   if (!Number.isNaN(fy) && (far > NAV.line || gy === null || inReach(gy - fy))) {
     mind.lineAt = now;
     mind.lineGX = gx;
@@ -1161,10 +1174,10 @@ function wayTo(
   }
   if (!s) {
     // A search to lend: a finished one, or one its bot has left alone for a second.
-    let i = POOL.findIndex((p) => p.done || now - p.touched > 1000);
-    if (i < 0 && POOL.length < NAV.searches) i = POOL.push(new NavSearch()) - 1;
+    let i = pool.searches.findIndex((p) => p.done || now - p.touched > 1000);
+    if (i < 0 && pool.searches.length < NAV.searches) i = pool.searches.push(new NavSearch()) - 1;
     if (i < 0) return null;
-    s = POOL[i]!;
+    s = pool.searches[i]!;
     // (A near goal gets a smaller search, more for one on another floor.)
     const budget = Math.min(
       NAV.maxNodes,
@@ -1180,6 +1193,7 @@ function wayTo(
       (x, y, z) => !nav.raycast(x, y + 1.7, z, 0, 1, 0, 30),
       budget,
       now < (mind.escapeUntil ?? 0) ? NAV.escapeDrop : NAV.drop,
+      (pool.steps ??= new StepTable()),
     );
     s.owner = mind;
     s.touched = now;
@@ -1345,4 +1359,25 @@ function throwAt(
   acts.push({ act: "throw", nade, kind: "over" });
   mind.nadeAt = now;
   return true;
+}
+
+/** The nearest free, drivable vehicle within `reach` m on about this level, or null. */
+function freeVehicleNear(
+  vehicles: readonly Vehicle[],
+  x: number,
+  y: number,
+  z: number,
+  reach: number,
+): Vehicle | null {
+  let best: Vehicle | null = null,
+    closest = reach;
+  for (const v of vehicles) {
+    if (v.driver >= 0 || v.destroyed || v.drowned || Math.abs(v.y - y) > 2) continue;
+    const d = Math.hypot(v.x - x, v.z - z);
+    if (d < closest) {
+      closest = d;
+      best = v;
+    }
+  }
+  return best;
 }
