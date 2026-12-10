@@ -10,6 +10,7 @@ import { buildIsland } from "@/lib/fps/br/island";
 import { decodeLandCover } from "@/lib/fps/br/landcover";
 import { rollLoot } from "@/lib/fps/br/loot";
 import { createBrMatch, stepBrMatch } from "@/lib/fps/br/match";
+import { navStats } from "@/lib/fps/br/bot-path";
 import type { CollisionData } from "@/lib/fps/br/static-world";
 import { spawnVehicles } from "@/lib/fps/br/vehicles";
 import type { WorldMeta } from "@/lib/fps/br/world";
@@ -31,6 +32,16 @@ export async function simulate(seeds: number[], maxMin = 40) {
   const island = buildIsland(hf, cover, meta, collision);
   const results = [];
   for (const seed of seeds) {
+    Object.assign(navStats, {
+      plans: 0,
+      cells: 0,
+      lines: 0,
+      reached: 0,
+      ms: 0,
+      misses: 0,
+      exhausted: 0,
+      by: {},
+    });
     const loot = rollLoot(seed, island.layout, collision, island.solid, meta);
     const state = createBrMatch(meta, seed, (x, z) => hf.heightAt(x, z), loot, {
       vehicles: spawnVehicles(meta, island.solid, seed, island.layout),
@@ -45,6 +56,8 @@ export async function simulate(seeds: number[], maxMin = 40) {
       hits = 0,
       nades = 0;
     const tickMs: number[] = [];
+    // Slow ticks (over 12 ms): [ms, nav ms, steps worked out, cells, line steps].
+    const slow: number[][] = [];
     const still = new Map<number, { x: number; z: number; since: number }>();
     let stuck = 0;
     const stuckAt: Record<string, number> = {},
@@ -57,11 +70,34 @@ export async function simulate(seeds: number[], maxMin = 40) {
     const gasDeaths: Array<{ out: number; min: number; swim: boolean; skill: number }> = [];
     // Players alive N minutes after take-off (how fast the lobby thins out).
     const aliveAt: Record<string, number> = {};
+    // How bots spend their time on the ground (mode share, seconds), standing idle (under
+    // 1.5 m in 10 s while not fighting) by mode, gear by minute, and gas deaths' last mode.
+    const modeS: Record<string, number> = {};
+    const idleS: Record<string, number> = {};
+    let groundS = 0;
+    const tenS = new Map<number, { x: number; z: number }>();
+    const gear: Record<string, unknown> = {};
+    let pickups = 0;
+    const gasWhy: Record<string, number> = {};
+    const gasRoof = { roofed: 0, open: 0 };
     let now = 1000;
     for (; now < maxMin * 60_000; now += TICK_MS) {
       const a = performance.now();
+      const n0 = navStats.ms,
+        m0 = navStats.misses,
+        c0 = navStats.cells,
+        l0 = navStats.lines;
       stepBrMatch(state, island.solid, meta, new Map(), now, TICK_MS);
-      tickMs.push(performance.now() - a);
+      const took = performance.now() - a;
+      tickMs.push(took);
+      if (took > 12 && slow.length < 400)
+        slow.push([
+          Math.round(took),
+          Math.round(navStats.ms - n0),
+          navStats.misses - m0,
+          navStats.cells - c0,
+          navStats.lines - l0,
+        ]);
       if (state.planeAt && state.tick % 30 === 0) {
         const m = Math.floor((now - state.planeAt) / 60_000);
         if (m >= 1 && !(`${m}m` in aliveAt))
@@ -76,6 +112,11 @@ export async function simulate(seeds: number[], maxMin = 40) {
           }
           if (e.gun === "gas" && state.zoneNow) {
             const s = state.seats[e.seat]!;
+            const m = state.minds[e.seat]!;
+            const k = `${m.mode ?? "?"}${m.detourUntil > now ? "+detour" : ""}`;
+            gasWhy[k] = (gasWhy[k] ?? 0) + 1;
+            const roof = island.solid.raycast(s.body.x, s.body.y + 1.6, s.body.z, 0, 1, 0, 30);
+            gasRoof[roof ? "roofed" : "open"]++;
             const z = state.zoneNow.now;
             gasDeaths.push({
               out: Math.round(Math.hypot(s.body.x - z.x, s.body.z - z.z) - z.r),
@@ -89,8 +130,51 @@ export async function simulate(seeds: number[], maxMin = 40) {
           hits++;
           if (!firstFight.length) firstFight.push(now - state.planeAt);
         } else if (e.type === "nade") nades++;
+        else if (e.type === "act" && e.act === "pickup" && e.ok) pickups++;
         else if (e.type === "act" && e.act === "throw" && !e.ok)
           throwFails[e.reason ?? "?"] = (throwFails[e.reason ?? "?"] ?? 0) + 1;
+      }
+      if (state.tick % 30 === 0 && state.planeAt)
+        for (const s of state.seats) {
+          if (s.dead || s.body.phase !== "ground" || !state.bots[s.seat]?.landed) continue;
+          const m = state.minds[s.seat]!;
+          const mode = m.mode ?? "?";
+          modeS[mode] = (modeS[mode] ?? 0) + 1;
+          groundS++;
+        }
+      if (state.tick % 300 === 0 && state.planeAt)
+        for (const s of state.seats) {
+          if (s.dead || s.body.phase !== "ground" || !state.bots[s.seat]?.landed) {
+            tenS.delete(s.seat);
+            continue;
+          }
+          const m = state.minds[s.seat]!;
+          const p = tenS.get(s.seat);
+          if (p && Math.hypot(s.body.x - p.x, s.body.z - p.z) < 1.5 && m.mode !== "fight") {
+            const mode = m.mode ?? "?";
+            idleS[mode] = (idleS[mode] ?? 0) + 10;
+          }
+          tenS.set(s.seat, { x: s.body.x, z: s.body.z });
+        }
+      if (state.planeAt && state.tick % 30 === 0) {
+        const m = Math.floor((now - state.planeAt) / 60_000);
+        if ((m === 3 || m === 6 || m === 10 || m === 15) && !(`${m}m` in gear)) {
+          const left = state.seats.filter((x) => !x.dead);
+          const share = (f: (x: (typeof left)[number]) => boolean) =>
+            Math.round((left.filter(f).length / left.length) * 100);
+          gear[`${m}m`] = {
+            gun: share((x) => x.kit.guns.some(Boolean)),
+            main: share((x) => !!x.kit.guns[0] || !!x.kit.guns[1]),
+            vest: share((x) => !!x.kit.armour.vest),
+            helmet: share((x) => !!x.kit.armour.helmet),
+            heals: share((x) =>
+              x.kit.bag.some(
+                (b) => b.item === "bandage" || b.item === "medkit" || b.item === "painkillers",
+              ),
+            ),
+            pickups,
+          };
+        }
       }
       // Stuck: on foot, alive, not fighting, and within 1 m of the same spot for 30 s.
       if (state.tick % 30 === 0)
@@ -211,6 +295,33 @@ export async function simulate(seeds: number[], maxMin = 40) {
         m[b.poi ?? "open"] = (m[b.poi ?? "open"] ?? 0) + 1;
         return m;
       }, {}),
+      pickups,
+      nav: {
+        ...navStats,
+        ms: Math.round(navStats.ms),
+        by: Object.fromEntries(
+          Object.entries(navStats.by).map(([k, [n, c, ms]]) => [
+            k,
+            { n, cells: Math.round(c / n), ms: Math.round((ms / n) * 100) / 100 },
+          ]),
+        ),
+      },
+      gear,
+      groundMin: Math.round(groundS / 60),
+      modeShare: Object.fromEntries(
+        Object.entries(modeS)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, v]) => [k, Math.round((v / groundS) * 1000) / 10]),
+      ),
+      idleShare:
+        Math.round((Object.values(idleS).reduce((a, b) => a + b, 0) / groundS) * 1000) / 10,
+      idleBy: Object.fromEntries(
+        Object.entries(idleS)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, v]) => [k, Math.round((v / groundS) * 1000) / 10]),
+      ),
+      gasWhy,
+      gasRoof,
       firstFightS: firstFight[0] ? Math.round(firstFight[0] / 1000) : null,
       accuracy: shots ? Math.round((hits / shots) * 1000) / 10 : 0,
       nades,
@@ -235,6 +346,8 @@ export async function simulate(seeds: number[], maxMin = 40) {
         firstMin: gasDeaths[0]?.min ?? null,
       },
       byTier,
+      slow: slow.sort((x, y) => y[0]! - x[0]!).slice(0, 12),
+      slowN: slow.length,
       tickP99: Math.round(sorted[Math.floor(sorted.length * 0.99)]! * 100) / 100,
     });
     console.log(JSON.stringify(results.at(-1)));

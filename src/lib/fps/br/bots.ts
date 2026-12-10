@@ -11,6 +11,7 @@ import type { WorldMeta } from "./world";
 import type { StaticWorld } from "./static-world";
 import { vehicleGap, VEHICLES, WADE, type Vehicle } from "./vehicles";
 import type { Circle } from "./zone";
+import { inReach, NAV, NavSearch, navStats, walkLine } from "./bot-path";
 
 /**
  * Bots on the ground (PLAN §6.6; owner 2026-11-04: "trained to play battle royale", mixed
@@ -26,7 +27,13 @@ import type { Circle } from "./zone";
  * A bot loots what it lands on (a gun first, then ammunition, armour and its upgrades, plates,
  * attachments, a second gun, healing, a bigger backpack) and fits plates and attachments from
  * its bag; it turns on whoever shoots it, remembers where an enemy went behind cover, keeps
- * ahead of the gas, and fights what it can see. Decisions run at 5 Hz, staggered by seat; the
+ * ahead of the gas, and fights what it can see.
+ *
+ * Since 2026-12-10 (owner: bots should play "like humans", not stand still in buildings) it
+ * finds its way on foot (bot-path.ts: through doors, up stairs, out of rooms), loots on the way
+ * in while the circle still waits and rotates in time, moves on to the next building for what
+ * it lacks, changes position while it holds, backs off into cover to heal or reload, and
+ * answers fire on its way in. Decisions run at 5 Hz, staggered by seat; the
  * tuning numbers below come from bot-only matches on the real match engine
  * (scripts/br/bot-sim).
  */
@@ -119,6 +126,24 @@ export const BOT = {
   rifleWithinM: 45,
   /** Rotate when outside this share of the next circle (easy → strong). */
   rotateAt: [0.95, 0.7] as const,
+  /**
+   * Rotating in time (2026-12-10): a bot outside the next circle loots on while the gas is
+   * further off than its run in (at `runMps`, plus `rotateSpareMs`) by `lootSlackMs`; a circle
+   * still waiting is guessed to take `shrinkGuessMs` to close on it.
+   */
+  runMps: 5.5,
+  rotateSpareMs: 20_000,
+  lootSlackMs: 60_000,
+  shrinkGuessMs: 100_000,
+  /** On the way in, it fights an enemy this close (and always whoever shoots it). */
+  rotateFightM: 30,
+  /** Armed, nothing worth it within lootRadius: on to loot this far off (what it still lacks). */
+  roamM: 160,
+  /** Holding its spot: a new place every so often (ms, between the two). */
+  holdMoveMs: [18_000, 40_000] as const,
+  /** Reloading an empty gun mid-fight from this skill: into cover first, an enemy this far. */
+  reloadCoverSkill: 0.35,
+  reloadCoverM: 12,
 } as const;
 
 export type BotMind = {
@@ -180,6 +205,38 @@ export type BotMind = {
   skip: number[];
   pickId: number;
   pickTries: number;
+  /** What it decided last (debugging and the bot-only matches, scripts/br/bot-sim). */
+  mode?: string;
+  /**
+   * Its way on foot (bot-path.ts): waypoints (x, y, z), the next one, the goal it was planned
+   * for, and whether it reaches it. A straight walkable line needs none (`lineAt`: checked then).
+   */
+  path?: number[] | null;
+  pathI?: number;
+  pathGX?: number;
+  pathGZ?: number;
+  pathReached?: boolean;
+  lineAt?: number | undefined;
+  lineGX?: number;
+  lineGZ?: number;
+  /** The decision that last steered by the way (it is followed every tick until the next). */
+  pathOn?: number;
+  /** Until then, plan a way even where a straight line looks clear (it stopped on one). */
+  planUntil?: number;
+  /** Its search going on (bot-path.ts NavSearch, lent from the pool). */
+  searchI?: number;
+  /** Shut in: until then its ways may jump down further (and the match lets it off ledges). */
+  escapeUntil?: number;
+  /** No way found nearer its goal: no searches until then. */
+  navRestUntil?: number;
+  /** Holding: where it moves to next, and when it picks another place. */
+  holdX?: number;
+  holdZ?: number;
+  holdUntil?: number;
+  /** Backing off: the cover it makes for (NaN: none found), for the retreat that ends then. */
+  coverX?: number;
+  coverZ?: number;
+  coverFor?: number;
 };
 export type BotInput = {
   forward: number;
@@ -194,6 +251,8 @@ export type BotInput = {
   reload: boolean;
   /** Wire slot: 0 / 1 the main guns, 3 the pistol (2, the knife, is never chosen). */
   slot?: 0 | 1 | 3;
+  /** Shut in and finding a way down: the match lets it walk off a ledge (match.ts). */
+  ledge?: boolean;
 };
 
 /** Each bot's skill, drawn from the match seed and its seat (deterministic). */
@@ -335,11 +394,17 @@ export function botThink(
   others: readonly BotView[],
   loot: LootWorld,
   world: StaticWorld,
-  zone: { now: Circle; next: Circle },
+  /**
+   * The circle now and the next one; `leftMs`: until the wait or the shrink under way ends,
+   * `shrinking`: the circle closing now (match.ts zoneAt). Without them a bot heads in at once.
+   */
+  zone: { now: Circle; next: Circle; leftMs?: number; shrinking?: boolean },
   healing: boolean,
   now: number,
   alive = 100,
   vehicles: readonly Vehicle[] = [],
+  /** The collision world for finding ways on foot (doors left out: bots open them). */
+  nav?: StaticWorld,
 ): { input: BotInput; acts: BrAct[] } {
   const acts: BrAct[] = [];
   const b = me.body;
@@ -370,6 +435,18 @@ export function botThink(
     if (gun.mag <= 0) input.reload = true;
   }
   mind.pulled = input.fire;
+  if (now < (mind.escapeUntil ?? 0)) input.ledge = true;
+  else delete input.ledge;
+  // A search going on: its share of this tick's work (a way found shows from the next tick).
+  if (mind.searchI !== undefined && pump(mind, b, now) === "unreachable") {
+    if (mind.goalItem !== null) skipItem(mind, mind.goalItem);
+    mind.goalItem = null;
+  }
+  // On its way between decisions: steer along the planned way every tick (corners, doorways).
+  if (mind.path && mind.pathOn === mind.nextDecide - BOT.decideMs && now >= mind.detourUntil) {
+    const yaw = followPath(mind, b);
+    if (yaw !== null) input.yaw = yaw;
+  }
   if (now < mind.nextDecide) return { input, acts };
   mind.nextDecide = now + BOT.decideMs;
 
@@ -399,17 +476,33 @@ export function botThink(
   const outNext = dNext > goal.r * lerp(BOT.rotateAt, k);
   const outNow =
     Math.hypot(b.x - zone.now.x, b.z - zone.now.z) > zone.now.r - Math.min(30, zone.now.r * 0.1);
+  // Time in hand before the gas reaches it, against the run in (owner, 2026-12-10: bots should
+  // play "like humans": loot while the circle waits, then rotate in time). The gas edge comes
+  // in at the shrink's pace from where the circle is now.
+  const dNow = Math.hypot(b.x - zone.now.x, b.z - zone.now.z);
+  const edgeShare = Math.max(0, zone.now.r - dNow) / Math.max(1, zone.now.r - goal.r);
+  const gasInMs =
+    zone.leftMs === undefined
+      ? 0
+      : zone.shrinking
+        ? zone.leftMs * Math.min(1, edgeShare)
+        : zone.leftMs + BOT.shrinkGuessMs * Math.min(1, edgeShare);
+  const runInMs = (Math.max(0, dNext - goal.r * 0.8) / BOT.runMps) * 1000 + BOT.rotateSpareMs;
+  const slack = goal.r > 0 && dNext > goal.r * 0.8 ? gasInMs - runInMs : Infinity;
   // Once the final target contracts to a point, bots still fight inside the remaining ring.
-  const rotate = goal.r > 0 ? outNow || dNext > goal.r : zone.now.r > 0 && outNow;
+  const rotate =
+    goal.r > 0 ? outNow || (dNext > goal.r && slack < BOT.lootSlackMs) : zone.now.r > 0 && outNow;
   // 1. Who to fight: whoever shot it, the current target, else the nearest; first in sight.
   const range = Math.max(lerp(BOT.engageM, k), scopedSniper ? lerp(BOT.awpEngageM, k) : 0);
   const hurt = now - mind.hurtAt < BOT.hurtMemoryMs ? mind.hurtBy : -1;
   const near: Array<{ o: BotView; d: number; pri: number }> = [];
-  if (!rotate && (gun || awpSlot >= 0 || rifleSlot >= 0))
+  // On the way in, it still answers whoever shoots it and fights anyone close (not in the gas).
+  if (gun || awpSlot >= 0 || rifleSlot >= 0)
     for (const o of others) {
       if (o.dead || o.seat === me.seat || o.body.phase === "plane") continue;
       const d = Math.hypot(o.body.x - b.x, o.body.z - b.z);
       if (d > (o.seat === hurt ? range * 1.6 : range)) continue;
+      if (rotate && o.seat !== hurt && (outNow || d > BOT.rotateFightM)) continue;
       near.push({ o, d, pri: o.seat === hurt ? 0 : o.seat === mind.target ? 1 : 2 });
     }
   near.sort((x, y) => x.pri - y.pri || x.d - y.d);
@@ -455,6 +548,7 @@ export function botThink(
         dz = aimAt.z - b.z,
         d = Math.max(1, Math.hypot(dx, dz));
       const at = { x: b.x + (dx / d) * 6, y: b.y + 1, z: b.z + (dz / d) * 6 };
+      mind.mode = "retreat";
       if (throwAt(mind, me, at, input, acts, now, ["smoke"])) return { input, acts };
     } else {
       // The right gun for the range.
@@ -496,7 +590,13 @@ export function botThink(
       const kinds = nadeKinds(bestD);
       if (k >= BOT.nadeSkill && kinds && rand(mind) < BOT.nadeChance * k)
         throwAt(mind, me, aimAt, input, acts, now, kinds);
-      if (gun && gun.mag <= 0 && ammoFor(kit, gun) > 0) input.reload = true;
+      if (gun && gun.mag <= 0 && ammoFor(kit, gun) > 0) {
+        input.reload = true;
+        // A good player reloads out of sight: a short back-off into cover.
+        if (nav && k >= BOT.reloadCoverSkill && bestD > BOT.reloadCoverM)
+          mind.retreatUntil = now + 1800;
+      }
+      mind.mode = "fight";
       return { input, acts };
     }
   }
@@ -510,11 +610,36 @@ export function botThink(
     const ax = b.x - mind.seenX,
       az = b.z - mind.seenZ;
     input.yaw = Math.atan2(-ax, -az) + (rand(mind) - 0.5) * 0.6;
+    // Out of its sight: behind the nearest cover it can walk to (bot-path.ts), else away.
+    if (nav && b.phase === "ground") {
+      if (mind.coverFor !== mind.retreatUntil) {
+        mind.coverFor = mind.retreatUntil;
+        const c = findCover(world, nav, b, mind.seenX, mind.seenY, mind.seenZ);
+        mind.coverX = c ? c.x : NaN;
+        mind.coverZ = c ? c.z : NaN;
+      }
+      if (!Number.isNaN(mind.coverX ?? NaN)) {
+        const dc = Math.hypot(mind.coverX! - b.x, mind.coverZ! - b.z);
+        if (dc < 0.8) {
+          // In cover: crouch there and heal or reload.
+          input.forward = 0;
+          input.strafe = 0;
+          input.sprint = false;
+          input.crouch = true;
+          if (!best && !healing) heal(kit, acts, true);
+          if (gun && gun.mag < magSize(gun) && ammoFor(kit, gun) > 0) input.reload = true;
+          mind.mode = "cover";
+          return { input, acts };
+        }
+        input.yaw = Math.atan2(-(mind.coverX! - b.x), -(mind.coverZ! - b.z));
+      }
+    }
     input.forward = 1;
     input.strafe = 0;
     input.sprint = true;
     input.walk = false;
     if (!best && !healing) heal(kit, acts, true);
+    mind.mode = "retreat";
     return { input, acts };
   }
   // 3. Heal when hurt and nothing is in sight.
@@ -529,6 +654,7 @@ export function botThink(
     const kinds = nadeKinds(d);
     if (k >= BOT.nadeSkill && kinds) {
       const at = { x: mind.seenX, y: mind.seenY, z: mind.seenZ };
+      mind.mode = "nade";
       if (throwAt(mind, me, at, input, acts, now, kinds)) return { input, acts };
     }
     const fightNade = countOf(kit, "grenade-he") + countOf(kit, "grenade-fire") > 0;
@@ -545,6 +671,7 @@ export function botThink(
       input.strafe = 0;
       input.sprint = false;
       input.walk = false;
+      mind.mode = "push";
       return { input, acts };
     }
   }
@@ -569,7 +696,8 @@ export function botThink(
   const armed = kit.guns.some((g) => !!g && (g.mag > 0 || ammoFor(kit, g) > 0));
   const longRotation = dNext - goal.r > BOT.farM;
   let gx: number | null = null,
-    gz: number | null = null;
+    gz: number | null = null,
+    gy: number | null = null;
   // The last players standing go looking for each other (a small circle carries footsteps).
   let prey: BotView | null = null;
   if (alive <= BOT.huntAlive && armed && !outNext && !outNow) {
@@ -583,12 +711,18 @@ export function botThink(
       }
     }
   }
+  mind.mode = "hold";
   if (prey) {
+    mind.mode = "hunt";
     gx = prey.body.x;
     gz = prey.body.z;
     mind.goalItem = null;
-  } else if (rotate || (armed && outNext && mind.goalItem === null)) {
+  } else if (
+    rotate ||
+    (armed && outNext && mind.goalItem === null && slack < BOT.lootSlackMs * 2)
+  ) {
     // Keep advancing, even unarmed. Pick up useful gear within reach along the way.
+    mind.mode = "rotate";
     loot.near(b.x, b.z, BOT.pickupM, (i) => {
       if (acts.length < 3 && Math.abs(i.y - b.y) < 1.6 && want(kit, i.item))
         acts.push({ act: "pickup", id: i.id });
@@ -615,11 +749,13 @@ export function botThink(
     mind.skip ??= [];
     let item: WorldItem | undefined =
       mind.goalItem !== null ? loot.items.get(mind.goalItem) : undefined;
-    if (
-      !item ||
-      !want(kit, item.item) ||
-      (goal.r > 0 && Math.hypot(item.x - goal.x, item.z - goal.z) > goal.r)
-    ) {
+    // Loot inside the next circle; with time in hand, on its side of it too (on the way in).
+    const lootable = (x: number, z: number) => {
+      if (goal.r <= 0) return true;
+      const dg = Math.hypot(x - goal.x, z - goal.z);
+      return dg <= goal.r || (slack >= BOT.lootSlackMs && dg <= dNext + 10);
+    };
+    if (!item || !want(kit, item.item) || !lootable(item.x, item.z)) {
       // (The best item's id: `near` lends a compact item's object only for its visit.)
       const pick: { id?: number; score: number } = { score: 0 };
       // Unarmed: the whole circle (within reason) is worth searching for a gun; in the late
@@ -629,17 +765,23 @@ export function botThink(
         : alive <= BOT.lateAlive
           ? BOT.lateSearchM
           : Math.min(600, Math.max(BOT.searchRadius, zone.now.r));
-      loot.near(b.x, b.z, reach, (i: WorldItem) => {
-        if (Math.abs(i.y - b.y) > 6 || mind.skip.includes(i.id)) return;
-        if (goal.r > 0 && Math.hypot(i.x - goal.x, i.z - goal.z) > goal.r) return;
-        const w = want(kit, i.item);
-        if (!w) return;
-        const sc = w / (1 + Math.hypot(i.x - b.x, i.z - b.z));
-        if (sc > pick.score) {
-          pick.score = sc;
-          pick.id = i.id;
-        }
-      });
+      const look = (radius: number, least: number) =>
+        loot.near(b.x, b.z, radius, (i: WorldItem) => {
+          if (Math.abs(i.y - b.y) > 12 || mind.skip.includes(i.id)) return;
+          if (!lootable(i.x, i.z)) return;
+          const w = want(kit, i.item);
+          if (w < least) return;
+          // (Its own floor first: a storey up or down counts as a walk round to the stair.)
+          const sc = w / (1 + Math.hypot(i.x - b.x, i.z - b.z) + Math.abs(i.y - b.y) * 4);
+          if (sc > pick.score) {
+            pick.score = sc;
+            pick.id = i.id;
+          }
+        });
+      look(reach, 0.01);
+      // Nothing worth it here: on to the next building for what it still lacks (armour,
+      // ammunition, healing, a second gun), as a player moves on once a house is cleared.
+      if (pick.id === undefined && armed && !prey) look(BOT.roamM, 1);
       item = pick.id === undefined ? undefined : loot.items.get(pick.id);
       mind.goalItem = item?.id ?? null;
     }
@@ -653,8 +795,10 @@ export function botThink(
         if (mind.pickTries > 3) skipItem(mind, item.id);
         mind.goalItem = null;
       } else {
+        mind.mode = "loot";
         gx = item.x;
         gz = item.z;
+        gy = item.y;
       }
     } else if (!armed) {
       // Nothing in reach: sweep the circle for a gun.
@@ -671,6 +815,7 @@ export function botThink(
         mind.sweepZ = z;
         mind.sweepUntil = now + 40_000;
       }
+      mind.mode = "sweep";
       gx = mind.sweepX;
       gz = mind.sweepZ;
     } else if (
@@ -680,14 +825,43 @@ export function botThink(
       now - mind.heardAt < BOT.hearMemoryMs &&
       Math.hypot(mind.heardX - goal.x, mind.heardZ - goal.z) < goal.r
     ) {
+      mind.mode = "investigate";
       gx = mind.heardX;
       gz = mind.heardZ;
     } else if (outNext || Math.hypot(b.x - mind.spotX, b.z - mind.spotZ) > goal.r * 0.5) {
+      mind.mode = "spot";
       gx = mind.spotX;
       gz = mind.spotZ;
     } else if (now - mind.heardAt < BOT.hearMemoryMs) {
       // Holding position: look toward the gunfire.
       input.yaw = Math.atan2(-(mind.heardX - b.x), -(mind.heardZ - b.z));
+    } else if (nav && now >= (mind.holdUntil ?? 0)) {
+      // Holding: a new place now and then near its spot, under a roof where there is one (a
+      // room with a view, not the open field), as a player moves between windows.
+      mind.holdUntil = now + lerp(BOT.holdMoveMs, rand(mind));
+      let pickX = NaN,
+        pickZ = NaN;
+      for (let i = 0; i < 6; i++) {
+        const a = rand(mind) * Math.PI * 2,
+          r = 6 + rand(mind) * 18;
+        const x = mind.spotX + Math.cos(a) * r,
+          z = mind.spotZ + Math.sin(a) * r;
+        const y = nav.supportAt(x, z, 0.35, b.y + 8);
+        if (nav.blocked(x, y + 0.05, z, 1.75, 0.3)) continue;
+        pickX = x;
+        pickZ = z;
+        if (nav.raycast(x, y + 1.7, z, 0, 1, 0, 20)) break;
+      }
+      mind.holdX = pickX;
+      mind.holdZ = pickZ;
+    } else if (
+      nav &&
+      !Number.isNaN(mind.holdX ?? NaN) &&
+      Math.hypot(mind.holdX! - b.x, mind.holdZ! - b.z) > 1.2
+    ) {
+      mind.mode = "reposition";
+      gx = mind.holdX!;
+      gz = mind.holdZ!;
     } else if (now >= (mind.scanAt ?? 0)) {
       // When holding a looted building, watch an opening instead of staring at the last pickup.
       const start = rand(mind) * Math.PI * 2;
@@ -707,7 +881,14 @@ export function botThink(
   }
   // Walk to the goal; when stuck against something, take a detour for a moment.
   if (gx !== null && gz !== null) {
-    const yaw = Math.atan2(-(gx - b.x), -(gz - b.z));
+    let yaw = Math.atan2(-(gx - b.x), -(gz - b.z));
+    if (nav) {
+      const way = wayTo(mind, b, gx, gy, gz, nav, now);
+      if (way === "unreachable") {
+        if (mind.goalItem !== null) skipItem(mind, mind.goalItem);
+        mind.goalItem = null;
+      } else if (way !== null) yaw = way;
+    }
     // (Every 2 s, a detour that grows: 2026-11-28. #379 looked every 0.9 s and took 2 s to the
     // side it took last, if a probe a metre out was clear, else none: bots on their way to the
     // circle stood against a building four times as often (26 → 115 times a match in bot-only
@@ -718,8 +899,21 @@ export function botThink(
     if (now - mind.lastAt > 2000) {
       const moved = Math.hypot(b.x - mind.lastX, b.z - mind.lastZ);
       if (moved > 3) mind.stuckN = 0;
-      if (mind.lastAt && moved < 0.6 && now > mind.detourUntil) {
+      if (
+        mind.lastAt &&
+        moved < 0.6 &&
+        now > mind.detourUntil &&
+        nav &&
+        !mind.path &&
+        now >= (mind.planUntil ?? 0)
+      ) {
+        // Stopped on what looked a straight way: plan one instead (bot-path.ts), detours after.
+        mind.lineAt = undefined;
+        mind.planUntil = now + 5000;
+      } else if (mind.lastAt && moved < 0.6 && now > mind.detourUntil) {
         const n = (mind.stuckN = (mind.stuckN ?? 0) + 1);
+        mind.path = null;
+        mind.lineAt = undefined;
         if (n % 3 === 1)
           mind.detourSide = n === 1 ? (rand(mind) < 0.5 ? -1 : 1) : -(mind.detourSide ?? 1);
         mind.detourYaw = n % 6 === 0 ? Math.PI : ((mind.detourSide ?? 1) * Math.PI) / 2;
@@ -786,7 +980,215 @@ export function botDriveHeading(
 function skipItem(mind: BotMind, id: number) {
   mind.skip ??= [];
   if (!mind.skip.includes(id)) mind.skip.push(id);
-  if (mind.skip.length > 12) mind.skip.shift();
+  // (Twelve let a bot in a building with more out of reach go round them again: 2026-12-10.)
+  if (mind.skip.length > 40) mind.skip.shift();
+}
+
+/**
+ * The nearest place within 10 m, walked to in a straight line, where a crouched body is out of
+ * sight of the enemy at (ex, ey, ez): behind a wall, a car, a rock, round a corner. Not toward
+ * the enemy where it can help it.
+ */
+function findCover(
+  world: StaticWorld,
+  nav: StaticWorld,
+  b: DropBody,
+  ex: number,
+  ey: number,
+  ez: number,
+): { x: number; z: number } | null {
+  const toEnemy = Math.hypot(ex - b.x, ez - b.z);
+  for (const r of [2.5, 5, 8, 11]) {
+    let best: { x: number; z: number } | null = null,
+      bestCost = Infinity;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const x = b.x + Math.sin(a) * r,
+        z = b.z + Math.cos(a) * r;
+      const fy = walkLine(nav, b, x, z);
+      if (Number.isNaN(fy)) continue;
+      const cy = fy + 0.95,
+        dx = ex - x,
+        dy = ey - cy,
+        dz = ez - z,
+        d = Math.hypot(dx, dy, dz);
+      const hit = world.raycast(x, cy, z, dx, dy, dz, d);
+      if (!hit || hit.distance >= d - 0.6) continue;
+      const cost = Math.hypot(ex - x, ez - z) < toEnemy ? 1 : 0;
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = { x, z };
+      }
+    }
+    if (best) return best;
+  }
+  return null;
+}
+
+/**
+ * Searches lent to bots (bot-path.ts NavSearch: a few, each holds its cells), and the work all
+ * bots together still have this tick (NAV.work: a long search goes on over the next ticks).
+ */
+const POOL: NavSearch[] = [];
+let workTick = -1,
+  workLeft = 0;
+function workNow(now: number) {
+  if (workTick !== now) {
+    workTick = now;
+    workLeft = NAV.work;
+  }
+  return Math.min(workLeft, NAV.workPerBot);
+}
+
+/** The way to the next waypoint of its planned way (passing those it has reached), or null at its end. */
+function followPath(mind: BotMind, b: DropBody): number | null {
+  const p = mind.path;
+  if (!p) return null;
+  let i = mind.pathI ?? 0;
+  for (; i * 3 < p.length; i++) {
+    const dx = p[i * 3]! - b.x,
+      dz = p[i * 3 + 2]! - b.z;
+    if (Math.hypot(dx, dz) > 0.7 || Math.abs(p[i * 3 + 1]! - b.y) > 1.6) break;
+  }
+  mind.pathI = i;
+  if (i * 3 >= p.length) return null;
+  return Math.atan2(-(p[i * 3]! - b.x), -(p[i * 3 + 2]! - b.z));
+}
+
+/** Its search in the pool, if it still has one going. */
+const searchOf = (mind: BotMind) => {
+  const s = mind.searchI !== undefined ? POOL[mind.searchI] : undefined;
+  return s && s.owner === mind && !s.done ? s : undefined;
+};
+
+/**
+ * Its search goes on (this tick's share of the work); once over, the way is taken (or, for loot
+ * it cannot get to, "unreachable").
+ */
+function pump(mind: BotMind, b: DropBody, now: number): "unreachable" | "planned" | null {
+  const s = searchOf(mind);
+  if (!s) return null;
+  const work = workNow(now);
+  if (work <= 0) return null;
+  s.touched = now;
+  const t0 = performance.now(),
+    m0 = navStats.misses,
+    c0 = navStats.cells,
+    l0 = navStats.lines;
+  const plan = s.run(work);
+  workLeft -= navStats.misses - m0 + (navStats.cells - c0) / 4 + (navStats.lines - l0) * 2;
+  navStats.ms += performance.now() - t0;
+  if (!plan) return null;
+  delete mind.searchI;
+  {
+    const key = `${mind.mode}${plan.reached ? "" : "-x"}`;
+    const r = (navStats.by[key] ??= [0, 0, 0]);
+    r[0]++;
+  }
+  const far = Math.hypot(s.gx - b.x, s.gz - b.z);
+  if (!plan.reached && s.gy === null) {
+    // No nearer to a far goal: shut in (a roof, a balcony). Once, a way down that jumps a
+    // little further than it likes (some fall damage, NAV.escapeDrop); then a rest from
+    // searching, and its detours take over.
+    const n = plan.pts.length;
+    const end = n ? Math.hypot(plan.pts[n - 3]! - s.gx, plan.pts[n - 1]! - s.gz) : far;
+    if (end > far - 3) {
+      if (plan.exhausted && now >= (mind.escapeUntil ?? 0) + 30_000)
+        mind.escapeUntil = now + 12_000;
+      else mind.navRestUntil = now + 4000;
+      return null;
+    }
+  }
+  if (!plan.reached && s.gy !== null && far < NAV.half) return "unreachable";
+  if (!plan.pts.length) return s.gy !== null ? "unreachable" : null;
+  mind.path = plan.pts;
+  mind.pathI = 0;
+  mind.pathGX = s.gx;
+  mind.pathGZ = s.gz;
+  mind.pathReached = plan.reached;
+  return "planned";
+}
+
+/**
+ * Which way to walk toward (gx, gz) (`gy`: the floor the goal lies on, for loot; null: any):
+ * straight where a straight walk gets there (bot-path.ts walkLine), else along a planned way.
+ * "unreachable": no way to a goal within the plan's square (loot on a floor it cannot get to);
+ * null: no way yet (the search goes on, or none could start this tick): straight on, as before.
+ */
+function wayTo(
+  mind: BotMind,
+  b: DropBody,
+  gx: number,
+  gy: number | null,
+  gz: number,
+  nav: StaticWorld,
+  now: number,
+): number | "unreachable" | null {
+  mind.pathOn = now;
+  const far = Math.hypot(gx - b.x, gz - b.z);
+  const straight = Math.atan2(-(gx - b.x), -(gz - b.z));
+  const same = (x: number, z: number) => Math.hypot(gx - x, gz - z) < Math.max(2.5, far * 0.1);
+  if (mind.path && same(mind.pathGX!, mind.pathGZ!)) {
+    const yaw = followPath(mind, b);
+    if (yaw !== null) return yaw;
+    // At its end: the goal, or as near as the last plan got (plan on from here).
+    const reached = mind.pathReached;
+    mind.path = null;
+    if (reached) return straight;
+  } else mind.path = null;
+  if (
+    mind.lineAt !== undefined &&
+    now - mind.lineAt < 600 &&
+    Math.hypot(gx - mind.lineGX!, gz - mind.lineGZ!) < 2.5
+  )
+    return straight;
+  workNow(now);
+  const l0 = navStats.lines;
+  const fy = now < (mind.planUntil ?? 0) ? NaN : walkLine(nav, b, gx, gz, NAV.line);
+  workLeft -= (navStats.lines - l0) * 2;
+  if (!Number.isNaN(fy) && (far > NAV.line || gy === null || inReach(gy - fy))) {
+    mind.lineAt = now;
+    mind.lineGX = gx;
+    mind.lineGZ = gz;
+    return straight;
+  }
+  mind.lineAt = undefined;
+  if (now < (mind.navRestUntil ?? 0)) return null;
+  let s = searchOf(mind);
+  if (s && !same(s.gx, s.gz)) {
+    s.done = true;
+    s = undefined;
+  }
+  if (!s) {
+    // A search to lend: a finished one, or one its bot has left alone for a second.
+    let i = POOL.findIndex((p) => p.done || now - p.touched > 1000);
+    if (i < 0 && POOL.length < NAV.searches) i = POOL.push(new NavSearch()) - 1;
+    if (i < 0) return null;
+    s = POOL[i]!;
+    // (A near goal gets a smaller search, more for one on another floor.)
+    const budget = Math.min(
+      NAV.maxNodes,
+      (far < NAV.half ? 300 + far * 45 : 2400) + (gy === null ? 0 : Math.abs(gy - b.y) * 600),
+    );
+    s.start(
+      nav,
+      b,
+      gx,
+      gy,
+      gz,
+      gy === null ? 1.5 : 1.7,
+      (x, y, z) => !nav.raycast(x, y + 1.7, z, 0, 1, 0, 30),
+      budget,
+      now < (mind.escapeUntil ?? 0) ? NAV.escapeDrop : NAV.drop,
+    );
+    s.owner = mind;
+    s.touched = now;
+    mind.searchI = i;
+  }
+  const r = pump(mind, b, now);
+  if (r === "unreachable") return r;
+  if (r === "planned") return followPath(mind, b) ?? straight;
+  return null;
 }
 
 /**

@@ -916,6 +916,13 @@ export function stepBrMatch(
   const planeMs = now - state.planeAt;
   // The zone runs from the take-off (RESEARCH.md: PUBG's first circle 120 s after the start).
   const zone = (state.zoneNow = zoneAt(state.zone, now - state.planeAt));
+  // What the bots read of it: the circles, and how long the wait or the shrink still runs.
+  const botZone = {
+    now: zone.now,
+    next: zone.next,
+    leftMs: zone.until - (now - state.planeAt),
+    shrinking: zone.shrinking,
+  };
   const botActs = new Map<number, BrAct[]>();
   const botInputs = new Map<number, BrInput>();
   const alive = state.seats.reduce((n, s) => n + (s.dead ? 0 : 1), 0);
@@ -974,11 +981,12 @@ export function stepBrMatch(
         state.seats,
         state.loot,
         world,
-        zone,
+        botZone,
         !!s.hands.heal,
         now,
         alive,
         state.vehicles,
+        glazed,
       );
       human = { seq: 0, ...think.input };
       botInputs.set(s.seat, human);
@@ -1016,8 +1024,14 @@ export function stepBrMatch(
     s.sprinting = !!input?.sprint;
     s.fireBlocked = wasSprinting;
     // Bots on foot (just landed or playing) stop at ledges a fall would hurt from.
+    // (A bot shut in on a roof with no way down jumps: bots.ts NAV.escapeDrop.)
     if (s.bot && input && s.body.phase === "ground")
-      input = { ...holdAtLedge(world, s.body, input), plain: true };
+      input = {
+        ...((human as { ledge?: boolean } | undefined)?.ledge
+          ? input
+          : holdAtLedge(world, s.body, input)),
+        plain: true,
+      };
     const climbing = s.body.phase === "ladder" || s.body.phase === "rappel";
     const change = stepDrop(world, meta, state.route, s.body, input, planeMs, dtMs);
     if (change) state.events.push({ seat: s.seat, phase: change });
