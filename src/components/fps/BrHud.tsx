@@ -1691,10 +1691,16 @@ export function BrZone({
   hud,
   map,
   waypoint,
+  vehicles,
 }: {
   hud: BrHud;
   map: string | null;
   waypoint: [number, number] | null;
+  /**
+   * The enemy vehicle markers' layer (BrArenaControls.minimapLayer): React renders it empty
+   * and never touches what the frame loop draws into it (minimap-vehicles.ts).
+   */
+  vehicles?: ((layer: SVGGElement | null) => void) | undefined;
 }) {
   const z = hud.zone;
   // Around you (owner, 2026-11-11: the minimap upgraded with the map): a window of
@@ -1748,6 +1754,7 @@ export function BrZone({
             className="wp"
           />
         )}
+        <g ref={vehicles} className="br-map-vehicles" />
         <g
           transform={`translate(${toMap(hud.me.x)} ${toMap(hud.me.z)}) rotate(${(-hud.me.yaw * 180) / Math.PI}) scale(${k * 1.4})`}
         >

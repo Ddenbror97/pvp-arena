@@ -138,6 +138,17 @@ import { brSmoke } from "./smoke";
 import { WORLD_ASSETS, type WorldMeta } from "./world";
 import { INVENTORY, ITEMS, type ItemId, type WeaponDef } from "./items";
 import { DOOR_REACH, doorsNear, doorsOf, hullOnDoor, initialDoors, withDoors } from "./doors";
+import {
+  AIRCRAFT_MARKER_ID,
+  aircraftYaw,
+  headingDeg,
+  MARKER_CLASS_OF,
+  MarkerSync,
+  markersFor,
+  markerUpdate,
+  VEHICLE_MARKERS,
+  type OccupiedVehicle,
+} from "./vehicle-markers";
 
 /** Level 1–3 of a worn helmet, vest or backpack (0: none). */
 const wornLevel = (id: ItemId | null | undefined) =>
@@ -2966,6 +2977,43 @@ export class BrSeatSync {
   /** Tracker: the tick the footprints were last sent on, and whether any were. */
   tracksTick = -1e9;
   tracksShown = false;
+  /** Enemy vehicle markers on the minimap (vehicle-markers.ts). */
+  readonly markers = new MarkerSync();
+}
+
+/**
+ * The occupied vehicles of this publication (vehicle-markers.ts): who is at the controls, by
+ * the room's occupancy, not by movement. Wrecked, flooded and empty vehicles are not in it.
+ */
+function occupiedOf(state: BrMatchState, frame: BrViewFrame): OccupiedVehicle[] {
+  if (frame.occupied) return frame.occupied;
+  const list: OccupiedVehicle[] = [];
+  for (const v of state.vehicles) {
+    if (v.driver < 0 || v.destroyed || v.drowned) continue;
+    const d = state.seats[v.driver];
+    if (!d || d.dead || d.vehicle !== v.id) continue;
+    list.push({
+      id: v.id,
+      cls: MARKER_CLASS_OF[v.kind],
+      x: v.x,
+      z: v.z,
+      h: headingDeg(v.yaw),
+      driver: v.driver,
+      other: -1,
+    });
+  }
+  const a = state.aircraft;
+  if (a && !a.destroyed && a.pilot >= 0 && !state.seats[a.pilot]?.dead)
+    list.push({
+      id: AIRCRAFT_MARKER_ID,
+      cls: MARKER_CLASS_OF.aircraft,
+      x: a.x,
+      z: a.z,
+      h: headingDeg(aircraftYaw(a)),
+      driver: a.pilot,
+      other: a.passenger,
+    });
+  return (frame.occupied = list);
 }
 
 /**
@@ -3096,6 +3144,13 @@ export type BrViewFrame = {
   /** By vehicle id. */
   vehicles: Array<{ row: number[]; key: string } | undefined>;
   aircraft?: { row: number[]; key: string };
+  /**
+   * The occupied vehicles (and the aircraft with a pilot) for the minimap's enemy markers
+   * (vehicle-markers.ts), built on the first view that asks: the same for every recipient.
+   */
+  occupied?: OccupiedVehicle[];
+  /** Vehicle rows with the driver left out (−1), for viewers not allowed to know it, by id. */
+  masked?: Array<{ row: number[]; key: string } | undefined>;
   aboard: number;
   alive: number;
   humans: number;
@@ -3298,6 +3353,9 @@ export function carriedSkins(carried: number): [number, number] {
   return [k & 7, (k >> 3) & 7];
 }
 
+/** Per-seat stamps of the view being built (brViewFor): seat → the view that carries them. */
+let rowMark = new Int32Array(128),
+  viewMarks = 0;
 export function brViewFor(
   state: BrMatchState,
   world: StaticWorld,
@@ -3331,6 +3389,10 @@ export function brViewFor(
     return bUnder === eyeUnder && (!bUnder || Math.abs(b.y - eye.y) < MINE_LEVEL_M);
   };
   const rows: number[][] = [];
+  // Which seats this view carries (rows or held), for the vehicle rows' driver field below:
+  // a stamp per seat instead of a set per view.
+  const viewMark = (viewMarks = (viewMarks + 1) | 0 || 1);
+  if (rowMark.length < state.seats.length) rowMark = new Int32Array(state.seats.length + 16);
   /** Far players this view (half rate on), and those of them left out of it. */
   const far = new Set<number>(),
     held: number[] = [];
@@ -3382,11 +3444,13 @@ export function brViewFor(
       const last = sync.farSent.get(s.seat);
       if (last && (sync.round + s.seat) % 2 !== 0 && ROW_STATE.every((i) => last[i] === row[i])) {
         held.push(s.seat);
+        rowMark[s.seat] = viewMark;
         continue;
       }
       sync.farSent.set(s.seat, row);
     }
     rows.push(row);
+    rowMark[s.seat] = viewMark;
   }
   if (sync) {
     sync.round++;
@@ -3434,6 +3498,7 @@ export function brViewFor(
   let loot: { add: unknown[]; del: number[] } | undefined;
   let vehicles: { rows: number[][]; gone: number[] } | undefined;
   let aircraft: number[] | undefined;
+  let markers: number[] | undefined;
   let doors: { open?: number[]; changes?: number[] } | undefined;
   let panes: { broken: number[]; fresh?: boolean } | undefined;
   let fences: { broken: number[]; fresh?: boolean } | undefined;
@@ -3441,6 +3506,23 @@ export function brViewFor(
   let tracks: number[] | undefined;
   if (sync) {
     loot = sync.loot.diff(state.loot, eye.x, eye.z);
+    // Enemy vehicle markers (vehicle-markers.ts): from the eye this view is built from, so a
+    // spectator gets the watched player's and nobody else's; none for the dead who watch nobody.
+    const ms = sync.markers;
+    if (ms.eye !== watched.seat) {
+      ms.eye = watched.seat;
+      ms.ids = [];
+    }
+    let marked: readonly number[] = [];
+    if (
+      VEHICLE_MARKERS.phases.includes(state.phase) &&
+      eye.phase !== "plane" &&
+      !(watched.dead && watched === me)
+    ) {
+      const records: number[] = [];
+      marked = markersFor(occupiedOf(state, frame), eye, watched.seat, ms, records);
+      markers = markerUpdate(ms, marked, records, now);
+    } else markers = markerUpdate(ms, marked, marked, now);
     const rows: number[][] = [],
       gone: number[] = [];
     const reach2 = (BR_RULES.sightSendM + 100) ** 2;
@@ -3457,6 +3539,24 @@ export function brViewFor(
       if (!shared) {
         const row = vehicleRow(v);
         frame.vehicles[v.id] = shared = { row, key: row.join(",") };
+      }
+      // Who drives is told only to those already allowed to know it (anti-cheat, 2026-12-10):
+      // the driver, a spectator watching them, a viewer the driver's own row goes to, and one
+      // within the minimap marker's reach. To anyone else out to the row's 1.1 km the vehicle
+      // moves with nobody known in it, so its row reveals no one the fog of war hides.
+      if (
+        v.driver >= 0 &&
+        v.driver !== seat &&
+        v.driver !== watched.seat &&
+        rowMark[v.driver] !== viewMark &&
+        !marked.includes(v.id)
+      ) {
+        const masked = (frame.masked ??= []);
+        shared = masked[v.id] ??= (() => {
+          const row = shared.row.slice();
+          row[11] = -1;
+          return { row, key: row.join(",") };
+        })();
       }
       const { row, key } = shared;
       if (key !== known) {
@@ -3595,6 +3695,9 @@ export function brViewFor(
         }
       : {}),
     ...(vehicles ? { vehicles } : {}),
+    // Enemy vehicle markers: the whole authorized list, flat (vehicle-markers.ts), only when it
+    // changed; [] when the last one went.
+    ...(markers ? { vm: markers } : {}),
     ...(aircraft ? { aircraft } : {}),
     ...(me.cockpit !== undefined ? { flying: me.cockpit } : {}),
     ...(doors ? { doors } : {}),

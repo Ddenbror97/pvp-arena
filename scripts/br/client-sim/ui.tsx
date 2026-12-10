@@ -55,7 +55,12 @@ function Harness() {
       <BrStatus hud={hud} />
       <BrFeedView feed={feed} />
       {hud.myPhase !== "plane" && (
-        <BrZone hud={hud} map={arena.mapImage()} waypoint={arena.mapState().waypoint} />
+        <BrZone
+          hud={hud}
+          map={arena.mapImage()}
+          waypoint={arena.mapState().waypoint}
+          vehicles={arena.minimapLayer}
+        />
       )}
       {(hud.phase === "active" || (hud.phase === "plane" && hud.myPhase !== "plane")) && (
         <BrTopStatus hud={hud} />

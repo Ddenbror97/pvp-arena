@@ -1410,6 +1410,13 @@
   stroke: #06222b;
   stroke-width: 1;
 }
+.br-map .vh {
+  /* Enemy vehicles (minimap-vehicles.ts): flat, no glow or animation. */
+  fill: #ff4545;
+  stroke: rgba(28, 6, 6, 0.9);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
 .br-map .wp {
   fill: var(--hud-zone-next);
   stroke: #1a1a1a;

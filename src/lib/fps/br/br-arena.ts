@@ -251,6 +251,7 @@ import { createTrackerRenderer } from "./tracker-renderer";
 import { WORLD_HALF } from "./world";
 import { warmPrograms } from "../program-warmup";
 import { gridRefAt, MAP_SIZE, tacticalMapBuilder } from "./tactical-map";
+import { MinimapVehicles, type DrawnMarker } from "./minimap-vehicles";
 import { createCharacter, type CarryGun } from "../character";
 import { SWIM_EYE } from "../swim-stroke";
 import { createSwimSplash } from "./swim-splash";
@@ -388,6 +389,11 @@ export type BrView = {
   };
   /** Vehicles that changed or came into range (vehicle-renderer.ts rows), and those that left. */
   vehicles?: { rows: number[][]; gone: number[] };
+  /**
+   * Enemy vehicle markers for the minimap (vehicle-markers.ts): the whole authorized list,
+   * [id, class, x, z, heading°] flat, sent only when it changed ([] when the last one went).
+   */
+  vm?: number[];
   /** The vehicle you drive. */
   driving?: number;
   /** The aircraft's row when it changed (aircraft.ts aircraftRow), and your seat in it. */
@@ -547,6 +553,8 @@ export type BrMapState = {
   } | null;
   plane: { a: [number, number]; b: [number, number] } | null;
   drops: Array<{ x: number; z: number; falling: boolean }>;
+  /** Enemy vehicles the room lets you see (minimap-vehicles.ts), as drawn this frame. */
+  vehicles: readonly DrawnMarker[];
   waypoint: [number, number] | null;
   /** In Iron Peak Mines: on which level (1 the lower workings, 2 the upper); null outside. */
   mine: { level: 1 | 2 } | null;
@@ -601,6 +609,11 @@ export type BrArenaControls = {
   tacticalMap(): HTMLCanvasElement | null;
   /** What the tactical map draws over its picture, at this instant (no React state). */
   mapState(): BrMapState;
+  /**
+   * The minimap's layer for the enemy vehicle markers (a callback ref: BrZone), drawn into by
+   * the frame loop, never by React.
+   */
+  minimapLayer(layer: SVGGElement | null): void;
   /** The player's waypoint (world metres), or null to clear it. */
   setWaypoint(p: [number, number] | null): void;
   /** Take the pointer back after an overlay closes (from a key or click: a user gesture). */
@@ -1382,6 +1395,8 @@ export function createBrArena(
     watchPitch: number;
   }> = [];
   const remoteTimeline = new BrRemoteTimeline();
+  /** Enemy vehicle markers (minimap-vehicles.ts), on the same playback clock as the vehicles. */
+  const vehicleMarkers = new MinimapVehicles();
   /** A flier's velocity from its last two snapshots (flier-playback.ts; no garbage a frame). */
   const flierVelocity: [number, number, number] = [0, 0, 0];
   const heldRows = new HeldRows();
@@ -3587,6 +3602,7 @@ export function createBrArena(
     loot?.apply(view.loot);
     vehiclesFx?.apply(view.vehicles, view.tick * TICK_MS);
     if (view.vehicles) vehicleGen++;
+    vehicleMarkers.receive(view.vm, view.tick * TICK_MS);
     {
       const was = flight.seat;
       flight.apply(view.aircraft, view.flying, view.tick * TICK_MS);
@@ -4279,6 +4295,8 @@ export function createBrArena(
     const t = remoteTimeline.sample(now, dtMs, !!kit?.dead);
     // Vehicles first, on that clock too: drivers are sat in them as they are drawn this frame.
     vehiclesFx?.update(now, carPose, dtMs, camera.position, t);
+    vehicleMarkers.sample(t);
+    vehicleMarkers.draw();
     paneFx?.update(dtMs);
     fenceFx?.update(dtMs);
     trackFx?.update(now);
@@ -6896,6 +6914,7 @@ export function createBrArena(
     ready,
     mapImage: () => mapUrl,
     operatorFigure: () => figureUrl,
+    minimapLayer: vehicleMarkers.attach,
     tacticalMap() {
       if (!mapBuild) return null;
       // Opened before it finished: finish now (one short stall, only that once).
@@ -6925,6 +6944,7 @@ export function createBrArena(
         drops: (latest?.drops ?? [])
           .filter((d) => server >= d[4]!)
           .map((d) => ({ x: d[1]!, z: d[2]!, falling: server < d[5]! })),
+        vehicles: vehicleMarkers.live,
         waypoint,
         mine: (() => {
           const m = island ? solid().mine : null;
@@ -7127,6 +7147,8 @@ export function createBrArena(
       downloads.abort();
       clearTimeout(viewTimer);
       disposed = true;
+      vehicleMarkers.clear();
+      vehicleMarkers.attach(null);
       // (The other modes' viewmodels, and the next match's tier, choose for themselves.)
       setLowViewmodelPack(false);
       // (While the scene is whole: three's shared lookup texture, handed back at the end.)
