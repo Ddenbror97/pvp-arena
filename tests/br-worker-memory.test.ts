@@ -50,14 +50,15 @@ type Report = {
   stages: Array<{ stage: string; lowMB: number; peakMB: number; request?: { meanMs: number } }>;
 };
 /**
- * What the isolate may hold with two matches running (MB): 21 under the limit. (104 until
+ * What the isolate may hold with two matches running (MB): 12 under the limit. (104 until
  * 2026-12-05, the map then holding 103.2; the hospital quarter and Skyline's three towers, 3,730
  * placements, 516 doors and 5,000 panes more, hold 106.4; owner, 2026-12-05: 108 for the ring's
  * 18 recoloured infill buildings, which hold 106.8 to 107.2. Owner, 2026-12-09: kept at 108
  * when the test moved into the ground game and the full tree cache; two matches there hold
- * 105.6 with the loot held compact.)
+ * 105.6 with the loot held compact. Owner, 2026-12-10: 116 for the bots' pathfinding, each
+ * match's own searches and remembered steps, about 3 MB a match: two matches hold ~114.)
  */
-const HELD_BUDGET_MB = 108;
+const HELD_BUDGET_MB = 116;
 
 it("loads the baked island and holds two matches inside the budget through the ground game", async () => {
   const { stdout } = await promisify(execFile)(
