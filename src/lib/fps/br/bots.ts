@@ -27,7 +27,13 @@ import { inReach, NAV, NavSearch, navStats, walkLine } from "./bot-path";
  * A bot loots what it lands on (a gun first, then ammunition, armour and its upgrades, plates,
  * attachments, a second gun, healing, a bigger backpack) and fits plates and attachments from
  * its bag; it turns on whoever shoots it, remembers where an enemy went behind cover, keeps
- * ahead of the gas, and fights what it can see. Decisions run at 5 Hz, staggered by seat; the
+ * ahead of the gas, and fights what it can see.
+ *
+ * Since 2026-12-10 (owner: bots should play "like humans", not stand still in buildings) it
+ * finds its way on foot (bot-path.ts: through doors, up stairs, out of rooms), loots on the way
+ * in while the circle still waits and rotates in time, moves on to the next building for what
+ * it lacks, changes position while it holds, backs off into cover to heal or reload, and
+ * answers fire on its way in. Decisions run at 5 Hz, staggered by seat; the
  * tuning numbers below come from bot-only matches on the real match engine
  * (scripts/br/bot-sim).
  */
