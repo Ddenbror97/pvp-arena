@@ -16,9 +16,7 @@ import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
 const outDir = path.resolve(
-  process.argv[2] && !process.argv[2].startsWith("--")
-    ? process.argv[2]
-    : "art/br/build/bots-sim",
+  process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "art/br/build/bots-sim",
 );
 const exe = process.argv.find((a) => a.startsWith("--chromium="))?.slice(11);
 const [W, H] = (process.argv.find((a) => a.startsWith("--size="))?.slice(7) ?? "1600x900")
@@ -245,7 +243,9 @@ for (const g of groups.slice(0, 2)) {
     { cx, cz, pts },
   );
   if (!spot) continue;
-  await page.evaluate(() => window.sim.internals().state.seats[window.sim.internals().me].dead = false);
+  await page.evaluate(
+    () => (window.sim.internals().state.seats[window.sim.internals().me].dead = false),
+  );
   await page.evaluate(({ x, z, y }) => window.sim.place?.(x, z, y + 0.01, y + 1), spot);
   const yaw = Math.atan2(-(cx - spot.x), -(cz - spot.z));
   await page.evaluate((yaw) => window.sim.face?.(yaw, -0.08), yaw);
@@ -257,7 +257,10 @@ for (const g of groups.slice(0, 2)) {
     await page.evaluate((yaw) => window.sim.face?.(yaw, -0.08), yaw);
     await wait(2500);
     await shot(name);
-    captions.push({ shot: name, bots: seen.map((b) => ({ seat: b.seat, mode: b.mode, guns: b.guns, vest: b.vest })) });
+    captions.push({
+      shot: name,
+      bots: seen.map((b) => ({ seat: b.seat, mode: b.mode, guns: b.guns, vest: b.vest })),
+    });
     console.log(name, JSON.stringify(seen.map((b) => [b.seat, b.mode, b.guns.join("+")])));
     await advance(2000);
   }
