@@ -9,9 +9,10 @@ import * as THREE from "three";
  * Now every scope lens (the AWP's and the Hunting Rifle's own scopes in 1v1 and Bomb Defusal,
  * the battle royale's 4×, 6× and 15× optics in hand, on other players and on the ground) is one
  * shared, unlit material drawn after the owner's reference photo of a coated objective: a soft
- * curved mirror image, deep blue, with the warm smudges of the shooter above, the bright sky
- * across the lower middle turned cyan by the coating, violet towards the edge and a warm lip
- * at the rim, all of it lit out to the rim (owner: "make sure its the entire lens"). It slides
+ * curved mirror image, deep navy glass, the bright sky across the lower middle turned teal-cyan
+ * by the coating, violet towards the edge, a faint inner ring, a soft glint and a cool lip at
+ * the rim, all of it lit out to the rim (owner: "make sure its the entire lens"; no red:
+ * "remove the red in the leans and try to make it look more realistic"). It slides
  * with the reflection, so it moves as the gun moves. No textures, no lights, no environment
  * map: some arithmetic and value noise per pixel on a few hundred pixels of lens, one program
  * for every scope in every mode.
@@ -87,12 +88,11 @@ vec3 glassWorld(vec3 d) {
   float line = -0.30 + 0.14 * n;
   vec3 sky = mix(vec3(0.85, 0.92, 0.98), vec3(0.16, 0.28, 0.55), smoothstep(line + 0.05, line + 0.9, h + 0.12 * n));
   sky = mix(sky, vec3(0.55, 0.62, 0.72), 0.35 * smoothstep(0.45, 0.8, n) * smoothstep(-0.1, 0.4, h));
-  sky = mix(sky, vec3(0.40, 0.16, 0.12), 0.55 * smoothstep(0.62, 0.9, glassNoise(vec2(az * 3.0, h * 4.0) + 5.3)) * smoothstep(0.0, 0.3, h));
   vec3 ground = mix(vec3(0.26, 0.28, 0.33), vec3(0.08, 0.09, 0.12), smoothstep(-0.35, -0.9, h));
   ground *= 0.75 + 0.5 * n;
   vec3 col = mix(ground, sky, smoothstep(line - 0.35, line + 0.10, h));
   float trees = smoothstep(line + 0.16, line, h) * smoothstep(line - 0.20, line, h);
-  col = mix(col, vec3(0.30, 0.24, 0.22) * (0.6 + 0.6 * n), trees * 0.55);
+  col = mix(col, vec3(0.16, 0.18, 0.20) * (0.6 + 0.6 * n), trees * 0.55);
   return col;
 }
 
@@ -127,12 +127,13 @@ void main() {
   float y = p.y + wave;
   float band = smoothstep(-0.80, -0.40, y) * (1.0 - smoothstep(-0.30, 0.06, y));
   float upper = smoothstep(-0.30, 0.10, y);
-  float n1 = glassNoise(p * 3.2 + 1.3), n2 = glassNoise(p * vec2(2.5, 9.0) + 4.7);
-  vec3 col = mix(vec3(0.012, 0.060, 0.380), vec3(0.012, 0.040, 0.150), upper);
-  col = mix(col, vec3(0.04, 0.17, 0.30), upper * 0.65 * smoothstep(0.35, 0.95, n1));
-  col = mix(col, vec3(0.20, 0.035, 0.03), upper * 0.85 * smoothstep(0.35, 0.8, glassNoise(p * vec2(3.2, 1.1) + 9.2)) * (1.0 - smoothstep(0.2, 0.7, abs(p.x))));
-  col = mix(col, vec3(0.06, 0.62, 0.82) * (0.65 + 0.45 * n2), band * 0.9);
-  col += vec3(0.30, 0.36, 0.45) * band * smoothstep(0.62, 0.95, n2) * 0.6;
+  float n1 = glassNoise(p * 2.4 + 1.3), n2 = glassNoise(p * vec2(1.8, 5.0) + 4.7);
+  // Deep, dark glass: navy above, a little bluer below the band.
+  vec3 col = mix(vec3(0.010, 0.040, 0.200), vec3(0.006, 0.020, 0.090), upper);
+  col = mix(col, vec3(0.020, 0.090, 0.180), upper * 0.5 * smoothstep(0.3, 0.9, n1));
+  // The sky behind the shooter, soft and teal-cyan through the coating.
+  col = mix(col, vec3(0.04, 0.42, 0.58) * (0.75 + 0.30 * n2), band * 0.85);
+  col += vec3(0.10, 0.16, 0.20) * band * smoothstep(0.7, 0.95, n2) * 0.35;
   // The convex glass: a little brighter in the middle.
   col *= 1.12 - 0.2 * r * r;
   // The real surroundings, faint, strongest at a grazing angle.
@@ -143,11 +144,16 @@ void main() {
   col = mix(col, vec3(0.08, 0.06, 0.34), 0.45 * smoothstep(0.65, 1.0, r));
   col *= mix(1.0, 0.7, smoothstep(0.88, 1.02, r));
   col += vec3(0.004, 0.006, 0.016);
+  // A faint ring from a lens element inside, and the soft glint of the light on the glass.
+  float d1 = (length(vLens - 0.2 * R.xy) - 0.62) / 0.07;
+  col += vec3(0.10, 0.18, 0.30) * exp(-d1 * d1) * 0.25;
+  vec2 g = vLens - vec2(-0.38, 0.42) + 0.30 * R.xy;
+  col += vec3(0.80, 0.88, 1.0) * exp(-dot(g, g) * 22.0) * 0.30;
   // The thin bright lip of the glass's edge, lit from above.
   float rim = smoothstep(0.84, 0.96, r) * (1.0 - smoothstep(0.99, 1.06, r));
   vec2 dir = vLens / max(r, 1e-3);
   float lit = 0.08 + 0.92 * max(0.0, dot(dir, vec2(0.55, -0.83)));
-  col += vec3(0.75, 0.60, 0.45) * rim * lit * 0.32;
+  col += vec3(0.62, 0.66, 0.72) * rim * lit * 0.22;
 
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
