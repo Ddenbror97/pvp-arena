@@ -12,7 +12,6 @@ import { openRoom, useCoinflipConfig, type CoinSide } from "@/lib/coinflip/api";
 import {
   PlayButton,
   SignInPlayButton,
-  SlipBalance,
   SlipCard,
   SlipLabel,
   SlipNote,
@@ -106,7 +105,7 @@ export function CreatePanel() {
         onSubmit={submit}
       />
       <SlipCard
-        title="Create a coinflip"
+        title="Your side"
         tag={<SidePicker side={side} setSide={setSide} pending={pending} />}
         className="hidden shrink-0 lg:block"
       >
@@ -116,11 +115,7 @@ export function CreatePanel() {
           </p>
         ) : (
           <>
-            {signedOut ? null : (
-              <SlipBalance cents={balance} loading={!userId || wallet.isLoading} />
-            )}
-
-            <SlipLabel htmlFor="cf-amount">Wager</SlipLabel>
+            <SlipLabel htmlFor="cf-amount">Entry per player</SlipLabel>
             <StakeInput
               id="cf-amount"
               value={input}
@@ -184,7 +179,7 @@ function SidePicker({
           disabled={pending}
           onClick={() => setSide(s)}
           className={cn(
-            "relative grid h-4 w-4 place-items-center rounded-full border transition before:absolute before:-inset-1 active:scale-95 disabled:opacity-50",
+            "relative flex min-h-8 items-center gap-1.5 rounded-lg border px-2 text-[11px] transition active:scale-95 disabled:opacity-50",
             side === s
               ? s === "HEADS"
                 ? "border-coin-heads shadow-[0_0_0_1px_var(--color-coin-heads)]"
@@ -198,8 +193,9 @@ function SidePicker({
             width={16}
             height={16}
             draggable={false}
-            className="h-4 w-4 rounded-full object-cover select-none"
+            className="h-5 w-5 rounded-full object-cover select-none"
           />
+          <span>{s === "HEADS" ? "Heads" : "Tails"}</span>
         </button>
       ))}
     </div>

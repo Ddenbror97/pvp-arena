@@ -1,0 +1,372 @@
+/* Shared, restrained surfaces for the player-versus-player lobbies. */
+.casino-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.casino-main {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  padding: 14px 24px 24px;
+}
+.casino-chat {
+  grid-column: 1;
+  grid-row: 1;
+  height: var(--lobby-chat);
+  min-height: 0;
+}
+.casino-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.casino-heading p {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #ac91c7;
+  margin-bottom: 5px;
+}
+.casino-heading h2 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.casino-heading > span {
+  color: #a49bb2;
+  font-size: 12px;
+}
+.jp-round-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 560px;
+  margin: 0 auto 24px;
+  padding: 14px 0;
+  border-block: 1px solid #ffffff12;
+}
+.jp-round-stats > div {
+  display: grid;
+  text-align: center;
+  gap: 4px;
+}
+.jp-round-stats > div + div {
+  border-left: 1px solid #ffffff12;
+}
+.jp-round-stats span {
+  color: #aaa0b8;
+  font-size: 11px;
+}
+.jp-round-stats strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.jp-home .jp-wheel-well {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.jp-wheel-well .game-stage {
+  width: min(100%, 340px);
+  max-width: 340px;
+}
+.jp-wheel-well .rgb-ring {
+  animation: none;
+  opacity: 0.16;
+}
+.jp-wheel-well .rgb-ring-blur {
+  display: none;
+}
+.jp-wheel-well .game-stage[data-empty] {
+  width: min(100%, 260px);
+  border: 1px solid #b28ad83d;
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px #b28ad805;
+}
+.jp-wheel-well .game-stage[data-empty] > .rgb-ring,
+.jp-wheel-well .game-stage[data-empty] > .jp-wheel-rotor,
+.jp-wheel-well .game-stage[data-empty] > div:first-child {
+  visibility: hidden;
+}
+.jp-wheel-well .game-stage[data-empty] .jp-wheel-base {
+  background: transparent;
+  box-shadow: none;
+}
+.jp-wheel-well .game-stage[data-empty] .jp-wheel-hub {
+  inset: 12%;
+  background: transparent;
+  box-shadow: none;
+}
+.jp-wheel-message {
+  display: grid;
+  gap: 10px;
+  text-align: center;
+  padding: 10px;
+}
+.jp-wheel-message > span {
+  font-size: 9px;
+  color: #b9a6ce;
+  letter-spacing: 0.12em;
+}
+.jp-wheel-message strong {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.jp-wheel-message p {
+  color: #ada2bc;
+  font-size: 12px;
+}
+.jp-entry-and-players {
+  max-width: 480px;
+  margin: 24px auto 0;
+}
+.jp-home .jp-entry {
+  border: 0;
+  border-top: 1px solid #ffffff12;
+  border-radius: 0;
+  background: none;
+  padding: 18px 0;
+  box-shadow: none;
+}
+.jp-entry > label {
+  margin-top: 12px;
+}
+.jp-participants {
+  margin-top: 10px;
+  border-top: 1px solid #ffffff12;
+}
+.jp-participants header {
+  padding: 12px 0;
+  border: 0;
+}
+.jp-participants li {
+  padding-inline: 0;
+}
+.jp-participants > div {
+  max-height: 260px;
+  overflow-y: auto;
+}
+.jp-home .jp-home-body > section {
+  max-width: 1400px;
+  margin: 22px auto 0;
+}
+.casino-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #ffffff14;
+  margin: 24px 0 18px;
+}
+.casino-tabs button {
+  color: #a99db8;
+  font-size: 13px;
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
+}
+.casino-tabs button[aria-selected="true"] {
+  color: #e9d5ff;
+  border-bottom-color: #ad63ed;
+}
+.casino-tabs button:focus-visible,
+.cf-create-panel summary:focus-visible {
+  outline: 2px solid #bd87f3;
+  outline-offset: 4px;
+}
+.cf-create-panel {
+  border-block: 1px solid #ffffff14;
+}
+.cf-create-panel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  cursor: pointer;
+  font-size: 14px;
+  color: #d2a5f9;
+  font-weight: 700;
+  list-style: none;
+  width: fit-content;
+  min-height: 44px;
+  padding: 12px 18px;
+  margin-block: 12px;
+  gap: 32px;
+  border-radius: 10px;
+  color: #fff;
+  background: #8d2de2;
+}
+.cf-create-panel summary::-webkit-details-marker,
+.casino-rules summary::-webkit-details-marker {
+  display: none;
+}
+.cf-create-panel > summary > span {
+  font-size: 22px;
+  font-weight: 400;
+}
+.cf-create-panel[open] > summary > span {
+  transform: rotate(45deg);
+}
+.cf-home .cf-create-panel > .bg-card {
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0 18px;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.cf-create-panel > .bg-card > div:first-child {
+  height: auto;
+  min-height: 32px;
+}
+.cf-create-panel .bg-card {
+  max-width: 520px;
+}
+.cf-game-list {
+  display: flex;
+  flex-direction: column;
+}
+.cf-home .cf-game-row {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #ffffff12;
+  background: none;
+  box-shadow: none;
+  padding: 12px 0;
+  min-height: 70px;
+}
+.cf-home .cf-game-row:hover {
+  background: #ffffff03;
+}
+.cf-game-row > img {
+  width: 34px;
+  height: 34px;
+}
+.cf-game-row .cf-row-amount {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+  margin-right: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.cf-row-amount span {
+  color: #a99db8;
+  font-size: 10px;
+}
+.cf-row-amount strong {
+  font-size: 15px;
+}
+.cf-empty {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: #a99db8;
+}
+.cf-empty img {
+  opacity: 0.8;
+}
+.cf-main #cf-games-panel > section > h2 {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #a99db8;
+}
+.cf-main #cf-games-panel > section {
+  margin: 0;
+  width: 100%;
+}
+.casino-rules {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  border-top: 1px solid #ffffff14;
+  padding: 18px 0;
+}
+@media (min-width: 640px) {
+  .jp-home .jp-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 165px;
+    gap: 6px 12px;
+  }
+  .jp-entry > div:first-child {
+    grid-column: 1 / -1;
+  }
+  .jp-entry > label {
+    grid-column: 1;
+    margin-top: 4px;
+  }
+  .jp-entry > label + div {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .jp-entry > label + div + div {
+    grid-column: 1;
+    grid-row: 4;
+    margin-top: 0;
+  }
+  .jp-entry > button,
+  .jp-entry > a {
+    grid-column: 2;
+    grid-row: 3 / 5;
+    align-self: start;
+    margin-top: 0;
+  }
+  .jp-entry > p {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+  }
+}
+.casino-rules > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.casino-rules > summary h2 {
+  font-size: 14px;
+}
+.casino-rules > summary > span {
+  color: #c191e7;
+}
+.casino-rules[open] > summary > span {
+  transform: rotate(45deg);
+}
+@media (max-width: 1279px) {
+  .casino-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .casino-main {
+    grid-column: 1;
+    padding: 12px 4px 18px;
+  }
+  .casino-chat {
+    grid-column: 1;
+    grid-row: 2;
+    height: 16rem;
+    min-height: 0;
+  }
+  .casino-heading > span {
+    max-width: 130px;
+    text-align: right;
+    line-height: 1.5;
+  }
+  .jp-wheel-well .game-stage {
+    width: min(100%, 300px);
+  }
+  .jp-wheel-message strong {
+    font-size: 20px;
+  }
+  .jp-round-stats {
+    margin-bottom: 20px;
+  }
+  .jp-round-stats strong {
+    font-size: 18px;
+  }
+}
