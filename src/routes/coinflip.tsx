@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect } from "react";
 import { createFileRoute, Outlet, useMatch, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
-import room from "@/assets/coinflip/room.webp";
 import { GameFacts } from "@/components/seo/GameFacts";
 import { indexableHead } from "@/lib/seo/indexable-head";
 import { CreatePanel } from "@/components/coinflip/CreatePanel";
@@ -12,14 +11,6 @@ import { cosmeticArtSrc, warmCosmeticArt } from "@/components/prestige/frames";
 import { useCoinflipRealtime } from "@/lib/coinflip/api";
 import { loadCoinflipPaint, useQuerySeed } from "@/lib/first-paint";
 
-const roomPreload = {
-  rel: "preload" as const,
-  as: "image" as const,
-  href: room,
-  type: "image/webp",
-  fetchPriority: "high" as const,
-};
-
 export const Route = createFileRoute("/coinflip")({
   head: () =>
     indexableHead({
@@ -28,7 +19,6 @@ export const Route = createFileRoute("/coinflip")({
       description:
         "Play crypto Coinflip against real players. Pick your side, join the battle and verify every result with PVPspinArena's provably fair system.",
       crumb: "Coinflip",
-      extraLinks: [roomPreload],
     }),
   loader: ({ location }) => loadCoinflipPaint(location.pathname),
   component: CoinflipLayout,
@@ -40,24 +30,6 @@ function CoinflipLayout() {
     <>
       <h1 className="sr-only">Coinflip</h1>
       <div key="cf-home" className="cf-home">
-        <img
-          className="cf-room-fill"
-          src={room}
-          alt=""
-          width={1280}
-          height={720}
-          decoding="async"
-        />
-        <img
-          className="cf-room"
-          src={room}
-          alt=""
-          width={1280}
-          height={720}
-          decoding="async"
-          fetchPriority="high"
-        />
-        <div className="cf-room-shade" aria-hidden />
         <div className="cf-home-body">
           <Lobby />
         </div>
