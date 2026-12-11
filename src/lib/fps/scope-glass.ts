@@ -8,11 +8,13 @@ import * as THREE from "three";
  *
  * Now every scope lens (the AWP's and the Hunting Rifle's own scopes in 1v1 and Bomb Defusal,
  * the battle royale's 4×, 6× and 15× optics in hand, on other players and on the ground) is one
- * shared, unlit material: dark tinted glass under a multi-coating that throws blue, violet and
- * teal reflections that drift as the gun moves, a soft sky/ground reflection, the faint rings
- * of the lens elements inside, a small glint and a bright rim. No textures, no lights, no
- * environment map: a handful of arithmetic per pixel on a few hundred pixels of lens, one
- * program for every scope in every mode.
+ * shared, unlit material drawn after the owner's reference photo of a coated objective: a soft
+ * curved mirror image, deep blue, with the warm smudges of the shooter above, the bright sky
+ * across the lower middle turned cyan by the coating, violet towards the edge and a warm lip
+ * at the rim, all of it lit out to the rim (owner: "make sure its the entire lens"). It slides
+ * with the reflection, so it moves as the gun moves. No textures, no lights, no environment
+ * map: some arithmetic and value noise per pixel on a few hundred pixels of lens, one program
+ * for every scope in every mode.
  *
  * Each lens's own disc coordinates (centre 0, rim 1) are written into its `uv` attribute (the
  * glass has no texture), so the look survives the ground-loot merge, which keeps position,
@@ -61,51 +63,91 @@ const fragmentShader = /* glsl */ `
 varying vec2 vLens;
 varying vec3 vViewPos;
 varying vec3 vViewNormal;
+
+float glassHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float glassNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(glassHash(i), glassHash(i + vec2(1.0, 0.0)), f.x),
+    mix(glassHash(i + vec2(0.0, 1.0)), glassHash(i + vec2(1.0, 1.0)), f.x),
+    f.y);
+}
+
+// What the curved glass mirrors, soft as a lens reflection is: bright sky, a ragged dark line of
+// trees and buildings on the horizon, brown ground, the shooter's own shape near the middle.
+vec3 glassWorld(vec3 d) {
+  float h = d.y;
+  float az = atan(d.z, d.x);
+  float n = glassNoise(vec2(az * 2.2, h * 3.0)) * 0.65 + glassNoise(vec2(az * 5.0, h * 7.0)) * 0.35;
+  // Bright low sky by the horizon, deep above it, with soft cloud and the warm, dark shapes
+  // of what stands round the shooter.
+  float line = -0.30 + 0.14 * n;
+  vec3 sky = mix(vec3(0.85, 0.92, 0.98), vec3(0.16, 0.28, 0.55), smoothstep(line + 0.05, line + 0.9, h + 0.12 * n));
+  sky = mix(sky, vec3(0.55, 0.62, 0.72), 0.35 * smoothstep(0.45, 0.8, n) * smoothstep(-0.1, 0.4, h));
+  sky = mix(sky, vec3(0.40, 0.16, 0.12), 0.55 * smoothstep(0.62, 0.9, glassNoise(vec2(az * 3.0, h * 4.0) + 5.3)) * smoothstep(0.0, 0.3, h));
+  vec3 ground = mix(vec3(0.26, 0.28, 0.33), vec3(0.08, 0.09, 0.12), smoothstep(-0.35, -0.9, h));
+  ground *= 0.75 + 0.5 * n;
+  vec3 col = mix(ground, sky, smoothstep(line - 0.35, line + 0.10, h));
+  float trees = smoothstep(line + 0.16, line, h) * smoothstep(line - 0.20, line, h);
+  col = mix(col, vec3(0.30, 0.24, 0.22) * (0.6 + 0.6 * n), trees * 0.55);
+  return col;
+}
+
 void main() {
   #include <logdepthbuf_fragment>
   vec3 N = normalize(vViewNormal);
   N = gl_FrontFacing ? N : -N;
   vec3 V = normalize(-vViewPos);
-  float ndv = clamp(dot(N, V), 0.0, 1.0);
-  vec3 R = reflect(-V, N);
-  // The reflection in world space (the view matrix is a rotation: its transpose undoes it).
-  vec3 Rw = (vec4(R, 0.0) * viewMatrix).xyz;
   float r = length(vLens);
 
-  // What the glass mirrors: a dim sky above the horizon, dark ground below.
-  float h = Rw.y;
-  vec3 sky = mix(vec3(0.30, 0.35, 0.42), vec3(0.12, 0.17, 0.28), smoothstep(0.05, 0.8, h));
-  vec3 env = mix(vec3(0.030, 0.028, 0.026), sky, smoothstep(-0.10, 0.10, h));
-  float fres = mix(0.10, 1.0, pow(1.0 - ndv, 4.0));
+  // The lens's own frame on screen (derivatives of its disc coordinates), so the flat disc can
+  // mirror like the convex glass it is: the normal bends outwards towards the rim.
+  vec3 q0 = dFdx(vViewPos), q1 = dFdy(vViewPos);
+  vec2 st0 = dFdx(vLens), st1 = dFdy(vLens);
+  vec3 q1p = cross(q1, N), q0p = cross(N, q0);
+  vec3 T = q1p * st0.x + q0p * st1.x;
+  vec3 B = q1p * st0.y + q0p * st1.y;
+  float det = max(dot(T, T), dot(B, B));
+  float s = det == 0.0 ? 0.0 : inversesqrt(det);
+  vec3 dome = normalize(N + (T * vLens.x + B * vLens.y) * s * 0.4);
+  float ndv = clamp(dot(dome, V), 0.0, 1.0);
+  vec3 R = reflect(-V, dome);
+  // The reflection in world space (the view matrix is a rotation: its transpose undoes it).
+  vec3 Rw = (vec4(R, 0.0) * viewMatrix).xyz;
 
-  // Multi-coating: the hue drifts with the angle, across the lens and with where it faces.
-  float t = 0.9 * ndv + 0.45 * r + 0.30 * Rw.x + 0.20 * h;
-  float s1 = 0.5 + 0.5 * sin(6.2832 * t);
-  float s2 = 0.5 + 0.5 * sin(6.2832 * (1.6 * t + 0.35));
-  vec3 coat = mix(vec3(0.02, 0.55, 0.62), vec3(0.08, 0.22, 0.95), s1);
-  coat = mix(coat, vec3(0.46, 0.12, 0.82), 0.45 * s2);
-
-  // The lens elements inside: a broad bloom and two rings, shifted by the view (parallax).
-  vec2 p = vLens - 0.45 * R.xy;
-  float bloom = exp(-dot(p, p) * 3.0);
-  float d1 = (length(p) - 0.42) / 0.11;
-  float d2 = (length(vLens * 1.5 - 0.25 * R.xy) - 0.55) / 0.08;
-  float rings = 0.55 * exp(-d1 * d1) + 0.35 * exp(-d2 * d2);
-
-  vec3 col = vec3(0.004, 0.006, 0.012);
-  col += coat * (0.12 * bloom + 0.34 * rings);
-  col += mix(env, coat * 0.5, 0.35) * fres * 0.35;
-  // Dark towards the edge, inside the barrel's shadow.
-  col *= mix(1.0, 0.45, smoothstep(0.55, 0.95, r));
-
-  // A small hard glint, up and to the left, sliding as the gun turns.
-  vec2 g = vLens - vec2(-0.34, 0.38) + 0.35 * R.xy;
-  col += vec3(0.85, 0.90, 1.0) * exp(-dot(g, g) * 70.0) * 0.55;
-  // The bright rim of the glass's edge, lit from above.
-  float rim = smoothstep(0.80, 0.95, r) * (1.0 - smoothstep(0.985, 1.05, r));
+  // What a coated objective shows (the owner's reference): a curved, soft mirror image, deep
+  // blue overall; above, the dark warm smudges of the shooter and the gun; across the lower
+  // middle the bright sky behind them, turned cyan by the coating; violet into the edge. Laid
+  // out on the disc and slid by the reflection (parallax), so it moves as the gun moves.
+  vec2 p = vLens * 0.9 + 0.32 * R.xy;
+  float wave = (glassNoise(vec2(p.x * 2.2 + 3.1, 0.7)) - 0.5) * 0.18;
+  float y = p.y + wave;
+  float band = smoothstep(-0.80, -0.40, y) * (1.0 - smoothstep(-0.30, 0.06, y));
+  float upper = smoothstep(-0.30, 0.10, y);
+  float n1 = glassNoise(p * 3.2 + 1.3), n2 = glassNoise(p * vec2(2.5, 9.0) + 4.7);
+  vec3 col = mix(vec3(0.012, 0.060, 0.380), vec3(0.012, 0.040, 0.150), upper);
+  col = mix(col, vec3(0.04, 0.17, 0.30), upper * 0.65 * smoothstep(0.35, 0.95, n1));
+  col = mix(col, vec3(0.20, 0.035, 0.03), upper * 0.85 * smoothstep(0.35, 0.8, glassNoise(p * vec2(3.2, 1.1) + 9.2)) * (1.0 - smoothstep(0.2, 0.7, abs(p.x))));
+  col = mix(col, vec3(0.06, 0.62, 0.82) * (0.65 + 0.45 * n2), band * 0.9);
+  col += vec3(0.30, 0.36, 0.45) * band * smoothstep(0.62, 0.95, n2) * 0.6;
+  // The convex glass: a little brighter in the middle.
+  col *= 1.12 - 0.2 * r * r;
+  // The real surroundings, faint, strongest at a grazing angle.
+  vec3 world = glassWorld(Rw);
+  float fres = pow(1.0 - ndv, 3.0);
+  col += world * vec3(0.30, 0.50, 0.90) * (0.015 + 0.20 * fres);
+  // Violet towards the edge; the glass is lit right out to its rim.
+  col = mix(col, vec3(0.08, 0.06, 0.34), 0.45 * smoothstep(0.65, 1.0, r));
+  col *= mix(1.0, 0.7, smoothstep(0.88, 1.02, r));
+  col += vec3(0.004, 0.006, 0.016);
+  // The thin bright lip of the glass's edge, lit from above.
+  float rim = smoothstep(0.84, 0.96, r) * (1.0 - smoothstep(0.99, 1.06, r));
   vec2 dir = vLens / max(r, 1e-3);
-  float lit = 0.30 + 0.70 * max(0.0, dot(dir, vec2(-0.45, 0.89)));
-  col += mix(vec3(0.70, 0.82, 1.0), coat, 0.35) * rim * lit * 0.40;
+  float lit = 0.08 + 0.92 * max(0.0, dot(dir, vec2(0.55, -0.83)));
+  col += vec3(0.75, 0.60, 0.45) * rim * lit * 0.32;
 
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
