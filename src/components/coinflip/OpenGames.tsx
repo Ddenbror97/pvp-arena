@@ -23,7 +23,7 @@ import { coinHeads as headsAsset, coinTails as tailsAsset } from "@/assets/media
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { timeAgo } from "@/lib/time-ago";
-import { RecentPager, usePagedRecent } from "@/components/recent/usePagedRecent";
+import { EDGE_TO_EDGE, RecentPager, usePagedRecent } from "@/components/recent/usePagedRecent";
 
 export function SideChip({ side, className }: { side: CoinSide; className?: string }) {
   return (
@@ -75,13 +75,12 @@ export function OpenGames() {
           <div className="hidden rounded-2xl border border-dashed border-border sm:block" />
         </div>
       ) : empty ? (
-        <div className="cf-empty">
-          <SideCoinImg side="HEADS" className="h-12 w-12" />
-          <p className="text-sm text-foreground/80">Your next rival is one flip away.</p>
+        <div className="rounded-2xl border border-dashed border-border px-6 py-7 text-center text-muted-foreground">
+          <p className="text-sm text-foreground/80">No open games</p>
           <p className="mt-1 text-xs">Create one and wait for an opponent.</p>
         </div>
       ) : (
-        <div className="cf-game-list">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {playing.map((g) => (
             <LiveCard key={g.id} g={g} />
           ))}
@@ -100,7 +99,7 @@ function LiveCard({ g }: { g: CfGameView }) {
       to="/coinflip/$gameId"
       params={{ gameId: String(g.id) }}
       resetScroll={false}
-      className="cf-game-window cf-game-row flex min-w-0 items-center gap-2.5 rounded-2xl border border-primary/40 bg-card p-3 transition hover:border-primary sm:gap-4 sm:p-4"
+      className="cf-game-window flex min-w-0 items-center gap-2.5 rounded-2xl border border-primary/40 bg-card p-3 transition hover:border-primary sm:gap-4 sm:p-4"
     >
       <LiveCoin g={g} />
       <div className="min-w-0 flex-1">
@@ -207,17 +206,16 @@ function OpenCard({ g, mine, canJoin }: { g: CfGameView; mine: boolean; canJoin:
   }
 
   return (
-    <div className="cf-game-window cf-game-row flex min-w-0 items-center gap-2.5 rounded-2xl border border-border bg-card p-3 sm:gap-4 sm:p-4">
+    <div className="cf-game-window flex min-w-0 items-center gap-2.5 rounded-2xl border border-border bg-card p-3 sm:gap-4 sm:p-4">
       <SideCoinImg side={side} className="h-10 w-10 sm:h-11 sm:w-11" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold">{g.creator?.username ?? "player"}</div>
+        <div className="tabular truncate font-display text-base sm:text-lg">
+          {formatUsd(g.amount)}
+        </div>
         <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
           <SideChip side={side} /> VS <SideChip side={opposite(side)} />
         </div>
-      </div>
-      <div className="cf-row-amount">
-        <span>Entry</span>
-        <strong>{formatUsd(g.amount)}</strong>
       </div>
       <div className="shrink-0">
         {mine ? (
@@ -228,7 +226,7 @@ function OpenCard({ g, mine, canJoin }: { g: CfGameView; mine: boolean; canJoin:
           </Button>
         ) : canJoin ? (
           <Button size="sm" onClick={join} disabled={pending} className="min-h-11 font-display">
-            {pending ? "Joining…" : "Join"}
+            {pending ? "..." : "JOIN"}
           </Button>
         ) : (
           <Button asChild size="sm" className="min-h-11">
@@ -304,7 +302,7 @@ export function RecentCoinflips({ layout = "wide" }: { layout?: "wide" | "rail" 
     );
   }
   return (
-    <section className="min-w-0">
+    <section className={cn(EDGE_TO_EDGE, "xl:hidden")}>
       <h2 className="section-kicker mb-2 font-display text-xs uppercase tracking-widest">
         Recent coinflips
       </h2>

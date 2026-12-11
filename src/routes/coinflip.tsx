@@ -1,5 +1,4 @@
-import "@/components/casino-lobbies.css";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { createFileRoute, Outlet, useMatch, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { GameFacts } from "@/components/seo/GameFacts";
@@ -35,7 +34,7 @@ function CoinflipLayout() {
           <Lobby />
         </div>
       </div>
-      <GameFacts game="coinflip" collapsible />
+      <GameFacts game="coinflip" />
       {child ? <CoinflipDuel /> : null}
     </>
   );
@@ -70,7 +69,6 @@ function CoinflipDuel() {
 }
 
 function Lobby() {
-  const [view, setView] = useState<"open" | "recent">("open");
   const paint = Route.useLoaderData();
   useCoinflipRealtime();
   useQuerySeed([
@@ -98,74 +96,22 @@ function Lobby() {
     }
   }, [paint.identities]);
   return (
-    <div className="casino-layout">
-      <main className="casino-main cf-main">
-        <header className="casino-heading">
-          <div>
-            <p>HEADS OR TAILS</p>
-            <h2>Coinflip</h2>
-          </div>
-          <span>Pick a side. Find your rival.</span>
-        </header>
-        <details className="cf-create-panel">
-          <summary>
-            Create a coinflip <span aria-hidden>+</span>
-          </summary>
+    <>
+      <div className="grid gap-3 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-4 xl:h-[var(--lobby-chat)] xl:grid-cols-[280px_minmax(0,1fr)_300px] xl:items-stretch xl:gap-4">
+        <div className="order-1 min-w-0 lg:order-2 xl:h-full xl:min-h-0 xl:overflow-y-auto">
+          <OpenGames />
+        </div>
+        <div className="order-2 flex min-w-0 flex-col gap-4 lg:order-1 xl:order-3 xl:h-full xl:min-h-0 xl:overflow-hidden">
           <CreatePanel />
-        </details>
-        <div
-          className="casino-tabs"
-          role="tablist"
-          aria-label="Coinflip games"
-          onKeyDown={(event) => {
-            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-            event.preventDefault();
-            const next =
-              event.key === "Home"
-                ? "open"
-                : event.key === "End"
-                  ? "recent"
-                  : view === "open"
-                    ? "recent"
-                    : "open";
-            setView(next);
-            event.currentTarget
-              .querySelectorAll<HTMLButtonElement>("button")
-              [next === "open" ? 0 : 1]?.focus();
-          }}
-        >
-          <button
-            type="button"
-            role="tab"
-            id="cf-open-tab"
-            aria-controls="cf-games-panel"
-            aria-selected={view === "open"}
-            tabIndex={view === "open" ? 0 : -1}
-            onClick={() => setView("open")}
-          >
-            Open games
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="cf-recent-tab"
-            aria-controls="cf-games-panel"
-            aria-selected={view === "recent"}
-            tabIndex={view === "recent" ? 0 : -1}
-            onClick={() => setView("recent")}
-          >
-            Recent results
-          </button>
+          <RecentCoinflips layout="rail" />
         </div>
-        <div
-          id="cf-games-panel"
-          role="tabpanel"
-          aria-labelledby={view === "open" ? "cf-open-tab" : "cf-recent-tab"}
-        >
-          {view === "open" ? <OpenGames /> : <RecentCoinflips />}
-        </div>
-      </main>
-      <GameChat gameType="coinflip" initial={paint.chat} className="casino-chat" />
-    </div>
+        <GameChat
+          gameType="coinflip"
+          initial={paint.chat}
+          className="order-3 h-64 lg:col-span-2 xl:order-1 xl:col-span-1 xl:h-[var(--lobby-chat)] xl:min-h-0"
+        />
+      </div>
+      <RecentCoinflips />
+    </>
   );
 }

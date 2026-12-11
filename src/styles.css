@@ -661,7 +661,7 @@ html.intro-seen .intro-gate { display: none !important; }
 }
 .roulette-board { margin-top: calc(0.85rem - 1.5rem); }
 
-/* Jackpot lobby: clean site background behind the live table. */
+/* Jackpot lobby on the dark site background. */
 .jp-home {
   --jp-bleed-x: 1rem;
   --jp-bleed-t: 1.5rem;
@@ -690,7 +690,7 @@ html.intro-seen .intro-gate { display: none !important; }
   box-shadow: none;
 }
 
-/* Coinflip lobby uses the same dark surface as Jackpot. */
+/* Coinflip lobby on the dark site background. */
 .cf-home {
   --cf-bleed-x: 1rem;
   --cf-bleed-t: 1.5rem;
@@ -713,7 +713,7 @@ html.intro-seen .intro-gate { display: none !important; }
   box-shadow: 0 18px 40px rgb(0 0 0 / 34%);
   backdrop-filter: blur(16px);
 }
-/* Keep open games integrated with the lobby surface. */
+/* Open-game rows and the match stage sit on the room. A filled card would hide it. */
 .cf-home .cf-game-window {
   background-color: transparent;
   box-shadow: none;

@@ -1,4 +1,3 @@
-import "@/components/casino-lobbies.css";
 import { createFileRoute } from "@tanstack/react-router";
 import { arenaLogo } from "@/assets/media";
 import HomeArena from "@/components/jackpot/HomeArena";
@@ -45,7 +44,7 @@ function Index() {
     <>
       <h1 className="sr-only">PVPspinArena Jackpot</h1>
       <HomeArena chat={paint.chat} />
-      <GameFacts game="jackpot" collapsible />
+      <GameFacts game="jackpot" />
     </>
   );
 }
