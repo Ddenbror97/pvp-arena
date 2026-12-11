@@ -607,6 +607,7 @@ export function BrMatch() {
               hud={hud}
               map={arena.current?.mapImage() ?? null}
               waypoint={arena.current?.mapState().waypoint ?? null}
+              vehicles={arena.current?.minimapLayer}
             />
           )}
           {(hud.phase === "active" || (hud.phase === "plane" && hud.myPhase !== "plane")) && (

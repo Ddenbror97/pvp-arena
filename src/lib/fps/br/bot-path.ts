@@ -38,12 +38,21 @@ export const NAV = {
   half: 46,
   /** Straight line checked before any search (m; checked again as the bot goes). */
   line: 14,
-  /** Work a tick for all bots' searches together (a step worked out: 1; remembered: 1/4)… */
-  work: 1500,
+  /**
+   * Work a tick for all a match's bots' searches together: a cell searched costs `cellWork`
+   * (its four steps and the room beyond each, most worked out: the bots roam the whole island),
+   * a straight line 2. The same whatever the step table holds (it is the island's, shared by
+   * the isolate's matches): a cost by what was remembered made a match's bots depend on what
+   * other matches had searched, and on whether it was restored from a checkpoint. Per match, so
+   * set for three rooms in an isolate (br-runtime's three rooms, 2026-12-10: tick p99 11 ms;
+   * 14 with 1500 shared by the isolate as before, 8.7 before the bots searched at all).
+   */
+  work: 600,
+  cellWork: 3.5,
   /** …and for one bot's. */
-  workPerBot: 700,
-  /** Searches going on at once (each holds its cells). */
-  searches: 8,
+  workPerBot: 600,
+  /** Searches going on at once in a match (each holds its cells, 0.7 MB at most). */
+  searches: 4,
 } as const;
 
 export type NavPoint = { x: number; y: number; z: number };
@@ -160,14 +169,17 @@ export function walkLine(w: StaticWorld, a: NavPoint, bx: number, bz: number, ma
 /**
  * Steps between grid cells, remembered per island (the heightfield stands for it: the same for
  * every match on it): bots looting one town walk the same cells. An open-addressed table keyed
- * by the cell and its floor (1/8 m: a stair's treads apart); each entry holds the floor each of the four steps out of it
+ * by the cell and its floor's height, one per island; each entry holds the floor each of the four steps out of it
  * reaches (NaN: none; UNKNOWN: not worked out yet) and whether the hull has room on that floor.
- * Started again once 70 % full (2^19 entries, 13 MB). (Doors are left out of the world searched,
- * and broken glass only opens ways: a remembered step is never wrongly open.)
+ * Started again once 70 % full (2^17 entries, 3.1 MB: the isolate's 128 MB holds the island and
+ * its rooms, and at 2^19 this held 13 MB; worker-memory test, 2026-12-10). The steps are worked
+ * out on the island as built (navIsland: every pane and fence whole, no doors, no vehicles), so
+ * what is remembered is the same whichever match worked it out, and whatever its glass: a match
+ * never steers by another's broken windows.
  */
 const UNKNOWN = -1e9;
 class StepTable {
-  readonly size = 1 << 19;
+  readonly size = 1 << 17;
   readonly mask = this.size - 1;
   readonly a = new Int32Array(this.size);
   readonly b = new Int32Array(this.size);
@@ -202,10 +214,25 @@ class StepTable {
   }
 }
 const memory = new WeakMap<object, StepTable>();
+/** The island as built, by its heightfield (navIsland). */
+const islands = new WeakMap<object, StaticWorld>();
+/**
+ * The island as built (match.ts: before its panes, fences, doors and vehicles): the world the
+ * remembered steps are worked out on. Without it (tools, tests) they are the searched world's.
+ */
+export function navIsland(w: StaticWorld) {
+  if (islands.get(w.hf) !== w) islands.set(w.hf, w);
+}
 /** Cells along a side of the world grid (cell indexes are offset by half of it). */
 const GRID = 32768;
 const cellId = (ix: number, iz: number) => (ix + GRID / 2) * GRID + (iz + GRID / 2);
-const floorId = (y: number) => Math.max(0, Math.min(65535, Math.round(y * 8) + 8000));
+/** A height's float32 bits: the table's key for it, exactly that height and no other. */
+const bits = new Float32Array(1),
+  bitsAs = new Int32Array(bits.buffer);
+const heightKey = (y: number) => {
+  bits[0] = y;
+  return bitsAs[0]!;
+};
 function stepMemo(
   cache: StepTable,
   w: StaticWorld,
@@ -215,26 +242,31 @@ function stepMemo(
   d: number,
 ): number {
   const [dx, dz] = DIRS[d]!;
-  const i = cache.slot(cellId(ix, iz), floorId(y));
+  // Keyed by the height exactly (as a float32), and worked out from that very height: what is
+  // remembered is what any search would work out, whoever came first, so a search finds the
+  // same way however much the table holds (a match plays out the same from the same inputs,
+  // restored from a checkpoint or beside other matches). (It was keyed to 1/8 m and worked out
+  // from the first caller's height, which moved later ways by millimetres, 2026-12-10.)
+  const fy = Math.fround(y);
+  const i = cache.slot(cellId(ix, iz), heightKey(fy));
   let ny = cache.v[i * 4 + d]!;
   if (ny === UNKNOWN) {
     navStats.misses++;
     const cs = NAV.cell;
-    ny = climb(w, ix * cs, y, iz * cs, (ix + dx) * cs, (iz + dz) * cs, cs);
-    cache.v[i * 4 + d] = ny;
+    // (Read back: the float32 the table holds, as every later search gets it.)
+    cache.v[i * 4 + d] = climb(w, ix * cs, fy, iz * cs, (ix + dx) * cs, (iz + dz) * cs, cs);
+    ny = cache.v[i * 4 + d]!;
   }
   if (Number.isNaN(ny)) return ny;
-  // Room on the floor stepped onto: once per cell and floor, however it is come to.
+  // Room on the floor stepped onto: once per cell and floor, however it is come to (the
+  // cell's key complemented: its own entries, apart from the steps').
   const jx = ix + dx,
     jz = iz + dz;
-  // (Keyed to 1/64 m: under a flight of stairs a tread's height is the head room.)
-  const j = cache.slot(
-    cellId(jx, jz),
-    0x100000 + Math.max(0, Math.min(0xfffff, Math.round(ny * 64) + 64000)),
-  );
+  const fn = Math.fround(ny);
+  const j = cache.slot(~cellId(jx, jz), heightKey(fn));
   if (!cache.room[j]) {
     navStats.misses++;
-    cache.room[j] = clear(w, jx * NAV.cell, ny, jz * NAV.cell) ? 2 : 1;
+    cache.room[j] = clear(w, jx * NAV.cell, fn, jz * NAV.cell) ? 2 : 1;
   }
   return cache.room[j] === 2 ? ny : NaN;
 }
@@ -255,12 +287,13 @@ export const navStats = {
 };
 
 /**
- * One search, resumable: `run(work)` goes on for that much work (a step worked out costs 1, a
- * remembered one a quarter) and returns the plan once it is done. A long search (loot three
+ * One search, resumable: `run(work)` goes on for that much work (NAV.cellWork a cell) and
+ * returns the plan once it is done. A long search (loot three
  * storeys up) so spreads over a few ticks instead of holding one up.
  */
 export class NavSearch {
   private cap = 0;
+  // (Float64: a waypoint stands 5 cm over its floor, and a float's rounding put it in it.)
   private PX = new Float64Array(0);
   private PY = new Float64Array(0);
   private PZ = new Float64Array(0);
@@ -287,6 +320,8 @@ export class NavSearch {
   private sx = 0;
   private sz = 0;
   private w!: StaticWorld;
+  /** The island as built (navIsland): what the remembered steps are worked out on. */
+  private built!: StaticWorld;
   private cache!: StepTable;
   private from: NavPoint = { x: 0, y: 0, z: 0 };
   gx = 0;
@@ -324,7 +359,10 @@ export class NavSearch {
     let cache = memory.get(w.hf);
     if (!cache) memory.set(w.hf, (cache = new StepTable()));
     this.cache = cache;
-    const max = budget * 4 + 16;
+    this.built = islands.get(w.hf) ?? w;
+    // Cells found: each once (the hash), about twice the cells expanded at most on this grid;
+    // the heap can hold a cell again when a shorter way to it turns up, so it gets more room.
+    const max = budget * 2 + 16;
     if (max > this.cap) {
       this.cap = max;
       this.PX = new Float64Array(max);
@@ -335,9 +373,10 @@ export class NavSearch {
       this.IX = new Int32Array(max);
       this.IZ = new Int32Array(max);
       this.PARENT = new Int32Array(max);
-      this.HEAP = new Int32Array(max);
+      this.HEAP = new Int32Array(budget * 4 + 16);
       this.CLOSED = new Uint8Array(max);
-      const hs = 1 << Math.ceil(Math.log2(max * 2));
+      // (Open addressing: at most 3/4 full when a search uses all its cells, which few do.)
+      const hs = 1 << Math.ceil(Math.log2(max * 1.34));
       this.hk = new Int32Array(hs);
       this.hv = new Int32Array(hs);
       this.hg = new Uint32Array(hs);
@@ -391,6 +430,7 @@ export class NavSearch {
   private push(i: number) {
     const H = this.HEAP,
       F = this.F;
+    if (this.heap >= H.length) return; // (never seen: the heap has twice the cells' room)
     let c = this.heap++;
     H[c] = i;
     while (c > 0) {
@@ -460,12 +500,11 @@ export class NavSearch {
   run(work: number): NavPlan | null {
     if (this.done) return null;
     const cs = NAV.cell;
-    const { gx, gy, gz, tol, open, cache, w } = this;
-    const m0 = navStats.misses;
+    const { gx, gy, gz, tol, open, cache, built } = this;
     let cells = 0,
       found = -1;
     while (this.heap > 0 && this.expanded < this.budget) {
-      if (navStats.misses - m0 + cells / 4 >= work) {
+      if (cells * NAV.cellWork >= work) {
         navStats.cells += cells;
         return null;
       }
@@ -498,7 +537,7 @@ export class NavSearch {
         const jx = ix + dx,
           jz = iz + dz;
         if (Math.abs(jx - this.sx) > SPAN || Math.abs(jz - this.sz) > SPAN) continue;
-        const ny = stepMemo(cache, w, ix, iz, y, d);
+        const ny = stepMemo(cache, built, ix, iz, y, d);
         if (Number.isNaN(ny) || y - ny > this.drop) continue;
         this.add(i, jx, jz, jx * cs, ny, jz * cs, this.G[i]! + cs + (y - ny > 1 ? 2 : 0));
       }

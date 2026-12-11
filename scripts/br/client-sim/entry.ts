@@ -41,6 +41,7 @@ import {
 import { SNAPSHOT_INTERVAL_MS } from "../../../src/lib/fps/network";
 import { BrInputQueue } from "../../../workers/fps/br-input";
 import { TICK_MS } from "../../../src/lib/fps/simulation";
+import { MinimapVehicles } from "../../../src/lib/fps/br/minimap-vehicles";
 
 declare global {
   interface Window {
@@ -160,6 +161,19 @@ declare global {
       givePills?: (hp: number) => void;
       /** Driving check (?vehicles=1): beside the nearest car, and get in (its id, or -1). */
       toCar?: () => number;
+      /**
+       * Enemy drivers for the minimap's vehicle markers (minimap-vehicles-capture.mjs): `n`
+       * vehicles put on circles of `r` m about points around you (`at`: [bearing°, distance m]
+       * each, with an optional kind), each with a seat at the wheel, driven round every step;
+       * `leave(i)` puts driver i out (the vehicle rolls on), `plane` puts a pilot in the aircraft
+       * flying a circle at 600 m.
+       */
+      enemyDrivers?: (spots: Array<[number, number, string?]>, r?: number) => number[];
+      enemyLeave?: (i: number) => void;
+      enemyPlane?: (bearing: number, distance: number) => boolean;
+      markers?: () => { shown: number; drawn: number; vm: number[] | null };
+      /** The markers' per-frame cost: `n` moving markers, `frames` frames of sample + draw. */
+      markerBench?: (n: number, frames: number) => { usPerFrame: number; writes: number };
       /** Driving check: the car you drive (id, speed m/s), or null on foot. */
       car?: () => { id: number; speed: number } | null;
       /** Laser Sight check: the server's switch for you (true: off). */
@@ -466,6 +480,43 @@ const ready = (async () => {
     // As the room does (workers/fps/br.ts pendingCombat): a view carries every event since the
     // last one, not only the events of the step it is built after. (Snapshots go out about
     // every second step here, so a shot's hit was lost half the time.)
+    for (const d of enemyDrives) {
+      const v = d.v;
+      const a = d.ph + (clock / 1000) * (d.speed / d.r);
+      v.x = d.cx + Math.cos(a) * d.r;
+      v.z = d.cz + Math.sin(a) * d.r;
+      // Forward = (−sin yaw, −cos yaw) along the circle's tangent (−sin a, cos a).
+      v.yaw = Math.atan2(Math.sin(a), -Math.cos(a));
+      // (Moved by hand: no speed for the physics to crash with.)
+      v.speed = 0;
+      v.y = world.supportAt(v.x, v.z, 0.35, 1e4);
+      v.pitch = v.roll = 0;
+      if (v.driver >= 0) {
+        const b = state.seats[v.driver]!.body;
+        b.x = v.x;
+        b.y = v.y;
+        b.z = v.z;
+      }
+    }
+    if (enemyFlight) {
+      const a = enemyFlight.ph + (clock / 1000) * 0.08,
+        p = state.aircraft!;
+      p.x = enemyFlight.cx + Math.cos(a) * 750;
+      p.z = enemyFlight.cz + Math.sin(a) * 750;
+      p.y = 600;
+      const yaw = Math.atan2(Math.sin(a), -Math.cos(a));
+      Object.assign(p, { qx: 0, qy: Math.sin(yaw / 2), qz: 0, qw: Math.cos(yaw / 2) });
+      Object.assign(p, {
+        vx: -Math.sin(yaw) * 60,
+        vy: 0,
+        vz: -Math.cos(yaw) * 60,
+        grounded: false,
+      });
+      const b = state.seats[p.pilot]!.body;
+      b.x = p.x;
+      b.y = p.y;
+      b.z = p.z;
+    }
     pendingCombat.push(...state.combat);
     if (net) {
       // The lab's connection: every `every` ticks, delivered late and in order.
@@ -1058,6 +1109,133 @@ const ready = (async () => {
     mirror = null;
     actQueue.push({ act: "enter", id: best.id });
     return best.id;
+  };
+  const enemyDrives: Array<{
+    v: (typeof state.vehicles)[number];
+    cx: number;
+    cz: number;
+    r: number;
+    ph: number;
+    speed: number;
+  }> = [];
+  let enemyFlight: { cx: number; cz: number; ph: number } | null = null;
+  const spareSeat = (taken: Set<number>) =>
+    state.seats.find(
+      (q) => q.seat !== me && q.seat !== other && !taken.has(q.seat) && q.vehicle === undefined,
+    )!;
+  window.sim.enemyDrivers = (spots, r = 40) => {
+    const b = state.seats[me]!.body;
+    const taken = new Set<number>(enemyDrives.map((d) => d.v.driver));
+    const used = new Set(enemyDrives.map((d) => d.v.id));
+    return spots.map(([bearing, distance, kind], i) => {
+      const v = state.vehicles.find(
+        (w) =>
+          !used.has(w.id) &&
+          w.driver < 0 &&
+          !w.destroyed &&
+          (kind ? w.kind === kind : true) &&
+          (kind || w.kind !== "bike" || i % 3 === 1),
+      )!;
+      used.add(v.id);
+      const s = spareSeat(taken);
+      taken.add(s.seat);
+      const a = (bearing * Math.PI) / 180;
+      const cx = b.x + Math.sin(a) * distance,
+        cz = b.z - Math.cos(a) * distance;
+      s.dead = false;
+      s.bot = false; // driven by the sim, not the bots' brain
+      s.body.phase = "ground";
+      v.driver = s.seat;
+      s.vehicle = v.id;
+      enemyDrives.push({ v, cx, cz, r, ph: i * 1.3, speed: v.kind === "bike" ? 26 : 32 });
+      return v.id;
+    });
+  };
+  window.sim.enemyLeave = (i) => {
+    const d = enemyDrives[i];
+    if (!d || d.v.driver < 0) return;
+    const s = state.seats[d.v.driver]!;
+    d.v.driver = -1;
+    delete s.vehicle;
+    s.body.x += 3;
+  };
+  window.sim.enemyPlane = (bearing, distance) => {
+    const p = state.aircraft;
+    if (!p) return false;
+    const b = state.seats[me]!.body;
+    const s = spareSeat(new Set(enemyDrives.map((d) => d.v.driver)));
+    const a = (bearing * Math.PI) / 180;
+    s.dead = false;
+    s.bot = false;
+    s.cockpit = 0;
+    p.pilot = s.seat;
+    enemyFlight = {
+      cx: b.x + Math.sin(a) * distance - 750,
+      cz: b.z - Math.cos(a) * distance,
+      ph: 0,
+    };
+    return true;
+  };
+  (window.sim as unknown as { enemyState: () => unknown }).enemyState = () =>
+    enemyDrives.map((d) => ({
+      id: d.v.id,
+      kind: d.v.kind,
+      driver: d.v.driver,
+      destroyed: d.v.destroyed,
+      drowned: d.v.drowned,
+      health: d.v.health,
+      dead: d.v.driver >= 0 ? state.seats[d.v.driver]!.dead : null,
+      seat:
+        d.v.driver >= 0
+          ? (({ vehicle, bot, body }) => ({ vehicle, bot, ph: body.phase }))(
+              state.seats[d.v.driver]!,
+            )
+          : null,
+      dist: Math.round(
+        Math.hypot(d.v.x - state.seats[me]!.body.x, d.v.z - state.seats[me]!.body.z),
+      ),
+    }));
+  window.sim.markers = () => ({
+    shown: arena.mapState().vehicles.length,
+    drawn: document.querySelectorAll(".br-map-vehicles path").length,
+    vm: (lastView as { vm?: number[] } | null)?.vm ?? null,
+  });
+  window.sim.markerBench = (n, frames) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 85.33 85.33");
+    svg.style.cssText = "position:fixed;left:0;top:0;width:180px;height:180px;opacity:0.01";
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    svg.appendChild(g);
+    document.body.appendChild(svg);
+    const m = new MinimapVehicles();
+    m.attach(g);
+    const rec: number[] = [];
+    let writes = 0;
+    const observer = new MutationObserver((l) => (writes += l.length));
+    observer.observe(g, { attributes: true, subtree: true });
+    const t0 = performance.now();
+    for (let f = 0; f < frames; f++) {
+      const t = f * 16.7;
+      if (f % 8 === 0) {
+        rec.length = 0;
+        for (let i = 0; i < n; i++)
+          rec.push(
+            i,
+            i % 3,
+            Math.round(Math.cos(t / 3000 + i) * 300),
+            Math.round(Math.sin(t / 3000 + i) * 300),
+            Math.round((t / 30 + i * 40) % 360),
+          );
+        m.receive(rec, t);
+      }
+      m.sample(t + 200);
+      m.draw();
+    }
+    const usPerFrame = ((performance.now() - t0) * 1000) / frames;
+    writes += observer.takeRecords().length;
+    observer.disconnect();
+    svg.remove();
+    return { usPerFrame: Math.round(usPerFrame * 10) / 10, writes };
   };
   window.sim.car = () => {
     const s = state.seats[me]!;

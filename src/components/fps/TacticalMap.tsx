@@ -1,3 +1,9 @@
+import {
+  MARKER_EDGE,
+  MARKER_FILL,
+  VEHICLE_ICONS,
+  vehicleIconPaths,
+} from "@/lib/fps/br/minimap-vehicles";
 import { useEffect, useRef, useState } from "react";
 import type { BrArenaControls, BrMapState } from "@/lib/fps/br/br-arena";
 import { gridRefAt, MAP_SIZE, mapToWorld, worldToMap } from "@/lib/fps/br/tactical-map";
@@ -265,6 +271,26 @@ export function TacticalMap({
         g.lineWidth = 1.5;
         g.strokeRect(x - 5, y - 5, 10, 10);
       }
+      // Enemy vehicles the room lets you see (minimap-vehicles.ts): the minimap's red
+      // silhouettes, a little larger, turned to their heading.
+      const icons = s.vehicles.length ? vehicleIconPaths() : null;
+      if (icons)
+        for (const v of s.vehicles) {
+          const [x, y] = W(v.x, v.z);
+          const icon = VEHICLE_ICONS[v.cls],
+            f = (icon.px + 4) / 24;
+          g.save();
+          g.translate(x, y);
+          g.rotate(-v.yaw);
+          g.scale(f, f);
+          g.fillStyle = MARKER_FILL;
+          g.fill(icons[v.cls], icon.evenOdd ? "evenodd" : "nonzero");
+          g.strokeStyle = MARKER_EDGE;
+          g.lineWidth = 1.4 / f;
+          g.lineJoin = "round";
+          g.stroke(icons[v.cls]);
+          g.restore();
+        }
       // The waypoint: a pin.
       if (s.waypoint) {
         const [x, y] = W(s.waypoint[0], s.waypoint[1]);
