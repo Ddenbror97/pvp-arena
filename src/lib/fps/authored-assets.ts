@@ -3,6 +3,7 @@ import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { meshoptDecoder } from "./meshopt-workers";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { drawGlassOnce } from "./blended-once";
+import { glazeScopes, isScopeGlass } from "./scope-glass";
 import { fetchFpsAsset, fpsAssetHashesBuilt } from "./asset-cache";
 import { sizedPictures } from "./sized-pictures";
 import { installSkinWeightNormalizer } from "./skin-weights";
@@ -189,6 +190,8 @@ export function retainAuthoredAsset(
         packMaterials.set(source, materials);
       } else await attachShared(url, source, created);
       drawGlassOnce(source.scene);
+      // The snipers' own scopes: coated glass, not a black hole (scope-glass.ts).
+      glazeScopes(source.scene);
       created.source = source;
       return source;
     });
@@ -231,6 +234,8 @@ export function cloneAuthoredModel(source: THREE.Object3D) {
   // Preserve source sharing within this instance, while keeping different rigs
   // independently tintable. Cloning per mesh multiplies program/material work.
   const copy = (m: THREE.Material) => {
+    // (The scope glass is one material for every gun: nothing tints it per instance.)
+    if (isScopeGlass(m)) return m;
     let instance = materials.get(m);
     if (!instance) {
       instance = m.clone();

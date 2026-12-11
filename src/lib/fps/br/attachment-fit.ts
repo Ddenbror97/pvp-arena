@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mountReticle, releaseReticles } from "./sight-reticle";
+import { glazeScopes } from "../scope-glass";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ITEMS, type ItemId, type LaserDef, type MuzzleDef, type OpticDef } from "./items";
 import {
@@ -60,6 +61,8 @@ export function loadAttachmentParts(loader: GLTFLoader, url: string): Promise<At
       .loadAsync(url)
       .then((g) => {
         const parts: AttachmentParts = new Map();
+        // The 4×, 6× and 15× lenses: coated glass (scope-glass.ts).
+        glazeScopes(g.scene);
         for (const child of g.scene.children) parts.set(normPart(child.name), child);
         return parts;
       })
