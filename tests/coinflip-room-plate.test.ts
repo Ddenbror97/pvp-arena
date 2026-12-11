@@ -38,12 +38,11 @@ describe("coinflip room plate", () => {
     expect(css).toContain(".cf-duel-card { height: calc(35.65rem + 4px); }");
     expect(room).toContain("FairnessShell");
     expect(route).not.toContain("cf-home-match");
-    expect(route).toContain("cf-room");
-    expect(route).toContain('rel: "preload"');
+    expect(route).not.toContain("cf-room");
     expect(route).toContain("xl:h-[var(--lobby-chat)]");
     expect(css).toContain("--lobby-chat: calc(34rem + 1.5rem - 0.85rem)");
-    expect(game).toContain('rel: "preload"');
-    expect(game).toContain("@/assets/coinflip/room.webp");
+    expect(game).not.toContain('rel: "preload"');
+    expect(game).not.toContain("@/assets/coinflip/room.webp");
     expect(css).toContain("html:has(.jp-home)::before");
     expect(css).toContain("html:has(.cf-home)::before");
     expect(css).toContain(".cf-duel-card .cf-game-window");
