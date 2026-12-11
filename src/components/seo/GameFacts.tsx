@@ -2,18 +2,34 @@ import { Link } from "@tanstack/react-router";
 import { GAME_FACT_PAGES, type GameFactPage } from "@/lib/seo/game-facts";
 
 /** Crawlable rules under a game lobby. The figures match the published terms. */
-export function GameFacts({ game }: { game: keyof typeof GAME_FACT_PAGES }) {
+export function GameFacts({
+  game,
+  collapsible = false,
+}: {
+  game: keyof typeof GAME_FACT_PAGES;
+  collapsible?: boolean;
+}) {
+  const Container = collapsible ? "details" : "section";
   const page: GameFactPage | undefined = GAME_FACT_PAGES[game];
   if (!page) return null;
   const headingId = `${page.id}-how-it-works`;
   return (
-    <section
+    <Container
       aria-labelledby={headingId}
-      className="mt-8 rounded-xl border border-border bg-card/70 p-4 sm:p-5"
+      className={`mt-8 ${collapsible ? "casino-rules" : "rounded-xl border border-border bg-card/70 p-4 sm:p-5"}`}
     >
-      <h2 id={headingId} className="font-display text-lg text-foreground">
-        How {page.name} works
-      </h2>
+      {collapsible ? (
+        <summary>
+          <h2 id={headingId} className="font-display text-lg text-foreground">
+            How {page.name} works
+          </h2>
+          <span aria-hidden>+</span>
+        </summary>
+      ) : (
+        <h2 id={headingId} className="font-display text-lg text-foreground">
+          How {page.name} works
+        </h2>
+      )}
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         The rules below are the ones used on this page. Minimums and maximums shown in the game
         before you confirm are the limits for that wager.
@@ -58,6 +74,6 @@ export function GameFacts({ game }: { game: keyof typeof GAME_FACT_PAGES }) {
         ))}
         .
       </p>
-    </section>
+    </Container>
   );
 }

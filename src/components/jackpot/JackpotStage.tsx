@@ -149,124 +149,134 @@ export function JackpotStage({ chat }: { chat: JackpotPaint["chat"] }) {
   );
 
   return (
-    <div className="grid gap-4 xl:h-[var(--lobby-chat)] xl:grid-cols-[280px_minmax(0,1fr)_300px] xl:items-stretch">
+    <div className="casino-layout jp-layout">
       {/* Chat. 16rem until xl. From xl it grows past 34rem so its bottom meets roulette. */}
-      <section className="order-4 h-64 xl:order-1 xl:h-[var(--lobby-chat)] xl:min-h-0">
+      <section className="casino-chat">
         <GameChat gameType="jackpot" initial={chat} className="h-full jp-panel" />
       </section>
 
-      {/* Wheel */}
-      <section className="jp-wheel-well order-1 flex flex-col items-center justify-center rounded-xl border px-3 py-3 xl:order-2 xl:h-full xl:min-h-0">
-        <JackpotWheel
-          players={players}
-          spin={spin}
-          now={serverNow}
-          highlightId={phase === "winner" ? stage?.winner_id : null}
-          roundId={Number(game?.id ?? 0)}
-        >
-          {phase === "winner" && stage && winner ? (
-            <div className="animate-rise-in flex flex-col items-center px-4 text-center">
-              <PlayerPrestigeIdentity
-                avatar={winner.profiles?.avatar_url}
-                name={winner.profiles?.username}
-                frame={winnerIdentity?.frame}
-                crown={winnerIdentity?.crown}
-                level={winnerIdentity?.level}
-                tier={winnerIdentity?.tier}
-                size={96}
-                minHeadroom={reservedCrownHeadroom(96)}
-                priority
-              />
-              <div className="mt-3 font-display text-xs tracking-[0.35em] text-gold">WINNER</div>
-              <div className="mt-1 truncate font-display text-lg sm:text-xl">
-                {winner.profiles?.username}
-              </div>
-              <div className="tabular mt-1 text-xs text-muted-foreground">
-                {formatChance(stage.winner_total ?? 0, stage.pot_amount)} chance
-              </div>
-              <div className="tabular mt-1 text-xl font-semibold text-primary sm:text-2xl">
-                Won {formatUsd(stage.payout_amount ?? 0)}
-              </div>
-              {stage.rake_bps > 0 ? (
-                <div className="tabular mt-1 text-[11px] text-muted-foreground">
-                  {stage.payout_amount === stage.pot_amount ? (
-                    `Pot ${formatUsd(stage.pot_amount)} · fee-free win`
-                  ) : (
-                    <>
-                      Pot {formatUsd(stage.pot_amount)} − {stage.rake_bps / 100}% fee
-                    </>
-                  )}
-                </div>
-              ) : null}
-            </div>
-          ) : phase === "spinning" ? (
-            <div className="text-center">
-              <div className="font-display text-sm tracking-[0.25em] text-rival">
-                NO MORE ENTRIES
-              </div>
-              <div className="tabular mt-2 text-3xl font-semibold sm:text-4xl">
-                {formatUsd(pot)}
-              </div>
-              <div className="mt-3 text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-                Spinning
-              </div>
-            </div>
-          ) : (
-            <div className="text-center">
-              <div className="text-[10px] uppercase tracking-[0.35em] text-muted-foreground">
-                Current jackpot
-              </div>
-              <div className="tabular mt-1 text-3xl font-semibold sm:text-5xl">
-                {formatUsd(pot)}
-              </div>
-              <div
-                suppressHydrationWarning
-                className={`tabular mt-3 text-2xl sm:text-3xl ${remaining != null && remaining < 10000 ? "text-rival" : "text-primary"}`}
-              >
-                {remaining != null ? fmtClock(remaining) : "--:--"}
-              </div>
-              <div suppressHydrationWarning className="mt-1 text-[11px] text-muted-foreground">
-                {expired || game?.status === "DRAWING"
-                  ? "Drawing"
-                  : game?.status === "ACTIVE"
-                    ? "Countdown running"
-                    : seated >= 2
-                      ? "Starting"
-                      : seated === 1
-                        ? "Waiting for a 2nd player"
-                        : "Waiting for players"}
-              </div>
-            </div>
-          )}
-        </JackpotWheel>
-      </section>
-
-      {/* Entry */}
-      <section className="order-2 flex min-h-0 flex-col gap-4 xl:order-3 xl:h-full xl:overflow-hidden">
-        <EntryPanel game={game} myTotal={my?.total_amount ?? 0} closed={closed} />
-        <section className="jp-panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-          <header className="flex items-center justify-between border-b border-border px-3 py-2">
-            <h2 className="font-display text-xs uppercase tracking-widest">Players</h2>
-            <span className="tabular text-xs text-muted-foreground">
-              {playersPending
-                ? "\u00a0"
-                : `${seated} players · ${Math.max(game?.entry_count ?? 0, players.length)} entries`}
-            </span>
-          </header>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <PlayerList
-              players={players}
-              pending={playersPending}
-              reserveCount={seated}
-              pot={pot}
-              meId={userId}
-              winnerId={phase === "winner" ? stage?.winner_id : null}
-              roundId={Number(game?.id ?? 0)}
-            />
+      <div className="casino-main jp-main">
+        <header className="casino-heading">
+          <div>
+            <p>PLAYER VS PLAYER</p>
+            <h2>Jackpot</h2>
           </div>
+          <span>One pot. One winner.</span>
+        </header>
+        <div className="jp-round-stats" aria-label="Current round">
+          <div>
+            <span>Total pot</span>
+            <strong>{formatUsd(pot)}</strong>
+          </div>
+          <div>
+            <span>Players</span>
+            <strong>{seated}</strong>
+          </div>
+          <div>
+            <span>Next draw</span>
+            <strong suppressHydrationWarning>
+              {remaining != null ? fmtClock(remaining) : "Waiting"}
+            </strong>
+          </div>
+        </div>
+        {/* Wheel */}
+        <section className="jp-wheel-well">
+          <JackpotWheel
+            players={players}
+            spin={spin}
+            now={serverNow}
+            highlightId={phase === "winner" ? stage?.winner_id : null}
+            roundId={Number(game?.id ?? 0)}
+          >
+            {phase === "winner" && stage && winner ? (
+              <div className="animate-rise-in flex flex-col items-center px-4 text-center">
+                <PlayerPrestigeIdentity
+                  avatar={winner.profiles?.avatar_url}
+                  name={winner.profiles?.username}
+                  frame={winnerIdentity?.frame}
+                  crown={winnerIdentity?.crown}
+                  level={winnerIdentity?.level}
+                  tier={winnerIdentity?.tier}
+                  size={64}
+                  minHeadroom={reservedCrownHeadroom(64)}
+                  priority
+                />
+                <div className="mt-3 font-display text-xs tracking-[0.35em] text-gold">WINNER</div>
+                <div className="mt-1 truncate font-display text-lg sm:text-xl">
+                  {winner.profiles?.username}
+                </div>
+                <div className="tabular mt-1 text-xs text-muted-foreground">
+                  {formatChance(stage.winner_total ?? 0, stage.pot_amount)} chance
+                </div>
+                <div className="tabular mt-1 text-xl font-semibold text-primary sm:text-2xl">
+                  Won {formatUsd(stage.payout_amount ?? 0)}
+                </div>
+                {stage.rake_bps > 0 ? (
+                  <div className="tabular mt-1 text-[11px] text-muted-foreground">
+                    {stage.payout_amount === stage.pot_amount ? (
+                      `Pot ${formatUsd(stage.pot_amount)} · fee-free win`
+                    ) : (
+                      <>
+                        Pot {formatUsd(stage.pot_amount)} − {stage.rake_bps / 100}% fee
+                      </>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            ) : phase === "spinning" ? (
+              <div className="text-center">
+                <div className="font-display text-sm tracking-[0.25em] text-rival">
+                  NO MORE ENTRIES
+                </div>
+                <div className="tabular mt-2 text-3xl font-semibold sm:text-4xl">
+                  {formatUsd(pot)}
+                </div>
+                <div className="mt-3 text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+                  Spinning
+                </div>
+              </div>
+            ) : (
+              <div className="jp-wheel-message">
+                <span>{seated ? "Next round" : "THE NEXT ROUND IS YOURS"}</span>
+                <strong>{seated ? "Make it your round" : "Be first in the next round"}</strong>
+                <p>
+                  {seated === 1
+                    ? "Waiting for a second player"
+                    : seated > 1
+                      ? "Entries are open"
+                      : "Join the pot to get started."}
+                </p>
+              </div>
+            )}
+          </JackpotWheel>
         </section>
-      </section>
 
+        {/* Entry */}
+        <section className="jp-entry-and-players">
+          <EntryPanel game={game} myTotal={my?.total_amount ?? 0} closed={closed} />
+          <section className="jp-participants">
+            <header className="flex items-center justify-between border-b border-border px-3 py-2">
+              <h2 className="font-display text-xs uppercase tracking-widest">Players</h2>
+              <span className="tabular text-xs text-muted-foreground">
+                {playersPending
+                  ? "\u00a0"
+                  : `${seated} players · ${Math.max(game?.entry_count ?? 0, players.length)} entries`}
+              </span>
+            </header>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <PlayerList
+                players={players}
+                pending={playersPending}
+                reserveCount={seated}
+                pot={pot}
+                meId={userId}
+                winnerId={phase === "winner" ? stage?.winner_id : null}
+                roundId={Number(game?.id ?? 0)}
+              />
+            </div>
+          </section>
+        </section>
+      </div>
       {celebrate && (
         <Suspense fallback={null}>
           <Celebration />
