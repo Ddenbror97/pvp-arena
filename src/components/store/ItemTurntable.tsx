@@ -5,6 +5,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createCharacter } from "@/lib/fps/authored-character";
 import { createWeaponKit } from "@/lib/fps/weapon";
 import { ARENA_MODELS, WORLD_RIFLES } from "@/lib/fps/model-assets";
+import { glazeScopes } from "@/lib/fps/scope-glass";
 import { applyWeaponSkin } from "@/lib/fps/weapon-skin-material";
 import { createCanopy, loadCanopy } from "@/lib/fps/br/canopy";
 import { PARACHUTE_SKINS } from "@/lib/fps/parachute-skins";
@@ -151,6 +152,7 @@ export default function ItemTurntable({ product }: { product: AnyProduct }) {
           return;
         }
         const rifle = model;
+        glazeScopes(rifle);
         cleanups.push(() => {
           void applyWeaponSkin(rifle, gun, null, { model: "world" });
           disposeModel(rifle);
