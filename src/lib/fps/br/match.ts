@@ -50,8 +50,16 @@ import {
   type ShotEvent,
 } from "./combat";
 import { GRENADES } from "../grenades/rules";
+import { navIsland } from "./bot-path";
 import { AIRDROP, airdropContents, planAirdrops, type Airdrop } from "./airdrops";
-import { botDriveHeading, botNavFor, botThink, newBotMind, type BotMind } from "./bots";
+import {
+  botDriveHeading,
+  botNavFor,
+  botNavCheckpoint,
+  botThink,
+  newBotMind,
+  type BotMind,
+} from "./bots";
 import {
   GAS_EXPOSURE,
   LEGACY_ZONE_PHASES,
@@ -889,6 +897,8 @@ export function stepBrMatch(
     return;
   }
   const island = world;
+  // The bots' remembered steps are worked out on the island as built (bot-path.ts).
+  navIsland(island);
   const doors = doorsOf(island);
   if (doors && !state.doorOpen) {
     state.doorOpen = initialDoors(state.seed, doors.doors.length);
@@ -3769,6 +3779,8 @@ export function brViewFor(
  * state (grenades/projectiles in flight, lag-compensation history, bot decisions) starts fresh.
  */
 export function checkpointBrMatch(state: BrMatchState, includeLoot = true) {
+  // Searches going on are not saved: given up here too, so the match plays on as a restored one.
+  botNavCheckpoint(state, state.minds);
   return {
     v: 1 as const,
     worldRevision: WORLD_ASSETS.revision,

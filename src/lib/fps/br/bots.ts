@@ -11,7 +11,7 @@ import type { WorldMeta } from "./world";
 import type { StaticWorld } from "./static-world";
 import { vehicleGap, VEHICLES, WADE, type Vehicle } from "./vehicles";
 import type { Circle } from "./zone";
-import { inReach, NAV, NavSearch, navStats, StepTable, walkLine } from "./bot-path";
+import { inReach, NAV, NavSearch, navStats, walkLine } from "./bot-path";
 
 /**
  * Bots on the ground (PLAN §6.6; owner 2026-11-04: "trained to play battle royale", mixed
@@ -1031,12 +1031,12 @@ function findCover(
 /**
  * Searches lent to bots (bot-path.ts NavSearch: a few, each holds its cells), and the work all
  * bots together still have this tick (NAV.work: a long search goes on over the next ticks).
- * One set per match (botNavFor), with the steps it remembers, not per isolate: rooms sharing
- * an isolate left each other's bots without a search or the tick's work, and a step one had
- * worked out cost the other's bots less, so a match did not play out the same from the same
- * inputs (br-loot-world's replay through a checkpoint, 2026-12-10).
+ * One set per match (botNavFor), not per isolate: rooms sharing an isolate left each other's
+ * bots without a search or the tick's work, so a match did not play out the same from the
+ * same inputs (br-loot-world's replay through a checkpoint, 2026-12-10). The steps remembered
+ * stay the island's (bot-path.ts StepTable): what they hold changes no search's outcome.
  */
-type NavPool = { searches: NavSearch[]; steps?: StepTable; workTick: number; workLeft: number };
+type NavPool = { searches: NavSearch[]; workTick: number; workLeft: number };
 const pools = new WeakMap<object, NavPool>();
 let pool: NavPool = { searches: [], workTick: -1, workLeft: 0 };
 /** The match whose bots think next (match.ts, before its bots' turn). */
@@ -1044,6 +1044,16 @@ export function botNavFor(match: object) {
   let p = pools.get(match);
   if (!p) pools.set(match, (p = { searches: [], workTick: -1, workLeft: 0 }));
   pool = p;
+}
+/**
+ * A checkpoint (match.ts checkpointBrMatch): the match's searches going on are given up, as a
+ * match restored from it has none (they are not saved), so the match and one restored from the
+ * checkpoint carry on alike (br-zone's restore test, 2026-12-10). Their bots search again.
+ */
+export function botNavCheckpoint(match: object, minds: Iterable<BotMind | undefined>) {
+  const p = pools.get(match);
+  if (p) for (const s of p.searches) s.done = true;
+  for (const m of minds) if (m) delete m.searchI;
 }
 function workNow(now: number) {
   if (pool.workTick !== now) {
@@ -1085,11 +1095,10 @@ function pump(mind: BotMind, b: DropBody, now: number): "unreachable" | "planned
   if (work <= 0) return null;
   s.touched = now;
   const t0 = performance.now(),
-    m0 = navStats.misses,
     c0 = navStats.cells,
     l0 = navStats.lines;
   const plan = s.run(work);
-  pool.workLeft -= navStats.misses - m0 + (navStats.cells - c0) / 4 + (navStats.lines - l0) * 2;
+  pool.workLeft -= (navStats.cells - c0) * NAV.cellWork + (navStats.lines - l0) * 2;
   navStats.ms += performance.now() - t0;
   if (!plan) return null;
   delete mind.searchI;
@@ -1193,7 +1202,6 @@ function wayTo(
       (x, y, z) => !nav.raycast(x, y + 1.7, z, 0, 1, 0, 30),
       budget,
       now < (mind.escapeUntil ?? 0) ? NAV.escapeDrop : NAV.drop,
-      (pool.steps ??= new StepTable()),
     );
     s.owner = mind;
     s.touched = now;
