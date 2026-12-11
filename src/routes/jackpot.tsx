@@ -1,6 +1,6 @@
-import "@/components/casino-lobbies.css";
 import { createFileRoute } from "@tanstack/react-router";
 import { arenaLogo } from "@/assets/media";
+import room from "@/assets/jackpot/room.webp";
 import HomeArena from "@/components/jackpot/HomeArena";
 import { GameFacts } from "@/components/seo/GameFacts";
 import { indexableHead } from "@/lib/seo/indexable-head";
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/jackpot")({
         "Play crypto Jackpot with real players. Join the pot, compete for the prize and verify every round with PVPspinArena's provably fair system.",
       crumb: "Jackpot",
       extraLinks: [
+        { rel: "preload", as: "image", href: room, type: "image/webp", fetchPriority: "high" },
         { rel: "preload", as: "image", href: arenaLogo, type: "image/webp", fetchPriority: "high" },
         ...jackpotPlayerLinks(loaderData),
       ],
@@ -45,7 +46,7 @@ function Index() {
     <>
       <h1 className="sr-only">PVPspinArena Jackpot</h1>
       <HomeArena chat={paint.chat} />
-      <GameFacts game="jackpot" collapsible />
+      <GameFacts game="jackpot" />
     </>
   );
 }

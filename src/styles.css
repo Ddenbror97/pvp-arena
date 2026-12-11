@@ -661,7 +661,7 @@ html.intro-seen .intro-gate { display: none !important; }
 }
 .roulette-board { margin-top: calc(0.85rem - 1.5rem); }
 
-/* Jackpot lobby: clean site background behind the live table. */
+/* Jackpot home. The penthouse is one preloaded image behind the live table. */
 .jp-home {
   --jp-bleed-x: 1rem;
   --jp-bleed-t: 1.5rem;
@@ -677,6 +677,40 @@ html.intro-seen .intro-gate { display: none !important; }
 @media (min-width: 1024px) {
   .jp-home { --jp-bleed-x: 1.5rem; }
 }
+.jp-room-fill,
+.cf-room-fill {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+  width: auto;
+  height: auto;
+  object-fit: cover;
+  object-position: center center;
+  filter: blur(26px) brightness(0.48) saturate(1.12);
+  pointer-events: none;
+}
+.jp-room,
+.cf-room {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  /* Full 16:9 plate, capped by the lobby so a short wide window still shows the whole scene. */
+  height: min(100%, calc(100cqw * 9 / 16));
+  object-fit: contain;
+  object-position: center center;
+  pointer-events: none;
+}
+.jp-room-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(5 4 16 / 58%) 0%, rgb(5 4 16 / 12%) 14%, transparent 30%, transparent 68%, rgb(6 4 16 / 78%) 100%),
+    radial-gradient(ellipse at 50% 48%, transparent 26%, rgb(0 0 0 / 42%) 100%);
+}
 .jp-home-body { position: relative; z-index: 1; }
 .jp-home .jp-panel {
   background-color: rgb(8 6 20 / 74%);
@@ -690,7 +724,7 @@ html.intro-seen .intro-gate { display: none !important; }
   box-shadow: none;
 }
 
-/* Coinflip lobby uses the same dark surface as Jackpot. */
+/* Coinflip lobby. Same penthouse treatment, with the two coins on the platform. */
 .cf-home {
   --cf-bleed-x: 1rem;
   --cf-bleed-t: 1.5rem;
@@ -706,6 +740,15 @@ html.intro-seen .intro-gate { display: none !important; }
 @media (min-width: 1024px) {
   .cf-home { --cf-bleed-x: 1.5rem; }
 }
+.cf-room-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(5 4 16 / 58%) 0%, rgb(5 4 16 / 10%) 16%, transparent 32%, transparent 70%, rgb(6 4 16 / 78%) 100%),
+    radial-gradient(ellipse at 50% 48%, transparent 22%, rgb(0 0 0 / 40%) 100%);
+}
 .cf-home-body { position: relative; z-index: 1; }
 .cf-home .bg-card {
   background-color: rgb(8 6 20 / 74%);
@@ -713,7 +756,7 @@ html.intro-seen .intro-gate { display: none !important; }
   box-shadow: 0 18px 40px rgb(0 0 0 / 34%);
   backdrop-filter: blur(16px);
 }
-/* Keep open games integrated with the lobby surface. */
+/* Open-game rows and the match stage sit on the room. A filled card would hide it. */
 .cf-home .cf-game-window {
   background-color: transparent;
   box-shadow: none;

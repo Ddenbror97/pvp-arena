@@ -13,6 +13,7 @@ import { emitSound } from "@/lib/sound";
 import {
   PlayButton,
   SignInPlayButton,
+  SlipBalance,
   SlipCard,
   SlipLabel,
   SlipNote,
@@ -106,7 +107,11 @@ export function EntryPanel({ game, myTotal, closed }: Props) {
 
   const needsSetup = !signedOut && !profile && needsProfile;
   return (
-    <SlipCard className="jp-entry" title={myTotal > 0 ? "Add to your entry" : "Join the pot"}>
+    <SlipCard className="jp-panel" title={myTotal > 0 ? "Add to your entry" : "Join the pot"}>
+      <SlipBalance
+        cents={signedOut ? null : balance}
+        loading={!signedOut && (!userId || wallet.isLoading)}
+      />
       <SlipLabel htmlFor="entry-amount">Entry</SlipLabel>
       <StakeInput
         id="entry-amount"
@@ -134,7 +139,7 @@ export function EntryPanel({ game, myTotal, closed }: Props) {
                   ? "Entering…"
                   : myTotal > 0
                     ? "Add entry"
-                    : "Join round"
+                    : "Enter jackpot"
           }
           amount={closed || needsSetup ? null : valid ? amount : null}
         />
