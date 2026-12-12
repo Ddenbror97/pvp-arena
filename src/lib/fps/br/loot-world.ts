@@ -157,6 +157,8 @@ export class LootWorld {
   private changed = new Set<number>();
   /** Counts every add, removal and quantity change (the room checkpoints loot only when it moved). */
   revision = 0;
+  /** Ids changed since takeTouched (each `revision` step names one). */
+  private readonly touched = new Set<number>();
   /** What `near` and `count` lend a visitor for a compact item: one per shape, refilled. */
   private readonly lens: [WorldItem, WorldItem, WorldItem];
 
@@ -307,6 +309,7 @@ export class LootWorld {
     };
     this.insert(i);
     this.revision++;
+    this.touched.add(i.id);
     return i;
   }
 
@@ -317,6 +320,7 @@ export class LootWorld {
       if (!i) return;
       this.objects.delete(id);
       this.revision++;
+      this.touched.add(id);
       this.added.get(key(i.x, i.z))?.delete(id);
       this.changed.delete(id);
       return;
@@ -326,6 +330,7 @@ export class LootWorld {
     else this.compact--;
     this.state[id] = GONE;
     this.revision++;
+    this.touched.add(id);
     this.changed.delete(id);
   }
 
@@ -347,6 +352,7 @@ export class LootWorld {
       this.compact--;
     }
     this.revision++;
+    this.touched.add(id);
     this.changed.add(id);
   }
 
@@ -410,11 +416,12 @@ export class LootWorld {
 
   /**
    * The checkpoint's loot (match.ts checkpointBrMatch): a row per item, in id order, each the
-   * item's fields but its id and place, as a row of the object it was.
+   * item's fields but its id and place, as a row of the object it was. With `from`/`to`, the
+   * items whose ids are in [from, to) only (the room stores the loot in chunks by id).
    */
-  checkpointRows(): LootCheckpointRow[] {
+  checkpointRows(from = 0, to = Infinity): LootCheckpointRow[] {
     const rows: LootCheckpointRow[] = [];
-    for (let id = 0; id < this.initialEnd; id++) {
+    for (let id = Math.max(0, from), end = Math.min(this.initialEnd, to); id < end; id++) {
       const s = this.state[id]!;
       if (s === GONE) continue;
       if (s === OBJECT) {
@@ -437,8 +444,25 @@ export class LootWorld {
             : { item, qty, durability: DURABILITY[c]! },
       ]);
     }
-    for (const [id, i] of this.objects) if (id >= this.initialEnd) rows.push(rowOf(i));
+    if (to > this.initialEnd)
+      for (const [id, i] of this.objects)
+        if (id >= this.initialEnd && id >= from && id < to) rows.push(rowOf(i));
     return rows;
+  }
+
+  /** One past the highest id an item has had: the ids' range (the room's loot chunks). */
+  get idEnd() {
+    return this.nextId;
+  }
+
+  /**
+   * The ids added, removed or changed in quantity since the last call (every change that moves
+   * `revision`), then forgotten: the room rewrites only the loot chunks they are in.
+   */
+  takeTouched(): number[] {
+    const ids = [...this.touched];
+    this.touched.clear();
+    return ids;
   }
 
   /** Clear the per-tick change list (after every view has been built). */
