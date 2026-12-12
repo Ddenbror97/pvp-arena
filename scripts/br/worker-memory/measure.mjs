@@ -12,6 +12,8 @@
  *   node scripts/br/worker-memory/measure.mjs [--rooms=2] --active=1800 [--cleanup] [--json]
  *
  *   --rooms   rooms opened in the one isolate (the second asks while the island is loading)
+ *             (Six or more: this script's pongs fall behind while it ticks them all, rooms close
+ *             their players as dead and start over in "waiting": read the matches' phases.)
  *   --ticks   ticks each match then runs (30 a second; 3,600 are the warm-up)
  *   --active  instead of --ticks: run every match through the warm-up and the flight until all
  *             its players are on the ground ("flight", at most --flight-max ticks), then this
@@ -26,6 +28,12 @@
  *   --single=N  then N more ticks of each match one request each, timed one by one (p95, p99)
  *   --cycles=K  the rooms' whole life K times over in the one isolate (new matches each time:
  *             with --cleanup, what each cycle leaves behind shows a leak)
+ *   --players=N  N players' sockets in each room (default 1; bots fill the other seats)
+ *   --snapshot=FILE  a heap snapshot after the full collection with the matches (and with
+ *             --cleanup FILE-cleanup once they are let go): node scripts/br/worker-memory/attribute.mjs
+ *             FILE says what holds the megabytes
+ *   --minify=0|1  bundle unminified or minified whatever wrangler.br.jsonc says (it is followed
+ *             otherwise, as `wrangler deploy` builds the Worker)
  *   --trees=all  generate every cell of the island's trees first: the tree cache (the
  *             isolate's, shared by its rooms, never emptied) as in an isolate that has run
  *             matches all over the island, about 3 MB more than a fresh isolate's two matches
@@ -75,12 +83,33 @@ const ROOMS = Math.max(1, Number(arg("rooms", 2))),
   // --fail=N: the bake's first chunk answers 500 the first N times (2026-12-02: the site did).
   FAIL = Number(arg("fail", 0)),
   ENTRY = arg("entry", "workers/fps/br-worker.ts"),
-  JSON_OUT = process.argv.includes("--json");
+  JSON_OUT = process.argv.includes("--json"),
+  // --snapshot=FILE: a V8 heap snapshot of the isolate after the matches' full collection
+  // (scripts/br/worker-memory/attribute.mjs reads it: what holds the megabytes).
+  SNAPSHOT = arg("snapshot", ""),
+  // --players=N: N players' sockets in each room (default 1; bots take the other seats).
+  PLAYERS = Math.max(1, Number(arg("players", 1)));
 if (HEAP > 0) process.env.MINIFLARE_WORKERD_V8_FLAGS = `--max-old-space-size=${HEAP}`;
 const MB = 1024 * 1024;
 const secret = "isolated-br-memory-probe-".repeat(3);
 const origin = "https://casino.test";
 const publicDir = path.join(ROOT, "public");
+/**
+ * The Worker as `wrangler deploy` builds it from workers/fps/wrangler.br.jsonc: its `minify`, names
+ * kept (wrangler's keep_names, on unless the file turns it off) and NODE_ENV production. The
+ * isolate holds the source for good (6.5 MB unminified, 2026-12-12), so a bundle made otherwise
+ * measures another Worker.
+ */
+const WRANGLER = readFileSync(path.join(ROOT, "workers/fps/wrangler.br.jsonc"), "utf8").replace(
+  /^\s*\/\/.*$/gm,
+  "",
+);
+const deployed = {
+  // (--minify=0 or 1 overrides the file: what the minifying saves.)
+  minify:
+    arg("minify", "") === "" ? /"minify"\s*:\s*true/.test(WRANGLER) : arg("minify", "") === "1",
+  keepNames: !/"keep_names"\s*:\s*false/.test(WRANGLER),
+};
 const bundle = async (entry) =>
   (
     await build({
@@ -91,6 +120,8 @@ const bundle = async (entry) =>
       platform: "node",
       target: "es2022",
       logLevel: "error",
+      ...deployed,
+      define: { "process.env.NODE_ENV": '"production"' },
     })
   ).outputFiles[0].text;
 
@@ -177,6 +208,7 @@ const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((ok, bad) => ((ws.onopen = ok), (ws.onerror = bad)));
 const report = {
   entry: ENTRY,
+  bundle: deployed,
   rooms: ROOMS,
   ticks: ACTIVE > 0 ? undefined : TICKS,
   active: ACTIVE > 0 ? ACTIVE : undefined,
@@ -187,6 +219,7 @@ const report = {
 let nextId = 0,
   stage = "idle";
 const waiting = new Map();
+const snapshotChunks = [];
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.method === "Runtime.consoleAPICalled") {
@@ -198,15 +231,19 @@ ws.onmessage = (e) => {
     } else if (text.includes('"br_island_bake_unusable"')) report.bakeUnusable = JSON.parse(text);
     return;
   }
+  if (m.method === "HeapProfiler.addHeapSnapshotChunk") {
+    snapshotChunks.push(m.params.chunk);
+    return;
+  }
   if (m.id && waiting.has(m.id)) {
     waiting.get(m.id)(m.result ?? null);
     waiting.delete(m.id);
   }
 };
-const cdp = (method, params = {}) =>
+const cdp = (method, params = {}, timeoutMs = 20_000) =>
   new Promise((ok) => {
     const id = ++nextId;
-    const timer = setTimeout(() => (waiting.delete(id), ok(null)), 20_000);
+    const timer = setTimeout(() => (waiting.delete(id), ok(null)), timeoutMs);
     waiting.set(id, (value) => (clearTimeout(timer), ok(value)));
     ws.send(JSON.stringify({ id, method, params }));
   });
@@ -298,7 +335,7 @@ const end = async (name, startedAt) => {
   });
 };
 /** A full collection (the inspector's), then the heap in use: what the isolate truly holds. */
-const collected = async () => {
+const collected = async (snapshotTo = "") => {
   // The runtime serves the inspector's collection only while the isolate has work: an idle one
   // (every room let go, no timer left) is kept busy with requests meanwhile.
   let busy = true;
@@ -313,6 +350,12 @@ const collected = async () => {
   const gc1 = await cdp("HeapProfiler.collectGarbage");
   const gc2 = await cdp("HeapProfiler.collectGarbage");
   const u = await cdp("Runtime.getHeapUsage");
+  if (snapshotTo) {
+    snapshotChunks.length = 0;
+    await cdp("HeapProfiler.takeHeapSnapshot", { reportProgress: false }, 300_000);
+    writeFileSync(snapshotTo, snapshotChunks.join(""));
+    snapshotChunks.length = 0;
+  }
   busy = false;
   await keepBusy;
   if (process.env.DEBUG_GC) console.error(JSON.stringify({ before, enabled, gc1, gc2, after: u }));
@@ -422,6 +465,17 @@ try {
       for (let i = 0; i < ROOMS; i++) await join(ids[i], `00000000-0000-4000-8000-00000000000${i}`);
       await end(named("rooms"), at);
     }
+    if (PLAYERS > 1) {
+      // More players in each room: each its own ticket and socket, as real players.
+      at = begin(named("players"));
+      for (let i = 0; i < ROOMS; i++)
+        for (let k = 1; k < PLAYERS; k++)
+          await join(
+            ids[i],
+            `00000000-0000-4000-8000-${(i * 1000 + k).toString(16).padStart(8, "0")}${(cycle % 256).toString(16).padStart(2, "0")}00`,
+          );
+      await end(named("players"), at);
+    }
     const result = {};
     if (ACTIVE > 0) {
       // The warm-up and the flight, until every player of every match is on the ground.
@@ -437,7 +491,7 @@ try {
       // Then single ticks, each its own request: the tick's own spread (p95, p99).
       for (let k = 0; k < SINGLE; k++) await tickAll(ids, 1);
       await end(named("active"), at);
-      result.retainedMB = await collected();
+      result.retainedMB = await collected(cycle === 1 ? SNAPSHOT : "");
       result.matches = ids.map((id) => {
         const { first, last } = seen.get(id);
         return { ...last, lootTaken: first.lootLeft - last.lootLeft };
@@ -460,7 +514,9 @@ try {
         } catch {}
       await new Promise((r) => setTimeout(r, EMPTY_ROOM_MS + 4000));
       await end(named("cleanup"), at);
-      result.cleanupRetainedMB = await collected();
+      result.cleanupRetainedMB = await collected(
+        cycle === 1 && SNAPSHOT ? SNAPSHOT.replace(/(\.heapsnapshot)?$/, "-cleanup$1") : "",
+      );
     }
     (report.cycles ??= []).push(result);
     if (cycle === 1) {

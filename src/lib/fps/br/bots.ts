@@ -1046,6 +1046,17 @@ export function botNavFor(match: object) {
   pool = p;
 }
 /**
+ * The match is over and its room lets it go (workers/fps/br.ts close): its searches go with it.
+ * The last match to think stayed `pool` until another match's bots thought, and its searches
+ * held their world view, so the ended match whole (about 4.5 MB an idle isolate kept, worker
+ * memory 2026-12-12).
+ */
+export function botNavForget(match: object) {
+  const p = pools.get(match);
+  pools.delete(match);
+  if (p && pool === p) pool = { searches: [], workTick: -1, workLeft: 0 };
+}
+/**
  * A checkpoint (match.ts checkpointBrMatch): the match's searches going on are given up, as a
  * match restored from it has none (they are not saved), so the match and one restored from the
  * checkpoint carry on alike (br-zone's restore test, 2026-12-10). Their bots search again.

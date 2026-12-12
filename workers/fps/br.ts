@@ -47,6 +47,7 @@ import { ConnectionTiming } from "../../src/lib/fps/network";
 import { TICK_MS } from "../../src/lib/fps/simulation";
 import { stepDrop, type DropBody, type DropInput } from "../../src/lib/fps/br/drop";
 import { BrInputQueue } from "./br-input";
+import { botNavForget } from "../../src/lib/fps/br/bots";
 import { brViewLookbackMs } from "../../src/lib/fps/br/lag";
 import {
   joinCheckpoint,
@@ -984,6 +985,8 @@ export class BrRoom {
       if (this.teardown) clearTimeout(this.teardown);
       this.timer = this.teardown = null;
       this.frozenAt = null;
+      // Its bots' searches go with it (they hold the match: bots.ts botNavForget).
+      if (this.state) botNavForget(this.state);
       this.state = null;
       this.queues.clear();
       this.acts.clear();
