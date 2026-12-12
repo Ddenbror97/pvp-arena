@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BrInputQueue } from "../workers/fps/br-input";
+import { RoomClock } from "../workers/fps/room-clock";
 import { newDropBody, planeRoute, stepDrop, type DropBody } from "@/lib/fps/br/drop";
 import { Heightfield } from "@/lib/fps/br/heightfield";
 import { StaticWorld } from "@/lib/fps/br/static-world";
@@ -194,5 +195,90 @@ describe("BR sprint over a jittery link, as a browser runs it", () => {
     const caught = browserRun({ catchUpMs: 250, hitchMs: 150, hitchEvery: 5000 });
     expect(capped.corrections).toBeGreaterThan(100);
     expect(caught.corrections).toBeLessThanOrEqual(2);
+  });
+});
+
+/**
+ * Owner, 2026-12-12, after the jitter fix: sprinting still "getting interrupted". A room shares
+ * its isolate with another match and the collector, and since the bots' path search its ticks
+ * cost more (in workerd, p99 22 -> 32 ms, max ~85). A stall of the room's timer: it then runs the
+ * ticks it owes (room-clock.ts) as workers/fps/br.ts does, the inputs that waited through the
+ * stall being those ticks' own. Was: 3 ticks at most, the rest and every player's inputs for them
+ * dropped, the waiting inputs drained as a backlog: each stall pulled every sprinter back.
+ */
+function stalledRoom(stallMs: number) {
+  const random = rng(7);
+  const queue = new BrInputQueue();
+  const pace = new RoomClock();
+  const server: DropBody = { ...newDropBody(), phase: "ground", grounded: true, y: 0 };
+  const client: DropBody = { ...server };
+  const pending: BrInput[] = [];
+  const inbox: Array<{ at: number; input: BrInput }> = [];
+  const snaps: Array<{ at: number; seq: number; lead: number; body: DropBody }> = [];
+  let up = 0,
+    down = 0,
+    seq = 0,
+    taken = 0,
+    clientT = 0,
+    acc = 0,
+    fire = 5,
+    nextStall = 5000,
+    roomClock = 0;
+  const jumps: number[] = [];
+  while (clientT < 60_000) {
+    const frame = 1000 / 60;
+    for (; fire <= clientT + frame; fire += TICK_MS) {
+      let now = fire,
+        stalled = false;
+      if (fire >= nextStall) {
+        now = fire += stallMs;
+        nextStall += 5000;
+        stalled = true;
+      }
+      // (Messages that came in during a stall are handled when it ends.)
+      while (inbox.length && inbox[0]!.at <= now) {
+        const got = inbox.shift()!;
+        queue.push(got.input, stalled ? now : got.at);
+      }
+      const dropped = pace.dropped;
+      const steps = pace.due(now);
+      if (pace.dropped > dropped) queue.lose(pace.dropped - dropped);
+      for (let i = 0; i < steps; i++) {
+        const input = queue.take(roomClock, now, steps - 1 - i);
+        roomClock += TICK_MS;
+        if (input) taken = input.seq;
+        stepDrop(world, meta, route, server, input ?? null, 0, TICK_MS);
+      }
+      down = Math.max(down, now + 40 + (random() - 0.5) * 16);
+      snaps.push({ at: down, seq: taken, lead: queue.lead, body: { ...server } });
+    }
+    clientT += frame;
+    for (acc += frame; acc >= TICK_MS; acc -= TICK_MS) {
+      const input = sprint(++seq);
+      pending.push(input);
+      stepDrop(world, meta, route, client, input, 0, TICK_MS);
+      up = Math.max(up, clientT + 40 + (random() - 0.5) * 16);
+      inbox.push({ at: up, input });
+    }
+    while (snaps.length && snaps[0]!.at <= clientT) {
+      const snap = snaps.shift()!;
+      const before = { x: client.x, z: client.z };
+      Object.assign(client, snap.body);
+      while (pending.length && pending[0]!.seq <= snap.seq) pending.shift();
+      const replay = brReplayAfter(
+        pending.map((input) => ({ input })),
+        snap.lead,
+      );
+      for (const p of replay) stepDrop(world, meta, route, client, p.input, 0, TICK_MS);
+      if (clientT > 1000) jumps.push(Math.hypot(client.x - before.x, client.z - before.z));
+    }
+  }
+  return jumps.filter((j) => j > 0.05).length;
+}
+
+describe("BR sprint through a stall of the room", () => {
+  it("loses none of a sprinter's steps when the room stalls up to 250 ms", () => {
+    // Was 8, 17 and 40 corrections a minute (a stall every 5 s).
+    for (const stallMs of [90, 120, 200]) expect(stalledRoom(stallMs)).toBeLessThanOrEqual(2);
   });
 });

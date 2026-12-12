@@ -196,4 +196,23 @@ describe("BR input backlog", () => {
     for (const seq of [1, 2, 3, 4, 5, 6]) expect(taken).toContain(seq);
     expect(queue.skipped).toBe(0);
   });
+
+  it("does not drain the inputs a room's catch-up ticks are owed", () => {
+    // The room stalled 160 ms: five inputs waited, and it now runs the five ticks it owes.
+    const queue = new BrInputQueue();
+    for (let seq = 1; seq <= 5; seq++) queue.push(move(seq), 160);
+    const taken = [4, 3, 2, 1, 0].map((left, i) => queue.take(i * TICK_MS, 160, left)?.seq);
+    expect(taken).toEqual([1, 2, 3, 4, 5]);
+    expect(queue.skipped).toBe(0);
+  });
+
+  it("drops the inputs of ticks the room let go, keeping their one-shot requests", () => {
+    const queue = new BrInputQueue();
+    queue.push({ ...move(1), slot: 2 }, 0);
+    for (let seq = 2; seq <= 4; seq++) queue.push(move(seq), 0);
+    queue.lose(2);
+    const next = queue.take(0, 0);
+    expect(next?.seq).toBe(3);
+    expect(next?.slot).toBe(2);
+  });
 });

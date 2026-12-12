@@ -71,6 +71,15 @@ export class BrInputQueue {
    * and the gun stayed in the hand (owner, 2026-11-29: "cant switch weapon from AWP to AK").
    * Shots and jumps are not carried: a late one would land somewhere the player no longer is.
    */
+  /**
+   * The room dropped `steps` ticks of its time after a stall too long to catch up on
+   * (room-clock.ts): the inputs of those ticks go with them, oldest first (their one-shot
+   * requests carried), instead of staying as a backlog that the drain then cut one at a time.
+   */
+  lose(steps: number) {
+    for (let i = 0; i < steps && this.queue.length; i++) this.carry(this.queue.shift()!.input);
+  }
+
   private pending: Pick<BrInput, "slot" | "reload" | "jumpOut" | "deploy"> = {};
   private carry(input: BrInput) {
     if (input.slot !== undefined) this.pending.slot = input.slot;
@@ -79,7 +88,11 @@ export class BrInputQueue {
     if (input.deploy) this.pending.deploy = true;
   }
 
-  take(clock: number, now: number): BrInput | undefined {
+  /**
+   * `catchUp`: steps the room still runs in this firing after this one (room-clock.ts). Inputs
+   * that waited through a stall of the room are those steps' own, not a backlog to drain.
+   */
+  take(clock: number, now: number, catchUp = 0): BrInput | undefined {
     while (this.queue.length && now - this.queue[0]!.at > MAX_PACKET_AGE_MS)
       this.carry(this.queue.shift()!.input);
     // Nothing has paid the debt for a second: a pause, not a late burst (the inputs that would
@@ -93,7 +106,7 @@ export class BrInputQueue {
       this.skipped++;
       next = this.queue.shift()!;
     }
-    if (next && this.queue.length > TARGET_BACKLOG && !acts(next.input)) {
+    if (next && this.queue.length > TARGET_BACKLOG + catchUp && !acts(next.input)) {
       this.skipped++;
       // (A step the room took ahead with held movement, if it owes one: paid back here too.)
       if (this.owed > 0) {

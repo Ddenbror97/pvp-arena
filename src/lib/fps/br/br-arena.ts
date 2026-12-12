@@ -1327,6 +1327,13 @@ export function createBrArena(
    */
   const inputLag = { samples: [] as number[], ms: NaN };
   /**
+   * Where the server put you against where you predicted you were, on foot (F3 window): the
+   * times (performance.now) and sizes of the last 10 s of corrections over 5 cm. One sprint
+   * step is 25 cm: a run of them is the room losing or repeating your steps (owner,
+   * 2026-12-12: sprinting "getting interrupted"), none is a smooth link.
+   */
+  const footCorrections: Array<{ at: number; m: number }> = [];
+  /**
    * Out of the drop plane: how far along its track the room lets you go beyond where you
    * pressed (the plane flies 225 m/s for that input lag: 20 to 45 m). The prediction leaves
    * the plane there too, so the first snapshot after the jump has nothing to move, and you are
@@ -3783,6 +3790,12 @@ export function createBrArena(
       }
     for (const g of doorGuesses) if (g.id >= 0) doorOpen[g.id] = g.was ? 0 : 1;
     const jump = before.distanceTo(new THREE.Vector3(body.x, body.y, body.z));
+    if (jump > 0.05 && !car && flight.seat === null && body.phase === "ground") {
+      const at = performance.now();
+      footCorrections.push({ at, m: jump });
+      while (footCorrections.length && at - footCorrections[0]!.at > 10_000)
+        footCorrections.shift();
+    }
     // Snapshot delivery continues in hidden tabs where animation frames may be paused.
     // A server-confirmed landing/elimination must still stop airborne ambience immediately.
     if (body.phase !== "parachute" || kit?.dead) audio.setParachuteOpen(false);
@@ -4016,6 +4029,13 @@ export function createBrArena(
     camera.lookAt(px - Math.sin(heading) * lead, pivotY, pz - Math.cos(heading) * lead);
     // A little roll with the canopy's bank.
     camera.rotateZ(roll * 0.5);
+  }
+  /** The F3 window's corrections line: the last 10 s on foot (footCorrections). */
+  function correctionsRow(now: number) {
+    while (footCorrections.length && now - footCorrections[0]!.at > 10_000) footCorrections.shift();
+    if (!footCorrections.length) return "none in the last 10 s (on foot)";
+    const largest = Math.max(...footCorrections.map((c) => c.m));
+    return `${footCorrections.length} in the last 10 s, largest ${Math.round(largest * 100)} cm`;
   }
   function frame(now: number) {
     if (disposed) return;
@@ -6755,6 +6775,13 @@ export function createBrArena(
             : "not moved yet",
         ],
         ["Frame pacing", pacer.enabled ? pacer.reason || "every screen refresh" : "off"],
+        [
+          "Input delay",
+          Number.isFinite(inputLag.ms)
+            ? `${Math.round(inputLag.ms)} ms from your key to the server`
+            : "not measured yet",
+        ],
+        ["Pull-backs", correctionsRow(now)],
       ],
     });
     if (now - lastHud > 66 && hudListener) {
