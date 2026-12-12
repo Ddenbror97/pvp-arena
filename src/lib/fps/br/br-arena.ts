@@ -726,6 +726,12 @@ const AMBIENCE_MS = 250;
 /** The vehicle camera: how close it may come in (m), and how far it keeps from a wall. */
 const CHASE_MIN_BOOM = 1.2,
   CHASE_WALL_GAP = 0.35;
+/**
+ * The longest frame whose time the fixed 30 Hz input steps make up (ms): the gap in a player's
+ * inputs the room bridges with held movement (workers/fps/br-input.ts HOLD_MS). Longer (a hidden
+ * tab), the rest is dropped.
+ */
+const INPUT_CATCH_UP_MS = 250;
 /** A weapon switch the room's kit has not shown yet is sent again after this long (ms). */
 const SWITCH_RESEND_MS = 450;
 /** The waves' sound: full within SHORE_NEAR_M of the water, gone at SHORE_FAR_M (15 yards). */
@@ -4019,6 +4025,12 @@ export function createBrArena(
     if (!pacer.due(now, playingSince !== null && now - playingSince > 2500)) return;
     const frameBegan = performance.now();
     const dtMs = Math.min(100, now - last);
+    // The fixed steps catch up on a long frame as far as the room bridges a gap in your inputs
+    // (workers/fps/br-input.ts HOLD_MS): a frame of 100 ms or more used to send fewer inputs
+    // than the time it took, the room stood in for the rest with held movement that no input
+    // ever paid back, and you were put forward, then the snapshot's lead fell out of step with
+    // what you had sent (owner, 2026-12-12: running "randomly stops … unsynced").
+    const stepMs = Math.min(INPUT_CATCH_UP_MS, now - last);
     last = now;
     drawOrder.frame();
     applyLook(now);
@@ -4067,7 +4079,7 @@ export function createBrArena(
     }
     const server = serverClock();
     // Fixed 30 Hz: one input per step, sent and predicted (as the server will apply it).
-    accumulator += dtMs;
+    accumulator += stepMs;
     while (accumulator >= TICK_MS) {
       accumulator -= TICK_MS;
       const input = sample();

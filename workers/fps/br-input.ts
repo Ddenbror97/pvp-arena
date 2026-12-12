@@ -21,6 +21,19 @@ const MAX_PACKET_AGE_MS = 200;
  * bridged are skipped (never an action), so the room's count of steps stays the player's own.
  */
 const HOLD_MS = 250;
+/**
+ * How long bridged ticks stay owed while none of them is paid back (owner, 2026-12-12: "lag
+ * while running … randomly stops … W is disconnecting, unsynced"). Until now the debt was let go
+ * the first tick the queue ran empty, taken for a pause. But on a link with ordinary jitter the
+ * late inputs land a tick or two apart: the queue ran empty between them, the debt was let go,
+ * and the snapshot's `lead` fell to 0 while the room still stood a step ahead (the client put
+ * you a sprint step forward), then the backlog drain skipped the next late input with nothing
+ * owed (a step back). About every second and a half at a sprint on a Wi-Fi-like link
+ * (tests/br-sprint-reconcile.test.ts). Now a drain pays the debt like any late input, and the
+ * debt is let go only when nothing has paid it for this long: a player who really stopped
+ * sending (a hidden tab) is not skipped for long on return.
+ */
+const OWED_FORGET_MS = 1000;
 
 /** Short packet gaps must not turn held movement into stop/start walking. */
 export class BrInputQueue {
@@ -31,6 +44,8 @@ export class BrInputQueue {
   lastWaitMs = NaN;
   /** Ticks bridged with held movement not yet paid back by skipping a late input. */
   private owed = 0;
+  /** Room clock when the debt began or was last paid down (OWED_FORGET_MS). */
+  private owedAt = 0;
   /**
    * The inputs after the last one taken that the room has already stood in for with held
    * movement (bridged ticks not yet paid back). Sent with the snapshot (match.ts `you.lead`): the
@@ -67,20 +82,26 @@ export class BrInputQueue {
   take(clock: number, now: number): BrInput | undefined {
     while (this.queue.length && now - this.queue[0]!.at > MAX_PACKET_AGE_MS)
       this.carry(this.queue.shift()!.input);
+    // Nothing has paid the debt for a second: a pause, not a late burst (the inputs that would
+    // pay it back are not coming).
+    if (this.owed > 0 && clock - this.owedAt > OWED_FORGET_MS) this.owed = 0;
     let next = this.queue.shift();
     // The late inputs of a bridged gap: their steps were taken already, with held movement.
     while (next && this.owed > 0 && this.queue.length > 0 && !acts(next.input)) {
       this.owed--;
+      this.owedAt = clock;
       this.skipped++;
       next = this.queue.shift()!;
     }
     if (next && this.queue.length > TARGET_BACKLOG && !acts(next.input)) {
       this.skipped++;
+      // (A step the room took ahead with held movement, if it owes one: paid back here too.)
+      if (this.owed > 0) {
+        this.owed--;
+        this.owedAt = clock;
+      }
       next = this.queue.shift()!;
     }
-    // On time again (nothing waiting behind this one): nothing is owed any more (a pause, not a
-    // late burst: the inputs that would pay it back are not coming).
-    if (next && this.queue.length === 0) this.owed = 0;
     this.lastWaitMs = next ? now - next.at : NaN;
     if (next) {
       const p = this.pending;
@@ -104,7 +125,7 @@ export class BrInputQueue {
     }
     const held = this.held;
     if (!held || clock - held.clock > HOLD_MS || now - held.at > HOLD_MS) return undefined;
-    this.owed++;
+    if (this.owed++ === 0) this.owedAt = clock;
     // Only continuous controls survive a gap. Never repeat a shot, jump, reload,
     // plane exit or weapon selection. One room tick still grants one movement step.
     const input = { ...held.input };

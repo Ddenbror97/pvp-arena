@@ -113,3 +113,86 @@ describe("BR sprint reconciliation", () => {
     expect(brReplayAfter(pending, 9).map((p) => p.input.seq)).toEqual([6]);
   });
 });
+
+/**
+ * Owner, 2026-12-12: running "randomly stops … like W is disconnecting, unsynced". The client
+ * as it runs in a browser: animation frames of 16.7 ms (an occasional long one), the fixed
+ * 30 Hz steps made up from them (br-arena.ts INPUT_CATCH_UP_MS), the room's ticks on its own
+ * clock. The same Wi-Fi-like link as above. Counted: the corrections the player sees.
+ */
+function browserRun(o: { catchUpMs: number; hitchMs?: number; hitchEvery?: number }) {
+  const random = rng(42);
+  const queue = new BrInputQueue();
+  const server: DropBody = { ...newDropBody(), phase: "ground", grounded: true, y: 0 };
+  const client: DropBody = { ...server };
+  const pending: BrInput[] = [];
+  const inbox: Array<{ at: number; input: BrInput }> = [];
+  const snaps: Array<{ at: number; seq: number; lead: number; body: DropBody }> = [];
+  let upArrive = 0,
+    downArrive = 0,
+    seq = 0,
+    serverSeq = 0,
+    clientT = 0,
+    acc = 0,
+    serverT = 11,
+    nextHitch = o.hitchEvery ?? Infinity;
+  const jumps: number[] = [];
+  while (clientT < 60_000) {
+    let frame = 1000 / 60;
+    if (clientT >= nextHitch) {
+      frame = o.hitchMs!;
+      nextHitch += o.hitchEvery!;
+    }
+    for (; serverT <= clientT + frame; serverT += TICK_MS) {
+      while (inbox.length && inbox[0]!.at <= serverT) {
+        const got = inbox.shift()!;
+        queue.push(got.input, got.at);
+      }
+      const taken = queue.take(serverT, serverT);
+      if (taken) serverSeq = taken.seq;
+      stepDrop(world, meta, route, server, taken ?? null, 0, TICK_MS);
+      downArrive = Math.max(downArrive, serverT + 40 + (random() - 0.5) * 16);
+      snaps.push({ at: downArrive, seq: serverSeq, lead: queue.lead, body: { ...server } });
+    }
+    clientT += frame;
+    acc += Math.min(o.catchUpMs, frame);
+    for (; acc >= TICK_MS; acc -= TICK_MS) {
+      const input = sprint(++seq);
+      pending.push(input);
+      stepDrop(world, meta, route, client, input, 0, TICK_MS);
+      const late = random() < 1 / 12 ? 60 + random() * 50 : 0;
+      upArrive = Math.max(upArrive, clientT + 40 + (random() - 0.5) * 16 + late);
+      inbox.push({ at: upArrive, input });
+    }
+    while (snaps.length && snaps[0]!.at <= clientT) {
+      const snap = snaps.shift()!;
+      const before = { x: client.x, z: client.z };
+      Object.assign(client, snap.body);
+      while (pending.length && pending[0]!.seq <= snap.seq) pending.shift();
+      const replay = brReplayAfter(
+        pending.map((input) => ({ input })),
+        snap.lead,
+      );
+      for (const p of replay) stepDrop(world, meta, route, client, p.input, 0, TICK_MS);
+      if (clientT > 1000) jumps.push(Math.hypot(client.x - before.x, client.z - before.z));
+    }
+  }
+  return { corrections: jumps.filter((j) => j > 0.05).length, max: Math.max(...jumps) };
+}
+
+describe("BR sprint over a jittery link, as a browser runs it", () => {
+  it("keeps the room's debt of bridged steps until late inputs pay it (no push, then pull)", () => {
+    // Before: the debt was let go whenever the queue ran empty between two late inputs, and
+    // the drain then skipped one with nothing owed: 39 corrections a minute, up to 50 cm.
+    const run = browserRun({ catchUpMs: 250 });
+    expect(run.corrections).toBeLessThanOrEqual(2);
+  });
+
+  it("makes up a long frame's input steps, so the room's bridged steps are paid back", () => {
+    // A 150 ms frame every 5 s (a town streaming in at a sprint).
+    const capped = browserRun({ catchUpMs: 100, hitchMs: 150, hitchEvery: 5000 });
+    const caught = browserRun({ catchUpMs: 250, hitchMs: 150, hitchEvery: 5000 });
+    expect(capped.corrections).toBeGreaterThan(100);
+    expect(caught.corrections).toBeLessThanOrEqual(2);
+  });
+});
