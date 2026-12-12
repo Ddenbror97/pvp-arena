@@ -133,14 +133,16 @@ describe("the glass in a building's pictures", () => {
     // lifted tops' walls raised, the town kit's coping undersides closed: the same materials,
     // and the same pictures byte for byte, the town kit's now inside the file), or textured as
     // the near LOD is. (Until 2026-12-03 a textured roofs-v1 was not counted: 190 of 248.)
-    // (seams-v1 and tjunc-v1, 2026-12-04: the same with steps added and T-junctions split.)
+    // (seams-v1 and tjunc-v1, 2026-12-04: the same with steps added and T-junctions split.
+    // seal-v1, 2026-12-12: the same with the outer walls' corners sealed.)
     let matched = 0,
       atlas = 0;
     for (const [id, m] of Object.entries(manifest.models)) {
       if (!BUILDINGS.includes(m.ring ?? m.class) || m.lods.length < 3) continue;
       const mid = m.lods[1]!;
       if (mid.facade) atlas++;
-      else if (/\.(looks-v2|roofs-v1|seams-v1|tjunc-v1)\.lod1\.glb$/.test(mid.file)) matched++;
+      else if (/\.(looks-v2|roofs-v1|seams-v1|tjunc-v1|seal-v1)\.lod1\.glb$/.test(mid.file))
+        matched++;
       // (The rest: textured as the near LOD is, or the near LOD itself; or, where the near LOD
       // has no texture to carry over, painted as it is: the Spire's storeys, 2026-12-05, glass
       // and painted bronze.)
