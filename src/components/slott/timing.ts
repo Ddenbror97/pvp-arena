@@ -15,6 +15,24 @@ export interface ReelSpin {
   pending?: boolean;
 }
 
+/** Realtime can deliver several rows at once. Consume only the next unseen row,
+ * after the current reveal, rather than dropping intermediate spins. */
+export function nextSpinPlayback(
+  rows: readonly { spin_no: number }[],
+  cursor: number | null | undefined,
+  spin: Pick<ReelSpin, "pending"> | null,
+  presentationEndsAt: number,
+  now = Date.now(),
+): { spinNo: number; delayMs: number } | null {
+  if (cursor === undefined) return null;
+  const next = rows.find((row) => row.spin_no > (cursor ?? 0));
+  if (!next) return null;
+  return {
+    spinNo: next.spin_no,
+    delayMs: spin && !spin.pending ? Math.max(0, presentationEndsAt - now) : 0,
+  };
+}
+
 /** A shown spin is never shorter than this. Seeking a late clock is what snaps the board. */
 const MIN_VISIBLE_MS = 2400;
 /** Reduced motion still lands, then settles, without the full reel travel. */

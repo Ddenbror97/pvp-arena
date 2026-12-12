@@ -7,6 +7,7 @@ import path from "node:path";
 type SlotWindow = Window & {
   startSlotSpin: (pending?: boolean) => number[];
   resolveSlotSpin: () => void;
+  receiveSlotSpins: (count: number, completed?: boolean) => void;
 };
 let server: http.Server, origin: string;
 test.beforeAll(async () => {
@@ -26,14 +27,39 @@ test.beforeAll(async () => {
     loader: { ".webp": "dataurl" },
     logLevel: "silent",
   });
+  const matchBundle = await build({
+    entryPoints: ["tests/e2e/helpers/slott-match-harness.tsx"],
+    bundle: true,
+    write: false,
+    outdir: ".wrangler/slott-match",
+    format: "esm",
+    jsx: "automatic",
+    alias: { "@": path.resolve("src") },
+    loader: { ".webp": "dataurl" },
+    logLevel: "silent",
+    plugins: [
+      {
+        name: "slot-fixture-boundaries",
+        setup(b) {
+          b.onResolve(
+            {
+              filter:
+                /^(@\/lib\/(auth|bots|sound|jackpot\/api|slott\/api)|@\/components\/prestige\/(PrestigeProvider|PlayerPrestigeIdentity)|@tanstack\/react-router|\.\/sfx)$/,
+            },
+            () => ({ path: path.resolve("tests/e2e/helpers/slott-match-mocks.tsx") }),
+          );
+        },
+      },
+    ],
+  });
   server = http.createServer((req, res) => {
     const url = new URL(req.url!, "http://localhost").pathname;
-    if (url === "/")
+    if (url === "/" || url === "/match")
       return res.end(
-        `<!doctype html><html class="dark"><head><link rel="stylesheet" href="/assets/${styles}"><link rel="stylesheet" href="/harness.css"></head><body><div id="root"></div><script type="module" src="/harness.js"></script></body></html>`,
+        `<!doctype html><html class="dark"><head><link rel="stylesheet" href="/assets/${styles}"><link rel="stylesheet" href="${url === "/match" ? "/match.css" : "/harness.css"}"></head><body><div id="root"></div><script type="module" src="${url === "/match" ? "/match.js" : "/harness.js"}"></script></body></html>`,
       );
-    if (url === "/harness.js" || url === "/harness.css") {
-      const output = bundle.outputFiles.find((f) =>
+    if (["/harness.js", "/harness.css", "/match.js", "/match.css"].includes(url)) {
+      const output = (url.startsWith("/match") ? matchBundle : bundle).outputFiles.find((f) =>
         f.path.endsWith(url.endsWith(".js") ? ".js" : ".css"),
       )!;
       return res
@@ -50,6 +76,36 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
   await new Promise<void>((r) => server.close(() => r()));
+});
+
+test("the real match loops through a delayed request, then reveals every batched result before the final window", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`${origin}/match`);
+  await page.getByRole("button", { name: "Spin", exact: true }).click();
+  await page.waitForTimeout(3000);
+  await expect(page.locator(".slott-reel-live")).toHaveCount(5);
+  await expect(page.locator(".slott-score-burst")).toHaveCount(0);
+  // Batched results must not drop either reveal. The next server turn stays
+  // playable while their presentation catches up (real turns can be only 3.5s).
+  await page.evaluate(() => (window as SlotWindow).receiveSlotSpins(2));
+  await expect(page.locator(".slott-score-burst-num")).toHaveText("+20", { timeout: 12000 });
+  await page.getByRole("button", { name: "Spin", exact: true }).click();
+  await expect(page.locator(".slott-score-burst-num")).toHaveText("+20");
+  await page.evaluate(() => (window as SlotWindow).receiveSlotSpins(3, true));
+  await expect(page.locator(".slott-score-burst-num")).toHaveText("+20");
+  for (const score of [40, 60]) {
+    await expect(page.locator(".slott-score-burst-num")).toHaveText(`+${score}`, {
+      timeout: 12000,
+    });
+    await expect(page.locator(".slott-score-burst")).toHaveCount(1);
+    await expect(page.locator(".slott-result, .slott-callout")).toHaveCount(0);
+  }
+  await expect(page.locator(".slott-result")).toHaveCount(1, { timeout: 6000 });
+  await expect(page.locator(".slott-score-burst")).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test("stopped reels restore symbol effects and preserve the final landing flash", async ({
@@ -106,6 +162,31 @@ test("reduced motion shows the resolved symbols without moving reels", async ({ 
   await page.evaluate(() => (window as SlotWindow).startSlotSpin());
   await expect(page.locator(".slott-reel-live")).toHaveCount(0);
   await expect(page.locator(".slott-stop-flash")).toHaveCount(0);
+});
+
+test("a slow response still lands all reels and replays the score on consecutive identical grids", async ({
+  page,
+}) => {
+  await page.goto(`${origin}/?lineScore=75`);
+  await page.waitForFunction(() => typeof (window as SlotWindow).startSlotSpin === "function");
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => (window as SlotWindow).startSlotSpin(true));
+    await expect(page.locator(".slott-score-burst")).toHaveCount(0);
+    // Longer than the entire normal reel run: a pending response must keep looping.
+    await page.waitForTimeout(2500);
+    await expect(page.locator(".slott-reel-live")).toHaveCount(5);
+    await page.evaluate(() => (window as SlotWindow).resolveSlotSpin());
+    await expect(page.locator(".slott-stop-flash")).toHaveCount(5);
+    const firstDelay = await page
+      .locator(".slott-stop-flash")
+      .first()
+      .evaluate((el) => parseFloat(getComputedStyle(el).animationDelay));
+    expect(firstDelay).toBeGreaterThan(0.5);
+    await expect(page.locator(".slott-reel-live")).toHaveCount(0, { timeout: 4000 });
+    await expect(page.locator(".slott-score-burst-num")).toHaveText("+75", { timeout: 5000 });
+    await expect(page.locator(".slott-score-burst")).toHaveCount(1);
+    await expect(page.locator(".slott-banner, .slott-callout")).toHaveCount(0);
+  }
 });
 
 for (const lineScore of [20, 75, 250]) {

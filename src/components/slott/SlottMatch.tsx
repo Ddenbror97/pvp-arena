@@ -70,7 +70,14 @@ import {
 import { TargetChip } from "./SpinFx";
 import { scoreFxEndMs } from "./strike";
 import { reelValues, TALLY_STEP_MS, tallyEndMs, tallyStartMs } from "./tally";
-import { IDLE_GRID, landedAt, presentSpinStart, spinArrivedLive, type ReelSpin } from "./timing";
+import {
+  IDLE_GRID,
+  landedAt,
+  nextSpinPlayback,
+  presentSpinStart,
+  spinArrivedLive,
+  type ReelSpin,
+} from "./timing";
 import { useNextInstant } from "./moment";
 
 const Celebration = lazy(() =>
@@ -160,32 +167,57 @@ export function SlottMatch({ id }: { id: number }) {
   const identities = usePrestigeIdentities(
     [g?.creator_id, g?.opponent_id].filter((x): x is string => !!x),
   );
-  const spins = sq.data ?? [];
+  const receivedSpins = useMemo(() => sq.data ?? [], [sq.data]);
   const bonuses = bq.data ?? [];
 
   const offset = serverOffset();
   const me = g ? seatOf(g, userId) : null;
   const spinMs = g?.spin_ms ?? 3200;
-  const latest = spins.length ? spins[spins.length - 1]! : null;
+  const boardReady = sq.isFetched || g?.status === "WAITING";
+  // Arm at the existing board on entry; subsequently reveal every received row
+  // in order instead of letting realtime/polling skip straight to the newest one.
+  const playbackCursor = useRef<number | null | undefined>(undefined);
+  const [, setPlaybackTick] = useState(0);
+  if (playbackCursor.current === undefined && boardReady)
+    playbackCursor.current = receivedSpins.at(-1)?.spin_no ?? null;
+  const spins = receivedSpins.filter((s) => s.spin_no <= (playbackCursor.current ?? 0));
+  const latest = spins.at(-1) ?? null;
   const kick = useRef<{ spinNo: number; at: number } | null>(null);
-  const shown = useRef(new Map<string, { startAt: number; durationMs: number } | null>());
+  const shown = useRef(
+    new Map<string, { startAt: number; durationMs: number; pending?: boolean } | null>(),
+  );
   /** Spin already on the board when this view armed. Later spins always play. */
   const openedOn = useRef<number | null | undefined>(undefined);
   const [kickTick, setKickTick] = useState(0);
-  const boardReady = sq.isFetched || g?.status === "WAITING";
   const reelSpin: ReelSpin | null = useMemo(() => {
     if (openedOn.current === undefined && boardReady) openedOn.current = latest?.spin_no ?? null;
     const kicked = kick.current;
-    const waiting = !!kicked && (!latest || latest.spin_no < kicked.spinNo);
-    if (waiting && g) {
+    const waiting =
+      !!kicked &&
+      (!latest || latest.spin_no < kicked.spinNo) &&
+      !receivedSpins.some((s) => s.spin_no > (latest?.spin_no ?? 0));
+    const previousTiming = latest ? shown.current.get(`${id}:${latest.spin_no}`) : null;
+    const finishingPrevious =
+      latest &&
+      previousTiming &&
+      !previousTiming.pending &&
+      Date.now() <
+        landedAt({ ...previousTiming, grid: latest.grid }) +
+          (hasBomb(latest.grid) ? FX_WINDOW_MS : scoreFxEndMs(tallyStartMs(latest.lines)));
+    if (
+      waiting &&
+      g &&
+      !finishingPrevious &&
+      (!latest || shown.current.has(`${id}:${latest.spin_no}`))
+    ) {
       const prev = latest?.grid ?? IDLE_GRID;
       const key = `${id}:${kicked.spinNo}`;
-      // Same key and clock the result will reuse, so the reels are not torn down
-      // and restarted when the server row arrives.
+      // Keep looping on the previous board until the result is known. Landing
+      // gets its own clock, even if the request takes longer than a normal spin.
       const cached = shown.current.get(key);
-      const timing = cached ?? { startAt: kicked.at, durationMs: g.spin_ms };
+      const timing = cached ?? { startAt: kicked.at, durationMs: g.spin_ms, pending: true };
       if (!cached) shown.current.set(key, timing);
-      return { key, grid: prev, prev, startAt: timing.startAt, durationMs: timing.durationMs };
+      return { key, grid: prev, prev, ...timing, pending: true };
     }
     if (!latest || !g) return null;
     const key = `${id}:${latest.spin_no}`;
@@ -194,7 +226,7 @@ export function SlottMatch({ id }: { id: number }) {
     const liveArrival = spinArrivedLive(openedOn.current, latest.spin_no);
     if (shown.current.has(key)) {
       const cached = shown.current.get(key);
-      if (cached) {
+      if (cached && !cached.pending) {
         return {
           key,
           grid: latest.grid,
@@ -220,7 +252,16 @@ export function SlottMatch({ id }: { id: number }) {
     };
     // kickTick republishes the memo when a click starts or a click is dropped.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [latest?.spin_no, latest?.reveal_at, id, g?.spin_ms, kickTick, spins.length, boardReady]);
+  }, [
+    latest?.spin_no,
+    latest?.reveal_at,
+    id,
+    g?.spin_ms,
+    kickTick,
+    spins.length,
+    receivedSpins.length,
+    boardReady,
+  ]);
   const showingLatest =
     !!reelSpin && !reelSpin.pending && !!latest && reelSpin.key === `${id}:${latest.spin_no}`;
   const latestStart = showingLatest
@@ -272,6 +313,27 @@ export function SlottMatch({ id }: { id: number }) {
     latestLanded &&
     !reelSpin?.pending &&
     now < latestLandAt + scoreFxEndMs(tallyStartMs(latest.lines));
+  const presentationEndsAt = latest
+    ? latestLandAt +
+      (hasBomb(latest.grid) ? FX_WINDOW_MS : scoreFxEndMs(tallyStartMs(latest.lines)))
+    : 0;
+  useEffect(() => {
+    if (!boardReady) return;
+    const next = nextSpinPlayback(
+      receivedSpins,
+      playbackCursor.current,
+      reelSpin,
+      presentationEndsAt,
+    );
+    if (!next) return;
+    // A click is already looping for this next result. Otherwise let the
+    // current spin's complete reveal finish before consuming another row.
+    const timer = setTimeout(() => {
+      playbackCursor.current = next.spinNo;
+      setPlaybackTick((tick) => tick + 1);
+    }, next.delayMs);
+    return () => clearTimeout(timer);
+  }, [receivedSpins, boardReady, reelSpin, presentationEndsAt]);
   const level = latest
     ? winLevel(
         latest.lines.reduce((a, l) => a + l.score, 0),
@@ -330,7 +392,15 @@ export function SlottMatch({ id }: { id: number }) {
     return () => clearTimeout(t);
   }, [callout]);
 
-  const finished = g?.status === "COMPLETED" && latestTallied;
+  const finished =
+    g?.status === "COMPLETED" && latestTallied && spins.length === receivedSpins.length;
+  // The match result replaces the spin, never sits behind its score or bomb effect.
+  const resultReady =
+    finished &&
+    (!latest ||
+      now >=
+        latestLandAt +
+          (hasBomb(latest.grid) ? FX_WINDOW_MS : scoreFxEndMs(tallyStartMs(latest.lines))));
   const played = useRef(false);
   const sawLive = useRef(false);
   useEffect(() => {
@@ -374,7 +444,9 @@ export function SlottMatch({ id }: { id: number }) {
   const turn = g && g.status === "ACTIVE" && !g.ends_at ? turnSeat(g.next_spin) : null;
   const opensAt = g?.turn_opens_at ? new Date(g.turn_opens_at).getTime() : null;
   const deadline = g?.turn_deadline ? new Date(g.turn_deadline).getTime() : null;
-  const turnOpen = !!turn && opensAt != null && snow >= opensAt && latestLanded;
+  // Presentation may be catching up, but must never shorten a server turn:
+  // fast games have a 3.5-second input window independent of the reveal queue.
+  const turnOpen = !!turn && opensAt != null && snow >= opensAt;
   const myTurn = !!me && turn === me;
   const canSpin = myTurn && turnOpen && !pending && (g == null || heldSpin !== g.next_spin);
 
@@ -492,15 +564,22 @@ export function SlottMatch({ id }: { id: number }) {
     (!!latest && !latestLanded) ||
     (!!kick.current && (!latest || latest.spin_no < kick.current.spinNo));
   const event = (
-    <LatestStatus
-      latest={latest}
-      landed={latestLanded}
-      bonuses={bonuses}
-      game={g}
-      turn={turn}
-      me={me}
-      countdown={deadline == null ? null : <LiveSeconds deadline={deadline} />}
-    />
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <LatestStatus
+        latest={latest}
+        landed={latestLanded}
+        bonuses={bonuses}
+        game={g}
+        turn={turn}
+        me={me}
+        countdown={deadline == null ? null : <LiveSeconds deadline={deadline} />}
+      />
+      {callout && callout.key === latest?.spin_no && !spinning ? (
+        <span role="status" className="text-xs font-semibold text-gold">
+          {callout.seat === me ? "You take the lead" : `${whoName(g, callout.seat)} takes the lead`}
+        </span>
+      ) : null}
+    </div>
   );
 
   // The challenger's deciding spin (even spin numbers from base_spins on) becomes a target chase.
@@ -695,7 +774,7 @@ export function SlottMatch({ id }: { id: number }) {
               spin={reelSpin}
               grid={grid}
               highlight={highlight}
-              landed={!reelSpin || now >= landedAt(reelSpin)}
+              landed={!reelSpin || (!reelSpin.pending && now >= landedAt(reelSpin))}
               fx={
                 <>
                   {fresh && hasBomb(latest!.grid) ? (
@@ -719,16 +798,8 @@ export function SlottMatch({ id }: { id: number }) {
                       <div className="slott-final-flag">FINAL SPIN</div>
                     </div>
                   ) : null}
-                  {callout ? (
-                    <LeadCallout
-                      key={callout.key}
-                      name={whoName(g, callout.seat)}
-                      you={callout.seat === me}
-                      seat={callout.seat}
-                    />
-                  ) : null}
                   {g.status === "CANCELLED" ||
-                  (finished && !(fresh && hasBomb(latest!.grid))) ||
+                  resultReady ||
                   (g.status === "WAITING" && me !== "A") ? (
                     <Overlay g={g} me={me} userId={userId} hasProfile={!!profile} spins={spins} />
                   ) : null}
@@ -759,7 +830,7 @@ export function SlottMatch({ id }: { id: number }) {
         />
         <FairnessPanel g={g} spins={spins} />
       </div>
-      {finished && g.outcome === "WIN" && g.winner_id === userId ? (
+      {resultReady && g.outcome === "WIN" && g.winner_id === userId ? (
         <Suspense fallback={null}>
           <Celebration />
         </Suspense>
@@ -1053,28 +1124,6 @@ function DuelBar({
         {lead && spinLabel ? ` · +${Math.abs(a - b)}` : ""}
         {left > 0 ? ` · ${left} LEFT` : ""}
       </span>
-    </div>
-  );
-}
-
-function LeadCallout({ name, you, seat }: { name: string; you: boolean; seat: "A" | "B" }) {
-  return (
-    <div className="slott-fx pointer-events-none absolute inset-x-0 top-[36%] flex justify-center">
-      <div
-        className={cn(
-          "slott-callout rounded-xl border px-4 py-1.5 text-center backdrop-blur-sm",
-          seat === "A"
-            ? "border-coin-heads/70 bg-coin-heads/20"
-            : "border-coin-tails/70 bg-coin-tails/20",
-        )}
-      >
-        <div className="max-w-[14rem] truncate font-display text-base text-white sm:text-xl">
-          {you ? "YOU" : name}
-        </div>
-        <div className="text-[10px] font-semibold tracking-[0.2em] text-gold sm:text-xs">
-          {you ? "TAKE THE LEAD" : "TAKES THE LEAD"}
-        </div>
-      </div>
     </div>
   );
 }
