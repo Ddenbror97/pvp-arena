@@ -1,5 +1,6 @@
 import { brRewindMs } from "../../src/lib/fps/br/lag";
 import { brInputActs as acts, type BrInput } from "../../src/lib/fps/br/match";
+import { BrGuessedSteps } from "./br-guessed-steps";
 
 const MAX_BACKLOG = 8;
 /**
@@ -42,6 +43,15 @@ export class BrInputQueue {
   /** Inputs skipped to drain a backlog, and how long the last taken input waited (telemetry). */
   skipped = 0;
   lastWaitMs = NaN;
+  /**
+   * What the last `take` did with the debt: whether it bridged a gap with held movement (a guess
+   * at the input still on its way), and the late inputs it skipped to pay bridged ticks back,
+   * oldest first. The room re-runs its guessed steps with these (br-guessed-steps.ts).
+   */
+  bridged = false;
+  paid: BrInput[] = [];
+  /** The room's guessed steps for this player, until their real inputs replace them. */
+  readonly guessed = new BrGuessedSteps();
   /** Ticks bridged with held movement not yet paid back by skipping a late input. */
   private owed = 0;
   /** Room clock when the debt began or was last paid down (OWED_FORGET_MS). */
@@ -98,12 +108,15 @@ export class BrInputQueue {
     // Nothing has paid the debt for a second: a pause, not a late burst (the inputs that would
     // pay it back are not coming).
     if (this.owed > 0 && clock - this.owedAt > OWED_FORGET_MS) this.owed = 0;
+    this.bridged = false;
+    if (this.paid.length) this.paid = [];
     let next = this.queue.shift();
     // The late inputs of a bridged gap: their steps were taken already, with held movement.
     while (next && this.owed > 0 && this.queue.length > 0 && !acts(next.input)) {
       this.owed--;
       this.owedAt = clock;
       this.skipped++;
+      this.paid.push(next.input);
       next = this.queue.shift()!;
     }
     if (next && this.queue.length > TARGET_BACKLOG + catchUp && !acts(next.input)) {
@@ -112,6 +125,7 @@ export class BrInputQueue {
       if (this.owed > 0) {
         this.owed--;
         this.owedAt = clock;
+        this.paid.push(next.input);
       }
       next = this.queue.shift()!;
     }
@@ -139,6 +153,7 @@ export class BrInputQueue {
     const held = this.held;
     if (!held || clock - held.clock > HOLD_MS || now - held.at > HOLD_MS) return undefined;
     if (this.owed++ === 0) this.owedAt = clock;
+    this.bridged = true;
     // Only continuous controls survive a gap. Never repeat a shot, jump, reload,
     // plane exit or weapon selection. One room tick still grants one movement step.
     const input = { ...held.input };

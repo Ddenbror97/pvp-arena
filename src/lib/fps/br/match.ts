@@ -16,6 +16,8 @@ import {
   routeMs,
   stepDrop,
   waterSurface,
+  brFootOf,
+  type BrFoot,
   type DropBody,
   type DropInput,
   type DropPhase,
@@ -271,6 +273,16 @@ export type BrSeat = Fighter & {
    * its unacknowledged inputs after them (sprint rubber-banding, 2026-12-04).
    */
   lead?: number;
+  /**
+   * The body the owner is sent while the room's guessed steps for them are still owed
+   * (workers/fps/br-guessed-steps.ts): where their real inputs alone left them, with no `lead`.
+   */
+  ownBody?: DropBody;
+  /**
+   * This tick's plain step on foot (a human's, set by stepBrMatch and taken by the room before
+   * the next): the input as stepped and the body it ended in.
+   */
+  moved?: { input: DropInput; to: BrFoot };
   /** When they last stepped off a ladder (server ms): E again only after a moment. */
   ladderOffAt?: number;
   /** Last look direction (others see where a player faces). */
@@ -1034,17 +1046,8 @@ export function stepBrMatch(
         s.kitVersion++;
       }
     }
-    if (input && s.hands.heal) input = { ...input, sprint: false, walk: true };
-    // Lightweight and Quick Vault: the scales come from the carried tablet here, never from
-    // the wire (parseInput builds its own object), so a client cannot grant itself either.
-    if (input && !s.bot) input = perkInput(input, perksOf(s.kit));
-    // No shooting on the run (owner, 2026-11-30: "Sprinting and shooting should not work, looks
-    // really strange"): the trigger stops the sprint, and a tick that follows a sprinting one
-    // fires nothing (stepHands), so the shot comes once the gun is up. The client holds its
-    // shot for the gun's rise (br-arena.ts SPRINT_RAISE_MS) and never asks for both.
+    if (input) input = brFootInput(s, input, !!(human as BrInput | undefined)?.fire);
     const wasSprinting = !!s.sprinting;
-    if ((human as BrInput | undefined)?.fire && input?.sprint && s.body.phase === "ground")
-      input = { ...input, sprint: false };
     s.sprinting = !!input?.sprint;
     s.fireBlocked = wasSprinting;
     // Bots on foot (just landed or playing) stop at ledges a fall would hurt from.
@@ -1057,7 +1060,10 @@ export function stepBrMatch(
         plain: true,
       };
     const climbing = s.body.phase === "ladder" || s.body.phase === "rappel";
+    const onFoot = s.body.phase === "ground";
     const change = stepDrop(world, meta, state.route, s.body, input, planeMs, dtMs);
+    if (!s.bot && input && onFoot && !change && !(s.body.impact && fallDamage(s.body.impact) > 0))
+      s.moved = { input, to: brFootOf(s.body) };
     if (change) state.events.push({ seat: s.seat, phase: change });
     if (climbing && change) s.ladderOffAt = now;
     // A hard landing on foot (movement.ts FALL_DAMAGE): the player's own, armour aside.
@@ -1191,6 +1197,24 @@ export function brInputActs(input: Partial<BrInput>) {
     input.dive ||
     input.slot !== undefined
   );
+}
+
+/**
+ * The input a human's step on foot is taken with, from the input they sent: the room's rules on
+ * top of the wire (also for a late input the room steps in place of a guess, br-guessed-steps.ts).
+ */
+export function brFootInput<T extends DropInput>(s: BrSeat, input: T, fire: boolean): T {
+  // Healing: walk only (the painkillers' cancel on a sprint or jump is stepBrMatch's).
+  if (s.hands.heal) input = { ...input, sprint: false, walk: true };
+  // Lightweight and Quick Vault: the scales come from the carried tablet here, never from
+  // the wire (parseInput builds its own object), so a client cannot grant itself either.
+  if (!s.bot) input = perkInput(input, perksOf(s.kit));
+  // No shooting on the run (owner, 2026-11-30: "Sprinting and shooting should not work, looks
+  // really strange"): the trigger stops the sprint, and a tick that follows a sprinting one
+  // fires nothing (stepHands), so the shot comes once the gun is up. The client holds its
+  // shot for the gun's rise (br-arena.ts SPRINT_RAISE_MS) and never asks for both.
+  if (fire && input.sprint && s.body.phase === "ground") input = { ...input, sprint: false };
+  return input;
 }
 
 /**
@@ -3381,6 +3405,7 @@ export function brViewFor(
 ) {
   sight.smoke(state, world, now);
   const me = state.seats[seat]!;
+  const own = me.ownBody ?? me.body;
   // An eliminated player sees what the player they watch sees (spectating).
   const watched = me.dead && me.spectate !== undefined ? state.seats[me.spectate]! : me;
   const eye = watched.body;
@@ -3651,25 +3676,27 @@ export function brViewFor(
       // millimetres the replay drifted from the room's wherever the feet stood exactly on a
       // tread or the hull touched a wall (the rounded copy half a millimetre inside it, unstuck
       // a quarter metre sideways, corrected back every snapshot). Other players' rows stay mm.
-      x: me.body.x,
-      y: me.body.y,
-      z: me.body.z,
-      vy: me.body.velocityY,
-      vx: me.body.vx,
-      vz: me.body.vz,
-      grounded: me.body.grounded,
-      airCrouchOffset: me.body.airCrouchOffset ?? 0,
-      crouched: me.body.crouched,
-      ...(me.body.prone ? { prone: true } : {}),
-      ...(me.body.proneT ? { proneT: me.body.proneT } : {}),
-      phase: me.body.phase,
+      // (While the room still owes guessed steps for you, the body your real inputs alone left:
+      // br-guessed-steps.ts. Then there are none to skip.)
+      x: own.x,
+      y: own.y,
+      z: own.z,
+      vy: own.velocityY,
+      vx: own.vx,
+      vz: own.vz,
+      grounded: own.grounded,
+      airCrouchOffset: own.airCrouchOffset ?? 0,
+      crouched: own.crouched,
+      ...(own.prone ? { prone: true } : {}),
+      ...(own.proneT ? { proneT: own.proneT } : {}),
+      phase: own.phase,
       ...(me.body.zip ? { zip: me.body.zip.ms } : {}),
       ...(me.body.zip?.id ? { zipLine: me.body.zip.id } : {}),
       ...(me.body.ladder ? { ladder: { ...me.body.ladder } } : {}),
       ...(me.body.rappel ? { rappel: { ...me.body.rappel } } : {}),
       ...(me.body.lift ? { lift: { ...me.body.lift } } : {}),
       seq: me.seq,
-      ...(me.lead ? { lead: me.lead } : {}),
+      ...(me.lead && !me.ownBody ? { lead: me.lead } : {}),
       recoil: {
         pitch: me.hands.recoilPitch,
         yaw: me.hands.recoilYaw,
@@ -3792,7 +3819,13 @@ export function checkpointBrMatch(state: BrMatchState, includeLoot = true) {
     zone: state.zone,
     tick: state.tick,
     winner: state.winner,
-    seats: state.seats,
+    // (A body sent to its owner only while the room's guesses are owed: the room's, not kept.)
+    seats: state.seats.map((s) => {
+      if (!s.ownBody) return s;
+      const copy = { ...s };
+      delete copy.ownBody;
+      return copy;
+    }),
     landed: state.bots.map((b) => b.landed),
     bots: state.bots,
     /**

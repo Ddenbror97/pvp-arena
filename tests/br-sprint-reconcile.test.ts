@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { BrInputQueue } from "../workers/fps/br-input";
 import { RoomClock } from "../workers/fps/room-clock";
-import { newDropBody, planeRoute, stepDrop, type DropBody } from "@/lib/fps/br/drop";
+import {
+  brFootOf,
+  newDropBody,
+  planeRoute,
+  stepDrop,
+  type DropBody,
+  type DropInput,
+} from "@/lib/fps/br/drop";
 import { Heightfield } from "@/lib/fps/br/heightfield";
 import { StaticWorld } from "@/lib/fps/br/static-world";
 import type { WorldMeta } from "@/lib/fps/br/world";
@@ -280,5 +287,107 @@ describe("BR sprint through a stall of the room", () => {
   it("loses none of a sprinter's steps when the room stalls up to 250 ms", () => {
     // Was 8, 17 and 40 corrections a minute (a stall every 5 s).
     for (const stallMs of [90, 120, 200]) expect(stalledRoom(stallMs)).toBeLessThanOrEqual(2);
+  });
+});
+
+/**
+ * Strafing A, then D, then A (owner, 2026-12-12: "Going A/D still pushes and gives a lagg
+ * swing"), as a browser runs it over a link with `jitterMs` of spread and a `late` share of
+ * packets 60 to 110 ms behind. `guessed`: the room replaces its guessed steps with the real
+ * inputs when they land, and sends the owner the body their real inputs left
+ * (br-guessed-steps.ts); without it, the old skip count (`lead`) alone.
+ */
+function strafeRun(o: { switchMs: number; jitterMs: number; late: number; guessed: boolean }) {
+  const random = rng(42);
+  const queue = new BrInputQueue();
+  const server: DropBody = { ...newDropBody(), phase: "ground", grounded: true, y: 0 };
+  const client: DropBody = { ...server };
+  const pending: BrInput[] = [];
+  const inbox: Array<{ at: number; input: BrInput }> = [];
+  const snaps: Array<{ at: number; seq: number; lead: number; body: DropBody }> = [];
+  const step = (body: DropBody, input: DropInput) =>
+    stepDrop(world, meta, route, body, input, 0, TICK_MS);
+  let upArrive = 0,
+    downArrive = 0,
+    seq = 0,
+    serverSeq = 0,
+    clientT = 0,
+    acc = 0,
+    serverT = 11;
+  const jumps: number[] = [];
+  while (clientT < 60_000) {
+    const frame = 1000 / 60;
+    for (; serverT <= clientT + frame; serverT += TICK_MS) {
+      while (inbox.length && inbox[0]!.at <= serverT) {
+        const got = inbox.shift()!;
+        queue.push(got.input, got.at);
+      }
+      const taken = queue.take(serverT, serverT);
+      if (taken) serverSeq = taken.seq;
+      if (o.guessed && taken) queue.guessed.before(server, queue.bridged, queue.paid, step);
+      stepDrop(world, meta, route, server, taken ?? null, 0, TICK_MS);
+      if (o.guessed)
+        queue.guessed.after(
+          server,
+          !!taken && queue.bridged,
+          taken ? { input: taken, to: brFootOf(server) } : undefined,
+          queue.lead,
+          step,
+        );
+      const own = o.guessed ? queue.guessed.view : null;
+      downArrive = Math.max(downArrive, serverT + 40 + (random() - 0.5) * o.jitterMs);
+      snaps.push({
+        at: downArrive,
+        seq: serverSeq,
+        lead: own ? 0 : queue.lead,
+        body: { ...(own ?? server) },
+      });
+    }
+    clientT += frame;
+    for (acc += frame; acc >= TICK_MS; acc -= TICK_MS) {
+      const strafe = Math.floor(clientT / o.switchMs) % 2 ? 1 : -1;
+      const input: BrInput = { seq: ++seq, forward: 0, strafe, yaw: 0, sprint: false };
+      pending.push(input);
+      stepDrop(world, meta, route, client, input, 0, TICK_MS);
+      const late = random() < o.late ? 60 + random() * 50 : 0;
+      upArrive = Math.max(upArrive, clientT + 40 + (random() - 0.5) * o.jitterMs + late);
+      inbox.push({ at: upArrive, input });
+    }
+    while (snaps.length && snaps[0]!.at <= clientT) {
+      const snap = snaps.shift()!;
+      const before = { x: client.x, z: client.z };
+      Object.assign(client, snap.body);
+      while (pending.length && pending[0]!.seq <= snap.seq) pending.shift();
+      const replay = brReplayAfter(
+        pending.map((input) => ({ input })),
+        snap.lead,
+      );
+      for (const p of replay) stepDrop(world, meta, route, client, p.input, 0, TICK_MS);
+      if (clientT > 1000) jumps.push(Math.hypot(client.x - before.x, client.z - before.z));
+    }
+  }
+  return { corrections: jumps.filter((j) => j > 0.05).length, max: Math.max(...jumps) };
+}
+
+describe("BR strafing A/D over a jittery link", () => {
+  const links = [
+    { jitterMs: 16, late: 0 },
+    { jitterMs: 16, late: 1 / 12 },
+    { jitterMs: 40, late: 1 / 6 },
+  ];
+  it("pulled a strafing player sideways when the room's guess at a late input was the old key", () => {
+    for (const link of links) {
+      const run = strafeRun({ switchMs: 400, ...link, guessed: false });
+      expect(run.corrections).toBeGreaterThan(20);
+      expect(run.max).toBeGreaterThan(0.3);
+    }
+  });
+
+  it("never pulls them when the room re-steps its guesses with the real inputs", () => {
+    for (const switchMs of [250, 400, 700])
+      for (const link of links) {
+        const run = strafeRun({ switchMs, ...link, guessed: true });
+        expect(run.corrections, `${switchMs} ms ${JSON.stringify(link)}`).toBe(0);
+      }
   });
 });

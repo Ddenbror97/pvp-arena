@@ -30,6 +30,7 @@ import {
   brFastEvents,
   brViewFor,
   brViewFrame,
+  brFootInput,
   createBrMatch,
   releaseSeat,
   seatHuman,
@@ -43,6 +44,7 @@ import type { CollisionData } from "../../src/lib/fps/br/static-world";
 import { assertIslandRevision, WORLD_ASSETS, type WorldMeta } from "../../src/lib/fps/br/world";
 import { ConnectionTiming } from "../../src/lib/fps/network";
 import { TICK_MS } from "../../src/lib/fps/simulation";
+import { stepDrop, type DropBody, type DropInput } from "../../src/lib/fps/br/drop";
 import { BrInputQueue } from "./br-input";
 import { brViewLookbackMs } from "../../src/lib/fps/br/lag";
 import {
@@ -753,6 +755,7 @@ export class BrRoom {
       page,
     } satisfies Attachment);
     this.queues.delete(seat);
+    if (this.state?.seats[seat]) delete this.state.seats[seat].ownBody;
     this.acts.delete(seat);
     this.continents.set(seat, continentOf(request));
     this.timing.set(claims.nonce, new ConnectionTiming());
@@ -912,6 +915,7 @@ export class BrRoom {
     if (this.frozenAt !== null || this.closing) return;
     this.checkpointAim("leave");
     this.queues.delete(a.seat);
+    if (this.state?.seats[a.seat]) delete this.state.seats[a.seat].ownBody;
     // Boarding: the seat goes straight back to a bot. In the air or on the ground: kept for the
     // reconnect window (the body idles), then handed to a bot.
     if (this.state.phase === "waiting" || this.state.phase === "starting") {
@@ -1177,12 +1181,23 @@ export class BrRoom {
   private step(catchUp = 0) {
     const state = this.state!;
     const inputs = new Map<number, BrInput>();
+    // A late input stepped in place of the room's guess at it (br-guessed-steps.ts): on the world
+    // the match steps everyone on, as a step on foot (never the plane's, so no plane clock).
+    const foot = (body: DropBody, input: DropInput) =>
+      stepDrop(state.solid!, this.loaded!.meta, state.route, body, input, 0, TICK_MS);
     for (const [seat, queue] of this.queues) {
       const input = queue.take(this.clock, Date.now(), catchUp);
-      if (input && !state.seats[seat]!.bot) inputs.set(seat, input);
-      // (Bridged steps not yet paid back: the owner's client replays after them, br-input.ts.)
       const s = state.seats[seat];
-      if (s && !s.bot) s.lead = queue.lead || undefined;
+      if (input && s && !s.bot) {
+        inputs.set(seat, input);
+        if (state.solid)
+          queue.guessed.before(
+            s.body,
+            queue.bridged,
+            queue.paid.map((p) => brFootInput(s, p, false)),
+            foot,
+          );
+      }
       if (Number.isFinite(queue.lastWaitMs))
         this.latency.command(this.continents.get(seat), queue.lastWaitMs);
     }
@@ -1202,6 +1217,21 @@ export class BrRoom {
       TICK_MS,
       acts,
     );
+    for (const [seat, queue] of this.queues) {
+      const s = state.seats[seat];
+      if (!s || s.bot) continue;
+      const moved = s.moved;
+      delete s.moved;
+      if (state.solid && !s.dead)
+        queue.guessed.after(s.body, inputs.has(seat) && queue.bridged, moved, queue.lead, foot);
+      else queue.guessed.after(s.body, false, undefined, 0, foot);
+      // While guesses are owed: the body the player's own inputs left them, and nothing to skip.
+      // Otherwise the bridged steps not yet paid back: the client replays after them (br-input.ts).
+      const own = queue.guessed.view;
+      if (own) s.ownBody = own;
+      else delete s.ownBody;
+      s.lead = queue.lead || undefined;
+    }
     this.watchAim(state);
     if (this.env.FPS_AC_CANARY === "1")
       this.canaries.step(
