@@ -262,6 +262,12 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // slots beside a doorway walled up, close_link_slots.mjs, more.)
         else if (/\.(heads-v1|hqslots-v1)\.lod0\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThan(was.tris);
+        // (seal-v1, 2026-12-12, owner: "fix the gaps on this building", Island Village's white
+        // cottage: the building kit's outer walls' lifted corner strips put back and the faces
+        // running through them moved in, seal_wall_corners.mjs, near and middle LODs: as many
+        // triangles or more.)
+        else if (/\.seal-v1\.lod[01]\.glb$/.test(l.file))
+          expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
         else expect(l, id).toEqual(was);
       }
     }

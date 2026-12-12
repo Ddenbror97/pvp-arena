@@ -196,8 +196,8 @@ async function triangles(file: string): Promise<Tri[]> {
 
 describe("link doorway heads (world heads-v1)", () => {
   it("lists 115 heads in 64 designs, each 2.15 m over its storey's floor, in the live world", () => {
-    // (heads-v1, or a later revision on top of it: hqslots-v1.)
-    expect(WORLD_ASSETS.revision).toMatch(/^(heads-v1|hqslots-v1)$/);
+    // (heads-v1, or a later revision on top of it: hqslots-v1, seal-v1.)
+    expect(WORLD_ASSETS.revision).toMatch(/^(heads-v1|hqslots-v1|seal-v1)$/);
     expect(manifest.worldRevision).toBe(WORLD_ASSETS.revision);
     expect(collision.worldRevision).toBe(WORLD_ASSETS.revision);
     expect(Object.keys(listed)).toHaveLength(64);
