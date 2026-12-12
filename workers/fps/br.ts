@@ -1167,11 +1167,11 @@ export class BrRoom {
   }
 
   /** One simulation step: one queued input per human seat (bursts add no movement time). */
-  private step() {
+  private step(catchUp = 0) {
     const state = this.state!;
     const inputs = new Map<number, BrInput>();
     for (const [seat, queue] of this.queues) {
-      const input = queue.take(this.clock, Date.now());
+      const input = queue.take(this.clock, Date.now(), catchUp);
       if (input && !state.seats[seat]!.bot) inputs.set(seat, input);
       // (Bridged steps not yet paid back: the owner's client replays after them, br-input.ts.)
       const s = state.seats[seat];
@@ -1425,8 +1425,12 @@ export class BrRoom {
       }
       if (now - this.lastReport > LOBBY_HEARTBEAT_MS) void this.report();
       // As many steps as real time has earned since the last firing (usually one).
+      const dropped = this.pace.dropped;
       steps = this.pace.due(now);
-      for (let i = 0; i < steps; i++) this.step();
+      // (Ticks the room let go after a long stall: every player's inputs for them as well.)
+      if (this.pace.dropped > dropped)
+        for (const queue of this.queues.values()) queue.lose(this.pace.dropped - dropped);
+      for (let i = 0; i < steps; i++) this.step(steps - 1 - i);
       if (this.snapshots.due(now)) {
         this.stats.snapshot();
         this.publishSnapshot(now);

@@ -7,7 +7,14 @@ import { TICK_MS } from "../../src/lib/fps/simulation";
  * since the last call, keeps the remainder, and bounds the catch-up: after a long stall the
  * backlog is dropped rather than replayed in a burst.
  */
-export const MAX_CATCH_UP_STEPS = 3;
+/**
+ * Up to 8 (267 ms, about the gap a player's input queue bridges, br-input.ts HOLD_MS); was 3
+ * (owner, 2026-12-12: sprinting "getting interrupted"). A room shares its isolate with another
+ * match and the collector: a stall of 100–250 ms dropped up to five ticks, and with them five
+ * inputs of every player in the match, whose prediction had taken those steps: all of them were
+ * pulled back up to a metre and a quarter at a sprint, at once.
+ */
+export const MAX_CATCH_UP_STEPS = 8;
 
 export class RoomClock {
   private last: number | null = null;
