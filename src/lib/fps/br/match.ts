@@ -682,7 +682,11 @@ function stepWarmup(
       s.yaw = input.yaw;
       s.pitch = input.pitch ?? 0;
     }
-    stepDrop(world, meta, state.route, s.body, input ?? null, 0, dtMs);
+    const onFoot = s.body.phase === "ground";
+    const change = stepDrop(world, meta, state.route, s.body, input ?? null, 0, dtMs);
+    // (A human's plain step on foot, as in the match: the room re-steps its guesses with the
+    // real inputs here too, br-guessed-steps.ts. Nobody is hurt by a fall in the warm-up.)
+    if (!s.bot && input && onFoot && !change) s.moved = { input, to: brFootOf(s.body) };
     used.set(s.seat, input);
   }
   // Nobody can be hurt: health stays far above any hit during the shots, then back to full.
@@ -1197,6 +1201,14 @@ export function brInputActs(input: Partial<BrInput>) {
     input.dive ||
     input.slot !== undefined
   );
+}
+
+/**
+ * The world a human's step on foot is taken on this tick: the island as built in the warm-up
+ * (stepWarmup), the match's own (doors, vehicles, the aircraft: stepBrMatch) after it.
+ */
+export function brFootWorld(state: BrMatchState, island: StaticWorld): StaticWorld | null {
+  return state.warmup ? island : state.solid;
 }
 
 /**

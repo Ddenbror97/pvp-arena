@@ -42,6 +42,11 @@ export type BrMoved = { input: DropInput; to: BrFoot };
  * the inputs the room has not seen ends exactly where their own prediction stands, whatever the
  * guesses were. Anything but plain steps on foot (another phase, a fall that hurts, a push by a
  * car) ends the record, and the room falls back to the skip count (`lead`) as before.
+ *
+ * The countdown's warm-up steps players on the island as built (match.ts stepWarmup, brFootWorld)
+ * and was left out at first: tapping A/D there still pulled the player back 10 to 85 times in
+ * 40 s on the real room bundle (owner, 2026-12-12: "laggs from the start in the 2 minute wait
+ * countdown"). It is in now: 0 to 3.
  */
 export class BrGuessedSteps {
   private clean: DropBody | null = null;

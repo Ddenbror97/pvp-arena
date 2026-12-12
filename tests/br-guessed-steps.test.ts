@@ -17,6 +17,7 @@ import {
   BrSeatSync,
   BrSight,
   brFootInput,
+  brFootWorld,
   brReplayAfter,
   brViewFor,
   createBrMatch,
@@ -133,24 +134,29 @@ describe("strafing in a real match over a jittery link", () => {
     island = buildIsland(hf, cover, islandMeta, collision).solid;
   }, 60_000);
 
-  function run(guessed: boolean) {
+  function run(guessed: boolean, warmup = false) {
     const random = rng(7);
     const state = createBrMatch(islandMeta, 7, (x, z) => hf.heightAt(x, z), []);
     seatHuman(state, "u1", "One");
-    state.phase = "active";
-    const [ax, az] = islandMeta.runways[0]!.a;
-    for (const s of state.seats) {
-      Object.assign(s.body, { phase: "ground", grounded: true, velocityY: 0 });
-      s.body.x = ax + 200 + s.seat * 3;
-      s.body.z = az + 200;
-      s.body.y = island.supportAt(s.body.x, s.body.z, 0.35, 1e4);
-    }
     const me = state.seats[0]!;
-    me.body.x = ax;
-    me.body.z = az;
-    me.body.y = island.supportAt(ax, az, 0.35, 1e4);
+    if (warmup) {
+      // The countdown: the warm-up on the airfield (match.ts stepWarmup), with its bots.
+      stepBrMatch(state, island, islandMeta, new Map(), 0, TICK_MS);
+    } else {
+      state.phase = "active";
+      const [ax, az] = islandMeta.runways[0]!.a;
+      for (const s of state.seats) {
+        Object.assign(s.body, { phase: "ground", grounded: true, velocityY: 0 });
+        s.body.x = ax + 200 + s.seat * 3;
+        s.body.z = az + 200;
+        s.body.y = island.supportAt(s.body.x, s.body.z, 0.35, 1e4);
+      }
+      me.body.x = ax;
+      me.body.z = az;
+      me.body.y = island.supportAt(ax, az, 0.35, 1e4);
+    }
     const queue = new BrInputQueue();
-    let clock = 0,
+    let clock = warmup ? TICK_MS : 0,
       serverT = 11,
       clientT = 0,
       acc = 0,
@@ -163,7 +169,7 @@ describe("strafing in a real match over a jittery link", () => {
     const jumps: number[] = [];
     let client: DropBody | null = null;
     const foot = (body: DropBody, input: DropInput) =>
-      stepDrop(state.solid!, islandMeta, state.route, body, input, 0, TICK_MS);
+      stepDrop(brFootWorld(state, island)!, islandMeta, state.route, body, input, 0, TICK_MS);
     while (clientT < 12_000) {
       const frame = 1000 / 60;
       for (; serverT <= clientT + frame; serverT += TICK_MS) {
@@ -176,7 +182,7 @@ describe("strafing in a real match over a jittery link", () => {
         const inputs = new Map<number, BrInput>();
         if (input) {
           inputs.set(0, input);
-          if (guessed && state.solid)
+          if (guessed && brFootWorld(state, island))
             queue.guessed.before(
               me.body,
               queue.bridged,
@@ -242,5 +248,10 @@ describe("strafing in a real match over a jittery link", () => {
     // (11 s of strafing: 7 pull-backs before, none now.)
     expect(run(false)).toBeGreaterThan(3);
     expect(run(true)).toBe(0);
+  }, 120_000);
+
+  it('and in the countdown\'s warm-up (owner, 2026-12-12: "laggs from the start … click A/D")', () => {
+    expect(run(false, true)).toBeGreaterThan(3);
+    expect(run(true, true)).toBe(0);
   }, 120_000);
 });

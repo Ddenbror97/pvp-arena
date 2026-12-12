@@ -31,6 +31,7 @@ import {
   brViewFor,
   brViewFrame,
   brFootInput,
+  brFootWorld,
   createBrMatch,
   releaseSeat,
   seatHuman,
@@ -1183,14 +1184,15 @@ export class BrRoom {
     const inputs = new Map<number, BrInput>();
     // A late input stepped in place of the room's guess at it (br-guessed-steps.ts): on the world
     // the match steps everyone on, as a step on foot (never the plane's, so no plane clock).
+    const world = brFootWorld(state, this.loaded!.island.solid);
     const foot = (body: DropBody, input: DropInput) =>
-      stepDrop(state.solid!, this.loaded!.meta, state.route, body, input, 0, TICK_MS);
+      stepDrop(world!, this.loaded!.meta, state.route, body, input, 0, TICK_MS);
     for (const [seat, queue] of this.queues) {
       const input = queue.take(this.clock, Date.now(), catchUp);
       const s = state.seats[seat];
       if (input && s && !s.bot) {
         inputs.set(seat, input);
-        if (state.solid)
+        if (world)
           queue.guessed.before(
             s.body,
             queue.bridged,
@@ -1222,7 +1224,8 @@ export class BrRoom {
       if (!s || s.bot) continue;
       const moved = s.moved;
       delete s.moved;
-      if (state.solid && !s.dead)
+      // (The world the step was taken on: the warm-up ends within this tick at take-off.)
+      if (world && world === brFootWorld(state, this.loaded!.island.solid) && !s.dead)
         queue.guessed.after(s.body, inputs.has(seat) && queue.bridged, moved, queue.lead, foot);
       else queue.guessed.after(s.body, false, undefined, 0, foot);
       // While guesses are owed: the body the player's own inputs left them, and nothing to skip.
