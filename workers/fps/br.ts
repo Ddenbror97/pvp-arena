@@ -45,7 +45,14 @@ import { ConnectionTiming } from "../../src/lib/fps/network";
 import { TICK_MS } from "../../src/lib/fps/simulation";
 import { BrInputQueue } from "./br-input";
 import { brViewLookbackMs } from "../../src/lib/fps/br/lag";
-import { joinCheckpoint, lootKeys, splitCheckpoint } from "./br-checkpoint";
+import {
+  joinCheckpoint,
+  LOOT_CHUNK_IDS,
+  lootChunkCount,
+  lootKeys,
+  splitCheckpoint,
+  touchedChunks,
+} from "./br-checkpoint";
 import { Cadence, RoomClock, sendRate } from "./room-clock";
 import { RoomTelemetry } from "./room-telemetry";
 import { continentOf, LatencyTelemetry } from "./latency";
@@ -1251,31 +1258,35 @@ export class BrRoom {
 
   /**
    * The checkpoint (foundation audit 2026-11-10: one value of about 1 MB, nine tenths of it the
-   * ground loot, against a 2 MB limit per stored value). The loot is now stored in its own
-   * chunks (br-checkpoint.ts), and rewritten only when it changed (or every LOOT_REFRESH_MS, in
-   * case an item was altered in place); the rest of the match is about 150 KB every 5 s. One
-   * `put` of several keys is atomic, so the chunks and the checkpoint that counts them agree.
-   * A failed write is logged: without a checkpoint a restarted room cannot resume the match.
+   * ground loot, against a 2 MB limit per stored value). The loot is stored in its own chunks,
+   * one per id range (br-checkpoint.ts LOOT_CHUNK_IDS), and a checkpoint rewrites only the
+   * chunks whose items changed since the last one (all of them every LOOT_REFRESH_MS, in case
+   * an item was altered in place); the rest of the match is about 150 KB every 5 s. One `put`
+   * of several keys is atomic, so the chunks and the checkpoint that counts them agree. A failed
+   * write is logged, and the next checkpoint rewrites every chunk: without a checkpoint a
+   * restarted room cannot resume the match.
    */
   private async saveCheckpoint(state: BrMatchState) {
+    // (Taken now: the match steps on while the write is awaited.)
+    const revision = state.loot.revision;
+    const touched = state.loot.takeTouched();
     try {
-      // (Taken now: the match steps on while the write is awaited.)
-      const revision = state.loot.revision;
-      const loot =
-        revision !== this.savedLoot.revision || this.clock - this.savedLoot.at >= LOOT_REFRESH_MS;
-      const { data, chunks: lootChunks } = splitCheckpoint(checkpointBrMatch(state, loot));
+      const count = lootChunkCount(state.loot.idEnd);
+      const full = this.savedLoot.revision < 0 || this.clock - this.savedLoot.at >= LOOT_REFRESH_MS;
+      const write = full
+        ? Array.from({ length: count }, (_, k) => k)
+        : touchedChunks(touched).filter((k) => k < count);
+      const { data } = splitCheckpoint(checkpointBrMatch(state, false));
       const entries: Record<string, unknown> = {};
-      let chunks = this.savedLoot.chunks;
-      if (loot) {
-        chunks = lootChunks.length;
-        lootKeys(chunks).forEach((key, i) => (entries[key] = lootChunks[i]));
-      }
+      const keys = lootKeys(count);
+      for (const k of write)
+        entries[keys[k]!] = state.loot.checkpointRows(k * LOOT_CHUNK_IDS, (k + 1) * LOOT_CHUNK_IDS);
       entries["br:checkpoint"] = {
         matchId: this.matchId,
         clock: this.clock,
         savedAt: Date.now(),
         data,
-        lootChunks: chunks,
+        lootChunks: count,
       };
       await this.ctx.storage.put(entries);
       // A room that is evicted or restarted and never rejoined runs no code to clean up after
@@ -1284,13 +1295,13 @@ export class BrRoom {
         this.alarmAt = this.clock;
         await this.ctx.storage.setAlarm(Date.now() + STALE_CHECKPOINT_MS);
       }
-      if (loot) {
-        // Chunks a shorter loot list no longer uses.
-        const stale = lootKeys(this.savedLoot.chunks).slice(chunks);
-        if (stale.length) await this.ctx.storage.delete(stale);
-        this.savedLoot = { revision, at: this.clock, chunks };
-      }
+      // Chunks past the ones the loot now needs (a checkpoint stored before the id ranges).
+      const stale = lootKeys(this.savedLoot.chunks).slice(count);
+      if (stale.length) await this.ctx.storage.delete(stale);
+      this.savedLoot = { revision, at: full ? this.clock : this.savedLoot.at, chunks: count };
     } catch (error) {
+      // (The changes taken for this write are not stored: the next checkpoint writes them all.)
+      this.savedLoot = { ...this.savedLoot, revision: -1 };
       console.error(
         JSON.stringify({
           event: "br_checkpoint_failed",
