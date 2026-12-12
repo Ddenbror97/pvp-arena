@@ -576,3 +576,27 @@ export function stepDrop(
     }
   }
 }
+
+/**
+ * The body's state a plain step on foot ends in (match.ts `moved.to`, workers/fps/
+ * br-guessed-steps.ts): anything else that moved the body (a car's push, a lift, a ladder, a
+ * respawn) ends the room's record of guessed steps.
+ */
+export type BrFoot = readonly (number | string | boolean | undefined)[];
+
+export function brFootOf(body: DropBody): BrFoot {
+  return [
+    body.x,
+    body.y,
+    body.z,
+    body.vx,
+    body.vz,
+    body.velocityY,
+    body.crouched,
+    body.grounded,
+    body.prone,
+    body.proneT,
+    body.airCrouchOffset,
+    body.phase,
+  ];
+}
