@@ -17,7 +17,7 @@ import {
   strikeColor,
 } from "@/components/slott/strike";
 import { tallyStartMs } from "@/components/slott/tally";
-import { presentSpinStart, reelStops } from "@/components/slott/timing";
+import { nextSpinPlayback, presentSpinStart, reelStops } from "@/components/slott/timing";
 import { SYMBOLS, WEIGHT_TOTAL, type LineWin } from "@/lib/slott/paytable";
 
 describe("slot presentation", () => {
@@ -84,6 +84,26 @@ describe("slot presentation", () => {
     expect(presentSpinStart(now - 9000, 3200, now, null, false)).toBeNull();
     const live = presentSpinStart(now, 3200, now, now, true);
     expect(live).toEqual({ startAt: now, durationMs: 3200 });
+  });
+
+  it("queues batched results without cutting off the current score or skipping a spin", () => {
+    const rows = [{ spin_no: 1 }, { spin_no: 2 }, { spin_no: 3 }];
+    expect(nextSpinPlayback(rows, undefined, null, 0, 1000)).toBeNull();
+    expect(nextSpinPlayback(rows, 1, {}, 5000, 1000)).toEqual({ spinNo: 2, delayMs: 4000 });
+    expect(nextSpinPlayback(rows, 1, {}, 5000, 5000)).toEqual({ spinNo: 2, delayMs: 0 });
+    expect(nextSpinPlayback(rows, 2, {}, 9000, 5000)).toEqual({ spinNo: 3, delayMs: 4000 });
+    expect(nextSpinPlayback(rows, 3, null, 0, 1000)).toBeNull();
+  });
+
+  it("resolves a pending request immediately but starts its landing clock on arrival", () => {
+    const now = 20_000;
+    expect(nextSpinPlayback([{ spin_no: 1 }], null, { pending: true }, 25_000, now)).toEqual({
+      spinNo: 1,
+      delayMs: 0,
+    });
+    const result = presentSpinStart(1000, 3200, now, 1000, true);
+    expect(result).toEqual({ startAt: now, durationMs: 3200 });
+    expect(reelStops([], result!.durationMs)[0]! + result!.startAt).toBeGreaterThan(now);
   });
 
   it("shortens the visible spin when reduced motion is on", () => {

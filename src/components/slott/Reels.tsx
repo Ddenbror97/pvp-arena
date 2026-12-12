@@ -136,9 +136,9 @@ function Reel({
     column,
   );
   // CSS delays are relative to when the style was first applied, so pin the offset per spin.
-  const mount = useRef<{ key: string; since: number } | null>(null);
-  if (spin && mount.current?.key !== spin.key)
-    mount.current = { key: spin.key, since: Date.now() - spin.startAt };
+  const mount = useRef<{ key: string; pending: boolean; since: number } | null>(null);
+  if (spin && (mount.current?.key !== spin.key || mount.current.pending !== !!spin.pending))
+    mount.current = { key: spin.key, pending: !!spin.pending, since: Date.now() - spin.startAt };
   const since = spin ? mount.current!.since : Infinity;
   // `since` is only the pinned CSS-delay offset, not a running clock. Restore the
   // symbol treatment when this reel actually finishes, even while the others roll.
