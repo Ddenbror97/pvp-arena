@@ -60,7 +60,9 @@ type Report = {
  * 2026-12-12: two matches held 115.9 (over, CI red); the Worker minified as deployed (its source
  * 6.5 → 1.9 MB), the path searches' x/z columns dropped (0.75 MB a match) and an ended match let
  * go of: 110.0 after a full collection. A match is about 4.4 MB more (5.3 before): five held
- * 122.5, where four held 126.4 before.)
+ * 122.5, where four held 126.4 before. 2026-12-13: the collision boxes kept once per model and
+ * the cell lists gap-coded (bake format 3, exact): 28.8 MB less, two matches hold 80.7, six 99.1.
+ * The budget stays 116.)
  */
 const HELD_BUDGET_MB = 116;
 

@@ -40,6 +40,7 @@
  *             the matches then run in real time from the plane on (a room closes a socket that
  *             sends over 70 messages a second): the rooms' own minute stats (fps_room_stats:
  *             the production tick timings) are in the report
+ *   --input-hz  inputs a second each --act player sends (default 30)
  *   --batch   ticks a request steps (default 150)
  *   --silent-ms  how long the rooms wait for a pong before closing a socket as dead (test
  *             only, default 600000). This script steps every room faster than real time in one
@@ -108,6 +109,10 @@ const ROOMS = Math.max(1, Number(arg("rooms", 2))),
   // --players=N: N players' sockets in each room (default 1; bots take the other seats).
   PLAYERS = Math.max(1, Number(arg("players", 1))),
   ACT = process.argv.includes("--act"),
+  // --input-hz: how many inputs a second each player sends with --act (default 30, a tick each;
+  // the room holds the last one over the ticks between). Under 30 where many busy rooms share
+  // the isolate: its stalls deliver a backlog at once, and over 70 in a second is closed.
+  INPUT_HZ = Number(arg("input-hz", 30)),
   BATCH = Math.max(1, Math.min(300, Number(arg("batch", 150)))),
   SILENT_MS = Number(arg("silent-ms", 600_000));
 if (HEAP > 0) process.env.MINIFLARE_WORKERD_V8_FLAGS = `--max-old-space-size=${HEAP}`;
@@ -757,7 +762,7 @@ try {
       await end(named("warm-up"), at);
       const pace = setInterval(() => {
         for (const id of ids) for (const p of players.get(id) ?? []) play(p, 1);
-      }, 1000 / 30);
+      }, 1000 / INPUT_HZ);
       try {
         at = begin(named("flight"));
         const flightEnd = Date.now() + (FLIGHT_MAX / 30) * 1000;
@@ -783,9 +788,17 @@ try {
         return { ...last, lootTaken: first.lootLeft - last.lootLeft };
       });
     } else if (ACTIVE > 0) {
-      // The warm-up and the flight, until every player of every match is on the ground.
+      // The warm-up and the flight, until every player of every match is on the ground. A match
+      // already on the ground waits for the others (its room's own timer still steps it): with
+      // eight rooms stepped one after another, the first down were otherwise minutes into their
+      // ground game when the last landed, and a lone idle player shot dead there ends a match
+      // ("no living player"), which then reads as one that never came down.
       at = begin(named("flight"));
-      for (let done = 0; done < FLIGHT_MAX && !grounded(); done += BATCH) await tickAll(ids, BATCH);
+      for (let done = 0; done < FLIGHT_MAX && !grounded(); done += BATCH)
+        await tickAll(
+          ids.filter((id) => seen.get(id)?.last.phase !== "active"),
+          BATCH,
+        );
       await end(named("flight"), at);
       if (!grounded()) throw new Error(`matches still in the air after ${FLIGHT_MAX} ticks`);
       // The ground game: bots loot, open doors, break glass and fight.
