@@ -120,7 +120,7 @@ A human costs the room less memory than a bot (no path searches). The players wa
 | Body movement queries (warm and cold cache)              |  same within noise | same               |
 | Bot sim seeds 11, 22, tick p99 (ms)                      |        8.68 / 7.02 | 8.78 / 6.92        |
 
-Test-suite timing guards on this container (they fail on `main` here too, at 12 ms; CI's machine is faster): `br-runtime` three 100-player rooms, mean / p99 ms, alternating: `main` 5.68 / 23.4, 5.29 / 20.0, 7.12 / 28.3; branch 6.87 / 31.5, 7.01 / 30.9, 7.11 / 28.5. `br-combat` 100 rifle shooters p99, alternating: `main` 11.2, 8.8, 8.4, 9.4; branch 8.2, 9.0, 11.0, 8.5, 7.2 ms.
+Test-suite timing guards on this container (they fail on `main` here too, at 12 ms; CI's machine is faster): `br-runtime` three 100-player rooms, mean / p99 ms, alternating: `main` 5.68 / 23.4, 5.29 / 20.0, 7.12 / 28.3, 6.27 / 27.0; branch 6.87 / 31.5, 7.01 / 30.9, 7.11 / 28.5 (mixed: alternating pairs 7.01 vs 7.12 and 7.11 vs 6.27; averages 7.0 vs 6.1). `br-combat` 100 rifle shooters p99, alternating: `main` 11.2, 8.8, 8.4, 9.4; branch 8.2, 9.0, 11.0, 8.5, 7.2 ms.
 
 Bot-only matches (`scripts/br/bot-sim/run.mjs 11,22`, 34 game minutes): every outcome identical to `main` (deaths by cause, gas deaths 24 / 26, pickups 734 / 550, every path plan, duel, stuck bot), only the wall-clock fields differ.
 
