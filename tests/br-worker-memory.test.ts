@@ -56,7 +56,11 @@ type Report = {
  * 18 recoloured infill buildings, which hold 106.8 to 107.2. Owner, 2026-12-09: kept at 108
  * when the test moved into the ground game and the full tree cache; two matches there hold
  * 105.6 with the loot held compact. Owner, 2026-12-10: 116 for the bots' pathfinding, each
- * match's own searches and remembered steps, about 3 MB a match: two matches hold ~114.)
+ * match's own searches and remembered steps, about 3 MB a match: two matches hold ~114.
+ * 2026-12-12: two matches held 115.9 (over, CI red); the Worker minified as deployed (its source
+ * 6.5 → 1.9 MB), the path searches' x/z columns dropped (0.75 MB a match) and an ended match let
+ * go of: 110.0 after a full collection. A match is about 4.4 MB more (5.3 before): five held
+ * 122.5, where four held 126.4 before.)
  */
 const HELD_BUDGET_MB = 116;
 

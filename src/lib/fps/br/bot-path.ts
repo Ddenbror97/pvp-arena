@@ -51,7 +51,7 @@ export const NAV = {
   cellWork: 3.5,
   /** …and for one bot's. */
   workPerBot: 600,
-  /** Searches going on at once in a match (each holds its cells, 0.7 MB at most). */
+  /** Searches going on at once in a match (each holds its cells, 0.6 MB at most). */
   searches: 4,
 } as const;
 
@@ -294,9 +294,10 @@ export const navStats = {
 export class NavSearch {
   private cap = 0;
   // (Float64: a waypoint stands 5 cm over its floor, and a float's rounding put it in it.)
-  private PX = new Float64Array(0);
+  // A cell's x and z are not kept: they are its grid place times NAV.cell, the very numbers
+  // `add` was given (px, pz), and the start's are `from`'s. (They were two Float64 columns,
+  // 190 KB a search and 0.75 MB a match's four, worker memory 2026-12-12.)
   private PY = new Float64Array(0);
-  private PZ = new Float64Array(0);
   private G = new Float32Array(0);
   private F = new Float32Array(0);
   private IX = new Int32Array(0);
@@ -365,9 +366,7 @@ export class NavSearch {
     const max = budget * 2 + 16;
     if (max > this.cap) {
       this.cap = max;
-      this.PX = new Float64Array(max);
       this.PY = new Float64Array(max);
-      this.PZ = new Float64Array(max);
       this.G = new Float32Array(max);
       this.F = new Float32Array(max);
       this.IX = new Int32Array(max);
@@ -389,9 +388,7 @@ export class NavSearch {
     this.n = 0;
     this.heap = 0;
     this.expanded = 0;
-    this.PX[0] = from.x;
     this.PY[0] = from.y;
-    this.PZ[0] = from.z;
     this.G[0] = 0;
     this.F[0] = this.h(from.x, from.y, from.z) * 1.3;
     this.PARENT[0] = -1;
@@ -416,6 +413,13 @@ export class NavSearch {
       this.h(from.x, from.y, from.z) + (open && !open(from.x, from.y, from.z) ? 25 : 0);
   }
 
+  /** A found cell's x and z: the start's own, else its grid place's (as `add` was given them). */
+  private px(i: number) {
+    return i === 0 ? this.from.x : this.IX[i]! * NAV.cell;
+  }
+  private pz(i: number) {
+    return i === 0 ? this.from.z : this.IZ[i]! * NAV.cell;
+  }
   private h(x: number, y: number, z: number) {
     return (
       Math.hypot(this.gx - x, this.gz - z) + (this.gy === null ? 0 : Math.abs(this.gy - y) * 1.5)
@@ -480,9 +484,7 @@ export class NavSearch {
     }
     const n = this.n;
     if (n >= this.cap - 1) return;
-    this.PX[n] = nx;
     this.PY[n] = ny;
-    this.PZ[n] = nz;
     this.IX[n] = ix;
     this.IZ[n] = iz;
     this.G[n] = g;
@@ -513,9 +515,9 @@ export class NavSearch {
       this.CLOSED[i] = 1;
       this.expanded++;
       cells++;
-      const x = this.PX[i]!,
+      const x = this.px(i),
         y = this.PY[i]!,
-        z = this.PZ[i]!;
+        z = this.pz(i);
       if (Math.hypot(gx - x, gz - z) <= tol && (gy === null || inReach(gy - y))) {
         found = i;
         break;
@@ -567,17 +569,17 @@ export class NavSearch {
         const t = Math.min(chain.length - 1, c + ahead);
         if (t <= c) continue;
         const j = chain[t]!;
-        const fy = walkLine(this.w, { x: ax, y: ay, z: az }, this.PX[j]!, this.PZ[j]!);
+        const fy = walkLine(this.w, { x: ax, y: ay, z: az }, this.px(j), this.pz(j));
         if (!Number.isNaN(fy) && Math.abs(fy - this.PY[j]!) < 0.5) {
           far = t;
           break;
         }
       }
       const j = chain[far]!;
-      pts.push(this.PX[j]!, this.PY[j]!, this.PZ[j]!);
-      ax = this.PX[j]!;
+      pts.push(this.px(j), this.PY[j]!, this.pz(j));
+      ax = this.px(j);
       ay = this.PY[j]!;
-      az = this.PZ[j]!;
+      az = this.pz(j);
       c = far + 1;
     }
     return { pts, reached };
