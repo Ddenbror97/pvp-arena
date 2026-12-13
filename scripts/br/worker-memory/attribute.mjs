@@ -9,7 +9,8 @@
  *   --class  also count objects of these constructors and what they hold together
  *
  * (2026-12-12: the island's tables ~63 MB, the Worker's source 6.5 MB, the tree cache 5.7 MB,
- * a match about 5 MB, 3.2 of it its bots' four path searches.)
+ * a match about 5 MB, 3.2 of it its bots' four path searches. 2026-12-13: the collision tables
+ * 42 → 13.5 MB, bake format 3; the idle isolate 100.6 → 71.9 MB.)
  */
 import { readFileSync } from "node:fs";
 

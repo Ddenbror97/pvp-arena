@@ -150,7 +150,13 @@ export function packCollisionModels(collision: CollisionData) {
 const island = isolateOnce<Loaded>();
 
 /** The island's manifest the deployment build publishes (scripts/br/bake-server-world.mjs). */
-const SERVER_ISLAND_MANIFEST = "/fps/br/server/island-v2.json";
+const SERVER_ISLAND_MANIFEST = "/fps/br/server/island-v3.json";
+/**
+ * The same island with its collision tables in the format before 2026-12-13: what a site not yet
+ * deployed with island-v3.json has (this Worker deployed first). Upgraded in the room
+ * (StaticWorld.upgradeTables): it holds a few MB more than the new format, never a build.
+ */
+const LEGACY_ISLAND_MANIFEST = "/fps/br/server/island-v2.json";
 /** How often a room asks for the bake before it builds the island itself. */
 const BAKE_ATTEMPTS = 3;
 /** How often one file of the bake is asked for before the attempt fails. */
@@ -229,12 +235,22 @@ export async function loadIsland(env: Env): Promise<Loaded> {
     };
     let loaded: Loaded | null = null,
       source = "baked",
-      fetchedMs = 0;
+      fetchedMs = 0,
+      manifestPath = SERVER_ISLAND_MANIFEST;
     // A fetch that fails for a moment is tried again: the build below is the last resort.
     for (let attempt = 1; !loaded && attempt <= BAKE_ATTEMPTS; attempt++)
       try {
         const [manifest, meta] = await Promise.all([
-          get(SERVER_ISLAND_MANIFEST).then((r) => r.json() as Promise<ServerIslandManifest>),
+          get(manifestPath)
+            .catch((error) => {
+              // A site of before 2026-12-13 publishes the older format only.
+              if (!(error instanceof BakeAbsent) || manifestPath === LEGACY_ISLAND_MANIFEST)
+                throw error;
+              manifestPath = LEGACY_ISLAND_MANIFEST;
+              source = "baked-v2";
+              return get(manifestPath);
+            })
+            .then((r) => r.json() as Promise<ServerIslandManifest>),
           get(WORLD_ASSETS.meta).then((r) => r.json() as Promise<WorldMeta>),
         ]);
         if (manifest.revision !== WORLD_ASSETS.revision)

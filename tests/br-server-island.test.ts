@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { decodeHeightfield, type Heightfield } from "@/lib/fps/br/heightfield";
+import { cellList, InstancedBoxes } from "@/lib/fps/br/collision-boxes";
 import { BakedCollisionCoordinates } from "@/lib/fps/br/collision-coordinates";
 import type { Island } from "@/lib/fps/br/island";
 import { ladders } from "@/lib/fps/br/ladders";
@@ -21,7 +22,7 @@ import {
   decodeServerWorld,
   encodeServerWorld,
 } from "@/lib/fps/br/server-world";
-import type { CollisionData } from "@/lib/fps/br/static-world";
+import { StaticWorld, type CollisionData } from "@/lib/fps/br/static-world";
 import { spawnVehicles } from "@/lib/fps/br/vehicles";
 import { WORLD_ASSETS, type WorldMeta } from "@/lib/fps/br/world";
 
@@ -123,13 +124,63 @@ describe("the match server's baked island", () => {
   it("reads every box coordinate of the bake in place, bit for bit", () => {
     const a = restored.island.solid.boxes,
       b = built.solid.boxes;
-    // The bake's pages read where they lie (no object and views a page: 2026-12-09).
-    expect(a).toBeInstanceOf(BakedCollisionCoordinates);
+    // The bake's arrays read where they lie: the instanced boxes (2026-12-13), no copies.
+    expect(a).toBeInstanceOf(InstancedBoxes);
+    const chunks = new Set(
+      Object.values(a as InstancedBoxes)
+        .filter((v) => ArrayBuffer.isView(v))
+        .map((v) => (v as Uint8Array).buffer),
+    );
+    expect(chunks.size).toBe(1);
     expect(a.length).toBe(b.length);
     expect(a.byteLength).toBe(b.byteLength);
     let differ = 0;
     for (let i = 0; i < b.length; i++) if (!Object.is(a.get(i), b.get(i))) differ++;
     expect(differ).toBe(0);
+  });
+
+  it("restores the format 2 bake (island-v2.json, the deployed Worker's) to the same world", () => {
+    // Written beside format 3 while a deployment is half done; a newer room reads it when the
+    // site has no format 3 yet (StaticWorld.upgradeTables).
+    const legacy = encodeServerWorld(
+      StaticWorld.legacyTables(built.solid.bakedTables()),
+      WORLD_ASSETS.revision,
+      island as unknown as Record<string, unknown>,
+      2,
+    );
+    const chunks = legacy.chunks.map(
+      (c) => c.buffer.slice(c.byteOffset, c.byteOffset + c.byteLength) as ArrayBuffer,
+    );
+    const decoded = decodeServerIsland(
+      { ...legacy.islandManifest, chunks: chunks.map((_, i) => String(i)) },
+      chunks,
+      WORLD_ASSETS.revision,
+    );
+    expect(legacy.islandManifest.format).toBe(2);
+    // The older format's own fields, as the Worker before 2026-12-13 reads them.
+    const t = decoded.tables as { boxes: unknown; cellItems: Uint32Array; seeThrough: Uint8Array };
+    expect(t.boxes).toBeInstanceOf(BakedCollisionCoordinates);
+    expect(t.cellItems.length).toBeGreaterThan(1_000_000);
+    const old = restoreServerIsland(
+      json<WorldMeta>(WORLD_ASSETS.meta),
+      decoded.tables,
+      decoded.island as never,
+    ).island.solid;
+    const b = built.solid;
+    expect(old.boxCount).toBe(b.boxCount);
+    for (let i = 0; i < b.boxes.length; i += 7) expect(old.boxes.get(i)).toBe(b.boxes.get(i));
+    const next = sequence(5);
+    for (let k = 0; k < 3000; k++) {
+      const x = (next() - 0.5) * 8200,
+        z = (next() - 0.5) * 8200,
+        y = b.supportAt(x, z, 0.4, b.hf.heightAt(x, z) + 30);
+      expect(old.supportAt(x, z, 0.4, y + 0.4)).toBe(b.supportAt(x, z, 0.4, y + 0.4));
+      expect(old.blocked(x, y + 0.6, z, 1.8, 0.4)).toBe(b.blocked(x, y + 0.6, z, 1.8, 0.4));
+      const a = next() * 6.28;
+      expect(old.raycast(x, y + 1.5, z, Math.cos(a), -0.1, Math.sin(a), 120)).toEqual(
+        b.raycast(x, y + 1.5, z, Math.cos(a), -0.1, Math.sin(a), 120),
+      );
+    }
   });
 
   it("answers collision, support, sight and road-surface queries as the built world does", () => {
@@ -230,14 +281,18 @@ describe("the match server's baked island", () => {
     const tables = encoded.chunks
       .slice(0, encoded.tableChunks)
       .map((c) => c.buffer.slice(c.byteOffset, c.byteOffset + c.byteLength) as ArrayBuffer);
+    type Lists = { cellByteStart: Uint32Array; cellBytes: Uint8Array };
     const alone = decodeServerWorld(
       { ...encoded.manifest, chunks: tables.map((_, i) => String(i)) },
       tables,
       WORLD_ASSETS.revision,
-    ) as { cellItems: Uint32Array };
-    expect(alone.cellItems.length).toBeGreaterThan(1_000_000);
-    expect(alone.cellItems.length).toBe(
-      (built.solid as unknown as { cellItems: Uint32Array }).cellItems.length,
+    ) as Lists;
+    const own = built.solid as unknown as Lists;
+    expect(alone.cellBytes.length).toBeGreaterThan(1_000_000);
+    expect(Buffer.from(alone.cellBytes).equals(Buffer.from(own.cellBytes))).toBe(true);
+    expect(Array.from(alone.cellByteStart)).toEqual(Array.from(own.cellByteStart));
+    expect(cellList(alone.cellByteStart, alone.cellBytes, 0)).toEqual(
+      cellList(own.cellByteStart, own.cellBytes, 0),
     );
   });
 

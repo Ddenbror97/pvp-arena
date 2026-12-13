@@ -60,7 +60,9 @@ type Report = {
  * 2026-12-12: two matches held 115.9 (over, CI red); the Worker minified as deployed (its source
  * 6.5 → 1.9 MB), the path searches' x/z columns dropped (0.75 MB a match) and an ended match let
  * go of: 110.0 after a full collection. A match is about 4.4 MB more (5.3 before): five held
- * 122.5, where four held 126.4 before.)
+ * 122.5, where four held 126.4 before. 2026-12-13: the collision boxes kept once per model and
+ * the cell lists gap-coded (bake format 3, exact): 28.8 MB less, two matches hold 80.7, six 99.1.
+ * The budget stays 116.)
  */
 const HELD_BUDGET_MB = 116;
 
@@ -83,7 +85,7 @@ it("loads the baked island and holds two matches inside the budget through the g
   // collision file (22 MB once parsed) never read.
   expect(report.bakeUnusable).toBeUndefined();
   expect(report.island?.source).toBe("baked");
-  expect(report.files).toContain("/fps/br/server/island-v2.json");
+  expect(report.files).toContain("/fps/br/server/island-v3.json");
   expect(report.files).not.toContain(WORLD_ASSETS.collision);
   expect(report.files).not.toContain(WORLD_ASSETS.height);
   // A cold room is ready in about half a second here (ten when it built the island).

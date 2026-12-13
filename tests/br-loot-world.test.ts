@@ -460,7 +460,7 @@ describe("a whole match with its loot held compact", () => {
       const b = readFileSync("public" + p);
       return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
     };
-    const manifest = JSON.parse(readFileSync("public/fps/br/server/island-v2.json", "utf8"));
+    const manifest = JSON.parse(readFileSync("public/fps/br/server/island-v3.json", "utf8"));
     const meta = JSON.parse(readFileSync("public" + WORLD_ASSETS.meta, "utf8")) as WorldMeta;
     const decoded = decodeServerIsland(
       manifest,

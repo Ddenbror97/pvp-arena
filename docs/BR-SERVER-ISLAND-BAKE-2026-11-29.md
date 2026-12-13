@@ -62,7 +62,7 @@ If the bake cannot be read (a site deployed without it), the room builds the isl
 
 ## Deploy
 
-1. **Site first** (its build bakes the island and publishes `island-v2.json` and the chunks).
+1. **Site first** (its build bakes the island and publishes `island-v3.json`, `island-v2.json` and the chunks; format 3 since 2026-12-13, see BR-SHARED-ISLAND-MEMORY-2026-12-13.md).
 2. **Then the BR Worker** (`workers/fps/wrangler.br.jsonc`).
 
 Either order is safe: the site still publishes `world-v1.json` for the Worker of #402, and a new Worker without the new files builds the island itself (and says so in its log).

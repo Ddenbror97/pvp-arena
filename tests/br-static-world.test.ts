@@ -80,7 +80,8 @@ const CANOPY = new Set([
 
 describe("Project Island static world", () => {
   it("keeps the island's collision coordinate payload within the BR Worker budget", () => {
-    expect(world.boxes.byteLength).toBeLessThan(26 * 1024 * 1024);
+    // Instanced (collision-boxes.ts, 2026-12-13): 6.8 MB for 1.94 million boxes, 21.8 MB paged.
+    expect(world.boxes.byteLength).toBeLessThan(8 * 1024 * 1024);
   });
   it("places every layout model, each with collision data, on the flat building pads", () => {
     expect(layout.length).toBeGreaterThan(400);

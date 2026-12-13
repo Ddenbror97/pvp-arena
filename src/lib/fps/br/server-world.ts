@@ -1,3 +1,4 @@
+import { InstancedBoxes } from "./collision-boxes";
 import {
   BakedCollisionCoordinates,
   CollisionCoordinates,
@@ -11,9 +12,15 @@ export type ServerWorldManifest = { format: 1; revision: string; chunks: string[
  * The whole server island (server-island.ts): the collision tables and everything else a room
  * needs, so a cold room computes nothing. `chunks` begins with the tables' own chunks, which
  * the format 1 manifest lists alone.
+ *
+ * Format 3 (island-v3.json, 2026-12-13): the collision world's tables as StaticWorld keeps them
+ * since (instanced boxes, packed cell lists, flag bits). Format 2 (island-v2.json) has them as
+ * before; the bake still writes it for the rooms of the Worker deployed before, and a newer
+ * room reads it when the site has not been deployed with format 3 yet (StaticWorld.
+ * upgradeTables).
  */
 export type ServerIslandManifest = {
-  format: 2;
+  format: 2 | 3;
   revision: string;
   chunks: string[];
   tables: Packed;
@@ -32,6 +39,8 @@ export function encodeServerWorld(
   tables: Record<string, unknown>,
   revision: string,
   island?: Record<string, unknown>,
+  /** The island manifest's format: 3, or 2 for tables of the older format (legacyTables). */
+  format: 2 | 3 = 3,
 ) {
   const chunks: Uint8Array[] = [];
   let chunk = new Uint8Array(16 * 1024 * 1024),
@@ -69,6 +78,8 @@ export function encodeServerWorld(
       return { type: "Map", entries: [...value].map(([k, v]) => [encode(k), encode(v)]) };
     if (value instanceof CollisionCoordinates)
       return { type: "CollisionCoordinates", fields: encode({ ...value }) };
+    if (value instanceof InstancedBoxes)
+      return { type: "InstancedBoxes", fields: encode({ ...value }) };
     // A restored world's coordinates are views of a bake: bakes are made from built worlds.
     if (value instanceof BakedCollisionCoordinates)
       throw new Error("Baked collision coordinates cannot be baked again");
@@ -101,7 +112,7 @@ export function encodeServerWorld(
       tables: data,
     } satisfies ServerWorldManifest,
     islandManifest: {
-      format: 2,
+      format,
       revision,
       chunks: [] as string[],
       tables: data,
@@ -132,7 +143,7 @@ export function decodeServerIsland(
   revision: string,
 ): { tables: Record<string, unknown>; island: Record<string, unknown> } {
   if (
-    manifest.format !== 2 ||
+    (manifest.format !== 2 && manifest.format !== 3) ||
     manifest.revision !== revision ||
     chunks.length !== manifest.chunks.length
   )
@@ -158,6 +169,11 @@ function unpack(packed: Packed, chunks: ArrayBuffer[]): unknown {
     }
     if (value["type"] === "Map")
       return new Map((value["entries"] as Packed[][]).map(([k, v]) => [decode(k!), decode(v!)]));
+    if (value["type"] === "InstancedBoxes")
+      // Its arrays are views of the chunks: read where they lie.
+      return new InstancedBoxes(
+        decode(value["fields"]!) as ConstructorParameters<typeof InstancedBoxes>[0],
+      );
     if (value["type"] === "CollisionCoordinates") {
       // Read in place: no object or views a page (BakedCollisionCoordinates). A layout that
       // cannot be read so gets each page's own views, as before.
