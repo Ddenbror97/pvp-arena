@@ -30,11 +30,17 @@
  *             with --cleanup, what each cycle leaves behind shows a leak)
  *   --players=N  N players' sockets in each room (default 1; bots fill the other seats)
  *   --act     the players play (active simulated clients): they jump, open their parachutes,
- *             land, run with sprint, strafe and turns, jump and crouch, pick up the loot near
- *             them, get into the cars near them and drive, and shoot once they hold a gun, from
- *             what their snapshots show them, an input a tick as a client sends. The matches run
- *             in requests of --batch ticks (default 6 with --act, else 150), each player's inputs
- *             for those ticks sent before each
+ *             land, run with sprint, strafe and turns, jump and crouch, open the closed doors
+ *             they walk into, pick up the loot near them, get into the cars near them (a third
+ *             look for one out to 150 m) and drive, slash with the knife, and shoot once they
+ *             hold a gun, from what their snapshots show them, an input a tick as a client
+ *             sends. They walk straight at what they want (no path search): indoor loot behind
+ *             a wall stays out of reach, so few find a gun. report.players says what the room
+ *             answered (actions done and refused, shots it counted). With --active
+ *             the matches then run in real time from the plane on (a room closes a socket that
+ *             sends over 70 messages a second): the rooms' own minute stats (fps_room_stats:
+ *             the production tick timings) are in the report
+ *   --batch   ticks a request steps (default 150)
  *   --silent-ms  how long the rooms wait for a pong before closing a socket as dead (test
  *             only, default 600000). This script steps every room faster than real time in one
  *             process, and with six or more busy rooms their own timers fall seconds behind: a
@@ -102,7 +108,7 @@ const ROOMS = Math.max(1, Number(arg("rooms", 2))),
   // --players=N: N players' sockets in each room (default 1; bots take the other seats).
   PLAYERS = Math.max(1, Number(arg("players", 1))),
   ACT = process.argv.includes("--act"),
-  BATCH = Math.max(1, Math.min(300, Number(arg("batch", ACT ? 6 : 150)))),
+  BATCH = Math.max(1, Math.min(300, Number(arg("batch", 150)))),
   SILENT_MS = Number(arg("silent-ms", 600_000));
 if (HEAP > 0) process.env.MINIFLARE_WORKERD_V8_FLAGS = `--max-old-space-size=${HEAP}`;
 const MB = 1024 * 1024;
@@ -150,7 +156,29 @@ writeFileSync(
       stdin: {
         contents: `export { signAdmission } from "./src/lib/fps/ticket";
 export { BR_RULESET_VERSION } from "./src/lib/fps/br/ruleset";
-export { WORLD_ASSETS } from "./src/lib/fps/br/world";`,
+export { WORLD_ASSETS } from "./src/lib/fps/br/world";
+import { readFileSync, existsSync } from "node:fs";
+import { WORLD_ASSETS } from "./src/lib/fps/br/world";
+import { decodeServerIsland } from "./src/lib/fps/br/server-world";
+import { restoreServerIsland } from "./src/lib/fps/br/server-island";
+import { doorsOf } from "./src/lib/fps/br/doors";
+/** The island's doors as the rooms list them (id = index): x, z, y0 each, from the bake. */
+export function bakedDoors(publicDir) {
+  const read = (p) => {
+    const b = readFileSync(publicDir + p);
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+  };
+  const name = ["island-v3.json", "island-v2.json"].find((n) =>
+    existsSync(publicDir + "/fps/br/server/" + n),
+  );
+  const manifest = JSON.parse(readFileSync(publicDir + "/fps/br/server/" + name, "utf8"));
+  const decoded = decodeServerIsland(manifest, manifest.chunks.map(read), WORLD_ASSETS.revision);
+  const meta = JSON.parse(readFileSync(publicDir + WORLD_ASSETS.meta, "utf8"));
+  const { island } = restoreServerIsland(meta, decoded.tables, decoded.island);
+  const out = [];
+  for (const d of doorsOf(island.solid ?? island.world)?.doors ?? []) out.push([d.x, d.z, d.y0]);
+  return out;
+}`,
         resolveDir: ROOT,
         sourcefile: "worker-memory-helper.ts",
       },
@@ -162,9 +190,18 @@ export { WORLD_ASSETS } from "./src/lib/fps/br/world";`,
     })
   ).outputFiles[0].text,
 );
-const { signAdmission, BR_RULESET_VERSION, WORLD_ASSETS } = await import(
+const { signAdmission, BR_RULESET_VERSION, WORLD_ASSETS, bakedDoors } = await import(
   pathToFileURL(helperPath).href
 );
+// --act: the island's doors (what a client knows from the models it draws), in 16 m cells, so
+// a player opens a closed door it walks into as a player presses E.
+const DOOR_CELL = 16;
+const doorCells = new Map();
+const doorList = ACT ? bakedDoors(path.join(ROOT, "public")) : [];
+doorList.forEach(([x, z], id) => {
+  const key = `${Math.floor(x / DOOR_CELL)},${Math.floor(z / DOOR_CELL)}`;
+  (doorCells.get(key) ?? doorCells.set(key, []).get(key)).push(id);
+});
 
 const fetched = [];
 let failed = 0;
@@ -249,6 +286,9 @@ ws.onmessage = (e) => {
       !stage.startsWith("cleanup")
     )
       invalid.push(`${stage}: ${text.slice(0, 200)}`);
+    // The rooms' own minute of ticks (real time: what production logs).
+    if (text.includes('"fps_room_stats"'))
+      (report.roomStats ??= []).push({ stage, ...JSON.parse(text) });
     if (text.includes('"br_island_loaded"')) {
       report.island = JSON.parse(text);
       if (stage === "cold-start") stage = "first-match";
@@ -412,6 +452,7 @@ const join = async (matchId, sub) => {
   if (r.status !== 101) throw new Error(`socket ${r.status}: ${await r.text()}`);
   const socket = r.webSocket;
   const player = ACT ? newPlayer(socket, sub) : null;
+  if (player) player.driver = (player.seed >>> 0) % 3 === 0;
   if (player) (players.get(matchId) ?? players.set(matchId, []).get(matchId)).push(player);
   // A ping is answered, as a player's page does (`{"v":1,"type":"ping",…}`: a socket that never
   // answers is closed as dead, workers/fps/lifecycle.ts). With --act the snapshots are read too:
@@ -446,7 +487,12 @@ const newPlayer = (socket, sub) => ({
   vehicles: new Map(),
   driving: -1,
   armed: false,
-  // What it did (the run's evidence that the players played).
+  // The gun to draw (guns[] index → slot 0, 1, 3) and whether its magazine is empty.
+  draw: -1,
+  empty: false,
+  // A third of the players head for cars (out to 150 m) before loot.
+  driver: false,
+  // What it did (the run's evidence that the players played): what the room said it did.
   stats: {
     snapshots: 0,
     landed: false,
@@ -456,17 +502,27 @@ const newPlayer = (socket, sub) => ({
     entered: 0,
     drove: 0,
     shots: 0,
+    swings: 0,
+    ok: {},
+    refused: {},
     from: null,
   },
   wander: 0,
-  target: null,
   t: 0,
+  nextAct: 0,
+  drivingSince: null,
+  // Open doors (the snapshots' list, then its changes), and when it last tried each door.
+  open: new Set(),
+  doorTried: new Map(),
 });
 const see = (p, view) => {
   p.stats.snapshots++;
   if (view.you) {
     p.you = view.you;
-    if (view.you.phase === "ground" || view.you.phase === "swim") {
+    p.stats.shots = Math.max(p.stats.shots, view.you.recoil?.shots ?? 0);
+    // (The warm-up is on the ground too: landed means after the plane.)
+    if (view.you.phase === "plane") p.flown = true;
+    if (p.flown && (view.you.phase === "ground" || view.you.phase === "swim")) {
       p.stats.landed = true;
       p.stats.from ??= [view.you.x, view.you.z];
       p.stats.moved = Math.max(
@@ -475,7 +531,7 @@ const see = (p, view) => {
       );
     }
   }
-  for (const row of view.loot?.add ?? []) p.loot.set(row[0], [row[2], row[3], row[4]]);
+  for (const row of view.loot?.add ?? []) p.loot.set(row[0], [row[2], row[4], row[3]]);
   for (const id of view.loot?.del ?? []) p.loot.delete(id);
   for (const row of view.vehicles?.rows ?? [])
     p.vehicles.set(row[0], [row[2], row[4], row[11], row[12]]);
@@ -483,29 +539,49 @@ const see = (p, view) => {
   const driving = view.driving ?? -1;
   if (driving >= 0 && p.driving < 0) p.stats.entered++;
   p.driving = driving;
+  if (view.doors?.open) p.open = new Set(view.doors.open);
+  for (const c of view.doors?.changes ?? []) c & 1 ? p.open.add(c >> 1) : p.open.delete(c >> 1);
+  // The room's answer to each of its actions (ok, or why not): in the view's combat events.
+  for (const e of view.combat ?? [])
+    if (e.type === "act" && e.seat === p.you?.seat) {
+      const into = e.ok ? p.stats.ok : p.stats.refused;
+      const key = e.ok ? e.act : `${e.act}: ${e.reason}`;
+      into[key] = (into[key] ?? 0) + 1;
+    }
   if (view.kit) {
-    const guns = (view.kit.guns ?? []).filter(Boolean).length;
+    const guns = view.kit.guns ?? [];
     const got =
-      guns + (view.kit.bag?.length ?? 0) + (view.kit.helmet ? 1 : 0) + (view.kit.vest ? 1 : 0);
-    p.stats.got = Math.max(p.stats.got, got);
-    p.armed = guns > 0;
+      guns.filter(Boolean).length +
+      (view.kit.bag?.length ?? 0) +
+      (view.kit.helmet ? 1 : 0) +
+      (view.kit.vest ? 1 : 0);
+    // (The warm-up's rifle is taken away at take-off: only what a landed player got counts.)
+    if (p.stats.landed) p.stats.got = Math.max(p.stats.got, got);
+    p.armed = guns.some(Boolean);
+    const at = view.kit.active ?? -1;
+    p.draw = at === -1 ? guns.findIndex(Boolean) : -1;
+    p.empty = at !== -1 && guns[at] && guns[at].mag === 0;
   }
 };
-/** The nearest of `list` (Map id → [x, y?, z…]) to the player, within `range` m. */
-const nearest = (p, list, range, xz = (v) => [v[0], v[v.length === 4 ? 1 : 2]]) => {
+/** The nearest of `list` (Map id → [x, z, …]) to the player, within `range` m. */
+const nearest = (p, list, range, ok = () => true) => {
   let best = null,
     d = range;
   for (const [id, v] of list) {
-    const [x, z] = xz(v);
-    const k = Math.hypot(x - p.you.x, z - p.you.z);
-    if (k < d) ((d = k), (best = { id, x, z, d: k }));
+    if (!ok(v)) continue;
+    const k = Math.hypot(v[0] - p.you.x, v[1] - p.you.z);
+    if (k < d) ((d = k), (best = { id, x: v[0], z: v[1], d: k }));
   }
   return best;
 };
+/** An action, at most one every 10 ticks (a client's button presses, under the rate limit). */
 const act = (p, body) => {
+  if (p.t < p.nextAct) return false;
+  p.nextAct = p.t + 10;
   try {
     p.socket.send(JSON.stringify({ v: 1, type: "br-act", ...body }));
   } catch {}
+  return true;
 };
 /** The player's inputs for the next `n` ticks (and an action, now and then). */
 const play = (p, n) => {
@@ -524,38 +600,61 @@ const play = (p, n) => {
     input.forward = 1;
     input.dive = r(3) < 0.3;
   } else if (you) {
-    const vehicles = new Map([...p.vehicles].filter(([, v]) => v[2] < 0 && !v[3]));
-    // Driving: on along the road it is on, and out again after a while.
+    // Driving: on along the road it is on for 10 s or more, then out again.
     if (p.driving >= 0) {
+      p.drivingSince ??= p.t;
       p.stats.drove += n;
       input.forward = 1;
       input.strafe = Math.sin(p.t / 90) * 0.6;
-      if (r(4) < 0.006) act(p, { act: "exit" });
+      if (p.t - p.drivingSince > 300 && r(4) < 0.01) act(p, { act: "exit" });
     } else {
-      const loot = nearest(p, p.loot, 45);
-      const car = r(5) < 0.5 ? nearest(p, vehicles, 30) : null;
-      const goal = loot ?? car;
-      if (goal && goal.d < 2 && goal === loot && r(6) < 0.7) {
-        act(p, { act: "pickup", id: goal.id });
-        p.stats.pickups++;
-        p.loot.delete(goal.id);
-      } else if (goal && goal.d < 3.5 && goal === car) act(p, { act: "enter", id: goal.id });
+      p.drivingSince = null;
+      // A closed door it walks into: open it (E), once a few seconds a door.
+      const cx = Math.floor(you.x / DOOR_CELL),
+        cz = Math.floor(you.z / DOOR_CELL);
+      for (let a = cx - 1; a <= cx + 1; a++)
+        for (let b = cz - 1; b <= cz + 1; b++)
+          for (const id of doorCells.get(`${a},${b}`) ?? []) {
+            const [x, z, y0] = doorList[id];
+            if (p.open.has(id) || Math.hypot(x - you.x, z - you.z) > 1.3) continue;
+            if (Math.abs(y0 - you.y) > 1.5 || p.t - (p.doorTried.get(id) ?? -1e9) < 120) continue;
+            if (act(p, { act: "door", id })) p.doorTried.set(id, p.t);
+          }
+      // Loot on its own floor (a pickup reaches 2.6 m from the eyes); free, whole cars.
+      // (An item tried twice and still there is out of sight, behind a wall or in a cupboard:
+      // the player gives up on it, as a player whose prompt never shows.)
+      const loot = nearest(p, p.loot, 45, (v) => Math.abs(v[2] - you.y) < 1.6 && !(v[3] >= 2));
+      const car = nearest(p, p.vehicles, p.driver ? 150 : 30, (v) => v[2] < 0 && !v[3]);
+      const goal = p.driver ? (car ?? loot) : (loot ?? car);
+      if (goal && goal === loot && goal.d < 1.2) {
+        if (act(p, { act: "pickup", id: goal.id })) {
+          p.stats.pickups++;
+          const v = p.loot.get(goal.id);
+          v[3] = (v[3] ?? 0) + 1;
+        }
+      } else if (goal && goal === car && goal.d < 3) act(p, { act: "enter", id: goal.id });
       if (goal) input.yaw = Math.atan2(-(goal.x - you.x), -(goal.z - you.z));
       else {
         if (r(7) < 0.02) p.wander = r(8) * Math.PI * 2;
         input.yaw = p.wander;
       }
-      input.forward = goal && goal.d < 1 ? 0 : 1;
-      input.strafe = r(9) < 0.2 ? (r(10) < 0.5 ? -1 : 1) : 0;
+      input.forward = goal && goal.d < 0.8 ? 0 : 1;
+      input.strafe = goal && goal.d < 6 ? 0 : r(9) < 0.2 ? (r(10) < 0.5 ? -1 : 1) : 0;
       input.sprint = !goal || goal.d > 8;
       input.jump = r(11) < 0.03;
-      input.crouch = r(12) < 0.04;
-      // Armed: shoot now and then (a burst at whatever is ahead), aim down the sights.
-      if (p.armed && r(13) < 0.25) {
+      input.crouch = !goal && r(12) < 0.04;
+      // Armed: draw the gun, reload an empty one, and shoot now and then (a burst at whatever
+      // is ahead) down the sights.
+      if (p.draw >= 0) input.slot = p.draw === 2 ? 3 : p.draw;
+      else if (p.empty) input.reload = true;
+      else if (p.armed && r(13) < 0.25) {
         input.fire = true;
         input.aim = true;
         input.pitch = (r(14) - 0.5) * 0.3;
-        p.stats.shots += n;
+      } else if (!p.armed && r(13) < 0.1) {
+        // No gun yet: the Karambit's slash (the room's melee hit test).
+        input.fire = true;
+        p.stats.swings += n;
       }
     }
   }
@@ -586,9 +685,9 @@ const tick = async (matchId, n) => {
 };
 /** What each match has seen: its first answer (the loot as rolled) and its latest. */
 const seen = new Map();
-const tickAll = async (ids, n) => {
+const tickAll = async (ids, n, playing = true) => {
   for (const id of ids) {
-    for (const p of players.get(id) ?? []) play(p, n);
+    if (playing) for (const p of players.get(id) ?? []) play(p, n);
     const result = await tick(id, n);
     const s = seen.get(id) ?? { first: result };
     s.last = result;
@@ -643,10 +742,49 @@ try {
       await end(named("players"), at);
     }
     const result = {};
-    if (ACTIVE > 0) {
+    const grounded = () => ids.every((id) => seen.get(id)?.last.phase === "active");
+    if (ACTIVE > 0 && ACT) {
+      // The players play (--act): the warm-up in steps of 150 (they wait in it, as players do),
+      // then real time. The rooms step on their own timers, 30 a second, as in production; each
+      // player sends an input a tick and acts on its snapshots, as a client does (a room closes a
+      // socket over 70 messages a second, so the players cannot be run faster than real time).
+      // One step a match every two seconds reads how the matches stand.
+      at = begin(named("warm-up"));
+      const boarded = () =>
+        ids.every((id) => ["plane", "active"].includes(seen.get(id)?.last.phase));
+      for (let done = 0; done < FLIGHT_MAX && !boarded(); done += 150)
+        await tickAll(ids, 150, false);
+      await end(named("warm-up"), at);
+      const pace = setInterval(() => {
+        for (const id of ids) for (const p of players.get(id) ?? []) play(p, 1);
+      }, 1000 / 30);
+      try {
+        at = begin(named("flight"));
+        const flightEnd = Date.now() + (FLIGHT_MAX / 30) * 1000;
+        while (!grounded() && Date.now() < flightEnd) {
+          await new Promise((r) => setTimeout(r, 2000));
+          await tickAll(ids, 1, false);
+        }
+        await end(named("flight"), at);
+        if (!grounded()) throw new Error(`matches still in the air after ${FLIGHT_MAX} ticks`);
+        at = begin(named("active"));
+        const activeEnd = Date.now() + (ACTIVE / 30) * 1000;
+        while (Date.now() < activeEnd) {
+          await new Promise((r) => setTimeout(r, 2000));
+          await tickAll(ids, 1, false);
+        }
+      } finally {
+        clearInterval(pace);
+      }
+      await end(named("active"), at);
+      result.retainedMB = await collected(cycle === 1 ? SNAPSHOT : "");
+      result.matches = ids.map((id) => {
+        const { first, last } = seen.get(id);
+        return { ...last, lootTaken: first.lootLeft - last.lootLeft };
+      });
+    } else if (ACTIVE > 0) {
       // The warm-up and the flight, until every player of every match is on the ground.
       at = begin(named("flight"));
-      const grounded = () => ids.every((id) => seen.get(id)?.last.phase === "active");
       for (let done = 0; done < FLIGHT_MAX && !grounded(); done += BATCH) await tickAll(ids, BATCH);
       await end(named("flight"), at);
       if (!grounded()) throw new Error(`matches still in the air after ${FLIGHT_MAX} ticks`);
@@ -718,8 +856,18 @@ if (ACT) {
     drove: count((s) => s.drove > 0),
     entered: all.reduce((n, s) => n + s.entered, 0),
     shot: count((s) => s.shots > 0),
+    shots: all.reduce((n, s) => n + s.shots, 0),
+    swung: count((s) => s.swings > 0),
     snapshots: all.reduce((n, s) => n + s.snapshots, 0),
   };
+  // What the room answered to the players' actions: done, and refused (by reason).
+  const tally = (key) =>
+    all.reduce((into, s) => {
+      for (const [k, n] of Object.entries(s[key])) into[k] = (into[k] ?? 0) + n;
+      return into;
+    }, {});
+  report.players.ok = tally("ok");
+  report.players.refused = tally("refused");
 }
 report.filesMB = fetched.reduce((n, f) => n + f.MB, 0);
 report.files = fetched.map((f) => f.path);
