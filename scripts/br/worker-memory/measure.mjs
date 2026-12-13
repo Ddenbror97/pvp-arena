@@ -838,9 +838,9 @@ try {
 }
 sampling = false;
 await sampler;
-// Every match must have come down and played: one still waiting (started over), or not on the
-// ground, is not a running match.
-for (const [i, m] of (report.matches ?? []).entries())
+// With --active every match must have come down and played: one still waiting (started over),
+// or not on the ground, is not a running match. (Shorter runs stop where --ticks leaves them.)
+for (const [i, m] of ACTIVE > 0 ? (report.matches ?? []).entries() : [])
   if (m.phase !== "active" || m.aboard > 0 || m.landed < 80)
     invalid.push(`match ${i}: ${m.phase}, ${m.aboard} aboard, ${m.landed} landed`);
 report.invalid = invalid;
