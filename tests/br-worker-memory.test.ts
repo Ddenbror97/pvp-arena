@@ -83,7 +83,7 @@ it("loads the baked island and holds two matches inside the budget through the g
   // collision file (22 MB once parsed) never read.
   expect(report.bakeUnusable).toBeUndefined();
   expect(report.island?.source).toBe("baked");
-  expect(report.files).toContain("/fps/br/server/island-v2.json");
+  expect(report.files).toContain("/fps/br/server/island-v3.json");
   expect(report.files).not.toContain(WORLD_ASSETS.collision);
   expect(report.files).not.toContain(WORLD_ASSETS.height);
   // A cold room is ready in about half a second here (ten when it built the island).

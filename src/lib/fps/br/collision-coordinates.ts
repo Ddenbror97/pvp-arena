@@ -30,6 +30,11 @@ export class CollisionCoordinates {
     return page.values[page.codes ? page.codes[offset]! : offset]!;
   }
 
+  /** Box i's six coordinates (collision-boxes.ts BoxCoordinates). */
+  box(i: number, out: { [k: number]: number }) {
+    for (let k = 0; k < 6; k++) out[k] = this.get(i * 6 + k);
+  }
+
   get byteLength(): number {
     return this.pages.reduce(
       (sum, page) => sum + page.values.byteLength + (page.codes?.byteLength ?? 0),
@@ -149,5 +154,10 @@ export class BakedCollisionCoordinates {
     return this.valueViews[p]![
       this.valueAt[p]! + this.codeViews[p]![this.codeAt[p]! + (index & (PAGE - 1))]!
     ]!;
+  }
+
+  /** Box i's six coordinates (collision-boxes.ts BoxCoordinates). */
+  box(i: number, out: { [k: number]: number }) {
+    for (let k = 0; k < 6; k++) out[k] = this.get(i * 6 + k);
   }
 }

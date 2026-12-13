@@ -1,4 +1,11 @@
-import { CollisionCoordinates, type BakedCollisionCoordinates } from "./collision-coordinates";
+import {
+  cellList,
+  InstancedBoxesBuilder,
+  packBits,
+  packCellLists,
+  type BoxCoordinates,
+} from "./collision-boxes";
+import { CollisionCoordinates } from "./collision-coordinates";
 import type { Heightfield } from "./heightfield";
 import type { Placement } from "./layout";
 import {
@@ -177,26 +184,38 @@ export class StaticWorld {
   mine: MineVoids | null = null;
   readonly vegetation: VegetationWorld | null;
   /**
-   * World boxes, 6 floats each: x0, y0, z0, x1, y1, z1. Built: the pages the constructor made;
-   * restored from a bake, the bake's pages read where they lie (BakedCollisionCoordinates).
+   * World boxes, 6 floats each: x0, y0, z0, x1, y1, z1, as the placed models' boxes turned and
+   * moved (collision-boxes.ts: each model's boxes kept once, each placement a turn and a place;
+   * 2026-12-13, 21.8 → 6.8 MB). Restored from a bake, its arrays are read where they lie. (A
+   * bake of the older format restored by a newer room: its paged coordinates, collision-
+   * coordinates.ts.)
    */
-  readonly boxes: CollisionCoordinates | BakedCollisionCoordinates;
+  readonly boxes: BoxCoordinates;
   /** Each occupied cell has one dense slot in geographical order. The prefix per word
    * plus the count of occupied lower bits gives its slot without a per-cell Map entry. */
   private readonly occupied = new Uint32Array(Math.ceil((COLS * COLS) / 32));
   private readonly firstSlot = new Uint32Array(this.occupied.length);
-  private readonly cellStart: Uint32Array;
-  private readonly cellItems: Uint32Array;
+  /**
+   * Each slot's solid boxes, ascending, as gaps of a byte or so each (collision-boxes.ts
+   * packCellLists; 32-bit numbers held 11.7 MB, these 3.3): from `cellBytes[cellByteStart[s]]`
+   * to `cellBytes[cellByteStart[s + 1]]`.
+   */
+  private readonly cellByteStart: Uint32Array;
+  private readonly cellBytes: Uint8Array;
   /**
    * Boxes from `solidCount` on stop shots and sight only (collision-fill.ts): walls, trunks and
    * objects drawn solid that had no box. Bodies, grenades and loot ignore them, so no walk,
-   * door, ladder or loot spot changes. A cell's shot boxes are `shotItems[shotStart[slot] …]`.
+   * door, ladder or loot spot changes. A cell's shot boxes are packed as its solid ones, in
+   * `shotBytes` from `shotByteStart[slot]`.
    */
   readonly solidCount: number;
-  /** 1 for the solid boxes of see-through models (CollisionData.seeThrough): rays pass them. */
-  private readonly seeThrough: Uint8Array;
-  private readonly shotStart: Uint32Array;
-  private readonly shotItems: Uint32Array;
+  /**
+   * A bit a solid box (8 a byte), set for the see-through models' boxes (CollisionData.
+   * seeThrough): rays pass them. Empty when there are none.
+   */
+  private readonly seeThroughBits: Uint8Array;
+  private readonly shotByteStart: Uint32Array;
+  private readonly shotBytes: Uint8Array;
   /**
    * The query that last visited each box (a stamp; a byte: a box per entry is 1.9 million
    * entries, and the match room's memory is tight; `nextStamp` clears them when it wraps).
@@ -219,7 +238,8 @@ export class StaticWorld {
    */
   readonly slants: Float64Array;
   readonly slantCount: number;
-  private readonly slantBox: Uint8Array;
+  /** A bit a solid box (8 a byte), set for a slanted wall's staircase box. */
+  private readonly slantBoxBits: Uint8Array;
   /** The cells with a slanted wall in them (a bit each, as `occupied`), and the walls of each. */
   private readonly slantBits = new Uint32Array(Math.ceil((COLS * COLS) / 32));
   private readonly slantCells = new Map<number, Int32Array>();
@@ -276,7 +296,11 @@ export class StaticWorld {
     return tables;
   }
 
-  static fromBaked(hf: Heightfield, vegetation: VegetationWorld, tables: Record<string, unknown>) {
+  static fromBaked(hf: Heightfield, vegetation: VegetationWorld, baked: Record<string, unknown>) {
+    // (Tables of the older format, island-v2.json's, are upgraded first.)
+    const tables = StaticWorld.upgradeTables(baked);
+    for (const key of ["boxes", "cellByteStart", "cellBytes", "shotByteStart", "shotBytes"])
+      if (!tables[key]) throw new Error(`Baked collision tables lack ${key}`);
     const world: StaticWorld = Object.assign(Object.create(StaticWorld.prototype), tables, {
       hf,
       vegetation,
@@ -299,6 +323,92 @@ export class StaticWorld {
     });
     world.setCellCacheBudget(512 * 1024);
     return world;
+  }
+
+  /**
+   * A bake's tables of the format before 2026-12-13 (island-v2.json) in this one's: the cell
+   * lists packed, the per-box flags as bits. Their boxes stay the paged coordinates they are
+   * (collision-coordinates.ts: a room reads them as before). For a room that meets a site not
+   * yet deployed with the new bake; the new arrays are made, the old ones dropped.
+   */
+  static upgradeTables(tables: Record<string, unknown>): Record<string, unknown> {
+    if (tables["cellBytes"]) return tables;
+    const {
+      cellStart,
+      cellItems,
+      shotStart,
+      shotItems,
+      seeThrough,
+      slantBox,
+      ...rest
+    } = tables as Record<string, Uint32Array | Uint8Array | unknown>;
+    const cells = packCellLists(cellStart as Uint32Array, cellItems as Uint32Array),
+      shots = packCellLists(shotStart as Uint32Array, shotItems as Uint32Array);
+    return {
+      ...rest,
+      cellByteStart: cells.start,
+      cellBytes: cells.bytes,
+      shotByteStart: shots.start,
+      shotBytes: shots.bytes,
+      seeThroughBits: packBits(seeThrough as Uint8Array),
+      slantBoxBits: packBits(slantBox as Uint8Array),
+    };
+  }
+
+  /**
+   * This format's tables as the format before 2026-12-13 has them (island-v2.json, for rooms of
+   * the Worker before it while a deployment is half done): the paged coordinates, a 32-bit
+   * number per cell entry, a byte per box per flag. Deployment only.
+   */
+  static legacyTables(tables: Record<string, unknown>): Record<string, unknown> {
+    const {
+      boxes,
+      cellByteStart,
+      cellBytes,
+      shotByteStart,
+      shotBytes,
+      seeThroughBits,
+      slantBoxBits,
+      ...rest
+    } = tables as Record<string, unknown>;
+    const b = boxes as BoxCoordinates;
+    const coordinates = new CollisionCoordinates(b.length);
+    for (let i = 0; i < b.length; i++) coordinates.append(b.get(i));
+    const unpack = (start: Uint32Array, bytes: Uint8Array) => {
+      const slots = start.length - 1,
+        lists: number[][] = [];
+      let n = 0;
+      for (let s = 0; s < slots; s++) {
+        const list = cellList(start, bytes, s);
+        lists.push(list);
+        n += list.length;
+      }
+      const at = new Uint32Array(slots + 1),
+        items = new Uint32Array(n);
+      for (let s = 0, k = 0; s < slots; s++) {
+        at[s] = k;
+        for (const i of lists[s]!) items[k++] = i;
+      }
+      at[slots] = n;
+      return { at, items };
+    };
+    const cells = unpack(cellByteStart as Uint32Array, cellBytes as Uint8Array),
+      shots = unpack(shotByteStart as Uint32Array, shotBytes as Uint8Array);
+    const solid = tables["solidCount"] as number;
+    const flags = (bits: Uint8Array, length: number) =>
+      Uint8Array.from({ length }, (_, i) => (bits[i >>> 3]! >>> (i & 7)) & 1);
+    const through = seeThroughBits as Uint8Array,
+      slant = slantBoxBits as Uint8Array;
+    return {
+      ...rest,
+      boxes: coordinates,
+      cellStart: cells.at,
+      cellItems: cells.items,
+      shotStart: shots.at,
+      shotItems: shots.items,
+      seeThrough: flags(through, through.length ? solid : 0),
+      slantBox: flags(slant, slant.length ? solid : 0),
+    };
   }
 
   /** Bound decoded collision memory in a server isolate shared by multiple rooms. */
@@ -343,25 +453,49 @@ export class StaticWorld {
 
   /** The solid boxes of the cell in slot s as floats, lowest underside first. */
   private decodeCell(s: number): Float32Array {
-    const from = this.cellStart[s]!,
-      n = this.cellStart[s + 1]! - from;
+    // The cell's boxes in its own order (ascending), each read once.
+    // (Not a slanted wall's staircase: its prism is tested instead.)
+    const ids: number[] = [];
+    const bytes = this.cellBytes,
+      slant = this.slantBoxBits;
+    let i = -1;
+    for (let p = this.cellByteStart[s]!, e = this.cellByteStart[s + 1]!; p < e; ) {
+      let v = bytes[p++]!;
+      if (v > 0x7f) {
+        v &= 0x7f;
+        let shift = 7,
+          more: number;
+        do {
+          more = bytes[p++]!;
+          v |= (more & 0x7f) << shift;
+          shift += 7;
+        } while (more > 0x7f);
+      }
+      i += v + 1;
+      if (!((slant[i >>> 3]! >>> (i & 7)) & 1)) ids.push(i);
+    }
+    const n = ids.length,
+      read = new Float32Array(n * 6),
+      box = StaticWorld.CELL_BOX;
+    for (let q = 0; q < n; q++) {
+      this.boxes.box(ids[q]!, box);
+      for (let v = 0; v < 6; v++) read[q * 6 + v] = box[v]!;
+    }
     // By the lower of its two heights (its underside; a few boxes in the data are upside down,
     // top under underside, and the old queries took them as they are), ties in the cell's own
     // order: the result is the same on every machine.
-    // (Not a slanted wall's staircase: its prism is tested instead.)
-    const order = Array.from(this.cellItems.subarray(from, from + n)).filter(
-      (i) => !this.slantBox[i],
-    );
-    const b = this.boxes;
-    const low = (i: number) => Math.min(b.get(i * 6 + 1), b.get(i * 6 + 4));
-    order.sort((i, j) => low(i) - low(j) || i - j);
-    const out = new Float32Array(order.length * 6);
-    for (let q = 0; q < order.length; q++) {
-      const o = order[q]! * 6;
-      for (let v = 0; v < 6; v++) out[q * 6 + v] = b.get(o + v);
-    }
+    const low = (q: number) => Math.min(read[q * 6 + 1]!, read[q * 6 + 4]!);
+    const order = Array.from({ length: n }, (_, q) => q);
+    order.sort((a, b) => low(a) - low(b) || ids[a]! - ids[b]!);
+    const out = new Float32Array(n * 6);
+    for (let q = 0; q < n; q++) out.set(read.subarray(order[q]! * 6, order[q]! * 6 + 6), q * 6);
     return out;
   }
+
+  /** One box's coordinates, read for a query (queries never interleave). */
+  private static readonly BOX = new Float64Array(6);
+  /** The same for decoding a cell (decodeCell). */
+  private static readonly CELL_BOX = new Float64Array(6);
 
   /** A stamp for a new query (the stamps cleared and restarted when they run out). */
   private nextStamp() {
@@ -400,7 +534,6 @@ export class StaticWorld {
     }
     const solidCount = (this.solidCount = count);
     for (const p of placements) count += (shotModels[p.model]?.length ?? 0) / 6;
-    const boxes = (this.boxes = new CollisionCoordinates(count * 6));
     // Slanted walls: found once per model (its staircases, rebuilt), placed with it.
     const found = new Map<string, { used: Uint8Array; prisms: Float64Array }>();
     let walls = 0;
@@ -416,7 +549,7 @@ export class StaticWorld {
     }
     const slants = (this.slants = new Float64Array(walls * SLANT));
     this.slantCount = walls;
-    const slantBox = (this.slantBox = new Uint8Array(walls ? solidCount : 0));
+    const slantBox = new Uint8Array(walls ? solidCount : 0);
     {
       let base = 0,
         w = 0;
@@ -430,9 +563,9 @@ export class StaticWorld {
     }
     // The see-through models' boxes, in placement order as they are written below.
     const extraThrough = extraBoxes.some((b) => b[6] === 1);
-    const seeThrough = (this.seeThrough = new Uint8Array(
+    const seeThrough = new Uint8Array(
       collision.seeThrough?.length || extraThrough ? solidCount : 0,
-    ));
+    );
     if (extraThrough) {
       // The extra boxes follow every placement's model and body boxes.
       let base = 0;
@@ -451,28 +584,26 @@ export class StaticWorld {
         base += n;
       }
     }
-    const place = (p: Placement, list: number[][]) => {
-      for (const b of list) {
-        const [x0, y0, z0, x1, y1, z1] = turnBox(b, p.turn);
-        boxes.append(x0 + p.x);
-        boxes.append(y0 + p.y);
-        boxes.append(z0 + p.z);
-        boxes.append(x1 + p.x);
-        boxes.append(y1 + p.y);
-        boxes.append(z1 + p.z);
-      }
-    };
-    const placeFlat = (p: Placement, flat: ArrayLike<number> | undefined) => {
-      if (flat)
-        for (let o = 0; o < flat.length; o += 6)
-          place(p, [
-            [flat[o]!, flat[o + 1]!, flat[o + 2]!, flat[o + 3]!, flat[o + 4]!, flat[o + 5]!],
-          ]);
-    };
-    for (const p of placements) place(p, collision.models[p.model]!);
-    for (const p of placements) placeFlat(p, bodyModels[p.model]);
-    for (const b of extraBoxes) for (let k = 0; k < 6; k++) boxes.append(b[k]!);
-    for (const p of placements) placeFlat(p, shotModels[p.model]);
+    this.seeThroughBits = packBits(seeThrough);
+    this.slantBoxBits = packBits(slantBox);
+    // Each model's boxes once, each placement a turn and a place (collision-boxes.ts): the
+    // models' boxes, the fill's that stop bodies, the extra boxes as they are, then the fill's
+    // that stop shots, in that order (the boxes' numbers).
+    const built = new InstancedBoxesBuilder(count);
+    for (const p of placements) {
+      const rows = collision.models[p.model]!;
+      built.place(built.template(rows, rows), p.turn, p.x, p.y, p.z);
+    }
+    for (const p of placements) {
+      const flat = bodyModels[p.model];
+      if (flat) built.place(built.template(flat, flat, true), p.turn, p.x, p.y, p.z);
+    }
+    for (const b of extraBoxes) built.addRaw(b);
+    for (const p of placements) {
+      const flat = shotModels[p.model];
+      if (flat) built.place(built.template(flat, flat, true), p.turn, p.x, p.y, p.z);
+    }
+    const boxes = (this.boxes = built.finish());
     this.scratch = { seen: new Uint8Array(count), stamp: 0, slants: new Uint8Array(walls) };
     {
       const lists = new Map<number, number[]>();
@@ -500,13 +631,14 @@ export class StaticWorld {
       old: new Map(),
       bytes: 0,
     };
+    const read = new Float64Array(6);
     const eachCell = (visit: (key: number, box: number) => void) => {
       for (let i = 0; i < count; i++) {
-        const o = i * 6;
-        const c0 = this.cellIndex(boxes.get(o)),
-          c1 = this.cellIndex(boxes.get(o + 3)),
-          r0 = this.cellIndex(boxes.get(o + 2)),
-          r1 = this.cellIndex(boxes.get(o + 5));
+        boxes.box(i, read);
+        const c0 = this.cellIndex(read[0]!),
+          c1 = this.cellIndex(read[3]!),
+          r0 = this.cellIndex(read[2]!),
+          r1 = this.cellIndex(read[5]!);
         for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) visit(r * COLS + c, i);
       }
     };
@@ -518,8 +650,8 @@ export class StaticWorld {
       this.firstSlot[word] = slots;
       slots += bitCount(this.occupied[word]!);
     }
-    const start = (this.cellStart = new Uint32Array(slots + 1));
-    const shotStart = (this.shotStart = new Uint32Array(slots + 1));
+    const start = new Uint32Array(slots + 1);
+    const shotStart = new Uint32Array(slots + 1);
     eachCell((key, box) => {
       const counts = box >= solidCount ? shotStart : start;
       counts[this.slotOf(key)! + 1]!++;
@@ -528,8 +660,8 @@ export class StaticWorld {
       start[s + 1]! += start[s]!;
       shotStart[s + 1]! += shotStart[s]!;
     }
-    const items = (this.cellItems = new Uint32Array(start[slots]!));
-    const shotItems = (this.shotItems = new Uint32Array(shotStart[slots]!));
+    const items = new Uint32Array(start[slots]!);
+    const shotItems = new Uint32Array(shotStart[slots]!);
     const cursor = start.slice(0, slots);
     const shotCursor = shotStart.slice(0, slots);
     eachCell((key, box) => {
@@ -537,6 +669,13 @@ export class StaticWorld {
       if (box >= solidCount) shotItems[shotCursor[s]!++] = box;
       else items[cursor[s]!++] = box;
     });
+    // Kept packed (collision-boxes.ts packCellLists): the same lists in the same order.
+    const cells = packCellLists(start, items),
+      shots = packCellLists(shotStart, shotItems);
+    this.cellByteStart = cells.start;
+    this.cellBytes = cells.bytes;
+    this.shotByteStart = shots.start;
+    this.shotBytes = shots.bytes;
   }
 
   /** The packed index of a cell's boxes, or undefined for an empty cell. */
@@ -559,7 +698,7 @@ export class StaticWorld {
 
   /** Whether box i is part of a slanted wall's staircase (its prism stands for it: slants.ts). */
   isSlantBox(i: number): boolean {
-    return this.slantBox[i] === 1;
+    return ((this.slantBoxBits[i >>> 3]! >>> (i & 7)) & 1) === 1;
   }
 
   /** Calls `visit(offset into slants)` once for every slanted wall whose cells overlap x/z. */
@@ -636,11 +775,25 @@ export class StaticWorld {
       r1 = this.cellIndex(maxZ);
     // Most player hulls and support probes fit in one cell. A box occurs only once
     // in that cell, so deduplication stamps and typed-array writes do no useful work.
+    const bytes = this.cellBytes;
     if (c0 === c1 && r0 === r1) {
       const s = this.slotOf(r0 * COLS + c0);
-      if (s !== undefined)
-        for (let k = this.cellStart[s]!, e = this.cellStart[s + 1]!; k < e; k++)
-          visit(this.cellItems[k]!);
+      if (s === undefined) return;
+      let i = -1;
+      for (let p = this.cellByteStart[s]!, e = this.cellByteStart[s + 1]!; p < e; ) {
+        let v = bytes[p++]!;
+        if (v > 0x7f) {
+          v &= 0x7f;
+          let shift = 7,
+            more: number;
+          do {
+            more = bytes[p++]!;
+            v |= (more & 0x7f) << shift;
+            shift += 7;
+          } while (more > 0x7f);
+        }
+        visit((i += v + 1));
+      }
       return;
     }
     const stamp = this.nextStamp(),
@@ -649,8 +802,20 @@ export class StaticWorld {
       for (let c = c0; c <= c1; c++) {
         const s = this.slotOf(r * COLS + c);
         if (s === undefined) continue;
-        for (let k = this.cellStart[s]!, e = this.cellStart[s + 1]!; k < e; k++) {
-          const i = this.cellItems[k]!;
+        let i = -1;
+        for (let p = this.cellByteStart[s]!, e = this.cellByteStart[s + 1]!; p < e; ) {
+          let v = bytes[p++]!;
+          if (v > 0x7f) {
+            v &= 0x7f;
+            let shift = 7,
+              more: number;
+            do {
+              more = bytes[p++]!;
+              v |= (more & 0x7f) << shift;
+              shift += 7;
+            } while (more > 0x7f);
+          }
+          i += v + 1;
           if (seen[i] === stamp) continue;
           seen[i] = stamp;
           visit(i);
@@ -665,18 +830,18 @@ export class StaticWorld {
    */
   topBetween(x: number, z: number, radius: number, y0: number, y1: number): boolean {
     let hit = false;
-    const b = this.boxes;
+    const b = StaticWorld.BOX;
     this.forEachBox(x - radius, z - radius, x + radius, z + radius, (i) => {
-      if (hit || this.slantBox[i]) return;
-      const o = i * 6;
-      const t = b.get(o + 4);
+      if (hit || this.isSlantBox(i)) return;
+      this.boxes.box(i, b);
+      const t = b[4]!;
       if (
         t >= y0 &&
         t <= y1 &&
-        x + radius > b.get(o) &&
-        x - radius < b.get(o + 3) &&
-        z + radius > b.get(o + 2) &&
-        z - radius < b.get(o + 5)
+        x + radius > b[0]! &&
+        x - radius < b[3]! &&
+        z + radius > b[2]! &&
+        z - radius < b[5]!
       )
         hit = true;
     });
@@ -871,7 +1036,10 @@ export class StaticWorld {
     }
     const limit = best ? best.distance : maxDistance;
     // Walk the ray in steps of one cell and test the boxes of the cells it crosses.
-    const b = this.boxes;
+    const boxes = this.boxes,
+      b = StaticWorld.BOX,
+      through = this.seeThroughBits,
+      slantBits = this.slantBoxBits;
     const steps = Math.ceil(limit / CELL) + 1;
     let nearest = limit;
     let boxHit = false,
@@ -894,48 +1062,59 @@ export class StaticWorld {
       for (let r = r0; r <= r1; r++)
         for (let c = c0; c <= c1; c++) {
           const cs = this.slotOf(r * COLS + c);
-          // The cell's solid boxes, then its shot-only boxes (k past the first list's end).
-          const e0 = cs === undefined ? 0 : this.cellStart[cs + 1]!,
-            k1 = cs === undefined ? 0 : this.shotStart[cs]!,
-            e = cs === undefined ? 0 : solidOnly ? e0 : e0 + this.shotStart[cs + 1]! - k1;
-          for (let k = cs === undefined ? 0 : this.cellStart[cs]!; k < e; k++) {
-            const i = k < e0 ? this.cellItems[k]! : this.shotItems[k1 + k - e0]!;
-            if (seen[i] === stamp) continue;
-            seen[i] = stamp;
-            if (k < e0 && this.slantBox[i]) continue;
-            // A see-through fence: bodies only.
-            if (k < e0 && this.seeThrough.length && this.seeThrough[i]) continue;
-            const o = i * 6;
-            // A shot-only box the ray starts in doesn't stop it: a body (or a grenade) that
-            // stands in one, which it can, still sees, shoots and blasts out of it.
-            if (
-              k >= e0 &&
-              ox > b.get(o) &&
-              ox < b.get(o + 3) &&
-              oy > b.get(o + 1) &&
-              oy < b.get(o + 4) &&
-              oz > b.get(o + 2) &&
-              oz < b.get(o + 5)
-            )
-              continue;
-            const t = slab(
-              ox,
-              oy,
-              oz,
-              dx,
-              dy,
-              dz,
-              b.get(o),
-              b.get(o + 1),
-              b.get(o + 2),
-              b.get(o + 3),
-              b.get(o + 4),
-              b.get(o + 5),
-            );
-            if (t < nearest) {
-              nearest = t;
-              boxHit = true;
-              boxIndex = i;
+          // The cell's solid boxes, then its shot-only boxes (`shot`: the second list).
+          if (cs !== undefined) {
+            let bytes = this.cellBytes,
+              p = this.cellByteStart[cs]!,
+              e = this.cellByteStart[cs + 1]!,
+              i = -1,
+              shot = false;
+            for (;;) {
+              if (p >= e) {
+                if (shot || solidOnly) break;
+                shot = true;
+                bytes = this.shotBytes;
+                p = this.shotByteStart[cs]!;
+                e = this.shotByteStart[cs + 1]!;
+                i = -1;
+                continue;
+              }
+              let v = bytes[p++]!;
+              if (v > 0x7f) {
+                v &= 0x7f;
+                let shift = 7,
+                  more: number;
+                do {
+                  more = bytes[p++]!;
+                  v |= (more & 0x7f) << shift;
+                  shift += 7;
+                } while (more > 0x7f);
+              }
+              i += v + 1;
+              if (seen[i] === stamp) continue;
+              seen[i] = stamp;
+              if (!shot && (slantBits[i >>> 3]! >>> (i & 7)) & 1) continue;
+              // A see-through fence: bodies only.
+              if (!shot && through.length && (through[i >>> 3]! >>> (i & 7)) & 1) continue;
+              boxes.box(i, b);
+              // A shot-only box the ray starts in doesn't stop it: a body (or a grenade) that
+              // stands in one, which it can, still sees, shoots and blasts out of it.
+              if (
+                shot &&
+                ox > b[0]! &&
+                ox < b[3]! &&
+                oy > b[1]! &&
+                oy < b[4]! &&
+                oz > b[2]! &&
+                oz < b[5]!
+              )
+                continue;
+              const t = slab(ox, oy, oz, dx, dy, dz, b[0]!, b[1]!, b[2]!, b[3]!, b[4]!, b[5]!);
+              if (t < nearest) {
+                nearest = t;
+                boxHit = true;
+                boxIndex = i;
+              }
             }
           }
           // The cell's slanted walls (numbered after the boxes).
