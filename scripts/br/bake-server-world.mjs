@@ -63,9 +63,7 @@ if (published(islandPath) && published(legacyPath)) {
 }
 const modulePath = ".wrangler/server-world/bake-" + digest + ".mjs";
 writeFileSync(modulePath, built.outputFiles[0].contents);
-const { result, legacy, summary } = await import(
-  pathToFileURL(process.cwd() + "/" + modulePath)
-);
+const { result, legacy, summary } = await import(pathToFileURL(process.cwd() + "/" + modulePath));
 for (const file of readdirSync(dir)) if (file.endsWith(".bin")) rmSync(dir + "/" + file);
 /** A chunk's file, named by its bytes: the same bytes in both manifests are one file. */
 const written = new Set();

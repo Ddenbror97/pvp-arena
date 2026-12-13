@@ -91,6 +91,8 @@ export type CollisionData = {
 
 const CELL = 4;
 const COLS = Math.ceil((2 * WORLD_HALF) / CELL);
+/** Blocks of 8 × 8 cells a side (StaticWorld.slantBlocks). */
+const SLANT_BLOCK_COLS = Math.ceil(COLS / 8);
 /** The last query stamp a byte holds (StaticWorld.scratch): the next clears them all. */
 const STAMP_MAX = 0xff;
 
@@ -240,8 +242,14 @@ export class StaticWorld {
   readonly slantCount: number;
   /** A bit a solid box (8 a byte), set for a slanted wall's staircase box. */
   private readonly slantBoxBits: Uint8Array;
-  /** The cells with a slanted wall in them (a bit each, as `occupied`), and the walls of each. */
-  private readonly slantBits = new Uint32Array(Math.ceil((COLS * COLS) / 32));
+  /**
+   * The 32 m blocks (8 × 8 cells) with a slanted wall in them, a bit each, and the walls of each
+   * cell. (A bit a 4 m cell was 0.75 MB for the island's 512 such cells, 2026-12-13: a cell of a
+   * block with one asks the map, any other is passed over as before.)
+   */
+  private readonly slantBlocks = new Uint32Array(
+    Math.ceil((SLANT_BLOCK_COLS * SLANT_BLOCK_COLS) / 32),
+  );
   private readonly slantCells = new Map<number, Int32Array>();
   /**
    * The cells bodies are in, decoded: each one's solid boxes as plain floats (6 a box), lowest
@@ -299,7 +307,14 @@ export class StaticWorld {
   static fromBaked(hf: Heightfield, vegetation: VegetationWorld, baked: Record<string, unknown>) {
     // (Tables of the older format, island-v2.json's, are upgraded first.)
     const tables = StaticWorld.upgradeTables(baked);
-    for (const key of ["boxes", "cellByteStart", "cellBytes", "shotByteStart", "shotBytes"])
+    for (const key of [
+      "boxes",
+      "cellByteStart",
+      "cellBytes",
+      "shotByteStart",
+      "shotBytes",
+      "slantBlocks",
+    ])
       if (!tables[key]) throw new Error(`Baked collision tables lack ${key}`);
     const world: StaticWorld = Object.assign(Object.create(StaticWorld.prototype), tables, {
       hf,
@@ -340,18 +355,28 @@ export class StaticWorld {
       shotItems,
       seeThrough,
       slantBox,
+      slantBits: _slantBits,
       ...rest
     } = tables as Record<string, Uint32Array | Uint8Array | unknown>;
+    const slantBlocks = new Uint32Array(Math.ceil((SLANT_BLOCK_COLS * SLANT_BLOCK_COLS) / 32));
+    for (const key of (rest["slantCells"] as Map<number, Int32Array>).keys()) {
+      const block = (Math.floor(key / COLS) >>> 3) * SLANT_BLOCK_COLS + ((key % COLS) >>> 3);
+      slantBlocks[block >>> 5]! |= 1 << (block & 31);
+    }
     const cells = packCellLists(cellStart as Uint32Array, cellItems as Uint32Array),
       shots = packCellLists(shotStart as Uint32Array, shotItems as Uint32Array);
     return {
       ...rest,
+      // A copy: the older bake has the slanted walls in the chunk of the lists dropped here,
+      // and a view of it kept that chunk's 16 MB alive.
+      slants: (rest["slants"] as Float64Array).slice(),
       cellByteStart: cells.start,
       cellBytes: cells.bytes,
       shotByteStart: shots.start,
       shotBytes: shots.bytes,
       seeThroughBits: packBits(seeThrough as Uint8Array),
       slantBoxBits: packBits(slantBox as Uint8Array),
+      slantBlocks,
     };
   }
 
@@ -369,8 +394,12 @@ export class StaticWorld {
       shotBytes,
       seeThroughBits,
       slantBoxBits,
+      slantBlocks: _slantBlocks,
       ...rest
     } = tables as Record<string, unknown>;
+    const slantBits = new Uint32Array(Math.ceil((COLS * COLS) / 32));
+    for (const key of (rest["slantCells"] as Map<number, Int32Array>).keys())
+      slantBits[key >>> 5]! |= 1 << (key & 31);
     const b = boxes as BoxCoordinates;
     const coordinates = new CollisionCoordinates(b.length);
     for (let i = 0; i < b.length; i++) coordinates.append(b.get(i));
@@ -408,6 +437,7 @@ export class StaticWorld {
       shotItems: shots.items,
       seeThrough: flags(through, through.length ? solid : 0),
       slantBox: flags(slant, slant.length ? solid : 0),
+      slantBits,
     };
   }
 
@@ -459,7 +489,7 @@ export class StaticWorld {
     const bytes = this.cellBytes,
       slant = this.slantBoxBits;
     let i = -1;
-    for (let p = this.cellByteStart[s]!, e = this.cellByteStart[s + 1]!; p < e; ) {
+    for (let p = this.cellByteStart[s]!, e = this.cellByteStart[s + 1]!; p < e;) {
       let v = bytes[p++]!;
       if (v > 0x7f) {
         v &= 0x7f;
@@ -616,7 +646,8 @@ export class StaticWorld {
         for (let r = r0; r <= r1; r++)
           for (let c = c0; c <= c1; c++) {
             const key = r * COLS + c;
-            this.slantBits[key >>> 5]! |= 1 << (key & 31);
+            const block = (r >>> 3) * SLANT_BLOCK_COLS + (c >>> 3);
+            this.slantBlocks[block >>> 5]! |= 1 << (block & 31);
             let l = lists.get(key);
             if (!l) lists.set(key, (l = []));
             l.push(w);
@@ -693,7 +724,10 @@ export class StaticWorld {
   /** The slanted walls in the cell at column c, row r (undefined: none). */
   private cellSlants(c: number, r: number): Int32Array | undefined {
     const key = r * COLS + c;
-    return this.slantBits[key >>> 5]! & (1 << (key & 31)) ? this.slantCells.get(key) : undefined;
+    const block = (r >>> 3) * SLANT_BLOCK_COLS + (c >>> 3);
+    return this.slantBlocks[block >>> 5]! & (1 << (block & 31))
+      ? this.slantCells.get(key)
+      : undefined;
   }
 
   /** Whether box i is part of a slanted wall's staircase (its prism stands for it: slants.ts). */
@@ -780,7 +814,7 @@ export class StaticWorld {
       const s = this.slotOf(r0 * COLS + c0);
       if (s === undefined) return;
       let i = -1;
-      for (let p = this.cellByteStart[s]!, e = this.cellByteStart[s + 1]!; p < e; ) {
+      for (let p = this.cellByteStart[s]!, e = this.cellByteStart[s + 1]!; p < e;) {
         let v = bytes[p++]!;
         if (v > 0x7f) {
           v &= 0x7f;
@@ -803,7 +837,7 @@ export class StaticWorld {
         const s = this.slotOf(r * COLS + c);
         if (s === undefined) continue;
         let i = -1;
-        for (let p = this.cellByteStart[s]!, e = this.cellByteStart[s + 1]!; p < e; ) {
+        for (let p = this.cellByteStart[s]!, e = this.cellByteStart[s + 1]!; p < e;) {
           let v = bytes[p++]!;
           if (v > 0x7f) {
             v &= 0x7f;

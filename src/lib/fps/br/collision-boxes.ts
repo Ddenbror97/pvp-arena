@@ -41,7 +41,9 @@ export type BoxOut = { [k: number]: number };
  * For `get`: coordinate k (0…5) of a box turned t quarter turns is SIGN · template[SRC] + the
  * place's x, y or z (k % 3); the tables are turnBox's cases (static-world.ts).
  */
+// prettier-ignore
 const SRC = Int8Array.of(0, 1, 2, 3, 4, 5, 2, 1, 3, 5, 4, 0, 3, 1, 5, 0, 4, 2, 5, 1, 0, 2, 4, 3);
+// prettier-ignore
 const SIGN = Int8Array.of(1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1, -1, -1, 1, -1, -1, 1, -1, -1, 1, 1, -1, 1, 1);
 
 export class InstancedBoxes implements BoxCoordinates {
@@ -375,7 +377,7 @@ export function packCellLists(
 export function cellList(start: Uint32Array, bytes: Uint8Array, s: number): number[] {
   const out: number[] = [];
   let i = -1;
-  for (let p = start[s]!, e = start[s + 1]!; p < e; ) {
+  for (let p = start[s]!, e = start[s + 1]!; p < e;) {
     let v = bytes[p++]!;
     if (v > 0x7f) {
       v &= 0x7f;

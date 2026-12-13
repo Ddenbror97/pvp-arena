@@ -12,8 +12,8 @@
  *   node scripts/br/worker-memory/measure.mjs [--rooms=2] --active=1800 [--cleanup] [--json]
  *
  *   --rooms   rooms opened in the one isolate (the second asks while the island is loading)
- *             (Six or more: this script's pongs fall behind while it ticks them all, rooms close
- *             their players as dead and start over in "waiting": read the matches' phases.)
+ *             (Ten and more run: see --silent-ms. A run where a room let a match go or closed a
+ *             player's socket before the cleanup is reported INVALID and exits 3.)
  *   --ticks   ticks each match then runs (30 a second; 3,600 are the warm-up)
  *   --active  instead of --ticks: run every match through the warm-up and the flight until all
  *             its players are on the ground ("flight", at most --flight-max ticks), then this
@@ -29,6 +29,18 @@
  *   --cycles=K  the rooms' whole life K times over in the one isolate (new matches each time:
  *             with --cleanup, what each cycle leaves behind shows a leak)
  *   --players=N  N players' sockets in each room (default 1; bots fill the other seats)
+ *   --act     the players play (active simulated clients): they jump, open their parachutes,
+ *             land, run with sprint, strafe and turns, jump and crouch, pick up the loot near
+ *             them, get into the cars near them and drive, and shoot once they hold a gun, from
+ *             what their snapshots show them, an input a tick as a client sends. The matches run
+ *             in requests of --batch ticks (default 6 with --act, else 150), each player's inputs
+ *             for those ticks sent before each
+ *   --silent-ms  how long the rooms wait for a pong before closing a socket as dead (test
+ *             only, default 600000). This script steps every room faster than real time in one
+ *             process, and with six or more busy rooms their own timers fall seconds behind: a
+ *             ping's answer waited behind the steps for over the production 20 s and the room
+ *             closed the player as dead (2026-12-12's limit of five rooms). The rooms' own
+ *             liveness is tested elsewhere (tests/br-runtime.test.ts); here it only voided runs.
  *   --snapshot=FILE  a heap snapshot after the full collection with the matches (and with
  *             --cleanup FILE-cleanup once they are let go): node scripts/br/worker-memory/attribute.mjs
  *             FILE says what holds the megabytes
@@ -88,7 +100,10 @@ const ROOMS = Math.max(1, Number(arg("rooms", 2))),
   // (scripts/br/worker-memory/attribute.mjs reads it: what holds the megabytes).
   SNAPSHOT = arg("snapshot", ""),
   // --players=N: N players' sockets in each room (default 1; bots take the other seats).
-  PLAYERS = Math.max(1, Number(arg("players", 1)));
+  PLAYERS = Math.max(1, Number(arg("players", 1))),
+  ACT = process.argv.includes("--act"),
+  BATCH = Math.max(1, Math.min(300, Number(arg("batch", ACT ? 6 : 150)))),
+  SILENT_MS = Number(arg("silent-ms", 600_000));
 if (HEAP > 0) process.env.MINIFLARE_WORKERD_V8_FLAGS = `--max-old-space-size=${HEAP}`;
 const MB = 1024 * 1024;
 const secret = "isolated-br-memory-probe-".repeat(3);
@@ -171,6 +186,7 @@ const mf = new Miniflare(
       ALLOWED_ORIGIN: origin,
       BR_TEST_HOOKS: "1",
       BR_TEST_EMPTY_ROOM_MS: String(EMPTY_ROOM_MS),
+      FPS_TEST_SILENT_MS: String(SILENT_MS),
     },
     outboundService: async (request) => {
       const url = new URL(request.url);
@@ -218,6 +234,8 @@ const report = {
 };
 let nextId = 0,
   stage = "idle";
+/** Why a run is not what was asked for (a room let its match go, a socket closed early). */
+const invalid = [];
 const waiting = new Map();
 const snapshotChunks = [];
 ws.onmessage = (e) => {
@@ -225,6 +243,12 @@ ws.onmessage = (e) => {
   if (m.method === "Runtime.consoleAPICalled") {
     // The Worker's own line when the island is in: the cold start ends there.
     const text = m.params.args.map((a) => a.value ?? a.description ?? "").join(" ");
+    // A match let go of, or a player closed as dead, before the cleanup: not the run asked for.
+    if (
+      (text.includes('"fps_match_closed"') || text.includes('"br_player_silent"')) &&
+      !stage.startsWith("cleanup")
+    )
+      invalid.push(`${stage}: ${text.slice(0, 200)}`);
     if (text.includes('"br_island_loaded"')) {
       report.island = JSON.parse(text);
       if (stage === "cold-start") stage = "first-match";
@@ -387,17 +411,158 @@ const join = async (matchId, sub) => {
   );
   if (r.status !== 101) throw new Error(`socket ${r.status}: ${await r.text()}`);
   const socket = r.webSocket;
-  // Read and dropped: the room sends what it sends to a player; a ping is answered, as a
-  // player's page does (`{"v":1,"type":"ping",…}`: a socket that never answers is closed as
-  // dead after 20 s since 2026-12-09, workers/fps/lifecycle.ts).
+  const player = ACT ? newPlayer(socket, sub) : null;
+  if (player) (players.get(matchId) ?? players.set(matchId, []).get(matchId)).push(player);
+  // A ping is answered, as a player's page does (`{"v":1,"type":"ping",…}`: a socket that never
+  // answers is closed as dead, workers/fps/lifecycle.ts). With --act the snapshots are read too:
+  // what the player sees is what it plays on.
   socket.addEventListener("message", (e) => {
-    if (typeof e.data !== "string" || !e.data.slice(0, 24).includes('"type":"ping"')) return;
-    try {
-      socket.send(JSON.stringify({ v: 1, type: "pong", id: JSON.parse(e.data).id }));
-    } catch {}
+    if (typeof e.data !== "string") return;
+    const head = e.data.slice(0, 40);
+    if (head.includes('"type":"ping"'))
+      try {
+        socket.send(JSON.stringify({ v: 1, type: "pong", id: JSON.parse(e.data).id }));
+      } catch {}
+    else if (player && head.includes('"type":"br-snapshot"')) see(player, JSON.parse(e.data));
+  });
+  socket.addEventListener("close", (e) => {
+    if (!stage.startsWith("cleanup") && !closing)
+      invalid.push(`${stage}: a player's socket closed (${e.code} ${e.reason})`);
   });
   socket.accept();
   sockets.push(socket);
+};
+
+// ---- active simulated clients (--act): what a player does, from what its snapshots show it
+/** By match: its players' state. */
+const players = new Map();
+let closing = false;
+const newPlayer = (socket, sub) => ({
+  socket,
+  seed: [...sub].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7),
+  seq: 0,
+  you: null,
+  loot: new Map(),
+  vehicles: new Map(),
+  driving: -1,
+  armed: false,
+  // What it did (the run's evidence that the players played).
+  stats: {
+    snapshots: 0,
+    landed: false,
+    moved: 0,
+    pickups: 0,
+    got: 0,
+    entered: 0,
+    drove: 0,
+    shots: 0,
+    from: null,
+  },
+  wander: 0,
+  target: null,
+  t: 0,
+});
+const see = (p, view) => {
+  p.stats.snapshots++;
+  if (view.you) {
+    p.you = view.you;
+    if (view.you.phase === "ground" || view.you.phase === "swim") {
+      p.stats.landed = true;
+      p.stats.from ??= [view.you.x, view.you.z];
+      p.stats.moved = Math.max(
+        p.stats.moved,
+        Math.hypot(view.you.x - p.stats.from[0], view.you.z - p.stats.from[1]),
+      );
+    }
+  }
+  for (const row of view.loot?.add ?? []) p.loot.set(row[0], [row[2], row[3], row[4]]);
+  for (const id of view.loot?.del ?? []) p.loot.delete(id);
+  for (const row of view.vehicles?.rows ?? [])
+    p.vehicles.set(row[0], [row[2], row[4], row[11], row[12]]);
+  for (const id of view.vehicles?.gone ?? []) p.vehicles.delete(id);
+  const driving = view.driving ?? -1;
+  if (driving >= 0 && p.driving < 0) p.stats.entered++;
+  p.driving = driving;
+  if (view.kit) {
+    const guns = (view.kit.guns ?? []).filter(Boolean).length;
+    const got =
+      guns + (view.kit.bag?.length ?? 0) + (view.kit.helmet ? 1 : 0) + (view.kit.vest ? 1 : 0);
+    p.stats.got = Math.max(p.stats.got, got);
+    p.armed = guns > 0;
+  }
+};
+/** The nearest of `list` (Map id → [x, y?, z…]) to the player, within `range` m. */
+const nearest = (p, list, range, xz = (v) => [v[0], v[v.length === 4 ? 1 : 2]]) => {
+  let best = null,
+    d = range;
+  for (const [id, v] of list) {
+    const [x, z] = xz(v);
+    const k = Math.hypot(x - p.you.x, z - p.you.z);
+    if (k < d) ((d = k), (best = { id, x, z, d: k }));
+  }
+  return best;
+};
+const act = (p, body) => {
+  try {
+    p.socket.send(JSON.stringify({ v: 1, type: "br-act", ...body }));
+  } catch {}
+};
+/** The player's inputs for the next `n` ticks (and an action, now and then). */
+const play = (p, n) => {
+  p.t += n;
+  const r = (k) => {
+    const h = Math.imul(p.seed ^ (p.t * 2654435761) ^ (k * 40503), 0x9e3779b1);
+    return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+  };
+  const input = { forward: 0, strafe: 0, yaw: 0 };
+  const you = p.you;
+  if (you?.phase === "plane") input.jumpOut = r(1) < 0.04;
+  else if (you?.phase === "freefall") {
+    input.forward = 1;
+    input.deploy = you.y < 900 || r(2) < 0.05;
+  } else if (you?.phase === "parachute") {
+    input.forward = 1;
+    input.dive = r(3) < 0.3;
+  } else if (you) {
+    const vehicles = new Map([...p.vehicles].filter(([, v]) => v[2] < 0 && !v[3]));
+    // Driving: on along the road it is on, and out again after a while.
+    if (p.driving >= 0) {
+      p.stats.drove += n;
+      input.forward = 1;
+      input.strafe = Math.sin(p.t / 90) * 0.6;
+      if (r(4) < 0.006) act(p, { act: "exit" });
+    } else {
+      const loot = nearest(p, p.loot, 45);
+      const car = r(5) < 0.5 ? nearest(p, vehicles, 30) : null;
+      const goal = loot ?? car;
+      if (goal && goal.d < 2 && goal === loot && r(6) < 0.7) {
+        act(p, { act: "pickup", id: goal.id });
+        p.stats.pickups++;
+        p.loot.delete(goal.id);
+      } else if (goal && goal.d < 3.5 && goal === car) act(p, { act: "enter", id: goal.id });
+      if (goal) input.yaw = Math.atan2(-(goal.x - you.x), -(goal.z - you.z));
+      else {
+        if (r(7) < 0.02) p.wander = r(8) * Math.PI * 2;
+        input.yaw = p.wander;
+      }
+      input.forward = goal && goal.d < 1 ? 0 : 1;
+      input.strafe = r(9) < 0.2 ? (r(10) < 0.5 ? -1 : 1) : 0;
+      input.sprint = !goal || goal.d > 8;
+      input.jump = r(11) < 0.03;
+      input.crouch = r(12) < 0.04;
+      // Armed: shoot now and then (a burst at whatever is ahead), aim down the sights.
+      if (p.armed && r(13) < 0.25) {
+        input.fire = true;
+        input.aim = true;
+        input.pitch = (r(14) - 0.5) * 0.3;
+        p.stats.shots += n;
+      }
+    }
+  }
+  for (let k = 0; k < n; k++)
+    try {
+      p.socket.send(JSON.stringify({ v: 1, type: "br-input", seq: ++p.seq, ...input }));
+    } catch {}
 };
 let treesAsked = false;
 const tick = async (matchId, n) => {
@@ -423,6 +588,7 @@ const tick = async (matchId, n) => {
 const seen = new Map();
 const tickAll = async (ids, n) => {
   for (const id of ids) {
+    for (const p of players.get(id) ?? []) play(p, n);
     const result = await tick(id, n);
     const s = seen.get(id) ?? { first: result };
     s.last = result;
@@ -481,13 +647,13 @@ try {
       // The warm-up and the flight, until every player of every match is on the ground.
       at = begin(named("flight"));
       const grounded = () => ids.every((id) => seen.get(id)?.last.phase === "active");
-      for (let done = 0; done < FLIGHT_MAX && !grounded(); done += 150) await tickAll(ids, 150);
+      for (let done = 0; done < FLIGHT_MAX && !grounded(); done += BATCH) await tickAll(ids, BATCH);
       await end(named("flight"), at);
       if (!grounded()) throw new Error(`matches still in the air after ${FLIGHT_MAX} ticks`);
       // The ground game: bots loot, open doors, break glass and fight.
       at = begin(named("active"));
-      for (let done = 0; done < ACTIVE; done += 150)
-        await tickAll(ids, Math.min(150, ACTIVE - done));
+      for (let done = 0; done < ACTIVE; done += BATCH)
+        await tickAll(ids, Math.min(BATCH, ACTIVE - done));
       // Then single ticks, each its own request: the tick's own spread (p95, p99).
       for (let k = 0; k < SINGLE; k++) await tickAll(ids, 1);
       await end(named("active"), at);
@@ -499,8 +665,11 @@ try {
     } else if (TICKS > 0) {
       at = begin(named("matches"));
       let last = null;
-      for (let done = 0; done < TICKS; done += 150)
-        for (const id of ids) last = await tick(id, Math.min(150, TICKS - done));
+      for (let done = 0; done < TICKS; done += BATCH)
+        for (const id of ids) {
+          for (const p of players.get(id) ?? []) play(p, Math.min(BATCH, TICKS - done));
+          last = await tick(id, Math.min(BATCH, TICKS - done));
+        }
       result.matches = [last];
       await end(named("matches"), at);
       result.retainedMB = await collected();
@@ -531,6 +700,27 @@ try {
 }
 sampling = false;
 await sampler;
+// Every match must have come down and played: one still waiting (started over), or not on the
+// ground, is not a running match.
+for (const [i, m] of (report.matches ?? []).entries())
+  if (m.phase !== "active" || m.aboard > 0 || m.landed < 80)
+    invalid.push(`match ${i}: ${m.phase}, ${m.aboard} aboard, ${m.landed} landed`);
+report.invalid = invalid;
+if (ACT) {
+  const all = [...players.values()].flat().map((p) => p.stats);
+  const count = (f) => all.filter(f).length;
+  report.players = {
+    n: all.length,
+    landed: count((s) => s.landed),
+    moved50m: count((s) => s.moved > 50),
+    pickedUp: count((s) => s.got > 0),
+    pickups: all.reduce((n, s) => n + s.pickups, 0),
+    drove: count((s) => s.drove > 0),
+    entered: all.reduce((n, s) => n + s.entered, 0),
+    shot: count((s) => s.shots > 0),
+    snapshots: all.reduce((n, s) => n + s.snapshots, 0),
+  };
+}
 report.filesMB = fetched.reduce((n, f) => n + f.MB, 0);
 report.files = fetched.map((f) => f.path);
 report.peakMB = Math.max(0, ...report.stages.map((s) => s.peakMB));
@@ -540,6 +730,7 @@ report.lowMB =
   report.stages.find((s) => s.stage === "active" || s.stage === "matches")?.lowMB ??
   report.stages.at(-1)?.lowMB ??
   null;
+closing = true;
 for (const socket of sockets)
   try {
     socket.close();
@@ -598,5 +789,7 @@ else {
     `highest sample ${f(report.peakMB).trim()} MB, held at the end about ${f(report.lowMB).trim()} MB` +
       (LIMIT ? `, limit ${LIMIT}` : ""),
   );
+  if (report.players) console.log(`players (--act): ${JSON.stringify(report.players)}`);
+  console.log(invalid.length ? `INVALID RUN:\n  ${invalid.join("\n  ")}` : "valid run");
 }
-process.exit(LIMIT > 0 && report.peakMB > LIMIT ? 1 : 0);
+process.exit(invalid.length ? 3 : LIMIT > 0 && report.peakMB > LIMIT ? 1 : 0);
