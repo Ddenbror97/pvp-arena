@@ -63,6 +63,11 @@ import { createCloak, type Cloak } from "./character-cloak";
 import { createCoat } from "./character-coat";
 import { createEars } from "./character-ears";
 
+/**
+ * Set true in a sniper's root `userData` while a scope is fitted on it (attachment-fit.ts):
+ * worn beside a pack it then lies top out, so the scope shows.
+ */
+export const OPTIC_FITTED = "opticFitted";
 /** A gun that can be worn on the back (the Desert Eagle stays in the thigh holster). */
 export type CarryGun = "ak47" | "m4" | "awp" | "hunting" | "mp5" | "spas12";
 type Motion = {
@@ -1362,14 +1367,18 @@ export function createCharacter(
       // the body, so the gun had to stand a magazine's depth off the back, out in the air
       // behind the pack; owner, 2026-11-29: "weapons does not sit tightly and correct on the
       // white backpack".)
-      if (level) dockAxisY.set(0, 0, -1);
+      // A sniper with a scope fitted (attachment-fit.ts marks its root) turns its top out
+      // instead, its short magazine to the back: the scope seen from behind and above, as on a bike (owner,
+      // 2026-12-14: "when i drive a motorbike it looks that the awp do not have a scope on").
+      const topOut = level > 0 && v.root.userData[OPTIC_FITTED] === true;
+      if (level) dockAxisY.set(0, 0, topOut ? 1 : -1);
       else dockAxisY.set(-sign, 0, 0);
       dockAxisY.addScaledVector(dockAxisZ, -dockAxisY.dot(dockAxisZ)).normalize();
       dockAxisX.crossVectors(dockAxisY, dockAxisZ);
       // How far the gun reaches from its centre along a direction (rest root space): its
       // furthest point that way, worked out once per mount.
       const reach = (x: number, y: number, z: number) => {
-        const key = `${d.side}${level}${x}${y}${z}`;
+        const key = `${d.side}${level}${+topOut}${x}${y}${z}`;
         let r = d.reach.get(key);
         if (r === undefined) {
           const ax = dockAxisX.x * x + dockAxisX.y * y + dockAxisX.z * z,
@@ -1395,7 +1404,7 @@ export function createCharacter(
         // the side there by the gap, the nearest one touching (no gap, nothing in the bag).
         const pack = readPack();
         if (pack.found) {
-          const key = `${pack.key}|${d.side}${level}${z.toFixed(3)}`;
+          const key = `${pack.key}|${d.side}${level}${+topOut}${z.toFixed(3)}`;
           let fit = d.reach.get(key);
           if (fit === undefined) {
             const grid = pack.sides[d.side],
@@ -2168,6 +2177,18 @@ export function createCharacter(
     gunMaster(id: CarryGun) {
       const view = viewFor(id);
       return view.loaded ? (view.root.getObjectByName("Weapon_Master") ?? null) : null;
+    },
+    /**
+     * A long gun's model wherever it is (in the hands or worn on the back), as heldWeapon gives
+     * the held one: for fitting its attachments (attachment-fit.ts fitCarriedGuns). Null until
+     * loaded, or for the other rifle when only this operator's own one is loaded.
+     */
+    carriedWeapon(id: CarryGun) {
+      if ((id === "ak47" || id === "m4") && id !== ownRifle && !alt) return null;
+      const view = viewFor(id);
+      if (!view.loaded) return null;
+      const master = view.root.getObjectByName("Weapon_Master");
+      return master ? { id, view, master, pivot: weaponPivot } : null;
     },
     /**
      * What `pills` shows in the right hand (the Painkillers' bottle, its cap apart: the cap's

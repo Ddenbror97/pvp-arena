@@ -5,6 +5,7 @@ import {
   brPackOf,
   brSkinOf,
   brWeaponSkinOf,
+  carriedFits,
   carriedSkins,
 } from "./match";
 import {
@@ -221,9 +222,11 @@ import type { LootRow } from "./loot-world";
 import { itemFromCode } from "./loot-world";
 import {
   bareSnipers,
+  fitCarriedGuns,
   fitCharacterGun,
   loadAttachmentParts,
   type AttachmentParts,
+  type GunAttachments,
 } from "./attachment-fit";
 import {
   fitCharacterGear,
@@ -1814,6 +1817,64 @@ export function createBrArena(
       if (skin && !out[skin.gun]) out[skin.gun] = skin.id;
     }
     return out;
+  }
+  /**
+   * The attachments on every long gun a player carries, each fitted on its own gun wherever it
+   * is (attachment-fit.ts fitCarriedGuns): on a bike, a rope or the zip-line all of them are on
+   * the back (owner, 2026-12-14: "when i drive a motorbike it looks that the awp do not have a
+   * scope on"). Yours from the kit; another player's from their row: the gun in hand's own
+   * fields and the back guns' from the carried field (match.ts carriedFits).
+   */
+  const carriedFitBuf: [CarryGun, GunAttachments][] = [];
+  function myGunFits(k: BrKitView | null | undefined) {
+    carriedFitBuf.length = 0;
+    if (!k || k.dead) return carriedFitBuf;
+    for (const g of k.guns) {
+      if (!g || !CARRY_GUNS.has(g.item)) continue;
+      carriedFitBuf.push([
+        g.item as CarryGun,
+        {
+          optic: g.optic ?? null,
+          muzzle: g.muzzle ?? null,
+          laser: g.laser ?? null,
+          skin: weaponSkinByCode(g.skin ?? 0)?.id ?? null,
+        },
+      ]);
+    }
+    return carriedFitBuf;
+  }
+  function othersGunFits(o: {
+    carried: number;
+    gun: number;
+    optic: number;
+    muzzle: number;
+    laser: number;
+    wskin: number;
+  }) {
+    carriedFitBuf.length = 0;
+    const worn = (code: number): CarryGun | null => {
+      const id = code >= 0 ? itemFromCode(code) : undefined;
+      return id && CARRY_GUNS.has(id) ? (id as CarryGun) : null;
+    };
+    const fits = carriedFits(o.carried),
+      skins = carriedSkins(o.carried);
+    for (const i of [0, 1] as const) {
+      const id = worn(((o.carried / (i ? 256 : 1)) & 255) - 1);
+      if (id)
+        carriedFitBuf.push([id, { ...fits[i], skin: weaponSkinByCode(skins[i])?.id ?? null }]);
+    }
+    const held = worn(o.gun);
+    if (held)
+      carriedFitBuf.push([
+        held,
+        {
+          optic: itemFromCode(o.optic) ?? null,
+          muzzle: itemFromCode(o.muzzle) ?? null,
+          laser: o.laser > 0 ? "laser" : null,
+          skin: weaponSkinByCode(o.wskin)?.id ?? null,
+        },
+      ]);
+    return carriedFitBuf;
   }
   function carriedFor(
     o: { carried: number; gun: number; phase: string; vehicle: number },
@@ -4761,6 +4822,8 @@ export function createBrArena(
           pack = (o.gear >> 4) & 3,
           vest = (o.gear >> 2) & 3;
         slot.rappelMotion.back = back;
+        // Each gun's attachments on it, in the hands or on the back (a bike, a rope).
+        if (o.phase !== "dead") fitCarriedGuns(slot.actor, attachmentParts, othersGunFits(o));
         slot.rappelMotion.pack = pack;
         slot.rappelMotion.vest = vest;
         // Driving: sat in the seat, hands on the wheel or the bars (no gun).
@@ -5396,6 +5459,8 @@ export function createBrArena(
       (airborne && !canopyFp) || !!mySeated || zipShow || ropeShow || rappelShow || swimShow;
     // (Your slung AWP or Hunting Rifle without its own scope: attachment-fit.ts bareSnipers.)
     bareSnipers(me);
+    // Your guns' attachments on them, on your back too (a bike, a rope, the zip-line).
+    if (me.root.visible) fitCarriedGuns(me, attachmentParts, myGunFits(kit));
     if (swimShow) {
       me.root.position.set(px, py, pz);
       me.root.rotation.set(0, yaw, 0);

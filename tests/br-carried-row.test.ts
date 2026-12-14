@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carriedRow, carriedSkins } from "../src/lib/fps/br/match";
+import { carriedFits, carriedRow, carriedSkins } from "../src/lib/fps/br/match";
 import { newLoadout, pickUp } from "../src/lib/fps/br/inventory";
 import { itemCode, itemFromCode } from "../src/lib/fps/br/loot-world";
 
@@ -54,5 +54,32 @@ describe("guns worn on the back (player row index 12)", () => {
     kit.active = 0;
     expect(carriedSkins(carriedRow(kit))).toEqual([0, 4]);
     expect(carriedSkins(0)).toEqual([0, 0]);
+  });
+
+  it("carries each back gun's attachments too (owner, 2026-12-14: the AWP's scope on a bike)", () => {
+    const kit = newLoadout();
+    pickUp(kit, { item: "m4", qty: 1, mag: 30 });
+    pickUp(kit, { item: "awp", qty: 1, mag: 5 });
+    kit.guns[0]!.optic = "sight-red";
+    kit.guns[0]!.muzzle = "flash-hider";
+    kit.guns[0]!.laser = "laser";
+    kit.guns[0]!.skin = 7;
+    kit.guns[1]!.optic = "scope-15x";
+    kit.guns[1]!.skin = 3;
+    kit.active = -1;
+    const code = carriedRow(kit);
+    expect(worn(code)).toEqual(["m4", "awp"]);
+    expect(carriedSkins(code)).toEqual([7, 3]);
+    expect(carriedFits(code)).toEqual([
+      { optic: "sight-red", muzzle: "flash-hider", laser: "laser" },
+      { optic: "scope-15x", muzzle: null, laser: null },
+    ]);
+    // The gun in hand's attachments travel in its own fields, not here.
+    kit.active = 1;
+    expect(carriedFits(carriedRow(kit))[1]).toEqual({ optic: null, muzzle: null, laser: null });
+    expect(carriedFits(0)).toEqual([
+      { optic: null, muzzle: null, laser: null },
+      { optic: null, muzzle: null, laser: null },
+    ]);
   });
 });

@@ -5,6 +5,13 @@ import { createCharacter, type CarryGun } from "@/lib/fps/authored-character";
 import { createWeaponKit } from "@/lib/fps/weapon";
 import { riderPose } from "@/lib/fps/br/vehicle-renderer";
 import { fitCharacterGear, loadGearModels } from "@/lib/fps/br/character-gear";
+import {
+  bareSnipers,
+  fitCarriedGuns,
+  loadAttachmentParts,
+  type AttachmentParts,
+  type GunAttachments,
+} from "@/lib/fps/br/attachment-fit";
 
 /**
  * Back-gun check (owner, 2026-12-05: "weapons dont sit tightly on this backpack lvl 1"): a
@@ -39,6 +46,7 @@ const chars = {
   B: createCharacter("B", plain, kit, opts),
 };
 let bike: THREE.Object3D | null = null;
+let parts: AttachmentParts | null = null;
 const w = window as unknown as Record<string, unknown>;
 w.ready = Promise.all([
   chars.A.ready,
@@ -47,6 +55,9 @@ w.ready = Promise.all([
   loader.loadAsync(location.origin + "/fps/br/models/vehicles.glb").then((g) => {
     bike = g.scene.getObjectByName("bike") ?? null;
   }),
+  loadAttachmentParts(loader, location.origin + "/fps/br/models/attachments.glb").then((p) => {
+    parts = p;
+  }),
 ]).then(() => true);
 type Show = {
   rig?: "A" | "B";
@@ -54,7 +65,9 @@ type Show = {
   pack?: number;
   back?: [CarryGun | null, CarryGun | null];
   seated?: boolean;
-  view: "rear" | "left" | "right" | "rear-left" | "top";
+  view: "rear" | "left" | "right" | "rear-left" | "top" | "close-top";
+  /** Attachments on the guns (fitCarriedGuns), as the game fits them; none: bare guns. */
+  fits?: [CarryGun, GunAttachments][];
 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let clock = 10_000;
@@ -86,6 +99,9 @@ w.show = async (o: Show) => {
       vest: 0,
     });
     fitCharacterGear(char, pack << 4);
+    // As in the battle royale: a sniper's own scope off, the attachments found fitted on.
+    bareSnipers(char);
+    if (o.fits) fitCarriedGuns(char, parts, o.fits);
     if (i % 10 === 0) await sleep(30);
   }
   const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 100);
@@ -96,6 +112,8 @@ w.show = async (o: Show) => {
     left: [-2.6, y, 0],
     right: [2.6, y, 0],
     top: [0.01, y + 2.6, 0.4],
+    // Behind, above and close: as the driving camera looks down at you.
+    "close-top": [-0.5, y + 1.3, 1.2],
   };
   const c = char.root.position;
   cam.position.fromArray(views[o.view]).add(new THREE.Vector3(c.x, 0, c.z));

@@ -1,5 +1,5 @@
 /**
- * node scripts/br/back-gun-check/capture.mjs [outDir] '[[name, {skin, pack, back, seated, view}], …]'
+ * node scripts/br/back-gun-check/capture.mjs [outDir] '[[name, {skin, pack, back, seated, view, fits}], …]'
  * renders guns worn on the back beside a worn pack (entry.ts), standing or sat on the bike.
  */
 import { build } from "esbuild";
