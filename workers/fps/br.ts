@@ -15,7 +15,13 @@ const AIM_WATCH_M = 150;
 import { validateBrAct, type BrAct } from "../../src/lib/fps/br/actions";
 import { decodeHeightfield } from "../../src/lib/fps/br/heightfield";
 import { hasLoot, rollLoot, warmedLootCollision, warmLootSteps } from "../../src/lib/fps/br/loot";
-import { DWELLINGS, spawnVehicles } from "../../src/lib/fps/br/vehicles";
+import {
+  DWELLINGS,
+  spawnVehicles,
+  stepVehicle,
+  type DriveInput,
+  type Vehicle,
+} from "../../src/lib/fps/br/vehicles";
 import { CELLS as VEGETATION_CELLS, cellTrees } from "../../src/lib/fps/br/vegetation";
 import { buildIslandSteps, type Island } from "../../src/lib/fps/br/island";
 import { decodeLandCover } from "../../src/lib/fps/br/landcover";
@@ -1206,6 +1212,12 @@ export class BrRoom {
     const world = state.solid;
     const foot = (body: DropBody, input: DropInput) =>
       stepDrop(world!, this.loaded!.meta, state.route, body, input, 0, TICK_MS);
+    // The same for a driver's vehicle (br-guessed-drive.ts): on the island the match drives
+    // vehicles on (match.ts stepVehicles), among the others.
+    const drive = (v: Vehicle, input: DriveInput) =>
+      stepVehicle(this.loaded!.island.solid, this.loaded!.meta, v, input, TICK_MS, state.vehicles);
+    const driven = (s: { vehicle?: number }) =>
+      s.vehicle === undefined ? undefined : state.vehicles.find((v) => v.id === s.vehicle);
     for (const [seat, queue] of this.queues) {
       const input = queue.take(this.clock, Date.now(), catchUp);
       const s = state.seats[seat];
@@ -1218,6 +1230,7 @@ export class BrRoom {
             queue.paid.map((p) => brFootInput(s, p, false)),
             foot,
           );
+        queue.drive.before(driven(s), queue.bridged, queue.paid, drive);
       }
       if (Number.isFinite(queue.lastWaitMs))
         this.latency.command(this.continents.get(seat), queue.lastWaitMs);
@@ -1252,6 +1265,13 @@ export class BrRoom {
       const own = queue.guessed.view;
       if (own) s.ownBody = own;
       else delete s.ownBody;
+      const drove = s.drove;
+      delete s.drove;
+      const v = s.dead ? undefined : driven(s);
+      queue.drive.after(v, inputs.has(seat) && queue.bridged, drove, queue.lead, drive);
+      const ownVehicle = queue.drive.view;
+      if (ownVehicle) s.ownVehicle = ownVehicle;
+      else delete s.ownVehicle;
       s.lead = queue.lead || undefined;
     }
     this.watchAim(state);

@@ -75,6 +75,7 @@ import {
   type ZoneState,
 } from "./zone";
 import {
+  brDriveOf,
   crashDamage,
   exitSpot,
   seatOf,
@@ -86,6 +87,8 @@ import {
   vehicleGap,
   VEHICLES,
   withVehicles,
+  type BrDrive,
+  type DriveInput,
   type Vehicle,
 } from "./vehicles";
 import {
@@ -278,6 +281,16 @@ export type BrSeat = Fighter & {
    * (workers/fps/br-guessed-steps.ts): where their real inputs alone left them, with no `lead`.
    */
   ownBody?: DropBody;
+  /**
+   * The vehicle the driver is sent while the room's guessed steps of it are still owed
+   * (workers/fps/br-guessed-drive.ts): where their real inputs alone left it, with no `lead`.
+   */
+  ownVehicle?: Vehicle;
+  /**
+   * This tick's step of the vehicle a human drives (set by stepVehicles and taken by the room
+   * before the next): the input as stepped and the vehicle it ended in.
+   */
+  drove?: { input: DriveInput; to: BrDrive };
   /**
    * This tick's plain step on foot (a human's, set by stepBrMatch and taken by the room before
    * the next): the input as stepped and the body it ended in.
@@ -2012,6 +2025,10 @@ function stepVehicles(
       else input = { seq: 0, forward: 0, strafe: 0, yaw: driver.yaw };
     }
     const impact = stepVehicle(island, meta, v, input, dtMs, state.vehicles);
+    // (A human's own input, stepped without a crash: the room re-steps its guesses of it with
+    // the real inputs, workers/fps/br-guessed-drive.ts.)
+    if (driver && !driver.bot && input && inputs.has(driver.seat) && !impact)
+      driver.drove = { input, to: brDriveOf(v) };
     invalidateVehicleQueries(world);
     if (impact) hurtVehicle(state, world, v.id, crashDamage(v.kind, impact));
     // Flooded (VEHICLES.water): the driver is put out to swim.
@@ -3644,6 +3661,12 @@ export function brViewFor(
           return { row, key: row.join(",") };
         })();
       }
+      // The driver's own vehicle while the room's guesses of it are owed: as their real inputs
+      // alone left it (workers/fps/br-guessed-drive.ts), with no `lead` to skip.
+      if (me.ownVehicle && me.ownVehicle.id === v.id && v.driver === seat) {
+        const row = vehicleRow(me.ownVehicle);
+        shared = { row, key: row.join(",") };
+      }
       const { row, key } = shared;
       if (key !== known) {
         sync.vehicles[v.id] = key;
@@ -3744,7 +3767,7 @@ export function brViewFor(
       ...(me.body.rappel ? { rappel: { ...me.body.rappel } } : {}),
       ...(me.body.lift ? { lift: { ...me.body.lift } } : {}),
       seq: me.seq,
-      ...(me.lead && !me.ownBody ? { lead: me.lead } : {}),
+      ...(me.lead && !me.ownBody && !me.ownVehicle ? { lead: me.lead } : {}),
       recoil: {
         pitch: me.hands.recoilPitch,
         yaw: me.hands.recoilYaw,
@@ -3869,9 +3892,10 @@ export function checkpointBrMatch(state: BrMatchState, includeLoot = true) {
     winner: state.winner,
     // (A body sent to its owner only while the room's guesses are owed: the room's, not kept.)
     seats: state.seats.map((s) => {
-      if (!s.ownBody) return s;
+      if (!s.ownBody && !s.ownVehicle) return s;
       const copy = { ...s };
       delete copy.ownBody;
+      delete copy.ownVehicle;
       return copy;
     }),
     landed: state.bots.map((b) => b.landed),
