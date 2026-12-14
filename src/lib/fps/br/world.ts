@@ -21,12 +21,12 @@ export const MAP_COLUMNS = "ABCDEFGHIJ";
  */
 export const WORLD_ASSETS = {
   // Each file's history: docs/BR-WORLD-REVISIONS.md.
-  revision: "linkmove-v1",
+  revision: "slotjamb-v1",
   height: "/fps/br/height.v9.hf",
   landcover: "/fps/br/landcover.v6.lc",
   meta: "/fps/br/world.v7.json",
-  models: "/fps/br/models/models.linkmove-v1.json",
-  collision: "/fps/br/models/collision.linkmove-v1.json",
+  models: "/fps/br/models/models.slotjamb-v1.json",
+  collision: "/fps/br/models/collision.slotjamb-v1.json",
 } as const;
 
 /** The buildings' fitted doors (scripts/br/doors/bake.mjs): render only, no physics. */
