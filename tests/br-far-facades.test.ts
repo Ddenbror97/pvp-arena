@@ -268,6 +268,11 @@ describe("buildings' far LODs on an atlas of their own (2026-11-23)", () => {
         // triangles or more.)
         else if (/\.seal-v1\.lod[01]\.glb$/.test(l.file))
           expect(l.tris, id).toBeGreaterThanOrEqual(was.tris);
+        // (linkmove-v1, 2026-12-14, owner: "gap at the wall inside this building": doorways a
+        // room's wall cut in two moved clear of it, walled up or the wall stopped short of them,
+        // move_link_doorways.mjs, close_link_slots.mjs, open_partition_ends.mjs: near LODs only,
+        // their triangles cut and added.)
+        else if (/\.linkmove-v1\.lod0\.glb$/.test(l.file)) expect(l.tris, id).toBeGreaterThan(0);
         else expect(l, id).toEqual(was);
       }
     }

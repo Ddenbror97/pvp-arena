@@ -112,6 +112,12 @@
  * client's movement and shot prediction collide with; 50 (2026-12-08, world hqslots-v1): the
  * narrow slots beside a doorway where a wall ends inside it walled up in three hospital-quarter
  * designs (the specialist centre's two floors, the minimarket, the hill restaurant), a box in
- * each, which the client's movement and shot prediction collide with.
+ * each, which the client's movement and shot prediction collide with; 51 (2026-12-14, world
+ * linkmove-v1, owner: "gap at the wall inside this building"): the stepped hillside terraces'
+ * doorway between its blocks (ground and first floor), which a room's wall had cut into two
+ * pieces too narrow to walk through, moved clear of that wall; the rest of the minimarket's and
+ * the hill restaurant's second doorway onto their stair walled up; and the brown-brick corner
+ * flats' hall wall stopped 1.4 m short of the balcony door it cut in two (floors 2 and 4), all of
+ * which the client's movement and shot prediction collide with.
  */
-export const BR_RULESET_VERSION = 50;
+export const BR_RULESET_VERSION = 51;
