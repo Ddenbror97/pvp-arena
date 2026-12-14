@@ -13,9 +13,19 @@ timeout. Clients are never shared between rooms. Every authorization decision
 still performs a fresh query; failures fail closed. Environments without the
 binding retain the REST path. Settlement and financial operations retain REST.
 
-The production preparation script adds the binding. The shared development and
-staging Wrangler configuration deliberately does not bind production Hyperdrive.
-To roll back the transport, omit runtime.hyperdrive when preparing production.
+Since 2026-12-14 both match Worker configs (`workers/fps/wrangler.jsonc` and
+`wrangler.br.jsonc`) bind `HYPERDRIVE`, so a plain `wrangler deploy --config ...` keeps it.
+Before that only the production preparation script added it. A deploy without it around
+2026-12-01 dropped the binding on both Workers, and the rooms read sessions over REST until
+the binding was restored in the dashboard on 2026-12-14.
+
+The binding still cannot reach production from anywhere else:
+- tests start the Worker through Miniflare and never read these files;
+- `scripts/fps/prepare-test-runtime.mjs` deletes it for staging;
+- `wrangler dev` asks for a local connection string instead of using the remote pool.
+
+To roll back the transport, remove the `hyperdrive` line from both configs and the binding
+in the dashboard. The rooms then use REST.
 
 A hosted South America probe returned the expected inactive result through both
 paths. Warm samples were approximately 144 ms for Hyperdrive and 145 ms for REST;

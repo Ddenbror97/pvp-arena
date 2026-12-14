@@ -19,12 +19,8 @@
     { "tag": "v3", "new_sqlite_classes": ["BrRoom", "BrLobby"] }
   ],
   "vars": { "ALLOWED_ORIGIN": "http://localhost:5173", "SUPABASE_URL": "" },
-  // Keep variables set only in the Cloudflare dashboard (FPS_AC_EVIDENCE, FPS_AC_CANARY,
-  // FPS_AC_ENFORCE) on deploy. Without this a deploy removed them around 2026-12-01: no
-  // anti-cheat evidence or calibration was stored and restrictions were not read at join
-  // until they were set again on 2026-12-14. They stay out of "vars" so local dev and tests
-  // run with anti-cheat off.
   "keep_vars": true,
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "c8cfc572b3014d6da467d75faa305c1d" }],
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "triggers": { "crons": ["* * * * *"] },
   "limits": { "cpu_ms": 30000 }

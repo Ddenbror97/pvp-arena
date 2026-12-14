@@ -17,8 +17,15 @@
   // Keep variables set only in the Cloudflare dashboard (FPS_AC_EVIDENCE, FPS_AC_CANARY,
   // FPS_AC_ENFORCE, FPS_ROOM_REGION) on deploy. Without this a deploy removed the anti-cheat
   // flags around 2026-12-01 (no evidence or calibration stored, restrictions not read at
-  // join) until they were set again on 2026-12-14. See workers/fps/wrangler.jsonc.
+  // join) until they were set again on 2026-12-14. They stay out of "vars" so local dev and
+  // tests run with anti-cheat off. workers/fps/wrangler.jsonc has the same setting (no
+  // comments there: scripts/fps/prepare-*.mjs read it with JSON.parse).
   "keep_vars": true,
+  // Session checks through the production Hyperdrive pool (docs/FPS-HYPERDRIVE-2026-11-01.md).
+  // Bindings are not kept by keep_vars: a deploy without this line removed it around
+  // 2026-12-01 and the rooms fell back to REST until 2026-12-14. Tests start the Worker through
+  // Miniflare and never read this file; scripts/fps/prepare-test-runtime.mjs deletes it.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "c8cfc572b3014d6da467d75faa305c1d" }],
   // Our own console logs (match closed/resumed, errors, anti-cheat, startup) and uncaught
   // exceptions stay. Cloudflare's automatic per-invocation line is off (2026-12-09 cost audit):
   // every WebSocket message to a match is an invocation, about 57,000 lines an hour per player.
