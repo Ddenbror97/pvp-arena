@@ -51,7 +51,6 @@ import {
   recordBrSession,
   fairGrassTier,
   ROOMY_GPU_MS,
-  tierLabel,
   tierPixelRatio,
 } from "./quality-tier";
 import { BrChaseLook, BrFollowHeight, BrFrameView, BrVehicleView } from "./frame-view";
@@ -823,27 +822,6 @@ function detailOf(item: {
 }
 
 /** A 256 px top-down map of the island from the heightfield (land shaded by height, water). */
-/** Why this graphics mode was chosen, for the F3 window (quality-tier.ts reasons). */
-function tierWhy(reason: string) {
-  return reason === "gpu name"
-    ? "picked from the graphics card"
-    : reason === "override"
-      ? "set by you"
-      : reason === "probe"
-        ? "picked by a speed test"
-        : reason === "slow last session"
-          ? "lowered: the last match ran slowly"
-          : reason === "fast last sessions"
-            ? "raised: recent matches had room to spare"
-            : reason === "memory"
-              ? "limited by this computer's memory"
-              : reason === "processor"
-                ? "limited by this computer's processor"
-                : reason === "default"
-                  ? "default"
-                  : reason;
-}
-
 function drawMap(island: IslandScene) {
   const N = 256;
   const c = document.createElement("canvas");
@@ -928,16 +906,6 @@ export function createBrArena(
   // The hardware tier decides what cannot change later: canvas MSAA and texture sizes
   // (quality-tier.ts). Nothing that hides or reveals a player depends on it.
   const tier = detectBrTier();
-  // F3: which graphics mode and GPU this is (the first question when the picture looks coarse).
-  const tierRows: ReadonlyArray<readonly [string, string]> = [
-    ["Quality", `${tierLabel(tier.tier)} (${tierWhy(tier.reason)})`],
-    ...(tier.choice === "auto"
-      ? []
-      : [
-          ["Auto would be", `${tierLabel(tier.auto.tier)} (${tierWhy(tier.auto.reason)})`] as const,
-        ]),
-    ["Card", gpuLabel(tier.gpu) || "unknown"],
-  ];
   const renderer = new THREE.WebGLRenderer({
     antialias: !reversedDepth && tier.tier !== "low",
     powerPreference: "high-performance",
@@ -1342,13 +1310,6 @@ export function createBrArena(
    * input `seq` was in by now" against when that input was made. NaN before the first.
    */
   const inputLag = { samples: [] as number[], ms: NaN };
-  /**
-   * Where the server put you against where you predicted you were, on foot (F3 window): the
-   * times (performance.now) and sizes of the last 10 s of corrections over 5 cm. One sprint
-   * step is 25 cm: a run of them is the room losing or repeating your steps (owner,
-   * 2026-12-12: sprinting "getting interrupted"), none is a smooth link.
-   */
-  const footCorrections: Array<{ at: number; m: number }> = [];
   /**
    * Out of the drop plane: how far along its track the room lets you go beyond where you
    * pressed (the plane flies 225 m/s for that input lag: 20 to 45 m). The prediction leaves
@@ -2506,9 +2467,9 @@ export function createBrArena(
       )
         takeMouse();
     }
-    if (e.code === "F3" && down) {
+    if (e.code === binds.fps) {
       e.preventDefault();
-      overlay.toggle();
+      if (down && !e.repeat) overlay.toggle();
       return;
     }
     if (e.code === "Tab" || e.code === binds.walk || e.code === "AltLeft") e.preventDefault();
@@ -3902,12 +3863,6 @@ export function createBrArena(
       }
     for (const g of doorGuesses) if (g.id >= 0) doorOpen[g.id] = g.was ? 0 : 1;
     const jump = before.distanceTo(new THREE.Vector3(body.x, body.y, body.z));
-    if (jump > 0.05 && !car && flight.seat === null && body.phase === "ground") {
-      const at = performance.now();
-      footCorrections.push({ at, m: jump });
-      while (footCorrections.length && at - footCorrections[0]!.at > 10_000)
-        footCorrections.shift();
-    }
     // Snapshot delivery continues in hidden tabs where animation frames may be paused.
     // A server-confirmed landing/elimination must still stop airborne ambience immediately.
     if (body.phase !== "parachute" || kit?.dead) audio.setParachuteOpen(false);
@@ -4141,13 +4096,6 @@ export function createBrArena(
     camera.lookAt(px - Math.sin(heading) * lead, pivotY, pz - Math.cos(heading) * lead);
     // A little roll with the canopy's bank.
     camera.rotateZ(roll * 0.5);
-  }
-  /** The F3 window's corrections line: the last 10 s on foot (footCorrections). */
-  function correctionsRow(now: number) {
-    while (footCorrections.length && now - footCorrections[0]!.at > 10_000) footCorrections.shift();
-    if (!footCorrections.length) return "none in the last 10 s (on foot)";
-    const largest = Math.max(...footCorrections.map((c) => c.m));
-    return `${footCorrections.length} in the last 10 s, largest ${Math.round(largest * 100)} cm`;
   }
   function frame(now: number) {
     if (disposed) return;
@@ -6886,37 +6834,7 @@ export function createBrArena(
     );
     gpu.end();
     pacer.drawn(now, performance.now() - frameBegan, gpu.supported ? gpu.last : null);
-    overlay.frame({
-      frameMs: dtMs,
-      simMs: selectMs,
-      gpuMs: gpu.last,
-      calls: sceneCalls,
-      triangles: sceneTriangles,
-      entities: visible,
-      pixelRatio: renderer.getPixelRatio(),
-      rows: [
-        ...tierRows,
-        [
-          "Auto quality",
-          `${budget.scale >= 1 ? "full sharpness" : `sharpness lowered to ${Math.round(budget.scale * 100)} %`}${budget.reason ? ` (${budget.reason})` : ""}`,
-        ],
-        ["Ground detail", groundLite ? "reduced" : "full"],
-        [
-          "Mouse",
-          looker.rate
-            ? `${Math.round(looker.rate)} Hz, on screen ${looker.lag.toFixed(0)} ms after you move`
-            : "not moved yet",
-        ],
-        ["Frame pacing", pacer.enabled ? pacer.reason || "every screen refresh" : "off"],
-        [
-          "Input delay",
-          Number.isFinite(inputLag.ms)
-            ? `${Math.round(inputLag.ms)} ms from your key to the server`
-            : "not measured yet",
-        ],
-        ["Pull-backs", correctionsRow(now)],
-      ],
-    });
+    overlay.frame({ frameMs: dtMs });
     if (now - lastHud > 66 && hudListener) {
       lastHud = now;
       const groundY = island.hf.heightAt(body.x, body.z);

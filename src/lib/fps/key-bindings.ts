@@ -16,13 +16,15 @@ export const STRIKE_ACTIONS = {
   buy: { label: "Buy menu", group: "Match", key: "KeyB" },
   use: { label: "Plant / defuse (hold)", group: "Match", key: "KeyE" },
   scoreboard: { label: "Scoreboard (hold)", group: "Match", key: "Tab" },
+  // The FPS counter (owner, 2026-12-14): F3 as before, now rebindable.
+  fps: { label: "FPS window", group: "Match", key: "F3" },
 } as const;
 export type StrikeAction = keyof typeof STRIKE_ACTIONS;
 export type StrikeBinds = Record<StrikeAction, string>;
 export const STRIKE_ACTION_IDS = Object.keys(STRIKE_ACTIONS) as StrikeAction[];
 export const defaultStrikeBinds = (): StrikeBinds =>
   Object.fromEntries(STRIKE_ACTION_IDS.map((a) => [a, STRIKE_ACTIONS[a].key])) as StrikeBinds;
-const reserved = new Set(["Escape", "F3", "F5", "F11", "F12", "MetaLeft", "MetaRight"]);
+const reserved = new Set(["Escape", "F5", "F11", "F12", "MetaLeft", "MetaRight"]);
 const valid = (code: string) => /^[A-Za-z0-9]{1,24}$/.test(code) && !reserved.has(code);
 export function rebindStrike(binds: StrikeBinds, action: StrikeAction, code: string): StrikeBinds {
   if (!valid(code)) return binds;

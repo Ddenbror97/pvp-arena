@@ -1048,8 +1048,8 @@ export function mountArena(
     viewCamera.aspect = camera.aspect;
     viewCamera.updateProjectionMatrix();
   };
-  // F3: performance window (fps, frame and GPU time, draw calls, render scale, graphics card).
-  const perf = createPerfOverlay(renderer, host);
+  // The FPS counter, on the "FPS window" key (F3 unless rebound).
+  const perf = createPerfOverlay(host, () => binds.fps);
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   resize();
@@ -1647,7 +1647,6 @@ export function mountArena(
     skins.step();
     renderer.info.autoReset = false;
     renderer.info.reset();
-    perf.begin();
     renderer.autoClear = true;
     renderer.render(scene, camera);
     renderer.autoClear = false;
@@ -1661,7 +1660,7 @@ export function mountArena(
     renderer.render(viewScene, viewCamera);
     camera.layers.set(0);
     cpuMs = performance.now() - cpuStart;
-    perf.end(frameMs, cpuMs);
+    perf.frame(frameMs);
     animation = requestAnimationFrame(frame);
   };
   animation = requestAnimationFrame(frame);
