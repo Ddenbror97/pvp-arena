@@ -118,10 +118,21 @@ export const clampView = (m: number) =>
 /** Saved before the slider: the four presets, read as their distances. */
 const OLD_PRESETS: Record<string, number> = { low: 1300, medium: 1800, high: 2400, ultra: 3000 };
 
-export type BrSettings = { view: number; binds: BrBinds };
+/**
+ * `keyLock`: lock the keyboard in full screen (fullscreen.ts). Off unless chosen (owner,
+ * 2026-12-14: "when it is full screen ON then its more controll issue lagg"): on Windows the
+ * browser's Keyboard Lock puts a system-wide keyboard hook in front of every key, and each press
+ * and release waits until the browser's own thread answers it, so a busy moment there arrives as
+ * late or dropped keys, in full screen only.
+ */
+export type BrSettings = { view: number; binds: BrBinds; keyLock: boolean };
 export const defaultBinds = (): BrBinds =>
   Object.fromEntries(BR_ACTION_IDS.map((a) => [a, BR_ACTIONS[a].key])) as BrBinds;
-export const DEFAULT_BR_SETTINGS: BrSettings = { view: VIEW_RANGE.default, binds: defaultBinds() };
+export const DEFAULT_BR_SETTINGS: BrSettings = {
+  view: VIEW_RANGE.default,
+  binds: defaultBinds(),
+  keyLock: false,
+};
 
 const KEY = "br-settings";
 const CODE = /^[A-Za-z0-9]{1,24}$/;
@@ -132,7 +143,9 @@ export function readBrSettings(fallbackView: number = VIEW_RANGE.default): BrSet
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<{
       view: unknown;
       binds: Record<string, unknown>;
+      keyLock: unknown;
     }>;
+    const keyLock = raw.keyLock === true;
     const view =
       typeof raw.view === "number"
         ? clampView(raw.view)
@@ -184,16 +197,16 @@ export function readBrSettings(fallbackView: number = VIEW_RANGE.default): BrSet
       const k = !used.has(BR_ACTIONS[a].key)
         ? BR_ACTIONS[a].key
         : spare.find((c) => !used.has(c) && !Object.values(binds).includes(c));
-      if (!k) return { view, binds: defaultBinds() };
+      if (!k) return { view, binds: defaultBinds(), keyLock };
       binds[a] = k;
       used.add(k);
     }
     // A stored set with duplicates (edited by hand): back to the defaults.
     if (new Set(Object.values(binds)).size !== BR_ACTION_IDS.length)
-      return { view, binds: defaultBinds() };
-    return { view, binds };
+      return { view, binds: defaultBinds(), keyLock };
+    return { view, binds, keyLock };
   } catch {
-    return { view: clampView(fallbackView), binds: defaultBinds() };
+    return { view: clampView(fallbackView), binds: defaultBinds(), keyLock: false };
   }
 }
 

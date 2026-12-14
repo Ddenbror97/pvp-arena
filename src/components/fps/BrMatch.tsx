@@ -515,8 +515,9 @@ export function BrMatch() {
     outUnlock.current = true;
     document.exitPointerLock();
   }, [feed.out]);
-  // Full screen stays through a window switch, Esc opens the menu (fullscreen.ts).
-  useFullscreenKeeper(ready);
+  // Full screen stays through a window switch (fullscreen.ts); with the keyboard lock chosen in
+  // the settings, Esc opens the menu without leaving it.
+  useFullscreenKeeper(ready, brSettings.keyLock);
   // An eliminated player's inventory closes (the map stays: spectators may look).
   useEffect(() => {
     if (hud?.kit?.dead && inventory) setInventory(false);

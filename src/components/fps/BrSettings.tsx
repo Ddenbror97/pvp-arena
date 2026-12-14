@@ -53,6 +53,22 @@ export function BrSettingsGeneral({
           same for everyone.
         </small>
       </label>
+      <label className="br-settings-lock">
+        <input
+          type="checkbox"
+          checked={value.keyLock}
+          onChange={(e) => onChange({ ...value, keyLock: e.target.checked })}
+        />
+        <span>
+          <b>Lock the keyboard in full screen</b>
+          <small>
+            Esc opens the menu without leaving full screen, and browser shortcuts such as Ctrl+W
+            reach the game. On some Windows computers the lock delays keys: leave it off if the
+            controls feel laggy in full screen. Off, a click into the game puts full screen back
+            after Esc.
+          </small>
+        </span>
+      </label>
       <BrGraphicsChoice />
     </>
   );
