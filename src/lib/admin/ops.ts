@@ -5,6 +5,7 @@ export const ADMIN_TABS = [
   "jackpot",
   "coinflip",
   "roulette",
+  "fpsgames",
   "deposits",
   "withdrawals",
   "ledger",

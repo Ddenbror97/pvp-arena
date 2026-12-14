@@ -79,6 +79,7 @@ For how something works today, start from the reference doc and the code.
 - [Dustfront loading and silent walking](FPS-LOADING-AND-WALK-2026-11-01.md)
 - [Existing-infrastructure latency pipeline](FPS-LATENCY-PIPELINE-2026-11-01.md)
 - [FPS session connection pool](FPS-HYPERDRIVE-2026-11-01.md)
+- [PvPStrike games played (admin panel)](FPS-GAMES-PLAYED-2026-12-14.md)
 - [PvPStrike halftime](FPS-HALFTIME-2026-11-01.md)
 - [PvPStrike frontend cleanup — 2026-11-01](FPS-FRONTEND-CLEANUP-2026-11-01.md)
 - [Held-fire command queue recovery](FPS-FIRE-QUEUE-2026-11-01.md)

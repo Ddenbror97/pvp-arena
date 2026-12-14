@@ -1,4 +1,5 @@
 import { LiveCalibration, type CalibrationRow } from "./calibration";
+import { duelOutcome, GamesPlayed } from "./games-played";
 import { BR_RULESET_VERSION } from "../../src/lib/fps/br/ruleset";
 import { ConnectionTiming, SNAPSHOT_INTERVAL_MS } from "../../src/lib/fps/network";
 import { ShotHistory, type CombatPose } from "./lag-compensation";
@@ -185,6 +186,8 @@ type Saved = {
   createdAt: number;
   /** Set while a match restored after a restart waits for both players (see RESUME_WAIT_MS). */
   resumeAt?: number;
+  /** When the first countdown started: the match was played (games-played.ts), even unfinished. */
+  playedAt?: number;
 };
 /** How long a restored match waits for both players before it is cancelled and refunded. */
 const RESUME_WAIT_MS = 45_000;
@@ -848,6 +851,25 @@ export class DuelRoom {
    */
   private aim = new AimWatch();
   private calibration = new LiveCalibration();
+  /** Games played for the admin panel (games-played.ts): logged at the start and at the end. */
+  private games = new GamesPlayed("duel");
+  private logGame(saved: Saved) {
+    if (saved.playedAt === undefined) return;
+    const humans = (["A", "B"] as const)
+      .map((seat) => saved.state.players[seat].id)
+      .filter((id) => id && id !== PRACTICE_BOT_ID);
+    // A room restarted mid-match resumes the same game (its id is the match's).
+    this.games.begin(
+      saved.config.id,
+      saved.config.id,
+      !!saved.config.practice,
+      humans,
+      saved.playedAt,
+    );
+    if (saved.result)
+      this.games.end(duelOutcome(saved.state.phase, saved.result.reason), saved.result.reason);
+    this.ctx.waitUntil(this.games.flush(this.env));
+  }
   private checkpointAim(reason: CalibrationRow["reason"] = "periodic") {
     const state = this.saved?.state;
     if (!state || this.env.FPS_AC_EVIDENCE !== "1") return;
@@ -1020,8 +1042,12 @@ export class DuelRoom {
             this.reason = "NO_SHOW";
           }
         }
-        if (saved.state.phase !== "cancelled") startMatch(saved.state, Date.now());
+        if (saved.state.phase !== "cancelled") {
+          startMatch(saved.state, Date.now());
+          saved.playedAt = Date.now();
+        }
         await this.persist();
+        this.logGame(saved);
       }
       if (
         (now - saved.createdAt > 20 * 60_000 || now >= saved.config.expiresAt - 5000) &&
@@ -1258,6 +1284,7 @@ export class DuelRoom {
               : this.reason,
         };
         await this.persist();
+        this.logGame(saved);
         await this.ctx.storage.setAlarm(now + 1000);
       }
       const urgent =
@@ -1405,6 +1432,7 @@ export class DuelRoom {
         this.saved.result = { winner: null, scoreA: 0, scoreB: 0, reason: "RUNTIME_ERROR" };
       }
       await this.persist();
+      this.logGame(this.saved);
       await this.ctx.storage.setAlarm(Date.now() + 1000);
     } finally {
       this.processingMs = Date.now() - processingStarted;
@@ -1433,6 +1461,7 @@ export class DuelRoom {
         saved.state.phase = "cancelled";
         saved.result = { winner: null, scoreA: 0, scoreB: 0, reason: "SERVER_RESTART" };
         await this.persist();
+        this.logGame(saved);
       } else {
         await this.ctx.storage.setAlarm(Date.now() + 30_000);
         return;
