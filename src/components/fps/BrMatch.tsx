@@ -302,6 +302,8 @@ export function BrMatch() {
         arena.current?.setOwnPack(ticket.pack);
         // Your Karambit's skin likewise (weapon-skins.ts; others see it from your row).
         arena.current?.setOwnKnife(ticket.knife);
+        // And your guns' skins, readied before you first pick one of those guns up.
+        arena.current?.setOwnWeaponSkins(ticket.wskins);
         const url = new URL(ticket.url);
         url.searchParams.set("worldRevision", WORLD_ASSETS.revision);
         url.searchParams.set("rulesVersion", String(BR_RULESET_VERSION));

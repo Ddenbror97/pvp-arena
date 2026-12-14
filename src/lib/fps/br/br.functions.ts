@@ -118,5 +118,10 @@ export const brAdmission = createServerFn({ method: "POST" })
       pack,
       /** Their Karambit's skin (null: the standard knife; others see it from their row). */
       knife: wskins.karambit ?? null,
+      /**
+       * Their weapon skins by gun (as signed: a gun they pick up without a skin takes theirs),
+       * so the client readies them before the first pickup (br-arena.ts setOwnWeaponSkins).
+       */
+      wskins,
     };
   });

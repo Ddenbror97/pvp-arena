@@ -365,6 +365,11 @@ function wearMap() {
   });
 }
 
+/** A finished material's own shader pictures (finish grain and wear map), not on its maps. */
+const finishPictures = new WeakMap<THREE.Material, THREE.Texture[]>();
+export const rifleFinishTextures = (material: THREE.Material): readonly THREE.Texture[] =>
+  finishPictures.get(material) ?? [];
+
 function applyFinish(
   material: THREE.MeshStandardMaterial,
   finish: Finish,
@@ -406,6 +411,9 @@ function applyFinish(
       value: new THREE.Vector3(finish.wear.amount, finish.wear.roughness, finish.wear.occlusion),
     },
   };
+  // The finish's pictures are shader uniforms, not material maps: listed so the battle royale
+  // can send them to the GPU before the gun is first drawn (br-viewmodel warmTextures).
+  finishPictures.set(material, [map, uniforms.uWearMap.value]);
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader

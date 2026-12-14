@@ -271,6 +271,14 @@ import { pullDepth } from "./depth-bias";
 
 /** The guns worn on the back (the Desert Eagle has the thigh holster). */
 const CARRY_GUNS = new Set<string>(["ak47", "m4", "awp", "hunting", "mp5", "spas12"]);
+/**
+ * Guns lying near you whose pictures and weapon skin are readied before they are picked up
+ * (br-arena gunsToReady): the nearest two kinds within 15 m, looked for every 300 ms. A gun's
+ * pictures are about 100 MB on the GPU at the balanced tier, so not every kind on the island.
+ */
+const READY_GUNS_NEAR = 2;
+const READY_GUNS_M = 15;
+const GUNS_READIED_EVERY_MS = 300;
 import { BrRenderBudget, LOW_TIER_SLOW_MS } from "./render-budget";
 import { deathPose } from "../death-presentation";
 import { LocalGrenadeHands } from "../grenades/grenade-timeline";
@@ -647,6 +655,11 @@ export type BrArenaControls = {
   setOwnPack(pack: unknown): void;
   /** Your Karambit's weapon skin (from the admission; null: the standard knife). */
   setOwnKnife(skin: unknown): void;
+  /**
+   * Your weapon skins by gun (from the admission): readied while a gun of that kind lies near
+   * you, before you pick it up and it takes your skin.
+   */
+  setOwnWeaponSkins(skins: unknown): void;
   /** Inventory screen open: the cursor is free and the gun is lowered (movement continues). */
   setInventoryOpen(open: boolean): void;
   /** Send an inventory action (equip, drop, heal…) to the server. */
@@ -1395,6 +1408,42 @@ export function createBrArena(
   let parachuteLandedAt = -Infinity;
   /** The first frame on foot's pictures are all on the GPU (viewmodel.warmTextures). */
   let footPicturesSent = false;
+  /** The guns whose pictures and skins are readied (gunsToReady), as a key, and when. */
+  let warmGunsKey = "",
+    gunsReadiedAt = -Infinity;
+  const gunsReadied: Pick<Gun, "item" | "optic" | "muzzle" | "skin" | "laser">[] = [];
+  const warmItems: string[] = [];
+  /**
+   * The guns to have ready before they come into the hand: the ones carried, and on foot the
+   * nearest READY_GUNS_NEAR guns lying within READY_GUNS_M of you (not ones of a kind already
+   * carried). Fills gunsReadied.
+   */
+  function gunsToReady(air: boolean) {
+    gunsReadied.length = 0;
+    for (const g of kit?.guns ?? []) if (g) gunsReadied.push(g);
+    if (air || !loot) return gunsReadied;
+    const near: { g: Pick<Gun, "item" | "optic" | "muzzle" | "skin" | "laser">; d: number }[] = [];
+    for (const i of loot.items.values()) {
+      if (ITEMS[i.item]?.category !== "weapon") continue;
+      if (gunsReadied.some((g) => g.item === i.item)) continue;
+      const d = Math.hypot(i.x - body.x, i.z - body.z);
+      if (d > READY_GUNS_M || Math.abs(i.y - body.y) > READY_GUNS_M) continue;
+      const g = {
+        item: i.item as Gun["item"],
+        optic: (i.optic ?? null) as Gun["optic"],
+        muzzle: (i.muzzle ?? null) as Gun["muzzle"],
+        ...(i.laser ? { laser: i.laser as NonNullable<Gun["laser"]> } : {}),
+        ...(i.skin ? { skin: i.skin } : {}),
+      };
+      near.push({ g, d });
+    }
+    near.sort((a, b) => a.d - b.d);
+    for (const n of near) {
+      if (gunsReadied.length >= (kit?.guns.filter(Boolean).length ?? 0) + READY_GUNS_NEAR) break;
+      if (!gunsReadied.some((g) => g.item === n.g.item)) gunsReadied.push(n.g);
+    }
+    return gunsReadied;
+  }
   let eyeHeight = 1.6;
   // The swim/ground flip the eyes last saw, and the body height then (see the camera).
   let eyeSwam = false,
@@ -1595,6 +1644,8 @@ export function createBrArena(
   let myChute: ParachuteSkinId = "default";
   // Your backpack skin (backpack-skins.ts): others see it from your row's gear field.
   let myPack: BackpackSkinId = "default";
+  /** Your weapon skins by gun (setOwnWeaponSkins): a gun you pick up without one takes yours. */
+  let ownWeaponSkins: Partial<Record<SkinnableGun, WeaponSkinId>> = {};
   /** Your Karambit's skin (setOwnKnife). */
   let ownKnife: WeaponSkinId | null = null;
   /** Which skin myCanopy was made of. */
@@ -4161,17 +4212,34 @@ export function createBrArena(
     }
     audio.setParachuteOpen(body.phase === "parachute" && !kit?.dead);
     // In the air, the pictures of the hands and of the guns carried go up to the GPU one a
-    // frame, so the frame you land in has none left to send (viewmodel.warmTextures).
-    if (
-      viewmodel &&
-      !footPicturesSent &&
-      !kit?.dead &&
-      (body.phase === "plane" || body.phase === "freefall" || body.phase === "parachute")
-    )
-      footPicturesSent = viewmodel.warmTextures(
-        (kit?.guns ?? []).flatMap((g) => (g ? [g.item] : [])),
-        1,
-      );
+    // frame, so the frame you land in has none left to send (viewmodel.warmTextures). On foot,
+    // those of the guns lying nearest you too, and their weapon skins (the one they wear, or
+    // yours for their kind, which they take when picked up): the frame a gun first came into
+    // the hand sent all of its pictures, about 20 megapixels for the AK-47, and its skin's, at
+    // once (owner, 2026-12-14: "when picking up first weapon with skin the game freezes").
+    if (viewmodel && !kit?.dead) {
+      const air = body.phase === "plane" || body.phase === "freefall" || body.phase === "parachute";
+      if ((air || body.phase === "ground") && now - gunsReadiedAt > GUNS_READIED_EVERY_MS) {
+        gunsReadiedAt = now;
+        const guns = gunsToReady(air);
+        // The guns and the attachments fitted to them (their parts' pictures).
+        warmItems.length = 0;
+        for (const g of guns)
+          for (const x of [g.item, g.optic, g.muzzle, g.laser])
+            if (x && !warmItems.includes(x)) warmItems.push(x);
+        const key = warmItems.join();
+        if (key !== warmGunsKey) {
+          warmGunsKey = key;
+          footPicturesSent = false;
+        }
+        for (const g of guns)
+          void viewmodel
+            .prepareSkin(g, ownWeaponSkins[g.item as SkinnableGun] ?? null)
+            .catch(() => {});
+      }
+      if (!footPicturesSent && (air || body.phase === "ground"))
+        footPicturesSent = viewmodel.warmTextures(warmItems, 1);
+    }
     // Swimming: the water loop, louder with the stroke (horizontal speed this frame).
     {
       const swimming = body.phase === "swim" && !kit?.dead;
@@ -7063,6 +7131,15 @@ export function createBrArena(
       figureKey = "";
       // Downloaded during the flight, not when the knife first comes out.
       if (ownKnife) preloadWeaponSkin(ownKnife, "firstPerson");
+    },
+    setOwnWeaponSkins(skins) {
+      const out: Partial<Record<SkinnableGun, WeaponSkinId>> = {};
+      if (skins && typeof skins === "object")
+        for (const id of Object.values(skins as Record<string, unknown>))
+          if (isWeaponSkinId(id) && WEAPON_SKINS[id].gun !== "karambit")
+            out[WEAPON_SKINS[id].gun] = id;
+      ownWeaponSkins = out;
+      warmGunsKey = "";
     },
     setOwnChute(chute) {
       myChute = parseParachuteSkinId(chute);

@@ -39,8 +39,8 @@ const BIND_WITHIN_MS = 100;
  *    view: 2026-12-07);
  *  - outfits are put on one every other frame (BIND_EVERY: binding, the back measured for the
  *    gun mounts, and in the next frame the wearer's gear fitted);
- *  - a weapon skin's shader is compiled before the skin is put on (200–400 ms on Intel UHD when
- *    it was compiled on the frame the skin appeared).
+ *  - a weapon skin's pictures are uploaded one a frame and its shader compiled before the skin
+ *    is put on (200–400 ms on Intel UHD when it was compiled on the frame the skin appeared).
  *
  * Call `step()` once a frame before drawing, and `dispose()` before the renderer is disposed.
  * The outfit appears a few frames later than before.
@@ -90,11 +90,42 @@ export function startSkinPipeline(options: {
     textureMax,
     gate: () => (stopped ? Promise.resolve() : new Promise<void>((go) => loads.push(go))),
   };
-  const compileGun = (object: THREE.Object3D, model: "firstPerson" | "world") => {
+  const onGpu = (texture: THREE.Texture) =>
+    (options.renderer.properties.get(texture) as { __version?: number }).__version ===
+    texture.version;
+  const compileGun = async (
+    object: THREE.Object3D,
+    model: "firstPerson" | "world",
+    textures: readonly THREE.Texture[],
+  ) => {
+    // The skin's pictures one a frame (with the character skins' own), not all on the frame
+    // the skin first shows in.
+    for (const texture of textures) {
+      if (stopped) return;
+      if (!onGpu(texture)) await new Promise<void>((done) => uploads.push({ texture, done }));
+    }
+    if (stopped) return;
     const view = model === "firstPerson" ? options.views?.() : null;
-    return options.renderer
-      .compileAsync(object, view?.camera ?? options.camera, view?.scene ?? options.scene)
-      .then(() => {});
+    await options.renderer.compileAsync(
+      object,
+      view?.camera ?? options.camera,
+      view?.scene ?? options.scene,
+    );
+    // Its program's link check and uniform tables read now too (program-warmup.ts): three
+    // reads them with synchronous calls on a program's first draw otherwise. Only this gun's
+    // programs: others still compiling in the background would be waited for.
+    object.traverse((o) => {
+      const material = (o as THREE.Mesh).material;
+      for (const m of Array.isArray(material) ? material : material ? [material] : []) {
+        const program = (
+          options.renderer.properties.get(m) as {
+            currentProgram?: { getUniforms(): unknown; getAttributes(): unknown };
+          }
+        ).currentProgram;
+        program?.getUniforms();
+        program?.getAttributes();
+      }
+    });
   };
   setSkinPreparer(prepare);
   setSkinBindGate(gate);
@@ -116,7 +147,9 @@ export function startSkinPipeline(options: {
       }
       const upload = uploads.shift();
       if (upload) {
-        if (!options.lost?.()) options.renderer.initTexture(upload.texture);
+        // (Already sent: a weapon skin's picture asked for twice, for two guns at once.)
+        if (!options.lost?.() && !onGpu(upload.texture))
+          options.renderer.initTexture(upload.texture);
         upload.done();
       }
       if (binds.length && (++sinceBind >= BIND_EVERY || now - boundAt > BIND_WITHIN_MS)) {
