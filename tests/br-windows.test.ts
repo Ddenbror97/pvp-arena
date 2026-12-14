@@ -128,7 +128,7 @@ describe("the buildings' windows are breakable glass", () => {
             // seal_wall_corners.mjs: the windows where they were. Or linkmove-v1, 2026-12-14: link
             // doorways a room's wall cut in two moved, walled up or the wall stopped short of
             // them, inside: the windows where they were.)
-            /\.(rooms-v[12]|bands-v1|caps-v1|roofs-v1|seams-v1|tjunc-v1|seal-v1|linkmove-v1)\.lod0\.glb$/.test(
+            /\.(rooms-v[12]|bands-v1|caps-v1|roofs-v1|seams-v1|tjunc-v1|seal-v1|linkmove-v1|slotjamb-v1)\.lod0\.glb$/.test(
                 l.file,
               )
             ? { ...l, file: was.file, kB: was.kB, tris: was.tris }
@@ -176,7 +176,7 @@ describe("the buildings' windows are breakable glass", () => {
         // (Or, rooms-v2, 2026-12-01: a dressed near LOD's room faces in outside materials
         // marked to be shaded from outside: the same triangles.)
         const patched = (l: unknown) =>
-          /\.(gaps-v1|jambs-v1|polish-v1|dress-v1|fix-v1|rooms-v2|heads-v1|hqslots-v1|seal-v1|linkmove-v1)\.lod\d\.glb$/.test(
+          /\.(gaps-v1|jambs-v1|polish-v1|dress-v1|fix-v1|rooms-v2|heads-v1|hqslots-v1|seal-v1|linkmove-v1|slotjamb-v1)\.lod\d\.glb$/.test(
             (l as { file: string }).file,
           ) || /\.(looks-v[12]\.lod1|corners-v1\.lod0)\.glb$/.test((l as { file: string }).file);
         for (const [i, l] of now.lods.entries())
@@ -236,7 +236,7 @@ describe("the buildings' windows are breakable glass", () => {
       // sealed, seal-v1, or a doorway a wall cut in two moved or closed, linkmove-v1.)
       expect(manifest.models[id]!.lods[0]!.file).toMatch(
         new RegExp(
-          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|corners-v1|rooms-v1|rooms-v2|bands-v1|caps-v1|roofs-v1|seams-v1|tjunc-v1|jambs-v1|heads-v1|hqslots-v1|seal-v1|linkmove-v1)\\.lod0\\.`,
+          `\\.(${cuts[id] ?? cut}|zfix-v21|reveal-v1|gaps-v1|polish-v1|dress-v1|fix-v1|rails-v1|corners-v1|rooms-v1|rooms-v2|bands-v1|caps-v1|roofs-v1|seams-v1|tjunc-v1|jambs-v1|heads-v1|hqslots-v1|seal-v1|linkmove-v1|slotjamb-v1)\\.lod0\\.`,
         ),
       );
       for (const [x0, x1, z0, z1, y0, y1] of models[id]!) {

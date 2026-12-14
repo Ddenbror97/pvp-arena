@@ -16,13 +16,21 @@
  * Collision: a box in each slot (too narrow to pass, but shots went through).
  *
  *   node art/blender/br/close_link_slots.mjs <manifest-in> <collision-in> <revision> [--only=id,…]
- *     [--slots=art/br/towns/link-slots-2.json]
+ *     [--slots=art/br/towns/link-slots-2.json] [--reveals-only]
  *
  * (linkmove-v1, 2026-12-14, owner: "gap at the wall inside this building": the supermarket's and
  * the hill restaurant's second doorway into the hall opens onto the side of the stair flight;
  * hqslots-v1 walled up the narrow side of the step that ends in it and left 0.44 m and 0.52 m
  * beside it, narrower than a player (a 0.7 m hull), a slit up the stair. link-slots-2.json walls
  * up the rest of each; the block's first doorway is the way through.)
+ *
+ * (slotjamb-v1, 2026-12-14, owner: "still gap inside this building", the specialist centre's
+ * entrance hall: hqslots-v1 walled its link slot up but left the jamb's reveal where it was. That
+ * reveal ran the storey's full height (no lintel break over the link), past the y window below, so
+ * it was neither moved nor copied, and the filled slot stood open on its doorway side: a hollow
+ * 0.22 m box whose back faces are culled, a slit to the room behind from any slant. A reveal past
+ * the window is now copied, cut to the floor..head, to the slot's open end. --reveals-only adds
+ * just those copies to a slot walled up already (no wall copies, no collision box).)
  *
  * (hqslots-v1, 2026-12-08, owner: "gap inside this building. fix buttom floor", the specialist
  * centre's ground floor: the hospital quarter's designs had not been through the audit. Run with
@@ -58,6 +66,8 @@ const ONLY = process.argv
 // --slots: another list of slots (link-slots-2.json: what a doorway's other side left, 2026-12-14).
 const SLOTS_FILE =
   process.argv.find((a) => a.startsWith("--slots="))?.slice(8) ?? "art/br/towns/link-slots.json";
+// --reveals-only: the slots are walled up already; add the reveal at their open end alone.
+const REVEALS_ONLY = process.argv.includes("--reveals-only");
 // Backed pieces (see backing): the slots of --slots files; hqslots-v1's were written without.
 const BACKING = process.argv.some((a) => a.startsWith("--slots="));
 const SLOTS = Object.fromEntries(
@@ -143,6 +153,15 @@ function backing(piece, n, ax) {
   });
 }
 
+/** A copy of a vertex moved along an axis. */
+const moved1 = (v, ax, shift) =>
+  Object.fromEntries(
+    Object.entries(v).map(([sem, a]) => [
+      sem,
+      sem === "POSITION" ? a.map((x, k) => (k === ax ? x + shift : x)) : [...a],
+    ]),
+  );
+
 /** One slot in one primitive: the strip past the jamb copied over the slot, the jamb moved. */
 function fillSlot(p, s, centre) {
   const ax = s.axis === "x" ? 0 : 2,
@@ -211,10 +230,32 @@ function fillSlot(p, s, centre) {
           v[1] < y1 + 0.75,
       )
     ) {
+      if (REVEALS_ONLY) {
+        if (n[ax] * s.into > 0.9) {
+          added.push(t.map((v) => moved1(v, ax, shift)));
+          moved++;
+        }
+        continue;
+      }
       for (const v of t) v.POSITION[ax] += shift;
       moved++;
       continue;
     }
+    // A reveal taller than that window (the storey's full height, no lintel over the link): a
+    // copy cut to the floor..head at the slot's open end, facing the doorway (slotjamb-v1).
+    if (
+      n[ax] * s.into > 0.9 &&
+      P.every((v) => Math.abs(v[ax] - jamb) < 0.01 && v[cx] > c0 && v[cx] < c1)
+    ) {
+      const cut = clip(t, box(jamb - 0.01, jamb + 0.01, y0 - 0.01, y1));
+      if (cut) {
+        const piece = cut.map((v) => moved1(v, ax, shift));
+        for (let k = 1; k < piece.length - 1; k++) added.push([piece[0], piece[k], piece[k + 1]]);
+        moved++;
+      }
+      continue;
+    }
+    if (REVEALS_ONLY) continue;
     // The wall's faces past the jamb: copied over the slot. Not the floor or the head.
     const flat = Math.abs(n[1]) > 0.9;
     if (flat && P.every((v) => Math.abs(v[1] - y0) < 0.02 || Math.abs(v[1] - y1) < 0.02)) continue;
@@ -283,6 +324,12 @@ for (const [id, { centre, slots }] of Object.entries(SLOTS)) {
       added += a;
     }
     if (!added) throw new Error(`${id}: nothing to copy over the slot ${JSON.stringify(s)}`);
+    if (REVEALS_ONLY) {
+      log.push(
+        `${id}: slot ${s.a.join("..")} y ${s.y.join("..")}: reveal at its open end, ${added} triangles`,
+      );
+      continue;
+    }
     // Its collision box.
     const ax = s.axis === "x" ? 0 : 2,
       cx = s.axis === "x" ? 2 : 0;
