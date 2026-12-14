@@ -989,18 +989,79 @@ export function removeAttachments(added: THREE.Object3D[]) {
 /** A character's held gun (authored-character `heldWeapon()`). */
 type HeldWeapon = {
   id: AttachmentGun;
-  view: { muzzle(): THREE.Vector3 };
+  view: { muzzle(): THREE.Vector3; root?: THREE.Object3D };
   master: THREE.Object3D;
   pivot: THREE.Object3D;
 };
-type CharacterFit = {
+/** One gun's fitting on a character: what it was fitted for, and the parts added. */
+type GunFit = {
   key: string;
   added: THREE.Object3D[];
-  mounts: Map<object, AttachmentMount>;
+  mount: AttachmentMount | null;
   /** The fitted Laser Sight's lens point (laser-beam.ts), null without one. */
   emitter: THREE.Object3D | null;
 };
+/** A character's guns' fittings, each kept on its own gun (in the hands or on the back). */
+type CharacterFit = { guns: Map<object, GunFit>; held: object | null };
 const characterFits = new WeakMap<object, CharacterFit>();
+/** What to fit on one gun. */
+export type GunAttachments = {
+  optic: ItemId | null;
+  muzzle: ItemId | null;
+  laser?: ItemId | null;
+  skin?: WeaponSkinId | null;
+};
+function fitsOf(character: object) {
+  let f = characterFits.get(character);
+  if (!f) characterFits.set(character, (f = { guns: new Map(), held: null }));
+  return f;
+}
+/**
+ * Fit one of a character's guns, refitted only when its attachments change. Each gun keeps its
+ * own (owner, 2026-12-14: the AWP's scope was gone on a motorbike, where every gun is worn on
+ * the back: only the held gun used to be fitted, and drawing another took them off).
+ */
+function fitGun(
+  f: CharacterFit,
+  gun: HeldWeapon,
+  parts: AttachmentParts | null,
+  want: GunAttachments,
+) {
+  let g = f.guns.get(gun.view);
+  if (!g) f.guns.set(gun.view, (g = { key: "", added: [], mount: null, emitter: null }));
+  const laser = want.laser ?? null,
+    skin = want.skin ?? null;
+  const key = `${gun.id}:${want.optic}:${want.muzzle}:${laser}:${skin}`;
+  if (key === g.key) return;
+  if (!g.mount) {
+    // The muzzle live from the model as posed (in the hands or on the back), in its own space.
+    gun.master.updateWorldMatrix(true, true);
+    const tip = gun.pivot.localToWorld(gun.view.muzzle().clone());
+    g.mount = findMount(gun.master, gun.id, gun.master.worldToLocal(tip));
+  }
+  // (A sniper's own scope stays off while the attachments are still loading.)
+  for (const h of g.mount.gone ?? []) h.visible = false;
+  if (!parts) return;
+  removeAttachments(g.added);
+  const r = fitAttachments(
+    g.mount,
+    gun.id,
+    parts,
+    want.optic,
+    want.muzzle,
+    { shadows: true, skin: { id: skin, model: "world" } },
+    laser,
+  );
+  g.added = r.added;
+  g.emitter = r.laserEmitter;
+  g.key = key;
+  // (authored-character.ts OPTIC_FITTED: worn beside a pack, the gun turns its optic out.) Only
+  // the snipers: their magazines are short, so they still lie close; a rifle's long magazine
+  // would stand it a magazine's depth off the pack.
+  if (gun.view.root)
+    gun.view.root.userData["opticFitted"] =
+      (gun.id === "awp" || gun.id === "hunting") && !!r.opticMesh;
+}
 /**
  * Other players: fit attachments on the gun a character holds, refitted only when the gun or
  * its attachments change. Call after the character's update (which picks the held gun).
@@ -1014,36 +1075,27 @@ export function fitCharacterGun(
   skin: WeaponSkinId | null = null,
 ) {
   const held = character.heldWeapon();
-  if (!held) return;
-  let f = characterFits.get(character);
-  if (!f)
-    characterFits.set(character, (f = { key: "", added: [], mounts: new Map(), emitter: null }));
-  const key = `${held.id}:${optic}:${muzzle}:${laser}:${skin}`;
-  if (key === f.key) return;
-  let mount = f.mounts.get(held.view);
-  if (!mount) {
-    held.master.updateWorldMatrix(true, true);
-    const tip = held.pivot.localToWorld(held.view.muzzle().clone());
-    mount = findMount(held.master, held.id, held.master.worldToLocal(tip));
-    f.mounts.set(held.view, mount);
-  }
-  // (A sniper's own scope stays off while the attachments are still loading.)
-  for (const h of mount.gone ?? []) h.visible = false;
-  if (!parts) return;
-  removeAttachments(f.added);
-  const r = fitAttachments(
-    mount,
-    held.id,
-    parts,
-    optic,
-    muzzle,
-    { shadows: true, skin: { id: skin, model: "world" } },
-    laser,
-  );
-  f.added = r.added;
-  f.emitter = r.laserEmitter;
-  f.key = key;
+  const f = fitsOf(character);
+  f.held = held?.view ?? null;
+  if (held) fitGun(f, held, parts, { optic, muzzle, laser, skin });
 }
+/**
+ * Fit the long guns a character carries, wherever they are (in the hands or worn on the back:
+ * on a bike, a rope or the zip-line every gun is on the back), each with its own attachments.
+ * Guns not named keep what they had. Cheap when nothing changed; call each frame.
+ */
+export function fitCarriedGuns(
+  character: { carriedWeapon(id: CarryGunId): HeldWeapon | null },
+  parts: AttachmentParts | null,
+  guns: Iterable<readonly [CarryGunId, GunAttachments]>,
+) {
+  const f = fitsOf(character);
+  for (const [id, want] of guns) {
+    const gun = character.carriedWeapon(id);
+    if (gun) fitGun(f, gun, parts, want);
+  }
+}
+type CarryGunId = Exclude<AttachmentGun, "deagle">;
 
 const bared = new WeakSet<THREE.Object3D>();
 /**
@@ -1065,5 +1117,6 @@ export function bareSnipers(character: {
 /** The Laser Sight's lens point on the gun a character holds (null: none fitted, or no gun). */
 export function characterLaserEmitter(character: object): THREE.Object3D | null {
   const f = characterFits.get(character);
-  return f?.emitter?.parent ? f.emitter : null;
+  const e = f?.held ? f.guns.get(f.held)?.emitter : null;
+  return e?.parent ? e : null;
 }

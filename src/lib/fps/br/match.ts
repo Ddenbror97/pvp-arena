@@ -3428,7 +3428,38 @@ export function carriedRow(kit: BrSeat["kit"]) {
   // Each back gun's weapon skin code (weapon-skins.ts, 0 none; bits 16–18 and 19–21): everyone
   // sees the skins on the guns worn on the back too (owner, 2026-12-02), read by `carriedSkins`.
   const skin = (i: 0 | 1) => (back(i)?.skin ?? 0) & 7;
-  return code(0) + 256 * code(1) + BR_CARRIED_SKIN_UNIT * (skin(0) + 8 * skin(1));
+  // And their attachments (owner, 2026-12-14: the AWP's scope was gone on a motorbike, where
+  // the gun is on the back), 6 bits each from bit 22: carriedFits.
+  const fit = (i: 0 | 1) => {
+    const g = back(i);
+    if (!g) return 0;
+    return (
+      Math.max(0, CARRIED_OPTICS.indexOf(g.optic as never) + 1) +
+      8 * Math.max(0, CARRIED_MUZZLES.indexOf(g.muzzle as never) + 1) +
+      (g.laser ? 32 : 0)
+    );
+  };
+  return (
+    code(0) +
+    256 * code(1) +
+    BR_CARRIED_SKIN_UNIT * (skin(0) + 8 * skin(1)) +
+    BR_CARRIED_FIT_UNIT * (fit(0) + 64 * fit(1))
+  );
+}
+/** The optics and muzzle devices a carried field names (by place, from 1; 0 none). */
+const CARRIED_OPTICS = ["sight-red", "scope-4x", "scope-6x", "scope-15x"] as const;
+const CARRIED_MUZZLES = ["silencer", "compensator", "flash-hider"] as const;
+/** The carried field's first attachment bit (carriedRow): 2^22. */
+export const BR_CARRIED_FIT_UNIT = 4194304;
+/** The attachments on the two guns a carried field wears on the back. */
+export function carriedFits(carried: number) {
+  const k = Math.floor((carried || 0) / BR_CARRIED_FIT_UNIT);
+  const one = (b: number) => ({
+    optic: (CARRIED_OPTICS[(b & 7) - 1] ?? null) as ItemId | null,
+    muzzle: (CARRIED_MUZZLES[((b >> 3) & 3) - 1] ?? null) as ItemId | null,
+    laser: b & 32 ? ("laser" as ItemId) : null,
+  });
+  return [one(k & 63), one(Math.floor(k / 64) & 63)] as const;
 }
 /** The carried field's first skin bit (carriedRow). */
 export const BR_CARRIED_SKIN_UNIT = 65536;
