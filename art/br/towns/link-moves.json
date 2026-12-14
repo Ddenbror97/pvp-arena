@@ -1,0 +1,7 @@
+{
+ "_": "move_link_doorways.mjs: link doorways a room's wall cut in two, moved into one room (2026-12-14). The published model's frame (the town kit's less the model's centre). hq-stepped-terraces: centre (-0.5, 0.655); main/mid link at -0.4 -> -2.6 (designs_hospital.py), ground and first floor.",
+ "hq-stepped-terraces": [
+  { "axis": "z", "c": [-2.75, -2.5], "floor": 0.15, "head": 2.3, "from": [-1.66, -0.461], "to": [-3.86, -2.661] },
+  { "axis": "z", "c": [-2.75, -2.5], "floor": 3.15, "head": 5.3, "from": [-1.66, -0.461], "to": [-3.86, -2.661] }
+ ]
+}

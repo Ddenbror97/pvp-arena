@@ -32,11 +32,14 @@ const HEAD = 2.15;
  */
 type Slot = { axis: "x" | "z"; a: number[]; c: number[]; y: number[] };
 const slotsOf = (id: string) => {
-  const all = readJson<Record<string, { centre: number[]; slots: Slot[] }>>(
-    "art/br/towns/link-slots.json",
-  );
-  const m = all[id];
-  if (!m) return [];
+  // (And linkmove-v1's, 2026-12-14: link-slots-2.json, the rest of two doorways onto a stair.)
+  const m = ["art/br/towns/link-slots.json", "art/br/towns/link-slots-2.json"]
+    .map((f) => readJson<Record<string, { centre: number[]; slots: Slot[] }>>(f)[id])
+    .filter((e) => e !== undefined);
+  if (!m.length) return [];
+  return m.flatMap((e) => slotsIn(e));
+};
+const slotsIn = (m: { centre: number[]; slots: Slot[] }) => {
   const [cx, cz] = m.centre as [number, number];
   return m.slots.map((s) =>
     s.axis === "z"
@@ -44,6 +47,28 @@ const slotsOf = (id: string) => {
       : [s.a[0]! - cx, s.y[0]!, s.c[0]! - cz, s.a[1]! - cx, s.y[1]!, s.c[1]! - cz],
   );
 };
+
+/**
+ * The heads as published: a link doorway that a room's wall cut in two moved clear of it, its
+ * head with it (move_link_doorways.mjs, art/br/towns/link-moves.json, linkmove-v1).
+ */
+type Move = { axis: "x" | "z"; floor: number; head: number; from: number[]; to: number[] };
+const moves = readJson<Record<string, Move[] | string>>("art/br/towns/link-moves.json");
+const headsOf = (id: string): Head[] =>
+  parts[id]!.parts.map((h) => {
+    const m = (moves[id] as Move[] | undefined)?.find(
+      (q) =>
+        Math.abs(h.box[1]! - q.head) < 0.01 &&
+        Math.abs(h.box[q.axis === "x" ? 0 : 2]! - q.from[0]!) < 0.006 &&
+        Math.abs(h.box[q.axis === "x" ? 3 : 5]! - q.from[1]!) < 0.006,
+    );
+    if (!m) return h;
+    const k = m.axis === "x" ? 0 : 2;
+    const box = [...h.box];
+    box[k] = box[k]! + m.to[0]! - m.from[0]!;
+    box[k + 3] = box[k + 3]! + m.to[0]! - m.from[0]!;
+    return { ...h, box };
+  });
 
 type Gltf = {
   nodes: {
@@ -196,8 +221,8 @@ async function triangles(file: string): Promise<Tri[]> {
 
 describe("link doorway heads (world heads-v1)", () => {
   it("lists 115 heads in 64 designs, each 2.15 m over its storey's floor, in the live world", () => {
-    // (heads-v1, or a later revision on top of it: hqslots-v1, seal-v1.)
-    expect(WORLD_ASSETS.revision).toMatch(/^(heads-v1|hqslots-v1|seal-v1)$/);
+    // (heads-v1, or a later revision on top of it: hqslots-v1, seal-v1, linkmove-v1.)
+    expect(WORLD_ASSETS.revision).toMatch(/^(heads-v1|hqslots-v1|seal-v1|linkmove-v1)$/);
     expect(manifest.worldRevision).toBe(WORLD_ASSETS.revision);
     expect(collision.worldRevision).toBe(WORLD_ASSETS.revision);
     expect(Object.keys(listed)).toHaveLength(64);
@@ -223,7 +248,8 @@ describe("link doorway heads (world heads-v1)", () => {
   });
 
   it("collides: the head's box is in the model's collision, the doorway under it as open as before", () => {
-    for (const [id, { parts: own }] of Object.entries(parts)) {
+    for (const id of Object.keys(parts)) {
+      const own = headsOf(id);
       const boxes = collision.models[id]!;
       for (const { box } of own) {
         expect(
@@ -251,7 +277,8 @@ describe("link doorway heads (world heads-v1)", () => {
   });
 
   it("is drawn: the near LOD has the head's underside and both its faces, and nothing inside it", async () => {
-    for (const [id, { parts: own }] of Object.entries(parts)) {
+    for (const id of Object.keys(parts)) {
+      const own = headsOf(id);
       const tris = await triangles(manifest.models[id]!.lods[0]!.file);
       for (const { box, faces } of own) {
         const [x0, y0, z0, x1, y1, z1] = box as [number, number, number, number, number, number];

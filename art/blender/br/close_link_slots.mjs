@@ -16,6 +16,13 @@
  * Collision: a box in each slot (too narrow to pass, but shots went through).
  *
  *   node art/blender/br/close_link_slots.mjs <manifest-in> <collision-in> <revision> [--only=id,…]
+ *     [--slots=art/br/towns/link-slots-2.json]
+ *
+ * (linkmove-v1, 2026-12-14, owner: "gap at the wall inside this building": the supermarket's and
+ * the hill restaurant's second doorway into the hall opens onto the side of the stair flight;
+ * hqslots-v1 walled up the narrow side of the step that ends in it and left 0.44 m and 0.52 m
+ * beside it, narrower than a player (a 0.7 m hull), a slit up the stair. link-slots-2.json walls
+ * up the rest of each; the block's first doorway is the way through.)
  *
  * (hqslots-v1, 2026-12-08, owner: "gap inside this building. fix buttom floor", the specialist
  * centre's ground floor: the hospital quarter's designs had not been through the audit. Run with
@@ -48,10 +55,15 @@ const ONLY = process.argv
   .find((a) => a.startsWith("--only="))
   ?.slice(7)
   .split(",");
+// --slots: another list of slots (link-slots-2.json: what a doorway's other side left, 2026-12-14).
+const SLOTS_FILE =
+  process.argv.find((a) => a.startsWith("--slots="))?.slice(8) ?? "art/br/towns/link-slots.json";
+// Backed pieces (see backing): the slots of --slots files; hqslots-v1's were written without.
+const BACKING = process.argv.some((a) => a.startsWith("--slots="));
 const SLOTS = Object.fromEntries(
-  Object.entries(
-    JSON.parse(fs.readFileSync(path.join(REPO, "art/br/towns/link-slots.json"), "utf8")),
-  ).filter(([id]) => !ONLY || ONLY.includes(id)),
+  Object.entries(JSON.parse(fs.readFileSync(path.join(REPO, SLOTS_FILE), "utf8"))).filter(
+    ([id]) => !id.startsWith("_") && (!ONLY || ONLY.includes(id)),
+  ),
 );
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]);
 const io = new NodeIO()
@@ -108,6 +120,28 @@ const normalOf = (t) => {
   const len = Math.hypot(...n);
   return len < 1e-10 ? null : n.map((x) => x / len);
 };
+
+/**
+ * A copy of a piece set 4 mm back into the wall and 2 cm wider each way along it and up it: the
+ * piece's edges meet its neighbours' at corners that are not theirs (T-junctions), and a hairline
+ * opens there in the rasteriser, the stair or the room behind showing through (linkmove-v1). Seen
+ * through such a crack the backing is the same wall.
+ */
+function backing(piece, n, ax) {
+  const lo = (k) => Math.min(...piece.map((v) => v.POSITION[k])),
+    hi = (k) => Math.max(...piece.map((v) => v.POSITION[k]));
+  const [a0, a1, y0, y1] = [lo(ax), hi(ax), lo(1), hi(1)];
+  return piece.map((v) => {
+    const c = Object.fromEntries(Object.entries(v).map(([s, a]) => [s, [...a]]));
+    const P = c.POSITION;
+    for (let k = 0; k < 3; k++) P[k] -= n[k] * 0.004;
+    if (Math.abs(P[ax] - a0) < 1e-4) P[ax] -= 0.02;
+    if (Math.abs(P[ax] - a1) < 1e-4) P[ax] += 0.02;
+    if (Math.abs(P[1] - y0) < 1e-4) P[1] -= 0.02;
+    if (Math.abs(P[1] - y1) < 1e-4) P[1] += 0.02;
+    return c;
+  });
+}
 
 /** One slot in one primitive: the strip past the jamb copied over the slot, the jamb moved. */
 function fillSlot(p, s, centre) {
@@ -194,6 +228,10 @@ function fillSlot(p, s, centre) {
     );
     for (const v of piece) v.POSITION = v.POSITION.map((x, k) => (k === ax ? x + shift : x));
     for (let k = 1; k < piece.length - 1; k++) added.push([piece[0], piece[k], piece[k + 1]]);
+    if (BACKING) {
+      const b = backing(piece, n, ax);
+      for (let k = 1; k < b.length - 1; k++) added.push([b[0], b[k], b[k + 1]]);
+    }
     copied++;
   }
   if (!moved && !copied) return [0, 0];

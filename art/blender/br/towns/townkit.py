@@ -201,7 +201,7 @@ class Building:
                floors {vol: [L…]}}
       holes   [{vol, side, floor, a, b, y0, y1, glass=True}]
       stairs  [{vol, axis, a0, a1, c0, c1, roof=False, house={…}}]
-      parts   [{vol, axis, at, frm, to, doors [centre…], floors [L…]}]  partitions
+      parts   [{vol, axis, at, frm, to, doors [centre…], ways [(a0, a1)…], floors [L…]}]  partitions
       deco    [f(ctx)]
     """
 
@@ -790,6 +790,9 @@ class Building:
                         frm -= reach
                 holes = [[c - 0.5, c + 0.5, y0, y0 + 2.15, False] for c in p.get("doors", [])]
                 holes += [[a, b, y0, y1 - 0.001, False] for a, b in p.get("gaps", [])]
+                # A wide way through under a doorway's head (2026-12-14: the corner flats' hall
+                # wall stopped short of the balcony door it met inside, open_partition_ends.mjs).
+                holes += [[a, b, y0, y0 + 2.15, False] for a, b in p.get("ways", [])]
                 both = {"x0": ("int", INT), "x1": ("int", INT), "z0": ("int", INT), "z1": ("int", INT)}
                 if p["axis"] == "x":
                     self.run("x", frm, to, p["at"] - 0.08, p["at"] + 0.08, y0, y1, holes, "int", INT, both)

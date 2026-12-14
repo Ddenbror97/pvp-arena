@@ -587,7 +587,13 @@ def _corner_flats():
                dict(vol="pav", side="front", at=P.x1 - 4.0, floor=5, route=False)],
         holes=[dict(vol="main", side="front", floor=0, a=P.x1 - 6.6, b=P.x1 - 1.0, y0=0.3, y1=2.6)],
         win={"step": 2.2, "w": 1.1, "head": 2.3},
-        parts=P.parts(doors=[2.2, -2.2]),
+        # (The hall wall on the floors whose balcony door is at x0 + 2.8 stops 1.4 m short of the
+        # front wall under a head: it met the front wall inside that door, 0.47 m and 0.67 m either
+        # side, too narrow to walk through. Published by open_partition_ends.mjs, linkmove-v1.)
+        parts=[*P.parts(doors=[2.2, -2.2], floors=[0, 1, 3], divide=False),
+               dict(P.parts(doors=[2.2, -2.2], floors=[2, 4], divide=False)[0],
+                    ways=[(P.z1 - 0.25 - 1.4, P.z1 - 0.25)]),
+               *P.parts(doors=[2.2, -2.2], hall=True)[1:]],
         deco=[cladding("main", 0.0, 3.15 - 0.05, "concrete", LIMEGREY),  # (cast stone: one material fewer)
               cladding("pav", 3.0 * 5 + 0.15, 3.0 * 6 + 0.15, "slats", TIMBER),
               *[balcony("main", "front", L, (P.x1 - 4.0) if L % 2 else (P.x0 + 0.8), (P.x1 - 0.4) if L % 2 else
@@ -643,7 +649,11 @@ def _stepped():
             "stair from each terrace to the next",
         P=P, wall=("limestone", LIMEWARM), trim=ANTHRACITE, roof=flat(edge="rail", railTint=RAIL),
         vols_extra=[mid, low],
-        links=[dict(a="main", b="mid", floor=0, at=-0.4), dict(a="main", b="mid", floor=1, at=-0.4),
+        # (The links at -2.6, in the front back room: at -0.4 the wall between the two back rooms,
+        # at -0.3, met the shared wall inside them and cut each in two pieces too narrow to walk
+        # through, a slit up the corner; owner, 2026-12-14: "gap at the wall inside this building".
+        # Published by move_link_doorways.mjs, world linkmove-v1.)
+        links=[dict(a="main", b="mid", floor=0, at=-2.6), dict(a="main", b="mid", floor=1, at=-2.6),
                dict(a="mid", b="low", floor=0, at=0.6)],
         doors=[roof_door("main", "right", 2.6, 2),
                dict(vol="mid", side="right", at=-0.8, floor=1, route=False),
@@ -925,7 +935,9 @@ def _minimarket():
             "end block of dark seam metal, the hall's roof a deck",
         P=P, wall=("seam", ANTHRACITE), trim=WHITE, roof=flat(1.0, coping=WHITE),
         vols_extra=[hall],
-        links=[dict(a="main", b="sales", floor=0, at=-2.0), dict(a="main", b="sales", floor=0, at=2.6)],
+        # (One link: a second at 2.6 opened onto the side of the stair flight, the step ending in
+        # it, 0.22 m and 0.44 m either side, a slit; walled up in world hqslots-v1 and linkmove-v1.)
+        links=[dict(a="main", b="sales", floor=0, at=-2.0)],
         doors=[roof_door("main", "right", 0.4, 1), dict(vol="sales", side="back", at=P.x1 + 12.0, route=False)],
         holes=[dict(vol="sales", side="front", floor=0, a=P.x1 + 0.8, b=P.x1 + 14.6, y0=0.3, y1=2.8)],
         win={"step": 2.4, "w": 1.2, "head": 2.4},
@@ -954,7 +966,9 @@ def _restaurant():
             "its front, the bar's roof a railed lookout deck",
         P=P, wall=("limestone", LIMEWARM), trim=ANTHRACITE, roof=flat(edge="rail", railTint=RAIL),
         vols_extra=[dining, terr],
-        links=[dict(a="main", b="dining", floor=0, at=-2.0), dict(a="main", b="dining", floor=0, at=2.4)],
+        # (One link: a second at 2.4 opened onto the side of the stair flight, 0.14 m and 0.52 m
+        # either side of the step ending in it; walled up in world hqslots-v1 and linkmove-v1.)
+        links=[dict(a="main", b="dining", floor=0, at=-2.0)],
         doors=[dict(vol="dining", side="front", at=P.x1 + 6.0)],
         win={"step": 2.2, "w": 1.2, "head": 2.5},
         parts=P.parts(doors=[2.0, -2.0]),

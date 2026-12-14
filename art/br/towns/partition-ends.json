@@ -1,0 +1,7 @@
+{
+ "_": "open_partition_ends.mjs: partitions that end inside an outside door, stopped 1.4 m short of it under a head 2.15 m over the floor (2026-12-14). The published model's frame. hq-corner-flats: centre (0, 0.655); the hall wall (x -4.88..-4.72) inside the balcony door of floors 2 and 4 (front wall's face z 5.5).",
+ "hq-corner-flats": [
+  { "axis": "z", "c": [-4.88, -4.719], "from": 4.1, "to": 5.5, "floor": 6.15, "head": 8.3, "end": 1 },
+  { "axis": "z", "c": [-4.88, -4.719], "from": 4.1, "to": 5.5, "floor": 12.15, "head": 14.3, "end": 1 }
+ ]
+}
