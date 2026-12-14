@@ -17,7 +17,6 @@ import {
   BrSeatSync,
   BrSight,
   brFootInput,
-  brFootWorld,
   brReplayAfter,
   brViewFor,
   createBrMatch,
@@ -169,7 +168,7 @@ describe("strafing in a real match over a jittery link", () => {
     const jumps: number[] = [];
     let client: DropBody | null = null;
     const foot = (body: DropBody, input: DropInput) =>
-      stepDrop(brFootWorld(state, island)!, islandMeta, state.route, body, input, 0, TICK_MS);
+      stepDrop(state.solid!, islandMeta, state.route, body, input, 0, TICK_MS);
     while (clientT < 12_000) {
       const frame = 1000 / 60;
       for (; serverT <= clientT + frame; serverT += TICK_MS) {
@@ -182,7 +181,7 @@ describe("strafing in a real match over a jittery link", () => {
         const inputs = new Map<number, BrInput>();
         if (input) {
           inputs.set(0, input);
-          if (guessed && brFootWorld(state, island))
+          if (guessed && state.solid)
             queue.guessed.before(
               me.body,
               queue.bridged,

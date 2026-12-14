@@ -659,6 +659,7 @@ function stepWarmup(
   inputs: ReadonlyMap<number, BrInput>,
   now: number,
   dtMs: number,
+  acts: ReadonlyMap<number, readonly BrAct[]>,
 ) {
   const [cx, cz] = BR_RULES.warmupCentre;
   const area = { now: { x: cx, z: cz, r: 260 }, next: { x: cx, z: cz, r: 200 } };
@@ -683,11 +684,31 @@ function stepWarmup(
       s.pitch = input.pitch ?? 0;
     }
     const onFoot = s.body.phase === "ground";
-    const change = stepDrop(world, meta, state.route, s.body, input ?? null, 0, dtMs);
+    // Humans walk the match's world (matchWorld: doors, glass, fences, cars) by the match's rules
+    // (brFootInput), as their client predicts them; bots keep to the island as built, as they
+    // always have here.
+    const foot = input && !s.bot ? brFootInput(s, input, !!input.fire) : input;
+    const change = stepDrop(
+      s.bot ? world : (state.solid ?? world),
+      meta,
+      state.route,
+      s.body,
+      foot ?? null,
+      0,
+      dtMs,
+    );
     // (A human's plain step on foot, as in the match: the room re-steps its guesses with the
     // real inputs here too, br-guessed-steps.ts. Nobody is hurt by a fall in the warm-up.)
-    if (!s.bot && input && onFoot && !change) s.moved = { input, to: brFootOf(s.body) };
+    if (!s.bot && foot && onFoot && !change) s.moved = { input: foot, to: brFootOf(s.body) };
     used.set(s.seat, input);
+  }
+  // E at a door works here as in the match, once everyone has moved (the client opens it at
+  // once, br-arena.ts doorGuesses, and is answered); nothing else is used in the warm-up.
+  for (const [seat, list] of acts) {
+    const s = state.seats[seat];
+    if (!s || s.bot || s.body.phase !== "ground") continue;
+    for (const a of list.slice(0, 4))
+      if (a.act === "door") state.combat.push(doorAct(state, world, s, a));
   }
   // Nobody can be hurt: health stays far above any hit during the shots, then back to full.
   state.history.record(now, state.seats);
@@ -706,6 +727,62 @@ function stepWarmup(
   }
   state.combat = state.combat.filter((e) => e.type !== "elim");
   senseBots(state, now);
+}
+
+/**
+ * The match's own world (doors, glass, the lots' board fences, vehicles, the aircraft), made once
+ * and kept as `state.solid`, and the island with its glass and fences (`glazed`, what the bots
+ * read). The countdown's warm-up walks the players on it too (owner, 2026-12-14: the sprint
+ * "randomly stops" in the warm-up): it stepped them on the island as built, where no door, pane,
+ * fence or car stands, while their own client walked them into those and stopped them there, and
+ * the room's snapshots carried them on through. The aircraft is parked in it at take-off only
+ * (`spawnAircraft`), as before.
+ */
+function matchWorld(
+  state: BrMatchState,
+  island: StaticWorld,
+  meta: WorldMeta,
+  spawnAircraft: boolean,
+): { glazed: StaticWorld } {
+  const doors = doorsOf(island);
+  if (doors && !state.doorOpen) {
+    state.doorOpen = initialDoors(state.seed, doors.doors.length);
+    if (state.restoredDoors) {
+      state.doorOpen.fill(0);
+      for (const id of state.restoredDoors) if (id < state.doorOpen.length) state.doorOpen[id] = 1;
+      delete state.restoredDoors;
+    }
+  }
+  const panes = panesOf(island);
+  if (panes && !state.paneBroken) state.paneBroken = new Uint8Array(panes.count);
+  const paned =
+    panes && state.paneBroken
+      ? withPanes(island, panes, state.paneBroken, (id) => state.paneLog.push(id))
+      : island;
+  // The rail fences break where the glass does (shots, thrown grenades, blasts, knives).
+  const fences = fencesOf(island);
+  if (fences && !state.fenceBroken) state.fenceBroken = new Uint8Array(fences.count);
+  const fenceLog = (state.fenceLog ??= []);
+  const glazed =
+    fences && state.fenceBroken
+      ? withFences(
+          paned,
+          fences,
+          state.fenceBroken,
+          (id) => fenceLog.push(id),
+          (state.fenceHits ??= new Uint8Array(fences.lines.length)),
+        )
+      : paned;
+  if (spawnAircraft && state.aircraft === undefined) state.aircraft = aircraftSpawn(meta, glazed);
+  state.solid ??= withAircraft(
+    withVehicles(
+      doors && state.doorOpen ? withDoors(glazed, doors, state.doorOpen) : glazed,
+      () => state.vehicles,
+      () => state.tick,
+    ),
+    () => state.aircraft ?? null,
+  );
+  return { glazed };
 }
 
 /** Take-off: everyone back to an empty loadout and a seat on the plane. */
@@ -899,7 +976,10 @@ export function stepBrMatch(
   }
   if (state.phase === "starting") {
     if (now < state.phaseAt) {
-      if (state.warmup) stepWarmup(state, world, meta, inputs, now, dtMs);
+      if (state.warmup) {
+        if (!state.solid) matchWorld(state, world, meta, false);
+        stepWarmup(state, world, meta, inputs, now, dtMs, acts);
+      }
       return;
     }
     endWarmup(state);
@@ -915,44 +995,8 @@ export function stepBrMatch(
   const island = world;
   // The bots' remembered steps are worked out on the island as built (bot-path.ts).
   navIsland(island);
-  const doors = doorsOf(island);
-  if (doors && !state.doorOpen) {
-    state.doorOpen = initialDoors(state.seed, doors.doors.length);
-    if (state.restoredDoors) {
-      state.doorOpen.fill(0);
-      for (const id of state.restoredDoors) if (id < state.doorOpen.length) state.doorOpen[id] = 1;
-      delete state.restoredDoors;
-    }
-  }
-  const panes = panesOf(island);
-  if (panes && !state.paneBroken) state.paneBroken = new Uint8Array(panes.count);
-  const paned =
-    panes && state.paneBroken
-      ? withPanes(island, panes, state.paneBroken, (id) => state.paneLog.push(id))
-      : island;
-  // The rail fences break where the glass does (shots, thrown grenades, blasts, knives).
-  const fences = fencesOf(island);
-  if (fences && !state.fenceBroken) state.fenceBroken = new Uint8Array(fences.count);
-  const fenceLog = (state.fenceLog ??= []);
-  const glazed =
-    fences && state.fenceBroken
-      ? withFences(
-          paned,
-          fences,
-          state.fenceBroken,
-          (id) => fenceLog.push(id),
-          (state.fenceHits ??= new Uint8Array(fences.lines.length)),
-        )
-      : paned;
-  if (state.aircraft === undefined) state.aircraft = aircraftSpawn(meta, glazed);
-  world = state.solid ??= withAircraft(
-    withVehicles(
-      doors && state.doorOpen ? withDoors(glazed, doors, state.doorOpen) : glazed,
-      () => state.vehicles,
-      () => state.tick,
-    ),
-    () => state.aircraft ?? null,
-  );
+  const { glazed } = matchWorld(state, island, meta, true);
+  world = state.solid!;
   const planeMs = now - state.planeAt;
   // The zone runs from the take-off (RESEARCH.md: PUBG's first circle 120 s after the start).
   const zone = (state.zoneNow = zoneAt(state.zone, now - state.planeAt));
@@ -1201,14 +1245,6 @@ export function brInputActs(input: Partial<BrInput>) {
     input.dive ||
     input.slot !== undefined
   );
-}
-
-/**
- * The world a human's step on foot is taken on this tick: the island as built in the warm-up
- * (stepWarmup), the match's own (doors, vehicles, the aircraft: stepBrMatch) after it.
- */
-export function brFootWorld(state: BrMatchState, island: StaticWorld): StaticWorld | null {
-  return state.warmup ? island : state.solid;
 }
 
 /**
