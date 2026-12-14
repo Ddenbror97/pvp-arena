@@ -1,4 +1,5 @@
 import { LiveCalibration, type CalibrationRow } from "./calibration";
+import { GamesPlayed } from "./games-played";
 import { bombMapFor, pickBombMap, type BombMapId } from "../../src/lib/fps/bomb/maps";
 import { createBombBots } from "../../src/lib/fps/bomb/bots";
 import { validateBuy } from "../../src/lib/fps/buy";
@@ -159,6 +160,23 @@ export class BombRoom {
    */
   private aim = new AimWatch();
   private calibration = new LiveCalibration();
+  /**
+   * Games played for the admin panel (games-played.ts). The room keeps its id from one match to
+   * the next (the break), so each match gets its own key: a match is a game from its first
+   * human; later joiners are added; it ends completed, or abandoned when the room closes first.
+   */
+  private games = new GamesPlayed("bomb");
+  private gameKey = "";
+  private logGame(humans: Iterable<string>) {
+    if (!this.gameKey) return;
+    this.games.begin(this.gameKey, this.matchId, true, humans);
+    this.ctx.waitUntil(this.games.flush(this.env));
+  }
+  private endGame(outcome: "completed" | "abandoned", reason: string) {
+    if (!this.games.game) return;
+    this.games.end(outcome, reason);
+    this.ctx.waitUntil(this.games.flush(this.env));
+  }
   private checkpointAim(reason: CalibrationRow["reason"] = "periodic") {
     const state = this.state;
     if (!state || this.env.FPS_AC_EVIDENCE !== "1") return;
@@ -351,6 +369,7 @@ export class BombRoom {
       startBombMatch(this.state, now);
       this.bots = createBombBots();
       this.reveal = new BombReveal();
+      this.gameKey = `${this.matchId}#${crypto.randomUUID()}`;
     }
     const state = this.state;
     // The same user reconnecting keeps their slot; the old socket is replaced.
@@ -372,6 +391,8 @@ export class BombRoom {
       assignSlot(state, slot, { id: claims.sub, name: sanitizeName(claims.name), bot: false });
       this.bots.release(slot);
     }
+    // The first human makes this match a game played; anyone after joins it.
+    this.logGame([claims.sub]);
     const avatar = claims.avatar;
     if (typeof avatar === "string" && avatar.length <= 2048) state.players[slot]!.avatar = avatar;
     else delete state.players[slot]!.avatar;
@@ -564,6 +585,9 @@ export class BombRoom {
     const matchId = this.matchId;
     const idleMs = this.frozenAt === null ? undefined : Date.now() - this.frozenAt;
     const had = this.state !== null;
+    // A match still being played when its room closes was left (finished ones ended above).
+    this.endGame(this.state?.phase === "completed" ? "completed" : "abandoned", reason);
+    this.gameKey = "";
     this.closing = (async () => {
       if (this.timer) clearInterval(this.timer);
       if (this.teardown) clearTimeout(this.teardown);
@@ -741,10 +765,13 @@ export class BombRoom {
         this.state = next;
         this.bots = createBombBots();
         this.reportedEnd = false;
+        this.gameKey = `${this.matchId}#${crypto.randomUUID()}`;
+        if (humans.length) this.logGame(humans.map((h) => h.id));
         void this.report();
       } else if (state.phase === "completed" && !this.reportedEnd) {
         // The break: new joiners go to the next match, on its map.
         this.reportedEnd = true;
+        this.endGame("completed", "completed");
         void this.report();
       }
     } finally {

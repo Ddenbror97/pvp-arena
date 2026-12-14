@@ -7,6 +7,7 @@ import { formatUsd } from "@/lib/jackpot/math";
 import { AdminGate } from "@/components/admin/AdminGate";
 import { CryptoAdmin } from "@/components/wallet/CryptoAdmin";
 import { AntiCheatAdmin } from "./AntiCheatAdmin";
+import { FpsGamesAdmin } from "./FpsGamesAdmin";
 import { PromoAdmin } from "@/components/admin/PromoAdmin";
 import { StoreAdmin } from "@/components/admin/StoreAdmin";
 import { PartnersAdmin } from "@/components/admin/PartnersAdmin";
@@ -36,6 +37,7 @@ const NAV: { label: string; items: { id: AdminTab; label: string }[] }[] = [
       { id: "jackpot", label: "Jackpot" },
       { id: "coinflip", label: "Coinflip" },
       { id: "roulette", label: "Roulette" },
+      { id: "fpsgames", label: "PvPStrike" },
     ],
   },
   {
@@ -68,6 +70,8 @@ const BLURB: Record<AdminTab, string> = {
   jackpot: "Recent rounds, pots, and winners.",
   coinflip: "Open tables and settled flips.",
   roulette: "The live round and the rounds behind it.",
+  fpsgames:
+    "PvPStrike games played (1v1, 5v5, battle royale), finished or not, per mode and per day.",
   deposits:
     "On-chain credited deposits (EVM + Bitcoin). Promos and card invoices are not listed here.",
   withdrawals: "Payouts from request through broadcast.",
@@ -278,6 +282,7 @@ function AdminDashboardInner() {
             {tab === "jackpot" && <Games game="jackpot" />}
             {tab === "coinflip" && <Games game="coinflip" />}
             {tab === "roulette" && <Roulette serverNow={serverNow} live={live.data} />}
+            {tab === "fpsgames" && <FpsGamesAdmin />}
             {tab === "deposits" && <Money kind="deposits" />}
             {tab === "withdrawals" && <Money kind="withdrawals" />}
             {tab === "ledger" && <LedgerCashflow />}

@@ -817,6 +817,8 @@ d("live database permissions (read-only catalog checks)", () => {
       "fps_ac_admin_config(text,boolean,text)",
       // The admin console's live-calibration view (20261115034727): admin role and step-up inside.
       "fps_ac_admin_calibration(uuid)",
+      // PvPStrike games played (20261214230000): admin role and step-up inside.
+      "fps_admin_games(integer,boolean,text[],text)",
       // Character skins (20261201230000, mode-aware since 20261202040100): the skin the app
       // server signs into the caller's own match ticket.
       "fps_character_skin(text,text)",

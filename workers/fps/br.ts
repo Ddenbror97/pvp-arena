@@ -5,6 +5,7 @@ import {
 } from "../../src/lib/fps/br/server-island";
 import { decodeServerIsland, type ServerIslandManifest } from "../../src/lib/fps/br/server-world";
 import { LiveCalibration, type CalibrationRow } from "./calibration";
+import { GamesPlayed } from "./games-played";
 import { isolateOnce, SUPERSEDED } from "./isolate-once";
 import { OCCUPIED_CLOSE, pageName, seatClaim } from "./seat-claim";
 import { BR_RULESET_VERSION } from "../../src/lib/fps/br/ruleset";
@@ -530,6 +531,7 @@ export class BrRoom {
         const live = this.liveSeats();
         for (const s of this.state.seats)
           if (!s.bot && !live.has(s.seat)) this.away.set(s.seat, Date.now());
+        if (["plane", "active", "ending"].includes(this.state.phase)) this.logGame(this.state);
         return this.state;
       }
     }
@@ -1001,6 +1003,8 @@ export class BrRoom {
     const matchId = this.matchId;
     const idleMs = this.frozenAt === null ? undefined : Date.now() - this.frozenAt;
     const had = this.state !== null;
+    // A match still being played when its room closes was left (finished ones ended above).
+    this.endGame(this.state?.phase === "completed" ? "completed" : "abandoned", reason);
     this.closing = (async () => {
       if (this.timer) clearInterval(this.timer);
       if (this.teardown) clearTimeout(this.teardown);
@@ -1112,6 +1116,27 @@ export class BrRoom {
    */
   private aim = new AimWatch();
   private calibration = new LiveCalibration();
+  /**
+   * Games played for the admin panel (games-played.ts): a battle royale is a game from take-off
+   * (players who left while boarding don't count), with every human seated then; it ends
+   * completed, or abandoned when the room closes first. A room restarted mid-match resumes the
+   * same game (its id is the match's).
+   */
+  private games = new GamesPlayed("br");
+  private logGame(state: BrMatchState) {
+    this.games.begin(
+      this.matchId,
+      this.matchId,
+      true,
+      state.seats.filter((s) => s && !s.bot).map((s) => s.id),
+    );
+    this.ctx.waitUntil(this.games.flush(this.env));
+  }
+  private endGame(outcome: "completed" | "abandoned", reason: string) {
+    if (!this.games.game) return;
+    this.games.end(outcome, reason);
+    this.ctx.waitUntil(this.games.flush(this.env));
+  }
   private checkpointAim(reason: CalibrationRow["reason"] = "periodic") {
     const state = this.state;
     if (!state || this.env.FPS_AC_EVIDENCE !== "1") return;
@@ -1289,8 +1314,11 @@ export class BrRoom {
     if (this.pendingEvents.length > 2000) this.pendingEvents.splice(0, 1000);
     if (before !== state.phase && (before === "starting" || state.phase === "starting"))
       void this.report();
+    if ((before === "waiting" || before === "starting") && state.phase === "plane")
+      this.logGame(state);
     if (state.phase === "completed" && !this.recorded) {
       this.recorded = true;
+      this.endGame("completed", "completed");
       // Anti-cheat: each human's evidence for the match, submitted once (anticheat.ts).
       const rows = [];
       for (const seat of state.seats)
