@@ -1,11 +1,13 @@
 /**
- * Developer performance overlay for the battle royale (PLAN §10 "PerformanceManager and dev
- * overlay"): fps, frame ms (mean and p95 over the last 2 s), simulation ms, GPU ms (via
- * EXT_disjoint_timer_query_webgl2 when the browser exposes it), draw calls, triangles, visible
- * instances, entities, and network round trip and loss when a match supplies them.
+ * FPS counter (owner, 2026-12-14: "make the F3 window modern look and only display FPS …
+ * transparent no window and placed at the top"): the frame rate alone, as bare text in the
+ * top left corner (clear of the compass at the top centre and the minimap at the top right), no
+ * box. Its colour says how it is going ("green when over 100 FPS and yellow under 99, and red
+ * under like 49"): fpsColor. Shown and hidden by the "FPS window" key
+ * (rebindable, F3 by default) in the 1v1, 5v5 and battle royale settings.
  *
- * Renderer-side only: nothing here is read by the simulation (fairness boundary). The overlay is
- * a plain DOM element updated four times a second, so it costs nothing measurable per frame.
+ * Renderer-side only: nothing here is read by the simulation (fairness boundary). The text is a
+ * plain DOM element refreshed four times a second, so it costs nothing measurable per frame.
  */
 
 /** GPU time per frame from timer queries; null where the extension is missing (most mobiles). */
@@ -76,45 +78,30 @@ export class GpuTimer {
   }
 }
 
-export type DevSample = {
-  frameMs: number;
-  simMs?: number;
-  gpuMs?: number | null;
-  calls: number;
-  triangles: number;
-  instances?: number;
-  entities?: number;
-  rttMs?: number;
-  loss?: number;
-  /** Render scale from the adaptive budget (cosmetic: never changes what is drawn). */
-  pixelRatio?: number;
-  /** A mode's own lines, label and value (graphics mode and card, mouse, pacing). */
-  rows?: ReadonlyArray<readonly [string, string]>;
-};
-
-/** Width of the label column (characters). */
-const LABEL = 14;
-const row = (label: string, value: string) => `${label.padEnd(LABEL)}${value}`;
-
-/** One word for how the game feels, from the frame rate of the slowest 1 % of frames. */
-export function smoothness(low1Fps: number) {
-  return low1Fps >= 50 ? "smooth" : low1Fps >= 30 ? "some stutter" : "choppy";
+/** Green at 100 FPS and up, yellow from 50, red below 50. */
+export function fpsColor(fps: number) {
+  return fps >= 100 ? "#34d65c" : fps >= 50 ? "#ffd60a" : "#ff3b30";
 }
 
-const WINDOW = 600;
+export type DevSample = { frameMs: number };
+
+/** Frames kept: about a second at the highest refresh rates. */
+const WINDOW = 240;
 
 export class DevOverlay {
-  readonly element: HTMLPreElement;
+  readonly element: HTMLDivElement;
   private readonly frames = new Float32Array(WINDOW);
   private count = 0;
   private lastText = 0;
-  private latest: DevSample | null = null;
 
   constructor(parent: HTMLElement, visible = true) {
-    const el = document.createElement("pre");
+    const el = document.createElement("div");
     el.style.cssText =
-      "position:fixed;right:8px;top:8px;margin:0;padding:6px 8px;background:#000a;color:#d8f0dc;" +
-      "font:12px/1.35 ui-monospace,monospace;pointer-events:none;z-index:50;white-space:pre";
+      "position:fixed;left:14px;top:12px;margin:0;padding:0;" +
+      "background:none;font:700 16px/1 'Inter',system-ui,-apple-system," +
+      "'Segoe UI',sans-serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;" +
+      "text-shadow:0 1px 2px #000c,0 0 6px #0008;pointer-events:none;user-select:none;" +
+      "z-index:50;white-space:nowrap";
     el.style.display = visible ? "block" : "none";
     parent.appendChild(el);
     this.element = el;
@@ -126,82 +113,30 @@ export class DevOverlay {
 
   toggle(show = !this.visible) {
     this.element.style.display = show ? "block" : "none";
+    if (show) this.lastText = 0;
   }
 
   /** Record one frame; the text refreshes at most four times a second. */
   frame(sample: DevSample, now = performance.now()) {
     this.frames[this.count % WINDOW] = sample.frameMs;
     this.count++;
-    this.latest = sample;
     if (!this.visible || now - this.lastText < 250) return;
     this.lastText = now;
     this.element.textContent = this.text();
+    this.element.style.color = fpsColor(Math.round(this.fps()));
   }
 
-  /**
-   * Frame time over the window (ms): mean, 95th and 99th percentile, the worst frame, the frame
-   * rate of the slowest 1 % ("1 % low") and the frames over 33 ms. Averages hide stutter; these
-   * are what it shows up in.
-   */
-  frameStats() {
+  /** Frames per second over the last second of frames (newest first, up to 1000 ms). */
+  fps() {
     const n = Math.min(this.count, WINDOW);
-    if (!n) return { mean: 0, p95: 0, p99: 0, worst: 0, low1: 0, long: 0, fps: 0 };
-    const v = Array.from(this.frames.subarray(0, n)).sort((a, b) => a - b);
-    const mean = v.reduce((s, x) => s + x, 0) / n;
-    const slow = v.slice(Math.min(n - 1, Math.floor(n * 0.99)));
-    let long = 0;
-    for (let i = n - 1; i >= 0 && v[i]! > 33; i--) long++;
-    return {
-      mean,
-      p95: v[Math.min(n - 1, Math.floor(n * 0.95))]!,
-      p99: slow[0]!,
-      worst: v[n - 1]!,
-      low1: 1000 / (slow.reduce((s, x) => s + x, 0) / slow.length),
-      long,
-      fps: 1000 / mean,
-    };
+    let ms = 0,
+      k = 0;
+    for (; k < n && ms < 1000; k++) ms += this.frames[(this.count - 1 - k) % WINDOW]!;
+    return ms > 0 ? (k * 1000) / ms : 0;
   }
 
-  /**
-   * Plain words (owner, 2026-12-07: "user friendly, hard to understand all items"): what the
-   * frame rate is and how smooth it feels, then where the time goes, then the settings in use.
-   */
   text() {
-    const s = this.latest;
-    if (!s) return "";
-    const f = this.frameStats();
-    // The graphics card is the limit when its own work fills most of the frame.
-    const gpuBound = s.gpuMs != null && s.gpuMs > 0.75 * f.mean;
-    const lines = [
-      "PERFORMANCE       F3 to close",
-      row("Frame rate", `${f.fps.toFixed(0)} FPS (${smoothness(f.low1)})`),
-      row("Slowest 1%", `${f.low1.toFixed(0)} FPS`),
-      row("Frame time", `${f.mean.toFixed(1)} ms average, ${f.worst.toFixed(0)} ms worst`),
-      row("Hitches", f.long ? `${f.long} frame${f.long === 1 ? "" : "s"} over 33 ms` : "none"),
-      row(
-        "Graphics card",
-        s.gpuMs == null
-          ? "time not reported by this browser"
-          : `${s.gpuMs.toFixed(1)} ms per frame${gpuBound ? " (the limit)" : ""}`,
-      ),
-    ];
-    if (s.simMs != null) lines.push(row("Game logic", `${s.simMs.toFixed(1)} ms per frame`));
-    lines.push(
-      row("Scene", `${s.calls} draw calls, ${(s.triangles / 1e6).toFixed(1)} M triangles`),
-    );
-    if (s.entities !== undefined) lines.push(row("Players drawn", String(s.entities)));
-    if (s.instances !== undefined) lines.push(row("Objects", String(s.instances)));
-    if (s.rttMs !== undefined || s.loss !== undefined)
-      lines.push(
-        row(
-          "Connection",
-          `${s.rttMs?.toFixed(0) ?? "-"} ms ping, ${((s.loss ?? 0) * 100).toFixed(1)} % lost`,
-        ),
-      );
-    if (s.pixelRatio !== undefined)
-      lines.push(row("Resolution", `${Math.round(s.pixelRatio * 100)} % of the window`));
-    for (const [label, value] of s.rows ?? []) lines.push(row(label, value));
-    return lines.join("\n");
+    return this.count ? `${Math.round(this.fps())} FPS` : "";
   }
 
   dispose() {

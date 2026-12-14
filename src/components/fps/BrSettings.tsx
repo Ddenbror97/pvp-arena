@@ -154,9 +154,6 @@ export function BrKeyBindings({
         <span>
           <kbd>Esc</kbd> Menu
         </span>
-        <span>
-          <kbd>F3</kbd> Performance
-        </span>
       </div>
       <p className="strike-binding-status" role="status">
         {listening ? "Press a key. Escape cancels." : ""}

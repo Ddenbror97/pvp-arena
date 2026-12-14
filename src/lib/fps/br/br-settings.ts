@@ -1,7 +1,7 @@
 /**
  * Battle royale settings (owner, 2026-11-04, as in other battle royales): rebindable keys and a
  * view distance. Saved on this device only (like the 1v1/5v5 settings in settings.ts); the
- * mouse buttons (fire, aim), Escape (menu) and F3 (debug overlay) are fixed.
+ * mouse buttons (fire, aim) and Escape (menu) are fixed.
  */
 export const BR_ACTIONS = {
   forward: { label: "Move forward", group: "Movement", key: "KeyW" },
@@ -44,18 +44,19 @@ export const BR_ACTIONS = {
   map: { label: "Map", group: "Screens", key: "KeyM" },
   tablet: { label: "Tactical Tablet", group: "Screens", key: "KeyT" },
   camera: { label: "Canopy camera (first / third person)", group: "Screens", key: "KeyV" },
+  // The FPS counter (owner, 2026-12-14): F3 as before, now rebindable.
+  fps: { label: "FPS window", group: "Screens", key: "F3" },
 } as const;
 export type BrAction = keyof typeof BR_ACTIONS;
 export type BrBinds = Record<BrAction, string>;
 export const BR_ACTION_IDS = Object.keys(BR_ACTIONS) as BrAction[];
 /**
- * Keys that cannot be bound (the menu, the debug overlay, the browser's own). Ctrl is one of
+ * Keys that cannot be bound (the menu, the browser's own). Ctrl is one of
  * the browser's: held with a movement key it is Ctrl+W (close tab), Ctrl+S, Ctrl+D or Ctrl+A.
  * A saved bind on a reserved key goes back to the action's default when the settings are read.
  */
 export const RESERVED_KEYS = new Set([
   "Escape",
-  "F3",
   "F5",
   "F11",
   "F12",

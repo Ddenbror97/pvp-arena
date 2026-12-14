@@ -29,10 +29,20 @@ describe("1v1 and 5v5 device key bindings", () => {
     expect(strikeKey("Digit5", rebindStrike(keys, "grenade", "KeyG"))).toBe("");
     expect(strikeKey("ShiftRight", rebindStrike(keys, "walk", "KeyV"))).toBe("");
   });
-  it("does not bind the settings, reload-page or diagnostic keys", () => {
+  it("does not bind the settings or reload-page keys", () => {
     const keys = defaultStrikeBinds();
-    for (const code of ["Escape", "F3", "F5", "F11", "MetaLeft", "bad key"])
+    for (const code of ["Escape", "F5", "F11", "MetaLeft", "bad key"])
       expect(rebindStrike(keys, "reload", code)).toBe(keys);
+  });
+  it("puts the FPS window on F3, rebindable like any other key", () => {
+    const keys = defaultStrikeBinds();
+    expect(keys.fps).toBe("F3");
+    const moved = rebindStrike(keys, "fps", "KeyP");
+    expect(moved.fps).toBe("KeyP");
+    expect(strikeKey("F3", moved)).toBe("");
+    // Taking F3 for another action swaps the FPS window onto that action's old key.
+    const swapped = rebindStrike(keys, "inspect", "F3");
+    expect([swapped.inspect, swapped.fps]).toEqual(["F3", "KeyF"]);
   });
   it("persists bindings and safely rejects duplicate or corrupted storage", () => {
     let saved = "{}";

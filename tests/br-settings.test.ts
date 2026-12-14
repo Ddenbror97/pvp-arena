@@ -47,7 +47,7 @@ describe("battle royale settings", () => {
     expect(readBrSettings().binds.interact).toBe("KeyF");
     localStorage.setItem(
       "br-settings",
-      JSON.stringify({ view: "giant", binds: { forward: "KeyZ", back: "KeyZ", jump: "F3" } }),
+      JSON.stringify({ view: "giant", binds: { forward: "KeyZ", back: "KeyZ", jump: "F5" } }),
     );
     const s = readBrSettings();
     expect(s.view).toBe(1800);
