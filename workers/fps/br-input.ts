@@ -1,5 +1,6 @@
 import { brRewindMs } from "../../src/lib/fps/br/lag";
 import { brInputActs as acts, type BrInput } from "../../src/lib/fps/br/match";
+import { BrGuessedDrive } from "./br-guessed-drive";
 import { BrGuessedSteps } from "./br-guessed-steps";
 
 const MAX_BACKLOG = 8;
@@ -52,6 +53,8 @@ export class BrInputQueue {
   paid: BrInput[] = [];
   /** The room's guessed steps for this player, until their real inputs replace them. */
   readonly guessed = new BrGuessedSteps();
+  /** The same for the vehicle this player drives (br-guessed-drive.ts). */
+  readonly drive = new BrGuessedDrive();
   /** Ticks bridged with held movement not yet paid back by skipping a late input. */
   private owed = 0;
   /** Room clock when the debt began or was last paid down (OWED_FORGET_MS). */

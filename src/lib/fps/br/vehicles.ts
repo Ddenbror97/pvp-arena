@@ -381,6 +381,33 @@ export type Vehicle = {
 };
 export type DriveInput = { forward: number; strafe: number; jump?: boolean };
 
+/**
+ * Everything of a vehicle a step reads or writes, to tell whether anything but its own steps
+ * changed it between two of them (a shot, a crash, a push: workers/fps/br-guessed-drive.ts).
+ */
+export type BrDrive = readonly (number | string | boolean | undefined)[];
+export function brDriveOf(v: Vehicle): BrDrive {
+  return [
+    v.x,
+    v.y,
+    v.z,
+    v.yaw,
+    v.speed,
+    v.pitch,
+    v.roll,
+    v.steer,
+    v.slip,
+    v.vy,
+    v.air,
+    v.sus,
+    v.health,
+    v.flat,
+    v.condition,
+    v.drowned,
+    v.destroyed,
+  ];
+}
+
 const rng = (seed: number) => {
   let a = seed >>> 0;
   return () => {
