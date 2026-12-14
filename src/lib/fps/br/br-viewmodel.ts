@@ -2,6 +2,8 @@ import { alignedSightPosition } from "./sight-alignment";
 import type { GrenadeCue } from "../grenades/grenade-audio";
 import * as THREE from "three";
 import { weaponSkinByCode, type WeaponSkinId } from "../weapon-skins";
+import { ATTACHMENT_SKIN_PARTS, prepareWeaponSkin } from "../weapon-skin-material";
+import { rifleFinishTextures } from "../rifle-materials";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   AK_VIEWMODEL,
@@ -44,6 +46,7 @@ import {
   foldM4FrontPost,
   fitAttachments,
   loadAttachmentParts,
+  normPart,
   removeAttachments,
   type AttachmentMount,
   type AttachmentParts,
@@ -168,9 +171,13 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
     root.traverse((o) => {
       const m = (o as THREE.Mesh).material;
       if (!m) return;
-      for (const mat of Array.isArray(m) ? m : [m])
+      for (const mat of Array.isArray(m) ? m : [m]) {
         for (const v of Object.values(mat))
           if ((v as THREE.Texture | null)?.isTexture) out.add(v as THREE.Texture);
+        // A shader's own pictures (the rifles' finishes: rifle-materials.ts), shared by every
+        // rifle: the first one drawn sent them, on the frame of its first pickup.
+        for (const t of rifleFinishTextures(mat)) out.add(t);
+      }
     });
   const ready = Promise.all([
     pills.ready,
@@ -278,15 +285,27 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
     knifeInspect() {
       if (knifeUp) knife.animator?.inspect();
     },
-    /** Show or hide the knife hands for a shader compile (hidden ones are skipped). */
+    /** Show or hide the knife hands and the guns for a shader compile (hidden ones are skipped). */
     prepareCompile(show: boolean) {
       knife.prepareCompile(show);
+      // Every gun too: a gun's programs were otherwise compiled on the frame it first came into
+      // the hand (the AK-47's own: 380 ms of the first pickup's frame in skin-pickup-lab.mjs,
+      // compiled there without the browser's parallel compile). Each view shows itself again
+      // on its next update.
+      for (const v of Object.values(views)) v.root.visible = show && v.loaded;
       // Cases have no instances until the first shot: draw one for the compile.
       for (const pool of Object.values(casings)) pool.mesh.count = show ? 1 : 0;
     },
     /** Compile fitted optics in the first-person scene, including their lit reticles.
      * The world/loot pass has fog and different geometry, so it cannot warm these variants. */
     async prepareAttachments() {
+      // Every gun's attachment mount measured now (a few hundred raycasts against the gun):
+      // measured on its first fit, it was a quarter of a second of the first pickup's frame for
+      // the AK-47 in skin-pickup-lab.mjs. One a task, so the loading screen keeps drawing.
+      for (const id of Object.keys(views) as Variant[]) {
+        mountFor(id);
+        await new Promise((r) => setTimeout(r, 0));
+      }
       try {
         for (const [id, def] of Object.entries(ITEMS)) {
           if (def.category !== "optic") continue;
@@ -305,7 +324,7 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
     /**
      * The pictures the first frame on foot draws, sent to the GPU now, `n` a call
      * (renderer.initTexture): the Karambit's hands and sleeves (in the hand with no gun drawn)
-     * and the views of `guns`. Three sends a picture the first time it is drawn, and a landing's
+     * and the views of `guns` (and of attachments named among them). Three sends a picture the first time it is drawn, and a landing's
      * first frame sent them all at once: 36 MB of the hands' pictures on Intel UHD at the low
      * tier's half size, a frame of 55 ms (final rendering audit, 2026-12-08). Called during the
      * flight, nothing is left for the landing. True once every one of them is there (one not
@@ -317,7 +336,15 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         warmKey = key;
         const all = new Set<THREE.Texture>();
         texturesOf(knifeGroup, all);
-        for (const g of guns) if (g in views) texturesOf(views[g as Variant].root, all);
+        for (const g of guns) {
+          if (g in views) texturesOf(views[g as Variant].root, all);
+          else {
+            // An attachment (a scope, a muzzle device, the Laser Sight): its part's pictures.
+            const mesh = (ITEMS[g as ItemId] as { mesh?: string } | undefined)?.mesh;
+            const part = mesh ? parts.get(normPart(mesh)) : undefined;
+            if (part) texturesOf(part, all);
+          }
+        }
         warmQueue.length = 0;
         warmQueue.push(...all);
       }
@@ -334,6 +361,47 @@ export function createBrViewmodel(renderer: THREE.WebGLRenderer, loader: GLTFLoa
         sent++;
       }
       return warmQueue.length === 0;
+    },
+    /**
+     * Ready the weapon skin `gun` would be drawn in (its skin, or `own`: the skin you own for its
+     * kind, which it takes when you pick it up), on the gun and on its fitted Silencer and
+     * scope, before it is first in the hand: the skin's files downloaded, its pictures sent to
+     * the GPU one a frame and its shader compiled (weapon-skin-material.ts prepareWeaponSkin).
+     * Battle royale: guns lying near you (owner, 2026-12-14: the game froze the first time a
+     * skinned gun was picked up). Once per skin; true once ready (false: no skin, not loaded).
+     */
+    async prepareSkin(
+      gun: Pick<Gun, "item" | "optic" | "muzzle"> & { skin?: number },
+      own: WeaponSkinId | null = null,
+    ) {
+      const view = (views as Record<string, (typeof views)[keyof typeof views]>)[gun.item];
+      if (!view?.loaded || !view.skinGun) return false;
+      const mine = weaponSkinByCode(gun.skin ?? 0);
+      const id = mine?.gun === view.skinGun ? mine.id : own;
+      if (!id) return false;
+      const jobs = [
+        prepareWeaponSkin(view.root, view.skinGun, id, {
+          model: "firstPerson",
+          own: true,
+          attachments: true,
+        }),
+      ];
+      await attachmentsReady;
+      for (const part of [gun.optic, gun.muzzle]) {
+        if (!part || !(ATTACHMENT_SKIN_PARTS as readonly string[]).includes(part)) continue;
+        // (The M4's Silencer is its own suppressor, in the gun's skin: attachment-fit.ts.)
+        if (gun.item === "m4" && part === "silencer") continue;
+        const template = parts.get(normPart((ITEMS[part] as { mesh: string }).mesh));
+        if (template)
+          jobs.push(
+            prepareWeaponSkin(template, view.skinGun, id, {
+              model: "firstPerson",
+              part: part as (typeof ATTACHMENT_SKIN_PARTS)[number],
+              attachments: true,
+            }),
+          );
+      }
+      return (await Promise.all(jobs)).every(Boolean);
     },
     /** The gun group (tests and the attachment check). */
     group,

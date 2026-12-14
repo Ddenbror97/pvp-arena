@@ -485,12 +485,18 @@ function restore(root: THREE.Object3D, state: Applied) {
 }
 
 /**
- * Compiles a skinned gun's shader before the skin is put on (skin-pipeline.ts sets it for a
- * match). A weapon skin's shader is large: compiled on the frame the skin first appeared, it
- * froze that frame for 200–400 ms on Intel UHD (1v1 match start, cosmetics audit 2026-12-05).
- * `model`: the first-person guns are drawn in their own scene, with its own lights.
+ * Readies a skinned gun before the skin is put on (skin-pipeline.ts sets it for a match): its
+ * `textures` sent to the GPU one a frame, then its shader compiled. A weapon skin's shader is
+ * large: compiled on the frame the skin first appeared, it froze that frame for 200–400 ms on
+ * Intel UHD (1v1 match start, cosmetics audit 2026-12-05); and its three pictures (2048 across
+ * on the high tier) were all sent on that one frame too (battle royale first pickup, owner
+ * 2026-12-14). `model`: the first-person guns are drawn in their own scene, with its own lights.
  */
-type SkinCompiler = (object: THREE.Object3D, model: SkinModel) => Promise<void>;
+type SkinCompiler = (
+  object: THREE.Object3D,
+  model: SkinModel,
+  textures: readonly THREE.Texture[],
+) => Promise<void>;
 let compiler: SkinCompiler | null = null;
 /** Set it (`only`: clear it only if it is still that one, a later match's being kept). */
 export function setWeaponSkinCompiler(fn: SkinCompiler | null, only?: SkinCompiler) {
@@ -520,6 +526,150 @@ export async function applyWeaponSkin(
     weaponSkinsInFlight--;
   }
 }
+/** What putting a skin on a gun takes: its material and each mesh's skin geometry. */
+type Fitting = {
+  material: THREE.Material;
+  plan: { mesh: THREE.Mesh; geometry: THREE.BufferGeometry }[];
+  pictures: THREE.Texture[];
+};
+
+/**
+ * The skin's material and geometry for the meshes under `root` (its files downloaded), or null
+ * when they cannot be had (a missing file, a model that does not match its UV file). `boost`:
+ * the holder's own gun's reactions (options.own: a material of its own).
+ */
+async function fitting(
+  root: THREE.Object3D,
+  skin: WeaponSkin,
+  options: ApplyOptions,
+  boost: Boost,
+): Promise<Fitting | null> {
+  const tier = options.tier ?? weaponSkinTier(options.model);
+  const uvStem = options.part ? `att-${options.part}` : SKIN_MODEL_FILES[skin.gun][options.model];
+  let material: THREE.Material, uvs: UvFile, pictures: THREE.Texture[];
+  try {
+    const wantStars = starry(skin) && (tier === "high" || tier === "medium");
+    const [set, file, starTex] = await Promise.all([
+      textures(skin, tier, options.part),
+      uvFile(uvStem),
+      wantStars ? stars() : Promise.resolve(null),
+    ]);
+    uvs = file;
+    // (The normal map's picture is read for roughness and metalness on every tier.)
+    pictures = [set.color, set.nrm, set.mask, ...(starTex ? [starTex] : [])];
+    if (options.own) material = makeMaterial(skin, tier, set, starTex, boost);
+    else {
+      const key = `${skin.id}-${tier}${options.part ? `-${options.part}` : ""}`;
+      let p = sharedMaterials.get(key);
+      if (!p)
+        sharedMaterials.set(
+          key,
+          (p = Promise.resolve(makeMaterial(skin, tier, set, starTex, { at: 0, kind: null }))),
+        );
+      material = await p;
+    }
+  } catch (error) {
+    console.warn("[weapon-skin]", skin.id, error);
+    return null;
+  }
+  // Match every mesh first: a model that does not fit its UV file is left untouched.
+  const plan: Fitting["plan"] = [];
+  let mismatch = false;
+  const state = root.userData[APPLIED] as Applied | undefined;
+  const originals = new Map((state?.saved ?? []).map((s) => [s.mesh, s]));
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const entry = uvs.get(mesh.name);
+    if (!entry) return;
+    const source = originals.get(mesh)?.geometry ?? mesh.geometry;
+    const geometry = skinGeometry(source, entry, uvStem);
+    if (!geometry) mismatch = true;
+    else plan.push({ mesh, geometry });
+  });
+  if (mismatch || plan.length === 0) {
+    console.warn("[weapon-skin]", skin.id, "model does not match its UV file");
+    if (options.own) material.dispose();
+    return null;
+  }
+  return { material, plan, pictures };
+}
+
+/**
+ * A mesh for the compile that draws like `mesh` would in the skin (skinned or not, same layers),
+ * made new rather than cloned: Object3D.clone copies userData through JSON, and a gun's userData
+ * can hold pictures, each then encoded to a data URL. That froze the main thread 1.1 to 1.3 s
+ * on the battle royale's skinned M4 the moment its skin was put on (skin-pickup-lab.mjs
+ * profile, 2026-12-14).
+ */
+function standIn(mesh: THREE.Mesh, geometry: THREE.BufferGeometry, material: THREE.Material) {
+  const skinned = mesh as THREE.SkinnedMesh;
+  let out: THREE.Mesh;
+  if (skinned.isSkinnedMesh) {
+    const s = new THREE.SkinnedMesh(geometry, material);
+    s.bind(skinned.skeleton, skinned.bindMatrix);
+    s.bindMode = skinned.bindMode;
+    out = s;
+  } else out = new THREE.Mesh(geometry, material);
+  out.layers.mask = mesh.layers.mask;
+  out.morphTargetInfluences = mesh.morphTargetInfluences;
+  out.morphTargetDictionary = mesh.morphTargetDictionary;
+  out.matrixWorld.copy(mesh.matrixWorld);
+  out.matrixAutoUpdate = false;
+  return out;
+}
+
+/** Its pictures sent and its shader compiled (the match's compiler) before it is drawn. */
+async function ready(fit: Fitting, model: SkinModel) {
+  if (!compiler) return;
+  const probe = new THREE.Group();
+  for (const { mesh, geometry } of fit.plan) probe.add(standIn(mesh, geometry, fit.material));
+  await compiler(probe, model, fit.pictures).catch(() => {});
+}
+
+/**
+ * Materials kept from prepareWeaponSkin: a program that no material uses any more is deleted
+ * by three, so the one readied ahead stays alive (for the holder's own guns, which each get a
+ * material of their own) until the match ends (releaseWeaponSkins).
+ */
+const prepared = new Map<string, Promise<boolean>>();
+const preparedMaterials: THREE.Material[] = [];
+
+/**
+ * Ready a skin for a gun before it is put on (battle royale: a skinned gun, or one of a kind you
+ * own a skin for, lying near you): its files downloaded, its pictures sent to the GPU one a
+ * frame and its shader compiled, so the frame it first shows in has nothing left to do. Takes
+ * the same options as applyWeaponSkin and changes nothing on `root`. Once per skin, model, tier,
+ * attachment and kind of root (resolves true once ready).
+ */
+export function prepareWeaponSkin(
+  root: THREE.Object3D,
+  gun: SkinnableGun,
+  id: WeaponSkinId,
+  options: ApplyOptions,
+): Promise<boolean> {
+  const skin = WEAPON_SKINS[id];
+  if (skin.gun !== gun || !compiler) return Promise.resolve(false);
+  const tier = options.tier ?? weaponSkinTier(options.model);
+  const key = `${id}:${options.model}:${tier}:${options.part ?? ""}:${options.own ? 1 : 0}:${root.name}`;
+  let p = prepared.get(key);
+  if (!p) {
+    weaponSkinsInFlight++;
+    p = fitting(root, skin, options, { at: 0, kind: null })
+      .then(async (fit) => {
+        if (!fit) return false;
+        await ready(fit, options.model);
+        if (options.own) preparedMaterials.push(fit.material);
+        return true;
+      })
+      .finally(() => weaponSkinsInFlight--);
+    // (Failed: asked again next time.)
+    void p.then((ok) => ok || prepared.delete(key));
+    prepared.set(key, p);
+  }
+  return p;
+}
+
 async function putOn(
   root: THREE.Object3D,
   gun: SkinnableGun,
@@ -540,65 +690,17 @@ async function putOn(
     restore(root, state);
     return id === null;
   }
-  const tier = options.tier ?? weaponSkinTier(options.model);
-  const uvStem = options.part ? `att-${options.part}` : SKIN_MODEL_FILES[gun][options.model];
-  let material: THREE.Material, uvs: UvFile;
-  try {
-    const wantStars = starry(skin) && (tier === "high" || tier === "medium");
-    const [set, file, starTex] = await Promise.all([
-      textures(skin, tier, options.part),
-      uvFile(uvStem),
-      wantStars ? stars() : Promise.resolve(null),
-    ]);
-    uvs = file;
-    if (options.own) material = makeMaterial(skin, tier, set, starTex, state.boost);
-    else {
-      const key = `${skin.id}-${tier}${options.part ? `-${options.part}` : ""}`;
-      let p = sharedMaterials.get(key);
-      if (!p)
-        sharedMaterials.set(
-          key,
-          (p = Promise.resolve(makeMaterial(skin, tier, set, starTex, { at: 0, kind: null }))),
-        );
-      material = await p;
-    }
-  } catch (error) {
-    console.warn("[weapon-skin]", skin.id, error);
-    return false;
-  }
+  const fit = await fitting(root, skin, options, state.boost);
+  if (!fit) return false;
+  const { material, plan } = fit;
   if (state.token !== token) {
     if (options.own) material.dispose();
     return false;
   }
-  // Match every mesh first: a model that does not fit its UV file is left untouched.
-  const plan: { mesh: THREE.Mesh; geometry: THREE.BufferGeometry }[] = [];
-  let mismatch = false;
-  const originals = new Map(state.saved.map((s) => [s.mesh, s]));
-  root.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    const entry = uvs.get(mesh.name);
-    if (!entry) return;
-    const source = originals.get(mesh)?.geometry ?? mesh.geometry;
-    const geometry = skinGeometry(source, entry, uvStem);
-    if (!geometry) mismatch = true;
-    else plan.push({ mesh, geometry });
-  });
-  if (mismatch || plan.length === 0) {
-    console.warn("[weapon-skin]", skin.id, "model does not match its UV file");
-    if (options.own) material.dispose();
-    return false;
-  }
   if (compiler) {
-    // Its shader compiled (in parallel where the browser can) before the skin is drawn.
-    const probe = new THREE.Group();
-    for (const { mesh, geometry } of plan) {
-      const copy = mesh.clone(false) as THREE.Mesh;
-      copy.geometry = geometry;
-      copy.material = material;
-      probe.add(copy);
-    }
-    await compiler(probe, options.model).catch(() => {});
+    // Its pictures sent and its shader compiled (in parallel where the browser can) before
+    // the skin is drawn.
+    await ready(fit, options.model);
     if (state.token !== token) {
       if (options.own) material.dispose();
       return false;
@@ -657,6 +759,8 @@ export function releaseWeaponSkins() {
   // (Shared buffers are uploaded again by whichever renderer draws them next.)
   for (const geometry of madeGeometries) geometry.dispose();
   for (const p of sharedMaterials.values()) void p.then((m) => m.dispose());
+  for (const m of preparedMaterials.splice(0)) m.dispose();
+  prepared.clear();
 }
 
 /**

@@ -9,6 +9,14 @@ import * as THREE from "three";
 import { validateBrAct, type BrAct } from "../../../src/lib/fps/br/actions";
 import { createBrArena, type BrArenaControls, type BrView } from "../../../src/lib/fps/br/br-arena";
 import { parseParachuteSkinId } from "../../../src/lib/fps/parachute-skins";
+import {
+  isWeaponSkinId,
+  skinForGun,
+  WEAPON_SKINS,
+  weaponSkinCode,
+  type SkinnableGun,
+  type WeaponSkinId,
+} from "../../../src/lib/fps/weapon-skins";
 import { decodeHeightfield } from "../../../src/lib/fps/br/heightfield";
 import { buildIsland } from "../../../src/lib/fps/br/island";
 import { decodeLandCover } from "../../../src/lib/fps/br/landcover";
@@ -338,6 +346,16 @@ const ready = (async () => {
     state.seats[me]!.chute = chute;
     state.seats[other]!.chute = chute;
     arena.setOwnChute(chute);
+  }
+  // ?wskin=<id>,<id>: your weapon skins, as your ticket would sign them (weapon-skins.ts): guns
+  // you pick up (giveGun) take them, and the client is told them as the real page tells it.
+  const wskins: Partial<Record<SkinnableGun, WeaponSkinId>> = {};
+  for (const id of (params.get("wskin") ?? "").split(","))
+    if (isWeaponSkinId(id)) wskins[WEAPON_SKINS[id].gun] = id;
+  if (Object.keys(wskins).length) {
+    state.seats[me]!.wskins = wskins;
+    // (Before this was sent, the client did not know them until a gun came to hand.)
+    (arena as { setOwnWeaponSkins?: (s: typeof wskins) => void }).setOwnWeaponSkins?.(wskins);
   }
   (window.sim as unknown as Record<string, unknown>).chute = () => arena.debug().chute;
   const queue: BrInput[] = [];
@@ -1020,14 +1038,18 @@ const ready = (async () => {
   window.sim.giveGun = (item = "ak47", optic = null, muzzle = null, laser = null) => {
     const kit = state.seats[me]!.kit;
     const d = ITEMS[item as keyof typeof ITEMS] as { magazine: number; ammo: string };
-    pickUp(kit, {
-      item: item as keyof typeof ITEMS,
-      qty: 1,
-      mag: d.magazine,
-      optic: optic as keyof typeof ITEMS | null,
-      muzzle: muzzle as keyof typeof ITEMS | null,
-      ...(laser ? { laser: laser as keyof typeof ITEMS } : {}),
-    });
+    pickUp(
+      kit,
+      {
+        item: item as keyof typeof ITEMS,
+        qty: 1,
+        mag: d.magazine,
+        optic: optic as keyof typeof ITEMS | null,
+        muzzle: muzzle as keyof typeof ITEMS | null,
+        ...(laser ? { laser: laser as keyof typeof ITEMS } : {}),
+      },
+      (gun) => weaponSkinCode(skinForGun(state.seats[me]!.wskins, gun)),
+    );
     pickUp(kit, { item: d.ammo as keyof typeof ITEMS, qty: 60 });
     state.seats[me]!.kitVersion++;
   };
