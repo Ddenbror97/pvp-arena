@@ -14,6 +14,11 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BrRoom", "BrLobby"] }],
   "vars": { "ALLOWED_ORIGIN": "http://localhost:5173", "SUPABASE_URL": "" },
+  // Keep variables set only in the Cloudflare dashboard (FPS_AC_EVIDENCE, FPS_AC_CANARY,
+  // FPS_AC_ENFORCE, FPS_ROOM_REGION) on deploy. Without this a deploy removed the anti-cheat
+  // flags around 2026-12-01 (no evidence or calibration stored, restrictions not read at
+  // join) until they were set again on 2026-12-14. See workers/fps/wrangler.jsonc.
+  "keep_vars": true,
   // Our own console logs (match closed/resumed, errors, anti-cheat, startup) and uncaught
   // exceptions stay. Cloudflare's automatic per-invocation line is off (2026-12-09 cost audit):
   // every WebSocket message to a match is an invocation, about 57,000 lines an hour per player.
