@@ -26,6 +26,8 @@ describe("battle royale settings", () => {
     const s = readBrSettings();
     expect(s.view).toBe(1800);
     expect(new Set(Object.values(s.binds)).size).toBe(BR_ACTION_IDS.length);
+    // (The keyboard lock in full screen only if chosen: fullscreen.ts.)
+    expect(s.keyLock).toBe(false);
   });
   it("swaps keys when one is taken, and refuses reserved keys", () => {
     const b = rebind(DEFAULT_BR_SETTINGS.binds, "crouch", "KeyW");
@@ -35,7 +37,12 @@ describe("battle royale settings", () => {
     expect(new Set(Object.values(b)).size).toBe(BR_ACTION_IDS.length);
   });
   it("saves and reads back, ignoring broken or duplicate stored values", () => {
-    saveBrSettings({ view: 2650, binds: rebind(DEFAULT_BR_SETTINGS.binds, "interact", "KeyF") });
+    saveBrSettings({
+      view: 2650,
+      binds: rebind(DEFAULT_BR_SETTINGS.binds, "interact", "KeyF"),
+      keyLock: true,
+    });
+    expect(readBrSettings().keyLock).toBe(true);
     expect(readBrSettings().view).toBe(2650);
     expect(readBrSettings().binds.interact).toBe("KeyF");
     localStorage.setItem(

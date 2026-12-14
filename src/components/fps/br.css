@@ -4002,6 +4002,35 @@ button.br-inv-cell:hover,
 }
 
 /* Esc → Game → Graphics (BrSettings BrGraphicsChoice): Auto, Low, Medium, High. */
+.strike-settings .br-settings-lock {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--set-line);
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.strike-settings .br-settings-lock input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: currentColor;
+}
+.strike-settings .br-settings-lock span {
+  display: grid;
+  gap: 3px;
+}
+.strike-settings .br-settings-lock b {
+  font-weight: 600;
+}
+.strike-settings .br-settings-lock small {
+  color: var(--set-mute);
+  font-size: 11px;
+  line-height: 1.5;
+}
 .strike-settings .br-graphics-field {
   display: grid;
   gap: 10px;
